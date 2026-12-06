@@ -17,7 +17,7 @@
    • BEKEND_ROOD in bproef-blok5.js is leeg
  06-12-2026 — CI: label `kort` voor kleine PR's
  ═════════════════════════════════════════════════════
-   • Nieuw: kort-besluit.js (+ test-kort.js, 4 mutaties); job "kort of vol" in tests.yml
+   • Nieuw: kort-besluit.js (+ test-kort.js, 4 mutaties); stap "Kort of vol" in de tegenproef-job (geen eigen job: die moeten gelijk lopen met de ruleset)
    • Met `kort` draait de tegenproef --sinds de basis i.p.v. acht volle delen; plcheck, browserproeven en sleutelscan blijven vol
    • Workflow, worker.js, index.html, pidlane.css en testgereedschap: altijd vol
 
