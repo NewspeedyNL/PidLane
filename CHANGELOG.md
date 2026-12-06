@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 06-12-2026 — Blok 5 in CI zonder bekend rood (#778)
+ ═════════════════════════════════════════════════════
+   • 11 proeven bijgewerkt: 7 toetsten gedrag van vóór #729/#532/acht weergaven/alle timers aan PLRust, 4 misten LET OP zonder login of testrunpaneel
+   • #256 sessieproef: zonder lopende testrun LET OP (leunde op een bijwerking van de live-logproef)
+   • BEKEND_ROOD in bproef-blok5.js is leeg
+
+ ═════════════════════════════════════════════════════
  06-12-2026 — Ritverslag en ritvragen vervangen meetopdrachten, meetcoach, meetkamer en campagne
  ═════════════════════════════════════════════════════
    • Nieuw: pidlane-ritverslag.js neemt elke beheerdersrit op en stuurt hem gzip naar /rit/verslag (5 min, verbergen, eind)

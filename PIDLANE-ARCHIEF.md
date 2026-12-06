@@ -14,6 +14,20 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 06-12-2026 — De 11 bekend-rode blok 5-proeven waren geen appfouten (#778)
+
+Geen van de elf was een fout in de app. Zeven toetsten gedrag dat sindsdien
+bewust veranderd was: één losse koelwatermeting 90 → 112 → 90 in een seconde
+is sinds #729 een verminkt antwoord (drie proeven); 12,4 V bij draaiende motor
+is sinds #532 "niet te beoordelen" en geen oranje; de laadduiding zegt
+"slimme laadregeling"; de rondgang heeft acht weergaven; en sinds 08-11 hangen
+álle timers aan PLRust, niet drie. Vier misten een LET OP voor een
+ontbrekende voorwaarde: geen beheerder, niet ingelogd (onderbalk, live-log
+#360) en geen open testrunpaneel (kaartknoppen). Twee dingen kwamen pas bij
+het repareren boven: `vanBron()` filtert op `pidGate('meetbaar')`, dus zonder
+auto vond de #443-proef niets; en de #256-sessieproef stond alleen groen
+omdat de live-logproef eerder als bijwerking `_liveRit` zette.
+
 ## 06-12-2026 — Meetopdrachten, meetcoach, meetkamer en campagne vervangen door het ritverslag
 
 **Wat er misging.** Om één vraag uit een rit te halen moesten vier dingen op

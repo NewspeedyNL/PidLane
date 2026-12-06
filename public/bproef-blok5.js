@@ -22,24 +22,13 @@ const path = require('path');
 const { startApp } = require(path.join(__dirname, '..', 'plbrowser.js'));
 
 const PER_PROEF_MS = 20000;
-// BEKEND ROOD (#778). Op 06-12-2026 gaven deze 11 al FOUT zonder auto, ook op
-// main van vóór deze runner. Ze tellen als LET OP zodat een NIEUWE FOUT rood
-// wordt. Een proef hieruit die niet meer FOUT geeft maakt deze proef rood:
+// BEKEND ROOD (#778). Op 06-12-2026 stonden hier 11 proeven die zonder auto
+// FOUT gaven; alle 11 bleken verouderd of zonder LET OP voor een ontbrekende
+// voorwaarde, en zijn gerepareerd. Wat hier staat telt als LET OP, zodat een
+// NIEUWE FOUT rood wordt. Een proef hieruit die niet meer FOUT geeft maakt deze proef rood:
 // haal hem dan van de lijst (anders groeit hij stil weer vol). Sleutel is het
 // begin van de naam.
-const BEKEND_ROOD = [
-  'De batterijmeting loopt bij de beheerder en heeft monsters',
-  'De drie schermtimers hangen aan PLRust',
-  'Oordeel van de app: één meting over de alarmgrens is let op',
-  'Rondgang: pedaal → gasklep → belasting op één plaat',
-  'Verzamelscherm: een rit telt als meting',
-  'Verzamelscherm: een koelwaterpiek onderweg staat bij "Valt op"',
-  'Slim visueel heeft zes weergaven en Volgende loopt ze rond',
-  'Slim visueel: de accu rechtsboven, een autootje voor de banden',
-  'Onderbalk, Check mijn auto en de vier tegels staan er',
-  'De live-log komt werkelijk aan in D1',
-  'De kaartmaker hangt erin en laat geen scanvlag achter'
-];
+const BEKEND_ROOD = [];
 const bekend = (naam) => BEKEND_ROOD.find((b) => String(naam).indexOf(b) === 0);
 let fouten = 0;
 function toets(naam, waar, uitleg) {
