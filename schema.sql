@@ -111,6 +111,9 @@ CREATE INDEX IF NOT EXISTS idx_log_outcome    ON logregels (Outcome) WHERE Outco
 --  `Opdracht` is tekst, en het keuren gebeurt in pidlane-opdracht.js met
 --  de witte lijst. Dat blijft precies zo; alleen de bewaarplaats verandert.
 -- ══════════════════════════════════════════════════════════════════
+-- SINDS 06-12-2026 NIET MEER GEBRUIKT. De meetopdrachten zijn vervangen door
+-- het ritverslag (onderaan). De tabel blijft met zijn data staan; de app en
+-- de Worker lezen en schrijven hem niet meer.
 CREATE TABLE IF NOT EXISTS meetopdrachten (
   id        INTEGER PRIMARY KEY AUTOINCREMENT,
   Naam      TEXT NOT NULL,
@@ -265,6 +268,7 @@ WHERE Type IN ('error', 'opvallend', 'bug')
 -- de samenvatting die de app meestuurt (PLOpdracht.bewijs). De worker maakt
 -- de tabel ook zelf aan (uitkomstSchema), dus een bestaande database hoeft
 -- niets te doen.
+-- Sinds 06-12-2026 niet meer gebruikt (zie het ritverslag onderaan); de data blijft.
 CREATE TABLE IF NOT EXISTS opdracht_uitkomsten (id INTEGER PRIMARY KEY AUTOINCREMENT, OpdrachtId INTEGER, Naam TEXT NOT NULL, SessionId TEXT, Gezet TEXT NOT NULL, Door TEXT, Staat TEXT NOT NULL, Opstelling TEXT, Reden TEXT, Bewijs TEXT, Oordeel TEXT NOT NULL DEFAULT 'voorlopig', OordeelNotitie TEXT, OordeelOp TEXT, OordeelDoor TEXT, AiVoorstel TEXT, AiOp TEXT);
 
 CREATE TABLE IF NOT EXISTS log_archief (sleutel TEXT PRIMARY KEY, SessionId TEXT, dag TEXT NOT NULL, begonnen TEXT NOT NULL, geeindigd TEXT NOT NULL, regels INTEGER NOT NULL DEFAULT 0, fouten INTEGER NOT NULL DEFAULT 0, opvallend INTEGER NOT NULL DEFAULT 0, bugs INTEGER NOT NULL DEFAULT 0, uitkomsten INTEGER NOT NULL DEFAULT 0, demo INTEGER, soorten TEXT, issues TEXT, merk TEXT, bouwjaar TEXT, versie TEXT, adapter TEXT, protocol TEXT, bevindingen TEXT, gearchiveerd TEXT NOT NULL);
@@ -396,3 +400,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_referentie_refid ON referentie ("RefID");
 --  aan (VERBIND_SCHEMA in worker.js); deze regel moet daar letterlijk gelijk
 --  aan blijven — test-verbindprofiel.js vergelijkt de twee.
 CREATE TABLE IF NOT EXISTS verbindprofielen (id INTEGER PRIMARY KEY AUTOINCREMENT, ontvangen TEXT NOT NULL, vin_pseudo TEXT, wmi TEXT, merk TEXT, model TEXT, jaar TEXT, brandstof TEXT, adapter TEXT, protocol TEXT, bits INTEGER, st_hex TEXT, st_ms INTEGER, traagst_ms INTEGER, st_bron TEXT, groep INTEGER, groep_plafond INTEGER, pids_ondersteund INTEGER, reads_per_sec REAL);
+
+-- ═══════════════════════════════════════
+-- Het ritverslag (06-12-2026). Eén rij per rit van de beheerder; het ruwe
+-- verslag staat gzip'd in R2 (ritten/<id>.json.gz) tot de nachtronde het na
+-- 30 dagen weghaalt (ruw_weg). rit_antwoord: per rit per ritvraag de
+-- uitkomst. De Worker maakt beide zelf aan (RIT_SCHEMA in worker.js); deze
+-- regels moeten daar letterlijk gelijk aan blijven — test-ritvragen.js
+-- vergelijkt ze.
+CREATE TABLE IF NOT EXISTS ritverslag (id TEXT PRIMARY KEY, start TEXT NOT NULL, eind TEXT, duur_s INTEGER, ontvangen TEXT NOT NULL, merk TEXT, model TEXT, bouwjaar TEXT, versie TEXT, adapter TEXT, vin TEXT, bytes INTEGER, punten INTEGER, samenvatting TEXT, r2 TEXT, ruw_weg TEXT);
+CREATE INDEX IF NOT EXISTS idx_ritverslag_start ON ritverslag (start);
+CREATE TABLE IF NOT EXISTS rit_antwoord (id TEXT PRIMARY KEY, rit_id TEXT NOT NULL, vraag TEXT NOT NULL, issue TEXT, uitkomst TEXT NOT NULL, reden TEXT, bewijs TEXT, gezet TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_rit_antwoord_vraag ON rit_antwoord (vraag, gezet);

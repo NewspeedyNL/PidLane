@@ -115,26 +115,8 @@ const DRAAI = `(async function(){
     await app.ev(`PLBus.batchZet(3, false); 'ok'`);
 
     console.log('\n── 2. een schone ECU ──');
-    const MARK = `PLBegeleid.markeringen().filter(function(m){ return m.tekst === 'groepsproef klaar'; }).length`;
-    // De meetopdracht voor #333 staat in D1 en wacht op de stap "groepsproef
-    // klaar". Hier gaat een opdracht met alleen die voorwaarde door de échte
-    // keten: lijst() (met een nagemaakt antwoord van de Worker), kies(), en
-    // het oordeel van de testrun met zijn eigen stapcontrole.
-    const STAP = `(async function(){
-      const echt = window.plFetch;
-      const o = { schema: 2, naam: 'groepsproef', sensoren: ['010C'], duurS: 60,
-                  voorwaarden: [{ wat: 'de groepsproef is gedraaid', stap: 'groepsproef klaar' }] };
-      window.plFetch = async function () { return { ok: true, status: 200,
-        json: async function () { return { opdrachten: [{ id: 'gp', naam: 'groepsproef', opdracht: JSON.stringify(o) }] }; } }; };
-      try { await PLOpdracht.lijst(); } finally { window.plFetch = echt; }
-      if (!PLOpdracht.kies('gp')) return 'niet gekozen: ' + PLOpdracht.reden();
-      const n = PLTestrunLive.oordeelNu();
-      const v = ((n.vonnis && n.vonnis.voorwaarden) || []).filter(function (x) { return x.soort === 'stap'; })[0];
-      return v ? v.vervuld : 'geen stap-voorwaarde: ' + n.reden;
-    })()`;
+    const MARK = `PLTestrunLive.markeringen().filter(function(m){ return m.tekst === 'groepsproef klaar'; }).length`;
     toets('vóór de proef: geen markering groepsproef klaar', await app.ev(MARK) === 0);
-    const stapVoor = await app.ev(STAP);
-    toets('en de meetopdracht ziet de stap nog niet', stapVoor === false, String(stapVoor));
     const a = JSON.parse(await app.ev(DRAAI));
     toets('de proef liep door', !a.uit.afgebroken, a.uit.afgebroken);
     toets('hij hield de bus vast terwijl hij mat', a.eigenaar === 'groepsproef', 'eigenaar: ' + a.eigenaar);
@@ -153,8 +135,6 @@ const DRAAI = `(async function(){
     // De meetopdracht voor #333 wacht op deze stap (voorwaarde `stap`). Via de
     // echte _stapGezet, zodat een andere tekst hier ook rood wordt.
     toets('na de proef: één markering groepsproef klaar', await app.ev(MARK) === 1, 'aantal: ' + await app.ev(MARK));
-    const stapNa = await app.ev(STAP);
-    toets('en de meetopdracht ziet de stap nu wel', stapNa === true, String(stapNa));
     toets('de proef zette zelf niets: groep 3, niet vastgezet', a.groep === 3 && a.vast === false, 'groep ' + a.groep + ', vast ' + a.vast);
     await app.ev(`PLAdapter.open(); 'ok'`);
     const tekst = await app.ev(`document.getElementById('plAdapterBody').textContent`);

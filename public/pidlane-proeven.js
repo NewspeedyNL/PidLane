@@ -28,10 +28,8 @@ window.PLProevenB5 = function (T) {
   const _opruimOntdubbel = T._opruimOntdubbel;
   const _plScrollRestOnder = T._plScrollRestOnder;
   const _stapGezet = T._stapGezet;
-  const _verzendOpdracht = T._verzendOpdracht;
   const _wacht = T._wacht;
   const _zonderSporen = T._zonderSporen;
-  const begeleidStart = T.begeleidStart;
   const markeringen = T.markeringen;
   const plOnderrandOordeel = T.plOnderrandOordeel;
   const testrunTekst = T.testrunTekst;
@@ -177,26 +175,6 @@ const PROEVEN_B5 = [
       if (typeof plStilteTerug !== 'function' || !/stilteBegin/.test(String(plStilteTerug))) return { staat: 'FOUT', detail: 'plStilteTerug roept stilteBegin niet aan — oude pidlane-plload.js (herladen?)' };
       var log = PLVerbind.stapLog ? PLVerbind.stapLog() : [];
       return { staat: 'OK', detail: 'stappen nu: ' + log.length + ' · rij: drie keer contact uit en weer aan (20–90 s); opdracht 41 hoort gesloten te eindigen' };
-    }
-  },
-
-  // ── Meetcoach als tip over elk scherm, en het ritverslag naar D1 (22-11-2026) ──
-  {
-    issue: '#509',
-    naam: 'Meetproeven zonder gedoe: één tip over elk scherm met Gedaan en Niet nu, aftellen bij contact uit, en waarom een proef niet af kwam naar D1',
-    waarom: 'De balk stond alleen in Live. Op 16 t/m 22-11 kwamen de opdrachten 41, 44 en 45 nooit in D1, en op 21-11 stond het contact 148 s uit terwijl 41 om 20–90 s vroeg.',
-    proef: async function () {
-      var M = window.PLMeetcoach;
-      if (!M || typeof M.tipVoor !== 'function' || typeof M.tipGedaan !== 'function')
-        return { staat: 'FOUT', detail: 'PLMeetcoach zonder tip — pidlane-meetcoach.js niet vers geladen (herladen?)' };
-      var T0 = 1e9, p = { acties: [{ soort: 'contact', actief: true, tel: 30, tekst: 'x' }] };
-      var t = M.tipVoor(p, { toestand: 'contact-uit', sinds: T0 - 12000 }, { nu: T0, ritS: 400, gedaan: { contact: true } });
-      if (!t || !/nog 18 s/.test(t.tekst)) return { staat: 'FOUT', detail: 'contact uit telt niet af: ' + JSON.stringify(t) };
-      if (M.tipVoor(p, { toestand: 'stil', sinds: T0 - 10000 }, { nu: T0, ritS: 60 }) !== null) return { staat: 'FOUT', detail: 'stilstandtip in de eerste minuut' };
-      if (typeof connected === 'undefined' || !connected || (typeof demoMode !== 'undefined' && demoMode))
-        return { staat: 'LET OP', detail: 'niet verbonden: de regels kloppen, de rit niet gemeten · rij: gewoon rijden in Slim visueel; na 5 min bij een stop komt de tip "contact even uit", tik Gedaan, zet uit, volg het aftellen en zet weer aan' };
-      var s = M._staat();
-      return { staat: s.geladen ? 'OK' : 'LET OP', detail: (s.geladen ? 'opdrachten geladen' : 'opdrachten nog niet geladen') + ' · tip nu: ' + (s.tip ? s.tip.tekst : 'geen') + ' · gedaan: ' + (Object.keys(s.tipGedaan).join(', ') || 'niets') };
     }
   },
 
@@ -403,25 +381,6 @@ const PROEVEN_B5 = [
       if (a !== null && typeof a !== 'number') return { staat: 'FOUT', detail: 'de telling geeft geen getal of null: ' + a };
       if (a !== null && b < a) return { staat: 'FOUT', detail: 'de telling zakte tussen twee lezingen: ' + a + ' → ' + b };
       return { staat: 'ok', detail: a === null ? 'nog geen trimmonsters deze sessie' : a + ' deelmonsters, stabiel' };
-    }
-  },
-
-  // ── Meetcoach meldt het verloop van alle meetproeven in het logboek (17-11-2026) ──
-  {
-    issue: '—',
-    naam: 'De meetcoach zegt in het logboek welke voorwaarde vervuld raakt en welke proef sluit, en bij niets af per proef waarom',
-    waarom: 'Op 17-11 liep een meetrit van 13 min met ~20 logregels: niet na te gaan waarom geen enkele van de 8 opdrachten sloot.',
-    proef: async function () {
-      if (!window.PLMeetcoach || typeof PLMeetcoach.verloop !== 'function' || typeof PLMeetcoach.standRegels !== 'function')
-        return { staat: 'LET OP', detail: 'PLMeetcoach.verloop ontbreekt — meetcoach niet geladen of oude versie (herladen?)' };
-      var op = function (st, vv) { return { naam: 'proef', opdracht: { naam: 'proef' }, vonnis: { staat: st, reden: 'r', voorwaarden: vv.map(function (x) { return { wat: 'w', vervuld: x }; }) } }; };
-      var a = PLMeetcoach.verloop(null, [op('nog niet', [false])]);
-      var b = PLMeetcoach.verloop(a.stand, [op('gesloten', [true])]);
-      if (a.regels.length !== 0) return { staat: 'FOUT', detail: 'de eerste tik schrijft al veranderingen' };
-      if (b.regels.length !== 2) return { staat: 'FOUT', detail: 'voorwaarde + sluiten gaven ' + b.regels.length + ' regels in plaats van 2' };
-      var sr = PLMeetcoach.standRegels([op('nog niet', [false])]);
-      if (sr.open.length !== 1) return { staat: 'FOUT', detail: 'een open proef staat niet met zijn reden in de stand' };
-      return { staat: 'ok', detail: 'verloop en stand doen wat ze moeten' };
     }
   },
 
@@ -1661,25 +1620,6 @@ const PROEVEN_B5 = [
     }
   },
 
-  // ── Meetcoach: voortgang en keuze (25-10-2026) ──
-  {
-    issue: 'meetcoach',
-    naam: 'De meetcoach toont stap x van y, hoe lang nog, en laat je kiezen of doorschuiven',
-    waarom: 'Na de eerste rit op 25-10: "gewoon doorrijden" zei niet hoe lang nog, en bij meerdere stappen was er geen Volgende of lijst.',
-    proef: async function () {
-      var M = window.PLMeetcoach;
-      if (!M || typeof M.stappen !== 'function' || typeof M.volgende !== 'function') return { staat: 'FOUT', detail: 'PLMeetcoach.stappen/volgende ontbreken — oude pidlane-meetcoach.js (herladen?)' };
-      var o = function (n, vw, w) { return { naam: n, opdracht: { naam: n, voorwaarden: vw }, vonnis: { staat: 'nog niet', voorwaarden: w.map(function (x) { return { vervuld: false, waarde: x }; }) } }; };
-      var p = M.plan([o('A', [{ toestand: 'contact-uit', minS: 20, maxS: 90 }], [null]), o('B', [{ toestand: 'stil', minS: 30 }], [null]),
-        o('C', [{ toestand: 'rijden', minS: 600 }], [450])], null);
-      var h = M.balkHtml(p, { huidig: 'stil' });
-      if (!/Stap 2 van 2/.test(h)) return { staat: 'FOUT', detail: 'een gekozen stap staat niet als "Stap 2 van 2" in de balk' };
-      if (!/nog 2:30/.test(h)) return { staat: 'FOUT', detail: '7,5 van 10 min rijden toont niet "nog 2:30"' };
-      var s = M._staat();
-      return { staat: 'OK', detail: s.keuze ? 'deze rit: ' + Math.round(s.keuze.duurS / 60) + ' min' + (s.ritStart ? ', ' + Math.floor((Date.now() - s.ritStart) / 60000) + ' min onderweg' : '') : 'nog geen rit gekozen' };
-    }
-  },
-
   // ── Modeljaar uit een Europese VIN (25-10-2026) ──
   {
     issue: '#617',
@@ -1692,23 +1632,6 @@ const PROEVEN_B5 = [
       if (na !== '1990') return { staat: 'FOUT', detail: 'Ford 1FAPP3640L… geeft ' + na + ' in plaats van 1990: de regel voor Noord-Amerika is weg' };
       var v = (window.vehicleInfo && vehicleInfo.vin) || '';
       return { staat: 'OK', detail: 'Clio 2020, Ford 1990' + (v.length === 17 ? ' — deze auto: ' + (decodeVIN(v).year || 'geen jaarcode') : '') };
-    }
-  },
-
-  // ── Meetcoach (24-10-2026) ──
-  {
-    issue: 'meetcoach',
-    naam: 'De meetcoach laadt alle opdrachten, telt ongekeurd als auto en zet één actie in Live',
-    waarom: 'Op 24-10 werd niets meer vanzelf groen: de lijst, de sensoren, de keuring en het verzenden waren alle vier handwerk geworden.',
-    proef: async function () {
-      var M = window.PLMeetcoach;
-      if (!M || typeof M.plan !== 'function') return { staat: 'FOUT', detail: 'PLMeetcoach ontbreekt — pidlane-meetcoach.js niet geladen (herladen?)' };
-      if (!window.PLOpdracht || typeof PLOpdracht.opstelling !== 'function' || typeof PLOpdracht.zetSensorenAlle !== 'function')
-        return { staat: 'FOUT', detail: 'PLOpdracht.opstelling/zetSensorenAlle ontbreken — oude pidlane-opdracht.js (herladen?)' };
-      if (PLOpdracht.opstelling('bestaat-niet') !== 'auto') return { staat: 'FOUT', detail: 'een ongekeurde opstelling telt niet als auto' };
-      var p = M.plan(PLOpdracht.oordeelAlle(), M._staat().keuze);
-      var a = p.acties.filter(function (x) { return x.actief; })[0];
-      return { staat: 'OK', detail: p.klaar + ' klaar, ' + p.open + ' bezig, ' + p.uitgesloten + ' niet voor deze rit' + (a ? ' — nu: ' + a.tekst : '') + (M._staat().verzondenN ? ', ' + M._staat().verzondenN + ' verzonden' : '') };
     }
   },
 
@@ -1788,43 +1711,14 @@ const PROEVEN_B5 = [
     }
   },
 
-  // ── Meetopdrachten in het verslag (23-10-2026) ──
-  {
-    issue: '#599',
-    naam: 'Het verslag zegt per meetopdracht wat de rit ervan vindt; een uitkomst gaat als voorlopig naar de second opinion, en een te lange periode telt niet',
-    waarom: 'Op 23-10 stond na twintig minuten rijden nergens of #594 een antwoord had opgeleverd, en één fout in de bediening (contact te lang uit) werd een FOUT over de auto.',
-    proef: async function () {
-      if (!window.PLTestrunLive || typeof PLTestrunLive.oordeelAlle !== 'function') return { staat: 'FOUT', detail: 'PLTestrunLive.oordeelAlle ontbreekt (herladen?)' };
-      if (!window.PLOpdracht || typeof PLOpdracht.bewijs !== 'function' || typeof PLOpdracht.stuurUitkomst !== 'function')
-        return { staat: 'FOUT', detail: 'PLOpdracht.bewijs/stuurUitkomst ontbreken — oude pidlane-opdracht.js (herladen?)' };
-      if (!window.PLToeschouwer || typeof PLToeschouwer.periodenS !== 'function' || typeof PLToeschouwer.nieuwePoging !== 'function')
-        return { staat: 'FOUT', detail: 'PLToeschouwer kent geen perioden — oude pidlane-toeschouwer.js (herladen?)' };
-      // Gedrag op een eigen kern: 95 s contact uit is één periode, geen som.
-      var K = PLToeschouwer._kern, k = K.maak(), t = 1e6, i;
-      for (i = 0; i < 95; i++) K.stap(k, { verbonden: true, kmh: 0, contactStil: true }, t += 1000);
-      for (i = 0; i < 6; i++) K.stap(k, { verbonden: true, kmh: 0 }, t += 1000);
-      var ps = K.perioden(k, 'contact-uit', 0);
-      if (ps.length !== 1 || ps[0] < 90) return { staat: 'FOUT', detail: 'de toeschouwer ziet geen periode van 95 s maar ' + JSON.stringify(ps) };
-      var alle = PLTestrunLive.oordeelAlle();
-      if (!alle.length) return { staat: 'LET OP', detail: 'geen meetopdrachten opgehaald — het blok MEETOPDRACHTEN is niet na te gaan' };
-      var t = testrunTekst();
-      if (t.indexOf('MEETOPDRACHTEN (' + alle.length + ')') < 0) return { staat: 'FOUT', detail: alle.length + ' opdracht(en), maar het verslag heeft geen blok MEETOPDRACHTEN' };
-      var open = alle.filter(function (r) { return r.afgerond && !r.alVerzonden; }).map(function (r) { return r.naam; });
-      return open.length
-        ? { staat: 'LET OP', detail: open.length + ' afgerond maar niet verzonden: ' + open.join('; ') + ' — Meetkamer → Verzend alle afgeronde' }
-        : { staat: 'OK', detail: alle.length + ' opdracht(en) in het verslag, niets afgerond dat nog wacht' };
-    }
-  },
-
   // ── Meetproeven: de toeschouwer en de keuring van de opstelling (23-10-2026) ──
   {
     issue: '#594',
-    naam: 'De toeschouwer ziet stilstand, rijden, contact uit en helling, en een ongekeurde opstelling telt niet als antwoord',
+    naam: 'De toeschouwer ziet stilstand, rijden, contact uit en helling, en een meetgat telt niet als stilstand',
     waarom: 'Een uitkomst was vaak fout door de proef zelf, en een vergeten handmatige stap hield een proef op NOG NIET.',
     proef: async function () {
       var T = window.PLToeschouwer;
       if (!T || typeof T.stand !== 'function') return { staat: 'FOUT', detail: 'PLToeschouwer ontbreekt — pidlane-toeschouwer.js niet geladen (herladen?)' };
-      if (!window.PLOpdracht || typeof PLOpdracht.keuring !== 'function') return { staat: 'FOUT', detail: 'PLOpdracht.keuring ontbreekt — oude pidlane-opdracht.js (herladen?)' };
       // Gedrag op een eigen kern, zodat de echte telling van deze rit blijft staan.
       var K = T._kern, k = K.maak(), t = 1e6, i;
       for (i = 0; i < 6; i++) K.stap(k, { verbonden: true, kmh: 40 }, t += 1000);
@@ -1834,15 +1728,8 @@ const PROEVEN_B5 = [
       K.stap(k, { verbonden: true, kmh: 0, contactStil: true }, t += 1000);
       var ev = k.gebeurtenissen.map(function (e) { return e.soort; }).join(',');
       if (ev !== 'rijden,stil,contact-uit') return { staat: 'FOUT', detail: 'gebeurtenissen: ' + ev };
-      if (!PLOpdracht.keur({ schema: 2, naam: 'x', sensoren: ['010D'], duurS: 60, voorwaarden: [{ wat: 'stil', toestand: 'stil' }] }).ok)
-        return { staat: 'FOUT', detail: 'keur() kent de toestand-voorwaarde niet' };
-      var h = PLOpdracht.herkomst && PLOpdracht.herkomst();
       var st = T.stand();
-      var nu = 'nu ' + (st.toestand || 'onbekend') + ', ' + st.gebeurtenissen.length + ' gebeurtenis(sen) deze sessie';
-      if (!h || !h.id) return { staat: 'LET OP', detail: nu + '; geen meetopdracht gekozen — keuring niet na te gaan' };
-      var kr = PLOpdracht.keuring(h.id);
-      return { staat: kr.staat === 'groen' ? 'OK' : 'LET OP', detail: nu + '; opstelling van "' + h.naam + '": ' + kr.staat +
-        (kr.staat === 'groen' ? '' : ' — de uitkomst gaat als proefopstelling mee. Kijk hem na in de meetkamer en zet hem op groen.') };
+      return { staat: 'OK', detail: 'nu ' + (st.toestand || 'onbekend') + ', ' + st.gebeurtenissen.length + ' gebeurtenis(sen) deze sessie — ze gaan mee in het ritverslag' };
     }
   },
 
@@ -3249,8 +3136,8 @@ const PROEVEN_B5 = [
   // ── #443 ronde 2: de rit als meting, en de meetproef kan meten ──
   {
     issue: '#443',
-    naam: 'Verzamelscherm: een rit telt als meting, en de meetproef kan zijn tellers lezen',
-    waarom: 'Na een rijtest of een ritrapport komt de uitslag uit de rit zelf; de meetproef van #443 leest verzamel-* via PLOpdracht.',
+    naam: 'Verzamelscherm: een rit telt als meting, en het ritverslag neemt zijn tellers mee',
+    waarom: 'Na een rijtest of een ritrapport komt de uitslag uit de rit zelf; het ritverslag neemt verzamel-* mee als app-maat.',
     proef: async function () {
       var V = window.PLVerzamel;
       if (!V || !V.vanBron || !V.rijSecUit) return { staat: 'FOUT', detail: 'PLVerzamel mist vanBron of rijSecUit — pidlane-verzamel.js is niet de nieuwe' };
@@ -3261,10 +3148,10 @@ const PROEVEN_B5 = [
       var sam = V.vanBron({ hist: { '010D': snel, '0105': kw } });
       var r = (sam && sam.rijen || []).filter(function (x) { return x.pid === '0105'; })[0];
       if (!r || r.oordeel !== 'afwijkend') return { staat: 'FOUT', detail: 'de koelwaterpiek in de rit werd ' + (r ? r.oordeel : 'niet gezien') };
-      var O = window.PLOpdracht;
-      if (!O || !O.appMaten) return { staat: 'LET OP', detail: 'PLOpdracht ontbreekt — de meetproef is hier niet na te gaan' };
-      var mist = ['verzamel-uitslagen', 'verzamel-afwijkend', 'verzamel-na-rit', 'verzamel-hergebruik'].filter(function (n) { return O.appMaten().indexOf(n) < 0; });
-      if (mist.length) return { staat: 'FOUT', detail: 'de meetopdracht kent ' + mist.join(', ') + ' niet' };
+      var O = window.PLRitverslag;
+      if (!O || !O.maatNamen) return { staat: 'FOUT', detail: 'PLRitverslag ontbreekt — pidlane-ritverslag.js niet geladen (herladen?)' };
+      var mist = ['verzamel-uitslagen', 'verzamel-afwijkend', 'verzamel-na-rit', 'verzamel-hergebruik'].filter(function (n) { return O.maatNamen().indexOf(n) < 0; });
+      if (mist.length) return { staat: 'FOUT', detail: 'het ritverslag kent ' + mist.join(', ') + ' niet' };
       return { staat: 'OK', detail: 'rit: ' + rij + ' s rijdend, piek afwijkend; uitslagen deze sessie: ' + V.maat('verzamel-uitslagen') };
     }
   },
@@ -3918,7 +3805,7 @@ const PROEVEN_B5 = [
   },
 
   // ── De meetrit van 01-10-2026: elke rit-vraag een getal ──
-  // Gedrag in de draaiende app: elke naam op de witte lijst van PLOpdracht
+  // Gedrag in de draaiende app: elke naam op de witte lijst van PLRitverslag
   // geeft in zijn eigen module een getal of null, en de vijf meetopdrachten
   // van deze ronde keuren. Een maat die "undefined" geeft of een module die
   // ontbreekt, laat een opdracht stil op "nog niet" staan, rit na rit.
@@ -3927,16 +3814,16 @@ const PROEVEN_B5 = [
     naam: 'Elke app-maat van de meetrit geeft in de draaiende app een getal of "niet gemeten"',
     waarom: 'Opdracht 17 bleef vier ritten op "nog niet" omdat hij een stap vroeg die niets in de app zet; een app-maat die niet bestaat doet hetzelfde, en dat zie je pas na de rit.',
     proef: async function () {
-      if (!window.PLOpdracht || typeof PLOpdracht.appMaten !== 'function') return { staat: 'FOUT', detail: 'PLOpdracht.appMaten ontbreekt — pidlane-opdracht.js is oud of niet geladen' };
-      const namen = PLOpdracht.appMaten(), kapot = [], gemeten = [];
+      if (!window.PLRitverslag || typeof PLRitverslag.maatNamen !== 'function') return { staat: 'FOUT', detail: 'PLRitverslag.maatNamen ontbreekt — pidlane-ritverslag.js is oud of niet geladen' };
+      const namen = PLRitverslag.maatNamen(), kapot = [], gemeten = [];
       namen.forEach(function (n) {
-        const mod = window[PLOpdracht.appMaatModule(n)];
+        const mod = window[PLRitverslag.maatModule(n)];
         let w;
         try { w = (mod && typeof mod.maat === 'function') ? mod.maat(n) : undefined; }
         catch (e) { w = undefined; console.warn('Blok 5: app-maat ' + n + ' gooide', e); }
         if (w === null) return;
         if (typeof w === 'number' && isFinite(w)) gemeten.push(n + ' ' + w);
-        else kapot.push(n + ' (' + PLOpdracht.appMaatModule(n) + ': ' + (mod ? String(w) : 'module ontbreekt') + ')');
+        else kapot.push(n + ' (' + PLRitverslag.maatModule(n) + ': ' + (mod ? String(w) : 'module ontbreekt') + ')');
       });
       if (kapot.length) return { staat: 'FOUT', detail: kapot.length + ' van ' + namen.length + ' app-maten geven geen getal of null: ' + kapot.join(', ') };
       return namen.length + ' app-maten, ' + gemeten.length + ' deze sessie gemeten' + (gemeten.length ? ': ' + gemeten.join(', ') : '');
@@ -4068,11 +3955,11 @@ const PROEVEN_B5 = [
   // Nu vraagt hij PLPip om de langste periode en het langste gat daarin.
   {
     issue: '#319',
-    naam: 'De meetopdracht leest het kleine venster zelf af (PiP-maten)',
+    naam: 'Het ritverslag leest het kleine venster zelf af (PiP-maten)',
     waarom: 'Vier ritten met beeld-in-beeld bleven op "nog niet" staan: de voorwaarde was een stap die geen knop zet.',
     proef: async function () {
       if (!window.PLPip || typeof PLPip.maat !== 'function') return { staat: 'FOUT', detail: 'PLPip.maat ontbreekt — de opdracht van #319 blijft op nog niet' };
-      if (!window.PLOpdracht || PLOpdracht.appMaten().indexOf('pip-gat-s') < 0) return { staat: 'FOUT', detail: 'pip-gat-s staat niet op de witte lijst van PLOpdracht' };
+      if (!window.PLRitverslag || PLRitverslag.maatNamen().indexOf('pip-gat-s') < 0) return { staat: 'FOUT', detail: 'pip-gat-s staat niet op de witte lijst van PLRitverslag' };
       var langst = PLPip.maat('pip-langst-s'), gat = PLPip.maat('pip-gat-s');
       if (typeof langst !== 'number') return { staat: 'FOUT', detail: 'pip-langst-s geeft ' + langst + ' in plaats van een getal' };
       if (gat === null) return { staat: 'LET OP', detail: 'nog geen minuut in het kleine venster met een verbonden auto (langste ' + langst + ' s). Nodig: tijdens het rijden minstens 2 minuten naar een andere app.' };
@@ -4348,181 +4235,6 @@ const PROEVEN_B5 = [
     }
   },
 
-  // ── de meetopdracht van buiten (#241, 17-09-2026) ──
-  // De lus: de testrun schrijft tijdens de rit naar de logtabel, die tabel
-  // wordt buiten de app gelezen, en daaruit volgt een volgende meting. Zonder
-  // deze proef kost die volgende meting elke keer een deploy naar 100% van
-  // het verkeer.
-  //
-  // Wat er binnenkomt is DATA en geen code: sensoren, een duur, vragen,
-  // drempels, en proeven van de vorm "PID X, maat Y, tussen A en B". Het
-  // keuren gebeurt in pidlane-opdracht.js, vóór er iets mee gebeurt.
-  //
-  // DE UITSLAG GAAT MET NAAM EN AL DE LIVE-LOG IN. Dat is de terugweg: wie de
-  // tabel leest ziet niet alleen dát er gemeten is maar ook WELKE opdracht dat
-  // deed. Zonder die koppeling staan er straks uitslagen in de tabel waarvan
-  // niemand meer weet bij welke vraag ze hoorden.
-  {
-    issue: '#241',
-    naam: 'De meetopdracht van buiten is uitgevoerd',
-    waarom: 'Een opdracht die stil niet aankomt of stil wordt afgekeurd, is een rit die iets anders meet dan er gevraagd is — en dat merk je pas bij het lezen van het verslag.',
-    proef: async function () {
-      if (!window.PLOpdracht || typeof PLOpdracht.haal !== 'function')
-        return { staat: 'FOUT', detail: 'PLOpdracht ontbreekt — dan is er geen weg meer van buiten naar de meting (#241)' };
-
-      if (!PLOpdracht.toggleAan())
-        return { staat: 'LET OP', detail: 'het ophalen van meetopdrachten staat uit in de Config (`feat_opdracht`) — ' +
-          'de testrun draait zoals hij in de build staat. Dat is hier een keuze, geen fout.' };
-
-      var o = null;
-      try { o = await PLOpdracht.haal(); }
-      catch (e) { return { staat: 'FOUT', detail: 'de opdracht kon niet opgehaald worden: ' + ((e && e.message) || e) }; }
-
-      if (!o) {
-        var r = PLOpdracht.reden() || 'onbekend';
-        // Afgekeurd is iets anders dan er-staat-niets. Het eerste is een fout
-        // in wat er klaargezet is en moet opvallen; het tweede is de normale
-        // stand tussen twee rondes in.
-        if (/afgekeurd/i.test(r))
-          return { staat: 'FOUT', detail: 'er stond een opdracht klaar en die is AFGEKEURD — ' + r +
-            '. De rit meet nu dus iets anders dan er in de tabel staat.' };
-        return { staat: 'LET OP', detail: 'geen opdracht uitgevoerd: ' + r };
-      }
-
-      var h = PLOpdracht.herkomst() || {};
-      var kop = '"' + o.naam + '"' + (h.id ? ' (' + h.id + ')' : '') + (o.reden ? ' — ' + o.reden : '');
-
-      // De sensoren van de opdracht moeten aan hebben gestaan; staat er een
-      // pas nú bij, dan is er deze rit over die PID niets gemeten en zegt de
-      // proef dat in plaats van een leeg getal te melden.
-      var laat = PLOpdracht.zetSensoren();
-
-      /* DE TERUGWEG, PLUS HET DRIEWAARDIGE OORDEEL (#257). Tot 18-09 kwamen
-         "niet gemeten" en "gemeten en buiten de band" allebei als een regel in
-         dit verslag, en waren ze daar niet uit elkaar te houden. Juist dat
-         verschil is wat je voor de volgende rit nodig hebt: het eerste zegt
-         "doe het nog eens, maar dan met déze omstandigheid erbij", het tweede
-         zegt "er is iets".
-
-         Van de twintig LET OP-regels op de rit van 18-09 gingen er negen niet
-         over de auto maar over omstandigheden die er niet waren. Die stonden
-         pas in het verslag ná de rit, tussen de rest — als het te laat is.
-
-         Het meten en wegschrijven zelf staat in _verzendOpdracht(): de
-         meetkamer kan dezelfde weg lopen zonder een hele testrun te draaien. */
-      var terug = _verzendOpdracht(o, h);
-      var uitslagen = terug.uitslagen;
-      var vonnis = terug.vonnis;
-      var staart = uitslagen.map(function (u) { return u.naam + ': ' + u.detail; }).join(' | ');
-      var laatst = laat.length ? ' [' + laat.join(', ') + ' stond(en) niet aan en zijn nu pas aangezet — over deze rit zeggen ze niets]' : '';
-      var vw = vonnis.voorwaarden.length
-        ? '  ·  voorwaarden: ' + vonnis.voorwaarden.map(function (v) {
-            return v.wat + ' ' + (v.vervuld === true ? '\u2713' : v.vervuld === null ? '?' : '\u2717'); }).join(', ')
-        : '';
-
-      // De uitkomst per opdracht naar de live-log, met de issues in een eigen
-      // veld. Zo is van buiten te lezen WELKE issues deze sessie een antwoord
-      // kregen, zonder een detailtekst te moeten parsen.
-      _liveSchrijf(vonnis.staat === 'bevinding' ? 'opvallend' : 'info',
-        'opdracht ' + o.naam + ' — uitkomst: ' + vonnis.staat + ' — ' + vonnis.reden,
-        { Outcome: vonnis.staat, Repro: _issuesVan(o) });
-
-      if (!o.proeven.length)
-        return { staat: 'LET OP', detail: kop + ' — de opdracht draagt geen proeven, dus er valt hier niets te toetsen. ' +
-          'De sensoren en de vragen zijn wel gezet.' + vw + laatst };
-
-      if (vonnis.staat === 'bevinding')
-        return { staat: 'FOUT', detail: kop + ' — BEVINDING: ' + vonnis.reden + vw + laatst };
-      if (vonnis.staat === 'nog niet')
-        return { staat: 'LET OP', detail: kop + ' — NOG NIET: ' + vonnis.reden + vw + laatst };
-      return { staat: 'ok', detail: kop + ' — GESLOTEN: alle ' + uitslagen.length + ' binnen de band: ' + staart + vw + laatst };
-    }
-  },
-
-  // ── zegt het scherm hetzelfde als het verslag? (#246, 18-09-2026) ──
-  // De meetkamer tekent de lus terwijl hij loopt. Dat is nuttig zolang hij
-  // hetzelfde zegt als dit verslag, en gevaarlijk zodra dat niet meer zo is:
-  // een scherm dat groen wijst waar blok 5 rood zegt, laat je stoppen met
-  // lezen. Precies de vorm van test-healthgate.js, maar dan waar je naar kijkt.
-  //
-  // DEZE PROEF STAAT NA #241, EN DAT IS GEEN SMAAK. De opdracht wordt pas
-  // opgehaald door de proef van #241 hierboven; stond deze ervóór, dan is er
-  // nog niets geladen en meldt hij elke run "geen opdracht geladen" — precies
-  // wat er in de run van 18-09 18:32 gebeurde, waar hij LET OP gaf terwijl de
-  // opdracht drie regels later gewoon drie uitslagen boekte. Een proef die
-  // altijd hetzelfde zegt, toetst niets.
-  //
-  // test-meetkamer.js toetst de afleiding zonder browser en bproef-meetkamer.js
-  // toetst dat het paneel er werkelijk in hangt. Wat allebei NIET kunnen is dit:
-  // tijdens een échte rit, op de échte meetwaarden, geven de twee dan nog
-  // steeds hetzelfde oordeel? Dat is wat hier gemeten wordt, en het is
-  // goedkoop — beide kanten zijn al berekend.
-  {
-    issue: '#246',
-    naam: 'Het scherm en het verslag geven hetzelfde oordeel',
-    waarom: 'Een tegel die groen wijst waar het verslag rood zegt, is erger dan geen tegel: je stopt met het verslag lezen en meet daarna maanden naast.',
-    proef: async function () {
-      if (!window.PLMeetkamer)
-        return { staat: 'FOUT', detail: 'PLMeetkamer ontbreekt — pidlane-meetkamer.js hangt niet in index.html, dus de lus is tijdens de rit onzichtbaar (#246)' };
-
-      var s = null;
-      try { s = PLMeetkamer.momentopname(); }
-      catch (e) { return { staat: 'FOUT', detail: 'het scherm kon zijn bronnen niet lezen: ' + ((e && e.message) || e) }; }
-
-      if (!s.opdracht)
-        return { staat: 'LET OP', detail: 'geen opdracht geladen, dus er valt hier niets naast elkaar te leggen — ' +
-          'het scherm meldt: ' + (s.reden || 'onbekend') };
-
-      // DE VERGELIJKING. Beide kanten komen uit PLOpdracht.meet(), dus ze
-      // HOREN gelijk te zijn — en juist daarom is een verschil hier een harde
-      // bevinding en geen ruis: het betekent dat er ergens een tweede oordeel
-      // is ontstaan.
-      var scheef = [];
-      s.uitslagen.forEach(function (u) {
-        var m = PLMeetkamer.meter(u);
-        if (m.staat !== u.staat) { scheef.push(u.naam + ': verslag ' + u.staat + ', scherm ' + m.staat); return; }
-        // Een balk zonder waarde en een oordeel mét waarde horen niet samen.
-        var heeftWaarde = (u.waarde !== null && u.waarde !== undefined);
-        if (heeftWaarde && m.pos === null) scheef.push(u.naam + ': er is ' + u.waarde + ' gemeten maar het scherm tekent geen balk');
-        if (!heeftWaarde && m.pos !== null) scheef.push(u.naam + ': niets gemeten maar het scherm tekent wél een balk op ' + m.pos);
-      });
-
-      if (scheef.length)
-        return { staat: 'FOUT', detail: scheef.length + ' proef/proeven worden op het scherm anders getoond dan hier geboekt: ' +
-          scheef.join(' | ') + ' — er is een tweede oordeel ontstaan' };
-
-      // De chips mogen niets tonen dat blok 5 niet dekt.
-      //
-      // DEZE AANROEP HEET SINDS DE HERBOUW `ronde()` EN NIET MEER `issuebaan()`,
-      // en dat verschil kostte een run. Bij het herbouwen van het scherm is de
-      // functie hernoemd; deze regel niet. Geen enkele poort ving dat: node
-      // kent PLMeetkamer niet, en de browserproef draait blok 5 niet. De
-      // eerste die het merkte was de proef zelf, op productie, met
-      // "PLMeetkamer.issuebaan is not a function".
-      //
-      // Dat is precies waar deze proef voor bedoeld is, dus het systeem werkte
-      // — maar een ronde te laat. De les staat in §11: een hernoeming is
-      // mechanisch werk, en mechanisch werk hoort in een eigen commit waarin
-      // je álle aanroepers langsloopt.
-      if (typeof PLMeetkamer.ronde !== 'function')
-        return { staat: 'FOUT', detail: 'PLMeetkamer.ronde() bestaat niet — het scherm en deze proef zijn uit de pas gelopen (#246)' };
-
-      var baan = PLMeetkamer.ronde(s);
-      var chips = baan.deze || [];
-      var bekend = {};
-      s.proeven.forEach(function (p) { if (p.issue) bekend[p.issue] = 1; });
-      (s.opdracht.proeven || []).forEach(function (p) { if (p.issue) bekend[p.issue] = 1; });
-      var verzonnen = chips.filter(function (b) { return !bekend[b.issue]; }).map(function (b) { return b.issue; });
-      if (verzonnen.length)
-        return { staat: 'FOUT', detail: 'het scherm toont ' + verzonnen.length + ' issue(s) die in geen enkele lijst staan: ' +
-          verzonnen.join(', ') + ' — dat is een tweede lijst aan het ontstaan' };
-
-      return { staat: 'ok', detail: s.uitslagen.length + ' proef/proeven en ' + chips.length +
-        ' issue(s) staan op het scherm precies zoals ze hier geboekt worden (' +
-        baan.bewaking + ' meelopend als bewaking)' };
-    }
-  },
-
   // ── na een rendercrash vanzelf opnieuw verbinden (#229, 24-09-2026) ──
   // Drie paden herverbinden vanzelf en alle drie lezen `pl_autoconn`. Tot
   // 24-09 zette niets die vlag, en moest er na elke rendercrash met de hand op
@@ -4590,35 +4302,6 @@ const PROEVEN_B5 = [
       if (h.s > 60)
         return { staat: 'LET OP', detail: 'hervat na ' + h.reden + ', maar dat duurde ' + h.s + ' s (' + hoeLang + ' min geleden) — zonder vragen, wel traag. Kijk in de BT-log welke stap de tijd kostte.' };
       return { staat: 'ok', detail: 'hervat na ' + h.reden + ' in ' + h.s + ' s, zonder één tik, met ' + h.sensoren + ' sensoren uit ' + h.bron + ' (' + hoeLang + ' min geleden).' };
-    }
-  },
-
-  // ── de vragen van een opdracht komen in beeld (#283, 24-09-2026) ──
-  // Tot 24-09 werden ze gekeurd en daarna door niemand gelezen. Nu staan ze
-  // in de meetkamer onder het oordeel, en gaan de antwoorden mee met
-  // verzenden. Deze proef legt het scherm tegen de opdracht die nu gekozen is.
-  {
-    issue: '#283',
-    naam: 'De vragen van de gekozen opdracht staan in de meetkamer',
-    waarom: 'Een vraag die niemand ziet wordt niet beantwoord, en een opdracht die op dat antwoord leunt sluit dan op de getallen alleen — zonder dat iemand het merkt.',
-    proef: async function () {
-      if (!window.PLOpdracht || typeof PLOpdracht.antwoordTekst !== 'function')
-        return { staat: 'FOUT', detail: 'PLOpdracht.antwoordTekst ontbreekt — de antwoorden gaan niet mee naar de tabel (#283)' };
-      if (!window.PLMeetkamer || typeof PLMeetkamer._vragen !== 'function' || typeof PLMeetkamer.antwoord !== 'function')
-        return { staat: 'FOUT', detail: 'de meetkamer kan de vragen niet tonen — ze blijven onzichtbaar zoals vóór #283' };
-      var o = null;
-      try { o = PLOpdracht.actief(); }
-      catch (e) { return { staat: 'FOUT', detail: 'de gekozen opdracht is niet te lezen: ' + ((e && e.message) || e) }; }
-      if (!o) return { staat: 'LET OP', detail: 'er is geen opdracht gekozen — kies er een in de meetkamer om dit te toetsen' };
-      var vr = o.vragen || [];
-      if (!vr.length) return { staat: 'LET OP', detail: '"' + o.naam + '" heeft geen vragen — dan is er niets te tonen, en dat klopt' };
-      var h = PLMeetkamer._vragen({ opdracht: o });
-      var mist = vr.filter(function (v) { return h.indexOf(v.id) < 0; });
-      if (mist.length)
-        return { staat: 'FOUT', detail: mist.length + ' van de ' + vr.length + ' vragen staan niet op het scherm (' +
-          mist.map(function (v) { return v.id; }).join(', ') + ') (#283)' };
-      return { staat: 'ok', detail: 'alle ' + vr.length + ' vragen van "' + o.naam + '" staan in de meetkamer. Nu: ' +
-        PLOpdracht.antwoordTekst(o) + '. Wat er gekozen is gaat mee met verzenden.' };
     }
   },
 
@@ -7683,45 +7366,6 @@ const PROEVEN_B5 = [
     }
   },
 
-  // ── overleeft een markering de volgende ronde? (#255, 18-09-2026) ──
-  // De bedoelde volgorde is meetrit → testrun → toestelronde → testrun, en
-  // juist die maakte de tweede run blind: `begeleidStart()` leegde de lijst.
-  // test-markeringen.js toetst dat zonder browser. Wat die test NIET kan is
-  // dit: draait er nu, op dit toestel, in deze sessie, werkelijk een lijst die
-  // meer dan één ronde draagt?
-  {
-    issue: '#255',
-    naam: 'Een markering zegt uit welke ronde hij komt',
-    waarom: 'Acht proeven lezen deze lijst. Verdwijnt het ronde-veld, dan is filteren per ronde weer giswerk en kan een proef niet zeggen of de stap in de meetrit of in de toestelronde gezet is.',
-    proef: function () {
-      if (!window.PLBegeleid || typeof PLBegeleid.markeringen !== 'function')
-        return { staat: 'FOUT', detail: 'PLBegeleid.markeringen() ontbreekt — dan is er niets om de stappen aan af te meten' };
-
-      var lijst = PLBegeleid.markeringen();
-      if (!lijst.length)
-        return { staat: 'LET OP', detail: 'er staat deze sessie geen enkele markering — er is nog geen begeleide ronde gedraaid. ' +
-          'Niet-aangeboden is iets anders dan niets-gezien (#227).' };
-
-      var zonder = lijst.filter(function (m) { return !m.ronde; });
-      if (zonder.length)
-        return { staat: 'FOUT', detail: zonder.length + ' van de ' + lijst.length + ' markeringen dragen geen ronde: ' +
-          zonder.slice(0, 3).map(function (m) { return m.tekst; }).join(', ') + ' — filteren per ronde is dan giswerk (#255)' };
-
-      var rondes = {};
-      lijst.forEach(function (m) { rondes[m.ronde] = (rondes[m.ronde] || 0) + 1; });
-      var namen = Object.keys(rondes);
-      var staart = namen.map(function (n) { return n + ': ' + rondes[n]; }).join(', ');
-
-      if (namen.length > 1)
-        return { staat: 'ok', detail: lijst.length + ' markeringen uit ' + namen.length + ' rondes (' + staart +
-          ') — de lijst heeft een tweede ronde overleefd, en dat is precies wat op 18-09 misging' };
-
-      return { staat: 'ok', detail: lijst.length + ' markering(en), alle uit ' + namen[0] + ' (' + staart +
-        '). Dat er maar één ronde in staat is geen fout: er is er ook maar één gedraaid. ' +
-        'Draai de toestelronde na de meetrit en deze regel toont er twee.' };
-    }
-  },
-
   // ── blijft de proefwaarde-vlag niet hangen? (#256, 18-09-2026) ──
   // Twee proeven hierboven schieten met opzet onmogelijke waarden in de
   // meetketen. Sinds vandaag zet `_zonderSporen()` daarbij een vlag, zodat die
@@ -7748,42 +7392,6 @@ const PROEVEN_B5 = [
           'de gewone logregels van deze rit komen dan onder een ander nummer te staan dan dit verslag' };
 
       return { staat: 'ok', detail: 'de vlag staat uit en de app-log schrijft onder hetzelfde ritnummer als dit verslag (' + rit + ')' };
-    }
-  },
-
-  // ── spreekt het oordeel zichzelf niet tegen? (#257, 18-09-2026) ──
-  // De opdracht krijgt sinds vandaag een driewaardig oordeel. Dat is winst
-  // zolang het oordeel en de losse uitslagen hetzelfde zeggen — en gevaarlijk
-  // zodra dat niet meer zo is, want dan is er een tweede oordeel ontstaan.
-  // Precies de vorm die #246 bij de meetkamer verbood.
-  {
-    issue: '#257',
-    naam: 'Het oordeel over de opdracht en zijn uitslagen zeggen hetzelfde',
-    waarom: 'Een kop die "gesloten" zegt boven een uitslag die buiten de band viel, laat je stoppen met de uitslagen lezen — en dan meet je daarna maanden naast.',
-    proef: function () {
-      if (!window.PLOpdracht || typeof PLOpdracht.oordeel !== 'function')
-        return { staat: 'FOUT', detail: 'PLOpdracht.oordeel() ontbreekt — het driewaardige oordeel is weg (#257)' };
-
-      var o = PLOpdracht.actief();
-      if (!o)
-        return { staat: 'LET OP', detail: 'er is geen opdracht geladen, dus er valt hier niets naast elkaar te leggen — ' +
-          (PLOpdracht.reden() || 'reden onbekend') };
-
-      var v = PLOpdracht.oordeel(o, _stapGezet);
-      var fout = v.uitslagen.filter(function (u) { return u.staat === 'FOUT'; });
-      var stil = v.uitslagen.filter(function (u) { return u.staat === 'LET OP'; });
-      var mist = v.voorwaarden.filter(function (x) { return x.vervuld !== true; });
-
-      if (v.staat === 'gesloten' && (fout.length || stil.length || mist.length))
-        return { staat: 'FOUT', detail: 'het oordeel zegt "gesloten" terwijl er ' + fout.length + ' buiten de band, ' +
-          stil.length + ' niet-gemeten en ' + mist.length + ' onvervulde voorwaarde(n) staan — er is een tweede oordeel ontstaan' };
-      if (v.staat === 'bevinding' && !fout.length)
-        return { staat: 'FOUT', detail: 'het oordeel zegt "bevinding" terwijl geen enkele uitslag buiten de band viel' };
-      if (v.staat === 'nog niet' && !stil.length && !mist.length)
-        return { staat: 'FOUT', detail: 'het oordeel zegt "nog niet" terwijl alles gemeten is en alle voorwaarden vervuld zijn' };
-
-      return { staat: 'ok', detail: '"' + o.naam + '" → ' + v.staat + ' — ' + v.uitslagen.length + ' uitslag(en) en ' +
-        v.voorwaarden.length + ' voorwaarde(n) zeggen hetzelfde als de kop' };
     }
   },
 
@@ -8163,7 +7771,7 @@ const PROEVEN_B5 = [
       const kop = vs.length + ' rit(ten) afgesloten' + (vs.length ? ' (' + vs.map(function (r) { return r.km + ' km, ' + r.einde + (r.pauzes ? ', ' + r.pauzes + ' pauze' : ''); }).join('; ') + ')' : '') +
         (nu ? ' · lopende rit: ' + nu.stand + (nu.sam ? ', ' + nu.sam.km + ' km' : '') : '');
       if (!vs.length && !nu) return { staat: 'LET OP', detail: 'geen rit deze sessie — rij minstens 0,3 km met een actief voertuig in Mijn voertuigen' };
-      if (!pauzes) return { staat: 'LET OP', detail: kop + ' — nog geen pauze gezien: stop onderweg, motor uit, drie minuten, en rij door (CAMPAGNE)' };
+      if (!pauzes) return { staat: 'LET OP', detail: kop + ' — nog geen pauze gezien: stop onderweg, motor uit, drie minuten, en rij door' };
       return kop + ' · ' + pauzes + ' pauze(s) doorgelopen in dezelfde rit';
     }
   },

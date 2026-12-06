@@ -1877,7 +1877,7 @@ function herbouwKlant(S){
   if(!R || !Object.keys(R).length) return S.herbouw||0;
   return HERBOUW_KLANT.reduce(function(a,k){ return a+(R[k]||0); }, 0);
 }
-/* De app-maten voor PLOpdracht (#338). Opdracht 20 vroeg "bleef het pedaal
+/* De app-maten voor PLRitverslag (#338). Opdracht 20 vroeg "bleef het pedaal
    op de meter?" en kreeg "ja" op een rit zonder de trigger van 28-09: een
    antwoord, geen meting. Onder drie minuten rijdend is er niets gemeten
    (null), zoals ritOordeel() ook LET OP zegt. */

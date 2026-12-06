@@ -1132,7 +1132,7 @@
     _terug: function () { if (_st.bezig) return; _st.fase = 'lijst'; teken(); },
     _vervolg: vervolg,
     _naarLive: function () { naarLive('knop'); },
-    // De app-maten voor PLOpdracht (#376). Null zolang de check nooit vanzelf
+    // De app-maten voor PLRitverslag (#376). Null zolang de check nooit vanzelf
     // doorging: dan is er over de balk niets gemeten.
     maat: function (naam) {
       switch (naam) {

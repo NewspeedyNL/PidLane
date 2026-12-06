@@ -26,10 +26,11 @@
 //   3. geen twee proeven dragen dezelfde naam; het verslag boekt op naam, en
 //      twee regels met dezelfde kop zijn niet uit elkaar te houden
 //   4. de afgeleide dekking noemt elk issue één keer en laat '—' weg
-//   5. CAMPAGNE draagt de afgeleide regel, niet een overgeschreven kopie
+//   (5. viel weg op 06-12-2026, samen met CAMPAGNE: blok 5 draait sindsdien
+//       alleen in CI, en er is geen ritinstructie meer die de dekking noemt.)
 //
-// Wat hier NIET te toetsen valt: of een proef het juiste meet. Dat kan alleen
-// in de app, op een toestel, met een auto eraan — dat is wat blok 5 zelf is.
+// Wat hier NIET te toetsen valt: of een proef het juiste meet. Dat doet blok 5
+// zelf, sinds 06-12-2026 in CI (bproef-blok5.js) en niet meer in de app.
 //
 // Draaien vanuit public/:  node test-blok5lijst.js     (exit 0 = goed)
 // ══════════════════════════════════════════════════════════════════
@@ -63,7 +64,7 @@ function laad() {
   s.PLBus = { stats: function () { return { belasting: 70, perSec: 5, venGemMs: 120, foutPct: 0 }; } };
   s.PLLoad = { staat: function () { return { mult: 1, tempoPct: 100 }; }, cfg: {} };
   vm.createContext(s);
-  // De proeven van blok 5 staan sinds 08-11-2026 in een eigen bestand (#690); CAMPAGNE leest ze bij het laden.
+  // De proeven van blok 5 staan sinds 08-11-2026 in een eigen bestand (#690).
   vm.runInContext(fs.readFileSync(require('path').join(__dirname, 'pidlane-proeven.js'), 'utf8'), s, { filename: 'pidlane-proeven.js' });
   vm.runInContext(fs.readFileSync('pidlane-ritwaarnemer.js', 'utf8'), s, { filename: 'pidlane-ritwaarnemer.js' });
   vm.runInContext(fs.readFileSync('pidlane-testrun.js', 'utf8'), s, { filename: 'pidlane-testrun.js' });
@@ -113,16 +114,6 @@ eis(ruw.length > dekking.length, 'de lijst bevat meer issue-vermeldingen (' + ru
 dekking.forEach(function (q) {
   eis(ruw.indexOf(q) !== -1, 'dekking-issue ' + q + ' komt uit de lijst');
 });
-
-console.log('5. CAMPAGNE draagt de afgeleide regel');
-const regels = (s.PLBlok5.campagne() || {}).vragen || [];
-const dekregel = regels.filter(function (r) { return typeof r === 'string' && r.indexOf('BLOK 5 DEKT DEZE RONDE') === 0; })[0];
-eis(!!dekregel, 'CAMPAGNE noemt wat blok 5 deze ronde dekt');
-if (dekregel) {
-  dekking.forEach(function (q) {
-    eis(dekregel.indexOf(q) !== -1, 'CAMPAGNE noemt ' + q + ' — de regel is uit de lijst afgeleid en niet overgeschreven');
-  });
-}
 
 // ── #170 — DE #19-PROEF HIELD EEN LAT DIE NIEMAND MEER HAALT ─────
 // Deze proef eiste tien minuten rijden én vier aanvragers. Sinds #166 sluit de

@@ -105,11 +105,14 @@ done
 # Op verzoek geladen (#690, 08-11-2026): staat bewust niet in index.html,
 # maar dan moet een module hem zelf laden (s.src = '<naam>'), anders is
 # het weer een module die stil ontbreekt.
-# Sinds 15-11-2026 ook de testrun, de meetkamer en de meetcoach: die staan in
-# BESTANDEN van pidlane-testrunlader.js (#690).
-OP_VERZOEK="pidlane-proeven.js pidlane-testrun.js pidlane-meetkamer.js pidlane-meetcoach.js"
+# De testrun staat in BESTANDEN van pidlane-testrunlader.js (#690).
+# Sinds 06-12-2026 laadt de app de proeven van blok 5 niet meer: die draaien
+# alleen nog in CI (bproef-blok5.js laadt ze zelf in de echte app).
+OP_VERZOEK="pidlane-testrun.js"
+ALLEEN_CI="pidlane-proeven.js"
 ontbreekt=""
 for f in pidlane-*.js; do
+  case " $ALLEEN_CI " in *" $f "*) echo "${GROEN}  ok${UIT}  $f draait alleen in CI"; continue ;; esac
   case " $OP_VERZOEK " in
     *" $f "*)
       if grep -q "src = '$f'" pidlane-*.js || grep -q "BESTANDEN = \[.*'$f'" pidlane-testrunlader.js; then echo "${GROEN}  ok${UIT}  $f laadt op verzoek"

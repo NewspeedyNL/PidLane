@@ -1955,7 +1955,7 @@ function closeConnOv(){
 <script src="pidlane-bulkvenster.js"></script><!-- leest de bulk-opname terug en trekt er conclusies uit — vereist ná pidlane-bulk.js -->
 <script src="pidlane-export.js"></script><!-- opslaan: keuze tekst/PDF + gedeelde huisstijl -->
 <script src="pidlane-ritwaarnemer.js"></script><!-- PLBudget, PLRit en de gat-duidingen (#690): draaien vanaf het laden, ook zonder testrun; vóór pidlane-testrun.js -->
-<script src="pidlane-testrunlader.js"></script><!-- PLTestrunLader (#690): testrun, meetkamer en meetcoach pas bij gebruik of voor de beheerder; plaatshouders voor openTestrun e.a. -->
+<script src="pidlane-testrunlader.js"></script><!-- PLTestrunLader (#690): de testrun pas bij gebruik of voor de beheerder; plaatshouders voor openTestrun e.a. -->
 <script src="pidlane-logboek.js"></script><!-- logboek: voegt BT-, app- en PID-logs samen in één tijdlijn -->
 <script src="pidlane-privacy.js"></script><!-- privacy: prominente BT-disclosure vóór connectSerial + verklaring in menu -->
 <script src="pidlane-start.js"></script><!-- startscherm: adapterprofielen, geheugen, cascade-voortgang -->
@@ -1992,8 +1992,8 @@ function closeConnOv(){
 <script src="pidlane-pip.js"></script><!-- PLPip (#228): de meting in beeld houden; moet ná pidlane-uihelpers.js (wikkelt setConn) en ná pidlane-pids.js (wikkelt updPID) -->
 <script src="pidlane-rijmodus.js"></script><!-- PLRijmodus: vier tegels in split-screen naast de kaart; ná pidlane-pip.js (wikkelt updPID/setConn, leest body.pl-pip) en ná pidlane-monitor.js (wikkelt PLMon._event) -->
 <script src="pidlane-render.js"></script><!-- PLRender (#229): meldt na een herstart of er een rendercrash aan voorafging; na pidlane-auth.js (log) -->
-<script src="pidlane-opdracht.js"></script><!-- PLOpdracht (#241): de meetopdracht voor de volgende testrun, als DATA uit Airtable; keurt zelf wat er binnenkomt en wordt alleen door de testrun gebruikt -->
-<script src="pidlane-toeschouwer.js"></script><!-- PLToeschouwer: stilstand, rijden, contact uit en helling als gebeurtenissen; markeert ze voor de beheerder zodat een meetproef vanzelf doorstapt — ná pidlane-opdracht.js, leest PLContact en PLTelemetrie bij elke tik -->
+<script src="pidlane-toeschouwer.js"></script><!-- PLToeschouwer: stilstand, rijden, contact uit en helling als gebeurtenissen; markeert ze voor de beheerder en meldt ze aan het ritverslag — leest PLContact en PLTelemetrie bij elke tik -->
+<script src="pidlane-ritverslag.js"></script><!-- PLRitverslag: elke rit van de beheerder (gebeurtenissen, log, PID-reeksen, app-maten) als één verslag naar /rit/verslag; de worker beoordeelt de ritvragen achteraf -->
 <script src="pidlane-bron.js"></script><!-- PLBron (#242): op welke bron draait deze app — banner bij een preview, wisselknop in het Admin-menu -->
 <script src="pidlane-inrichten.js"></script><!-- PLInrichten: de setup-wizard na de eerste verbinding per voertuig; roept PLGarage, PLDash, PLRond, PLVisProfiel, PLSchema en measureConnSpeed aan -->
 <script src="pidlane-help-inhoud.js"></script><!-- PL_HULP: de tekst van de handleiding — alleen data, bijhouden zie de kop van het bestand -->
