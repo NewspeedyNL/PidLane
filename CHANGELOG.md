@@ -15,6 +15,11 @@
    • 11 proeven bijgewerkt: 7 toetsten gedrag van vóór #729/#532/acht weergaven/alle timers aan PLRust, 4 misten LET OP zonder login of testrunpaneel
    • #256 sessieproef: zonder lopende testrun LET OP (leunde op een bijwerking van de live-logproef)
    • BEKEND_ROOD in bproef-blok5.js is leeg
+ 06-12-2026 — CI: label `kort` voor kleine PR's
+ ═════════════════════════════════════════════════════
+   • Nieuw: kort-besluit.js (+ test-kort.js, 4 mutaties); job "kort of vol" in tests.yml
+   • Met `kort` draait de tegenproef --sinds de basis i.p.v. acht volle delen; plcheck, browserproeven en sleutelscan blijven vol
+   • Workflow, worker.js, index.html, pidlane.css en testgereedschap: altijd vol
 
  ═════════════════════════════════════════════════════
  06-12-2026 — Ritverslag en ritvragen vervangen meetopdrachten, meetcoach, meetkamer en campagne
