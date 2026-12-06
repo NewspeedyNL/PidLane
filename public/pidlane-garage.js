@@ -1149,19 +1149,32 @@
     _peil = r.st;
     if (r.anker) schrijf(peilSleutel(v.id), r.anker);
     if (r.sprong) tankVraag(v, r.sprong);
+    if (r.geen) tankLog('sprong ' + r.geen.voor + ' → ' + r.geen.na + ' %, geen vraag', r.geen.reden === 'geleerd' ? 'onder de geleerde drempel ' + r.geen.drempel : 'peil zakte terug (helling), drempel ' + r.geen.drempel);
+  }
+  /* #773: elke tankbeslissing laat een spoor na, alleen voor de beheerder
+     (zoals de toeschouwer), zodat de meetproef van #667 iets af te rekenen heeft. */
+  function tankLog(tekst, opm) {
+    try {
+      if (typeof isAdmin !== 'function' || !isAdmin() || typeof plMarkeer !== 'function') return;
+      plMarkeer('tankvraag: ' + tekst, opm);
+    } catch (e) { console.warn('PLGarage: tanklog (#773)', e); }
   }
   async function tankVraag(v, s) {
     var vraag = '⛽ Getankt? Het brandstofpeil ging van ' + Math.round(s.voor) + ' % naar ' + Math.round(s.na) + ' %.\n\nWil je de tankbeurt invullen? De app heeft het peil en zijn eigen bereikschatting al.';
     var ja = false;
+    tankLog('gesteld, ' + s.voor + ' → ' + s.na + ' %', 'sprong ' + s.sprong);
     try { ja = (typeof plBevestig === 'function') ? await plBevestig(vraag, 'Invullen', 'Nee, niet getankt', '⛽ Tankbeurt') : false; }
     catch (e) { console.warn('PLGarage: tankvraag', e); }
     try { if (PLTank.telVraag) PLTank.telVraag(s, ja); } catch (e) { console.warn('PLGarage: tankvraag niet geteld (#667)', e); }
     if (!ja) {
       // Een "Nee" is een waarneming: dezelfde sprong vraagt op deze auto niet nog eens.
-      if (PLTank.leerNee) schrijf(leerSleutel(v.id), PLTank.leerNee(lees(leerSleutel(v.id), null), s));
+      var geleerd = PLTank.leerNee ? PLTank.leerNee(lees(leerSleutel(v.id), null), s) : null;
+      if (geleerd) schrijf(leerSleutel(v.id), geleerd);
+      tankLog('antwoord nee', geleerd ? 'geleerd: drempel nu ' + geleerd.drempel + ' (nee ×' + geleerd.nee + ')' : 'niets geleerd');
       melding('Oké — geen tankbeurt. Een sprong als deze vraag ik op deze auto niet meer.');
       return;
     }
+    tankLog('antwoord ja', 'formulier geopend');
     var bereik = pv('CA09');
     open(v.id);
     _st.tab = 'tanken'; _st.tankForm = PLTank.uitSprong(s, typeof bereik === 'number' ? bereik : null);

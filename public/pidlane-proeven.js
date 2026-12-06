@@ -38,6 +38,23 @@ window.PLProevenB5 = function (T) {
 
 const PROEVEN_B5 = [
 
+  // ── Tankvraag laat een spoor na (06-12-2026) ──
+  {
+    issue: '#773',
+    naam: 'Een tanksprong die géén vraag wordt, zegt waarom (geleerd of teruggezakt), en vraag en antwoord komen als 📍 tankvraag in de log',
+    waarom: 'Rit 26/27-11: de meetproef van #667 zag beide voorwaarden vervuld, maar de log zei niet of de vraag kwam, bij welke sprong, of waarom niet.',
+    proef: async function () {
+      if (!window.PLTank || typeof PLTank.peilTik !== 'function' || typeof PLTank.leerNee !== 'function') return { staat: 'FOUT', detail: 'PLTank ontbreekt — herladen?' };
+      var d = PLTank.drempelVan(PLTank.leerNee(null, { sprong: 18 })), st = {}, a = { pct: 40, t: 0 }, geen = null, vraag = null, i = 0;
+      var tik = function (kmh, pct) { var r = PLTank.peilTik(st, kmh, pct, 1e6 + (i++) * 1e4, a, d); st = r.st; if (r.anker) a = r.anker; if (r.geen) geen = r.geen; if (r.sprong) vraag = r.sprong; };
+      for (var k = 0; k < 6; k++) tik(50, 40);
+      for (k = 0; k < 5; k++) tik(0, 58);
+      if (vraag) return { staat: 'FOUT', detail: 'de geleerde drempel ' + d + ' liet 18 punt toch vragen' };
+      if (!geen || geen.reden !== 'geleerd') return { staat: 'FOUT', detail: 'geen reden bij een tegengehouden sprong: ' + JSON.stringify(geen) };
+      return { staat: 'OK', detail: 'sprong 40 → 58 tegengehouden, reden "' + geen.reden + '" (drempel ' + geen.drempel + ') · rij: contact uit/aan, zoek "📍 tankvraag" in de log' };
+    }
+  },
+
   // ── Kostenkaart: het schema is een doorzichtige auto (26-11-2026) ──
   {
     issue: '—',
