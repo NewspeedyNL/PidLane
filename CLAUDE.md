@@ -111,7 +111,8 @@ eronder en bewaart het antwoord. Er valt niets te starten en niets te keuren.
 
 **Blok 5 draait in CI, niet meer in de app.** `PROEVEN_B5` in
 `pidlane-proeven.js` blijft, en `bproef-blok5.js` draait hem op elke PR in de
-échte app: een FOUT is rood, LET OP niet. Een entry erbij is welkom bij een
+échte app: een FOUT is rood, LET OP niet. Wat op 06-12-2026 al rood stond
+staat bij naam in `BEKEND_ROOD` (#778); repareer je er een, haal hem daar weg. Een entry erbij is welkom bij een
 bevinding die de app zonder auto kan nagaan, maar **niet meer verplicht bij
 elke oplevering**. Elke entry draagt `issue`, `naam`, `waarom` en `proef`;
 schrijf geen opsomming van wat erbij kwam (dat is een vraag voor `git log`).
