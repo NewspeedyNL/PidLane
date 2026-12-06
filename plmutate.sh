@@ -2205,6 +2205,7 @@ MUTATIES=(
 "public/pidlane-auth.js@@  if(!tok || tok===_atGeweigerdToken){@@  if(false){@@test-livelog.js@@zonder sessie wordt de log weer verstuurd, en elke keer een 401"
 "public/pidlane-auth.js@@      if(resp.status===401){ _atGeweigerdToken=tok;@@      if(false){ _atGeweigerdToken=tok;@@test-livelog.js@@na een 401 wordt elke 15 s opnieuw geprobeerd met hetzelfde token"
 "public/pidlane-auth.js@@      if(err && err.demo===true){@@      if(false){@@test-livelog.js@@een demoweigering zet de batch terug, en na de demo gaan de regels alsnog mee"
+"public/pidlane-proeven.js@@      if (typeof window.APP_TOKEN !== 'string' || !window.APP_TOKEN)@@      if (false)@@test-livelog.js@@zonder login staat de live-logproef weer rood op elke CI-run (#778)"
 "public/pidlane-auth.js@@        User:       geenMail(currentUser?.name||''),@@        User:       String(currentUser?.name||''),@@test-logvelden.js@@het e-mailadres van een klant staat weer als User in elke logregel"
 "public/pidlane-auth.js@@    const bericht=mailUit(String(message||'')@@    const bericht=(String(message||'')@@test-logvelden.js@@een e-mailadres in de tekst van een logregel gaat ongezien mee"
 "public/pidlane-veldlab.js@@  try{ kopie=JSON.parse(_vlEmailUitTekst(JSON.stringify(rec))); }@@  try{ kopie=JSON.parse(JSON.stringify(rec)); }@@test-vin-anoniem.js@@een e-mailadres ergens in het veldlabrecord (foutregels, survey) gaat mee in het JSON-blob"
