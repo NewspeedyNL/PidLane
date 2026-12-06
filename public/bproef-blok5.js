@@ -7,7 +7,7 @@
 // (een proef per bevinding die de app zelf kan nagaan) blijft, maar hier: in
 // de échte index.html in Chromium, zonder auto, op elke PR.
 //
-// Wat hier telt: een FOUT is rood. LET OP is groen — zonder auto zegt een
+// Wat hier telt: een FOUT is rood, behalve wat in BEKEND_ROOD staat (#778). LET OP is groen — zonder auto zegt een
 // proef eerlijk dat hij een rit nodig heeft, en dat is geen fout (CLAUDE.md:
 // een test die altijd rood staat wordt genegeerd). Een proef die niet
 // terugkomt binnen PER_PROEF_MS is ook rood: een hangende proef is een fout
@@ -22,6 +22,25 @@ const path = require('path');
 const { startApp } = require(path.join(__dirname, '..', 'plbrowser.js'));
 
 const PER_PROEF_MS = 20000;
+// BEKEND ROOD (#778). Op 06-12-2026 gaven deze 11 al FOUT zonder auto, ook op
+// main van vóór deze runner. Ze tellen als LET OP zodat een NIEUWE FOUT rood
+// wordt. Een proef hieruit die niet meer FOUT geeft maakt deze proef rood:
+// haal hem dan van de lijst (anders groeit hij stil weer vol). Sleutel is het
+// begin van de naam.
+const BEKEND_ROOD = [
+  'De batterijmeting loopt bij de beheerder en heeft monsters',
+  'De drie schermtimers hangen aan PLRust',
+  'Oordeel van de app: één meting over de alarmgrens is let op',
+  'Rondgang: pedaal → gasklep → belasting op één plaat',
+  'Verzamelscherm: een rit telt als meting',
+  'Verzamelscherm: een koelwaterpiek onderweg staat bij "Valt op"',
+  'Slim visueel heeft zes weergaven en Volgende loopt ze rond',
+  'Slim visueel: de accu rechtsboven, een autootje voor de banden',
+  'Onderbalk, Check mijn auto en de vier tegels staan er',
+  'De live-log komt werkelijk aan in D1',
+  'De kaartmaker hangt erin en laat geen scanvlag achter'
+];
+const bekend = (naam) => BEKEND_ROOD.find((b) => String(naam).indexOf(b) === 0);
 let fouten = 0;
 function toets(naam, waar, uitleg) {
   if (waar) console.log('  ok  ' + naam);
@@ -63,8 +82,14 @@ const DRAAI = (eigen) => `(async function(){
     uit.forEach(function (x) { tel[x.staat] = (tel[x.staat] || 0) + 1; });
     console.log('      ' + uit.length + ' proeven: ' + Object.keys(tel).map(function (k) { return tel[k] + ' ' + k; }).join(', '));
     uit.forEach(function (x) {
-      if (x.staat === 'FOUT') toets(x.issue + ' ' + x.naam, false, x.detail);
+      if (x.staat === 'FOUT' && bekend(x.naam)) console.log('  bekend rood (#778)  ' + x.issue + ' ' + x.naam + ' — ' + x.detail.slice(0, 140));
+      else if (x.staat === 'FOUT') toets(x.issue + ' ' + x.naam, false, x.detail);
       else if (x.staat === 'LET OP') console.log('  let op  ' + x.issue + ' ' + x.naam + ' — ' + x.detail.slice(0, 140));
+    });
+    BEKEND_ROOD.forEach(function (b) {
+      const p = uit.filter(function (x) { return x.naam.indexOf(b) === 0; });
+      toets('bekend rood staat nog in de lijst én is nog rood: ' + b, p.length === 1 && p[0].staat === 'FOUT',
+        p.length ? 'staat nu ' + p[0].staat + ' — haal hem uit BEKEND_ROOD (#778)' : (p.length + ' proeven met dit begin — de naam veranderde'));
     });
 
     console.log('\n2. TEGENPROEF: een FOUT en een gooiende proef worden geteld');

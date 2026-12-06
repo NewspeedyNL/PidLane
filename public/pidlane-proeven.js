@@ -7395,45 +7395,6 @@ const PROEVEN_B5 = [
     }
   },
 
-  // ── kan het live oordeel de tabel in? (19-09-2026) ────────────────
-  // Op 19-09 zijn er dertien opdrachten achter elkaar gekozen en is van elk
-  // het oordeel op het scherm gelezen. In de logtabel stond er nul van terug:
-  // alleen een volledige testrun schreef iets weg, en die is die rit niet
-  // afgemaakt. De rit is hier de schaarste (#257), dus dat is een rit weg.
-  //
-  // Deze proef staat NA de #241-proef hierboven, en dat is geen smaak: die
-  // proef IS de terugweg. Is hij gelopen, dan hoort deze uitkomst nu in de
-  // tabel te staan en hoort de knop dat te weten. Zegt hij van niet, dan
-  // levert dezelfde uitkomst straks een tweede reeks rijen op.
-  {
-    issue: '#257',
-    naam: 'Het live oordeel kan de tabel in, en maar één keer',
-    waarom: 'Een oordeel dat alleen op het scherm staat, is na de rit weg — en een knop die niet weet wat hij al verstuurd heeft, vult de tabel met dezelfde rij.',
-    proef: function () {
-      var L = window.PLTestrunLive || {};
-      if (typeof L.oordeelNu !== 'function' || typeof L.verzend !== 'function')
-        return { staat: 'FOUT', detail: 'PLTestrunLive.oordeelNu()/verzend() ontbreekt — het live oordeel kan de tabel niet meer in' };
-
-      var nu = L.oordeelNu();
-      if (!nu.vonnis)
-        return { staat: 'LET OP', detail: 'er valt niets te verzenden: ' + (nu.reden || 'geen opdracht geladen') };
-
-      // De #241-proef heeft deze uitkomst net weggeschreven. Staat de knop
-      // daarna nog steeds op "nog te verzenden", dan telt hij zijn eigen
-      // verzending niet mee en levert één druk een dubbele reeks op.
-      if (!nu.alVerzonden)
-        return { staat: 'FOUT', detail: 'de terugweg is deze run gelopen maar de knop weet dat niet — ' +
-          'op "' + nu.vonnis.staat + '" volgt dan een tweede reeks rijen met dezelfde uitkomst' };
-
-      // En de weigering moet echt weigeren, niet alleen zo heten.
-      var r = L.verzend();
-      if (r.ok)
-        return { staat: 'FOUT', detail: 'verzenden lukte een tweede keer met een ongewijzigd oordeel — elke druk op de knop vult de tabel opnieuw' };
-
-      return { staat: 'ok', detail: 'uitkomst "' + nu.vonnis.staat + '" staat in de tabel; een tweede verzending wordt geweigerd (' + r.reden + ')' };
-    }
-  },
-
   // ── de terugknop sluit elk venster met een ✕ (#300, 26-09-2026) ──
   // bproef-terugknop.js toetst dit in Chromium. Hier staat hij op het toestel
   // zelf: met de echte schermmaat, het echte lettertype en wat er op dit

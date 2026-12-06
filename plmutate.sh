@@ -1404,6 +1404,22 @@ MUTATIES=(
 # meer mogen, of het verkeerde woord op de knop zetten.
 
 "public/pidlane-toeschouwer.js@@          if (van) _sluit(k, van, k.sinds, k.ep);\n          k.ep = 0;@@          if (van) _sluit(k, van, k.sinds, k.ep);@@test-toeschouwer.js@@de lopende periode wordt niet nulgezet: twee korte stiltes tellen als één lange"
+# ── Het ritverslag en de ritvragen (06-12-2026). Wat hier stil mis kan gaan:
+# een verslag van een klant of de demo, het VIN ruw, een waarde die dubbel
+# telt, een tweede verzoek per rit, een vraag die "klaar" zegt ondanks
+# tegenbewijs, een herhaalde upload die oude antwoorden laat staan, en een
+# contact-uit dat als snelheidsgat telt.
+"public/pidlane-ritverslag.js@@    if (!_beheerder()) return;\n    if (_verbonden()) {@@    if (_verbonden()) {@@test-ritverslag.js@@een klant stuurt ook ritverslagen"
+"public/pidlane-ritverslag.js@@ && !(typeof demoMode !== 'undefined' && demoMode); }@@; }@@test-ritverslag.js@@de demo stuurt een ritverslag"
+"public/pidlane-ritverslag.js@@    try { if (typeof _plVinVoorLog === 'function') vin = await _plVinVoorLog(v.vin); }@@    vin = String(v.vin || '');@@test-ritverslag.js@@het VIN gaat ruw in het verslag"
+"public/pidlane-ritverslag.js@@      if (x.t <= (r.laatst[pid] || 0) || x.t < r.start) return;@@      if (x.t < r.start) return;@@test-ritverslag.js@@dezelfde waarde telt bij elke tik opnieuw"
+"public/pidlane-ritverslag.js@@    if (!v || r.verzoek || typeof plBevestig@@    if (!v || typeof plBevestig@@test-ritverslag.js@@meer dan één verzoek per rit"
+"public/pidlane-ritverslag.js@@    var inRit = function (x) { return x && Number(x.t) >= t0; };@@    var inRit = function (x) { return !!x; };@@test-weigerlog.js@@ATST-stappen van vóór de rit gaan mee in het verslag"
+"worker.js@@  if (laatste && laatste.uitkomst === \"tegenbewijs\") stand = \"tegenbewijs\";\n  else if@@  if@@test-ritvragen.js@@een vraag staat op klaar terwijl de laatste rit tegenbewijs gaf"
+"worker.js@@      db.prepare(\"DELETE FROM rit_antwoord WHERE rit_id = ?\").bind(id),\n@@@@test-ritvragen.js@@een herhaalde upload laat de antwoorden van de vorige staan"
+"worker.js@@    if (uit.some(([x, y]) => a >= x - 2 && b <= y + 5)) continue;\n@@@@test-ritvragen.js@@contact uit telt als gat in de snelheid"
+"worker.js@@  if (String(s.r || \"\").toLowerCase() !== \"admin\") return json(@@  if (false) return json(@@test-ritvragen.js@@een klant mag ritverslagen sturen"
+"worker.js@@  if (!RIT_ID.test(id)) return json({ ok: false, error: \"Ongeldig rit-id.\" }, 400);\n  const ruw = @@  const ruw = @@test-ritvragen.js@@een rit-id gaat ongekeurd als R2-sleutel"
 
 # ── Wat er in de logtabel terechtkomt (#256, 18-09-2026). Die tabel is sinds
 # #241 de bron waarop de volgende meetopdracht gebouwd wordt. Deze vijf bouwen

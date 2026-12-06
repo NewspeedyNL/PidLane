@@ -312,6 +312,7 @@
   }
   async function _vraagVerzoek(r) {
     var v = (_verzoeken || [])[0];
+    // Eén verzoek per rit: de enige poort, en hij staat vóór de await.
     if (!v || r.verzoek || typeof plBevestig !== 'function') return;
     r.verzoek = v.vraag;
     var ja = false;
@@ -335,7 +336,7 @@
       if (!_rit) { _rit = nieuw(nu); _gestuurd = nu; _haalVerzoeken(); voegToe(_rit, 'begin', {}, nu); }
       try { bemonster(_rit, (typeof pidHist !== 'undefined') ? pidHist : null); }
       catch (e) { console.warn('Ritverslag: bemonsteren mislukt', e); }
-      if (_stilT && nu - _stilT >= CFG.verzoekNaStilMs && !_rit.verzoek) { _stilT = null; _vraagVerzoek(_rit); }
+      if (_stilT && nu - _stilT >= CFG.verzoekNaStilMs) { _stilT = null; _vraagVerzoek(_rit); }
     } else if (_rit) {
       if (!_weg) _weg = nu;
       else if (nu - _weg >= CFG.eindNaMs) { afronden('verbinding weg'); return; }

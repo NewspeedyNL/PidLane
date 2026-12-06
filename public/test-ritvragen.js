@@ -168,7 +168,12 @@ console.log('\n── de stand over meerdere ritten ──');
   a = await S.handleRitVerslag(req(gz, { 'X-Rit-Id': 'rit-20261206-101500-ffff' }), env);
   toets('een rit-id dat niet klopt met het verslag wordt geweigerd', a.status === 400);
   a = await S.handleRitVerslag(req(gz, { 'X-Rit-Id': '../../apk/pidlane.apk' }), env);
-  toets('een id dat geen rit-id is komt niet bij R2', a.status === 400 && !r2.o['ritten/../../apk/pidlane.apk.json.gz']);
+  // Onderscheidend: het verslag draagt hetzelfde rare id als de kop, dus de
+  // vergelijking kop ↔ verslag houdt hem niet tegen — alleen RIT_ID.
+  const boos = '../../apk/pidlane.apk';
+  const gzBoos = zlib.gzipSync(Buffer.from(JSON.stringify(Object.assign({}, v, { id: boos }))));
+  a = await S.handleRitVerslag(req(gzBoos, { 'X-Rit-Id': boos }), env);
+  toets('een id dat geen rit-id is komt niet bij R2, ook als het verslag hetzelfde zegt', a.status === 400 && !r2.o['ritten/' + boos + '.json.gz'], JSON.stringify(a.body));
   const K = zandbak({ r: 'klant' });
   a = await K.handleRitVerslag(req(gz), env);
   toets('een klant stuurt geen ritverslag', a.status === 403);
