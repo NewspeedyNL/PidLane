@@ -45,7 +45,9 @@ run_worker_first = [
   "/download/*",
   "/version.json",
   "/app-versie",   # deploy-id voor de updatemelding (PLVersie)
-  "/health"
+  "/health",
+  "/beheer",       # de beheerpagina achter de token (06-12-2026)
+  "/beheer/*"
 ]
 
 # ── Welke deploy staat er live (14-11-2026) ────────────────────────────

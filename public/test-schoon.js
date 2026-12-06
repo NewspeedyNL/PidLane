@@ -163,7 +163,8 @@ const BLIJFT = {
 
   // ── De Worker-kant ─────────────────────────────────────────────
   const wortel = path.join(__dirname, '..');
-  const bron = fs.readFileSync(path.join(wortel, 'worker.js'), 'utf8');
+  const bron = fs.readFileSync(path.join(wortel, 'worker.js'), 'utf8')
+  .replace(/^import BEHEER_HTML from .*$/m, 'const BEHEER_HTML = "";'); // de Text-module die wrangler bundelt, kent node niet
   const i = bron.lastIndexOf('export {');
   if (i < 0) throw new Error('export-blok niet gevonden in worker.js');
   const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'schoon-')), 'worker.mjs');

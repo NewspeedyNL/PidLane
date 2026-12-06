@@ -35,7 +35,8 @@ function toets(naam, waar, uitleg) {
   else { console.log('  FOUT ' + naam + (uitleg ? ' — ' + uitleg : '')); fouten++; }
 }
 
-const bron = fs.readFileSync(path.join(__dirname, '..', 'worker.js'), 'utf8');
+const bron = fs.readFileSync(path.join(__dirname, '..', 'worker.js'), 'utf8')
+  .replace(/^import BEHEER_HTML from .*$/m, 'const BEHEER_HTML = "";'); // de Text-module die wrangler bundelt, kent node niet
 async function laadWorker() {
   const i = bron.lastIndexOf('export {');
   if (i < 0) throw new Error('export-blok niet gevonden in worker.js');

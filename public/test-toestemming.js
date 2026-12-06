@@ -35,7 +35,8 @@ function knipUit(bestand, van, tot, wat) {
 
 // ── de Worker: de klasse en de helpers, zonder export ──
 const W = '../worker.js';
-const wBron = fs.readFileSync(path.join(__dirname, W), 'utf8').replace(/\nexport \{[\s\S]*?\};\s*$/, '\n');
+const wBron = fs.readFileSync(path.join(__dirname, W), 'utf8').replace(/\nexport \{[\s\S]*?\};\s*$/, '\n')
+  .replace(/^import BEHEER_HTML from .*$/m, 'var BEHEER_HTML = "";'); // de Text-module die wrangler bundelt, kent node niet
 const wCtx = { console, crypto: require('crypto').webcrypto, URL, TextEncoder, TextDecoder, atob, btoa, Headers: class {}, Request: class {}, Response: class { constructor(b, o) { this.body = b; this.status = (o && o.status) || 200; } static json(b, o) { return new this(b, o); } } };
 vm.createContext(wCtx);
 vm.runInContext(wBron + '\n;this.RemoteSessionDO=RemoteSessionDO;this.verzoekNiveauW=verzoekNiveau;this.verzoekToegestaanW=verzoekToegestaan;this.naVerbreken=toestemmingNaVerbreken;this.VSTATE_MAX=VSTATE_MAX;', wCtx);

@@ -14,6 +14,20 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 06-12-2026 — beheer.html via de Worker in plaats van `npm run admin`
+
+`npm run admin` faalde in de praktijk op de map: wie niet ín de repo stond,
+kreeg `Missing script: "admin"`, en op de telefoon was er geen repo. De pagina
+terugzetten in `public/` draait de verhuizing van 25-08 terug (de endpoints in
+de etalage). Daarom serveert de Worker hem op `/beheer`, maar pas na de token:
+zonder token komt er alleen een tokenveld over de lijn. De cookie is een
+HMAC over de vervaltijd met `SESSION_SECRET` — geen opslag nodig, en een
+gewijzigd geheim maakt elke cookie meteen ongeldig. De token zelf gaat via
+`sessionStorage` naar de pagina, omdat alle `/admin/*`-routes hem nog als
+`X-Admin-Token` verwachten; die routes ombouwen naar de cookie was een
+grotere wijziging dan nodig.
+
+
 ## 06-12-2026 — De 11 bekend-rode blok 5-proeven waren geen appfouten (#778)
 
 Geen van de elf was een fout in de app. Zeven toetsten gedrag dat sindsdien

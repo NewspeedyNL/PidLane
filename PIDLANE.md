@@ -500,6 +500,7 @@ als een routingfout):
 | `/api/config` | de app-instellingen: GET voor elke ingelogde sessie, POST alleen beheer. Sinds 01-10-2026 in D1 (`app_config`, `CONFIG_SCHEMA` = `schema.sql`); de Worker zette AppConfig één keer zelf over uit Airtable en noteert dat in `d1_overzet`. Test: `test-appconfig.js` |
 | `/proxy` | generieke uitgaande proxy (RDW/NHTSA), whitelist op host |
 | `/download/*`, `/version.json` | APK uit R2 |
+| `/beheer` | de beheerpagina (`admin/beheer.html`, als tekst ingebundeld) — alleen na `ADMIN_TOKEN` via een formulier, dan een HttpOnly-cookie van 12 uur; zonder token alleen een tokenveld. `POST /beheer/uit` wist de cookie |
 | `/health` | statuscheck |
 
 **De adminbrowser — `/admin/tabel` (04-09-2026).** Er waren drie leesroutes

@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 06-12-2026 — Beheerpagina online achter de token: app.pidlane.nl/beheer
+ ═════════════════════════════════════════════════════
+   • Worker serveert admin/beheer.html pas na ADMIN_TOKEN; HttpOnly-cookie 12 uur, Path=/beheer, no-store, noindex; 10 missers/min per IP
+   • beheer.html vult op /beheer zelf adres en token in; Uitloggen wist de cookie
+   • test-beheerroute.js (23 toetsen, 6 mutaties)
+ ═════════════════════════════════════════════════════
  06-12-2026 — Blok 5 in CI zonder bekend rood (#778)
  ═════════════════════════════════════════════════════
    • 11 proeven bijgewerkt: 7 toetsten gedrag van vóór #729/#532/acht weergaven/alle timers aan PLRust, 4 misten LET OP zonder login of testrunpaneel

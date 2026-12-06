@@ -35,6 +35,11 @@
    bestand dat niet bestaat kost een 404 bij elke devtools-sessie en suggereert
    bovendien dat er ergens een originele bron ligt. Die ligt er niet.
    ══════════════════════════════════════════════════════════════════════════ */
+// De beheerpagina als tekst (06-12-2026). wrangler bundelt *.html standaard als
+// Text-module; zo serveert /beheer hem zonder dat hij in public/ (en dus in de
+// etalage) staat. Zie handleBeheer().
+import BEHEER_HTML from "./admin/beheer.html";
+
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
@@ -315,8 +320,10 @@ var RL = {
   // beheer.html schrijfacties, ook de SQL-console van /admin/d1
   codeAccount: { limit: 30, windowMs: 6e4 },
   // meekijk-code per account
-  codeIp: { limit: 200, windowMs: 6e4 }
+  codeIp: { limit: 200, windowMs: 6e4 },
   // meekijk-code per IP (ruim)
+  beheerLogin: { limit: 10, windowMs: 6e4 }
+  // /beheer: tokenpogingen per IP, alleen missers
 };
 async function rlKey(env, scope, id) {
   const raw = scope + ":" + String(id || "unknown").toLowerCase();
@@ -7811,9 +7818,94 @@ function handleAppVersie(env) {
   });
 }
 __name(handleAppVersie, "handleAppVersie");
+// ═════════════════════════════════════════════════════════════════════
+// BEHEER VIA DE WORKER (06-12-2026)
+// ─────────────────────────────────────────────────────────────────────
+// beheer.html stond lokaal (npm run admin), en dat vroeg git, node en een
+// terminal. Nu: https://app.pidlane.nl/beheer. Zonder geldige ADMIN_TOKEN ziet
+// niemand meer dan een tokenveld — de pagina zelf (en dus de lijst endpoints)
+// gaat pas mee na de controle, zoals admin/LEESMIJ.md dat sinds 25-08 wil.
+//   GET  /beheer           geldige cookie → de pagina; anders het tokenveld
+//   POST /beheer           token goed → HttpOnly-cookie (12 u) en terug naar GET
+//   POST /beheer/uit       cookie weg
+// De cookie is een HMAC over de vervaltijd met SESSION_SECRET; hij geeft
+// alleen de HTML. Elke API-route blijft X-Admin-Token eisen.
+var BEHEER_COOKIE = "pl_beheer";
+var BEHEER_DUUR_S = 12 * 3600;
+var BEHEER_KOPPEN = {
+  "Content-Type": "text/html; charset=utf-8",
+  "Cache-Control": "no-store",
+  "X-Robots-Tag": "noindex, nofollow",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "no-referrer"
+};
+function beheerCookieLees(request) {
+  const c = request.headers.get("Cookie") || "";
+  const m = c.match(/(?:^|;\s*)pl_beheer=([^;]+)/);
+  return m ? m[1] : "";
+}
+__name(beheerCookieLees, "beheerCookieLees");
+async function beheerCookieMaak(env, nu) {
+  const tot = Math.floor(nu / 1e3) + BEHEER_DUUR_S;
+  return tot + "." + await hmacSign(env.SESSION_SECRET, "beheer|" + tot);
+}
+__name(beheerCookieMaak, "beheerCookieMaak");
+async function beheerCookieGoed(env, waarde, nu) {
+  const m = String(waarde || "").match(/^(\d{9,12})\.([A-Za-z0-9_-]+)$/);
+  if (!m || !env.SESSION_SECRET) return false;
+  if (Number(m[1]) * 1e3 <= nu) return false;
+  return safeEqual(m[2], await hmacSign(env.SESSION_SECRET, "beheer|" + m[1]));
+}
+__name(beheerCookieGoed, "beheerCookieGoed");
+function beheerPoort(melding) {
+  const fout = melding ? `<p class="f">${melding}</p>` : "";
+  return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>PidLane beheer</title><style>
+body{font-family:system-ui,sans-serif;background:#0f1115;color:#e8e8e8;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}
+form{background:#1a1d24;padding:28px;border-radius:12px;width:min(340px,90vw)}h1{font-size:18px;margin:0 0 16px}
+input{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #333;background:#0f1115;color:#e8e8e8;font-size:15px}
+button{margin-top:14px;width:100%;padding:10px;border:0;border-radius:8px;background:#f59e0b;color:#111;font-weight:600;font-size:15px}.f{color:#f87171;font-size:14px}
+</style></head><body><form method="post" action="/beheer" id="f"><h1>PidLane beheer</h1>${fout}
+<input type="password" name="token" id="t" placeholder="ADMIN_TOKEN" autocomplete="current-password" autofocus>
+<button type="submit">Openen</button></form>
+<script>document.getElementById('f').addEventListener('submit',function(){try{sessionStorage.setItem('pl_beheer_tok',document.getElementById('t').value.replace(/[\\s\\u00a0\\u200b]+/g,''));}catch(e){console.warn('beheer: token niet in sessionStorage',e);}});</script>
+</body></html>`;
+}
+__name(beheerPoort, "beheerPoort");
+async function handleBeheer(request, env, nu) {
+  nu = nu || Date.now();
+  const url = new URL(request.url);
+  const uitCookie = `${BEHEER_COOKIE}=; Path=/beheer; Max-Age=0; HttpOnly; Secure; SameSite=Strict`;
+  if (url.pathname === "/beheer/uit" && request.method === "POST")
+    return new Response(null, { status: 303, headers: { Location: "/beheer", "Set-Cookie": uitCookie, "Cache-Control": "no-store" } });
+  if (url.pathname !== "/beheer") return new Response("Niet gevonden", { status: 404 });
+  if (!env.ADMIN_TOKEN || !env.SESSION_SECRET)
+    return new Response(beheerPoort("De Worker mist ADMIN_TOKEN of SESSION_SECRET."), { status: 500, headers: BEHEER_KOPPEN });
+  if (request.method === "GET") {
+    if (await beheerCookieGoed(env, beheerCookieLees(request), nu)) return new Response(BEHEER_HTML, { headers: BEHEER_KOPPEN });
+    return new Response(beheerPoort(""), { headers: BEHEER_KOPPEN });
+  }
+  if (request.method !== "POST") return new Response("Methode niet toegestaan", { status: 405 });
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const rem = await rateLimit(env, "beheer-login", ip, RL.beheerLogin, false);
+  if (rem.limited) return new Response(beheerPoort("Te veel pogingen. Wacht een minuut."), { status: 429, headers: { ...BEHEER_KOPPEN, "Retry-After": String(rem.retryAfter || 60) } });
+  let token = "";
+  try { token = String((await request.formData()).get("token") || "").replace(/[\s\u00a0\u200b]+/g, ""); }
+  catch (e) { console.warn("beheer: formulier onleesbaar", e); }
+  if (!token || !safeEqual(token, env.ADMIN_TOKEN)) {
+    await rateLimit(env, "beheer-login", ip, RL.beheerLogin, true);
+    return new Response(beheerPoort("Die token klopt niet."), { status: 403, headers: BEHEER_KOPPEN });
+  }
+  const koek = `${BEHEER_COOKIE}=${await beheerCookieMaak(env, nu)}; Path=/beheer; Max-Age=${BEHEER_DUUR_S}; HttpOnly; Secure; SameSite=Strict`;
+  return new Response(null, { status: 303, headers: { Location: "/beheer", "Set-Cookie": koek, "Cache-Control": "no-store" } });
+}
+__name(handleBeheer, "handleBeheer");
+// ── EINDE BEHEER VIA DE WORKER ──
+
 var worker_default = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === "/beheer" || url.pathname.startsWith("/beheer/")) return await handleBeheer(request, env);
     if (request.method === "OPTIONS") {
       if (isRestrictedPath(url.pathname)) return lockOrigin(request, new Response(null, { headers: CORS }));
       return new Response(null, { headers: CORS });

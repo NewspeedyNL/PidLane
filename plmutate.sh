@@ -560,6 +560,12 @@ MUTATIES=(
 # kwam (#83) staat "schrijven: false" twee keer in ADMIN_BRONNEN, en dan bouwt
 # een korter anker niets meer na.
 "worker.js@@bedoeld. Wijzigen doe je op de configkaart.\n    schrijven: false,@@bedoeld. Wijzigen doe je op de configkaart.\n    schrijven: true,@@test-adminbron.js@@AppConfig is hierlangs te schrijven, langs de sleutelkeuring en de JSON-opslag van /api/config heen"
+"worker.js@@  if (Number(m[1]) * 1e3 <= nu) return false;\n  return safeEqual@@  return safeEqual@@test-beheerroute.js@@de beheercookie verloopt nooit: een gestolen cookie geeft voor altijd de pagina"
+"worker.js@@  return safeEqual(m[2], await hmacSign(env.SESSION_SECRET, \"beheer|\" + m[1]));@@  return m[2].length > 10;@@test-beheerroute.js@@elke cookie van de goede vorm opent de beheerpagina, zonder handtekening"
+"worker.js@@  if (!token || !safeEqual(token, env.ADMIN_TOKEN)) {@@  if (!token) {@@test-beheerroute.js@@elke token opent /beheer"
+"worker.js@@Path=/beheer; Max-Age=\${BEHEER_DUUR_S}; HttpOnly; Secure; SameSite=Strict@@Path=/; Max-Age=\${BEHEER_DUUR_S}; Secure@@test-beheerroute.js@@de beheercookie is leesbaar voor script en gaat mee naar de hele app"
+"worker.js@@  if (rem.limited) return new Response(beheerPoort(\"Te veel@@  if (false) return new Response(beheerPoort(\"Te veel@@test-beheerroute.js@@de token is onbeperkt te raden"
+"worker.js@@    if (await beheerCookieGoed(env, beheerCookieLees(request), nu)) return new Response(BEHEER_HTML@@    if (true) return new Response(BEHEER_HTML@@test-beheerroute.js@@GET /beheer geeft de pagina met alle endpoints zonder token"
 
 # ── een klant aanmaken vanuit het beheer (04-09-2026) ──
 "worker.js@@      if (await klantZoek(env, email))\n        return json({ ok: false, error: \"Dit e-mailadres is al geregistreerd.\" }, 409);@@@@test-klant-aanmaken.js@@hetzelfde adres levert een tweede klantrij op: login pakt de eerste, jij boekt op de tweede bij"
