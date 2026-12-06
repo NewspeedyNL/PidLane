@@ -4,10 +4,11 @@
 // Rit 14-10-2026: 27 weigeringen en 2 ATST-stappen, en niemand kon zeggen of
 // dat bij het opstarten of na een wissel naar Maps gebeurde. Sinds 15-11 draagt
 // elke weigering de reden van de sluiting en de tijd sinds de achtergrond, en
-// gaan die met de ATST-stappen mee in het bewijs van een meetopdracht.
+// gaan die met de ATST-stappen mee in het ritverslag (tot 06-12-2026: het
+// bewijs van een meetopdracht).
 //
 // Laadt het ECHTE stuk van pidlane-bt.js (van de teller tot _elmPoortOpen) en
-// de echte bewijs() uit pidlane-opdracht.js via test-toeschouwer.js-vorm.
+// de echte bouw() uit pidlane-ritverslag.js.
 // Draaien vanuit public/:  node test-weigerlog.js   (exit 0 = goed)
 // ══════════════════════════════════════════════════════════════════
 'use strict';
@@ -55,22 +56,27 @@ console.log('\n3. begrensd');
 for (let i = 0; i < 100; i++) s.weiger('01' + i);
 toets('hoogstens 40 in het log, de teller loopt door', s.log().length === 40 && s.tel() === 103, s.log().length + ' / ' + s.tel());
 
-console.log('\n4. in het bewijs van een meetopdracht');
+console.log('\n4. in het ritverslag');
 {
   const c = { console: { warn() {}, log() {} }, Math, JSON, Object, Array, String, Number, Date, isFinite, setInterval() {}, setTimeout() {} };
   c.window = c;
   c.localStorage = { getItem: () => null, setItem() {} };
+  c.document = { addEventListener() {}, visibilityState: 'visible' };
+  c.addEventListener = function () {};
   vm.createContext(c);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, 'pidlane-opdracht.js'), 'utf8'), c, { filename: 'pidlane-opdracht.js' });
-  const O = c.PLOpdracht;
-  if (!O || typeof O.bewijs !== 'function') throw new Error('PLOpdracht.bewijs niet bereikbaar');
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'pidlane-ritverslag.js'), 'utf8'), c, { filename: 'pidlane-ritverslag.js' });
+  const K = c.PLRitverslag && c.PLRitverslag._kern;
+  if (!K || typeof K.bouw !== 'function') throw new Error('PLRitverslag._kern.bouw niet bereikbaar');
   const t0 = 5e8;
-  const leeg = O.bewijs({ naam: 'x', proeven: [] }, { venster: { start: t0, s: 60 } });
+  const r = K.nieuw(t0, 'abcd');
+  const leeg = K.bouw(r, t0 + 60000, {});
   toets('zonder stappen en weigeringen geen verbind-blok', leeg.verbind === null, JSON.stringify(leeg.verbind));
-  c.PLVerbind = { stapLog: () => [{ t: t0 + 30000, oud: '16', nieuw: '32', bron: 'koud', achtergrondSindsS: 3 }] };
-  c.PLElm = { weigerLog: () => [{ t: t0 + 2000, cmd: '0100', reden: 'elm-init', achtergrondSindsS: null }] };
-  const bw = O.bewijs({ naam: 'x', proeven: [] }, { venster: { start: t0, s: 60 } });
-  toets('de ATST-stap met tijd en achtergrond (#509)', bw.verbind && bw.verbind.atst[0].tS === 30 && bw.verbind.atst[0].naar === '32' && bw.verbind.atst[0].achtergrondSindsS === 3, JSON.stringify(bw.verbind));
+  const bw = K.bouw(r, t0 + 60000, {
+    stapLog: [{ t: t0 - 5000, oud: '8', nieuw: '16' }, { t: t0 + 30000, oud: '16', nieuw: '32', bron: 'koud', achtergrondSindsS: 3 }],
+    weigerLog: [{ t: t0 + 2000, cmd: '0100', reden: 'elm-init', achtergrondSindsS: null }]
+  });
+  toets('de ATST-stap met tijd en achtergrond (#509)', bw.verbind && bw.verbind.atst.length === 1 && bw.verbind.atst[0].tS === 30 && bw.verbind.atst[0].naar === '32' && bw.verbind.atst[0].achtergrondSindsS === 3, JSON.stringify(bw.verbind));
+  toets('een stap van vóór de rit gaat niet mee', bw.verbind && bw.verbind.atst.every((x) => x.tS >= 0));
   toets('de weigering met reden', bw.verbind && bw.verbind.weigeringen[0].reden === 'elm-init' && bw.verbind.weigeringen[0].tS === 2, JSON.stringify(bw.verbind));
 }
 

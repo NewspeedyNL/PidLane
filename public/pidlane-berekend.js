@@ -629,7 +629,7 @@ function oordeel(s){
   return { staat:'ok', detail:kop };
 }
 
-/* De app-maten voor PLOpdracht (#337, 01-10-2026). De meetopdracht kan geen
+/* De app-maten voor PLRitverslag (#337, 01-10-2026). De meetopdracht kan geen
    CA-code noemen (PID_VORM laat alleen 01.. toe), en "zag je een rendement
    boven 50%?" als vraag gaf op 29-09 "niet gekeken": een gesloten opdracht
    die niets over de berekende waarden zei. Null = niets gerekend, geen 0. */

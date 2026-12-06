@@ -240,9 +240,6 @@ MUTATIES=(
 "public/pidlane-modulecmd.js@@r('Transmissie', v.transmissie) +@@r('Transmissie', v.transmissie) + r('Kenteken', v.kenteken) +@@test-modulecmd.js@@het kenteken gaat mee in de AI-vraag (modulecmd)"
 "public/pidlane-garage.js@@    tabs = tabs.filter(function (t) { return t[0] !== 'recepten' || receptenAan(); });@@    tabs = tabs.filter(function (t) { return true; });@@bproef-garage.js@@een klant ziet de tab Recepten met schrijvende modulecommando's"
 "public/pidlane-rijsituatie.js@@if(q.status==='ok'){ ok++; updPID(pid,val); } else onzin++;@@updPID(pid,val);\n      if(q.status==='ok') ok++; else onzin++;@@test-healthherziening.js@@de gezondheidscheck stempelt de versheidsbron vóór het oordeel"
-"public/pidlane-testrun.js@@    s.src = 'pidlane-proeven.js';@@    s.src = 'pidlane-proevn.js';@@bproef-meetkamer.js@@de testrun laadt de proeven van blok 5 niet meer: blok 5 en de meetkamer hebben geen lijst (#690)"
-"public/pidlane-testrun.js@@    id: 'achtergrond',@@    id: 'achtergrondproef',@@test-begeleid.js@@een stap van de begeleide rit is hernoemd zonder de volgorderegel mee te nemen"
-"public/pidlane-testrun.js@@const RIT_PIDS = ['010D', '010B', '0133', '0123', '0159', '0104', '010C', '0155', '0156'];@@const RIT_PIDS = ['010D', '010B', '0133', '0123', '0159', '0104', '010C'];@@test-begeleid.js@@0155 en 0156 zijn weer uit de meet-PIDs verdwenen (#40 blijft dan onmeetbaar)"
 "public/pidlane-achtergrond.js@@if (tot - van < DREMPEL_MELDEN) return null;@@if (false) return null;@@test-achtergrond.js@@elke vensterwissel wordt als bevriezing geboekt"
 "public/pidlane-data.js@@if(this._iemandWacht(naam)) return 0;@@@@test-busslot.js@@de pollus dringt weer voor: een wachter op het busslot verhongert"
 "public/pidlane-data.js@@S.wacht=S.wacht.filter(w=>t-w.sinds < this.WACHT_MAX_MS);@@@@test-busslot.js@@een wachter die zijn beurt niet pakt gijzelt de bus voor altijd"
@@ -329,7 +326,6 @@ MUTATIES=(
 "public/pidlane-ritwaarnemer.js@@  var SPELING = 12000;@@  var SPELING = 0;@@test-gatduiding.js@@de speling tussen de twee tijdassen is weg, dus bijna elk gat valt buiten"
 "public/pidlane-testrun.js@@if (q && q !== '\\u2014' && uit.indexOf(q) === -1) uit.push(q);@@uit.push(q);@@test-blok5lijst.js@@de dekking van blok 5 ontdubbelt niet meer en laat de streep staan"
 "public/pidlane-proeven.js@@    issue: '#29',@@    issue: '',@@test-blok5lijst.js@@een proef in blok 5 is zijn issue kwijt en valt daarmee uit de dekking"
-"public/pidlane-testrun.js@@  return 'BLOK 5 DEKT DEZE RONDE: ' + d.join(', ')@@  return 'BLOK 5 DEKT DEZE RONDE: #19, #15'@@test-blok5lijst.js@@de dekkingsregel in CAMPAGNE is weer met de hand overgeschreven"
 "public/pidlane-uitgebreid.js@@schoon.indexOf(hdr) >= 0;@@true;@@test-mode21.js@@de uitgebreide probe accepteert elk antwoord"
 "public/pidlane-uitgebreid.js@@      if (!force && _herkansT < PROBE_HERKANS && connected) {@@      if (false) {@@test-mode21.js@@een probe die de bus bezet trof komt die sessie nooit meer terug"
 "public/pidlane-uitgebreid.js@@  const UITGEBREID_DEFS = {\n@@  const UITGEBREID_DEFS = {\n    '2101': { name: 'Motorolie temp', unit: '°C', cat: 'Temperatuur', min: -40, max: 150, merk: 'MAZDA', vervangt: '015C', parse: b => b[0] - 40 },\n@@test-mode21.js@@2101 staat weer als Mazda-vervanger van 015C, terwijl hij op de CX-5 NO DATA geeft (19-08-2026)"
@@ -676,10 +672,6 @@ MUTATIES=(
 # ladderfout die #64 op 10-09 de kop kostte: het venster opent achter het
 # testrunscherm. De vierde is de stille: de poort gaat open op een auto die
 # nooit gereden heeft, omdat één waarneming al meetelt.
-"public/pidlane-testrun.js@@    ronde: 'toestel', nodig: 'toestel', opent: 'venster', issues: ['#64'],@@    ronde: 'rit', nodig: 'toestel', opent: 'venster', issues: ['#64'],@@test-begeleid.js@@de meetcontextvragen kosten weer ritminuten terwijl ze stilstaand kunnen"
-"public/pidlane-testrun.js@@        ? { naam: 'belasting', klaar: false, tekst: 'MAP ' + e10B.min + '–' + e10B.max + ' kPa (spreiding ' + spreiding +@@        ? { naam: 'belasting', klaar: true, tekst: 'MAP ' + e10B.min + '–' + e10B.max + ' kPa (spreiding ' + spreiding +@@test-begeleid.js@@de oogstpoort gaat open zonder dat er ooit onder belasting gemeten is"
-"public/pidlane-testrun.js@@  if (s.opent === 'venster') {\n    try { _bgWijk(true); }@@  if (false) {\n    try { _bgWijk(true); }@@test-begeleid.js@@het testrunscherm gaat niet meer opzij, dus het vragenvenster opent erachter"
-"public/pidlane-testrun.js@@  punten.push(!e10D || e10D.n < 2@@  punten.push(!e10D || e10D.n < 1@@test-begeleid.js@@één enkele snelheidswaarneming telt weer als bewijs dat er gereden is"
 
 # ── Vier lezers van hetzelfde gat (#170, 10-09-2026) ──
 # Alle vier komen uit de twee verslagen van 10-09 en zijn daar gemeten, niet
@@ -692,7 +684,6 @@ MUTATIES=(
 # achtergrond is het de afknijping (#18), niet de bus. De vierde zet de lat van
 # tien minuten terug in de #19-proef, die daarmee voor elke ronde onhaalbaar werd.
 "public/pidlane-ritwaarnemer.js@@if (zelfOvergeslagen) { laatstLoop = nu; return; }@@if (zelfOvergeslagen) { return; }@@test-rit.js@@een testrun boekt weer zijn eigen loopgat en stuurt je naar de bus"
-"public/pidlane-testrun.js@@      const sindsLoop = sindsM(gaten), sindsMeet = sindsM(meetgaten);@@      const sindsLoop = sindsM(gaten), sindsMeet = [];@@test-begeleid.js@@de adapterstap is weer blind voor het meetgat, en dat is het enige gat dat er valt"
 "public/pidlane-ritwaarnemer.js@@        ? ' — alle meetgaten vallen binnen een periode waarin de app weg was: dan is dit de afgeknepen '@@        ? ' — alle meetgaten vallen buiten elke periode waarin de app weg was: dan is dit de '@@test-gatduiding.js@@een meetgat in de achtergrond wordt weer aan de bus toegeschreven"
 "public/pidlane-proeven.js@@      if (blind.length) tekort.push(blind.join(' en ') + ' stond niet in de pollronde');@@      if (blind.length) tekort.push(blind.join(' en ') + ' stond niet in de pollronde');\n      if (duur < 600) tekort.push('maar ' + Math.round(duur / 60) + ' min gereden van de tien');@@test-blok5lijst.js@@de tien minuten staan weer als drempel in de #19-proef"
 
@@ -1076,16 +1067,6 @@ MUTATIES=(
 # ── #277: één rit, alle opdrachten, en groen is gesloten (23-09-2026) ──
 # Op 23-09 sloot "adapter eruit" zonder onderbreking en was het scherm groen
 # terwijl de knop NOG NIET zei. Eén rit telt wél voor elke opdracht.
-"public/pidlane-opdracht.js@@    return (_opdrachten || []).filter(function (r) { return !!r.opdracht; }).map(@@    return (_opdrachten || []).filter(function (r) { return !!r.opdracht && r.id === (_herkomst || {}).id; }).map(@@test-meetvenster.js@@de rit telt weer alleen voor de gekozen opdracht: tien minuten rijden per opdracht opnieuw"
-"public/pidlane-testrun.js@@r.afgerond && !r.alVerzonden; });\n    if (!klaar.length)@@!r.alVerzonden; });\n    if (!klaar.length)@@test-meetvenster.js@@verzend alle stuurt ook nog-niet mee: een tussenstand leest in de tabel als antwoord"
-"public/pidlane-testrun.js@@r.afgerond && !r.alVerzonden; });\n    if (!klaar.length)@@r.afgerond; });\n    if (!klaar.length)@@test-meetvenster.js@@verzend alle stuurt wat al verzonden is opnieuw: dubbele uitkomsten in de tabel"
-"public/pidlane-opdracht.js@@    var ok = v.niet ? !bevat : bevat;@@    var ok = bevat;@@test-meetvenster.js@@niet wordt genegeerd: de goedkope-adapteropdracht sluit op de MX+"
-"public/pidlane-meetkamer.js@@    oor = eindoordeel(oor, s.verzend, s.opdracht);\n@@@@test-meetvenster.js@@het grote cijfer kleurt weer op de proeven alleen: groen boven, NOG NIET op de knop"
-"public/pidlane-meetkamer.js@@      regel = mist.wat + (kort ? ': ' + kort : ' — ' + mist.detail);@@      regel = mist.wat + ' — ' + mist.detail;@@test-meetvenster.js@@onder NOG NIET staat weer de technische regel met de band erin"
-"public/pidlane-meetkamer.js@@      _vragen(s) +\n      _toeschouwer() +@@      _toeschouwer() +@@test-meetvenster.js@@de vragen van de opdracht komen weer niet in beeld: de bestuurder ziet ze nooit (#283)"
-"public/pidlane-testrun.js@@  if (antw) _liveSchrijf(@@  if (false) _liveSchrijf(@@test-meetvenster.js@@de antwoorden gaan weer niet mee naar de tabel: beantwoord op het scherm, nergens terug te vinden (#283)"
-"public/pidlane-testrun.js@@  return ((o && o.naam) || '') + '|' + vonnis.staat + '|' + vonnis.reden + '|' + antw;@@  return ((o && o.naam) || '') + '|' + vonnis.staat + '|' + vonnis.reden;@@test-meetvenster.js@@een antwoord na het verzenden telt niet als nieuw: de knop blijft op al verzonden staan en het antwoord komt nooit aan (#283)"
-"public/pidlane-opdracht.js@@    if (opties.indexOf(optie) < 0) return false;\n@@@@test-meetvenster.js@@elk vrij antwoord telt: de tabel krijgt tekst die buiten de opties valt (#283)"
 # ── #229: een rendercrash neemt het proces niet mee (22-09-2026) ──
 "native/PLRender.java@@                return true;\n            }\n        });@@                return false;\n            }\n        });@@test-nativeschil.js@@de luisteraar geeft false: Capacitor geeft dat door en Android schiet het proces af, meetdienst en al"
 ".github/workflows/build-apk.yml@@                  \"        PLRender.koppel(this, getBridge());\",\n@@@@test-nativeschil.js@@de luisteraar hangt niet meer aan de Java-MainActivity: de plugin bestaat, maar niemand vangt de rendercrash af"
@@ -1099,26 +1080,11 @@ MUTATIES=(
 # fout hieronder laat iets door dat daarna wordt uitgevoerd, en geen ervan
 # geeft een foutmelding: de rit draait, het verslag komt binnen, en alleen de
 # waarden kloppen niet met wat er gevraagd was.
-"public/pidlane-opdracht.js@@      if (TOEGESTAAN.indexOf(k) === -1) fouten.push('onbekende sleutel \`' + k + '\`');@@      void k;@@test-opdracht.js@@de witte lijst laat alles door: een sleutel die deze app niet kent glipt mee naar de uitvoering"
-"public/pidlane-opdracht.js@@    if (SCHEMAS.indexOf(o.schema) === -1)\n      fouten.push(@@    if (false)\n      fouten.push(@@test-opdracht.js@@een opdracht uit een schema dat deze app niet kent wordt alsnog uitgevoerd"
 "public/pidlane-toeschouwer.js@@    if (typeof w.kmh !== 'number' || !isFinite(w.kmh)) return 'onbekend';@@    if (typeof w.kmh !== 'number' || !isFinite(w.kmh)) return 'stil';@@test-toeschouwer.js@@een meetgat telt als stilstand: de voorwaarde stilgestaan raakt vervuld midden op de snelweg (#594)"
 "public/pidlane-toeschouwer.js@@        var wacht = (t === 'contact-uit' || k.toestand === null) ? 0 : CFG.minS * 1000;@@        var wacht = 0;@@test-toeschouwer.js@@twee seconden 0 km/h telt als stop: elke dip in de file wordt een gebeurtenis (#594)"
 "public/pidlane-toeschouwer.js@@Math.min(nu - k.laatst, CFG.dtMaxMs)@@(nu - k.laatst)@@test-toeschouwer.js@@een bevroren timer in de achtergrond boekt een uur rijden (#594)"
 "public/pidlane-toeschouwer.js@@      if (k.toestand !== null) k.gat += dt;@@      k.gat += dt;@@test-toeschouwer.js@@de opstart vóór de eerste verse snelheid telt weer als meetgat: toestand-gat-s 20 op een rit zonder gat (#650)"
 "public/pidlane-toeschouwer.js@@    if (_beheerder()) {@@    if (true) {@@test-toeschouwer.js@@een klant krijgt markeringen van een testmiddel in zijn log (#594)"
-"public/pidlane-opdracht.js@@    if (typeof s !== 'number') return Object.assign(basis, { vervuld: null,@@    if (typeof s !== 'number') return Object.assign(basis, { vervuld: false,@@test-toeschouwer.js@@niets gezien heet weer niet gedaan in plaats van niet na te gaan (#227, #594)"
-"public/pidlane-testrun.js@@  const telt = opst === 'groen' || opst === 'auto';@@  const telt = opst !== 'ongekeurd';@@test-verzendoordeel.js@@een rode opstelling telt weer als antwoord in de logtabel (#594, herzien 24-10)"
-"worker.js@@  if (rij.KeurHash !== opdrachtVingerafdruk(rij.Opdracht))@@  if (false)@@test-opdrachtkeuring.js@@een keuring blijft staan nadat de opdracht veranderd is: groen op een proef die niemand zag (#594)"
-"worker.js@@  if (String(sessie.r || \"\").toLowerCase() !== \"admin\") return json({ ok: false, error: \"Alleen de beheerder keurt@@  if (false) return json({ ok: false, error: \"Alleen de beheerder keurt@@test-opdrachtkeuring.js@@elke klant kan een opstelling op groen zetten (#594)"
-"plopdracht.js@@  proevenAlWaar(o).forEach((t) => regels.push({ ernst: 'FOUT', tekst: t }));@@@@test-meetproeven.js@@een proef die zijn voorwaarde herhaalt wordt weer goedgekeurd: hij kan niet rood worden (#594)"
-"public/pidlane-opdracht.js@@        if (!PID_VORM.test(String(p))) { fouten.push('\`' + p + '\` is geen PID-code'); return; }@@        if (false) { return; }@@test-opdracht.js@@een sensor die geen PID-code is komt door"
-"public/pidlane-opdracht.js@@    var binnen = (w >= lo && w <= hi);@@    var binnen = true;@@test-opdracht.js@@elke gemeten waarde valt binnen de band: de opdracht kan niet meer rood worden"
-"public/pidlane-opdracht.js@@          // NIET stil terugvallen op de vorige opdracht: dan meet de rit iets\n          // anders dan er in Airtable staat en is het verschil onzichtbaar.\n          _actief = null; _herkomst = null;@@          void 0;@@test-opdracht.js@@een afgekeurde opdracht laat de vorige staan: de rit meet iets anders dan er in de tabel staat"
-"public/pidlane-opdracht.js@@  function haal() {\n    _laatsteFout = null;\n    if (!toggleAan()) {@@  function haal() {\n    _laatsteFout = null;\n    if (false) {@@test-opdracht.js@@de uitzetknop houdt het verkeer niet meer tegen"
-"worker.js@@  if (ruw.length > 8192)@@  if (false)@@test-opdrachtroute.js@@de groottegrens valt weg: een tekst van een megabyte gaat eerst de telefoon in"
-"worker.js@@WHERE Actief = 1 ORDER BY Gewijzigd DESC LIMIT 5@@WHERE Actief = 1 ORDER BY Gewijzigd ASC LIMIT 5@@test-opdrachtroute.js@@bij twee actieve rijen wint de OUDSTE: je zet een opdracht aan en er draait een andere"
-"worker.js@@FROM meetopdrachten WHERE Actief >= 0 ORDER BY Gewijzigd DESC LIMIT 12@@FROM meetopdrachten ORDER BY Gewijzigd DESC LIMIT 12@@test-opdrachtroute.js@@het archief staat weer in de lijst: een opdracht over een dicht issue krijgt elke rit een oordeel en gaat mee met verzenden"
-"worker.js@@    meer: rijen.length > 1 ? rijen.length : 0,@@    meer: 0,@@test-opdrachtroute.js@@twee actieve rijen worden niet meer gemeld: stil draait er een andere opdracht dan je bedoelde"
 # ── OP WELKE BRON DRAAIT DE APP (#242, 17-09-2026). Een preview draait dezelfde
 # app met andere code; van buiten is het verslag van de twee niet te
 # onderscheiden. Elke fout hieronder haalt precies dat onderscheid weg, en geen
@@ -1424,63 +1390,36 @@ MUTATIES=(
 # verslag: je stopt met het verslag lezen. Deze tien bouwen die stille
 # afwijking na — plus de fout die de eerste versie onleesbaar maakte: elk
 # issue tonen in plaats van alleen wat deze rit aangaat.
-"public/pidlane-meetkamer.js@@      uit.binnen = /afgekeurd/i.test(r)@@      uit.binnen = /nooit-waar-xyz/i.test(r)@@test-meetkamer.js@@een AFGEKEURDE opdracht leest als 'er stond niets klaar': de rit meet iets anders dan de tabel zegt en niemand ziet het"
-"public/pidlane-meetkamer.js@@    if (isNaN(_g(u.waarde))) return basis;@@    if (false) return basis;@@test-meetkamer.js@@een niet-gemeten proef krijgt een balk op nul: een rit zonder meting leest als een rit ver buiten de band"
-"public/pidlane-meetkamer.js@@    if (v === null || v === undefined || v === '') return NaN;@@    if (v === undefined) return NaN;@@test-meetkamer.js@@een ontbrekende band wordt stil een band van 0 tot 0 en de meting staat keurig in het midden van iets dat niet bestaat"
-"public/pidlane-meetkamer.js@@    var marge = (span > 0) ? span * (RAND / (1 - 2 * RAND)) : 1;@@    var marge = span * (RAND / (1 - 2 * RAND));@@test-meetkamer.js@@een band van één punt deelt door nul en zet NaN op het scherm"
-"public/pidlane-meetkamer.js@@      if (!r || r.blok !== 5 || !r.naam) return;@@      if (!r || !r.naam) return;@@test-meetkamer.js@@regels uit andere blokken kleuren de chips: een issue wordt groen op werk dat er niet over ging"
-"public/pidlane-meetkamer.js@@      if (RANG[staat] > RANG[b.staat]) b.staat = staat;@@      b.staat = staat;@@test-meetkamer.js@@de laatste proef wint in plaats van de zwaarste: een issue met één FOUT en daarna een LET OP kleurt oranje"
-"public/pidlane-meetkamer.js@@      if (DEEL_VORM.test(q)) { delen++; return; }@@      if (false) { delen++; return; }@@test-meetkamer.js@@§11 en §4 staan weer als issuechip op het scherm en verwijzen naar niets"
-"public/pidlane-meetkamer.js@@      if (st === 'fout' || st === 'let op') { draag(q, p.naam, st, 'blok5'); return; }@@      { draag(q, p.naam, st || 'wacht', 'blok5'); return; }@@test-meetkamer.js@@elk gedekt issue komt weer als chip op het scherm: 43 pillen in plaats van wat deze rit aangaat"
-"public/pidlane-meetkamer.js@@    if (fout.length) regel = fout[0].detail || fout[0].naam;@@    if (false) regel = fout[0].detail || fout[0].naam;@@test-meetkamer.js@@het oordeel bovenaan noemt de fout niet meer: er staat een rood cijfer zonder te zeggen wat er mis is"
-"public/pidlane-meetkamer.js@@    if (_tikker) return;@@    if (false) return;@@test-meetkamer.js@@elke keer openen zet er een tikker bij, en die ververst daarna onzichtbaar door tijdens het rijden"
-"public/pidlane-opdracht.js@@    return binnen ? _uit('ok', staart, proef, w, r.n)@@    return binnen ? _uit('ok', staart, proef, null, r.n)@@test-meetkamer.js@@de uitslag draagt de gemeten waarde niet meer: het scherm tekent geen enkele balk en niemand merkt het"
 
 # ── Meerdere vragen per rit (#248, 18-09-2026). Een rit is hier de schaarste:
 # wie #217 en #19 wil weten reed tot nu toe twee keer. Deze zeven bouwen de
 # stille fouten na die dat weer zouden weggooien — een sessie die niet splitst,
 # een afgekeurde rij die stil verdwijnt, en een keuze die de vorige opdracht
 # laat staan terwijl je denkt dat je gewisseld bent.
-"public/pidlane-opdracht.js@@    if (!rij) { _laatsteFout = 'geen opdracht met id ' + id; return null; }@@    if (!rij) { return _actief; }@@test-meetkamer.js@@een onbekend id laat stil de vorige opdracht staan terwijl de gebruiker denkt dat hij gewisseld is"
-"public/pidlane-opdracht.js@@    if (!rij.opdracht) { _laatsteFout = rij.fout || 'die opdracht is niet bruikbaar'; return null; }@@    if (!rij.opdracht) { return _actief; }@@test-meetkamer.js@@een afgekeurde rij levert de vorige opdracht op in plaats van een weigering"
-"public/pidlane-meetkamer.js@@    if (_bezigLaden) return Promise.resolve(null);@@    if (false) return Promise.resolve(null);@@test-meetkamer.js@@twee keer op ophalen drukken stuurt twee verzoeken en de laatste wint, afhankelijk van het netwerk"
 
 # ── De knop die het live oordeel vastlegt (19-09-2026). Op 19-09 zijn dertien
 # opdrachten achter elkaar gekozen en van elk het oordeel op het scherm
 # gelezen; in de logtabel stond er nul van terug. Deze vier bouwen na wat die
 # knop weer waardeloos zou maken: niets versturen, dubbel versturen, nooit
 # meer mogen, of het verkeerde woord op de knop zetten.
-"public/pidlane-testrun.js@@  _verzonden[o.naam] = _opdrachtStempel(o, vonnis);@@  _verzonden[o.naam] = null;@@test-verzendoordeel.js@@de knop vergeet wat hij verstuurd heeft: tien keer drukken is tien keer dezelfde rij in de tabel"
-"public/pidlane-testrun.js@@  return ((o && o.naam) || '') + '|' + vonnis.staat + '|' + vonnis.reden + '|' + antw;@@  return 'altijd-hetzelfde';@@test-verzendoordeel.js@@de stempel kent het oordeel niet meer: een veranderde uitkomst is niet meer te versturen en de rit is weggegooid"
-"public/pidlane-testrun.js@@    if (nu.alVerzonden) return { ok: false, reden: 'deze uitkomst staat er al@@    if (false) return { ok: false, reden: 'deze uitkomst staat er al@@test-verzendoordeel.js@@de dubbelcheck staat uit: elke druk op de knop levert een nieuwe reeks rijen op"
-"public/pidlane-meetkamer.js@@    var woord = st === 'gesloten' ? 'GESLOTEN' : st === 'bevinding' ? 'BEVINDING' : 'NOG NIET';@@    var woord = 'GESLOTEN';@@test-verzendoordeel.js@@de knop zegt GESLOTEN bij elke uitkomst: je verstuurt een lege meting in de veronderstelling dat de vraag beantwoord is"
-"public/pidlane-meetkamer.js@@    if (!o) {\n      // Niet stil falen@@    if (false) {\n      // Niet stil falen@@test-meetkamer.js@@een mislukte keuze begint tóch een nieuwe sessie: een leeg ritnummer waar nooit iets onder komt"
-"public/pidlane-testrun.js@@  if (basis === _liveVorigId) { _liveVolg++; _liveRit = basis + '-' + _liveVolg; }@@  if (false) { _liveRit = basis; }@@bproef-meetkamer.js@@twee opdrachten binnen dezelfde minuut delen één ritnummer: buiten de app is niet te zien welke regel bij welke vraag hoorde"
-"public/pidlane-meetkamer.js@@    return veilig(String(v == null ? '' : v).replace(/\\\\/g, '\\\\\\\\').replace(/'/g, \"\\\\'\"));@@    return veilig(String(v == null ? '' : v));@@test-meetkamer.js@@een apostrof in een Airtable-id breekt de onclick van de keuzeknop"
-"worker.js@@  const alle = new URL(request.url).searchParams.get(\"alle\") === \"1\";@@  const alle = false;@@test-opdrachtroute.js@@?alle=1 geeft nog steeds alleen de actieve rij: de keuzeknoppen tonen er altijd maar een"
-"worker.js@@        opdracht: ruw2.length > 8192 ? \"\" : ruw2,@@        opdracht: ruw2,@@test-opdrachtroute.js@@een opdracht van een megabyte gaat alsnog de telefoon in voordat iemand hem afkeurt"
-"public/pidlane-proeven.js@@      var baan = PLMeetkamer.ronde(s);@@      var baan = PLMeetkamer.issuebaan(s);@@test-meetkamer.js@@de blok-5-proef roept een functie aan die na de hernoeming niet meer bestaat — precies de regressie die op 18-09 19:53 op productie stond"
 
-# ── De markeringen overleven de volgende ronde (#255, 18-09-2026). De bedoelde
-# volgorde is meetrit → testrun → toestelronde → testrun, en juist die maakte de
-# tweede run blind. Acht aanroepplekken lezen die lijst; alle acht vielen terug
-# op hun "niet gedaan"-tak en zeiden dat als een feit over de rit.
-"public/pidlane-testrun.js@@  _BG.aan = true; _BG.i = 0; _BG.gepauzeerd = false; _BG.gestart = _nu(); _BG.gedaan = []; _BG.laatsteActie = '';@@  _BG.aan = true; _BG.i = 0; _BG.gepauzeerd = false; _BG.gestart = _nu(); _BG.gedaan = []; _BG.laatsteActie = '';\n  _markeringen = [];@@test-markeringen.js@@de toestelronde wist de markeringen van de meetrit: de tweede testrun meldt dat de achtergrondstap niet gedaan is terwijl hij dat wel was"
-"public/pidlane-testrun.js@@      try { return (_BG && _BG.aan && _BG.soort) ? _BG.soort : 'los'; }@@      try { return 'los'; }@@test-markeringen.js@@een markering zegt niet meer uit welke ronde hij komt, en dan is filteren per ronde weer giswerk"
-"public/pidlane-testrun.js@@  _verzendLog.push({ t: new Date().toLocaleTimeString('nl-NL'), naam: o.naam, staat: vonnis.staat, opst: opst });@@  // (#599 weg)@@test-opdrachtverslag.js@@een verzending staat niet meer in het verslag: achteraf is niet te zien of de rit een antwoord opleverde"
-"public/pidlane-testrun.js@@(x.alVerzonden ? 'verzonden' : (x.afgerond ? 'AFGEROND, NIET VERZONDEN' : 'niet verzonden'))@@(x.alVerzonden ? 'verzonden' : 'niet verzonden')@@test-opdrachtverslag.js@@een afgeronde opdracht die niet verzonden is valt niet meer op tussen de opdrachten die nog niets hebben"
-"public/pidlane-testrun.js@@  try { if (typeof log === 'function') log('↑ Verzonden: '@@  try { if (false) log('↑ Verzonden: '@@test-opdrachtverslag.js@@een verzending krijgt geen regel meer in het app-log"
-"public/pidlane-testrun.js@@  try { if (window.PLToeschouwer && typeof PLToeschouwer.nieuwePoging === 'function') PLToeschouwer.nieuwePoging(); }@@  try { }@@test-opdrachtverslag.js@@een opdracht opnieuw kiezen begint geen nieuwe poging: een te lange stilte blijft de proef de hele sessie blokkeren"
-"public/pidlane-opdracht.js@@    if (buiten.length) {@@    if (false) {@@test-toeschouwer.js@@een te lange stilte (de bediening) wordt een gewone voorwaarde die niet vervuld is, zonder BUITEN DE OPSTELLING"
-"public/pidlane-opdracht.js@@            if (v.maxS !== undefined) tv.maxS = v.maxS;@@@@test-toeschouwer.js@@de bovengrens valt bij het normaliseren weg en de opdracht meet weer de som"
 "public/pidlane-toeschouwer.js@@          if (van) _sluit(k, van, k.sinds, k.ep);\n          k.ep = 0;@@          if (van) _sluit(k, van, k.sinds, k.ep);@@test-toeschouwer.js@@de lopende periode wordt niet nulgezet: twee korte stiltes tellen als één lange"
-"public/pidlane-testrun.js@@    try { PLOpdracht.stuurUitkomst((h || {}).id, _liveRitId(), vonnis, opst, PLOpdracht.bewijs(o, vonnis)); }@@    try { }@@test-opdrachtverslag.js@@een verzonden uitkomst komt nooit bij de second opinion aan en telt dus nergens als voorlopig"
-"public/pidlane-opdracht.js@@    if (!v || (v.staat !== 'gesloten' && v.staat !== 'bevinding')) return Promise.resolve({ ok: false, reden: 'geen afgeronde uitkomst' });@@    if (!v) return Promise.resolve({ ok: false, reden: 'geen afgeronde uitkomst' });@@test-toeschouwer.js@@elke \"nog niet\" gaat als uitkomst naar de second opinion en vult de lijst met niet-antwoorden"
-"worker.js@@  if (String(sessie.r || \"\").toLowerCase() !== \"admin\") return json({ ok: false, error: \"Alleen de beheerder stuurt@@  if (false) return json({ ok: false, error: \"Alleen de beheerder stuurt@@test-secondopinion.js@@elke klant kan meetuitkomsten in de second opinion zetten"
-"worker.js@@  if (s < 120) mist.push(@@  if (false) mist.push(@@test-secondopinion.js@@de AI krijgt een rit van veertig seconden voorgelegd en verzint de rest erbij"
-"worker.js@@  if (oordeel.indexOf(\"ongeldig\") === 0 && !notitie.trim())@@  if (false)@@test-secondopinion.js@@een uitkomst wordt ongeldig verklaard zonder te zeggen wat er misging, en de les voor de volgende rit is weg"
-"worker.js@@UPDATE opdracht_uitkomsten SET AiVoorstel = ?, AiOp = ? WHERE id = ?\").bind(JSON.stringify(voorstel), op, id)@@UPDATE opdracht_uitkomsten SET AiVoorstel = ?, AiOp = ?, Oordeel = ? WHERE id = ?\").bind(JSON.stringify(voorstel), op, voorstel.voorstel, id)@@test-secondopinion.js@@de AI zet zelf het oordeel in plaats van alleen een voorstel te doen"
-"worker.js@@  if (staat !== \"gesloten\" && staat !== \"bevinding\") return json(@@  if (!staat) return json(@@test-secondopinion.js@@een \"nog niet\" komt als uitkomst binnen bij de second opinion"
+# ── Het ritverslag en de ritvragen (06-12-2026). Wat hier stil mis kan gaan:
+# een verslag van een klant of de demo, het VIN ruw, een waarde die dubbel
+# telt, een tweede verzoek per rit, een vraag die "klaar" zegt ondanks
+# tegenbewijs, een herhaalde upload die oude antwoorden laat staan, en een
+# contact-uit dat als snelheidsgat telt.
+"public/pidlane-ritverslag.js@@    if (!_beheerder()) return;\n    if (_verbonden()) {@@    if (_verbonden()) {@@test-ritverslag.js@@een klant stuurt ook ritverslagen"
+"public/pidlane-ritverslag.js@@ && !(typeof demoMode !== 'undefined' && demoMode); }@@; }@@test-ritverslag.js@@de demo stuurt een ritverslag"
+"public/pidlane-ritverslag.js@@    try { if (typeof _plVinVoorLog === 'function') vin = await _plVinVoorLog(v.vin); }@@    vin = String(v.vin || '');@@test-ritverslag.js@@het VIN gaat ruw in het verslag"
+"public/pidlane-ritverslag.js@@      if (x.t <= (r.laatst[pid] || 0) || x.t < r.start) return;@@      if (x.t < r.start) return;@@test-ritverslag.js@@dezelfde waarde telt bij elke tik opnieuw"
+"public/pidlane-ritverslag.js@@    if (!v || r.verzoek || typeof plBevestig@@    if (!v || typeof plBevestig@@test-ritverslag.js@@meer dan één verzoek per rit"
+"public/pidlane-ritverslag.js@@    var inRit = function (x) { return x && Number(x.t) >= t0; };@@    var inRit = function (x) { return !!x; };@@test-weigerlog.js@@ATST-stappen van vóór de rit gaan mee in het verslag"
+"worker.js@@  if (laatste && laatste.uitkomst === \"tegenbewijs\") stand = \"tegenbewijs\";\n  else if@@  if@@test-ritvragen.js@@een vraag staat op klaar terwijl de laatste rit tegenbewijs gaf"
+"worker.js@@      db.prepare(\"DELETE FROM rit_antwoord WHERE rit_id = ?\").bind(id),\n@@@@test-ritvragen.js@@een herhaalde upload laat de antwoorden van de vorige staan"
+"worker.js@@    if (uit.some(([x, y]) => a >= x - 2 && b <= y + 5)) continue;\n@@@@test-ritvragen.js@@contact uit telt als gat in de snelheid"
+"worker.js@@  if (String(s.r || \"\").toLowerCase() !== \"admin\") return json(@@  if (false) return json(@@test-ritvragen.js@@een klant mag ritverslagen sturen"
+"worker.js@@  if (!RIT_ID.test(id)) return json({ ok: false, error: \"Ongeldig rit-id.\" }, 400);\n  const ruw = @@  const ruw = @@test-ritvragen.js@@een rit-id gaat ongekeurd als R2-sleutel"
 
 # ── Wat er in de logtabel terechtkomt (#256, 18-09-2026). Die tabel is sinds
 # #241 de bron waarop de volgende meetopdracht gebouwd wordt. Deze vijf bouwen
@@ -1496,11 +1435,6 @@ MUTATIES=(
 # ── Voorwaarden en het driewaardige oordeel (#257, 18-09-2026). Negen van de
 # twintig LET OP-regels van 18-09 gingen niet over de auto maar over
 # omstandigheden die er niet waren. Deze vijf halen dat onderscheid weer weg.
-"public/pidlane-opdracht.js@@    var mist = vw.filter(function (v) { return v.vervuld !== true; });@@    var mist = [];@@test-opdrachtvoorwaarden.js@@de voorwaarden tellen niet meer mee: een rit met een koude motor heet weer gesloten"
-"public/pidlane-opdracht.js@@    var stil = uit.filter(function (u) { return u.staat === 'LET OP'; });@@    var stil = [];@@test-opdrachtvoorwaarden.js@@een PID die niet gemeten is heet weer een bevinding: niet-gemeten en buiten-de-band zijn weer één ding"
-"public/pidlane-opdracht.js@@          catch (e) { console.warn('Opdracht: de stapcontrole gaf een fout (#257)', e); gezien = null; }@@          catch (e) { console.warn('Opdracht: de stapcontrole gaf een fout (#257)', e); gezien = false; }@@test-opdrachtvoorwaarden.js@@een stapcontrole die stukgaat leest als \"de stap is niet gezet\" — niet-na-te-gaan wordt weer stil niet-gedaan (#227)"
-"public/pidlane-opdracht.js@@    if (SCHEMAS.indexOf(o.schema) === -1)@@    if (o.schema !== SCHEMA)@@test-opdrachtvoorwaarden.js@@de hele voorraad van schema 1 wordt afgekeurd en elke rit kost eerst een nieuwe rij in de tabel"
-"public/pidlane-opdracht.js@@(isToestand ? 1 : 0) !== 1) {@@(isToestand ? 1 : 0) === 0) {@@test-opdrachtvoorwaarden.js@@een voorwaarde met pid én stap komt erdoor, en dan meet de rit iets anders dan er op papier staat"
 
 # ── De logtabel staat sinds #262 in D1 en niet meer in Airtable, en dat
 # verandert één ding wezenlijk: Airtable maakte een onbekend veld vanzelf aan,
@@ -1578,9 +1512,6 @@ MUTATIES=(
 "worker.js@@  if (h.http === 403 || h.http === 429) {@@  if (h.http === 429) {@@test-bronnen.js@@de GitHub-limiet (403) heet kapot in plaats van beperkt"
 "worker.js@@    if (request.method === \"POST\") return json(await bronnenControleren(env));@@    return json(await bronnenControleren(env));@@test-bronnen.js@@de laatste stand opvragen (GET) stuurt alle aanvragen naar buiten"
 "worker.js@@      if (/^[A-Za-z0-9][A-Za-z0-9-]{1,60}$/.test(repo) && uit.indexOf(repo) < 0) uit.push(repo);@@      if (repo && uit.indexOf(repo) < 0) uit.push(repo);@@test-bronnen.js@@een url uit de bibliotheek gaat ongekeurd als repo-naam naar GitHub"
-"worker.js@@      db.prepare(\"UPDATE meetopdrachten SET Actief = 0 WHERE Actief = 1 AND id <> ?\").bind(id),\n@@@@test-admind1.js@@een opdracht aanzetten laat de andere aan staan: de app kiest er dan zelf een, zoals op 22-09"
-"worker.js@@      ? await db.batch([db.prepare(\"UPDATE meetopdrachten SET Actief = 0 WHERE Actief = 1\"), invoeg])@@      ? [await invoeg.run()]@@test-admind1.js@@een nieuwe actieve opdracht zet de oude niet uit"
-"worker.js@@var D1_OPDRACHT_VELDEN = [\"Naam\", \"Reden\", \"Opdracht\", \"Notitie\"];@@var D1_OPDRACHT_VELDEN = [\"Naam\", \"Reden\", \"Opdracht\", \"Notitie\", \"Gewijzigd\"];@@test-admind1.js@@Gewijzigd is met de hand te zetten: dan kies je stil welke opdracht er rijdt"
 # ── het logarchief (01-10-2026) ──
 # Oude logregels worden samengevat en dan gewist. De fouten die ertoe doen:
 # uitkomsten mee wissen, bij een tweede ronde het archief overschrijven of
@@ -1596,11 +1527,8 @@ MUTATIES=(
 "admin/beheer.html@@  if(AR.proefDagen !== dagen){@@  if(false){@@bproef-beheerpagina.js@@archiveren met een andere termijn dan de proef: je wist iets anders dan je net hebt gezien"
 "admin/beheer.html@@  const volgorde = { kapot:0, traag:1, beperkt:2, gezond:3 };@@  const volgorde = { kapot:3, traag:1, beperkt:2, gezond:0 };@@bproef-beheerpagina.js@@een kapotte bron zakt onderaan de lijst, onder de gezonde: wie de eerste regels leest ziet niets mis"
 "admin/beheer.html@@  else if(tel('kapot')) toon_msg(m, 'err',@@  else if(false) toon_msg(m, 'err',@@bproef-beheerpagina.js@@de melding boven de bronnen zwijgt over wat kapot is"
-# De beheerpagina zelf (bproef-beheerpagina.js). Drie stille fouten die er
-# allemaal goed uitzien: een afgekeurde opdracht gaat tóch aan (de app wijst
-# hem bij de start af en de rit rijdt zonder dat iemand het weet), het vangnet
-# verdwijnt uit beeld, en een dag zonder regels valt weg uit de reeks.
-"admin/beheer.html@@  if(!k.ok){ alert(@@  if(false){ alert(@@bproef-beheerpagina.js@@een afgekeurde meetopdracht is toch te activeren: de app weigert hem bij de start en de rit rijdt zonder"
+# De beheerpagina zelf (bproef-beheerpagina.js): het vangnet verdwijnt uit
+# beeld, of een dag zonder regels valt weg uit de reeks.
 "admin/beheer.html@@  if(vangnet) waarsch.push(@@  if(false) waarsch.push(@@bproef-beheerpagina.js@@regels in het vangnet \`onbekend\` staan niet meer in beeld: een ontbrekende kolom valt niemand op"
 "admin/beheer.html@@    uit.push([d, x[1], x[2]]);@@    if(x[1]) uit.push([d, x[1], x[2]]);@@bproef-beheerpagina.js@@een dag zonder regels valt weg uit de dagreeks: juist het gat is onzichtbaar"
 # ── de opstart-intro (24-09-2026) ──
@@ -1619,7 +1547,6 @@ MUTATIES=(
 "public/pidlane.css@@#plIntro:not(.pli-speel){ animation:pliNood .01s@@#plIntro:not(.pli-speel){ animation:pliKlaar .01s@@test-intro.js@@noodrem en eindregel delen één keyframe: Chromium telt de 2,85 s dan vanaf het laden en de intro valt midden in het beeld weg"
 "public/pidlane.css@@#plIntro.pli-speel .pli-logo{ animation:pliOverend @@#plIntro.pli-speel .pli-logo{ animation:pliOverEnd @@bproef-intro.js@@een verschreven keyframe-naam: geen fout in de console, maar het logo blijft de hele intro onzichtbaar"
 # ── #297: het log staat in D1, en het scherm zegt dat ──
-"public/pidlane-meetkamer.js@@    { sleutel: 'terug',  titel: 'D1' },@@    { sleutel: 'terug',  titel: 'Airtable' },@@test-meetkamer.js@@de meetkamer stuurt je voor de uitslag naar Airtable, waar het log sinds #262 niet meer staat"
 # ── PID-tabel naar SAE J1979 (26-09-2026) ──
 # Vanaf 0169 stonden namen en formules op de verkeerde nummers, en lazen de
 # formules de steunbitmap als databyte. De fouten hieronder zijn die van toen.
@@ -2363,34 +2290,6 @@ MUTATIES=(
 ".github/workflows/build-apk.yml@@(PLDradenPlugin.class)@@(PLDraden.class)@@test-nativeschil.js@@de draadmeting wordt niet geregistreerd: Capacitor.Plugins.PLDraden bestaat niet in de APK"
 ".github/workflows/build-apk.yml@@run: node plspppatch.js node_modules/@ascentio-it/capacitor-bluetooth-serial@@run: echo overgeslagen@@test-nativeschil.js@@de APK wordt gebouwd zonder de SPP-patch, zonder dat iets rood wordt"
 # ── een meetopdracht over de app zelf, en twee schermfouten (#352, 30-09-2026) ──
-"public/pidlane-opdracht.js@@            if (!Object.prototype.hasOwnProperty.call(APPMATEN, String(p.app)))@@            if (false)@@test-opdrachtappmaat.js@@een meetopdracht mag elke naam als app-maat opvragen: de witte lijst is geen grens meer"
-"public/pidlane-opdracht.js@@                 vervuld: w === null ? null : (w >= v.tussen[0] && w <= v.tussen[1]),@@                 vervuld: w === null ? false : (w >= v.tussen[0] && w <= v.tussen[1]),@@test-opdrachtappmaat.js@@niet gemeten telt als niet vervuld — het verschil uit #227, nu voor app-maten"
-"public/pidlane-opdracht.js@@    return (w >= lo && w <= hi) ? _uit('ok', staart, p, w, 1)@@    return true ? _uit('ok', staart, p, w, 1)@@test-opdrachtappmaat.js@@een app-maat buiten de band heet toch in orde: de opdracht van #352 kan niet rood worden"
-"public/pidlane-opdracht.js@@    return s === 'ongekeurd' ? 'auto' : s;@@    return s;@@test-opdrachtkeuring.js@@een ongekeurde opstelling telt weer niet: niets wordt vanzelf groen (meetcoach)"
-"public/pidlane-opdracht.js@@          if (erbij.length < n && !activePIDs.has(p) && _kanMeten(p)) { activePIDs.add(p); erbij.push(p); }@@          if (!activePIDs.has(p) && _kanMeten(p)) { activePIDs.add(p); erbij.push(p); }@@test-opdrachtkeuring.js@@het plafond op de extra sensoren is weg: de poll loopt vol (meetcoach)"
-"public/pidlane-meetcoach.js@@        return !(g && g.vervuld === true);@@        return true;@@test-meetcoach.js@@een vervulde voorwaarde blijft een actie vragen (meetcoach)"
-"public/pidlane-meetcoach.js@@        if (x.opdrachten.indexOf(r.naam) < 0) x.opdrachten.push(r.naam);@@        x.opdrachten.push(r.naam);@@test-meetcoach.js@@een opdracht telt dubbel mee als hij een actie twee keer nodig heeft (meetcoach)"
-"public/pidlane-meetcoach.js@@    if (cu && !S.contactVerzonden) {@@    if (cu) {@@test-meetcoach.js@@contact uit verzendt elke tik opnieuw (meetcoach)"
-"public/pidlane-meetcoach.js@@    if (!S.bus && S.keuze && !S.uit && st@@    if (!S.bus && !S.uit && st@@test-meetcoach.js@@de bus-vraag komt ook als de bestuurder geen meetrit koos (meetcoach)"
-"public/pidlane-meetcoach.js@@        .then(function () { S.busGedaan[p.id] = true; return stap(i + 1); });@@        .then(function () { return stap(i + 1); });@@test-meetcoach.js@@na elke stilstand vraagt hij de bus opnieuw voor dezelfde proef (meetcoach)"
-"public/pidlane-meetcoach.js@@<span class=\"mc-actie\">' + esc(a.tekst)@@<span class=\"mc-actie\">' + (a.tekst)@@test-meetcoach.js@@tekst uit een opdracht komt ongeëscaped in de balk (meetcoach)"
-"public/pidlane-meetcoach.js@@        if (typeof a.frac === 'number' && !(x.frac >= a.frac)) {@@        if (typeof a.frac === 'number') {@@test-meetcoach.js@@hoe lang nog komt van de laatste opdracht in plaats van de verst gevorderde (meetcoach)"
-"public/pidlane-meetcoach.js@@        if (ja && !oud.vervuld[i])@@        if (ja)@@test-meetcoach.js@@elke tik herhaalt alle vervulde voorwaarden in het logboek (meetcoach)"
-"public/pidlane-meetcoach.js@@    else if (r) {@@    else if (false) {@@test-meetcoach.js@@verzenden zonder resultaat is weer stil: niemand ziet waarom niets sloot (meetcoach)"
-"public/pidlane-meetcoach.js@@      if (s.staat !== oud.staat)@@      if (false)@@test-meetcoach.js@@een proef die sluit tijdens de rit komt niet in het logboek (meetcoach)"
-"public/pidlane-meetcoach.js@@        if (w.toestand && w.maxS === undefined && g@@        if (w.toestand && g@@test-meetcoach.js@@contact uit met bovengrens krijgt een optelbalk die bij een te lange periode vol staat (meetcoach)"
-"public/pidlane-meetcoach.js@@    if (sp.act.length) S.huidig = sp.act[(sp.i + 1) % sp.act.length].soort;@@    if (sp.act.length) S.huidig = sp.act[sp.i % sp.act.length].soort;@@test-meetcoach.js@@Volgende blijft op dezelfde stap staan (meetcoach)"
-"public/pidlane-meetcoach.js@@    if (!S.ritStart) S.ritStart = Date.now();   // aanpassen@@    S.ritStart = Date.now();   // aanpassen@@test-meetcoach.js@@rit aanpassen onderweg zet de ritklok op nul (meetcoach)"
-"public/pidlane-meetcoach.js@@' data-soort=\"' + esc(soort) + '\"'@@' data-soort=\"' + (soort) + '\"'@@test-meetcoach.js@@een soort uit een opdrachttekst komt ongeëscaped in een knop (meetcoach)"
-"public/pidlane-meetcoach.js@@    if (v.app && /^verzamel-/.test(v.app)) return@@    if (false) return@@test-meetcoach.js@@een verzamel-voorwaarde krijgt weer de restregel en zegt niet wat je moet doen (#650)"
-"public/pidlane-meetcoach.js@@    if (!(window._plVerbindingKlaar > 0)) return;@@@@test-meetcoach.js@@de meetcoach zet zijn sensoren weer aan terwijl het verbinden nog loopt, vóór de PID-lijst van deze auto er is (#733)"
-"public/pidlane-meetcoach.js@@    if (st.toestand === 'contact-uit' && cu) {@@    if (st.toestand === 'contact-uit' && open.contact) {@@test-meetcoach.js@@na Gedaan valt het aftellen weg: het contact staat weer te lang uit (21-11: 148 s)"
-"public/pidlane-meetcoach.js@@ && ritS >= CFG.tipNaRitS) {@@) {@@test-meetcoach.js@@de stilstandtip komt al in de eerste minuten, vóór de opdracht kan"
-"public/pidlane-meetcoach.js@@      if (r && (c.huidig === r.soort || nu - (c.laatst || 0) >= CFG.tipRijS * 1000)) return@@      if (r) return@@test-meetcoach.js@@rijdend komt er elke tik een nieuwe tip"
-"public/pidlane-meetcoach.js@@    if (r) ritverslag(waarom);@@@@test-meetcoach.js@@waarom een proef niet af kwam, gaat weer niet naar D1"
-"public/pidlane-meetcoach.js@@    if (sleutel === S.verslagLaatst) return;@@@@test-meetcoach.js@@het ritverslag gaat elke tien minuten opnieuw naar D1"
-"public/pidlane-opdracht.js@@          if (erbij.length < n && !activePIDs.has(p) && _kanMeten(p)) {@@          if (erbij.length < n && !activePIDs.has(p)) {@@test-opdrachtkeuring.js@@de meetcoach zet weer sensoren aan die de auto niet meldt: tegels die nooit iets tonen (#733)"
-"public/pidlane-opdracht.js@@      if (typeof supportedPIDs === 'undefined' || !supportedPIDs || !supportedPIDs.size) return false;@@      if (typeof supportedPIDs === 'undefined' || !supportedPIDs || !supportedPIDs.size) return true;@@test-opdrachtkeuring.js@@zonder PID-lijst gaat alles aan, ook wat deze auto niet heeft (#733)"
 "public/pidlane-sppproef.js@@      _volle.push({ t: Date.now(), patch: !!patch.patch, aan: !!(patch.patch && patch.aan !== false),@@      _volle.push({ t: Date.now(), patch: !!patch.patch, aan: !!patch.patch,@@test-sppproef.js@@een volle proef met de patch uit telt als proef met de patch aan: de tegenproef verdwijnt uit de meetopdracht"
 "public/pidlane-archief.js@@display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:11px 2px@@display:flex;gap:6px 10px;align-items:center;padding:11px 2px@@bproef-regelruimte.js@@de knoppen van een rapport staan weer naast de titel, en op een telefoon met grote tekst valt alles over elkaar"
 "public/pidlane-garage.js@@    h += tekenMeekijk();\n@@@@bproef-meekijk.js@@de klant kan nergens een meekijkcode maken of intrekken"
@@ -2645,7 +2544,6 @@ MUTATIES=(
 "public/pidlane-berekend.js@@l<0.5 || k<REND_MIN_KW) return null;@@l<0.5 || k<=0) return null;@@test-berekend.js@@rendement stationair en bij gas los weer gerekend: 99 % uit frictie en lucht zonder brandstof (#457)"
 "public/pidlane-berekend.js@@    (s.pids.CA10.buitenBij ? ' (hoogste bij '+bronTekst(s.pids.CA10.buitenBij.bronnen)+')' : ''));@@    '');@@test-berekend.js@@het rendementsoordeel zegt weer niet bij welke bronwaarden het misging (#457)"
 "public/pidlane-berekend.js@@    const p=_s.pids[k]; if (!p.buiten) return;@@    const p=_s.pids[k]; if (!p.buiten || k==='CA10') return;@@test-berekend.js@@het bewijs zegt weer alleen de som van berekend-buiten, niet welke CA-code (#650)"
-"public/pidlane-opdracht.js@@      antwoorden: o ? antwoordTekst(o) : '',\n      berekend: berekend@@      antwoorden: o ? antwoordTekst(o) : ''@@test-toeschouwer.js@@berekend-buiten per CA-code gaat niet meer mee in het bewijs naar de worker (#650)"
 # ── Slim visueel: tempo alleen rijdend, herbouw met reden (#338, 01-10-2026) ──
 "public/pidlane-visueel.js@@  if(!rijdtNu() || !inBeeld()) return;\n  const t=gemetenTempo(pid,@@  if(!inBeeld()) return;\n  const t=gemetenTempo(pid,@@test-visueel.js@@een stilstand haalt het pedaal weer voor de hele rit van de meter"
 "public/pidlane-visueel.js@@  const gat=_staat.laatsteTik>0 && nu-_staat.laatsteTik>3*VIS_TIK_MS;@@  const gat=false;@@test-visueel.js@@157 s op de achtergrond telt weer mee in het tempo van het pedaal"
@@ -2672,8 +2570,6 @@ MUTATIES=(
 "public/pidlane-data.js@@c==='ATST64' ? 'ATST'+st :@@c==='ATST64' ? 'ATST64' :@@test-verbindprofiel.js@@de terugrol zet ATST weer op 400 ms in plaats van de gemeten waarde"
 "worker.js@@vin_pseudo: vorm(b.vin_pseudo, /^[0-9a-f]{16}@@vin_pseudo: vorm(b.vin_pseudo, /^[0-9A-Za-z]{16,17}@@test-verbindprofiel.js@@een ruwe VIN komt als pseudoniem in de kennisbank (privacy)"
 # ── verbindprofiel als app-maat (#394, 03-10-2026) ──
-"public/pidlane-adapter.js@@return (st.msMet > 0 && st.msZonder > 0) ? Math.round((1 - st.msMet / st.msZonder) * 100) : null;@@return (st.msMet > 0 && st.msZonder > 0) ? Math.round((st.msMet / st.msZonder) * 100) : null;@@test-opdrachtappmaat.js@@de antwoordcijferwinst meldt de verhouding in plaats van de besparing: een cijfer dat niets doet lijkt 100% winst — #394"
-"public/pidlane-adapter.js@@return st.totaal ? Math.round(st.bad / st.totaal * 100) : null;@@return st.foutPct;@@test-opdrachtappmaat.js@@het foutpercentage van de meetopdracht kijkt naar het venster van 10 s in plaats van de hele sessie — #394"
 "public/pidlane-adapter.js@@position:' + (hand ? 'static' : 'sticky')@@position:' + 'sticky'@@bproef-adapterpaneel.js@@onder Handmatig plakt het knoppenvak weer over de getallen"
 "public/pidlane-adapter.js@@!m[3] || rest ? '' :@@!m[3] ? '' :@@test-adapterpaneel.js@@het effect van een wijziging krijgt een oordeel voordat het venster van 10 s om is"
 # ── verbinding met de hand (#394, 04-10-2026) ──
@@ -2719,7 +2615,6 @@ MUTATIES=(
 "public/pidlane-bt.js@@  if(window._emptyStreak>=6 && connected && !demoMode){@@  if(window._emptyStreak>=600 && connected && !demoMode){@@bproef-storing.js@@een stille adapter wordt niet meer gemerkt: de pollus blijft verbonden en vraagt door in het niets"
 "public/pidlane-bt.js@@  _elmWeigerLog.push({ t: Date.now(), cmd: String(cmd || '').slice(0, 12), reden: _elmPoortReden,@@  _elmWeigerLog.push({ t: Date.now(), cmd: String(cmd || '').slice(0, 12), reden: '',@@test-weigerlog.js@@een weigering zegt weer niet waarom de poort dicht stond: opstarten en herverbinden zijn niet te scheiden (#509)"
 "public/pidlane-bt.js@@      acht = (typeof A.weg === 'function' && A.weg()) ? 0 :@@      acht = false ? 0 :@@test-weigerlog.js@@een weigering terwijl de app in de achtergrond ligt telt niet als achtergrond (#509)"
-"public/pidlane-opdracht.js@@      if (sl.length || wl.length) verbind = {@@      if (false) verbind = {@@test-weigerlog.js@@ATST-stappen en weigeringen gaan niet meer mee in het bewijs: één rit zegt weer niet waar ze vandaan komen (#509)"
 "public/pidlane-telemetrie.js@@  const u=zwaarte(ag, aL, aD, ax.voor, ax.rechts);@@  const u=zwaarte(ag, 0, aD, ax.voor, ax.rechts);@@test-telemetrie.js@@remmen leest weer als voorover hellen: de rijversnelling gaat er niet af — #404"
 "public/pidlane-telemetrie.js@@  const aD=(versD && typeof kmh==='number') ? -(kmh/3.6)*_gier : 0;@@  const aD=(versD && typeof kmh==='number') ? (kmh/3.6)*_gier : 0;@@test-telemetrie.js@@de bochtcorrectie heeft het verkeerde teken: een bocht leest als dubbele kanteling — #404"
 "public/pidlane-telemetrie.js@@  _voor=null; _leer={ som:[0,0,0], n:0 };@@  _leer={ som:[0,0,0], n:0 };@@test-telemetrie.js@@na nulstellen in een andere houder blijft de oude rijrichting staan — #404"
@@ -2811,7 +2706,6 @@ MUTATIES=(
 "public/pidlane-uitgebreid.js@@if (!/(wheel ?speed|wielsnelheid|wiel ?snelheid|\\bvss\\b)/.test(n)) return null;@@@@test-mode21.js@@elke sensor met voor/achter/links/rechts in de naam (bandenspanning) wordt een wiel (#560 methode 1)"
 "public/pidlane-conditie.js@@a.wvS = (a.wvS || 0) + Math.abs((vr + ac) / 2 - kmh) / kmh * 100;@@a.wvS = (a.wvS || 0) + ((vr + ac) / 2 - kmh) / kmh * 100;@@test-winterrit.js@@te snelle en te trage wielen middelen elkaar weg: een verkeerde schaal valt niet op (#560 meetopdracht)"
 "public/pidlane-conditie.js@@    a.wsR = (a.wsR || 0) + dt;@@    a.wsR = (a.wsR || 0);@@test-winterrit.js@@de noemer van wiel-vers-pct blijft 0: de proef kan nooit iets zeggen (#560 meetopdracht)"
-"public/pidlane-garage.js@@      case 'wiel-vers-pct': return@@      case 'wiel-vers-pc': return@@test-opdrachtappmaat.js@@een maat op de witte lijst die de module niet kent: de proef blijft voorgoed nog niet (#560 meetopdracht)"
 "public/pidlane-garage.js@@    _rrGetekend = nu; teken();@@    _rrGetekend = nu;@@bproef-garage.js@@een lopende RR telt niet op in beeld: de lijst blijft op nul staan tot je iets aanraakt"
 "public/pidlane-garage.js@@  function onderhoudAan(v) { return !!v && v.onderhoud !== 'uit'; }@@  function onderhoudAan(v) { return !!v; }@@test-garage.js@@onderhoud bijhouden uit geeft toch een punt onderhoud aan de beurt"
 "public/pidlane-garage.js@@    if (p.apk_tot && p.apk_tot !== v.apk_tot) uit.apk_tot = p.apk_tot;@@    if (p.apk_tot && !v.apk_tot) uit.apk_tot = p.apk_tot;@@test-garage.js@@RDW dagelijks: een nieuwe APK-datum na de keuring komt niet in het profiel"

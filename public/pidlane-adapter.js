@@ -755,7 +755,7 @@
   function laatsteGroepsproef() { return _gp; }
 
   /* ── DE APP-MATEN (#302, #333; 01-10-2026) ───────────────────────────
-     Voor PLOpdracht. Opdracht 23 (#302) gaf op 29-09 "gesloten" op "de meting
+     Voor PLRitverslag (vroeger PLOpdracht). Opdracht 23 (#302) gaf op 29-09 "gesloten" op "de meting
      liep door", terwijl de responstijd zelf een vraag was; opdracht 18 (#333)
      kon niet zien welke groep de proef adviseerde. Het oordeel stond al in
      deze module (driftOordeel, groepAdvies); hier wordt het een getal.

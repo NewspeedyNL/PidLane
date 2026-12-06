@@ -354,7 +354,7 @@ async function startApp(opties) {
     return res.result ? res.result.value : undefined;
   }
 
-  // De testrun, de meetkamer en de meetcoach laden sinds 15-11-2026 pas bij
+  // De testrun laadt sinds 15-11-2026 pas bij
   // gebruik of voor de beheerder (#690, pidlane-testrunlader.js). De proeven
   // draaien als de beheerder: die heeft ze er na de login vanzelf. Wie de
   // klantkant wil zien (bproef-testrunlader.js) zet o.zonderTestrun.

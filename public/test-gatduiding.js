@@ -68,7 +68,7 @@ function laad() {
   s.PLBus = { stats() { return { belasting: 70, perSec: 5, venGemMs: 120, foutPct: 0 }; } };
   s.PLLoad = { staat() { return { mult: 1, tempoPct: 100 }; }, cfg: {} };
   vm.createContext(s);
-  // De proeven van blok 5 staan sinds 08-11-2026 in een eigen bestand (#690); CAMPAGNE leest ze bij het laden.
+  // De proeven van blok 5 staan sinds 08-11-2026 in een eigen bestand (#690).
   vm.runInContext(fs.readFileSync(require('path').join(__dirname, 'pidlane-proeven.js'), 'utf8'), s, { filename: 'pidlane-proeven.js' });
   vm.runInContext(fs.readFileSync(__dirname + '/pidlane-ritwaarnemer.js', 'utf8'), s, { filename: 'pidlane-ritwaarnemer.js' });
   vm.runInContext(fs.readFileSync(__dirname + '/pidlane-testrun.js', 'utf8'), s, { filename: 'pidlane-testrun.js' });

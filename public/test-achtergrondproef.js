@@ -99,7 +99,7 @@ function bouw() {
 
   vm.runInContext(fs.readFileSync(__dirname + '/pidlane-achtergrond.js', 'utf8'),
     s, { filename: 'pidlane-achtergrond.js' });
-  // De proeven van blok 5 staan sinds 08-11-2026 in een eigen bestand (#690); CAMPAGNE leest ze bij het laden.
+  // De proeven van blok 5 staan sinds 08-11-2026 in een eigen bestand (#690).
   vm.runInContext(fs.readFileSync(__dirname + '/pidlane-proeven.js', 'utf8'), s, { filename: 'pidlane-proeven.js' });
   vm.runInContext(fs.readFileSync(__dirname + '/pidlane-ritwaarnemer.js', 'utf8'),
     s, { filename: 'pidlane-ritwaarnemer.js' });

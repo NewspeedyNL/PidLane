@@ -54,15 +54,8 @@ var DEFAULTS = {
   // kasboek: één regel per saldomutatie (Config-base) — zie tegoedLog()
   AIRTABLE_VL_BASE: "apphsUwG4WAeWjEwH",
   AIRTABLE_VL_TABLE: "tblwbyWN1L6AKwgoy",
-  AIRTABLE_REF_TABLE: "tblkfxKcjR6gf0Ahe",
+  AIRTABLE_REF_TABLE: "tblkfxKcjR6gf0Ahe"
   // Referentie-tabel (zelfde Veldlab-base)
-  AIRTABLE_OPDRACHT_TABLE: "Meetopdracht"
-  // De meetopdracht voor de volgende testrun (#241), in de LOG-base. Data en
-  // geen code: welke sensoren, hoe lang, welke vragen, welke drempels. Wat de
-  // app ermee doet staat in public/pidlane-opdracht.js, en de grens die
-  // bepaalt wat er doorgelaten wordt staat daar ook -- niet hier. Deze Worker
-  // kent de vorm met opzet niet; hij haalt op, begrenst de grootte en geeft
-  // door.
 };
 function cfg(env, key) {
   return env && env[key] || DEFAULTS[key];
@@ -97,7 +90,7 @@ __name(resolveAnthropicKey, "resolveAnthropicKey");
 var CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, X-App-Token, X-Admin-Token, X-Join-Token, Authorization, anthropic-version",
+  "Access-Control-Allow-Headers": "Content-Type, X-App-Token, X-Admin-Token, X-Join-Token, X-Rit-Id, X-Rit-Gzip, Authorization, anthropic-version",
   // Zonder Expose-Headers mag browser-JS eigen headers niet uitlezen, ook niet
   // bij een geslaagd verzoek. X-PidLane-Saldo is het saldo NA afboeking van een
   // AI-call (zie handleMessages).
@@ -134,7 +127,7 @@ __name(originToegestaan, "originToegestaan");
 // Een nieuwe route hoort hier standaard in;
 // laat hem er alleen uit als hij echt publiek moet zijn.
 function isRestrictedPath(pathname) {
-  return pathname.startsWith("/auth/") || pathname.startsWith("/admin/") || pathname.startsWith("/session/") || pathname.startsWith("/pair/") || pathname.startsWith("/code/") || pathname.startsWith("/expert/") || pathname.startsWith("/klant/") || pathname.startsWith("/credits/") || pathname.startsWith("/v1/") || pathname.startsWith("/airtable/") || pathname.startsWith("/verbind/") || pathname === "/proxy" || pathname === "/weer" || pathname === "/api/config";
+  return pathname.startsWith("/auth/") || pathname.startsWith("/admin/") || pathname.startsWith("/session/") || pathname.startsWith("/pair/") || pathname.startsWith("/code/") || pathname.startsWith("/expert/") || pathname.startsWith("/klant/") || pathname.startsWith("/credits/") || pathname.startsWith("/v1/") || pathname.startsWith("/airtable/") || pathname.startsWith("/verbind/") || pathname.startsWith("/rit/") || pathname === "/proxy" || pathname === "/weer" || pathname === "/api/config";
 }
 __name(isRestrictedPath, "isRestrictedPath");
 function lockOrigin(request, resp) {
@@ -1142,305 +1135,363 @@ async function handleVerbindProfiel(request, env) {
 }
 __name(handleVerbindProfiel, "handleVerbindProfiel");
 // ═════════════════════════════════════════════════════════════════
-//  DE MEETOPDRACHT VOOR DE VOLGENDE TESTRUN (#241)
+//  HET RITVERSLAG EN DE RITVRAGEN (06-12-2026)
 // ──────────────────────────────────────────────────────────────────
-//  WAAROM DIT LEZEN IS EN VERDER NIETS. De lus die dit sluit: de testrun
-//  schrijft tijdens de rit naar de logtabel, die tabel wordt buiten de app
-//  gelezen, en daaruit volgt een volgende meting. Zonder deze route kost dat
-//  elke keer een deploy naar 100% van het verkeer.
+//  Vervangt de meetopdrachten, de meetcoach, de campagne en de second
+//  opinion. Die vroegen de bestuurder tíjdens de rit iets te doen, en een
+//  uitkomst telde alleen als alle voorwaarden tegelijk klopten: tien keer
+//  dezelfde proef gereden leverde tien keer niets op.
 //
-//  WAT HIER NIET GEBEURT, en dat is de kern: deze Worker kent de VORM van een
-//  opdracht niet en wil hem niet kennen. Hij haalt de actieve rij op, kapt af
-//  op een harde grens en geeft de tekst door. Het keuren gebeurt in
-//  public/pidlane-opdracht.js, op één plek, met een witte lijst -- want daar
-//  is het te toetsen zonder netwerk en daar staat ook de code die de opdracht
-//  uitvoert. Twee plekken die hetzelfde keuren lopen uit de pas, en dan is de
-//  vraag welke van de twee klopt.
+//  Nu: de app van de beheerder stuurt elke rit als één verslag
+//  (public/pidlane-ritverslag.js). Hier gaat het ruwe verslag gzip'd naar R2
+//  (ritten/<id>.json.gz), en komt er in D1 één rij in `ritverslag` en per
+//  ritvraag één rij in `rit_antwoord`. De vragen (RITVRAGEN) zijn gewone
+//  functies op het verslag: test-ritvragen.js voedt ze in node.
 //
-//  GEEN CODE. De app voert niets uit wat hier langskomt; een opdracht is een
-//  lijst sensoren, een duur, vragen en drempels. Dat is precies de reden dat
-//  deze route bestaat en er geen /script-route naast staat.
+//  ÉÉN RIT, ÉÉN RIJ. De app stuurt elke vijf minuten het hele verslag
+//  opnieuw; INSERT OR REPLACE op het rit-id en een R2-put op dezelfde sleutel
+//  maken van een herhaling geen tweede rit. De antwoorden van die rit worden
+//  eerst gewist en dan opnieuw gezet: het laatste verslag wint.
+//
+//  OPSLAG EN LIMIETEN. D1 krijgt per verslag drie of vier schrijfacties,
+//  ongeacht hoe lang de rit was; de reeksen staan alleen in R2. Na
+//  RIT_RUW_DAGEN gaat het ruwe verslag uit R2 weg (de nachtronde);
+//  samenvatting en antwoorden blijven staan, want die zijn klein en zijn het
+//  bewijs bij een issue.
 // ══════════════════════════════════════════════════════════════════
-// ── DE KEURING VAN EEN OPSTELLING (23-10-2026) ─────────────────────
-// Een meetproef kan zelf fout opgesteld zijn, en dan zegt zijn uitkomst niets
-// over de auto. De beheerder kijkt hem tijdens een rit na en zet hem op groen
-// (of rood). De keuring slaat op DEZE tekst: KeurHash is de vingerafdruk van
-// `Opdracht` op dat moment. Verandert de tekst daarna -- via beheer.html, de
-// SQL-console of wat dan ook -- dan is hij vanzelf weer ongekeurd. Zo hoeft
-// geen enkel schrijfpad eraan te denken.
-var OPDRACHT_MIGRATIES = [
-  "ALTER TABLE meetopdrachten ADD COLUMN Keuring TEXT",
-  "ALTER TABLE meetopdrachten ADD COLUMN KeurHash TEXT",
-  "ALTER TABLE meetopdrachten ADD COLUMN KeurNotitie TEXT",
-  "ALTER TABLE meetopdrachten ADD COLUMN KeurOp TEXT",
-  "ALTER TABLE meetopdrachten ADD COLUMN KeurDoor TEXT"
+var RIT_SCHEMA = [
+  "CREATE TABLE IF NOT EXISTS ritverslag (id TEXT PRIMARY KEY, start TEXT NOT NULL, eind TEXT, duur_s INTEGER, ontvangen TEXT NOT NULL, merk TEXT, model TEXT, bouwjaar TEXT, versie TEXT, adapter TEXT, vin TEXT, bytes INTEGER, punten INTEGER, samenvatting TEXT, r2 TEXT, ruw_weg TEXT)",
+  "CREATE INDEX IF NOT EXISTS idx_ritverslag_start ON ritverslag (start)",
+  "CREATE TABLE IF NOT EXISTS rit_antwoord (id TEXT PRIMARY KEY, rit_id TEXT NOT NULL, vraag TEXT NOT NULL, issue TEXT, uitkomst TEXT NOT NULL, reden TEXT, bewijs TEXT, gezet TEXT NOT NULL)",
+  "CREATE INDEX IF NOT EXISTS idx_rit_antwoord_vraag ON rit_antwoord (vraag, gezet)"
 ];
-var OPDRACHT_KEURINGEN = ["groen", "rood", "ongekeurd"];
-var _opdrachtSchemaKlaar = false;
-async function opdrachtSchema(db) {
-  if (_opdrachtSchemaKlaar) return;
-  for (const s of OPDRACHT_MIGRATIES) {
-    try { await db.prepare(s).run(); }
-    catch (e) { if (!/duplicate column/i.test(String(e && e.message || e))) throw e; }
-  }
-  _opdrachtSchemaKlaar = true;
+var RIT_MAX_BYTES = 8 * 1024 * 1024;
+var RIT_RUW_DAGEN = 30;
+var RIT_OPRUIM_PER_RONDE = 200;
+var RIT_ID = /^rit-\d{8}-\d{6}-[0-9a-f]{1,8}$/;
+var RIT_UITKOMSTEN = ["beantwoord", "tegenbewijs", "niet-gezien", "beoordelen"];
+var RIT_KLAAR_NA = 2;
+var RIT_BEWIJS_MAX = 6000;
+var _ritSchemaKlaar = false;
+async function ritSchema(db) {
+  if (_ritSchemaKlaar) return;
+  for (const s of RIT_SCHEMA) await db.prepare(s).run();
+  _ritSchemaKlaar = true;
 }
-__name(opdrachtSchema, "opdrachtSchema");
-// FNV-1a, 32 bit: geen beveiliging, alleen "is dit nog dezelfde tekst".
-function opdrachtVingerafdruk(tekst) {
-  let h = 2166136261;
-  const t = String(tekst || "");
-  for (let i = 0; i < t.length; i++) {
-    h ^= t.charCodeAt(i);
-    h = Math.imul(h, 16777619) >>> 0;
-  }
-  return h.toString(16).padStart(8, "0");
-}
-__name(opdrachtVingerafdruk, "opdrachtVingerafdruk");
-function opdrachtKeuring(rij) {
-  const staat = rij && OPDRACHT_KEURINGEN.indexOf(rij.Keuring) >= 0 ? rij.Keuring : "ongekeurd";
-  if (staat === "ongekeurd") return { staat, notitie: "", op: "" };
-  if (rij.KeurHash !== opdrachtVingerafdruk(rij.Opdracht))
-    return { staat: "ongekeurd", notitie: "de opdracht is na de keuring veranderd", op: rij.KeurOp || "" };
-  return { staat, notitie: typeof rij.KeurNotitie === "string" ? rij.KeurNotitie.slice(0, 300) : "", op: rij.KeurOp || "" };
-}
-__name(opdrachtKeuring, "opdrachtKeuring");
-async function opdrachtKeurZet(db, id, keuring, notitie, door) {
-  if (OPDRACHT_KEURINGEN.indexOf(keuring) < 0) return json({ ok: false, error: "Keuring moet groen, rood of ongekeurd zijn." }, 400);
-  if (id === null) return json({ ok: false, error: "Ongeldig opdracht-id." }, 400);
-  await opdrachtSchema(db);
-  const rij = await db.prepare("SELECT id, Opdracht FROM meetopdrachten WHERE id = ?").bind(id).first();
-  if (!rij) return json({ ok: false, error: "Die opdracht bestaat niet (meer)." }, 404);
-  const nu = new Date().toISOString();
-  const leeg = keuring === "ongekeurd";
-  const not = leeg ? null : String(notitie || "").slice(0, 300) || null;
-  await db.prepare("UPDATE meetopdrachten SET Keuring = ?, KeurHash = ?, KeurNotitie = ?, KeurOp = ?, KeurDoor = ? WHERE id = ?")
-    .bind(leeg ? null : keuring, leeg ? null : opdrachtVingerafdruk(rij.Opdracht), not, leeg ? null : nu, leeg ? null : String(door || "").slice(0, 80), id).run();
-  return json({ ok: true, id: String(id), keuring: { staat: keuring, notitie: not || "", op: leeg ? "" : nu } });
-}
-__name(opdrachtKeurZet, "opdrachtKeurZet");
-// POST /airtable/opdracht/keur -- vanuit de meetkamer, alleen voor de rol admin.
-async function handleOpdrachtKeur(request, env) {
-  const sessie = await auth(request, env);
-  if (!sessie) return json({ ok: false, error: "unauthorized" }, 401);
-  if (String(sessie.r || "").toLowerCase() !== "admin") return json({ ok: false, error: "Alleen de beheerder keurt een opstelling." }, 403);
-  if (!env.LOGDB) return json({ ok: false, error: "no_logdb" }, 500);
-  let b;
-  try { b = await request.json(); } catch (_) { return json({ ok: false, error: "Geen geldige JSON." }, 400); }
-  b = b || {};
-  const id = Number.isInteger(b.id) && b.id > 0 ? b.id : null;
-  try {
-    return await opdrachtKeurZet(env.LOGDB, id, String(b.keuring || ""), b.notitie, sessie.u);
-  } catch (e) {
-    return json({ ok: false, error: "keuring_mislukt", detail: String(e && e.message || e) }, 502);
-  }
-}
-__name(handleOpdrachtKeur, "handleOpdrachtKeur");
+__name(ritSchema, "ritSchema");
 
-async function handleOpdracht(request, env) {
-  if (!await appTokenOk(request, env)) return json({ error: "unauthorized" }, 401);
-  // Sinds #262 staat deze tabel in D1 en niet meer in Airtable. De reden is
-  // dezelfde als bij de log: hij stond in de base die op 22-09 vol liep, en
-  // daarmee lagen beide helften van de lus van #241 tegelijk stil.
-  if (!env.LOGDB) return json({ error: "no_logdb" }, 500);
-  const alle = new URL(request.url).searchParams.get("alle") === "1";
-
-  let rijen;
-  try {
-    // De lijst (?alle=1) laat het archief weg: Actief = -1 is afgerond. De app
-    // oordeelt na elke rit over álles wat in de lijst staat, en op 24-09 stonden
-    // daar negen opdrachten in over issues die al dicht waren -- die kregen elke
-    // rit opnieuw een oordeel en gingen mee met "Verzend alle afgeronde".
-    //
-    // Alleen de actieve, nieuwste. Meer dan één actieve rij is een fout van de
-    // schrijver; dan wint de laatst gewijzigde en zegt het antwoord hoeveel er
-    // stonden -- stil de eerste pakken zou betekenen dat je een opdracht aanzet
-    // en er een andere gaat draaien.
-    const r = alle
-      ? await env.LOGDB.prepare(
-          "SELECT * FROM meetopdrachten WHERE Actief >= 0 ORDER BY Gewijzigd DESC LIMIT 12").all()
-      : await env.LOGDB.prepare(
-          "SELECT * FROM meetopdrachten WHERE Actief = 1 ORDER BY Gewijzigd DESC LIMIT 5").all();
-    rijen = (r && r.results) || [];
-  } catch (e) {
-    return json({ error: "opdracht_lezen_mislukt", detail: String(e && e.message || e) }, 502);
+// ── Lezen uit een verslag: kleine hulpen, zodat een vraag drie regels is ──
+function ritMaat(v, naam) {
+  const w = v && v.maten ? v.maten[naam] : undefined;
+  return typeof w === "number" && isFinite(w) ? w : null;
+}
+__name(ritMaat, "ritMaat");
+function ritGeb(v, soort, filter) {
+  return ((v && Array.isArray(v.gebeurtenissen)) ? v.gebeurtenissen : [])
+    .filter((g) => g && g.soort === soort && (!filter || filter(g)));
+}
+__name(ritGeb, "ritGeb");
+function ritRegels(v, re) {
+  const uit = [];
+  for (const k of ["log", "btlog"]) for (const r of ((v && Array.isArray(v[k])) ? v[k] : [])) if (r && re.test(String(r.msg || ""))) uit.push(r);
+  return uit.sort((a, b) => a.t - b.t);
+}
+__name(ritRegels, "ritRegels");
+function ritContactUit(v) {
+  const n = ritGeb(v, "toestand", (g) => g.naam === "contact-uit").length;
+  const m = ritMaat(v, "toestand-contact-uit-n");
+  return Math.max(n, m || 0);
+}
+__name(ritContactUit, "ritContactUit");
+// Het langste gat tussen twee snelheidsmetingen, buiten contact uit.
+function ritSnelheidGat(v) {
+  const s = v && v.reeks && v.reeks["010D"];
+  if (!s || !Array.isArray(s.t) || s.t.length < 2) return null;
+  const uit = [];
+  let open = null;
+  for (const g of ((v && v.gebeurtenissen) || [])) {
+    if (g.soort !== "toestand") continue;
+    if (g.naam === "contact-uit") open = g.t;
+    else if (open !== null) { uit.push([open, g.t]); open = null; }
   }
-
-  // DE LIJST. Elke rij met zijn naam, reden en de ruwe tekst; keuren gebeurt
-  // in de app, want daar staat de witte lijst en die hoort op één plek te
-  // staan. Een rij die niet meegaat krijgt een reden mee in plaats van
-  // stilletjes te verdwijnen -- anders zoek je naar een opdracht die er wel
-  // staat maar nooit op je scherm komt.
-  if (alle) {
-    return json({
-      ok: true,
-      alle: true,
-      opdrachten: rijen.map((rij2) => {
-        const ruw2 = typeof rij2.Opdracht === "string" ? rij2.Opdracht : "";
-        return {
-          id: String(rij2.id),
-          naam: typeof rij2.Naam === "string" ? rij2.Naam.slice(0, 200) : "",
-          reden: typeof rij2.Reden === "string" ? rij2.Reden.slice(0, 200) : "",
-          actief: Number(rij2.Actief) === 1,
-          gewijzigd: rij2.Gewijzigd || "",
-          keuring: opdrachtKeuring(rij2),
-          opdracht: ruw2.length > 8192 ? "" : ruw2,
-          weg: ruw2.length > 8192 ? `${ruw2.length} tekens; meer dan 8192 gaat niet mee` : (ruw2 ? "" : "geen opdrachttekst")
-        };
-      })
-    });
+  if (open !== null) uit.push([open, Infinity]);
+  let max = 0, waar = null;
+  for (let i = 1; i < s.t.length; i++) {
+    const a = s.t[i - 1], b = s.t[i];
+    if (uit.some(([x, y]) => a >= x - 2 && b <= y + 5)) continue;
+    if (b - a > max) { max = b - a; waar = a; }
   }
+  return { s: Math.round(max * 10) / 10, bij: waar };
+}
+__name(ritSnelheidGat, "ritSnelheidGat");
 
-  if (!rijen.length) return json({ ok: true, opdracht: null, reden: "geen actieve opdracht" });
-  const rij = rijen[0];
-  const ruw = typeof rij.Opdracht === "string" ? rij.Opdracht : "";
-  // De harde grens staat hier én in de app. Hier omdat een tekst van een
-  // megabyte anders eerst de telefoon in gaat voordat iemand hem afkeurt.
-  if (ruw.length > 8192)
-    return json({ ok: true, opdracht: null, reden: `de opdracht is ${ruw.length} tekens; meer dan 8192 gaat niet mee` });
-  return json({
-    ok: true,
-    id: String(rij.id),
-    naam: typeof rij.Naam === "string" ? rij.Naam.slice(0, 200) : "",
-    gewijzigd: rij.Gewijzigd || "",
-    meer: rijen.length > 1 ? rijen.length : 0,
-    keuring: opdrachtKeuring(rij),
-    opdracht: ruw
+// ── DE RITVRAGEN ────────────────────────────────────────────────────
+//  Eén per open rit-issue. `beoordeel(v)` geeft { uitkomst, reden, bewijs }:
+//    beantwoord   de situatie kwam voor en het gedrag klopte
+//    tegenbewijs  de situatie kwam voor en het gedrag klopte NIET
+//    niet-gezien  de situatie kwam niet voor; `reden` zegt welke ontbrak
+//    beoordelen   de situatie kwam voor, maar een mens moet kijken
+//  `verzoek` alleen als de situatie een handeling vraagt die de bestuurder
+//  anders niet doet. Een vraag erbij = een entry hier en een toets in
+//  test-ritvragen.js. Is het issue dicht, haal de entry weg.
+var RITVRAGEN = [
+  {
+    id: "650-gaten", issue: "650",
+    titel: "Gaten in de snelheid onder 5 s (de opstart telt niet)",
+    nodig: "10 minuten rijden",
+    beoordeel(v) {
+      const rij = ritMaat(v, "toestand-rijden-s");
+      if (rij === null || rij < 600) return { uitkomst: "niet-gezien", reden: `${rij === null ? "geen" : Math.round(rij)} s gereden, nodig 600` };
+      const gat = ritMaat(v, "toestand-gat-s");
+      const reeks = ritSnelheidGat(v);
+      const bewijs = { rijdenS: rij, toeschouwerGatS: gat, reeksGat: reeks };
+      if (gat === null) return { uitkomst: "niet-gezien", reden: "de toeschouwer gaf geen gatmeting", bewijs };
+      if (gat < 5) return { uitkomst: "beantwoord", reden: `langste gat ${gat} s na ${Math.round(rij / 60)} min rijden`, bewijs };
+      return { uitkomst: "tegenbewijs", reden: `gat van ${gat} s` + (reeks && reeks.bij !== null ? ` (in de reeks ${reeks.s} s vanaf t=${reeks.bij} s)` : ""), bewijs };
+    }
+  },
+  {
+    id: "667-tank", issue: "667",
+    titel: "Tankvraag na contact uit/aan: hoogstens één Nee, en hij leert ervan",
+    nodig: "twee keer contact uit en weer aan",
+    beoordeel(v) {
+      const tank = ritGeb(v, "tank");
+      const nee = tank.filter((g) => g.wat === "nee").length;
+      const gesteld = tank.filter((g) => g.wat === "gesteld").length;
+      const uit = ritContactUit(v);
+      const bewijs = { contactUit: uit, tank: tank.slice(0, 20) };
+      if (nee >= 2) return { uitkomst: "tegenbewijs", reden: `${nee} keer Nee op de tankvraag in één rit — hij leert niet`, bewijs };
+      if (uit < 2 && !tank.length) return { uitkomst: "niet-gezien", reden: `${uit} keer contact uit, nodig 2`, bewijs };
+      if (uit < 2) return { uitkomst: "niet-gezien", reden: `${uit} keer contact uit (nodig 2); wel ${tank.length} tankgebeurtenis(sen)`, bewijs };
+      return { uitkomst: "beantwoord", reden: `${uit} keer contact uit: ${gesteld} vraag, ${nee} Nee, ${tank.filter((g) => g.wat === "geen-vraag").length} sprong zonder vraag`, bewijs };
+    }
+  },
+  {
+    id: "648-kaart", issue: "648",
+    titel: "Volledige kaart op een echte bus: duur, en geen STOPPED of herverbinding",
+    nodig: "stilstaan met contact aan terwijl een expert \"Volledig in kaart\" vraagt",
+    verzoek: "Sta stil met het contact aan en laat een tweede toestel als expert meekijken en \"🗺 Volledig in kaart\" vragen. Tik Gedaan zodra de kaart klaar is.",
+    beoordeel(v) {
+      const klaar = ritRegels(v, /Volledige kaart (klaar|afgebroken)/);
+      if (!klaar.length) return { uitkomst: "niet-gezien", reden: "geen volledige kaart deze rit" };
+      const k = klaar[klaar.length - 1];
+      const begin = (ritRegels(v, /Volledige kaart gestart/).pop() || { t: k.t - 600 }).t;
+      const storing = ritRegels(v, /STOPPED|herverbind|verbinding verbroken/i).filter((r) => r.t >= begin && r.t <= k.t);
+      const bewijs = { regel: k.msg, storing: storing.slice(0, 10).map((r) => r.msg) };
+      if (/afgebroken/.test(k.msg)) return { uitkomst: "tegenbewijs", reden: "de kaart werd afgebroken", bewijs };
+      if (storing.length) return { uitkomst: "tegenbewijs", reden: `${storing.length} keer STOPPED of herverbinding tijdens de kaart`, bewijs };
+      return { uitkomst: "beantwoord", reden: k.msg.slice(0, 200), bewijs };
+    }
+  },
+  {
+    id: "682-standen", issue: "682",
+    titel: "Standen uit OBDb: klopt het woord bij 0/1, en gaat een stand om?",
+    nodig: "deur, rem en schakelen met de standen in beeld",
+    verzoek: "Zet via Grondig een paar standen in beeld (deur, rem, versnelling). Open en sluit de deur, trap de rem in en schakel. Tik Gedaan als je dat gedaan hebt.",
+    beoordeel(v) {
+      const gedaan = ritGeb(v, "verzoek", (g) => g.vraag === "682-standen" && g.antwoord === "gedaan").length;
+      const om = {};
+      for (const pid of Object.keys((v && v.reeks) || {})) {
+        const w = v.reeks[pid].v || [];
+        if (w.length < 2 || !w.every((x) => x === 0 || x === 1)) continue;
+        let n = 0;
+        for (let i = 1; i < w.length; i++) if (w[i] !== w[i - 1]) n++;
+        if (n) om[pid] = n;
+      }
+      const bewijs = { omgezet: om };
+      if (!gedaan && !Object.keys(om).length) return { uitkomst: "niet-gezien", reden: "geen stand die omging, en het verzoek is niet gedaan" };
+      return { uitkomst: "beoordelen", reden: `${Object.keys(om).length} stand(en) gingen om` + (gedaan ? " na het verzoek" : "") + " — klopt het woord? (zie bewijs)", bewijs };
+    }
+  },
+  {
+    id: "627-opstart", issue: "627",
+    titel: "Opstart: verbindt zonder vraag, zoekt zelf als de motor nog niet loopt",
+    nodig: "de app openen met de motor uit en dan starten",
+    beoordeel(v) {
+      const r = ritRegels(v, /^Opstart:/);
+      if (!r.length) return { uitkomst: "niet-gezien", reden: "geen opstartregel in deze rit" };
+      return { uitkomst: "beoordelen", reden: `${r.length} opstartregel(s) — verbond hij zonder vraag?`, bewijs: { regels: r.slice(0, 12).map((x) => `${x.t} s ${x.msg}`) } };
+    }
+  },
+  {
+    id: "534-onderzoek", issue: "534",
+    titel: "Snelle scan van het onderzoek op een echte ECU (freeze frame, bank 2, trimkaart, scanduur)",
+    nodig: "met een warme motor: Er is iets mis → Ik merk niets bijzonders",
+    verzoek: "Start met een warme motor een onderzoek: Er is iets mis → Ik merk niets bijzonders. Tik Gedaan als het rapport er staat.",
+    beoordeel(v) {
+      const n = ritMaat(v, "onderzoek-scans");
+      if (!n) return { uitkomst: "niet-gezien", reden: "geen snelle scan deze rit" };
+      const bewijs = {};
+      for (const k of ["onderzoek-scan-ms", "onderzoek-ff", "onderzoek-ff-trim", "onderzoek-bank2", "onderzoek-bankverschil",
+        "onderzoek-kaart-stationair-n", "onderzoek-kaart-deel-n", "onderzoek-kaart-afwijking"]) bewijs[k] = ritMaat(v, k);
+      return { uitkomst: "beoordelen", reden: `${n} scan(s), duur ${bewijs["onderzoek-scan-ms"]} ms, trimmonsters ${bewijs["onderzoek-kaart-stationair-n"]}/${bewijs["onderzoek-kaart-deel-n"]}`, bewijs };
+    }
+  }
+];
+
+/* Alle vragen op één verslag. Een vraag die gooit is geen fout van de rit:
+   die wordt `beoordelen` met de fout erbij, zodat hij niet stil wegvalt. */
+function ritBeoordeel(v) {
+  return RITVRAGEN.map((q) => {
+    let a;
+    try { a = q.beoordeel(v) || {}; }
+    catch (e) { a = { uitkomst: "beoordelen", reden: "de vraag gooide: " + String(e && e.message || e).slice(0, 200) }; }
+    const uitkomst = RIT_UITKOMSTEN.indexOf(a.uitkomst) >= 0 ? a.uitkomst : "beoordelen";
+    let bewijs = a.bewijs === undefined ? null : JSON.stringify(a.bewijs);
+    if (bewijs && bewijs.length > RIT_BEWIJS_MAX) bewijs = JSON.stringify({ afgekapt: true, begin: bewijs.slice(0, RIT_BEWIJS_MAX - 100) });
+    return { vraag: q.id, issue: q.issue, uitkomst, reden: String(a.reden || "").slice(0, 500), bewijs };
   });
 }
-__name(handleOpdracht, "handleOpdracht");
+__name(ritBeoordeel, "ritBeoordeel");
 
-// ── DE SECOND OPINION (#599) ─────────────────────────────────────────
-// Een uitkomst komt uit één live doorloop van één rit. Ging er iets mis in
-// de bediening -- het contact per ongeluk minuten uit -- dan zegt hij iets
-// over de bestuurder en niet over de auto, en een rit is hier schaars. Daarom
-// is een verzonden uitkomst VOORLOPIG: hij komt hier met zijn bewijs binnen,
-// en de beheerder zet hem op bevestigd of ongeldig. Een AI mag een voorstel
-// doen, maar alleen als het bewijs genoeg data heeft, en zet nooit zelf het
-// oordeel. Ongeldig is geen FOUT: de opdracht blijft open.
-//
-// Het bewijs is een samenvatting die de app maakt (PLOpdracht.bewijs): de
-// voorwaarden met hun waarden, de uitslagen, de perioden en gebeurtenissen
-// van de toeschouwer. Geen logregels -- die bevatten te veel ruis om er een
-// oordeel op te bouwen, en ze staan al in de logtabel.
-var UITKOMST_SCHEMA = "CREATE TABLE IF NOT EXISTS opdracht_uitkomsten (id INTEGER PRIMARY KEY AUTOINCREMENT, OpdrachtId INTEGER, Naam TEXT NOT NULL, SessionId TEXT, Gezet TEXT NOT NULL, Door TEXT, Staat TEXT NOT NULL, Opstelling TEXT, Reden TEXT, Bewijs TEXT, Oordeel TEXT NOT NULL DEFAULT 'voorlopig', OordeelNotitie TEXT, OordeelOp TEXT, OordeelDoor TEXT, AiVoorstel TEXT, AiOp TEXT)";
-var UITKOMST_OORDELEN = ["voorlopig", "bevestigd", "ongeldig-bediening", "ongeldig-opstelling"];
-var UITKOMST_BEWIJS_MAX = 16000;
-var UITKOMST_AI_MODEL = "claude-haiku-4-5";
-var _uitkomstSchemaKlaar = false;
-async function uitkomstSchema(db) {
-  if (_uitkomstSchemaKlaar) return;
-  await db.prepare(UITKOMST_SCHEMA).run();
-  _uitkomstSchemaKlaar = true;
+/* De stand van één vraag over alle ritten, nieuwste eerst.
+     klaar        RIT_KLAAR_NA keer beantwoord, en sindsdien geen tegenbewijs
+     tegenbewijs  de laatste rit die iets zag, zag het probleem
+     beoordelen   er ligt bewijs dat een mens moet lezen
+     open         nog niet genoeg gezien */
+function ritStand(antwoorden) {
+  const a = antwoorden || [];
+  const gezien = a.filter((x) => x.uitkomst !== "niet-gezien");
+  const laatste = gezien[0] || null;
+  const beantwoord = a.filter((x) => x.uitkomst === "beantwoord").length;
+  const tegen = a.filter((x) => x.uitkomst === "tegenbewijs").length;
+  let stand = "open";
+  if (laatste && laatste.uitkomst === "tegenbewijs") stand = "tegenbewijs";
+  else if (beantwoord >= RIT_KLAAR_NA && (!laatste || laatste.uitkomst === "beantwoord")) stand = "klaar";
+  else if (laatste && laatste.uitkomst === "beoordelen") stand = "beoordelen";
+  const nietGezien = a.filter((x) => x.uitkomst === "niet-gezien")[0];
+  return { stand, ritten: a.length, beantwoord, tegenbewijs: tegen, laatste, nogNodig: stand === "open" && nietGezien ? nietGezien.reden : "" };
 }
-__name(uitkomstSchema, "uitkomstSchema");
-// POST /airtable/opdracht/uitkomst -- vanuit de meetkamer, alleen de rol admin.
-async function handleOpdrachtUitkomst(request, env) {
-  const sessie = await auth(request, env);
-  if (!sessie) return json({ ok: false, error: "unauthorized" }, 401);
-  if (String(sessie.r || "").toLowerCase() !== "admin") return json({ ok: false, error: "Alleen de beheerder stuurt meetuitkomsten." }, 403);
+__name(ritStand, "ritStand");
+
+function ritSamenvatting(v) {
+  const geb = (v && v.gebeurtenissen) || [];
+  return {
+    rijdenS: ritMaat(v, "toestand-rijden-s"), stilS: ritMaat(v, "toestand-stil-s"), contactUit: ritContactUit(v),
+    gebeurtenissen: geb.length, log: ((v && v.log) || []).length, btlog: ((v && v.btlog) || []).length,
+    pids: Object.keys((v && v.reeks) || {}).length, afgekapt: !!(v && v.afgekapt), maten: Object.keys((v && v.maten) || {}).length
+  };
+}
+__name(ritSamenvatting, "ritSamenvatting");
+
+async function ritBeheerder(request, env) {
+  if (adminOnly(request, env)) return true;
+  const s = await auth(request, env);
+  return !!(s && String(s.r || "").toLowerCase() === "admin");
+}
+__name(ritBeheerder, "ritBeheerder");
+
+async function ritGunzip(bytes) {
+  const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return await new Response(s).text();
+}
+__name(ritGunzip, "ritGunzip");
+async function ritGzip(tekst) {
+  const s = new Blob([tekst]).stream().pipeThrough(new CompressionStream("gzip"));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+__name(ritGzip, "ritGzip");
+
+// ── POST /rit/verslag (de app van de beheerder) ──
+async function handleRitVerslag(request, env) {
+  const s = await auth(request, env);
+  if (!s) return json({ ok: false, error: "unauthorized" }, 401);
+  if (String(s.r || "").toLowerCase() !== "admin") return json({ ok: false, error: "Alleen de beheerder stuurt ritverslagen." }, 403);
   if (!env.LOGDB) return json({ ok: false, error: "no_logdb" }, 500);
-  let b;
-  try { b = await request.json(); } catch (_) { return json({ ok: false, error: "Geen geldige JSON." }, 400); }
-  b = b || {};
-  const staat = String(b.staat || "");
-  if (staat !== "gesloten" && staat !== "bevinding") return json({ ok: false, error: "Alleen een afgeronde uitkomst (gesloten of bevinding) krijgt een second opinion." }, 400);
-  const naam = String(b.naam || "").slice(0, 200);
-  if (!naam) return json({ ok: false, error: "De opdracht heeft geen naam." }, 400);
-  const bewijs = JSON.stringify(b.bewijs === undefined ? null : b.bewijs);
-  if (bewijs.length > UITKOMST_BEWIJS_MAX) return json({ ok: false, error: `Het bewijs is ${bewijs.length} tekens; hoogstens ${UITKOMST_BEWIJS_MAX}.` }, 413);
-  const id = Number.isInteger(b.id) && b.id > 0 ? b.id : null;
+  if (!env.FILES) return json({ ok: false, error: "no_r2_binding" }, 500);
+  const id = String(request.headers.get("X-Rit-Id") || "");
+  if (!RIT_ID.test(id)) return json({ ok: false, error: "Ongeldig rit-id." }, 400);
+  const ruw = new Uint8Array(await request.arrayBuffer());
+  if (!ruw.length) return json({ ok: false, error: "Leeg verslag." }, 400);
+  if (ruw.length > RIT_MAX_BYTES) return json({ ok: false, error: `Het verslag is ${ruw.length} bytes; hoogstens ${RIT_MAX_BYTES}.` }, 413);
+  const gz = request.headers.get("X-Rit-Gzip") === "1";
+  let v;
+  try { v = JSON.parse(gz ? await ritGunzip(ruw) : new TextDecoder().decode(ruw)); }
+  catch (e) { return json({ ok: false, error: "Het verslag is geen leesbare (gzip-)JSON.", detail: String(e && e.message || e).slice(0, 200) }, 400); }
+  if (!v || v.id !== id) return json({ ok: false, error: "Het rit-id in het verslag klopt niet met de kop." }, 400);
+  const start = String(v.start || ""), m = v.meta || {};
+  if (!/^\d{4}-\d\d-\d\dT/.test(start)) return json({ ok: false, error: "Het verslag heeft geen starttijd." }, 400);
+  const sleutel = `ritten/${id}.json.gz`;
   try {
-    await uitkomstSchema(env.LOGDB);
-    const r = await env.LOGDB.prepare(
-      "INSERT INTO opdracht_uitkomsten (OpdrachtId, Naam, SessionId, Gezet, Door, Staat, Opstelling, Reden, Bewijs) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
-    ).bind(id, naam, String(b.sessie || "").slice(0, 80) || null, (/* @__PURE__ */ new Date()).toISOString(), String(sessie.u || "").slice(0, 80),
-      staat, String(b.opstelling || "ongekeurd").slice(0, 20), String(b.reden || "").slice(0, 1000), bewijs).run();
-    return json({ ok: true, id: String(r && r.meta && r.meta.last_row_id || ""), oordeel: "voorlopig" });
+    await env.FILES.put(sleutel, gz ? ruw : await ritGzip(new TextDecoder().decode(ruw)), { httpMetadata: { contentType: "application/json", contentEncoding: "gzip" } });
+    await ritSchema(env.LOGDB);
+    const nu = new Date().toISOString();
+    const antw = ritBeoordeel(v);
+    const db = env.LOGDB;
+    await db.batch([
+      db.prepare("INSERT OR REPLACE INTO ritverslag (id, start, eind, duur_s, ontvangen, merk, model, bouwjaar, versie, adapter, vin, bytes, punten, samenvatting, r2, ruw_weg) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)")
+        .bind(id, start, String(v.eind || "") || null, Math.round(Number(v.duurS)) || 0, nu, String(m.merk || "").slice(0, 60), String(m.model || "").slice(0, 80),
+          String(m.bouwjaar || "").slice(0, 10), String(m.versie || "").slice(0, 40), String(m.adapter || "").slice(0, 80), String(m.vin || "").slice(0, 40),
+          ruw.length, Math.round(Number(v.punten)) || 0, JSON.stringify(ritSamenvatting(v)), sleutel),
+      db.prepare("DELETE FROM rit_antwoord WHERE rit_id = ?").bind(id),
+      ...antw.map((a) => db.prepare("INSERT INTO rit_antwoord (id, rit_id, vraag, issue, uitkomst, reden, bewijs, gezet) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(id + "|" + a.vraag, id, a.vraag, a.issue, a.uitkomst, a.reden, a.bewijs, nu))
+    ]);
+    return json({ ok: true, id, antwoorden: antw.filter((a) => a.uitkomst !== "niet-gezien").length });
   } catch (e) {
-    return json({ ok: false, error: "uitkomst_opslaan_mislukt", detail: String(e && e.message || e) }, 502);
+    return json({ ok: false, error: "rit_opslaan_mislukt", detail: String(e && e.message || e).slice(0, 300) }, 502);
   }
 }
-__name(handleOpdrachtUitkomst, "handleOpdrachtUitkomst");
-async function uitkomstLijst(db, limiet) {
-  await uitkomstSchema(db);
-  const n = Math.min(200, Math.max(1, Math.round(Number(limiet)) || 50));
-  const r = await db.prepare("SELECT * FROM opdracht_uitkomsten ORDER BY id DESC LIMIT ?").bind(n).all();
-  return json({ ok: true, uitkomsten: (r && r.results) || [] });
-}
-__name(uitkomstLijst, "uitkomstLijst");
-// Genoeg data voor een AI-voorstel? Te weinig is geen "twijfel" maar een
-// weigering: een model dat over twee getallen een oordeel moet vellen, verzint
-// de rest erbij. Dan beslist de beheerder alleen.
-function uitkomstGenoegData(bewijs) {
-  const mist = [];
-  const b = bewijs && typeof bewijs === "object" ? bewijs : {};
-  const s = b.venster && typeof b.venster.s === "number" ? b.venster.s : 0;
-  if (s < 120) mist.push(`maar ${s} s gemeten (minstens 120)`);
-  const uit = Array.isArray(b.uitslagen) ? b.uitslagen.filter((u) => u && u.detail) : [];
-  if (!uit.length) mist.push("geen uitslagen met een waarde");
-  const ts = b.toeschouwer || {};
-  const n = (Array.isArray(ts.gebeurtenissen) ? ts.gebeurtenissen.length : 0) + (Array.isArray(ts.perioden) ? ts.perioden.length : 0);
-  if (!n) mist.push("de toeschouwer zag niets");
-  return { ok: !mist.length, reden: mist.join("; ") };
-}
-__name(uitkomstGenoegData, "uitkomstGenoegData");
-var UITKOMST_AI_SYSTEEM = "Je bent de tweede beoordelaar van een meetproef in een OBD-app. Een proef meet tijdens een rit of een auto iets doet; de uitkomst is voorlopig. Beoordeel aan de hand van het bewijs of de uitkomst de AUTO beschrijft, of dat hij komt door de BEDIENING (de bestuurder deed iets anders dan de proef vraagt, bijvoorbeeld het contact veel te lang uit) of door de OPSTELLING (de proef zelf meet niet wat hij moet meten). Verzin niets wat niet in het bewijs staat; twijfel je, zeg dat. Antwoord ALLEEN met JSON: {\"voorstel\":\"bevestigd|ongeldig-bediening|ongeldig-opstelling|twijfel\",\"zekerheid\":\"laag|middel|hoog\",\"reden\":\"hoogstens drie zinnen, Nederlands, met de getallen uit het bewijs\"}";
-function uitkomstAiLees(tekst) {
-  const m = String(tekst || "").match(/\{[\s\S]*\}/);
-  if (!m) return null;
-  let o;
-  try { o = JSON.parse(m[0]); } catch (_) { return null; }
-  const voorstellen = ["bevestigd", "ongeldig-bediening", "ongeldig-opstelling", "twijfel"];
-  if (!o || voorstellen.indexOf(o.voorstel) < 0) return null;
-  return { voorstel: o.voorstel, zekerheid: ["laag", "middel", "hoog"].indexOf(o.zekerheid) < 0 ? "laag" : o.zekerheid, reden: String(o.reden || "").slice(0, 600) };
-}
-__name(uitkomstAiLees, "uitkomstAiLees");
-async function uitkomstAiVraag(db, env, id) {
-  const rij = await db.prepare("SELECT * FROM opdracht_uitkomsten WHERE id = ?").bind(id).first();
-  if (!rij) return json({ ok: false, error: "Die uitkomst bestaat niet (meer)." }, 404);
-  let bewijs = null;
-  try { bewijs = JSON.parse(rij.Bewijs || "null"); } catch (_) { bewijs = null; }
-  const genoeg = uitkomstGenoegData(bewijs);
-  if (!genoeg.ok) return json({ ok: false, error: "Te weinig data voor een AI-voorstel: " + genoeg.reden + ". Beslis zelf." }, 422);
-  const sleutel = resolveAnthropicKey(env);
-  if (!sleutel) return json({ ok: false, error: "Geen API-sleutel in de Worker." }, 500);
-  const vraag = JSON.stringify({ opdracht: rij.Naam, uitkomst: rij.Staat, reden: rij.Reden, opstelling: rij.Opstelling, bewijs });
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-api-key": sleutel, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model: UITKOMST_AI_MODEL, max_tokens: 500, system: UITKOMST_AI_SYSTEEM, messages: [{ role: "user", content: vraag }] })
-  });
-  const d = await r.json().catch(() => null);
-  if (!r.ok) return json({ ok: false, error: "AI gaf HTTP " + r.status, detail: d && d.error ? String(d.error.message || d.error).slice(0, 300) : "" }, 502);
-  const tekst = d && Array.isArray(d.content) ? d.content.map((c) => c && c.text || "").join("") : "";
-  const voorstel = uitkomstAiLees(tekst);
-  if (!voorstel) return json({ ok: false, error: "Het AI-antwoord was geen bruikbaar voorstel.", detail: tekst.slice(0, 300) }, 502);
-  const op = (/* @__PURE__ */ new Date()).toISOString();
-  await db.prepare("UPDATE opdracht_uitkomsten SET AiVoorstel = ?, AiOp = ? WHERE id = ?").bind(JSON.stringify(voorstel), op, id).run();
-  return json({ ok: true, id: String(id), voorstel, op });
-}
-__name(uitkomstAiVraag, "uitkomstAiVraag");
-// POST /admin/d1 met actie uitkomst-oordeel of uitkomst-ai.
-async function adminD1Uitkomst(env, actie, body) {
+__name(handleRitVerslag, "handleRitVerslag");
+
+// ── GET /rit/vragen  (beheerpagina en app; ?verzoeken=1 voor de app, ?rit=<id> voor één rit) ──
+async function handleRitVragen(request, env) {
+  if (!await ritBeheerder(request, env)) return json({ ok: false, error: "forbidden" }, 403);
+  if (!env.LOGDB) return json({ ok: false, error: "no_logdb" }, 500);
+  const sp = new URL(request.url).searchParams;
   const db = env.LOGDB;
-  await uitkomstSchema(db);
-  const id = Number.isInteger(Number(body.id)) && Number(body.id) > 0 ? Number(body.id) : null;
-  if (id === null) return json({ ok: false, error: "Ongeldig uitkomst-id." }, 400);
-  if (actie === "uitkomst-ai") return await uitkomstAiVraag(db, env, id);
-  if (actie !== "uitkomst-oordeel") return json({ ok: false, error: "Onbekende actie." }, 400);
-  const oordeel = String(body.oordeel || "");
-  if (UITKOMST_OORDELEN.indexOf(oordeel) < 0) return json({ ok: false, error: "Onbekend oordeel: " + oordeel.slice(0, 40) }, 400);
-  const notitie = String(body.notitie || "").slice(0, 500);
-  if (oordeel.indexOf("ongeldig") === 0 && !notitie.trim()) return json({ ok: false, error: "Zeg bij ongeldig wát er misging; dat is de les voor de volgende rit." }, 400);
-  const op = (/* @__PURE__ */ new Date()).toISOString();
-  const r = await db.prepare("UPDATE opdracht_uitkomsten SET Oordeel = ?, OordeelNotitie = ?, OordeelOp = ?, OordeelDoor = ? WHERE id = ?")
-    .bind(oordeel, notitie || null, oordeel === "voorlopig" ? null : op, oordeel === "voorlopig" ? null : String(body.door || "beheer").slice(0, 80), id).run();
-  if (!(r && r.meta && r.meta.changes)) return json({ ok: false, error: "Die uitkomst bestaat niet (meer)." }, 404);
-  return json({ ok: true, id: String(id), oordeel, op });
+  try {
+    await ritSchema(db);
+    const rit = String(sp.get("rit") || "");
+    if (rit) {
+      if (!RIT_ID.test(rit)) return json({ ok: false, error: "Ongeldig rit-id." }, 400);
+      const r = await db.prepare("SELECT * FROM ritverslag WHERE id = ?").bind(rit).first();
+      const a = await db.prepare("SELECT vraag, issue, uitkomst, reden, bewijs FROM rit_antwoord WHERE rit_id = ? ORDER BY vraag").bind(rit).all();
+      return json({ ok: true, rit: r || null, antwoorden: (a && a.results) || [] });
+    }
+    const a = await db.prepare("SELECT a.rit_id, a.vraag, a.uitkomst, a.reden, a.gezet, r.start FROM rit_antwoord a JOIN ritverslag r ON r.id = a.rit_id ORDER BY r.start DESC LIMIT 2000").all();
+    const per = {};
+    for (const x of ((a && a.results) || [])) (per[x.vraag] = per[x.vraag] || []).push(x);
+    const vragen = RITVRAGEN.map((q) => Object.assign({ id: q.id, issue: q.issue, titel: q.titel, nodig: q.nodig, verzoek: q.verzoek || "" }, ritStand(per[q.id])));
+    if (sp.get("verzoeken") === "1")
+      return json({ ok: true, verzoeken: vragen.filter((q) => q.verzoek && (q.stand === "open" || q.stand === "tegenbewijs")).map((q) => ({ vraag: q.id, issue: q.issue, tekst: q.verzoek })) });
+    const r = await db.prepare("SELECT id, start, duur_s, merk, model, versie, bytes, punten, samenvatting, ruw_weg FROM ritverslag ORDER BY start DESC LIMIT 30").all();
+    return json({ ok: true, vragen, ritten: (r && r.results) || [], klaarNa: RIT_KLAAR_NA, ruwDagen: RIT_RUW_DAGEN });
+  } catch (e) {
+    return json({ ok: false, error: "rit_lezen_mislukt", detail: String(e && e.message || e).slice(0, 300) }, 502);
+  }
 }
-__name(adminD1Uitkomst, "adminD1Uitkomst");
-// ── EINDE SECOND OPINION ──
+__name(handleRitVragen, "handleRitVragen");
+
+// ── GET /rit/ruw?id=<id>  (het hele verslag, zolang het in R2 staat) ──
+async function handleRitRuw(request, env) {
+  if (!await ritBeheerder(request, env)) return json({ ok: false, error: "forbidden" }, 403);
+  if (!env.FILES) return json({ ok: false, error: "no_r2_binding" }, 500);
+  const id = String(new URL(request.url).searchParams.get("id") || "");
+  if (!RIT_ID.test(id)) return json({ ok: false, error: "Ongeldig rit-id." }, 400);
+  const obj = await env.FILES.get(`ritten/${id}.json.gz`);
+  if (!obj) return json({ ok: false, error: `Het ruwe verslag staat niet (meer) in R2 — na ${RIT_RUW_DAGEN} dagen gaat het weg.` }, 404);
+  return new Response(obj.body, { headers: { ...CORS, "Content-Type": "application/json", "Content-Encoding": "gzip" } });
+}
+__name(handleRitRuw, "handleRitRuw");
+
+/* De nachtronde: ruwe verslagen ouder dan RIT_RUW_DAGEN uit R2. De rij in D1
+   blijft, met ruw_weg gezet; de antwoorden blijven ook. Niet stil: wat er
+   gebeurde komt in de Worker-log. */
+async function ritOpruimen(env, nu) {
+  if (!env || !env.LOGDB || !env.FILES) return { weg: 0 };
+  await ritSchema(env.LOGDB);
+  const grens = new Date((nu || Date.now()) - RIT_RUW_DAGEN * 864e5).toISOString();
+  const r = await env.LOGDB.prepare("SELECT id, r2 FROM ritverslag WHERE ruw_weg IS NULL AND start < ? ORDER BY start LIMIT ?").bind(grens, RIT_OPRUIM_PER_RONDE).all();
+  const rijen = (r && r.results) || [];
+  if (!rijen.length) return { weg: 0 };
+  await env.FILES.delete(rijen.map((x) => x.r2 || `ritten/${x.id}.json.gz`));
+  const op = new Date(nu || Date.now()).toISOString();
+  await env.LOGDB.batch(rijen.map((x) => env.LOGDB.prepare("UPDATE ritverslag SET ruw_weg = ? WHERE id = ?").bind(op, x.id)));
+  return { weg: rijen.length };
+}
+__name(ritOpruimen, "ritOpruimen");
+// ── EINDE RITVERSLAG ──
 async function handleReferentie(request, env) {
   if (!await appTokenOk(request, env)) return json({ error: "unauthorized" }, 401);
   if (!env.LOGDB) return json({ error: "no_logdb" }, 500);
@@ -4615,11 +4666,17 @@ var ADMIN_BRONNEN = {
     zoekvelden: ["Message", "SessionId", "Outcome", "Repro", "Adapter"],
     schrijven: false, beschermd: [], geheim: []
   },
-  opdracht: {
-    naam: "Meetopdrachten", motor: "d1", d1: "meetopdrachten", idveld: "id",
-    sorteer: "Gewijzigd",
-    zoekvelden: ["Naam", "Reden", "Opdracht"],
-    schrijven: true, beschermd: ["id"], geheim: []
+  ritverslag: {
+    naam: "Ritverslagen", motor: "d1", d1: "ritverslag", idveld: "id",
+    sorteer: "start",
+    zoekvelden: ["id", "merk", "model", "versie"],
+    schrijven: false, beschermd: [], geheim: []
+  },
+  ritantwoord: {
+    naam: "Ritvragen: antwoorden", motor: "d1", d1: "rit_antwoord", idveld: "id",
+    sorteer: "gezet",
+    zoekvelden: ["rit_id", "vraag", "issue", "uitkomst"],
+    schrijven: false, beschermd: [], geheim: []
   },
   // ── Sinds 01-10-2026 ook in D1 (#327) ─────────────────────────────
   // Tot dan Airtable-bronnen. `at` is de sleutel in D1_TABELLEN: de handler
@@ -4971,9 +5028,8 @@ __name(handleAdminTabelPost, "handleAdminTabelPost");
 //  WAAROM NAAST /admin/tabel EN NIET ERIN. /admin/tabel toont één bron als
 //  lijst: bladeren, zoeken, een rij wijzigen. Wat hier staat zijn vragen over
 //  de hele database — hoeveel, sinds wanneer, wat is er per dag binnengekomen,
-//  wat deed deze ene rit — en een handeling die bij geen enkele bron hoort:
-//  een meetopdracht actief zetten zet de andere uit. Dat in /admin/tabel
-//  proppen maakt van één route met één antwoordvorm er een met vijf.
+//  wat deed deze ene rit. Dat in /admin/tabel proppen maakt van één route
+//  met één antwoordvorm er een met vijf.
 //
 //  DE CIJFERS TELLEN DE HELE TABEL. Het logboek in beheer.html telde tot nu
 //  toe wat er opgehaald was, en zei dat er eerlijk onder. Hier rekent SQLite
@@ -4988,17 +5044,10 @@ __name(handleAdminTabelPost, "handleAdminTabelPost");
 //      telt dus niet mee, een woord in commentaar ook niet.
 //  Eén van de twee zou genoeg moeten zijn. Het tweede staat er omdat "zou
 //  genoeg moeten zijn" bij een database met ritgegevens niet genoeg is.
-//
-//  DE WORKER KEURT GEEN OPDRACHT. Net als bij /airtable/opdracht: de witte
-//  lijst staat in public/pidlane-opdracht.js en nergens anders. beheer.html
-//  laadt die keurder zelf en keurt vóór het opslaan. Hier staat alleen de
-//  harde grens van 8192 tekens, die ook de leesroute hanteert — een opdracht
-//  die je hier kunt opslaan maar die de app nooit krijgt, is een val.
 // ══════════════════════════════════════════════════════════════════
 var D1_SQL_MAX_TEKST = 4e3;
 var D1_SQL_MAX_RIJEN = 500;
 var D1_RIT_MAX = 5e3;
-var D1_OPDRACHT_MAX = 8192;
 var D1_SQL_VERBODEN = /\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|ATTACH|DETACH|PRAGMA|VACUUM|REINDEX|ANALYZE|BEGIN|COMMIT|ROLLBACK|SAVEPOINT|RELEASE|TRANSACTION|LOAD_EXTENSION)\b|\bREPLACE\s+INTO\b/i;
 
 // De vraag zonder tekstwaarden, aangehaalde namen en commentaar. Eén keer van
@@ -5098,7 +5147,7 @@ async function d1Paren(db, sql, ...waarden) {
 __name(d1Paren, "d1Paren");
 
 // Het overzicht. Elk deel in zijn eigen try: een database zonder
-// meetopdrachten-tabel (een nieuwe omgeving) hoort het logdeel niet mee te
+// ritverslag-tabel (een nieuwe omgeving) hoort het logdeel niet mee te
 // sleuren. Wat mislukt komt in `fouten` te staan, met de reden — niet stil.
 async function adminD1Overzicht(db, dagen) {
   const uit = { ok: true, dagen, tabellen: [], fouten: [] };
@@ -5164,17 +5213,6 @@ async function adminD1Overzicht(db, dagen) {
     };
   });
 
-  await deel("meetopdrachten", async () => {
-    const r = await db.prepare(
-      "SELECT id, Naam, Actief, Gewijzigd FROM meetopdrachten ORDER BY Gewijzigd DESC"
-    ).all();
-    const rijen = (r && r.results) || [];
-    uit.opdrachten = {
-      totaal: rijen.length,
-      actief: rijen.filter((x) => Number(x.Actief) === 1)
-        .map((x) => ({ id: String(x.id), naam: x.Naam || "", gewijzigd: x.Gewijzigd || "" }))
-    };
-  });
   return json(uit);
 }
 __name(adminD1Overzicht, "adminD1Overzicht");
@@ -5219,86 +5257,6 @@ async function adminD1Archief(db, limiet) {
 }
 __name(adminD1Archief, "adminD1Archief");
 
-// Wat er van een opdracht met de hand te zetten is. `id` telt zichzelf,
-// `Actief` gaat via activeer/uit (anders staan er twee aan), en `Gewijzigd`
-// zet deze route zelf: de app kiest op die tijd, dus met de hand bijstellen
-// is kiezen welke opdracht er rijdt zonder dat je het ziet.
-var D1_OPDRACHT_VELDEN = ["Naam", "Reden", "Opdracht", "Notitie"];
-
-function d1OpdrachtVelden(velden, nieuw) {
-  if (!velden || typeof velden !== "object" || Array.isArray(velden)) return { fout: "Geen velden om te schrijven." };
-  const uit = {};
-  for (const k of Object.keys(velden)) {
-    if (k === "Actief" && nieuw) continue;   // bij aanmaken apart behandeld
-    if (D1_OPDRACHT_VELDEN.indexOf(k) < 0) return { fout: `Het veld "${String(k).slice(0, 40)}" zet je hier niet.` };
-    const v = velden[k];
-    uit[k] = v === null || v === undefined ? "" : String(v);
-  }
-  if ("Naam" in uit && (!uit.Naam.trim() || uit.Naam.length > 200)) return { fout: "Een naam is verplicht (hoogstens 200 tekens)." };
-  if ("Opdracht" in uit) {
-    if (!uit.Opdracht.trim()) return { fout: "De opdrachttekst is leeg." };
-    if (uit.Opdracht.length > D1_OPDRACHT_MAX)
-      return { fout: `De opdracht is ${uit.Opdracht.length} tekens; de app leest er hoogstens ${D1_OPDRACHT_MAX}.` };
-  }
-  if (nieuw && (!("Naam" in uit) || !("Opdracht" in uit))) return { fout: "Naam en Opdracht zijn verplicht." };
-  if (!Object.keys(uit).length) return { fout: "Geen velden om te schrijven." };
-  return { velden: uit };
-}
-__name(d1OpdrachtVelden, "d1OpdrachtVelden");
-
-// ÉÉN ACTIEVE OPDRACHT, IN ÉÉN TRANSACTIE. De leesroute neemt bij meer dan één
-// actieve de laatst gewijzigde en zegt hoeveel er stonden. Dat vangt een fout
-// op; het hoort geen werkwijze te zijn. Op 22-09-2026 stonden er negen aan
-// met acht keer dezelfde tijd, en won de oudste (schema.sql). Daarom zet
-// aanzetten hier de rest uit, in dezelfde batch — D1 voert een batch als één
-// transactie uit, dus er is geen moment met nul of twee.
-async function adminD1Opdracht(db, actie, body) {
-  const nu = new Date().toISOString();
-  if (actie === "opdracht-nieuw") {
-    const v = d1OpdrachtVelden(body.velden, true);
-    if (v.fout) return json({ ok: false, error: v.fout }, 400);
-    const aan = body.velden.Actief === true || body.velden.Actief === 1;
-    const f = v.velden;
-    const invoeg = db.prepare(
-      "INSERT INTO meetopdrachten (Naam, Reden, Actief, Gewijzigd, Opdracht, Notitie) VALUES (?, ?, ?, ?, ?, ?)"
-    ).bind(f.Naam, f.Reden || null, aan ? 1 : 0, nu, f.Opdracht, f.Notitie || null);
-    const res = aan
-      ? await db.batch([db.prepare("UPDATE meetopdrachten SET Actief = 0 WHERE Actief = 1"), invoeg])
-      : [await invoeg.run()];
-    const laatste = res[res.length - 1];
-    const id = laatste && laatste.meta && laatste.meta.last_row_id;
-    return json({ ok: true, id: id === undefined || id === null ? "" : String(id), actief: aan, gewijzigd: nu });
-  }
-
-  const id = d1Id(body.id);
-  if (id === null) return json({ ok: false, error: "Ongeldig opdracht-id." }, 400);
-  const bestaat = await db.prepare("SELECT id FROM meetopdrachten WHERE id = ?").bind(id).first();
-  if (!bestaat) return json({ ok: false, error: "Die opdracht bestaat niet (meer)." }, 404);
-
-  if (actie === "opdracht-bewaar") {
-    const v = d1OpdrachtVelden(body.velden, false);
-    if (v.fout) return json({ ok: false, error: v.fout }, 400);
-    const namen = Object.keys(v.velden);
-    await db.prepare(`UPDATE meetopdrachten SET ${namen.map((n) => `${n} = ?`).join(", ")}, Gewijzigd = ? WHERE id = ?`)
-      .bind(...namen.map((n) => v.velden[n]), nu, id).run();
-    return json({ ok: true, id: String(id), gewijzigd: nu, velden: namen });
-  }
-  if (actie === "opdracht-activeer") {
-    const res = await db.batch([
-      db.prepare("UPDATE meetopdrachten SET Actief = 0 WHERE Actief = 1 AND id <> ?").bind(id),
-      db.prepare("UPDATE meetopdrachten SET Actief = 1, Gewijzigd = ? WHERE id = ?").bind(nu, id)
-    ]);
-    const uitgezet = (res && res[0] && res[0].meta && res[0].meta.changes) || 0;
-    return json({ ok: true, id: String(id), actief: true, uitgezet, gewijzigd: nu });
-  }
-  if (actie === "opdracht-uit") {
-    await db.prepare("UPDATE meetopdrachten SET Actief = 0, Gewijzigd = ? WHERE id = ?").bind(nu, id).run();
-    return json({ ok: true, id: String(id), actief: false, gewijzigd: nu });
-  }
-  if (actie === "opdracht-keur") return await opdrachtKeurZet(db, id, String(body.keuring || ""), body.notitie, "beheer");
-  return json({ ok: false, error: "Onbekende actie." }, 400);
-}
-__name(adminD1Opdracht, "adminD1Opdracht");
 
 // ── GET /admin/d1?actie=overzicht&dagen=30 | ?actie=rit&sessie=… | ?actie=archief ──
 async function handleAdminD1Get(request, env) {
@@ -5313,7 +5271,6 @@ async function handleAdminD1Get(request, env) {
     }
     if (actie === "rit") return await adminD1Rit(env.LOGDB, sp.get("sessie"));
     if (actie === "archief") return await adminD1Archief(env.LOGDB, sp.get("limiet"));
-    if (actie === "uitkomsten") return await uitkomstLijst(env.LOGDB, sp.get("limiet"));
     return json({ ok: false, error: "Onbekende actie." }, 400);
   } catch (e) {
     return json({ ok: false, error: "d1_lezen_mislukt", detail: String(e && e.message || e) }, 502);
@@ -5321,7 +5278,7 @@ async function handleAdminD1Get(request, env) {
 }
 __name(handleAdminD1Get, "handleAdminD1Get");
 
-// ── POST /admin/d1  { actie:'sql', sql } | { actie:'archiveer', dagen, proef } | { actie:'opdracht-…', … } ──
+// ── POST /admin/d1  { actie:'sql', sql } | { actie:'archiveer', dagen, proef } ──
 //  De SQL-console staat achter de schrijfrem, al leest hij alleen: elke vraag
 //  is een volle tabelscan die de beheerder zelf kan uittypen, en de rem is
 //  wat voorkomt dat een lus in een pagina de database bezighoudt.
@@ -5342,8 +5299,6 @@ async function handleAdminD1Post(request, env) {
       if (!Number.isFinite(dagen) || dagen < 1 || dagen > 3650) return json({ ok: false, error: "Bewaartermijn tussen 1 en 3650 dagen." }, 400);
       return json({ ok: true, ...(await logArchiveren(env.LOGDB, { dagen, proef: b0.proef !== false })) });
     }
-    if (actie.indexOf("opdracht-") === 0) return await adminD1Opdracht(env.LOGDB, actie, b0);
-    if (actie.indexOf("uitkomst-") === 0) return await adminD1Uitkomst(env, actie, b0);
     return json({ ok: false, error: "Onbekende actie." }, 400);
   } catch (e) {
     return json({ ok: false, error: "d1_mislukt", detail: String(e && e.message || e) }, 502);
@@ -7880,12 +7835,12 @@ var worker_default = {
         return lockOrigin(request, await handleVerbindProfiel(request, env));
       if (url.pathname === "/airtable/reference" && request.method === "POST")
         return lockOrigin(request, await handleReferentie(request, env));
-      if (url.pathname === "/airtable/opdracht" && request.method === "GET")
-        return lockOrigin(request, await handleOpdracht(request, env));
-      if (url.pathname === "/airtable/opdracht/keur" && request.method === "POST")
-        return lockOrigin(request, await handleOpdrachtKeur(request, env));
-      if (url.pathname === "/airtable/opdracht/uitkomst" && request.method === "POST")
-        return lockOrigin(request, await handleOpdrachtUitkomst(request, env));
+      if (url.pathname === "/rit/verslag" && request.method === "POST")
+        return lockOrigin(request, await handleRitVerslag(request, env, ctx));
+      if (url.pathname === "/rit/vragen" && request.method === "GET")
+        return lockOrigin(request, await handleRitVragen(request, env));
+      if (url.pathname === "/rit/ruw" && request.method === "GET")
+        return lockOrigin(request, await handleRitRuw(request, env));
       if (url.pathname === "/session/create" && request.method === "POST")
         return lockOrigin(request, await handleSessionCreate(request, env));
       if (url.pathname === "/session/telemetry" && request.method === "POST")
@@ -8000,6 +7955,13 @@ var worker_default = {
     // op een sleutel waar het niets mee te maken heeft.
     const werk = (async () => {
       await logRondeOpruimen(env);
+      // Ruwe ritverslagen ouder dan RIT_RUW_DAGEN uit R2 (06-12-2026).
+      try {
+        const r = await ritOpruimen(env);
+        console.log(`[ritronde] ${r.weg} ruw(e) ritverslag(en) ouder dan ${RIT_RUW_DAGEN} dagen uit R2 gehaald`);
+      } catch (e) {
+        try { console.error("[ritronde] mislukt :: " + String(e && e.message || e)); } catch (_) { /* stil: melden mag de stroom nooit breken */ }
+      }
       try {
         const uit = await klantWachtrijOpruimen(env, new Date());
         console.log(

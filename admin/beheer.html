@@ -18,15 +18,15 @@
        • het logboek ophalen en uittekenen (wat je ophaalt)
        • de database (D1) als geheel: cijfers over álle rijen, ritten van
          begin tot eind, en een SQL-console die alleen leest (/admin/d1)
-       • meetopdrachten: bewerken, keuren met de échte keurder uit
-         public/pidlane-opdracht.js, en één-klik activeren (de rest gaat uit)
+       • ritvragen: per vraag de stand over de ritten, en de laatste ritten
+         (/rit/vragen — de Worker beoordeelt bij elke upload)
        • elke bekende tabel doorbladeren, rijen wijzigen, wissen en opruimen
        • CSV van elke lijst, de poorttest en de opruimwachtrij
 
      WAT ER BEWUST NIET IS
      Geen framework, geen buildstap, geen npm — net als de rest van dit
-     project. Eén bestand dat je kunt openen en lezen. De twee scripts uit
-     public/ die hij laadt zijn dezelfde die de app draait, niet een kopie.
+     project. Eén bestand dat je kunt openen en lezen. Hij laadt niets uit public/:
+     het oordeel over ritten staat in de Worker, niet op deze pagina.
      ════════════════════════════════════════════════════════════ -->
 <html lang="nl">
 <head>
@@ -220,7 +220,7 @@
 <!-- ══ TOEGANGSPOORT ══════════════════════════════════════════ -->
 <div id="gate" class="gate">
   <h1>🔒 PidLane Beheer</h1>
-  <div class="hint" style="margin-bottom:16px">Klanten, codes, gebruikers, instellingen, de database en de meetopdrachten — op één plek.</div>
+  <div class="hint" style="margin-bottom:16px">Klanten, codes, gebruikers, instellingen, de database en de ritvragen — op één plek.</div>
 
   <label for="adminTok">ADMIN_TOKEN</label>
   <input type="password" id="adminTok" placeholder="ADMIN_TOKEN…" autocomplete="off">
@@ -300,7 +300,7 @@
           <button class="btn-pri btn-sm" onclick="toon('klanten');document.getElementById('nkEmail').focus()">➕ Klant aanmaken</button>
           <button class="btn-pri btn-sm" onclick="toon('codes')">🎟️ Codes genereren</button>
           <button class="btn-sec btn-sm" onclick="toon('logboek');logLaden()">📜 Logboek ophalen</button>
-          <button class="btn-sec btn-sm" onclick="toon('opdrachten')">🎯 Meetopdrachten</button>
+          <button class="btn-sec btn-sm" onclick="toon('ritvragen');rvLaden()">🚗 Ritvragen</button>
           <button class="btn-sec btn-sm" onclick="toon('database');$('sqlVraag').focus()">🧮 SQL-console</button>
           <button class="btn-sec btn-sm" onclick="toon('bronnen');bronnenControleren()">🌐 Bronnen controleren</button>
           <button class="btn-sec btn-sm" onclick="toon('gereedschap');opruimBekijken()">🧹 Verwijderwachtrij</button>
@@ -691,76 +691,31 @@
       </div>
     </div>
 
-    <!-- ══ MEETOPDRACHTEN ═════════════════════════════════════
-         De tabel meetopdrachten in D1 (#241, #262). Keuren gebeurt met de
-         echte keurder uit public/pidlane-opdracht.js, die deze pagina laadt:
-         één witte lijst, op één plek. -->
-    <div class="paneel" id="p-opdrachten">
+    <!-- ══ RITVRAGEN ══════════════════════════════════════════
+         Sinds 06-12-2026: geen meetopdrachten meer. De app stuurt van elke
+         beheerdersrit een verslag; de Worker legt elke ritvraag eronder en
+         bewaart het antwoord. Hier staat de stand. Een vraag erbij is een
+         regel in RITVRAGEN in worker.js. -->
+    <div class="paneel" id="p-ritvragen">
       <div class="card">
-        <div class="card-kop"><h2>🎯 Meetopdrachten</h2>
-          <div class="bar">
-            <button class="btn-pri btn-sm" onclick="opdNieuw()">➕ Nieuwe opdracht</button>
-            <button class="btn-sec btn-sm" onclick="opdLaden()">↻ Herladen</button>
-          </div></div>
-        <details class="uitleg"><summary>Hoe een opdracht bij de rit komt, en wat hier bewaakt wordt</summary><div class="body">
-          De testrun haalt bij de start de <b>actieve</b> opdracht op (<code>/airtable/opdracht</code> — de tabel staat in <b>D1 (Cloudflare)</b>, de route heet nog zo — schakelaar
-          <code>feat_opdracht</code> onder Instellingen). Een opdracht is data, geen code: sensoren, een duur,
-          vragen, drempels en proeven. Wat de app ermee mag, staat in de witte lijst van
-          <code>pidlane-opdracht.js</code> — <b>en die lijst keurt hier ook</b>, want deze pagina laadt
-          hetzelfde bestand. Wat hier afgekeurd wordt, wijst de app ook af.<br><br>
-          <b>Er staat er altijd hoogstens één aan.</b> <i>Activeren</i> zet de andere in dezelfde transactie uit.
-          Staan er toch meer aan (met de hand in de database gezet), dan kiest de app de laatst gewijzigde —
-          op 22-09-2026 won zo de verkeerde. Daarom staat er dan een rode balk.<br><br>
-          <b>Gewijzigd</b> zet de Worker zelf bij elke opslag. De app kiest op die tijd; met de hand
-          bijstellen zou betekenen dat je stil kiest welke opdracht er rijdt.<br><br>
-          De keurder zegt of de <i>vorm</i> klopt, niet of de opdracht iets kán meten (een proef op een
-          sensor die niet in <code>sensoren</code> staat, bijvoorbeeld). Dat laatste toetst
-          <code>node plopdracht.js</code> in de repo.
+        <div class="card-kop"><h2>🚗 Ritvragen</h2>
+          <div class="bar"><button class="btn-sec btn-sm" onclick="rvLaden()">↻ Herladen</button></div></div>
+        <details class="uitleg"><summary>Hoe een vraag beantwoord raakt</summary><div class="body">
+          Je hoeft niets te starten. Rij je als beheerder, dan neemt de app de rit op en stuurt hem
+          elke vijf minuten en aan het eind naar de Worker. Die legt <b>elke</b> vraag onder elke rit:
+          <b>beantwoord</b>, <b>tegenbewijs</b>, <b>niet gezien</b> (de rit had niet wat de vraag nodig
+          heeft) of <b>beoordelen</b> (er is iets, maar het oordeel is aan jou). Een vraag staat op
+          <b>klaar</b> na <span id="rvKlaarNa">2</span> ritten met antwoord en geen later tegenbewijs.
+          Heeft een vraag iets nodig wat je niet vanzelf doet, dan vraagt de app dat één keer per rit,
+          als je stilstaat. Het ruwe verslag blijft <span id="rvRuwDagen">30</span> dagen in R2.
         </div></details>
-        <div id="opdKeurder" class="hint"></div>
-        <div id="opdWaarschuwing"></div>
-        <div id="opdMsg" class="msg"></div>
-        <div id="opdLijst" style="margin-top:8px"><div class="leeg">Nog niet geladen.</div></div>
+        <div id="rvMsg" class="msg"></div>
+        <div id="rvVragen" style="margin-top:8px"><div class="leeg">Nog niet geladen.</div></div>
       </div>
-
-      <div class="card hidden" id="opdKaart">
-        <div class="card-kop"><h2 id="opdTitel">Opdracht</h2>
-          <button class="btn-sec btn-sm" onclick="opdSluiten()">Sluiten</button></div>
-        <div class="grid2">
-          <div><label for="opdNaam">Naam (in de tabel) *</label><input type="text" id="opdNaam" maxlength="200"></div>
-          <div><label for="opdReden">Reden — issues</label><input type="text" id="opdReden" placeholder="#232 #64"></div>
-        </div>
-        <label for="opdTekst" style="margin-top:10px">Opdracht (JSON) *
-          <span class="hint" id="opdTeller" style="margin:0 0 0 6px"></span></label>
-        <textarea id="opdTekst" style="min-height:260px" spellcheck="false" oninput="opdKeurLive()"></textarea>
-        <div class="bar" style="margin-top:8px">
-          <button class="btn-sec btn-sm" onclick="opdMooi()">{ } Netjes opmaken</button>
-          <button class="btn-sec btn-sm" onclick="opdSjabloon()">Sjabloon invoegen</button>
-        </div>
-        <div id="opdKeuring" style="margin-top:10px"></div>
-        <label for="opdNotitie" style="margin-top:10px">Notitie voor wie de rit rijdt</label>
-        <textarea id="opdNotitie" style="min-height:90px;font-family:var(--f)" placeholder="Waarom deze opdracht, wat is er al gemeten, in welke volgorde"></textarea>
-        <div class="bar" style="margin-top:12px">
-          <button class="btn-pri" onclick="opdOpslaan(false)">Opslaan</button>
-          <button class="btn-ok" onclick="opdOpslaan(true)">Opslaan en activeren</button>
-        </div>
-        <div id="opdBewaarMsg" class="msg"></div>
-      </div>
-
-      <!-- De second opinion (#599): een verzonden uitkomst is voorlopig tot
-           hier iemand hem bevestigt of ongeldig verklaart. -->
       <div class="card">
-        <div class="card-kop"><h2>🔍 Second opinion</h2>
-          <div class="bar"><button class="btn-sec btn-sm" onclick="soLaden()">↻ Herladen</button></div></div>
-        <details class="uitleg"><summary>Waarom een uitkomst voorlopig is</summary><div class="body">
-          Een uitkomst komt uit één doorloop van één rit. Ging er iets mis in de <b>bediening</b> (contact per
-          ongeluk minuten uit) of in de <b>opstelling</b> (de proef meet niet wat hij moet meten), dan zegt hij
-          niets over de auto. Hier zie je per uitkomst het bewijs dat de app meestuurde: voorwaarden, uitslagen
-          en wat de toeschouwer zag. <b>Ongeldig</b> is geen fout: de opdracht blijft open voor een volgende rit.
-          De <b>AI</b> doet alleen een voorstel, en alleen als er genoeg data is; het oordeel zet jij.
-        </div></details>
-        <div id="soMsg" class="msg"></div>
-        <div id="soLijst" style="margin-top:8px"><div class="leeg">Nog niet geladen.</div></div>
+        <div class="card-kop"><h2>Laatste ritten</h2></div>
+        <div id="rvRitten"><div class="leeg">Nog niet geladen.</div></div>
+        <div id="rvDetail" style="margin-top:8px"></div>
       </div>
     </div>
 
@@ -796,7 +751,6 @@
               <option value="log">Logboek (app)</option>
               <option value="sessies">Ritten (afgeleid, alleen-lezen)</option>
               <option value="bevindingen">Bevindingen (afgeleid, alleen-lezen)</option>
-              <option value="opdracht">Meetopdrachten</option>
               <option value="klanten">Klanten</option>
               <option value="codes">Activatiecodes</option>
               <option value="kasboek">Kasboek (tokenmutaties, alleen-lezen)</option>
@@ -1014,20 +968,6 @@
 
 <div id="toast"></div>
 
-<!-- De keurder van de meetopdrachten, en de PID-tabel die hij raadpleegt.
-     Dezelfde bestanden die de app draait: een eigen kopie hier zou een tweede
-     witte lijst zijn die uit de pas gaat lopen. Ontbreken ze (een andere
-     server dan admin/serve.js), dan werkt de pagina door en zegt het tabblad
-     Meetopdrachten dat er niet gekeurd wordt. -->
-<script src="../public/pidlane-data.js"></script>
-<script src="../public/pidlane-opdracht.js"></script>
-<script>
-// Wat de keurder vraagt om te weten of een PID bestaat. In de app zit
-// daarachter ook de lijst ontdekte PIDs; hier is alleen de vaste tabel, en
-// dat is de vergelijking die plopdracht.js ook maakt.
-if(window.ALL_PID_DEFS && typeof window.getPidDef !== 'function')
-  window.getPidDef = function(pid){ return window.ALL_PID_DEFS[String(pid).toUpperCase()] || null; };
-</script>
 <script>
 'use strict';
 /* ════════════════════════════════════════════════════════════════
@@ -1292,20 +1232,24 @@ function oefenReset(){
   OEFEN_DATA = JSON.parse(JSON.stringify(OEFEN_START));
   OEFEN_DATA.log = oefenLogregels();
   OEFEN_DATA.veldlab = [{ id:'recV000000000001', fields:{ Merk:'Volkswagen', PID:'010C', Waarde:842, Eenheid:'rpm' } }];
-  /* Met opzet niet netjes: twee staan er aan (de toestand van 22-09), en één
-     keurt niet — een onbekende sleutel, precies wat de app afwijst. */
-  OEFEN_DATA.opdracht = [
-    { id:'3', fields:{ Naam:'Boordspanning en looptijd', Reden:'#217', Actief:1, Gewijzigd:'2026-09-21T09:30:00Z',
-      Opdracht:JSON.stringify({ schema:2, naam:'boordspanning en looptijd', reden:'#217 — accu of adapter',
-        sensoren:['0142','011F'], duurS:300, tikS:10,
-        drempels:[{ pid:'0142', onder:12.2, melding:'boordspanning onder 12,2 V' }],
-        proeven:[{ issue:'#217', naam:'boordspanning blijft binnen bereik', pid:'0142', meet:'min', tussen:[11.5, 15.2] }] }, null, 2),
-      Notitie:'Eerst koud starten, dan tien minuten stationair.' } },
-    { id:'2', fields:{ Naam:'MAF stationair', Reden:'#232', Actief:1, Gewijzigd:'2026-09-19T20:00:00Z',
-      Opdracht:'{"schema":1,"pids":["0110"]}', Notitie:'' } },
-    { id:'1', fields:{ Naam:'Koelwater warm', Reden:'#64', Actief:0, Gewijzigd:'2026-09-12T08:00:00Z',
-      Opdracht:JSON.stringify({ schema:2, naam:'koelwater warm', sensoren:['0105'], duurS:600 }, null, 2), Notitie:'' } }
-  ];
+  /* Ritvragen: elke stand één keer, zodat je ze allemaal gezien hebt. */
+  OEFEN_DATA.rit = { klaarNa:2, ruwDagen:30,
+    vragen:[
+      { id:'650-gaten', issue:'650', titel:'Snelheid valt niet weg tijdens het rijden', nodig:'rijden', verzoek:'', stand:'klaar', ritten:3, beantwoord:2, tegenbewijs:0,
+        laatste:{ rit_id:'rit-20261205-081200-a1f3', uitkomst:'beantwoord', reden:'0 gaten in 41 min rijden' }, nogNodig:'' },
+      { id:'667-tank', issue:'667', titel:'De tankvraag komt na een tankbeurt', nodig:'tanken', verzoek:'', stand:'open', ritten:3, beantwoord:0, tegenbewijs:0,
+        laatste:null, nogNodig:'geen tankbeurt in deze rit' },
+      { id:'648-kaart', issue:'648', titel:'De volledige kaart wordt klaar', nodig:'stilstand', verzoek:'Open de volledige kaart', stand:'tegenbewijs', ritten:2, beantwoord:1, tegenbewijs:1,
+        laatste:{ rit_id:'rit-20261205-081200-a1f3', uitkomst:'tegenbewijs', reden:'kaart gestart, na 300 s niet klaar' }, nogNodig:'' },
+      { id:'534-onderzoek', issue:'534', titel:'Onderzoek levert een uitslag', nodig:'stilstand', verzoek:'Start een onderzoek', stand:'beoordelen', ritten:1, beantwoord:0, tegenbewijs:0,
+        laatste:{ rit_id:'rit-20261205-081200-a1f3', uitkomst:'beoordelen', reden:'onderzoek liep, uitslag onduidelijk' }, nogNodig:'' }
+    ],
+    ritten:[
+      { id:'rit-20261205-081200-a1f3', start:'2026-12-05T08:12:00Z', duur_s:2460, merk:'Volkswagen', model:'Golf', versie:'oefen', bytes:182000, punten:41200,
+        samenvatting:JSON.stringify({ rijdenS:2100, stilS:300, contactUit:0, gebeurtenissen:38, log:410, btlog:52, pids:24, afgekapt:false, maten:12 }), ruw_weg:null },
+      { id:'rit-20261101-170500-0b2c', start:'2026-11-01T17:05:00Z', duur_s:1200, merk:'Volkswagen', model:'Golf', versie:'oefen', bytes:90000, punten:20100,
+        samenvatting:JSON.stringify({ rijdenS:1000, stilS:120, contactUit:1, gebeurtenissen:12, log:200, btlog:20, pids:22, afgekapt:false, maten:12 }), ruw_weg:'2026-12-01T03:00:00Z' }
+    ] };
   OEFEN_DATA.referentie = [{ id:'recR000000000001', fields:{ Merk:'Volkswagen', PID:'0105', Min:78, Max:98 } }];
   OEFEN_DATA.appconfig = Object.keys(OEFEN_DATA.config).map((k,i) =>
     ({ id:'recF' + String(i).padStart(12,'0'), fields:{ Key:k, Value:String(OEFEN_DATA.config[k]) } }));
@@ -1453,6 +1397,13 @@ function oefenAntwoord(path, opts){
   /* /admin/d1 — dezelfde regels als de Worker, op de voorbeeldregels. De
      SQL-console voert in oefenmodus níéts uit: SQL nabouwen zou een tweede
      database in deze pagina zijn. Hij zegt dat erbij en toont voorbeeldrijen. */
+  if(path.indexOf('/rit/vragen') === 0){
+    const R = OEFEN_DATA.rit, rit = new URLSearchParams(path.split('?')[1] || '').get('rit');
+    if(rit) return { ok:true, oefen:true, rit:R.ritten.find(x => x.id === rit) || null,
+      antwoorden:R.vragen.filter(v => v.laatste && v.laatste.rit_id === rit)
+        .map(v => ({ vraag:v.id, issue:v.issue, uitkomst:v.laatste.uitkomst, reden:v.laatste.reden, bewijs:'{}' })) };
+    return { ok:true, oefen:true, vragen:R.vragen, ritten:R.ritten, klaarNa:R.klaarNa, ruwDagen:R.ruwDagen };
+  }
   if(path.indexOf('/admin/d1') === 0){
     const log = (D.log || []).map(r => Object.assign({ id:r.id }, r.fields));
     const nu = new Date().toISOString();
@@ -1471,7 +1422,6 @@ function oefenAntwoord(path, opts){
           fouten:a.reduce((t,x) => t + x.fouten, 0), oudste:a.reduce((m,x) => !m || x.begonnen < m ? x.begonnen : m, ''),
           nieuwste:a.reduce((m,x) => x.geeindigd > m ? x.geeindigd : m, ''), laatst:a.reduce((m,x) => x.gearchiveerd > m ? x.gearchiveerd : m, '') } };
       }
-      if(actie === 'uitkomsten') return { ok:true, oefen:true, uitkomsten:(D.uitkomst || []).slice().reverse() };
       if(actie !== 'overzicht') return { ok:false, error:'Onbekende actie.' };
       const dagen = Math.min(90, Math.max(1, Number(sp.get('dagen')) || 30));
       const grens = new Date(Date.now() - dagen*864e5).toISOString().slice(0,10);
@@ -1487,14 +1437,12 @@ function oefenAntwoord(path, opts){
       const fouten = {};
       venster.filter(r => ['error','opvallend','bug'].indexOf(r.Type) >= 0)
         .forEach(r => { const k = String(r.Message).slice(0,120); fouten[k] = (fouten[k] || 0) + 1; });
-      const opd = (D.opdracht || []).map(o => Object.assign({ id:o.id }, o.fields));
       const sid = new Set(log.map(r => r.SessionId).filter(Boolean));
       const kol = (rijen) => { const k = []; rijen.forEach(r => Object.keys(r).forEach(n => { if(k.indexOf(n) < 0) k.push(n); })); return k.map(n => ({ naam:n, type:'' })); };
       return { ok:true, dagen, fouten:[],
         tabellen:[
           { naam:'logregels', soort:'table', rijen:log.length, kolommen:kol(log),
             indexen:['idx_log_sessie','idx_log_ontvangen','idx_log_soort','idx_log_outcome'] },
-          { naam:'meetopdrachten', soort:'table', rijen:opd.length, kolommen:kol(opd), indexen:['idx_opdracht_actief'] },
           { naam:'sessies', soort:'view', rijen:sid.size, kolommen:[], indexen:[] },
           { naam:'bevindingen', soort:'view', rijen:log.filter(r => ['error','opvallend','bug'].indexOf(r.Type) >= 0 || r.Outcome).length, kolommen:[], indexen:[] }
         ],
@@ -1509,10 +1457,7 @@ function oefenAntwoord(path, opts){
           perDag:Object.values(perDag).sort((a,b) => a[0] < b[0] ? -1 : 1),
           perType:paren('Type', 12), perSoort:paren('RecordType', 12), perVersie:paren('AppVersion', 10),
           perMerk:paren('Merk', 10), perAdapter:paren('Adapter', 10),
-          topFouten:Object.keys(fouten).map(k => [k, fouten[k]]).sort((a,b) => b[1] - a[1]).slice(0, 12) },
-        opdrachten:{ totaal:opd.length, actief:opd.filter(o => Number(o.Actief) === 1)
-          .sort((a,b) => String(b.Gewijzigd).localeCompare(String(a.Gewijzigd)))
-          .map(o => ({ id:String(o.id), naam:o.Naam || '', gewijzigd:o.Gewijzigd || '' })) } };
+          topFouten:Object.keys(fouten).map(k => [k, fouten[k]]).sort((a,b) => b[1] - a[1]).slice(0, 12) } };
     }
     /* Archiveren in oefenmodus: dezelfde vorm als de Worker, eenvoudig
        nagebouwd op de voorbeeldregels — geen samenvoegen met oude rijen. */
@@ -1543,52 +1488,13 @@ function oefenAntwoord(path, opts){
       const rijen = log.slice(0, 20).map(r => { const u = {}; kolommen.forEach(k => { u[k] = r[k] === undefined ? null : r[k]; }); return u; });
       return { ok:true, oefen:true, kolommen, rijen, aantal:rijen.length, afgekapt:false, max:500, ms:0 };
     }
-    if(String(b.actie).indexOf('uitkomst-') === 0){
-      const u = (D.uitkomst || []).find(x => String(x.id) === String(b.id));
-      if(!u) return { ok:false, error:'Die uitkomst bestaat niet (meer).' };
-      if(b.actie === 'uitkomst-ai'){
-        u.AiVoorstel = JSON.stringify({ voorstel:'twijfel', zekerheid:'laag', reden:'Oefenstand: hier staat het voorstel van de AI.' }); u.AiOp = nu;
-        return { ok:true, oefen:true, id:String(u.id), voorstel:JSON.parse(u.AiVoorstel), op:nu };
-      }
-      if(String(b.oordeel).indexOf('ongeldig') === 0 && !String(b.notitie || '').trim()) return { ok:false, error:'Zeg bij ongeldig wát er misging; dat is de les voor de volgende rit.' };
-      u.Oordeel = b.oordeel; u.OordeelNotitie = b.notitie || null; u.OordeelOp = nu;
-      return { ok:true, oefen:true, id:String(u.id), oordeel:u.Oordeel, op:nu };
-    }
-    const lijst = D.opdracht || (D.opdracht = []);
-    if(b.actie === 'opdracht-nieuw'){
-      const v = b.velden || {};
-      if(!String(v.Naam || '').trim() || !String(v.Opdracht || '').trim()) return { ok:false, error:'Naam en Opdracht zijn verplicht.' };
-      if(String(v.Opdracht).length > 8192) return { ok:false, error:'De opdracht is ' + String(v.Opdracht).length + ' tekens; de app leest er hoogstens 8192.' };
-      const aan = v.Actief === true;
-      if(aan) lijst.forEach(o => { o.fields.Actief = 0; });
-      const id = String(lijst.reduce((a,o) => Math.max(a, Number(o.id) || 0), 0) + 1);
-      lijst.unshift({ id, fields:{ Naam:v.Naam, Reden:v.Reden || '', Actief:aan ? 1 : 0, Gewijzigd:nu, Opdracht:v.Opdracht, Notitie:v.Notitie || '' } });
-      return { ok:true, id, actief:aan, gewijzigd:nu };
-    }
-    const o = lijst.find(x => String(x.id) === String(b.id));
-    if(!o) return { ok:false, error:'Die opdracht bestaat niet (meer).' };
-    if(b.actie === 'opdracht-bewaar'){
-      const v = b.velden || {};
-      for(const k of Object.keys(v))
-        if(['Naam','Reden','Opdracht','Notitie'].indexOf(k) < 0) return { ok:false, error:'Het veld "' + k + '" zet je hier niet.' };
-      Object.assign(o.fields, v, { Gewijzigd:nu });
-      return { ok:true, id:o.id, gewijzigd:nu, velden:Object.keys(v) };
-    }
-    if(b.actie === 'opdracht-activeer'){
-      let uitgezet = 0;
-      lijst.forEach(x => { if(x !== o && Number(x.fields.Actief) === 1){ x.fields.Actief = 0; uitgezet++; } });
-      o.fields.Actief = 1; o.fields.Gewijzigd = nu;
-      return { ok:true, id:o.id, actief:true, uitgezet, gewijzigd:nu };
-    }
-    if(b.actie === 'opdracht-uit'){ o.fields.Actief = 0; o.fields.Gewijzigd = nu; return { ok:true, id:o.id, actief:false, gewijzigd:nu }; }
     return { ok:false, error:'Onbekende actie.' };
   }
 
   if(path.indexOf('/admin/tabel') === 0){
     const naar = { log:'log', klanten:'klanten', codes:'codes', users:'users',
                    veldlab:'veldlab', referentie:'referentie', config:'appconfig',
-                   kasboek:'kasboek', sessies:'sessies', bevindingen:'bevindingen',
-                   opdracht:'opdracht' };
+                   kasboek:'kasboek', sessies:'sessies', bevindingen:'bevindingen' };
     /* Twee bronnen zijn alleen-lezen, elk om zijn eigen reden: AppConfig omdat
        schrijven daar de randcache moet wissen, het kasboek omdat een
        corrigeerbaar kasboek niets meer bewijst. In de Worker staat dat in
@@ -1699,7 +1605,7 @@ function oefenAntwoord(path, opts){
 const TABBLADEN = [
   ['overzicht','🩺 Overzicht'], ['klanten','👥 Klanten'], ['codes','🎟️ Codes'],
   ['gebruikers','👤 Gebruikers'], ['logboek','📜 Logboek'], ['database','🗄️ Database'],
-  ['bronnen','🌐 Bronnen'], ['opdrachten','🎯 Meetopdrachten'], ['tabellen','🗂️ Tabellen'],
+  ['bronnen','🌐 Bronnen'], ['ritvragen','🚗 Ritvragen'], ['tabellen','🗂️ Tabellen'],
   ['instellingen','📱 App-instellingen'], ['gereedschap','🧰 Gereedschap']
 ];
 /* Tien tabbladen naast elkaar was dezelfde vorm als het oude startscherm van
@@ -1710,7 +1616,7 @@ const GROEPEN = [
   ['overzicht','🩺 Overzicht',['overzicht']],
   ['mensen','👥 Klanten',['klanten','codes','gebruikers']],
   ['app','📱 App',['instellingen']],
-  ['data','🗄️ Data',['logboek','database','bronnen','opdrachten','tabellen']],
+  ['data','🗄️ Data',['logboek','database','bronnen','ritvragen','tabellen']],
   ['gereedschap','🧰 Gereedschap',['gereedschap']]
 ];
 let TAB = 'overzicht';
@@ -1733,10 +1639,9 @@ function toon(naam){
   tekenTabs();
   try{ location.hash = naam; }catch(e){ /* stil: hash zetten mag nooit de pagina breken */ }
   window.scrollTo(0, 0);
-  // Pas ophalen als je er komt: de opdrachtenlijst is klein, maar wie alleen
-  // een saldo komt bijboeken hoeft er niet op te wachten.
-  if(naam === 'opdrachten' && !OPD.rijen.length && TOKEN) opdLaden();
-  if(naam === 'opdrachten' && !SO.rijen.length && TOKEN) soLaden();
+  // Pas ophalen als je er komt: wie alleen een saldo komt bijboeken hoeft
+  // er niet op te wachten.
+  if(naam === 'ritvragen' && !RV.geladen && TOKEN) rvLaden();
   if(naam === 'database' && !RITTEN.length && TOKEN) rittenLaden();
   if(naam === 'bronnen' && !BRON.geladen && TOKEN) bronnenLaden();
 }
@@ -1773,7 +1678,7 @@ function start(){
   tekenTabs();
   const uitHash = String(location.hash || '').replace('#','');
   toon(TABBLADEN.some(t => t[0] === uitHash) ? uitHash : 'overzicht');
-  renderFeatures(); tekenRoutes(); tekenSessie(); sqlVoorbeeldenTekenen(); opdKeurderTekenen();
+  renderFeatures(); tekenRoutes(); tekenSessie(); sqlVoorbeeldenTekenen();
   checkStatus(); loadConfig(); loadKlanten(); loadCodes(); loadUsers(); d1Laden();
 }
 function logout(){
@@ -1784,7 +1689,7 @@ function logout(){
 function allesHerladen(){
   checkStatus(); loadConfig(); loadKlanten(); loadCodes(); loadUsers(); d1Laden();
   if(LOG_RIJEN.length) logLaden();
-  if(OPD.rijen.length) opdLaden();
+  if(RV.geladen) rvLaden();
   if(RITTEN.length) rittenLaden();
   toast('Alles opnieuw opgehaald');
 }
@@ -2530,7 +2435,7 @@ let TB = { bron:'log', records:[], velden:[], offset:'', schrijven:true, bescher
    afgeleide views valt er niets op te ruimen (ze bewaren niets) en bij de
    Airtable-bronnen kent de Worker de actie niet — een knop tonen die live
    geweigerd wordt is erger dan geen knop. */
-const OPRUIMBAAR = ['log','opdracht'];
+const OPRUIMBAAR = ['log'];
 
 function tbBronGewisseld(){
   TB = { bron:$('tbBron').value, records:[], velden:[], offset:'', schrijven:true,
@@ -2733,7 +2638,7 @@ let DB = { overzicht:null, ritId:'', ritRijen:[], sql:null };
 
 // Tabellen en views die de tabellenbrowser kent. Een tabel die er niet in
 // staat kun je wel bevragen (knop SQL), maar niet bladeren of bewerken.
-const D1_NAAR_BRON = { logregels:'log', sessies:'sessies', bevindingen:'bevindingen', meetopdrachten:'opdracht' };
+const D1_NAAR_BRON = { logregels:'log', sessies:'sessies', bevindingen:'bevindingen' };
 
 async function d1Laden(){
   const m = $('dbMsg');
@@ -2784,9 +2689,6 @@ function d1Teken(){
   if(vangnet) waarsch.push(`<div class="waarschuwing">⚠ <b>${esc(vangnet)} regel(s)</b> hebben iets in <code>onbekend</code>:
     de app stuurt een veld waarvoor in <code>schema.sql</code> geen kolom staat.
     <button class="btn-sec btn-sm" onclick="sqlZet(SQL_VOORBEELDEN.vangnet[1]);sqlUitvoeren()">Bekijk ze</button></div>`);
-  const actief = (o.opdrachten && o.opdrachten.actief) || [];
-  if(actief.length > 1) waarsch.push(`<div class="gevaar">⛔ Er staan <b>${actief.length} meetopdrachten</b> aan. De app kiest de
-    laatst gewijzigde (${esc(actief[0].naam)}). <button class="btn-sec btn-sm" onclick="toon('opdrachten');opdLaden()">Naar Meetopdrachten</button></div>`);
   $('dbWaarschuwing').innerHTML = waarsch.join('');
 
   const dagen = Number(o.dagen) || 30;
@@ -3089,7 +2991,7 @@ const SQL_VOORBEELDEN = {
   adapter:   ['Fouten per adapter', "SELECT Adapter, COUNT(*) AS regels, SUM(Type = 'error') AS fouten,\n       ROUND(100.0 * SUM(Type = 'error') / COUNT(*), 1) AS pct\n  FROM logregels\n WHERE Adapter IS NOT NULL AND Adapter <> ''\n GROUP BY Adapter\n ORDER BY fouten DESC"],
   versies:   ['App-versies, laatste 7 dagen', "SELECT AppVersion, COUNT(*) AS regels, COUNT(DISTINCT User) AS gebruikers, MAX(ontvangen) AS laatst\n  FROM logregels\n WHERE ontvangen >= date('now', '-7 days')\n GROUP BY AppVersion\n ORDER BY laatst DESC"],
   vangnet:   ['Vangnet: regels met iets in onbekend', "SELECT id, ontvangen, RecordType, onbekend\n  FROM logregels\n WHERE onbekend IS NOT NULL AND onbekend <> ''\n ORDER BY id DESC\n LIMIT 50"],
-  opdracht:  ['Meetopdrachten', 'SELECT id, Naam, Actief, Gewijzigd, Reden, length(Opdracht) AS tekens\n  FROM meetopdrachten\n ORDER BY Gewijzigd DESC'],
+  ritvragen: ['Ritvragen: laatste antwoorden', 'SELECT a.vraag, a.uitkomst, a.reden, r.start, a.rit_id\n  FROM rit_antwoord a JOIN ritverslag r ON r.id = a.rit_id\n ORDER BY r.start DESC, a.vraag\n LIMIT 100'],
   kolommen:  ['Kolommen van logregels', "SELECT cid, name, type, pk FROM pragma_table_info('logregels')"],
   schema:    ['Schema: tabellen, views, indexen', "SELECT type, name, tbl_name, sql\n  FROM sqlite_master\n WHERE name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'\n ORDER BY type, name"],
   /* Logcontrole (16-10-2026): de vragen die je na een release of bij een
@@ -3171,284 +3073,55 @@ function sqlCsv(){
   csvDownload('pidlane-sql', DB.sql.kolommen, DB.sql.rijen);
 }
 
-/* ════════════════════════════════════════════════════════════════
-   🎯 MEETOPDRACHTEN
-   ────────────────────────────────────────────────────────────────
-   Lezen gaat via /admin/tabel (bron opdracht), schrijven via /admin/d1:
-   daar zet activeren de andere uit in één transactie, en zet de Worker
-   Gewijzigd zelf. Keuren gebeurt met PLOpdracht.keur() uit
-   public/pidlane-opdracht.js — dezelfde functie die de app draait.
-   ════════════════════════════════════════════════════════════════ */
-let OPD = { rijen:[], huidig:null };
-
-/* ── SECOND OPINION (#599) ─────────────────────────────────────────
-   De voorlopige uitkomsten uit /admin/d1?actie=uitkomsten. Het oordeel zet de
-   beheerder; de AI-knop vraagt de worker om een voorstel, die dat weigert als
-   het bewijs te dun is. */
-let SO = { rijen:[] };
-const SO_OORDEEL = { 'voorlopig':['p-wacht','voorlopig'], 'bevestigd':['p-ok','✓ bevestigd'],
-  'ongeldig-bediening':['p-uit','✗ ongeldig — bediening'], 'ongeldig-opstelling':['p-uit','✗ ongeldig — opstelling'] };
-async function soLaden(){
-  const m = $('soMsg');
-  const r = await veilig(m, () => callWorker('d1','/admin/d1?actie=uitkomsten&limiet=50', { headers:H() }), 'Bezig…');
+/* ═══════════════════════════════════════
+   🚗 RITVRAGEN (06-12-2026)
+   ───────────────────────────────────────
+   Alleen lezen: GET /rit/vragen. Het oordeel staat in de Worker (RITVRAGEN),
+   niet hier — een tweede beoordeling op deze pagina zou een tweede waarheid
+   zijn. Wat je hier ziet is precies wat de Worker bij de upload vond.
+   ═══════════════════════════════════════ */
+let RV = { geladen:false, vragen:[], ritten:[] };
+const RV_STAND = { klaar:['p-ok','✓ klaar'], open:['p-wacht','open'], tegenbewijs:['p-uit','✗ tegenbewijs'], beoordelen:['p-wacht','beoordelen'] };
+const RV_UITKOMST = { beantwoord:['p-ok','beantwoord'], tegenbewijs:['p-uit','tegenbewijs'], 'niet-gezien':['p-uit','niet gezien'], beoordelen:['p-wacht','beoordelen'] };
+function rvPil(tabel, k){ const x = tabel[k] || ['p-wacht', k || '—']; return '<span class="pill ' + x[0] + '">' + esc(x[1]) + '</span>'; }
+async function rvLaden(){
+  const m = $('rvMsg');
+  const r = await veilig(m, () => callWorker('worker', '/rit/vragen', { headers:H() }), 'Bezig…');
   if(!r.ok) return;
-  SO.rijen = (r.uit.data && r.uit.data.uitkomsten) || [];
+  const d = r.uit.data || {};
+  if(!d.ok){ toon_msg(m, 'err', '❌ ' + (d.error || 'Ophalen mislukt') + (d.detail ? ' — ' + d.detail : '')); return; }
+  RV = { geladen:true, vragen:d.vragen || [], ritten:d.ritten || [] };
+  if(d.klaarNa) $('rvKlaarNa').textContent = d.klaarNa;
+  if(d.ruwDagen) $('rvRuwDagen').textContent = d.ruwDagen;
   toon_msg(m, 'info', '');
-  soTekenen();
+  rvTekenen();
 }
-function soBewijs(u){
-  let b = null;
-  try{ b = JSON.parse(u.Bewijs || 'null'); }catch(e){ return '<div class="meta">bewijs onleesbaar: ' + esc(e.message) + '</div>'; }
-  if(!b) return '<div class="meta">geen bewijs meegestuurd</div>';
-  const regel = (x, ok) => `<div class="meta">${ok === true ? '✓' : ok === false ? '✗' : '·'} ${esc(x)}</div>`;
-  const ts = b.toeschouwer || {};
-  return (b.voorwaarden || []).map(v => regel(v.wat + ' — ' + v.detail + (v.buiten ? ' (BUITEN DE OPSTELLING)' : ''), v.vervuld)).join('') +
-    (b.uitslagen || []).map(x => regel(x.naam + ': ' + x.staat + ' — ' + x.detail, x.staat === 'ok' ? true : x.staat === 'FOUT' ? false : null)).join('') +
-    (ts.perioden && ts.perioden.length ? regel('perioden: ' + ts.perioden.map(p => p.toestand + ' ' + p.s + ' s @' + p.tS + ' s').join(' · ')) : '') +
-    (b.venster ? regel('gemeten over ' + Math.round(b.venster.s / 60) + ' min' + (b.rit ? ', ' + (b.rit.meetgaten || []).length + ' meetgat(en), ' + (b.rit.herverbindingen || 0) + ' herverbinding(en)' : '')) : '') +
-    (b.antwoorden ? regel('antwoorden: ' + b.antwoorden) : '');
+function rvTekenen(){
+  $('rvVragen').innerHTML = !RV.vragen.length ? '<div class="leeg">Geen ritvragen.</div>' :
+    '<table><thead><tr><th>issue</th><th>vraag</th><th>stand</th><th>ritten</th><th>beantwoord</th><th>tegen</th><th>laatst</th></tr></thead><tbody>' +
+    RV.vragen.map(v => `<tr><td>#${esc(v.issue)}</td><td>${esc(v.titel)}${v.verzoek ? '<div class="hint">app vraagt: ' + esc(v.verzoek) + '</div>' : ''}</td>
+      <td>${rvPil(RV_STAND, v.stand)}</td><td>${esc(v.ritten)}</td><td>${esc(v.beantwoord)}</td><td>${esc(v.tegenbewijs)}</td>
+      <td>${v.laatste ? rvPil(RV_UITKOMST, v.laatste.uitkomst) + ' ' + esc(v.laatste.reden || '') : esc(v.nogNodig ? 'nog nodig: ' + v.nogNodig : '—')}</td></tr>`).join('') +
+    '</tbody></table>';
+  $('rvRitten').innerHTML = !RV.ritten.length ? '<div class="leeg">Nog geen ritten ontvangen. Rij als beheerder met de adapter verbonden.</div>' :
+    '<table><thead><tr><th>rit</th><th>begonnen</th><th>duur</th><th>auto</th><th>punten</th><th>ruw</th><th></th></tr></thead><tbody>' +
+    RV.ritten.map(r => `<tr><td><code>${esc(r.id)}</code></td><td>${esc(String(r.start || '').replace('T',' ').slice(0,16))}</td>
+      <td>${Math.round((Number(r.duur_s) || 0) / 60)} min</td><td>${esc([r.merk, r.model].filter(Boolean).join(' ') || '—')}</td>
+      <td>${esc(r.punten)}</td><td>${r.ruw_weg ? '<span class="pill p-uit">weg</span>' : '<span class="pill p-ok">in R2</span>'}</td>
+      <td><button class="btn-sec btn-sm" onclick="rvOpen('${esc(r.id)}')">Antwoorden</button></td></tr>`).join('') +
+    '</tbody></table>';
 }
-function soTekenen(){
-  if(!SO.rijen.length){ $('soLijst').innerHTML = '<div class="leeg">Nog geen verzonden uitkomsten.</div>'; return; }
-  $('soLijst').innerHTML = SO.rijen.map(u => {
-    const o = SO_OORDEEL[u.Oordeel] || ['p-info', u.Oordeel];
-    let ai = null; try{ ai = JSON.parse(u.AiVoorstel || 'null'); }catch(e){ ai = { voorstel:'?', reden:'onleesbaar: ' + e.message }; }
-    return `<div class="klantrij"${u.Oordeel === 'voorlopig' ? ' style="border-color:var(--or)"' : ''}>
-      <div class="kop"><div><span class="adres">${esc(u.Naam)}</span>
-        <span class="pill ${u.Staat === 'bevinding' ? 'p-uit' : 'p-ok'}">${esc(u.Staat)}</span>
-        <span class="pill ${o[0]}">${esc(o[1])}</span> <span class="pill p-info">opstelling ${esc(u.Opstelling || '?')}</span></div>
-        <span class="hint" style="margin:0">#${esc(u.id)} · ${esc(dtu(u.Gezet))} · rit ${esc(u.SessionId || '—')}</span></div>
-      <div class="meta">${esc(u.Reden || '')}</div>
-      <details><summary class="hint">Bewijs</summary>${soBewijs(u)}</details>
-      ${ai ? `<div class="meta"><b>AI-voorstel:</b> ${esc(ai.voorstel)} (${esc(ai.zekerheid || '?')}) — ${esc(ai.reden)}</div>` : ''}
-      ${u.OordeelNotitie ? `<div class="meta"><b>Notitie:</b> ${esc(u.OordeelNotitie)}</div>` : ''}
-      <div class="bar" style="margin-top:8px">
-        <button class="btn-ok btn-sm" onclick="soOordeel('${esc(u.id)}','bevestigd')">✓ Bevestigen</button>
-        <button class="btn-waar btn-sm" onclick="soOordeel('${esc(u.id)}','ongeldig-bediening')">✗ Bediening</button>
-        <button class="btn-waar btn-sm" onclick="soOordeel('${esc(u.id)}','ongeldig-opstelling')">✗ Opstelling</button>
-        ${u.Oordeel !== 'voorlopig' ? `<button class="btn-sec btn-sm" onclick="soOordeel('${esc(u.id)}','voorlopig')">↺ Terug naar voorlopig</button>` : ''}
-        <button class="btn-sec btn-sm" onclick="soAi('${esc(u.id)}')">🤖 AI-voorstel</button>
-      </div></div>`;
-  }).join('');
-}
-async function soOordeel(id, oordeel){
-  let notitie = '';
-  if(oordeel.indexOf('ongeldig') === 0){
-    notitie = prompt('Wat ging er mis? Dat is de les voor de volgende rit.') || '';
-    if(!notitie.trim()) return;
-  }
-  const r = await veilig($('soMsg'), () => callWorker('d1','/admin/d1', { method:'POST', headers:HJ(),
-    body:JSON.stringify({ actie:'uitkomst-oordeel', id:Number(id), oordeel, notitie }) }), 'Bezig…');
-  if(r.ok){ toon_msg($('soMsg'), 'ok', 'Uitkomst #' + id + ': ' + oordeel); soLaden(); }
-}
-async function soAi(id){
-  const r = await veilig($('soMsg'), () => callWorker('d1','/admin/d1', { method:'POST', headers:HJ(),
-    body:JSON.stringify({ actie:'uitkomst-ai', id:Number(id) }) }), 'De AI kijkt mee…');
-  if(r.ok){ toon_msg($('soMsg'), 'ok', 'AI-voorstel voor #' + id + ' staat erbij — het oordeel zet jij.'); soLaden(); }
-}
-
-function keurder(){ return (window.PLOpdracht && typeof window.PLOpdracht.keur === 'function') ? window.PLOpdracht : null; }
-function opdKeur(tekst){
-  const K = keurder();
-  if(!K) return null;
-  try{ return K.keur(String(tekst || '')); }
-  catch(e){ return { ok:false, fouten:['de keurder brak af — ' + (e && e.message || e)] }; }
-}
-function opdKeurderTekenen(){
-  const K = keurder();
-  $('opdKeurder').innerHTML = K
-    ? '✓ Keurder geladen uit <code>pidlane-opdracht.js</code> — schema ' + esc(K._schemas().join(' en ')) +
-      (window.ALL_PID_DEFS ? ', met de PID-tabel van de app (' + Object.keys(window.ALL_PID_DEFS).length + ' PIDs).' : ', zonder PID-tabel: alleen de vorm wordt gekeurd.')
-    : '<span style="color:var(--or)">⚠ De keurder is niet geladen (<code>../public/pidlane-opdracht.js</code>). Open de pagina via <code>npm run admin</code>; ' +
-      'zonder keurder vraagt activeren om een extra bevestiging.</span>';
-}
-
-async function opdLaden(){
-  const m = $('opdMsg');
-  opdKeurderTekenen();
-  const r = await veilig(m, () => callWorker('tabel','/admin/tabel?bron=opdracht&limiet=100', { headers:H() }), 'Bezig…');
+async function rvOpen(id){
+  const r = await veilig($('rvMsg'), () => callWorker('worker', '/rit/vragen?rit=' + encodeURIComponent(id), { headers:H() }), 'Bezig…');
   if(!r.ok) return;
-  OPD.rijen = (r.uit.data.records || []).map(x => Object.assign({ id:String(x.id) }, x.fields || {}));
-  toon_msg(m, 'info', '');
-  opdTekenen();
-}
-function opdTekenen(){
-  const actief = OPD.rijen.filter(x => Number(x.Actief) === 1);
-  $('opdWaarschuwing').innerHTML = actief.length > 1
-    ? `<div class="gevaar">⛔ Er staan <b>${actief.length}</b> opdrachten aan. De app neemt de laatst gewijzigde:
-       <b>${esc(actief.slice().sort((a,b) => String(b.Gewijzigd).localeCompare(String(a.Gewijzigd)))[0].Naam)}</b>.
-       Activeer de goede opnieuw — dan gaan de andere uit.</div>`
-    : actief.length === 0 && OPD.rijen.length ? '<div class="waarschuwing">Er staat geen opdracht aan: de testrun draait zoals hij in de build staat.</div>' : '';
-  if(!OPD.rijen.length){ $('opdLijst').innerHTML = '<div class="leeg">Nog geen opdrachten. Maak er een met ➕.</div>'; return; }
-  $('opdLijst').innerHTML = OPD.rijen.map(o => {
-    const k = opdKeur(o.Opdracht);
-    const keur = !k ? '<span class="pill p-wacht">niet gekeurd</span>'
-      : k.ok ? '<span class="pill p-ok">✓ keurt</span>'
-      : `<span class="pill p-uit" title="${esc(k.fouten.join('\n'))}">✗ ${k.fouten.length} fout${k.fouten.length === 1 ? '' : 'en'}</span>`;
-    const aan = Number(o.Actief) === 1;
-    const inhoud = k && k.ok ? k.opdracht : null;
-    return `<div class="klantrij"${aan ? ' style="border-color:var(--gn)"' : ''}>
-      <div class="kop"><div><span class="adres">${esc(o.Naam || '(zonder naam)')}</span>
-        ${aan ? '<span class="pill p-ok">● actief</span>' : '<span class="pill p-info">uit</span>'} ${keur}</div>
-        <span class="hint" style="margin:0">#${esc(o.id)} · gewijzigd ${esc(dtu(o.Gewijzigd))}</span></div>
-      <div class="meta">${o.Reden ? esc(o.Reden) + ' · ' : ''}${inhoud
-        ? esc(inhoud.sensoren.length) + ' sensoren · ' + esc(Math.round(inhoud.duurS / 60 * 10) / 10) + ' min · ' +
-          esc(inhoud.vragen.length) + ' vragen · ' + esc(inhoud.drempels.length) + ' drempels · ' + esc(inhoud.proeven.length) + ' proeven' +
-          (inhoud.voorwaarden.length ? ' · ' + esc(inhoud.voorwaarden.length) + ' voorwaarden' : '')
-        : esc(String(o.Opdracht || '').length) + ' tekens'}</div>
-      ${o.Notitie ? `<div class="meta" style="white-space:pre-wrap">${esc(String(o.Notitie).slice(0,240))}${String(o.Notitie).length > 240 ? '…' : ''}</div>` : ''}
-      <div class="bar" style="margin-top:8px">
-        <button class="btn-sec btn-sm" onclick="opdOpen('${esc(o.id)}')">Bewerken</button>
-        ${aan ? `<button class="btn-waar btn-sm" onclick="opdUit('${esc(o.id)}')">Uitzetten</button>`
-              : `<button class="btn-ok btn-sm" onclick="opdActiveer('${esc(o.id)}')">Activeren</button>`}
-        <button class="btn-sec btn-sm" onclick="opdDupliceer('${esc(o.id)}')">Dupliceren</button>
-        <button class="btn-del btn-sm" onclick="opdWis('${esc(o.id)}')">Wissen</button>
-      </div></div>`;
-  }).join('');
-}
-
-function opdOpen(id){
-  const o = OPD.rijen.find(x => x.id === id); if(!o) return;
-  OPD.huidig = id;
-  $('opdTitel').textContent = 'Opdracht #' + id + (Number(o.Actief) === 1 ? ' — actief' : '');
-  $('opdNaam').value = o.Naam || ''; $('opdReden').value = o.Reden || '';
-  $('opdTekst').value = o.Opdracht || ''; $('opdNotitie').value = o.Notitie || '';
-  toon_msg($('opdBewaarMsg'), 'info', '');
-  $('opdKaart').classList.remove('hidden');
-  opdKeurLive();
-  $('opdKaart').scrollIntoView({ behavior:'smooth', block:'start' });
-}
-function opdNieuw(){
-  OPD.huidig = null;
-  $('opdTitel').textContent = '➕ Nieuwe opdracht';
-  ['opdNaam','opdReden','opdTekst','opdNotitie'].forEach(k => { $(k).value = ''; });
-  toon_msg($('opdBewaarMsg'), 'info', '');
-  $('opdKaart').classList.remove('hidden');
-  opdSjabloon();
-  $('opdNaam').focus();
-}
-function opdDupliceer(id){
-  const o = OPD.rijen.find(x => x.id === id); if(!o) return;
-  opdNieuw();
-  $('opdNaam').value = (o.Naam || '') + ' (kopie)'; $('opdReden').value = o.Reden || '';
-  $('opdTekst').value = o.Opdracht || ''; $('opdNotitie').value = o.Notitie || '';
-  opdKeurLive();
-}
-function opdSluiten(){ $('opdKaart').classList.add('hidden'); OPD.huidig = null; }
-
-/* Het sjabloon is een opdracht die keurt, met van elk onderdeel één. Leeg
-   beginnen betekent de witte lijst uit je hoofd kennen; dit is sneller en
-   laat meteen zien welke sleutels er zijn. */
-function opdSjabloon(){
-  if($('opdTekst').value.trim() && !confirm('De opdrachttekst vervangen door het sjabloon?')) return;
-  $('opdTekst').value = JSON.stringify({
-    schema: 2, naam: 'boordspanning en looptijd', reden: '#217 — accu of adapter',
-    sensoren: ['0142', '011F'], duurS: 300, tikS: 10,
-    vragen: [{ id: 'startstop', tekst: 'Ging de motor uit bij stilstand?', opties: ['ja', 'nee', 'weet ik niet'] }],
-    drempels: [{ pid: '0142', onder: 12.2, melding: 'boordspanning onder 12,2 V' }],
-    proeven: [{ issue: '#217', naam: 'boordspanning blijft binnen bereik', pid: '0142', meet: 'min', tussen: [11.5, 15.2] }]
-  }, null, 2);
-  opdKeurLive();
-}
-function opdMooi(){
-  try{ $('opdTekst').value = JSON.stringify(JSON.parse($('opdTekst').value), null, 2); opdKeurLive(); }
-  catch(e){ toon_msg($('opdBewaarMsg'), 'err', 'Geen geldige JSON — ' + e.message); }
-}
-function opdKeurLive(){
-  const t = $('opdTekst').value;
-  $('opdTeller').textContent = t.length + ' / 8192 tekens';
-  const k = opdKeur(t);
-  const el = $('opdKeuring');
-  if(!t.trim()){ el.innerHTML = ''; return; }
-  if(!k){ el.innerHTML = '<div class="waarschuwing">Niet gekeurd: de keurder is niet geladen.</div>'; return; }
-  if(!k.ok){
-    el.innerHTML = '<div class="gevaar"><b>✗ De app wijst deze opdracht af</b><br>' +
-      k.fouten.map(f => '• ' + esc(f)).join('<br>') + '</div>';
-    return;
-  }
-  const o = k.opdracht;
-  el.innerHTML = `<div class="msg ok" style="margin:0">✓ Keurt — schema ${esc(o.schema)} · "${esc(o.naam)}"</div>
-    <div class="hint">Sensoren: <code>${esc(o.sensoren.join(' '))}</code> · ${esc(o.duurS)} s, elke ${esc(o.tikS)} s ·
-      ${esc(o.vragen.length)} vragen · ${esc(o.drempels.length)} drempels · ${esc(o.proeven.length)} proeven ·
-      ${esc(o.voorwaarden.length)} voorwaarden</div>` +
-    (o.proeven.length ? '<div class="hint">' + o.proeven.map(p =>
-      // Een app-maat (#352) heeft geen pid en hoort niet in `sensoren`: de app
-      // meet hem zelf. Tot 01-10-2026 stond hier bij elke app-proef "undefined
-      // — staat niet in sensoren", en dat leest als een opdracht die niets meet.
-      p.app
-        ? `• ${esc(p.issue)} ${esc(p.naam)}: app-maat <code>${esc(p.app)}</code> tussen ${esc(p.tussen[0])} en ${esc(p.tussen[1])}`
-        : `• ${esc(p.issue)} ${esc(p.naam)}: <code>${esc(p.pid)}</code> ${esc(p.meet)} tussen ${esc(p.tussen[0])} en ${esc(p.tussen[1])}` +
-          (o.sensoren.indexOf(p.pid) < 0 ? ' <span style="color:var(--or)">— staat niet in sensoren, wordt niet gemeten</span>' : '')).join('<br>') + '</div>' : '');
-}
-
-/* De keurdrempel voor activeren. Met keurder: een afgekeurde opdracht gaat
-   niet aan — de app zou hem toch weigeren, en dan rijd je zonder opdracht
-   terwijl je denkt dat hij er is. Zonder keurder: niet stil door, maar een
-   bevestiging met de reden erbij. */
-function opdMagAan(tekst){
-  const k = opdKeur(tekst);
-  if(!k) return confirm('De keurder is niet geladen, dus deze opdracht is niet gekeurd.\n\nToch activeren? De app keurt hem bij de start alsnog, en wijst hem af als hij niet deugt.');
-  if(!k.ok){ alert('Niet geactiveerd: de app wijst deze opdracht af.\n\n' + k.fouten.join('\n')); return false; }
-  return true;
-}
-
-async function opdOpslaan(activeer){
-  const m = $('opdBewaarMsg');
-  const velden = { Naam:$('opdNaam').value.trim(), Reden:$('opdReden').value.trim(),
-                   Opdracht:$('opdTekst').value, Notitie:$('opdNotitie').value };
-  if(!velden.Naam){ toon_msg(m, 'err', 'Een naam is verplicht.'); return; }
-  if(!velden.Opdracht.trim()){ toon_msg(m, 'err', 'De opdrachttekst is leeg.'); return; }
-  if(activeer && !opdMagAan(velden.Opdracht)) return;
-  if(!activeer){
-    const k = opdKeur(velden.Opdracht);
-    if(k && !k.ok && !confirm('Deze opdracht keurt niet (' + k.fouten.length + ' fout' + (k.fouten.length === 1 ? '' : 'en') +
-        ').\nOpslaan als klad kan; activeren niet.\n\nToch opslaan?')) return;
-  }
-  let r;
-  if(OPD.huidig){
-    r = await veilig(m, () => callWorker('d1','/admin/d1',{ method:'POST', headers:HJ(),
-      body:JSON.stringify({ actie:'opdracht-bewaar', id:Number(OPD.huidig), velden }) }), 'Bezig met opslaan…');
-    if(!r.ok) return;
-    if(activeer){
-      r = await veilig(m, () => callWorker('d1','/admin/d1',{ method:'POST', headers:HJ(),
-        body:JSON.stringify({ actie:'opdracht-activeer', id:Number(OPD.huidig) }) }), 'Bezig met activeren…');
-      if(!r.ok) return;
-    }
-  } else {
-    r = await veilig(m, () => callWorker('d1','/admin/d1',{ method:'POST', headers:HJ(),
-      body:JSON.stringify({ actie:'opdracht-nieuw', velden:Object.assign({ Actief:!!activeer }, velden) }) }), 'Bezig met aanmaken…');
-    if(!r.ok) return;
-    OPD.huidig = String(r.uit.data.id || '') || null;
-  }
-  toon_msg(m, 'ok', '✓ Opgeslagen' + (activeer ? ' en actief — de volgende testrun haalt hem op.' : '.'));
-  toast(activeer ? 'Opdracht actief' : 'Opdracht opgeslagen');
-  await opdLaden();
-  if(OPD.huidig) $('opdTitel').textContent = 'Opdracht #' + OPD.huidig + (activeer ? ' — actief' : '');
-}
-async function opdActiveer(id){
-  const o = OPD.rijen.find(x => x.id === id); if(!o) return;
-  if(!opdMagAan(o.Opdracht)) return;
-  const andere = OPD.rijen.filter(x => Number(x.Actief) === 1 && x.id !== id);
-  if(!confirm('"' + (o.Naam || id) + '" activeren?' + (andere.length ? '\n\nDit zet uit: ' + andere.map(x => x.Naam).join(', ') : ''))) return;
-  const r = await veilig($('opdMsg'), () => callWorker('d1','/admin/d1',{ method:'POST', headers:HJ(),
-    body:JSON.stringify({ actie:'opdracht-activeer', id:Number(id) }) }), 'Bezig…');
-  if(!r.ok) return;
-  toast('Actief' + (r.uit.data.uitgezet ? ' — ' + r.uit.data.uitgezet + ' uitgezet' : ''));
-  await opdLaden();
-}
-async function opdUit(id){
-  if(!confirm('Deze opdracht uitzetten?\n\nStaat er daarna geen enkele aan, dan draait de testrun zoals hij in de build staat.')) return;
-  const r = await veilig($('opdMsg'), () => callWorker('d1','/admin/d1',{ method:'POST', headers:HJ(),
-    body:JSON.stringify({ actie:'opdracht-uit', id:Number(id) }) }), 'Bezig…');
-  if(!r.ok) return;
-  toast('Uitgezet'); await opdLaden();
-}
-async function opdWis(id){
-  const o = OPD.rijen.find(x => x.id === id); if(!o) return;
-  const ok = await wisRecords('opdracht', [id], $('opdMsg'), 'opdracht "' + (o.Naam || id) + '"');
-  if(!ok) return;
-  if(OPD.huidig === id) opdSluiten();
-  await opdLaden();
+  const d = r.uit.data || {};
+  if(!d.ok){ toon_msg($('rvMsg'), 'err', '❌ ' + (d.error || 'Ophalen mislukt')); return; }
+  toon_msg($('rvMsg'), 'info', '');
+  const a = d.antwoorden || [];
+  $('rvDetail').innerHTML = '<h3>' + esc(id) + '</h3>' + (!a.length ? '<div class="leeg">Geen antwoorden bij deze rit.</div>' :
+    '<table><thead><tr><th>vraag</th><th>uitkomst</th><th>reden</th></tr></thead><tbody>' +
+    a.map(x => `<tr><td>${x.issue ? '#' + esc(x.issue) + ' ' : ''}${esc(x.vraag)}</td><td>${rvPil(RV_UITKOMST, x.uitkomst)}</td><td>${esc(x.reden || '')}</td></tr>`).join('') +
+    '</tbody></table>');
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -3485,7 +3158,6 @@ const FEATURES = [
   ['feat_demo','Demo-modus','Demo-knoppen (zonder adapter)','Overig'],
   ['feat_tokens','Tegoedteller','Kosten-pil linksonder','Overig'],
   ['feat_pip','Meting in beeld houden (PiP)','Klein venster bij wegschakelen, zodat de meetlus doorloopt (#228). Uit = de app gaat gewoon naar de achtergrond','Overig'],
-  ['feat_opdracht','Meetopdracht ophalen','Testrun — haalt de opdracht uit de tabel Meetopdracht (#241). Uit = de testrun draait zoals hij in de build staat','Overig']
 ];
 function renderFeatures(){
   const g = $('featGrid'); if(!g || g.children.length) return;
@@ -3602,7 +3274,8 @@ function tekenRoutes(){
     ['POST /admin/tabel','één record wijzigen, wissen, of (D1) opruimen na eerst tellen'],
     ['GET /admin/d1','het overzicht over de hele database, één rit van begin tot eind, of het logarchief'],
     ['GET/POST /admin/bronnen','de kennisbronnen (OBDb, RDW, NHTSA): laatste stand, of nu alles nalopen — bereikbaar, vorm, veranderd'],
-    ['POST /admin/d1','de SQL-console (alleen lezen), logregels archiveren (eerst proef), en meetopdrachten aanmaken, bewaren, activeren, uitzetten'],
+    ['POST /admin/d1','de SQL-console (alleen lezen), logregels archiveren (eerst proef)'],
+    ['GET /rit/vragen','de ritvragen: stand per vraag, de laatste ritten, of de antwoorden bij één rit (?rit=)'],
     ['POST /v1/messages','de AI-route — alleen voor de statuscheck en de testvraag']
   ];
   $('routeLijst').innerHTML = routes.map(r =>

@@ -126,13 +126,15 @@ if (van < 0 || tot < 0 || tot < van) {
   toets('er zit een regel in het vangnet om op te oefenen', d1.log.metOnbekend >= 1);
   const sql = O.oefenAntwoord('/admin/d1', { method:'POST', body: JSON.stringify({ actie:'sql', sql:'SELECT 1' }) });
   toets('de SQL-console zegt dat hij in oefenmodus niets uitvoert', sql.oefen === true);
-  const opd = O.oefenAntwoord('/admin/tabel?bron=opdracht', {}).records;
-  toets('er staan meer dan één opdracht aan om op te oefenen',
-        opd.filter(o => Number(o.fields.Actief) === 1).length >= 2);
-  O.oefenAntwoord('/admin/d1', { method:'POST', body: JSON.stringify({ actie:'opdracht-activeer', id: 1 }) });
-  const naOpd = O.oefenAntwoord('/admin/tabel?bron=opdracht', {}).records;
-  toets('activeren laat er precies één aan, net als de Worker',
-        naOpd.filter(o => Number(o.fields.Actief) === 1).map(o => o.id).join() === '1');
+  // Ritvragen (06-12-2026): elke stand staat erin, zodat de tabel niet leeg
+  // oefent, en de rit-weergave geeft antwoorden bij een bestaande rit.
+  const rv = O.oefenAntwoord('/rit/vragen', {});
+  toets('de ritvragen hebben elke stand om op te oefenen',
+        ['klaar','open','tegenbewijs','beoordelen'].every(st => (rv.vragen || []).some(v => v.stand === st)), JSON.stringify(rv).slice(0, 160));
+  const rid = rv.ritten && rv.ritten[0] && rv.ritten[0].id;
+  const een = O.oefenAntwoord('/rit/vragen?rit=' + rid, {});
+  toets('één rit geeft zijn antwoorden', een.ok === true && een.rit && een.rit.id === rid && een.antwoorden.length >= 1,
+        JSON.stringify(een).slice(0, 160));
   O.oefenReset();
 
   // ── 4. wijzigen doet echt iets ──────────────────────────────────

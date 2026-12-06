@@ -422,7 +422,7 @@
     });
   }
 
-  /* De app-maten voor PLOpdracht (#352). Null = niet gemeten, en dat is geen 0:
+  /* De app-maten voor PLRitverslag (#352). Null = niet gemeten, en dat is geen 0:
      een meetopdracht maakt daar "nog niet" van in plaats van een oordeel. */
   function maat(naam) {
     const erbij = function (aan) {

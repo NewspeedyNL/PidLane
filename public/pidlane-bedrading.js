@@ -209,6 +209,10 @@ var KRITIEK = [
   // valt _plVinVoorLog terug op alleen de WMI en gaat er stil minder mee dan
   // bedoeld -- daarom hoort hij hier en niet in GEEN_GLOBALE.
   '_vlVinPseudoniem',
+  // Het ritverslag (pidlane-ritverslag.js, 06-12-2026) zet de VIN met deze
+  // functie in het verslag. Ontbreekt hij, dan gaat het verslag zonder VIN
+  // (nooit ruw) -- stil minder dan bedoeld, daarom hier.
+  '_plVinVoorLog',
   // Het aankooprapport (pidlane-aankooprapport.js) leest de adapter met de
   // ontleders van het veldlab en maakt de PDF met loadJsPDF. Verdwijnt er één,
   // dan blijft dat veld leeg en zegt de invoercheck "ontbreekt" -- terwijl de

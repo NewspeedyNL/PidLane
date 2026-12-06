@@ -176,8 +176,7 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
 
     // ── 7. de database als geheel ───────────────────────────────
     // Het overzicht wordt bij de start al geteld. De oefenregels hebben met
-    // opzet één regel in het vangnet en twee actieve opdrachten; allebei
-    // moeten ze als waarschuwing in beeld komen, want live zijn het precies
+    // opzet één regel in het vangnet; die moet als waarschuwing in beeld komen, want live zijn het precies
     // de dingen die niemand opmerkt tot er een rit mee verloren is.
     console.log('\n7. Het databasetabblad telt, toont ritten en bevraagt');
     await app.ev('toon("database")');
@@ -189,10 +188,8 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
       'gevonden: ' + await app.ev('document.querySelectorAll("#dbPerDag .staaf").length'));
     toets('het vangnet `onbekend` staat als waarschuwing in beeld',
       await app.ev('/onbekend/.test(document.getElementById("dbWaarschuwing").textContent)'));
-    toets('twee actieve opdrachten staan als rode balk in beeld',
-      await app.ev('/2 meetopdrachten/.test(document.getElementById("dbWaarschuwing").textContent)'));
     toets('de tabellenlijst komt uit het antwoord',
-      await app.ev('document.querySelectorAll("#dbTabellen tbody tr").length') === 4);
+      await app.ev('document.querySelectorAll("#dbTabellen tbody tr").length') === 3);
     // De overzichtskaart op de startpagina rekent nu met de database.
     toets('de kerncijfers op het overzicht tellen de database',
       await app.ev('/in de database/.test(document.getElementById("kpiGrid").textContent)'));
@@ -288,47 +285,23 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
     const lc = await app.ev(`Array.from(document.querySelectorAll('#sqlVoorbeeld optgroup')).map(g => g.label + ':' + g.children.length)`);
     toets('de SQL-voorbeelden staan in groepen, met Logcontrole erbij', lc.some(x => /^Logcontrole:\d+/.test(x)) && lc.some(x => /^Algemeen:/.test(x)), lc.join(', '));
 
-    // ── 8. meetopdrachten ───────────────────────────────────────
-    console.log('\n8. Meetopdrachten keuren met de echte keurder en er staat er één aan');
-    await app.ev('toon("opdrachten")');
+    // ── 8. ritvragen ────────────────────────────────────────────
+    // Alleen lezen: de stand komt van de Worker. Wat hier stuk kan zonder dat
+    // iemand het ziet: een stand die de verkeerde kleur krijgt (tegenbewijs
+    // groen), of een rit waarvan de antwoorden niet open te klappen zijn.
+    console.log('\n8. Ritvragen: elke stand met zijn kleur, en een rit opent');
+    await app.ev('toon("ritvragen")');
     await rust(700);
-    toets('de keurder uit public/ is geladen', await app.ev('!!keurder() && !!window.ALL_PID_DEFS'));
-    toets('alle drie de opdrachten staan er', await app.ev('document.querySelectorAll("#opdLijst .klantrij").length') === 3);
-    toets('twee aan geeft een rode balk', await app.ev('/Er staan 2/.test(document.getElementById("opdWaarschuwing").textContent)'));
-    toets('de opdracht met een onbekende sleutel keurt niet',
-      await app.ev('opdKeur(OPD.rijen.find(o => o.id === "2").Opdracht).ok') === false);
-    toets('en de goede wel', await app.ev('opdKeur(OPD.rijen.find(o => o.id === "3").Opdracht).ok') === true);
-    // TEGENPROEF: een afgekeurde opdracht activeren wordt geweigerd, met
-    // precies één melding — en er verandert niets.
-    const voorA = app.dialogen.length;
-    await app.ev('opdActiveer("2")');
-    await rust(400);
-    toets('activeren van een afgekeurde opdracht wordt geweigerd',
-      app.dialogen.length === voorA + 1 && /Niet geactiveerd/.test(app.dialogen[voorA] || ''), app.dialogen.slice(voorA).join(' | '));
-    toets('en er staan er nog steeds twee aan',
-      await app.ev('OEFEN_DATA.opdracht.filter(o => o.fields.Actief === 1).length') === 2);
-    app.dialogen.splice(voorA);
-    // En de goede activeren zet de rest uit: één bevestiging, daarna één aan.
-    const voorB = app.dialogen.length;
-    await app.ev('opdActiveer("1")');
-    await rust(700);
-    toets('activeren vraagt één bevestiging en noemt wat er uitgaat',
-      app.dialogen.length === voorB + 1 && /zet uit/.test(app.dialogen[voorB] || ''), app.dialogen.slice(voorB).join(' | '));
-    app.dialogen.splice(voorB);
-    toets('daarna staat er precies één aan, en het is deze',
-      await app.ev('JSON.stringify(OEFEN_DATA.opdracht.filter(o => o.fields.Actief === 1).map(o => o.id))') === '["1"]');
-    toets('de rode balk is weg', await app.ev('!/Er staan/.test(document.getElementById("opdWaarschuwing").textContent)'));
-    // Het sjabloon hoort te keuren — anders begint elke nieuwe opdracht rood.
-    await app.ev('opdNieuw()');
-    await rust(200);
-    toets('een nieuwe opdracht begint met een sjabloon dat keurt',
-      await app.ev('/Keurt/.test(document.getElementById("opdKeuring").textContent)'),
-      await app.ev('document.getElementById("opdKeuring").textContent'));
-    await app.ev('document.getElementById("opdNaam").value="proef bproef";opdOpslaan(true)');
-    await rust(700);
-    toets('opslaan en activeren maakt hem aan en zet de vorige uit',
-      await app.ev('JSON.stringify(OEFEN_DATA.opdracht.filter(o => o.fields.Actief === 1).map(o => o.fields.Naam))') === '["proef bproef"]',
-      await app.ev('JSON.stringify(OEFEN_DATA.opdracht.map(o => [o.id, o.fields.Naam, o.fields.Actief]))'));
+    toets('vier vragen in de tabel', await app.ev('document.querySelectorAll("#rvVragen tbody tr").length') === 4);
+    const kl = await app.ev(`Array.from(document.querySelectorAll('#rvVragen tbody tr')).map(r => r.cells[2].querySelector('.pill').className + ':' + r.cells[2].textContent).join(' | ')`);
+    toets('klaar is groen, tegenbewijs rood', /p-ok[^|]*klaar/.test(kl) && /p-uit[^|]*tegenbewijs/.test(kl) && !/p-ok[^|]*tegenbewijs/.test(kl), kl);
+    toets('wat de app vraagt staat bij de vraag', await app.ev('/app vraagt: Open de volledige kaart/.test(document.getElementById("rvVragen").textContent)'));
+    toets('twee ritten, de oude met ruw weg', await app.ev('document.querySelectorAll("#rvRitten tbody tr").length') === 2 &&
+      await app.ev('/weg/.test(document.querySelectorAll("#rvRitten tbody tr")[1].textContent)'));
+    await app.ev('document.querySelector("#rvRitten tbody tr button").click()');
+    await rust(500);
+    toets('een rit openen toont zijn antwoorden', await app.ev('document.querySelectorAll("#rvDetail tbody tr").length') === 3,
+      await app.ev('document.getElementById("rvDetail").textContent.slice(0, 200)'));
 
     // ── 9. de statuskaart liegt niet in oefenmodus ──────────────
     console.log('\n9. In oefenmodus staat er geen groene vink');

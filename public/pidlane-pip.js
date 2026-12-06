@@ -396,7 +396,7 @@
     return { staat: 'ok', detail: lang.length + ' periode' + (lang.length === 1 ? '' : 's') + ' in beeld-in-beeld, de meetlus liep door: ' + lang.map(kort).join(' | ') };
   }
 
-  /* De app-maten voor PLOpdracht (#319, 30-09-2026). De opdracht vroeg om een
+  /* De app-maten voor PLRitverslag (#319, 30-09-2026). De opdracht vroeg om een
      stap "PiP 2 min aan", en die markering zet niets in de app: vier ritten
      bleven op "nog niet" staan terwijl de meting doorliep. Wat hij wilde
      weten staat hierboven al in de perioden. Null = niet gemeten, geen 0. */

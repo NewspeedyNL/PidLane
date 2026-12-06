@@ -1,6 +1,6 @@
 // ══════════════════════════════════════════════════════════════════
-// pidlane-testrunlader.js — de testrun, de meetkamer en de meetcoach pas
-// laden als iemand ze nodig heeft (#690)
+// pidlane-testrunlader.js — de testrun pas laden als iemand hem nodig
+// heeft (#690)
 // ──────────────────────────────────────────────────────────────────
 // WAAROM. Samen 380 KB die elke klant bij elke start parste, terwijl alleen
 // de beheerder ze gebruikt. Wat klantpaden er wél van lazen (PLRit, PLBudget,
@@ -8,9 +8,8 @@
 // laadt gewoon mee.
 //
 // WANNEER WEL.
-//   • de beheerder: vanzelf, zodra isAdmin() waar is. De meetcoach moet
-//     tijdens de rit meekijken en de toeschouwer zet markeringen; die mogen
-//     niet wachten tot iemand de testrun opent.
+//   • de beheerder: vanzelf, zodra isAdmin() waar is. De toeschouwer zet
+//     markeringen; die mogen niet wachten tot iemand de testrun opent.
 //   • iedereen: bij de eerste aanroep van een van de functies hieronder. Die
 //     staan er als plaatshouder; het echte bestand overschrijft ze.
 //
@@ -18,12 +17,12 @@
 // tijd in een rij en gaat er bij het laden alsnog in, met die tijd in de
 // opmerking (plMarkeer zelf zet de tijd van het moment van aanroepen).
 //
-// Klant zonder beheerdersrol: geen van de drie wordt geladen. Dat toetst
+// Klant zonder beheerdersrol: de testrun wordt niet geladen. Dat toetst
 // bproef-testrunlader.js, met de tegenproef dat de beheerder ze wél krijgt.
 // ══════════════════════════════════════════════════════════════════
 (function () {
   'use strict';
-  var BESTANDEN = ['pidlane-testrun.js', 'pidlane-meetkamer.js', 'pidlane-meetcoach.js'];
+  var BESTANDEN = ['pidlane-testrun.js'];
   var STUBS = ['openTestrun', 'closeTestrun', 'startTestrun', 'stopTestrun', 'testrunOpslaan', 'testrunTekst'];
   var ADMIN_MS = 3000, ADMIN_MAX = 200;   // tien minuten naar de rol kijken, daarna niet meer
   var _p = null, _wachtrij = [], _staat = 'niet';

@@ -9,10 +9,9 @@
 //
 // Deze module kijkt mee en zegt het zelf: stilstand, rijden, contact uit,
 // contact aan, helling. Elke overgang wordt een gebeurtenis, met een
-// markering in de testrun (alleen voor de beheerder), zodat een stap-
-// voorwaarde vanzelf vervuld raakt en de proef doorstapt. Daarnaast telt hij
-// hoe lang elke toestand duurde; dat leest PLOpdracht als `toestand`-
-// voorwaarde en als app-maat `toestand-*`.
+// markering in de testrun (alleen voor de beheerder) en een event
+// `pl-toestand` dat het ritverslag opneemt. Daarnaast telt hij hoe lang elke
+// toestand duurde; dat gaat als app-maat `toestand-*` mee in het ritverslag.
 //
 // HIJ MEET NIETS ZELF. Snelheid uit pidHist (alleen vers), contact uit
 // PLContact.stil(), helling uit PLTelemetrie.hellingVast(). Geen eigen
@@ -196,7 +195,7 @@
   function duurS(t) { return _k.duur[t] === undefined ? null : Math.round(_k.duur[t] / 1000); }
   function gezien() { return _k.toestand !== null || _k.duur.onbekend > 0; }
 
-  /* App-maten voor PLOpdracht. null = niets waargenomen, en dat is geen 0. */
+  /* App-maten voor PLRitverslag. null = niets waargenomen, en dat is geen 0. */
   function maat(naam) {
     if (!gezien()) return null;
     switch (naam) {

@@ -15,11 +15,10 @@
 // zet die daarna exact terug, en levert één tekstbestand op. Dat bestand is
 // het enige dat terug hoeft.
 //
-// PER UPDATE EEN NIEUWE INVULLING
-// Onderaan staat CAMPAGNE: de vragen die déze versie moet beantwoorden. Elke
-// update herschrijft dat blok. De rest van het bestand blijft staan. Zo is
-// achteraf terug te zien welke vraag een run moest beantwoorden — en of hij
-// dat deed.
+// GEEN RITGEREEDSCHAP MEER (06-12-2026)
+// CAMPAGNE, de begeleide run en de meetopdrachten zijn weg. Wat een rit moet
+// beantwoorden, beantwoordt het ritverslag (pidlane-ritverslag.js) achteraf
+// in de worker. De testrun is een diagnose op verzoek; blok 5 draait in CI.
 //
 // WAT ER IN 3.4 BIJ KWAM
 // Blok 5 is herschreven voor de stille-catches-klus van 22-08: 584 lege catches
@@ -1954,28 +1953,12 @@ async function _blok10() {
 // ══════════════════════════════════════════════════════════════════
 // BLOK 5 — WAT ER IN DEZE UPDATE VERANDERD IS
 // ══════════════════════════════════════════════════════════════════
-// Dit blok hoort bij CAMPAGNE onderaan: daar staat de vráag, hier staat de
-// controle. Zonder dit is de testrun een algemene meting en zie je niet of de
-// wijziging van gisteren het ook echt doet — je ziet alleen dat de app nog
-// draait.
-//
-// Herschrijf dit blok bij elke update, samen met CAMPAGNE. Twee soorten
-// controles horen er altijd in:
-//   TOEGEVOEGD  bestaat het nieuwe, en werkt het (niet: staat het in de bron)
-//   VERWIJDERD  is het oude écht weg, of hangt er nog een restant
-// Die tweede is de belangrijkste en het makkelijkst te vergeten: op 16-08 zijn
-// zes ingangen gesloopt, en een achtergebleven verwijzing merk je pas als een
-// klant erop drukt.
+// Sinds 06-12-2026 een regressietoets voor CI (bproef-blok5.js), niet meer
+// in de standaardrun of op het scherm.
 // ══════════════════════════════════════════════════════════════════
 // BLOK 5 — DE PROEVEN VAN DEZE OPLEVERING, ALS LIJST
 // ══════════════════════════════════════════════════════════════════
-// Tot 6.6 was dit één functie van 585 regels waar elke oplevering in werd
-// geknipt en geplakt, met bovenaan een banner die opsomde welke proeven er
-// nieuw waren en welke eruit gingen. Die banner zei hetzelfde als CAMPAGNE:
-// twee lijsten van hetzelfde, bijgehouden met de hand. Dat is in dit project
-// al twee keer misgegaan — PIDLANE-WERK.md, en daarna §11 van PIDLANE.md.
-//
-// Nu is het een lijst. Een oplevering voegt een entry toe of haalt er een
+// Een lijst. Een oplevering voegt een entry toe of haalt er een
 // weg; _blok5() eronder blijft ongemoeid. En welke issues deze ronde dekt is
 // af te lezen uit de data (PLTestrun.dekking()) in plaats van uit een
 // opsomming die iemand moet onthouden bij te werken.
@@ -2000,19 +1983,7 @@ async function _blok10() {
 
 // Hoeveel aanvragers stonden er tijdens de rit aan? Twee proeven hieronder
 // hangen ervan af, dus één keer bepalen en niet twee keer half.
-/* IS EEN STAP UIT DE BEGELEIDE RONDE GEZET? (#257)
-   Een meetopdracht mag als voorwaarde naar een stap verwijzen ("achtergrond
-   in"). PLOpdracht kan dat niet zelf nagaan — markeringen staan in dít bestand
-   — dus gaat de vraag als functie mee naar die module. Eén plek die het weet,
-   en die geeft het door; geen tweede lijst.
-
-   Er staat met opzet geen try/catch omheen: gaat dit mis, dan hoort het
-   antwoord `null` te zijn (niet na te gaan) en niet `false` (niet gedaan), en
-   dat onderscheid maakt PLOpdracht.voorwaarden() door de fout te vangen.
-   Zie #227: niet-waargenomen is iets anders dan niet-aangeboden.
-
-   Dit is pas sinds #255 een betrouwbaar antwoord. Daarvóór was elke stap uit
-   de meetrit weg zodra de toestelronde begon. */
+/* Is er een markering met deze naam gezet? (#257) Voor de proeven van blok 5. */
 function _stapGezet(naam) {
   const n = String(naam || '').toLowerCase();
   if (!n) return false;
@@ -2028,144 +1999,6 @@ function _issuesVan(o) {
   ((o && o.proeven) || []).forEach(function (p) { if (p.issue && p.issue !== '\u2014') s[p.issue] = 1; });
   ((o && o.voorwaarden) || []).forEach(function (v) { if (v.issue) s[v.issue] = 1; });
   return Object.keys(s).join(' ');
-}
-
-/* ── DE TERUGWEG VAN ÉÉN OPDRACHT (#241, #257) ────────────────────
-   Meten, wegschrijven, noteren en het driewaardige oordeel vellen. Dit stond
-   binnen de proef van blok 0 en is er ongewijzigd uit gelicht, zodat er nog
-   maar één plek is die een opdrachtuitslag de logtabel in schrijft.
-
-   Waarom dat telt: de meetkamer laat het oordeel al tijdens de rit zien, en
-   wie dat wil vastleggen zonder een hele testrun te draaien, hoort dezelfde
-   regels weg te schrijven — niet zijn eigen versie ervan. Een tweede plek die
-   een payload bouwt is dezelfde vorm die #246 verbood.
-
-   Geeft terug wat de aanroeper nodig heeft om er een zin over te schrijven;
-   het schrijven naar de tabel is hier al gebeurd. */
-
-/* WAT ER AL VERZONDEN IS (19-09-2026). De knop in de meetkamer mag niet tien
-   identieke rijen opleveren als iemand hem tien keer indrukt, en moet wél weer
-   aangaan zodra het oordeel verandert — dan is er iets nieuws te melden.
-
-   De stempel is de uitkomst zelf en geen teller: verandert er niets aan wat er
-   te zeggen valt, dan is het dezelfde regel. Dat is ook meteen het antwoord op
-   "mag ik na een testrun nog een keer": nee, tenzij er iets veranderd is. */
-/* PER OPDRACHT (#277). Tot 23-09 was dit één stempel: er werd één opdracht
-   tegelijk verzonden. Nu beoordeelt de rit ze allemaal tegelijk, en dan moet
-   per opdracht onthouden worden wat er al in de tabel staat. */
-let _verzonden = {};
-// Wat er deze app-sessie verzonden is, op volgorde, voor het verslag (#599).
-let _verzendLog = [];
-
-function _opdrachtStempel(o, vonnis) {
-  // De antwoorden horen erin (#283): een vraag die ná het verzenden beantwoord
-  // wordt, is iets nieuws om te melden.
-  let antw = '';
-  try { if (typeof PLOpdracht.antwoordTekst === 'function') antw = PLOpdracht.antwoordTekst(o); }
-  catch (e) { console.warn('Testrun: de antwoorden van "' + ((o && o.naam) || '?') + '" niet leesbaar (#283)', e); }
-  return ((o && o.naam) || '') + '|' + vonnis.staat + '|' + vonnis.reden + '|' + antw;
-}
-
-function _verzendOpdracht(o, h) {
-  const uitslagen = (o.proeven || []).map(function (p) {
-    const u = PLOpdracht.meet(p);
-    return { naam: p.naam, issue: p.issue, staat: u.staat, detail: u.detail };
-  });
-
-  // Elke uitslag apart naar de live-log, met de naam van de opdracht erbij,
-  // zodat de tabel buiten de app leesbaar blijft zonder het verslag ernaast.
-  uitslagen.forEach(function (u) {
-    _liveSchrijf(u.staat === 'FOUT' ? 'error' : (u.staat === 'ok' ? 'info' : 'opvallend'),
-      'opdracht ' + o.naam + ' — ' + u.naam + ': ' + u.staat + ' — ' + u.detail,
-      { Outcome: u.staat, Repro: u.issue || '' });
-  });
-
-  // De uitslag terugmelden aan de opdrachtmodule, zodat de keuzeknoppen laten
-  // zien welke vraag beantwoord is en welke nog wacht (#248). Eén plek die het
-  // opschrijft; het scherm telt niet zelf.
-  try { if (typeof PLOpdracht.noteer === 'function') PLOpdracht.noteer((h || {}).id, uitslagen); }
-  catch (e) { console.warn('Testrun: de uitslag is niet bij de opdracht genoteerd (#248)', e); }
-
-  const vonnis = PLOpdracht.oordeel(o, _stapGezet);
-
-  // De uitkomst per opdracht naar de live-log, met de issues in een eigen
-  // veld. Zo is van buiten te lezen WELKE issues deze sessie een antwoord
-  // kregen, zonder een detailtekst te moeten parsen.
-  /* De ritduur reist mee (#277): een uitkomst zonder "gemeten over hoe
-     lang" is bij het sluiten niet na te gaan. */
-  const vs = vonnis.venster;
-  const vensterTekst = (vs && typeof vs.s === 'number')
-    ? ' · rit ' + Math.floor(vs.s / 60) + ':' + ('0' + (vs.s % 60)).slice(-2) + ' min' : ' · ritduur onbekend';
-  /* De opstelling (23-10-2026). Alleen een groen gekeurde opstelling levert
-     een Outcome die als antwoord telt; anders heet hij `proefopstelling`, en
-     staat het oordeel wel in de tekst. Een uitkomst uit een proef die zelf
-     fout kan staan, hoort niet tussen de antwoorden te tellen. */
-  /* Sinds de meetcoach (24-10-2026) telt een ongekeurde opstelling als
-     `auto`: alleen een mens die "rood" zei, maakt er een proefopstelling van. */
-  const opst = (typeof PLOpdracht.opstelling === 'function') ? PLOpdracht.opstelling((h || {}).id)
-    : (typeof PLOpdracht.keuring === 'function') ? PLOpdracht.keuring((h || {}).id).staat : 'ongekeurd';
-  const telt = opst === 'groen' || opst === 'auto';
-  _liveSchrijf(vonnis.staat === 'bevinding' && telt ? 'opvallend' : 'info',
-    'opdracht ' + o.naam + ' — uitkomst: ' + vonnis.staat + ' — ' + vonnis.reden + vensterTekst + ' · opstelling ' + opst,
-    { Outcome: telt ? vonnis.staat : 'proefopstelling', Repro: _issuesVan(o) });
-
-  /* De antwoorden van de bestuurder, als eigen regel naast de uitkomst
-     (#283). Tot 24-09 kwamen ze nooit aan: de vraag "noemt het scherm de
-     ketting?" van opdracht 15 stond in de opdracht en nergens anders. */
-  const antw = PLOpdracht.antwoordTekst(o);
-  if (antw) _liveSchrijf('info', 'opdracht ' + o.naam + ' — antwoorden: ' + antw,
-    { Outcome: 'antwoorden', Repro: _issuesVan(o) });
-
-  _verzonden[o.naam] = _opdrachtStempel(o, vonnis);
-
-  /* OOK IN HET VERSLAG (#599). Tot 23-10 ging een verzending alleen naar de
-     live-log: in het app-log en het verslag stond niets, en achteraf was
-     niet te zien of een rit van twintig minuten een antwoord had opgeleverd. */
-  _verzendLog.push({ t: new Date().toLocaleTimeString('nl-NL'), naam: o.naam, staat: vonnis.staat, opst: opst });
-
-  /* Voorlopig tot de second opinion (#599): de uitkomst gaat met zijn
-     bewijs naar de worker, waar de beheerder hem bevestigt of ongeldig
-     verklaart. Gaat dat mis, dan staat het in het app-log; de live-log
-     hierboven is dan al geschreven. */
-  if (typeof PLOpdracht.stuurUitkomst === 'function' && typeof PLOpdracht.bewijs === 'function') {
-    try { PLOpdracht.stuurUitkomst((h || {}).id, _liveRitId(), vonnis, opst, PLOpdracht.bewijs(o, vonnis)); }
-    catch (e) { console.warn('Testrun: de uitkomst van "' + o.naam + '" niet naar de second opinion (#599)', e); }
-  }
-  try { if (typeof log === 'function') log('↑ Verzonden: ' + o.naam + ' — ' + vonnis.staat + ' · opstelling ' + opst, vonnis.staat === 'bevinding' ? 'warn' : 'ok'); }
-  catch (e) { console.warn('Testrun: de verzending van "' + o.naam + '" niet in het app-log gezet (#599)', e); }
-  return { uitslagen: uitslagen, vonnis: vonnis };
-}
-
-/* HET BLOK MEETOPDRACHTEN (#599). Per opdracht wat de rit er nu van vindt,
-   met de opstelling en of dat al in de tabel staat, en daaronder wat er deze
-   app-sessie verzonden is. Zelfde bron als de knoppen in de meetkamer
-   (oordeelAlle), dus het verslag kan niet iets anders zeggen dan het scherm. */
-function _opdrachtVerslag() {
-  const r = [];
-  let alle = [];
-  if (window.PLTestrunLive && typeof PLTestrunLive.oordeelAlle === 'function') alle = PLTestrunLive.oordeelAlle();
-  if (!alle.length && !_verzendLog.length) return r;
-  let actief = null;
-  try { actief = (window.PLOpdracht && typeof PLOpdracht.actief === 'function') ? PLOpdracht.actief() : null; }
-  catch (e) { console.warn('Testrun: de actieve opdracht onleesbaar voor het verslag (#599)', e); }
-  r.push('MEETOPDRACHTEN (' + alle.length + ')');
-  r.push('────────────────────────────────────────────────');
-  alle.forEach(function (x) {
-    const v = x.vonnis;
-    let opst = 'ongekeurd';
-    try { if (typeof PLOpdracht.keuring === 'function') opst = PLOpdracht.keuring(x.id).staat; }
-    catch (e) { console.warn('Testrun: de keuring van "' + x.naam + '" onleesbaar (#599)', e); }
-    const vs = v && v.venster;
-    const duur = (vs && typeof vs.s === 'number') ? ' · rit ' + Math.floor(vs.s / 60) + ':' + ('0' + (vs.s % 60)).slice(-2) + ' min' : '';
-    r.push((actief && actief.naam === x.naam ? '▶ ' : '  ') + x.naam);
-    r.push('      ' + (v ? v.staat + ' — ' + v.reden : 'geen oordeel') + duur + ' · opstelling ' + opst +
-      ' · ' + (x.alVerzonden ? 'verzonden' : (x.afgerond ? 'AFGEROND, NIET VERZONDEN' : 'niet verzonden')));
-  });
-  r.push('');
-  r.push('VERZONDEN DEZE SESSIE: ' + (_verzendLog.length ? '' : '(niets)'));
-  _verzendLog.forEach(function (z) { r.push('[' + z.t + '] ' + z.naam + ' — ' + z.staat + ' · opstelling ' + z.opst); });
-  r.push('');
-  return r;
 }
 
 function _aanvragersNu() {
@@ -2254,8 +2087,8 @@ function proevenB5() {
   _proevenB5 = window.PLProevenB5({
     PLBudget: PLBudget, PLRit: PLRit, RIT_PIDS: RIT_PIDS, _aanvragersNu: _aanvragersNu, _appLogRegels: _appLogRegels,
     _issuesVan: _issuesVan, _liveSchrijf: _liveSchrijf, _meetStand: _meetStand, _nu: _nu, _opruimOntdubbel: _opruimOntdubbel,
-    _plScrollRestOnder: _plScrollRestOnder, _stapGezet: _stapGezet, _verzendOpdracht: _verzendOpdracht, _wacht: _wacht,
-    _zonderSporen: _zonderSporen, begeleidStart: begeleidStart, markeringen: markeringen, plOnderrandOordeel: plOnderrandOordeel,
+    _plScrollRestOnder: _plScrollRestOnder, _stapGezet: _stapGezet, _wacht: _wacht,
+    _zonderSporen: _zonderSporen, markeringen: markeringen, plOnderrandOordeel: plOnderrandOordeel,
     testrunTekst: testrunTekst,
     markeringenRuw: function () { return _markeringen; },
     trHerstel: function () { return _trHerstel; }
@@ -2284,7 +2117,7 @@ function laadProeven() {
 
 // Welke issues dekt blok 5 deze ronde? Afgeleid, niet opgeschreven. Dit is
 // het antwoord op de vraag die tot 6.5 twee keer met de hand beantwoord werd:
-// één keer in de banner boven _blok5() en één keer in CAMPAGNE. Beide konden
+// één keer in de banner boven _blok5() en één keer in de oude campagne. Beide konden
 // verouderen zonder dat er iets rood werd; deze kan dat niet.
 function _dekkingB5() {
   if (!proevenGeladen()) return null;   // nog niet geladen: niet "niets gedekt"
@@ -3039,7 +2872,7 @@ async function startTestrun(blokken) {
   // b14 (de rit) staat in de standaardset: hij meet niets zelf, leest alleen
   // PLRit uit en kost dus geen buscommando's. Bij stilstand zegt hij netjes dat
   // er niet gereden is in plaats van vier groene vinkjes te geven.
-  const b = blokken || { b5: true, b1: true, b2: true, b3: true, b4: true, b6: true, b7: true, b11: true, b12: true, b13: true, b14: true };
+  const b = blokken || { b1: true, b2: true, b3: true, b4: true, b6: true, b7: true, b11: true, b12: true, b13: true, b14: true };
 
   _trBezig = true; _trStop = false; _trLog = []; _trStart = _nu();
   // Nieuw ritnummer per run, vóór de eerste _boek(): die maakt hem anders
@@ -3054,8 +2887,8 @@ async function startTestrun(blokken) {
   var _bron = '';
   try { _bron = (window.PLBron && typeof PLBron.stempel === 'function') ? ' · ' + PLBron.stempel() : ''; }
   catch (e) { console.warn('Testrun: bron niet vast te stellen voor de live-log (#242)', e); }
-  _liveSchrijf('info', 'testrun gestart — ' + TESTRUN_VERSIE + _bron + ' · ' + CAMPAGNE.titel);
-  _boek(0, 'Testrun ' + TESTRUN_VERSIE, 'start', CAMPAGNE.titel, null);
+  _liveSchrijf('info', 'testrun gestart — ' + TESTRUN_VERSIE + _bron);
+  _boek(0, 'Testrun ' + TESTRUN_VERSIE, 'start', 'diagnose op verzoek', null);
   // Het ritnummer als eigen regel in het verslag: dat is waarmee je later
   // terugvindt wat er die rit gemeten is, en wat je doorgeeft als iemand
   // meekijkt terwijl je rijdt.
@@ -3065,8 +2898,9 @@ async function startTestrun(blokken) {
   _boek(0, 'Selectie bewaard', 'ok', bewaard.actief.length + ' actieve PIDs, profiel ' + (bewaard.profiel || '—'), null);
 
   try {
-    // Blok 5 eerst: als de update zelf niet klopt, wil je dat bovenaan zien
-    // en niet onderaan een log van driehonderd regels.
+    // Blok 5 draait sinds 06-12-2026 alleen nog in CI (bproef-blok5.js roept
+    // startTestrun({b5:true}) aan): het is een regressietoets van de app,
+    // geen ritgereedschap. Daarom staat hij niet in de standaardset.
     if (b.b5) await _blok5();
     if (b.b1) await _blok1();
     // Blok 7 vóór de sweep. De sweep claimt de bus en jaagt de bezetting naar
@@ -3147,10 +2981,7 @@ function testrunTekst() {
   // de TX/RX-staart hieronder vers was — twee verschillende momenten in één
   // bestand, en niets dat dat vertelde.
   const opgeslagen = new Date();
-  // Is er nog niet gemeten (vroegtijdig afgerond), dan is het startmoment dat
-  // van de begeleide run — anders zou hier "nu" staan en leest een half
-  // verslag als een run van nul seconden.
-  const gestart = new Date(_trStart || _BG.gestart || Date.now());
+  const gestart = new Date(_trStart || Date.now());
   r.push('Run gestart : ' + gestart.toLocaleString('nl-NL'));
   r.push('Opgeslagen  : ' + opgeslagen.toLocaleString('nl-NL'));
   /* ── DE KLOOF REKENT VANAF DE LAATSTE METING (#214, 16-09-2026) ─────────
@@ -3187,26 +3018,15 @@ function testrunTekst() {
      op één dag de vraag of een meting op de nieuwe of de oude draaide —
      zonder dat het verslag antwoord gaf. Nu wel. */
   r.push('APK         : ' + ((window.PLSchil && PLSchil.regel) ? PLSchil.regel() : 'onbekend (PLSchil ontbreekt)'));
-  // Is er nog niet gemeten, dan is de duur die van de begeleide rit — anders
-  // rekent dit vanaf epoch en staat er een getal van 56 jaar in de kop.
-  const duurBasis = _trStart || _BG.gestart;
-  r.push('Duur        : ' + (_trDuur || (duurBasis ? Math.round((_nu() - duurBasis) / 1000) : 0)) + ' s' +
-    (_trStart ? '' : '  (nog niet gemeten — dit is de duur van de begeleide rit)'));
+  // Nog niet gemeten: dan is er geen duur, en geen getal van 56 jaar vanaf epoch.
+  r.push('Duur        : ' + (_trDuur || (_trStart ? Math.round((_nu() - _trStart) / 1000) : 0)) + ' s' +
+    (_trStart ? '' : '  (nog niet gemeten)'));
   r.push('Uitslag     : ' + t.ok + ' ok, ' + t.fout + ' fout, ' + t.letop + ' let op');
   r.push('');
-  r.push('WAAR DEZE RUN OVER GAAT');
-  r.push('────────────────────────────────────────────────');
-  r.push(CAMPAGNE.titel);
-  for (let i = 0; i < CAMPAGNE.vragen.length; i++) r.push('  ' + (i + 1) + '. ' + CAMPAGNE.vragen[i]);
-  r.push('');
-
-  // Wat er tijdens de rit is gedaan, bevestigd, overgeslagen en gemarkeerd.
-  // Bewust vóór de meetblokken: een meting waarvan de voorwaarden niet klopten
-  // lees je anders als een uitkomst.
-  try { _bgVerslag().forEach(function (l) { r.push(l); }); }
-  catch (e) { r.push('(stappenblok niet toegevoegd — ' + ((e && e.message) || e) + ')'); r.push(''); }
-  try { _opdrachtVerslag().forEach(function (l) { r.push(l); }); }
-  catch (e) { r.push('(blok meetopdrachten niet toegevoegd — ' + ((e && e.message) || e) + ')'); r.push(''); }
+  // Wat er gemarkeerd is. Bewust vóór de meetblokken: een meting waarvan de
+  // omstandigheden niet klopten lees je anders als een uitkomst.
+  try { _markeringVerslag().forEach(function (l) { r.push(l); }); }
+  catch (e) { r.push('(markeringen niet toegevoegd — ' + ((e && e.message) || e) + ')'); r.push(''); }
 
   const namen = { 0: 'RUN', 5: 'BLOK 5 — wat er in deze update veranderd is', 1: 'BLOK 1 — bedrading en omgeving', 2: 'BLOK 2 — schermen', 3: 'BLOK 3 — PID-sweep', 4: 'BLOK 4 — bus en regelkringen', 6: 'BLOK 6 — waarom zwijgen deze sensoren', 7: 'BLOK 7 — het pollbudget (PLAN.md punt 2)', 8: 'BLOK 8 — waar zit de olietemperatuur (PLAN.md punt 4)', 9: 'BLOK 9 — DID-scan mode 22', 10: 'BLOK 10 — snelheidsproef (PLAN.md punt 2b)' };
   let vorig = -99;
@@ -3270,7 +3090,7 @@ function testrunOpslaan() {
   // Formaatkeuze via pidlane-export.js: tekst voor jezelf, PDF als er iemand
   // meekijkt. Beide bevatten hetzelfde; alleen de opmaak verschilt.
   if (typeof plOpslaan === 'function') {
-    plOpslaan(basis, tekst, { titel: 'Testrun ' + TESTRUN_VERSIE, ondertitel: CAMPAGNE.titel, ruw: true });
+    plOpslaan(basis, tekst, { titel: 'Testrun ' + TESTRUN_VERSIE, ondertitel: 'diagnose op verzoek', ruw: true });
     return;
   }
   // Terugval als de exportmodule ontbreekt.
@@ -3306,14 +3126,8 @@ function plMarkeer(tekst, opmerking) {
     ms: t.getTime(),
     tekst: String(tekst || 'markering').slice(0, 80),
     opm: String(opmerking || '').slice(0, 300),
-    // UIT WELKE RONDE HIJ KOMT (#255). De lijst overleeft sinds vandaag een
-    // tweede begeleide ronde, en dan is "wanneer" niet meer genoeg: een proef
-    // wil kunnen zeggen "de achtergrondstap is in de MEETRIT gezet" in plaats
-    // van te moeten kiezen tussen alles of niets.
-    ronde: (function () {
-      try { return (_BG && _BG.aan && _BG.soort) ? _BG.soort : 'los'; }
-      catch (e) { console.warn('Markering zonder ronde — _BG niet leesbaar (#255)', e); return 'los'; }
-    })(),
+    // Sinds de begeleide run weg is (06-12-2026) is elke markering 'los'.
+    ronde: 'los',
     kmh: null, rpm: null
   };
   // De omstandigheden erbij, want een markering zonder toestand is achteraf
@@ -3341,926 +3155,23 @@ function plMarkeer(tekst, opmerking) {
 
 function markeringen() { return _markeringen.slice(); }
 
-// ══════════════════════════════════════════════════════════════════
-// DE BEGELEIDE RUN — één stap tegelijk, en niets stilzwijgend overgeslagen
-// ══════════════════════════════════════════════════════════════════
-// WAAROM DIT ER IS. Tot 5.9 stond de volgorde van een meetrit in CAMPAGNE, als
-// negen stappen tekst die je vóór het wegrijden moest lezen en onderweg moest
-// onthouden. In de praktijk gebeurde dat niet: de rit van 01-09 sloeg STAP 1
-// (nulstellen) en STAP 9 (de veilige zones) over, reed vijf minuten waar er
-// tien nodig waren, en liet 0123/0159 buiten de selectie — precies de PIDs
-// waar de hoofdvraag over ging. Het verslag meldde dat allemaal pas achteraf,
-// als "staat hij in de actieve selectie?" en "niet uitgevoerd deze run".
-//
-// DAT IS DE FOUT DIE DIT REPAREERT. Een voorwaarde die je achteraf meldt is
-// een verwijt; dezelfde voorwaarde vóóraf is een knop. Elke stap hieronder
-// doet wat de app zelf kan doen, laat zien wat er gebeurd is, en laat je
-// bevestigen. Overslaan mag — maar dan met een reden, en die reden komt in het
-// verslag te staan. Een lege plek in de meting is er niet meer bij.
-//
-// ONTWERPKEUZES
-//  1. De stappen zijn data, geen code die door elkaar loopt. De volgorde en de
-//     voorwaarden staan in één lijst, zodat test-begeleid.js ze zonder browser
-//     kan nalopen en de volgende oplevering er een stap in kan zetten zonder
-//     de motor aan te raken.
-//  2. `controle()` beslist niet óf je door mag, maar wát er in het verslag
-//     komt. Doorgaan kan altijd. De rit staat stil terwijl je hierin zit en de
-//     bestuurder heeft het laatste woord.
-//  3. Pauzeren en afronden kan bij elke stap. Een rit die halverwege moet
-//     stoppen levert een half verslag op — dat is oneindig veel meer waard dan
-//     een verloren rit, en de reden dat de afrondknop overal staat.
-//
-// TWEE RONDES UIT ÉÉN LIJST (10-09-2026, #166). Van de vijftien stappen hadden
-// er elf geen RIJDENDE auto nodig — ze hadden de app nodig, of de app met de
-// motor aan, en dat kan stilstaand. Ze stonden alleen in de ritvolgorde omdat
-// de lijst zo gegroeid was. Een rit is de schaarse grondstof: wat een rit kost
-// en niets oplevert, kost ook de stappen die er niet meer bij passen.
-//
-// Elke stap draagt daarom twee velden. `nodig` zegt wat hij van de wereld
-// vraagt — 'rijden' (de auto moet bewegen), 'auto' (stilstaand, maar mét
-// adapter of draaiende motor) of 'toestel' (alleen de app) — en `ronde` in
-// welke ronde hij meeloopt. Die middelste is het onderscheid dat telt: een
-// zelfgemaakt adaptergat hoort in de rit omdat het gat in DEZE meetreeks moet
-// vallen, en de drie meetcontextvragen horen dat niet, want die hebben aan de
-// app genoeg. De
-// lijst blijft één lijst — twee filters, geen tweede lijst, want dat is precies
-// de vorm die CAMPAGNE en §11 eerder de kop kostte.
-//
-// EN `issues` IS DATA GEWORDEN, om dezelfde reden. Negen stappen noemden een
-// issue in hun `waarom`, en zeven daarvan waren dicht: #19, #15, #29, #68, #66,
-// #79 en #58. Niets werd daar rood van, want de koppeling stond in proza. Nu
-// staat er per stap wat hij voedt, en sluit het verslag af met wat déze ronde
-// werkelijk opgeleverd heeft.
-const _BG = {
-  aan: false, i: 0, gepauzeerd: false, gestart: 0, timer: null,
-  soort: 'rit',      // welke ronde er loopt
-  lijst: [],         // de stappen van díé ronde — _STAPPEN blijft de bron
-  gedaan: [],        // per stap: {id, titel, t, uitkomst, opm}
-  laatsteActie: ''   // wat de app zojuist zelf deed, zodat de stap dat kan tonen
-};
-
-const _RONDES = {
-  rit:     { naam: 'Meetrit',      uitleg: 'alles waar een rijdende auto voor nodig is' },
-  toestel: { naam: 'Toestelronde', uitleg: 'stilstaand — op de parkeerplaats of thuis' }
-};
-
-/* DE OOGSTPOORT (10-09-2026, #166) — wat een rit moet opleveren, niet hoe
-   lang hij moet duren.
-
-   De rijstap eiste tien minuten. De onderbouwing daarvoor was #29: "vijf
-   pogingen plus vijf herkansingen kosten meer dan vijf minuten". Dat issue is
-   op 02-09 gesloten, mét `test-opruimmelding.js` als tegenproef — die minuten
-   kochten dus niets meer, en ze stonden vóór álles wat daarna nog moest.
-
-   Een klok meet ook het verkeerde ding. Tien minuten stapvoets in de file
-   leveren minder op dan drie minuten met wisselend gas, en de bestuurder kreeg
-   in beide gevallen hetzelfde antwoord. Wat de rit moet opleveren is te
-   benoemen, en dus te meten:
-
-     1. is er echt gereden (snelheid bewezen, niet uit het geheugen)
-     2. is er onder belasting gemeten (de MAP heeft spreiding) — dit is wat de
-        losse optrekstap deed, nu zonder aparte stop
-     3. zijn de meet-PIDs die in de selectie staan ook twee keer ververst
-
-   Los gehouden en naar buiten gebracht zodat test-begeleid.js hem zonder
-   browser kan draaien; de stap zelf toont hem live én sluit erop af, zodat je
-   tijdens het rijden ziet wat er nog mist.
-
-   EEN PUNT DAT NIET TE HALEN IS, BLOKKEERT NIET. Staat de MAP niet in de
-   selectie, dan is "onder belasting gemeten" geen eis maar een mededeling —
-   anders is de poort een muur op een auto die die sensor niet levert. */
-function _ritOogst() {
-  const punten = [];
-  let per = {}, actief = null;
-  // Bewust via window en niet via de closure-const: dan kan test-begeleid.js
-  // hem met een nagemaakte ritstand voeden. In de app zijn het hetzelfde object.
-  try { per = (window.PLRit && window.PLRit.per) ? (window.PLRit.per() || {}) : {}; }
-  catch (e) { console.warn('PLRit.per() onleesbaar bij de oogstpoort', e); }
-  try { actief = (typeof activePIDs !== 'undefined' && activePIDs) ? activePIDs : null; }
-  catch (e) { console.warn('activePIDs onleesbaar bij de oogstpoort', e); }
-
-  const inSelectie = function (p) { return !actief || actief.has(p); };
-  const e10D = per['010D'] || null, e10B = per['010B'] || null;
-
-  // 1. Er is gereden. Zonder dit gaat elke uitspraak hieronder over stilstand.
-  punten.push(!e10D || e10D.n < 2
-    ? { naam: 'snelheid', klaar: false, tekst: 'snelheid nog niet gemeten (010D niet ververst)' }
-    : e10D.max < 15
-      ? { naam: 'snelheid', klaar: false, tekst: 'hoogste snelheid ' + e10D.max + ' km/u — nog niet echt gereden' }
-      : { naam: 'snelheid', klaar: true, tekst: 'gereden tot ' + e10D.max + ' km/u' });
-
-  // 2. Onder belasting gemeten. Spreiding op de MAP is het bewijs dat er meer
-  //    gebeurd is dan stationair rollen; blok 14 haalt de turbovraag uit
-  //    dezelfde min/max, dus dit is precies het getal dat straks telt.
-  const spreiding = e10B && e10B.n >= 2 ? (e10B.max - e10B.min) : null;
-  punten.push(!inSelectie('010B') && (!e10B || e10B.n < 2)
-    ? { naam: 'belasting', klaar: null, tekst: 'MAP (010B) staat niet in de selectie — over belasting zegt deze rit niets' }
-    : spreiding === null
-      ? { naam: 'belasting', klaar: false, tekst: 'MAP (010B) nog niet ververst — nog niets over belasting te zeggen' }
-      : spreiding < 10
-        ? { naam: 'belasting', klaar: false, tekst: 'MAP ' + e10B.min + '–' + e10B.max + ' kPa (spreiding ' + spreiding +
-            ') — nog niet onder belasting; trek een keer stevig op' }
-        : { naam: 'belasting', klaar: true, tekst: 'MAP ' + e10B.min + '–' + e10B.max + ' kPa, onder belasting gemeten' });
-
-  // 3. De meet-PIDs die de rit heeft aangezet, moeten ook echt gelezen zijn.
-  //    Wat de gate geweigerd heeft telt hier niet mee: dat is de melding van de
-  //    PID-stap en niet iets waar de bestuurder op kan wachten.
-  const wil = RIT_PIDS.filter(inSelectie);
-  const mist = wil.filter(function (p) { return !per[p] || per[p].n < 2; });
-  punten.push(!wil.length
-    ? { naam: 'meet-PIDs', klaar: null, tekst: 'geen enkele meet-PID staat in de selectie' }
-    : mist.length
-      ? { naam: 'meet-PIDs', klaar: false, tekst: (wil.length - mist.length) + ' van de ' + wil.length +
-          ' meet-PIDs twee keer ververst — nog open: ' + mist.join(', ') }
-      : { naam: 'meet-PIDs', klaar: true, tekst: 'alle ' + wil.length + ' meet-PIDs twee keer ververst' });
-
-  return { klaar: punten.every(function (p) { return p.klaar !== false; }), punten: punten };
-}
-
-// Elke stap: wat de APP doet (doe), wat JIJ doet (wat), waar we op letten
-// (controle) en wat er in het log komt (markering). Plus `ronde`, `nodig` en
-// `issues` — zie de uitleg hierboven.
-const _STAPPEN = [
-  {
-    id: 'verbinding',
-    ronde: 'beide', nodig: 'auto', voorwaarde: true, issues: [],
-    titel: 'Staat alles klaar om te meten?',
-    waarom: 'Zonder versheidsbron meet de ritwaarnemer het geheugen in plaats van de auto (#74). Dat wil je vóór de rit weten, niet erna.',
-    wat: 'Niets — de app kijkt zelf. Zie je hieronder een kruisje, los dat dan eerst op.',
-    knop: 'Klopt, verder',
-    markering: 'begeleide run gestart',
-    controle: function () {
-      const uit = [];
-      if (typeof connected === 'undefined' || !connected) uit.push('niet verbonden');
-      if (typeof demoMode !== 'undefined' && demoMode) uit.push('demomodus staat aan — dan meet je verzonnen waarden');
-      if (typeof _pidLastUpd === 'undefined' || !_pidLastUpd) uit.push('_pidLastUpd ontbreekt: geen versheidsbron (#74)');
-      if (!window.PLRit) uit.push('PLRit ontbreekt');
-      if (!window.PLBudget) uit.push('PLBudget ontbreekt — blok 7 blijft dan leeg');
-      return uit.length ? { ok: false, tekst: uit.join('; ') } : { ok: true, tekst: 'verbonden, versheidsbron aanwezig, beide waarnemers leven' };
-    }
-  },
-  {
-    id: 'pids',
-    ronde: 'rit', nodig: 'auto', voorwaarde: true, issues: [],
-    titel: 'De meet-PIDs in de selectie',
-    waarom: 'Een PID die niet in de pollronde staat, wordt niet gemeten — en over zijn gedrag valt dan niets te zeggen. Dit is waarom #19 drie ritten lang de verkeerde uitkomst gaf.',
-    wat: 'Niets. Kijk alleen of er iets geweigerd is; dan staat de reden erbij.',
-    knop: 'Selectie klopt, verder',
-    markering: 'meet-PIDs aangezet',
-    doe: function () {
-      if (typeof pidToevoegen !== 'function') return 'pidToevoegen() ontbreekt — de selectie is niet aan te vullen';
-      let r = { ok: [], weg: [] };
-      try { r = pidToevoegen(RIT_PIDS, { niveau: 'kiesbaar', force: true }); }
-      catch (e) { return 'pidToevoegen() gaf een fout: ' + ((e && e.message) || e); }
-      _ritGevraagd = RIT_PIDS.slice();
-      return r.ok.length + ' erbij of al aan (' + (r.ok.join(', ') || '—') + ')' +
-        (r.weg.length ? '  |  GEWEIGERD door de gate: ' + r.weg.join(', ') : '');
-    },
-    controle: function () {
-      if (typeof activePIDs === 'undefined' || !activePIDs) return { ok: false, tekst: 'activePIDs onbereikbaar' };
-      const mist = RIT_PIDS.filter(function (p) { return !activePIDs.has(p); });
-      if (!mist.length) return { ok: true, tekst: 'alle ' + RIT_PIDS.length + ' meet-PIDs staan in de selectie' };
-      return { ok: false, tekst: mist.join(', ') + ' staan er niet in — die vragen blijven deze rit onbeantwoord, en dat komt zo in het verslag' };
-    }
-  },
-  {
-    id: 'aanvragers',
-    ronde: 'rit', nodig: 'auto', issues: ['#159'],
-    titel: 'Zet de bus vol — alle aanvragers aan',
-    waarom: 'Blok 7 en de STPX-vraag (#15) gaan over een DRUKKE bus. Bij stilstand met één aanvrager is dat het gunstigste geval, en dan zegt de meting niets over de vraag die openstaat. #19 vraagt bovendien met zoveel woorden om alle VIER tegelijk — dat is de rit die er nog niet is geweest.',
-    wat: 'De app zet ze alle vier aan: waakronde, rit-monitor, bulk-recorder en caravan-tracker. Lukt de caravan-tracker niet, dan staat de reden hieronder — meestal is dat de knop 🔌 Check connectie die nog niet is ingedrukt.',
-    knop: 'Aanvragers staan aan, verder',
-    markering: 'aanvragers aan — bus onder belasting',
-    doe: function () {
-      const gedaan = [];
-      try { if (window.PLWaak && typeof PLWaak.start === 'function' && !PLWaak.actief()) { PLWaak.start(); gedaan.push('waakronde gestart'); } else if (window.PLWaak && PLWaak.actief()) gedaan.push('waakronde liep al'); }
-      catch (e) { gedaan.push('waakronde mislukt: ' + ((e && e.message) || e)); }
-      try {
-        if (typeof toggleRitMonitor === 'function' && typeof PLMon !== 'undefined' && !PLMon.userAan) { toggleRitMonitor(); gedaan.push('rit-monitor aangezet'); }
-        else if (typeof PLMon !== 'undefined' && PLMon.userAan) gedaan.push('rit-monitor stond al aan');
-      } catch (e) { gedaan.push('rit-monitor mislukt: ' + ((e && e.message) || e)); }
-      try {
-        if (window.PLBulk && typeof PLBulk.start === 'function' && !(PLBulk.status() || {}).actief) { PLBulk.start(); gedaan.push('bulk-recorder gestart'); }
-        else if (window.PLBulk && (PLBulk.status() || {}).actief) gedaan.push('bulk-recorder liep al');
-      } catch (e) { gedaan.push('bulk-recorder mislukt: ' + ((e && e.message) || e)); }
-      // De vierde. Tot 6.4 stond hier "start die zelf via het menu", en dat is
-      // in vier ritten geen enkele keer gebeurd — dus stond #19 nog steeds op
-      // "wacht op een rit met alle vier tegelijk". startCaravan() is async en
-      // kan afketsen op de connectiecheck; de uitkomst blijkt hieronder uit
-      // controle(), dat is de eerlijke plek. Geen await: de stap moet niet
-      // blijven hangen op een dialoog.
-      try {
-        if (typeof caravanActive !== 'undefined' && caravanActive) gedaan.push('caravan-tracker liep al');
-        else if (typeof startCaravan === 'function') {
-          Promise.resolve(startCaravan()).catch(function (e) { console.warn('startCaravan() mislukt', e); });
-          gedaan.push('caravan-tracker gestart (loopt op)');
-        } else gedaan.push('caravan-tracker niet gevonden');
-      } catch (e) { gedaan.push('caravan-tracker mislukt: ' + ((e && e.message) || e)); }
-      return gedaan.join('  |  ') || 'geen enkele aanvrager gevonden om aan te zetten';
-    },
-    controle: function () {
-      const aan = [];
-      try { if (window.PLWaak && PLWaak.actief()) aan.push('waakronde'); } catch (e) { console.warn('waakrondestand onleesbaar', e); }
-      try { if (typeof PLMon !== 'undefined' && PLMon.active) aan.push('rit-monitor'); } catch (e) { console.warn('monitorstand onleesbaar', e); }
-      try { if (window.PLBulk && (PLBulk.status() || {}).actief) aan.push('bulk-recorder'); } catch (e) { console.warn('bulkstand onleesbaar', e); }
-      try { if (typeof caravanActive !== 'undefined' && caravanActive) aan.push('caravan-tracker'); } catch (e) { console.warn('caravanstand onleesbaar', e); }
-      let bezet = null;
-      try { bezet = PLBus.stats().belasting; } catch (e) { console.warn('busbelasting onleesbaar bij de aanvragerscontrole', e); }
-      const kop = aan.length + ' aanvrager(s) actief: ' + (aan.join(', ') || '—') + (bezet == null ? '' : '  |  busbelasting ' + bezet + '%');
-      if (aan.length >= 4) return { ok: true, tekst: kop + ' — alle vier: dit is de rit waar #19 en #15 om vragen' };
-      const mist = ['waakronde', 'rit-monitor', 'bulk-recorder', 'caravan-tracker'].filter(function (n) { return aan.indexOf(n) < 0; });
-      if (aan.length >= 2)
-        return { ok: false, tekst: kop + ' — ' + mist.join(' en ') + ' ontbreekt. Blok 7 meet zo wel een drukke bus, ' +
-          'maar #19 en #15 vragen om alle vier tegelijk en blijven dus open' };
-      return { ok: false, tekst: kop + ' — met minder dan twee aanvragers meet blok 7 een rustige bus' };
-    }
-  },
-  {
-    id: 'nulmeting',
-    ronde: 'rit', nodig: 'auto', voorwaarde: true, issues: [],
-    titel: 'Nulmeting — hier begint de rit',
-    waarom: 'Zonder nulstellen gaat het ritbeeld over alles sinds het opstarten van de app. Op 01-09 is deze stap overgeslagen en liep de meting vanaf het verbinden.',
-    wat: 'Druk op de knop hieronder. Dat wist de ritwaarnemer én het pollbudget-spoor, zodat beide over déze rit gaan.',
-    actie: { label: '🚗 Nu nulstellen', fn: function () {
-      let uit = [];
-      try { PLRit.wis(); uit.push('ritwaarnemer op nul'); } catch (e) { uit.push('PLRit.wis() mislukte: ' + ((e && e.message) || e)); }
-      try { if (window.PLBudget && PLBudget.wis) { PLBudget.wis(); uit.push('pollbudget-spoor op nul'); } } catch (e) { uit.push('PLBudget.wis() mislukte: ' + ((e && e.message) || e)); }
-      return uit.join(', ');
-    } },
-    knop: 'Nulgesteld, we gaan rijden',
-    markering: 'NULMETING — rit begint hier',
-    controle: function () {
-      let d = null;
-      try { d = PLRit.duurS(); } catch (e) { return { ok: false, tekst: 'PLRit.duurS() onbereikbaar' }; }
-      if (d > 120) return { ok: false, tekst: 'de ritwaarnemer loopt al ' + Math.round(d / 60) + ' min — je hebt niet genulsteld, dus dit beeld gaat over meer dan deze rit' };
-      return { ok: true, tekst: 'ritwaarnemer staat op ' + d + ' s — dit beeld gaat over deze rit' };
-    }
-  },
-  {
-    id: 'rijden',
-    ronde: 'rit', nodig: 'rijden', voorwaarde: true, issues: [],
-    titel: 'Rijden — tot de oogst binnen is',
-    waarom: 'Hier stond "minstens tien minuten", voor #29. Dat issue is op 02-09 gesloten met een node-test als tegenproef, dus die klok kocht niets meer. Wat een rit moet opleveren is wél te benoemen: gereden, onder belasting gemeten, en de meet-PIDs echt ververst. Dat sluit op een goede rit ruim binnen tien minuten, en op een slechte rit zegt het wát er nog mist.',
-    wat: 'Rijd met wisselend gas, en trek onderweg één keer stevig op (veilig — dat vervangt de losse optrekstap). Hieronder zie je live wat er nog ontbreekt; zodra alles groen staat mag je verder.',
-    knop: 'Verder',
-    markering: 'rijfase afgesloten',
-    leeft: function () {
-      // Tijdens deze stap live tonen: dit is de enige plek waar je tijdens de
-      // rit ziet dat de meting werkt in plaats van het achteraf te lezen. De
-      // duur staat er als mededeling bij en niet als eis.
-      let d = 0;
-      try { d = PLRit.duurS(); } catch (e) { console.warn('ritduur onleesbaar tijdens de rijstap', e); }
-      const o = _ritOogst();
-      const teken = function (p) { return (p.klaar === true ? '✓ ' : p.klaar === null ? '– ' : '· ') + p.tekst; };
-      return Math.floor(d / 60) + ' min ' + (d % 60) + ' s onderweg' +
-        (o.klaar ? '  ·  OOGST BINNEN' : '') + '\n' + o.punten.map(teken).join('\n');
-    },
-    controle: function () {
-      let d = 0;
-      try { d = PLRit.duurS(); } catch (e) { return { ok: false, tekst: 'ritstand onbereikbaar' }; }
-      const o = _ritOogst();
-      const kop = Math.round(d / 60) + ' min gereden';
-      const open = o.punten.filter(function (p) { return p.klaar === false; });
-      if (open.length)
-        return { ok: false, tekst: kop + ' — de oogst is nog niet binnen: ' +
-          open.map(function (p) { return p.tekst; }).join('; ') };
-      return { ok: true, tekst: kop + ' — ' + o.punten.map(function (p) { return p.tekst; }).join('; ') };
-    }
-  },
-  /* DE OPTREKSTAP IS WEG (10-09-2026, #166). Hij vroeg om één stevige
-     acceleratie plus een druk op een markeerknop, "voor de turbo-vraag en de
-     sleepwijzer van #68". #68 is gesloten, en de turbovraag had die markering
-     sowieso nooit nodig: blok 14 leidt hem af uit de min/max die PLRit over de
-     hele rit bijhoudt, niet uit een moment in het log. Wat de stap wél deed —
-     de bestuurder laten weten dát er onder belasting gemeten moet worden —
-     staat nu in de oogstlijst van de rijstap hierboven, waar het geen aparte
-     stop en geen extra knop kost. */
-  {
-    id: 'achtergrond',
-    ronde: 'rit', nodig: 'rijden', issues: ['#18'],
-    titel: 'Zet de app twee minuten op de achtergrond',
-    waarom: '#18 zegt dat de pollus, de recorder en de logger tegelijk stoppen zodra de app naar de achtergrond gaat. Dat is niet vanaf een bureau te meten en ook niet uit een log te reconstrueren: het moet gebeuren terwijl de ritwaarnemer loopt, want alleen dan is het gat van dít moment.',
-    wat: 'Druk op de knop hieronder, ga daarna naar het beginscherm van de telefoon (of open een andere app) en laat PidLane twee minuten met rust. Kom dan terug en druk op Verder. Blijf rijden — een gat bij stilstand zegt minder. KIJK ONDERWEG ÉÉN KEER NAAR DE STATUSBALK: staat er een PidLane-melding dat de meting doorloopt? Dat is de nieuwe meetdienst (#18), en of die melding er stond is het enige dat de app zelf niet kan vaststellen.',
-    actie: { label: '📴 Ik ga nu naar de achtergrond', fn: function () {
-      plMarkeer('achtergrond in', 'app naar de achtergrond — het gat hierna is de meting voor #18');
-      return 'moment vastgelegd; ga nu weg en kom over twee minuten terug';
-    } },
-    knop: 'Terug — verder',
-    markering: 'achtergrondproef afgesloten',
-    leeft: function () {
-      const m = _markeringen.filter(function (x) { return /achtergrond in/i.test(x.tekst); }).pop();
-      if (!m) return 'nog niet gemarkeerd — druk eerst op de knop hierboven';
-      const weg = Math.round((_nu() - m.ms) / 1000);
-      return Math.floor(weg / 60) + ' min ' + (weg % 60) + ' s sinds de markering';
-    },
-    controle: function () {
-      const m = _markeringen.filter(function (x) { return /achtergrond in/i.test(x.tekst); }).pop();
-      if (!m) return { ok: false, tekst: 'geen achtergrondmarkering gezet — dan is er niets om een gat aan af te meten en blijft #18 open' };
-      const weg = Math.round((_nu() - m.ms) / 1000);
-      if (weg < 90) return { ok: false, tekst: 'pas ' + weg + ' s weg geweest; #18 gaat over minuten, niet over seconden' };
-      let gaten = [];
-      try { gaten = PLRit.gaten() || []; } catch (e) { return { ok: false, tekst: 'PLRit.gaten() onbereikbaar — de proef kan niets zeggen' }; }
-      const sinds = gaten.filter(function (g) { return g.van >= m.ms - 2000; });
-      const grootste = sinds.reduce(function (a, g) { return Math.max(a, g.s || 0); }, 0);
-      // SINDS 7.0 STAAN ER TWEE BRONNEN NAAST ELKAAR. PLRit LEIDT een gat af
-      // uit zijn eigen tikken: hij ziet achteraf dat er niets langskwam.
-      // PLAchtergrond WEET het, want die hangt aan visibilitychange. Wijzen ze
-      // dezelfde kant op, dan klopt het beeld; ziet PLRit een gat dat
-      // PLAchtergrond niet kent, dan lag de lus stil om een andere reden en is
-      // dat een bevinding op zichzelf.
-      let bg = null;
-      try { bg = (window.PLAchtergrond && PLAchtergrond.laatste) ? PLAchtergrond.laatste() : null; }
-      catch (e) { console.warn('PLAchtergrond onleesbaar bij de achtergrondstap', e); }
-      // SINDS 08-09 STAAT DE GEMETEN STILTE ERBIJ. `bg.s` is hoe lang de app
-      // weg was; dat wist deze stap al. `bg.door` en `bg.stil` komen van de
-      // hartslag en zeggen hoe lang de lus daarvan werkelijk niets deed. Juist
-      // dat eerste getal — de aanlooptijd — is wat je hier op het toestel wilt
-      // zien, want het is de maat waarop een oplossing gebouwd moet worden.
-      const bgMeet = !bg ? ''
-        : (bg.stil === null ? ' (stilte niet gemeten — de hartslag startte niet)'
-          : !bg.stil ? ' weg, en de meetlus liep dóór'
-          : ' weg, waarvan ' + bg.door + ' s doorgelopen en ' + bg.stil + ' s stil' +
-            (bg.na >= 3 ? ', daarna zelf weer ' + bg.na + ' s aan — afgeknepen, niet bevroren' : ''));
-      const bgTekst = !window.PLAchtergrond ? 'PLAchtergrond ontbreekt — dan weet de app nog steeds niets van zijn eigen pauze (#18)'
-        : (!bg ? 'PLAchtergrond legde niets vast' : 'PLAchtergrond: ' + bg.s + ' s' + bgMeet + (bg.socket ? ', ' + bg.socket : ''));
-      // Allebei de uitkomsten zijn een meting. Dat is het punt: tot nu toe was
-      // er alleen een vermoeden, en een vermoeden sluit geen issue.
-      if (grootste >= 30)
-        return { ok: true, tekst: weg + ' s weg geweest, grootste gat daarna ' + grootste + ' s over ' + sinds.length +
-          ' onderbreking(en) — de meetlus stond stil terwijl de app op de achtergrond was. Dat is #18, gereproduceerd.  |  ' + bgTekst };
-      if (!sinds.length)
-        return { ok: true, tekst: weg + ' s weg geweest en GEEN gat in de meting — de lus liep door op de achtergrond. ' +
-          'Dat spreekt #18 tegen op dit toestel; noteer het merk en de Android-versie erbij.  |  ' + bgTekst };
-      return { ok: true, tekst: weg + ' s weg geweest, grootste gat ' + grootste + ' s — te klein om de bevriezing uit #18 te zijn, ' +
-        'maar de lus haperde wel.  |  ' + bgTekst };
-    }
-  },
-  {
-    id: 'liveview',
-    ronde: 'toestel', nodig: 'auto', opent: 'app', issues: ['#141'],
-    titel: 'Bekijk de live view',
-    waarom: 'Blok 5 meet de app-schil maar kan niet zien of de tellerplaat iets ZEGT. Dat oordeel kan alleen jij geven. Het hoefde nooit rijdend: gas geven met de auto stil laat pedaal, klep en belasting net zo goed bewegen, en dat scheelt de rit een stop.',
-    wat: 'Doe dit stilstaand, bij voorkeur vlak na een rit met de motor nog warm. Sluit dit scherm, geef een paar keer rustig gas en kijk naar de tellerplaat (toeren, pedaal, gasklep, belasting naast elkaar). Gaan pedaal en klep samen omhoog met de belasting erachteraan?',
-    actie: { label: '👁 Live view openen', fn: function () { closeTestrun(); return 'testrunscherm gesloten — open het straks weer via ☰ → Testrun'; } },
-    keuzes: ['Klopt — ze lopen gelijk op', 'Klopt niet — ze lopen uiteen', 'Niet kunnen kijken'],
-    knop: 'Verder',
-    markering: 'live view beoordeeld',
-    controle: function () { return { ok: true, tekst: 'jouw oordeel staat hieronder in het verslag' }; }
-  },
-  {
-    id: 'slimweergave',
-    ronde: 'toestel', nodig: 'auto', opent: 'app', issues: ['#161'],
-    titel: 'Slimme weergave — kloppen de balken en de lijnen?',
-    waarom: '#66 is gesloten; wat er nog ligt is #161: de drempel voor "beweegt" is 2% van het definitiebereik, en het toerental haalt die stationair niet (108 tegen 160 gemeten op 09-09). Juist het STILSTAANDE geval is dus de vraag — deze stap hoorde nooit in de rit thuis. Blok 5 meet de getallen elke ronde; jouw oordeel gaat over of het beeld ook klopt.',
-    wat: 'Doe dit stilstaand met een warme motor, vlak na een rit. Zet de weergave op 🧠 Slim. Twee dingen: (1) staat koelwater op 90 °C hóger in beeld dan de buitenlucht op 20 °C, en staat uitlaatgas op 500 °C juist NIET vol? (2) heeft het toerental een trendlijn als je gas geeft — en blijven de stille sensoren stil?',
-    actie: { label: '👁 Live view openen', fn: function () { closeTestrun(); return 'testrunscherm gesloten — open het straks weer via ☰ → Testrun'; } },
-    keuzes: ['Allebei goed — balken én lijnen kloppen', 'Balken kloppen niet (volgorde of vulling)', 'Lijnen kloppen niet (te veel of te weinig)', 'Allebei niet — of niet kunnen kijken'],
-    knop: 'Verder',
-    markering: 'slimme weergave beoordeeld',
-    controle: function () { return { ok: true, tekst: 'jouw oordeel staat hieronder in het verslag (#161)' }; }
-  },
-  {
-    id: 'zones',
-    ronde: 'toestel', nodig: 'toestel', opent: 'app', issues: ['#141'],
-    titel: 'Valt de onderkant achter de Android-knoppen?',
-    waarom: '#79 en #58 zijn dicht, maar de vraag eronder leeft door in #141: de run kan zelf niet kiezen of de MELDING klopt of de METING, want op ≤760px mag #appGrid bewust langer zijn dan het scherm. Alleen jouw oog beslist dit, en de Android-knoppen zijn in geen enkele browserproef na te bootsen — dit toestel is dus de meetbank, niet de weg.',
-    wat: 'Stilstaand. Sluit dit scherm, scroll de live view helemaal naar beneden en kijk naar de onderste regel. Blijft die vrij van de drie Android-knoppen, of valt er iets achter?',
-    actie: { label: '👁 Live view openen', fn: function () { closeTestrun(); return 'testrunscherm gesloten — open het straks weer via ☰ → Testrun'; } },
-    keuzes: ['Alles vrij — er valt niets weg', 'Er valt wel iets achter de knoppen', 'Niet kunnen kijken'],
-    knop: 'Verder',
-    markering: 'veilige zones beoordeeld',
-    controle: function () { return { ok: true, tekst: 'jouw oordeel staat hieronder in het verslag (#141)' }; }
-  },
-  {
-    id: 'logboek',
-    ronde: 'toestel', nodig: 'toestel', opent: 'venster', issues: [],
-    titel: 'Kijk in het logboek',
-    waarom: 'De staart van het logboek is de enige plek waar een melding staat die je nog nooit gezien hebt. Achteraf in het verslag lees je hem niet meer, want dan is de buffer al afgekapt (#72).',
-    wat: 'Open het logboek en scroll door de laatste meldingen. Zie je iets nieuws, druk dan op de markeerknop — dan is het tijdstip vastgelegd.',
-    actie: { label: '📖 Logboek openen', fn: function () {
-      try { if (typeof openLogboek === 'function') { openLogboek(); return 'logboek geopend'; } } catch (e) { console.warn('openLogboek() mislukt', e); }
-      return 'logboek niet automatisch te openen — via ☰ → Logboek';
-    } },
-    keuzes: ['Niets bijzonders gezien', 'Wel iets nieuws — gemarkeerd', 'Niet gekeken'],
-    knop: 'Verder',
-    markering: 'logboek nagelopen',
-    controle: function () { return { ok: true, tekst: 'jouw oordeel staat hieronder in het verslag' }; }
-  },
-  /* ── SPLIT-SCREEN: IS HET ZICHTBAARHEID OF IS HET HET TOESTEL? (#228) ──
-
-     De meetdienst heeft de eerste helft van #18 beslist: het app-proces leeft
-     (310 native slagen over 310 s). De tweede helft bleef staan — de WEBVIEW
-     valt na 59, 59 en 60 s stil, drie keer hetzelfde getal ongeacht hoe lang
-     de app wegblijft.
-
-     WAT ER OP 17-09 IS AFGEVALLEN, ZONDER RIT:
-
-       de renderer-prioriteit   de Android-documentatie zegt dat de standaard
-                                al RENDERER_PRIORITY_IMPORTANT is, ongeacht
-                                zichtbaarheid. Er is geen knop om hoger te
-                                zetten; IMPORTANT is het maximum.
-       Chromium's bevriezing    die raakt WebView niet, en het getal is 5
-                                minuten en geen 60 seconden.
-       het framework            Capacitor 8 roept nergens pauseTimers() of
-                                webView.onPause() aan.
-
-     Wat overblijft zijn TWEE richtingen, en deze stap kiest ertussen. In
-     split-screen blijft de WebView ZICHTBAAR terwijl een andere app de focus
-     heeft. Loopt de lus dan door, dan is zichtbaarheid de trekker en is
-     picture-in-picture een echte oplossing. Stopt hij alsnog, dan is het
-     procesbeheer van het toestel en helpt alleen een native meetlus.
-
-     DE PROEF KOST NIETS: geen rit, geen tokens, geen nieuwe schil. Hij leest
-     twee instrumenten die er al zijn — PLRit voor de gaten en PLAchtergrond
-     voor de vraag óf Android de pagina überhaupt als verborgen meldde. Dat
-     tweede is geen bijvangst maar de controlevraag: meldt Android split-screen
-     tóch als verborgen, dan meet deze stap de oude vraag opnieuw en niet de
-     nieuwe, en dan hoort dat er met zoveel woorden te staan. */
-  {
-    id: 'splitscreen',
-    ronde: 'toestel', nodig: 'auto', issues: ['#228'],
-    titel: 'Split-screen — blijft de meting lopen als de app zichtbaar is maar niet vooraan?',
-    waarom: '#228 heeft nog twee kandidaten over en dit is het enige dat ze scheidt. Op de achtergrond is de WebView verborgen én staat de app niet vooraan; in split-screen is hij zichtbaar en staat hij niet vooraan. Precies één verschil, en dus een antwoord in plaats van een vermoeden.',
-    wat: 'Stilstaand, met de adapter verbonden. Druk op de knop, zet PidLane daarna in split-screen (veeg omhoog, houd het app-icoon vast → "Split screen view") en open er een andere app naast — bijvoorbeeld de navigatie, want dat is het echte gebruiksgeval. Zorg dat PidLane ZICHTBAAR blijft en tik in de andere app. Wacht twee minuten, kom terug en druk op Verder.',
-    actie: { label: '◧ Ik ga nu naar split-screen', fn: function () {
-      plMarkeer('split-screen in', 'app naar split-screen — zichtbaar maar niet vooraan; dit scheidt de twee kandidaten van #228');
-      return 'moment vastgelegd; zet nu split-screen aan en kom over twee minuten terug';
-    } },
-    knop: 'Terug — verder',
-    markering: 'split-screenproef afgesloten',
-    leeft: function () {
-      const m = _markeringen.filter(function (x) { return /split-screen in/i.test(x.tekst); }).pop();
-      if (!m) return 'nog niet gemarkeerd — druk eerst op de knop hierboven';
-      const weg = Math.round((_nu() - m.ms) / 1000);
-      return Math.floor(weg / 60) + ' min ' + (weg % 60) + ' s sinds de markering';
-    },
-    controle: function () {
-      const m = _markeringen.filter(function (x) { return /split-screen in/i.test(x.tekst); }).pop();
-      if (!m) return { ok: false, tekst: 'geen split-screenmarkering gezet — dan is er niets om een gat aan af te meten en blijft #228 op twee kandidaten staan' };
-      const weg = Math.round((_nu() - m.ms) / 1000);
-      // De drie metingen van 11-09 kwamen op 59, 59 en 60 s aanlooptijd. Korter
-      // dan anderhalve minuut bewijst dus niets: dan was je binnen de drempel.
-      if (weg < 90) return { ok: false, tekst: 'pas ' + weg + ' s in split-screen; de stilte begon op 11-09 drie keer pas na ~60 s, dus korter dan anderhalve minuut zegt niets' };
-
-      let gaten = [];
-      try { gaten = PLRit.gaten() || []; } catch (e) { return { ok: false, tekst: 'PLRit.gaten() onbereikbaar — de proef kan niets zeggen' }; }
-      const sinds = gaten.filter(function (g) { return g.van >= m.ms - 2000; });
-      const grootste = sinds.reduce(function (a, g) { return Math.max(a, g.s || 0); }, 0);
-
-      // DE CONTROLEVRAAG. PLAchtergrond hangt aan visibilitychange. Meldt hij
-      // een periode, dan noemde Android deze app verborgen en is split-screen
-      // hier geen ander geval dan de achtergrond — dan meet deze stap de oude
-      // vraag opnieuw, en dat hoort er te staan in plaats van stil de conclusie
-      // te vervuilen.
-      let bg = [];
-      try { bg = (window.PLAchtergrond && typeof PLAchtergrond.sinds === 'function') ? (PLAchtergrond.sinds(m.ms - 2000) || []) : []; }
-      catch (e) { console.warn('PLAchtergrond onleesbaar bij de split-screenstap', e); }
-
-      const staart = ' | ' + weg + ' s split-screen, ' + sinds.length + ' onderbreking(en), grootste ' + grootste + ' s';
-
-      if (bg.length)
-        return { ok: true, tekst: 'ANDROID MELDDE DE PAGINA TOCH ALS VERBORGEN (' + bg.length + ' periode(n)). Split-screen is op dit toestel dus geen ander geval dan de achtergrond, ' +
-          'en deze proef scheidt de twee kandidaten van #228 hier niet. Noteer merk en Android-versie erbij — dat de app zichtbaar op het scherm stond en tóch als verborgen telt, is zelf de bevinding.' + staart };
-
-      if (grootste >= 30)
-        return { ok: true, tekst: 'ZICHTBAAR EN TOCH STIL: de WebView stond in beeld, Android meldde geen enkele verborgen periode, en de meetlus viel alsnog ' + grootste + ' s stil. ' +
-          'Dan is zichtbaarheid NIET de trekker en helpt picture-in-picture niet — #228 gaat richting een native meetlus.' + staart };
-
-      if (!sinds.length)
-        return { ok: true, tekst: 'ZICHTBAAR EN DOORGELOPEN: geen enkel gat terwijl een andere app de focus had. Dan is ZICHTBAARHEID de trekker, ' +
-          'en is picture-in-picture een echte oplossing voor #228 in plaats van een gok.' + staart };
-
-      return { ok: true, tekst: 'zichtbaar gebleven en grootste gat ' + grootste + ' s — te klein voor de stilte uit #228 (die duurt minuten), maar de lus haperde wel. ' +
-        'Herhaal deze stap voordat je er een richting op bouwt.' + staart };
-    }
-  },
-
-  // ── DE TWEE STAPPEN DIE OP 09-09-2026 IN CAMPAGNE STONDEN EN NIET GEBEURDEN ──
-  // Ze stonden als losse tekst in CAMPAGNE, en de bestuurder liep de begeleide
-  // run af — dertien eigen stappen, waar deze twee niet in zaten. Gevolg: #64
-  // meldde "het venster is niet beantwoord" en #133 kwam op "ok" zonder dat de
-  // proef ooit onder spanning stond. Twee lijsten met ritstappen naast elkaar
-  // is dezelfde vorm die §11 en PIDLANE-WERK.md eerder de kop kostte; de lijst
-  // die gevolgd wordt is deze, dus hier horen ze.
-  {
-    id: 'meetcontext',
-    ronde: 'toestel', nodig: 'toestel', opent: 'venster', issues: ['#64'],
-    titel: 'De meetcontext — beantwoord de drie vragen',
-    waarom: '#64 vraagt twee dingen die alleen een mens kan geven: wordt dit venster werkelijk ingevuld, en komt een gegeven antwoord er aan de andere kant weer uit in de AI-prompt? Het venster staat normaal vlak vóór een betaalde analyse, en op 09-09 bleek wat er dan gebeurt — geen analyse gevraagd, dus venster nooit gezien, dus de vraag nog steeds open.',
-    wat: 'Druk op de knop, beantwoord de drie vragen écht (niet overslaan), en kom terug. Dit kost geen tokens: het venster gaat los open, er vertrekt geen analyse. Het testrunscherm zakt er even onder, zodat de vragen ook werkelijk in beeld komen (#166).',
-    actie: { label: '📝 Meetcontextvragen openen', fn: function () {
-      if (typeof plVoorAnalyse !== 'function') return 'plVoorAnalyse() ontbreekt — het venster is niet te openen (#64)';
-      // {vragen:true}: sinds 24-09-2026 staan de vragen standaard uit; deze
-      // stap vraagt ze bewust, want dát is wat #64 meet.
-      try { plVoorAnalyse(false, { vragen: true }); } catch (e) { return 'het venster gaf een fout: ' + ((e && e.message) || e); }
-      return 'venster geopend — beantwoord de drie vragen en kom hier terug';
-    } },
-    knop: 'Beantwoord — verder',
-    markering: 'meetcontext beantwoord',
-    controle: function () {
-      if (typeof plMeetcontextPromptLine !== 'function')
-        return { ok: false, tekst: 'plMeetcontextPromptLine() ontbreekt — dan gaat de meetcontext nooit mee naar de AI (#64)' };
-      let m = null, regel = '';
-      try { m = window._plMeetcontext; } catch (e) { console.warn('_plMeetcontext onleesbaar bij de meetcontextstap', e); }
-      try { regel = plMeetcontextPromptLine() || ''; }
-      catch (e) { return { ok: false, tekst: 'plMeetcontextPromptLine() gaf een fout: ' + ((e && e.message) || e) }; }
-
-      if (!m) return { ok: false, tekst: 'het venster is niet beantwoord — dan blijft #64 open, en dát is precies de uitkomst die het issue vreest' };
-
-      const vragen = (typeof PL_VOORVRAGEN !== 'undefined' && PL_VOORVRAGEN) ? PL_VOORVRAGEN : [];
-      let gegeven = [];
-      try {
-        gegeven = vragen.filter(function (v) { return m[v.key]; })
-                        .map(function (v) { return v.key + '=' + m[v.key]; });
-      } catch (e) { console.warn('PL_VOORVRAGEN niet af te lopen bij de meetcontextstap', e); }
-      const extra = String((m && m.extra) || '').trim();
-
-      if (!gegeven.length && !extra)
-        return { ok: false, tekst: 'het venster is geopend maar alles bleef op "weet ik niet" — dat telt als niet beantwoord voor #64' };
-
-      // DIT is de vraag van het issue: komt het antwoord aan de andere kant
-      // weer terug? Zo niet, dan is de hele vraag versiering.
-      if (!regel.trim())
-        return { ok: false, tekst: 'beantwoord (' + gegeven.join(', ') + (extra ? ', plus een opmerking' : '') +
-          ') maar de promptregel is leeg — het antwoord bereikt de AI niet (#64)' };
-
-      return { ok: true, tekst: gegeven.length + ' van de ' + vragen.length + ' vragen beantwoord (' + gegeven.join(', ') + ')' +
-        (extra ? ' plus een vrije opmerking' : '') + '; de promptregel draagt ' + regel.trim().split('\n').length + ' regel(s) mee' };
-    }
-  },
-  {
-    id: 'adapterlos',
-    ronde: 'rit', nodig: 'auto', issues: ['#133'],
-    titel: 'Trek de adapter er even uit',
-    waarom: '#133 gaat niet over of de app herverbindt — dat doet hij — maar of de ANALYSE doorkrijgt dat een gat aan de meting lag en niet aan de auto. Dat is alleen vast te stellen met een gat dat je zelf gemaakt hebt, want dan weet je wat het antwoord hoort te zijn. Op 09-09 kwam deze proef op "ok" zonder ooit onder spanning te staan.',
-    wat: 'Doe dit als laatste vóór het meten, en stilstaand. Druk op de knop, trek de OBD-adapter uit de poort, wacht een halve minuut, steek hem terug en wacht tot de app weer verbonden is. Hierna heeft de meetreeks een gat — dat is de bedoeling.',
-    actie: { label: '🔌 Ik trek hem er nu uit', fn: function () {
-      plMarkeer('adapter los', 'adapter er met opzet uit — het gat hierna is de meting voor #133');
-      return 'moment vastgelegd; trek hem er nu uit en steek hem na een halve minuut terug';
-    } },
-    knop: 'Weer verbonden — verder',
-    markering: 'adapter losgetrokken en teruggeplaatst',
-    leeft: function () {
-      const m = _markeringen.filter(function (x) { return /adapter los/i.test(x.tekst); }).pop();
-      if (!m) return 'nog niet gemarkeerd — druk eerst op de knop hierboven';
-      const s = Math.round((_nu() - m.ms) / 1000);
-      const verb = (typeof connected !== 'undefined' && connected) ? 'weer verbonden' : 'NOG NIET verbonden';
-      return s + ' s sinds de markering, ' + verb;
-    },
-    controle: function () {
-      const m = _markeringen.filter(function (x) { return /adapter los/i.test(x.tekst); }).pop();
-      if (!m) return { ok: false, tekst: 'geen markering gezet — dan is er geen gat om aan af te meten en blijft #133 open' };
-      if (typeof connected !== 'undefined' && !connected)
-        return { ok: false, tekst: 'de app is nog niet opnieuw verbonden — wacht daarop, anders meet blok 5 een verbinding die er niet is' };
-
-      /* DEZE STAP LAS ALLEEN HET LOOPGAT (10-09-2026, #170) — en dat is precies
-         het gat dat een losgetrokken adapter NIET maakt. Een BT-SPP-socket
-         sterft niet als de voeding wegvalt, dus `connected` blijft true en de
-         lus blijft tikken: geen loopgat. Daar is bij #133 het meetgat voor
-         gebouwd, en blok 14 en twee proeven in blok 5 zijn toen omgezet — deze
-         stap, juist de stap die #133 moet toetsen, bleef achter.
-
-         Gemeten op de rit van 10-09 19:11: blok 14 meldde een meetgat van 35 s
-         over dezelfde adaptertrek, terwijl deze stap "PLRit ziet geen gat"
-         zei. Het verslag boekte #133 daarna als AANGERAAKT MAAR NIET BINNEN,
-         terwijl de meting geslaagd was. */
-      let gaten = [], meetgaten = [];
-      try { gaten = (window.PLRit && window.PLRit.gaten) ? (window.PLRit.gaten() || []) : []; }
-      catch (e) { return { ok: false, tekst: 'PLRit.gaten() onbereikbaar — de proef kan niets vaststellen' }; }
-      try { meetgaten = (window.PLRit && window.PLRit.meetgaten) ? (window.PLRit.meetgaten() || []) : []; }
-      catch (e) { console.warn('PLRit.meetgaten() onleesbaar bij de adapterstap', e); }
-      const sindsM = function (lijst) { return lijst.filter(function (g) { return g.van >= m.ms - 2000; }); };
-      const sindsLoop = sindsM(gaten), sindsMeet = sindsM(meetgaten);
-      const grootsteVan = function (lijst) { return lijst.reduce(function (a, g) { return Math.max(a, g.s || 0); }, 0); };
-      const grootste = Math.max(grootsteVan(sindsLoop), grootsteVan(sindsMeet));
-      const aantal = sindsLoop.length + sindsMeet.length;
-      const soort = sindsMeet.length
-        ? (sindsLoop.length ? 'loop- én meetgat' : 'meetgat')
-        : 'loopgat';
-
-      let v = null;
-      try { v = (typeof plMeetStabielVoorstel === 'function') ? (plMeetStabielVoorstel() || {}) : null; }
-      catch (e) { console.warn('plMeetStabielVoorstel() gaf een fout bij de adapterstap', e); }
-      const vTekst = !v ? 'plMeetStabielVoorstel() ontbreekt — dan gaat er geen oordeel over de meetkwaliteit mee (#133)'
-        : 'voorstel "stabiele meting": ' + (v.waarde || '(leeg)') + ' — ' + (v.reden || '?');
-
-      if (!aantal)
-        return { ok: false, tekst: 'de adapter is losgetrokken maar PLRit ziet geen enkel gat — loopgat noch meetgat. ' +
-          'Dan meet de ritwaarnemer de onderbreking niet, en kan de analyse er ook niets van weten.  |  ' + vTekst };
-
-      // DE KERN VAN #133: het gat is er, dus het oordeel over de meetkwaliteit
-      // mag niet "schoon" zijn. Staat het er tóch, dan wijt de AI het aan de auto.
-      if (v && v.waarde === 'ja')
-        return { ok: false, tekst: soort + ' van ' + grootste + ' s gemeten over ' + aantal + ' onderbreking(en), ' +
-          'maar de analyse krijgt te horen dat de meting schoon was. Dan wijt de AI dit aan het voertuig (#133).  |  ' + vTekst };
-
-      return { ok: true, tekst: soort + ' van ' + grootste + ' s gemeten over ' + aantal + ' onderbreking(en), ' +
-        'en het oordeel over de meting geeft dat door.  |  ' + vTekst };
-    }
-  },
-  {
-    id: 'meten',
-    ronde: 'beide', nodig: 'auto', voorwaarde: true, issues: [],
-    titel: 'De metingen draaien',
-    waarom: 'Nu pas, want de sweep en blok 6 belasten de bus zelf en horen niet in het ritbeeld. De ritwaarnemer staat tijdens de run stil.',
-    wat: 'Zet de auto bij voorkeur stil of laat een bijrijder dit doen. De run duurt ongeveer een halve minuut.',
-    actie: { label: '▶ Meetblokken draaien', fn: function () { startTestrun(); return 'testrun gestart — wacht tot "Klaar" onderaan staat'; } },
-    knop: 'Metingen klaar, afronden',
-    markering: 'meetblokken gedraaid',
-    controle: function () {
-      if (_trBezig) return { ok: false, tekst: 'de run loopt nog' };
-      if (!_trLog.length) return { ok: false, tekst: 'er is nog niet gemeten — het verslag krijgt dan alleen de markeringen en de logs' };
-      const t = _telling();
-      return { ok: true, tekst: t.ok + ' ok, ' + t.fout + ' fout, ' + t.letop + ' let op' };
-    }
-  },
-  {
-    id: 'afronden',
-    ronde: 'beide', nodig: 'toestel', voorwaarde: true, issues: [],
-    titel: 'Verslag wegschrijven',
-    waarom: 'Het verslag is het enige dat terug hoeft. Alles wat je hierboven hebt bevestigd, overgeslagen of beantwoord staat erin.',
-    wat: 'Druk op afronden. Je krijgt het bestand meteen te downloaden.',
-    knop: '🏁 Afronden en verslag opslaan',
-    markering: 'begeleide run afgerond',
-    controle: function () { return { ok: true, tekst: 'klaar' }; }
-  }
-];
-
-function _bgStap() { return _BG.lijst[_BG.i] || null; }
-
-/* De overgang, apart en zonder scherm eromheen. Test-begeleid.js draait hem
-   zonder browser: dit is de enige plek waar besloten wordt of een stap als
-   gedaan, overgeslagen of onvoldoende de boeken in gaat. */
-function _bgUitkomst(controle, gedwongen) {
-  if (!controle) return gedwongen ? 'overgeslagen' : 'gedaan';
-  if (controle.ok) return 'gedaan';
-  return gedwongen ? 'overgeslagen' : 'gedaan-met-bezwaar';
-}
-
-// Welke stappen horen bij welke ronde. Los gehouden zodat test-begeleid.js hem
-// zonder browser kan draaien: dat een ritronde geen stilstaande stappen meesleept
-// is de hele winst van #166, en dat hoort een toets te zijn en geen belofte.
-function _bgLijst(soort) {
-  return _STAPPEN.filter(function (s) { return s.ronde === soort || s.ronde === 'beide'; });
-}
-
-function begeleidStart(soort) {
-  if (typeof isAdmin === 'function' && !(typeof magOntwikkelen === 'function' ? magOntwikkelen() : isAdmin())) { try { showToast('Alleen voor ontwikkelaars'); } catch (e) { console.warn('toast mislukt', e); } return; }
-  const s = _RONDES[soort] ? soort : 'rit';
-  _BG.soort = s; _BG.lijst = _bgLijst(s);
-  _BG.aan = true; _BG.i = 0; _BG.gepauzeerd = false; _BG.gestart = _nu(); _BG.gedaan = []; _BG.laatsteActie = '';
-  /* HIER STOND `_markeringen = [];` EN DAT KOSTTE EEN RIT (#255).
-     `_markeringen` is één lijst voor de hele sessie, maar hij werd bij élke
-     start van een begeleide ronde geleegd. De bedoelde volgorde is meetrit →
-     testrun → toestelronde → testrun, en juist die maakte de tweede run blind:
-     op 18-09 zag de run van 19:47 nog `markering om 19:44:27` en meldde die van
-     19:53 "geen achtergrondmarkering — de achtergrondstap is niet gedaan".
-     Onwaar, en stellig geformuleerd — dat is de dure combinatie.
-
-     Acht aanroepplekken lezen deze lijst (#18 tweemaal, de oogst tweemaal,
-     split-screen tweemaal, adapter-los tweemaal). Wat per ronde hoort te
-     resetten staat hierboven en blijft; de markeringen dragen sinds vandaag
-     zelf hun ronde, dus wie wil filteren kan dat. */
-  plMarkeer('BEGELEIDE RUN GESTART', 'testrun ' + TESTRUN_VERSIE + ' — ' + _RONDES[s].naam.toLowerCase() +
-    ', ' + _BG.lijst.length + ' stappen (' + _RONDES[s].uitleg + ')');
-  _bgBinnen();
-  if (_BG.timer) clearInterval(_BG.timer);
-  // Alleen hertekenen zolang de begeleide run loopt en niet gepauzeerd is; een
-  // stap met een lopende teller moet meelopen, de rest hoeft niets.
-  _BG.timer = setInterval(function () {
-    if (!_BG.aan || _BG.gepauzeerd) return;
-    const s = _bgStap();
-    if (s && s.leeft) { try { _teken(); } catch (e) { console.warn('begeleide run niet hertekend', e); } }
-  }, 2000);
-  _teken();
-}
-
-// Wat de app zelf doet bij het BINNENkomen van een stap. Los van de knop
-// waarmee je hem afsluit, zodat je ziet wat er gebeurd is vóórdat je bevestigt.
-function _bgBinnen() {
-  const s = _bgStap();
-  _BG.laatsteActie = '';
-  if (!s || !s.doe) return;
-  try { _BG.laatsteActie = String(s.doe() || ''); }
-  catch (e) { _BG.laatsteActie = 'de automatische stap gaf een fout: ' + ((e && e.message) || e); }
-}
-
-/* HET TESTRUNSCHERM GAAT OPZIJ (10-09-2026, #166).
-
-   Het testrunscherm staat op z-index 9980, hoog in de ladder omdat het over de
-   hele app heen moet. Maar de begeleide run stuurt je vanuit dát scherm naar
-   ándere vensters, en die staan er onder: de meetcontextvragen op 9920, het
-   logboek op 9975. Ze openden dus ACHTER het scherm waar de stap in staat.
-
-   Zo mislukte de meetcontextproef van #64 op de rit van 10-09: de drie vragen
-   waren geopend, maar onzichtbaar. De stap meldde daarna "het venster is niet
-   beantwoord" — een bevinding over het issue, terwijl het de ladder was.
-
-   Eén regel, op één plek: opent een stap een ander venster, dan zakt dit scherm
-   eronder tot de stap klaar is. Voor stappen die je naar de APP zelf sturen
-   (de live view) helpt dat niet — die zit onder álle overlays — en daar blijft
-   sluiten de goede zet; dat verschil staat als `opent: 'venster'` of
-   `opent: 'app'` in de stap zelf. */
-const _BG_WIJK_Z = '9900';    // onder de meetcontextvragen (9920) en het logboek (9975)
-function _bgWijk(opzij) {
-  const ov = document.getElementById('testrunOv');
-  if (!ov) return false;
-  ov.style.zIndex = opzij ? _BG_WIJK_Z : '9980';
-  return true;
-}
-
-function begeleidActie() {
-  const s = _bgStap();
-  if (!s || !s.actie) return;
-  // Vóór de knop, niet erna: het venster gaat in fn() open en moet dan al
-  // ruimte hebben.
-  if (s.opent === 'venster') {
-    try { _bgWijk(true); } catch (e) { console.warn('testrunscherm ging niet opzij — het venster opent mogelijk erachter', e); }
-  }
-  try { _BG.laatsteActie = String(s.actie.fn() || 'gedaan'); }
-  catch (e) { _BG.laatsteActie = 'de knop gaf een fout: ' + ((e && e.message) || e); }
-  _teken();
-}
-
-function begeleidAntwoord(n) {
-  const s = _bgStap();
-  if (!s || !s.keuzes) return;
-  const keus = s.keuzes[n];
-  if (!keus) return;
-  _BG.antwoord = keus;
-  plMarkeer(s.titel, 'antwoord: ' + keus);
-  _teken();
-}
-
-// gedwongen = de gebruiker drukte op "Overslaan". Dan gaat de reden mee het
-// verslag in; dat is het verschil met een stap die er gewoon niet was.
-function begeleidVolgende(gedwongen) {
-  const s = _bgStap();
-  if (!s) return;
-  let c = null;
-  if (s.controle) {
-    try { c = s.controle(); }
-    catch (e) { c = { ok: false, tekst: 'de controle gaf een fout: ' + ((e && e.message) || e) }; }
-  }
-  const uitkomst = _bgUitkomst(c, !!gedwongen);
-  const opm = (c ? c.tekst : '') + (_BG.antwoord ? '  |  antwoord: ' + _BG.antwoord : '') +
-              (_BG.laatsteActie ? '  |  app deed: ' + _BG.laatsteActie : '');
-  // Het scherm terug naar zijn eigen plek in de ladder; de stap is klaar, dus
-  // het venster dat ervoor stond is dat ook.
-  if (s.opent === 'venster') {
-    try { _bgWijk(false); } catch (e) { console.warn('testrunscherm niet teruggezet in de ladder', e); }
-  }
-  _BG.gedaan.push({ id: s.id, titel: s.titel, t: _klok(), uitkomst: uitkomst, opm: opm });
-  plMarkeer('stap ' + (_BG.i + 1) + '/' + _BG.lijst.length + ' — ' + s.markering, uitkomst.toUpperCase() + ': ' + opm);
-  _BG.antwoord = null;
-
-  if (s.id === 'afronden') { begeleidAfronden('alle stappen doorlopen'); return; }
-  _BG.i++;
-  _bgBinnen();
-  _teken();
-}
-
-function begeleidOverslaan() { begeleidVolgende(true); }
-
-function begeleidPauze() {
-  if (!_BG.aan) return;
-  _BG.gepauzeerd = !_BG.gepauzeerd;
-  plMarkeer(_BG.gepauzeerd ? 'PAUZE' : 'HERVAT', _BG.gepauzeerd
-    ? 'de begeleide run staat stil; de ritwaarnemer loopt gewoon door'
-    : 'verder bij stap ' + (_BG.i + 1) + '/' + _BG.lijst.length);
-  _teken();
-}
-
-// Overal bereikbaar, en dat is de bedoeling: een rit die halverwege moet
-// stoppen levert een half verslag op, en dat is oneindig veel meer waard dan
-// een verloren rit. Schrijft altijd weg, ook als er nog niet gemeten is.
-function begeleidAfronden(reden) {
-  const laatste = _bgStap();
-  if (_BG.aan && laatste && laatste.id !== 'afronden')
-    _BG.gedaan.push({ id: laatste.id, titel: laatste.titel, t: _klok(), uitkomst: 'niet-bereikt',
-                      opm: 'de run is hier afgerond: ' + (reden || 'vroegtijdig afgerond') });
-  plMarkeer('BEGELEIDE RUN AFGEROND', (reden || 'afgerond') + ' — ' + _BG.gedaan.length + ' van ' + _BG.lijst.length + ' stappen doorlopen');
-  _BG.aan = false;
-  if (_BG.timer) { clearInterval(_BG.timer); _BG.timer = null; }
-  // Ook hier terug in de ladder: afronden kan midden in een stap die een
-  // venster geopend had, en dan blijft het scherm anders weggezakt.
-  try { _bgWijk(false); } catch (e) { console.warn('testrunscherm niet teruggezet bij het afronden', e); }
-  _teken();
-  try { testrunOpslaan(); }
-  catch (e) { console.warn('Verslag niet weggeschreven bij het afronden van de begeleide run', e); }
-}
-
-// Het stappenblok voor bovenin het verslag. Los van de meetblokken, want
-// startTestrun() wist _trLog en deze lijst moet dat overleven.
-function _bgVerslag() {
+/* De markeringen in het verslag. Stond tot 06-12-2026 in het blok van de
+   begeleide run; die is weg (het ritverslag vervangt hem), de markeringen
+   niet: de toeschouwer en de tankvraag zetten ze nog steeds. */
+function _markeringVerslag() {
   const r = [];
-  if (!_BG.gedaan.length && !_markeringen.length) return r;
-  r.push('DE BEGELEIDE RUN — WAT ER IS GEDAAN');
+  if (!_markeringen.length) return r;
+  r.push('MARKERINGEN (' + _markeringen.length + ')');
   r.push('────────────────────────────────────────────────');
-  if (_BG.gestart) r.push('Ronde: ' + ((_RONDES[_BG.soort] || {}).naam || _BG.soort) +
-    '. Gestart om ' + new Date(_BG.gestart).toLocaleTimeString('nl-NL') + ', ' +
-    _BG.gedaan.length + ' van ' + _BG.lijst.length + ' stappen doorlopen');
-  const merk = { 'gedaan': '  ok  ', 'gedaan-met-bezwaar': 'LETOP ', 'overgeslagen': 'OVERG ', 'niet-bereikt': '  --  ' };
-  _BG.gedaan.forEach(function (g, i) {
-    r.push('[' + g.t + ']' + (merk[g.uitkomst] || '  ·   ') + (i + 1) + '. ' + g.titel);
-    if (g.opm) r.push('                ' + g.opm);
+  _markeringen.forEach(function (m) {
+    r.push('[' + m.t + '] ' + m.tekst +
+      (m.kmh == null ? '' : '  [' + m.kmh + ' km/u' + (m.rpm == null ? '' : ', ' + m.rpm + ' tpm') + ']'));
+    if (m.opm) r.push('             ' + m.opm);
   });
-  const open = _BG.lijst.slice(_BG.gedaan.length).map(function (s) { return s.titel; });
-  if (open.length) { r.push(''); r.push('NIET MEER AAN TOEGEKOMEN: ' + open.join('; ')); }
-
-  /* WAT DEZE RONDE HEEFT OPGELEVERD (10-09-2026, #166). De aanleiding is de
-     telling van dat issue: zeven van de negen stappen dienden een issue dat al
-     dicht was, en niets werd daar rood van. Nu draagt elke stap zijn issues als
-     data, en sluit het verslag af met de vraag die ertoe doet — welke open
-     vragen zijn er met déze rit werkelijk gevoed, en welke niet? */
-  const gehaald = {}, gemist = {};
-  _BG.gedaan.forEach(function (g) {
-    const st = _STAPPEN.filter(function (s) { return s.id === g.id; })[0];
-    if (!st || !st.issues || !st.issues.length) return;
-    const naar = (g.uitkomst === 'gedaan') ? gehaald : gemist;
-    st.issues.forEach(function (q) { naar[q] = true; });
-  });
-  const lijst = function (o) { return Object.keys(o).sort().join(', '); };
-  r.push('');
-  r.push('WAT DEZE RONDE VOEDT: ' + (lijst(gehaald) || '(niets — geen enkele stap met een open vraag is gehaald)'));
-  if (lijst(gemist)) r.push('AANGERAAKT MAAR NIET BINNEN: ' + lijst(gemist));
-  if (_markeringen.length) {
-    r.push('');
-    r.push('MARKERINGEN (' + _markeringen.length + ')');
-    r.push('────────────────────────────────────────────────');
-    _markeringen.forEach(function (m) {
-      r.push('[' + m.t + '] ' + m.tekst +
-        (m.kmh == null ? '' : '  [' + m.kmh + ' km/u' + (m.rpm == null ? '' : ', ' + m.rpm + ' tpm') + ']'));
-      if (m.opm) r.push('             ' + m.opm);
-    });
-    r.push('(snelheid en toerental zijn de laatst bekende waarden op dat moment, niet per se een verse meting)');
-  }
+  r.push('(snelheid en toerental zijn de laatst bekende waarden op dat moment, niet per se een verse meting)');
   r.push('');
   return r;
 }
-
-// Het stappenpaneel bovenin het testrunscherm. Staat boven het meetlog, want
-// zolang de begeleide run loopt is dít waar je naar kijkt.
-function _bgTeken() {
-  if (!_BG.aan) return '';
-  const s = _bgStap();
-  if (!s) return '';
-  const knop = function (fn, tekst, kleur, rand) {
-    return '<button onclick="' + fn + '" style="background:' + (kleur || 'var(--sur2)') + ';color:' + (rand || 'var(--tx2)') +
-      ';border:1px solid ' + (rand || 'var(--bd)') + ';border-radius:8px;padding:9px 13px;font:700 12px var(--f);cursor:pointer">' + tekst + '</button>';
-  };
-  const veilig = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
-  let c = null;
-  if (s.controle) { try { c = s.controle(); } catch (e) { c = { ok: false, tekst: 'controle gaf een fout: ' + ((e && e.message) || e) }; } }
-
-  let h = '<div style="background:var(--sur);border:2px solid var(--ac);border-radius:12px;padding:13px 14px;margin-bottom:11px">';
-  h += '<div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">' +
-    '<span style="font:800 11px var(--f);color:var(--ac);letter-spacing:.5px">' +
-      veilig((_RONDES[_BG.soort] || {}).naam || _BG.soort).toUpperCase() +
-      ' — STAP ' + (_BG.i + 1) + ' VAN ' + _BG.lijst.length + '</span>' +
-    (_BG.gepauzeerd ? '<span style="font:800 11px var(--f);color:var(--or)">⏸ GEPAUZEERD</span>' : '') +
-    '<span style="margin-left:auto;font-size:11px;color:var(--tx3)">' + _markeringen.length + ' markering(en)</span></div>';
-  h += '<div style="font:800 15px var(--f);color:var(--tx);margin-bottom:5px">' + veilig(s.titel) + '</div>';
-  h += '<div style="font-size:12px;color:var(--tx3);line-height:1.6;margin-bottom:8px">' + veilig(s.waarom) + '</div>';
-  h += '<div style="background:var(--sur2);border-radius:8px;padding:9px 11px;font-size:12.5px;color:var(--tx);line-height:1.6;margin-bottom:9px">' +
-    '<b>Wat jij doet:</b> ' + veilig(s.wat) + '</div>';
-
-  if (s.leeft) {
-    let live = '';
-    try { live = s.leeft(); } catch (e) { live = 'de teller gaf een fout: ' + ((e && e.message) || e); }
-    h += '<div style="font:700 13px var(--f);color:var(--gn);margin-bottom:9px">' + veilig(live) + '</div>';
-  }
-  if (_BG.laatsteActie)
-    h += '<div style="font-size:12px;color:var(--tx2);margin-bottom:9px">↳ <b>de app deed:</b> ' + veilig(_BG.laatsteActie) + '</div>';
-  if (c)
-    h += '<div style="font-size:12px;color:' + (c.ok ? 'var(--gn)' : 'var(--or)') + ';margin-bottom:9px">' +
-      (c.ok ? '✓ ' : '⚠ ') + veilig(c.tekst) + '</div>';
-  if (s.keuzes) {
-    h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px">' +
-      s.keuzes.map(function (k, i) {
-        const gekozen = (_BG.antwoord === k);
-        return knop('begeleidAntwoord(' + i + ')', (gekozen ? '● ' : '○ ') + veilig(k), gekozen ? 'var(--ac)' : 'var(--sur2)', gekozen ? '#fff' : 'var(--tx2)');
-      }).join('') + '</div>';
-  }
-
-  h += '<div style="display:flex;gap:6px;flex-wrap:wrap">';
-  if (s.actie) h += knop('begeleidActie()', veilig(s.actie.label), 'var(--sur2)', 'var(--bl)');
-  h += knop('begeleidVolgende()', (s.knop || 'Volgende stap') + ' →', 'var(--ac)', '#fff');
-  h += knop('begeleidOverslaan()', 'Overslaan', 'var(--sur2)', 'var(--tx3)');
-  h += knop('begeleidPauze()', _BG.gepauzeerd ? '▶ Hervatten' : '⏸ Pauze', 'var(--sur2)', 'var(--or)');
-  h += knop("begeleidAfronden('vroegtijdig afgerond door de gebruiker')", '🏁 Nu afronden + verslag', 'var(--sur2)', 'var(--rd)');
-  h += '</div>';
-
-  // De stappenbalk eronder: wat is er geweest, en met welke uitkomst.
-  if (_BG.gedaan.length) {
-    const teken = { 'gedaan': '✓', 'gedaan-met-bezwaar': '⚠', 'overgeslagen': '⤼', 'niet-bereikt': '·' };
-    h += '<div style="margin-top:10px;font-size:11px;color:var(--tx3);line-height:1.7">' +
-      _BG.gedaan.map(function (g, i) { return (teken[g.uitkomst] || '·') + ' ' + (i + 1) + '. ' + veilig(g.titel); }).join('<br>') + '</div>';
-  }
-  h += '</div>';
-  return h;
-}
-
 
 // ══════════════════════════════════════════════════════════════════
 // SCHERM
@@ -4276,9 +3187,6 @@ function _trGroep(naam) {
 }
 
 function openTestrun() {
-  // De proeven alvast laden (#690); het scherm tekent opnieuw zodra ze er zijn.
-  laadProeven().then(function () { try { _teken(); } catch (e) { console.warn('Testrun: niet hertekend na het laden van de proeven', e); } },
-    function (e) { console.warn('Testrun: de proeven zijn niet geladen — blok 5 meldt dat als FOUT', e); });
   if (typeof isAdmin === 'function' && !(typeof magOntwikkelen === 'function' ? magOntwikkelen() : isAdmin())) { try { showToast('Alleen voor ontwikkelaars'); } catch(e){ /* stil: melding mag nooit de stroom breken */ } return; }
   let ov = document.getElementById('testrunOv');
   if (!ov) {
@@ -4294,16 +3202,13 @@ function openTestrun() {
         '<span style="font-size:11px;color:var(--tx3)">' + TESTRUN_VERSIE + '</span>' +
         '<button onclick="closeTestrun()" style="margin-left:auto;background:var(--sur2);color:var(--tx2);border:1px solid var(--bd);border-radius:8px;padding:7px 14px;font:600 12px var(--f);cursor:pointer">Sluiten</button>' +
       '</div>' +
-      // HET PANEEL VAN DE MEETKAMER KOMT HIER TUSSEN (#246). Het wordt door
-      // pidlane-meetkamer.js zelf ingehangen vóór #testrunBody, zodat de twee
-      // niet in hetzelfde element schrijven.
       // DE PRIMAIRE KNOP STAAT ALLEEN (#246). Er stonden er dertien op een
       // rij, allemaal even zwaar, vóór alles wat er te zien was — dus je
       // scrolde langs een muur om bij het antwoord te komen. Wat je in de auto
       // doet is één ding: een meetrit starten. De rest is gereedschap en zit
       // achter ⚙; niets is weg, het staat alleen niet meer vóór de vraag.
       '<div style="display:flex;gap:7px;flex-shrink:0;align-items:stretch">' +
-        '<button onclick="begeleidStart(\'rit\')" style="flex:1;background:var(--ac);color:#fff;border:0;border-radius:11px;padding:13px;font:700 14px var(--f);cursor:pointer">🧭 Meetrit</button>' +
+        '<button onclick="startTestrun()" style="flex:1;background:var(--ac);color:#fff;border:0;border-radius:11px;padding:13px;font:700 14px var(--f);cursor:pointer">▶ Alles meten</button>' +
         '<button onclick="testrunGereedschap()" id="trMeerBtn" title="Meer gereedschap" style="background:var(--sur2);color:var(--tx2);border:1px solid var(--bd);border-radius:11px;padding:13px 16px;font:700 14px var(--f);cursor:pointer">⚙</button>' +
       '</div>' +
       '<div id="trGereedschap" style="display:none;gap:7px;flex-wrap:wrap;flex-shrink:0">' +
@@ -4318,9 +3223,7 @@ function openTestrun() {
         // staat hier, zodat het geen ritminuten kost: de schermoordelen, het
         // logboek en de meetcontextvragen. Stilstaand op de parkeerplaats of
         // thuis op de bank.
-        _trKnop('begeleidStart(\'toestel\')', '📱 Toestelronde', 'var(--tx2)', 'var(--ac)', true) +
-        _trKnop('startTestrun()', '▶ Alles meten', 'var(--tx2)', 'var(--bd)') +
-        _trKnop('startTestrun({b5:true,b1:true,b4:true,b7:true,b11:true})', '⚡ Snel (zonder sweep)', 'var(--tx2)', 'var(--bd)') +
+        _trKnop('startTestrun({b1:true,b4:true,b7:true,b11:true})', '⚡ Snel (zonder sweep)', 'var(--tx2)', 'var(--bd)') +
         _trKnop('stopTestrun()', '■ Stop', 'var(--tx2)', 'var(--bd)') +
         _trGroep('Uitzoeken (minuten tot uren)') +
         // Blok 10 meet wat de verbinding KAN (vaste dichtheden, PLLoad buiten
@@ -4342,11 +3245,6 @@ function openTestrun() {
   }
   ov.style.display = 'flex';
   _teken();
-  // De meetkamer ververst zichzelf elke seconde zolang dit scherm open staat
-  // (#246). Ontbreekt de module, dan draait de testrun gewoon door zoals
-  // hiervoor — het paneel is een venster op de lus, geen onderdeel ervan.
-  try { if (window.PLMeetkamer) PLMeetkamer.start(); }
-  catch (e) { console.warn('De meetkamer is niet gestart — de testrun werkt verder normaal (#246)', e); }
 }
 // ══════════════════════════════════════════════════════════════════
 // BLOK 15 — DE DATAPUNTENKAART
@@ -4526,31 +3424,19 @@ function testrunGereedschap() {
 function closeTestrun() {
   const ov = document.getElementById('testrunOv');
   if (ov) ov.style.display = 'none';
-  // De tikker van de meetkamer moet mee uit: een verversing die doorloopt op
-  // een verborgen scherm kost accu en meet niets (#246).
-  try { if (window.PLMeetkamer) PLMeetkamer.stop(); }
-  catch (e) { console.warn('De meetkamer is niet gestopt — hij blijft dan ververen op een gesloten scherm (#246)', e); }
 }
 
 function _teken() {
   const box = document.getElementById('testrunBody');
   if (!box) return;
-  // Loopt er een begeleide run, dan staat die bovenaan: zolang je stappen aan
-  // het doorlopen bent is dát waar je naar kijkt, niet naar het meetlog.
-  let bg = '';
-  try { bg = _bgTeken(); } catch (e) { console.warn('Het stappenpaneel is niet getekend — de begeleide run loopt wel door', e); }
   if (!_trLog.length) {
-    if (bg) { box.innerHTML = bg; return; }
-    box.innerHTML = '<div style="background:var(--sur);border:1px solid var(--bd);border-radius:10px;padding:11px 13px;margin-bottom:9px">' +
-      '<div style="font-size:11px;font-weight:800;color:var(--tx3);letter-spacing:.4px;text-transform:uppercase;margin-bottom:6px">Waar deze run over gaat</div>' +
-      '<div style="font-size:13px;color:var(--tx);margin-bottom:6px">' + CAMPAGNE.titel + '</div>' +
-      '<ol style="margin:0;padding-left:18px;color:var(--tx2);font-size:12px;line-height:1.7">' +
-      CAMPAGNE.vragen.map(function (v) { return '<li>' + v + '</li>'; }).join('') + '</ol></div>' +
+    box.innerHTML = '<div style="background:var(--sur);border:1px solid var(--bd);border-radius:10px;padding:11px 13px;margin-bottom:9px;color:var(--tx2);font-size:12px;line-height:1.7">' +
+      'De testrun is een diagnose op verzoek: <b>▶ Alles meten</b> stuurt alles wat de app weet naar het logboek. Wat een rit moet beantwoorden, beantwoordt het ritverslag achteraf, zonder dat je iets hoeft te doen.</div>' +
       '<div style="color:var(--tx3);font-size:12px;line-height:1.7">De run overschrijft je PID-selectie tijdelijk en zet die daarna exact terug — ook als er iets misgaat. Alles is lezend; er gaat nooit een schrijfcommando naar de ECU.</div>';
     return;
   }
   const t = _telling();
-  let h = bg + '<div style="display:flex;gap:8px;margin-bottom:9px;font:700 12px var(--f)">' +
+  let h = '<div style="display:flex;gap:8px;margin-bottom:9px;font:700 12px var(--f)">' +
     '<span style="color:var(--gn)">' + t.ok + ' ok</span>' +
     '<span style="color:var(--rd)">' + t.fout + ' fout</span>' +
     '<span style="color:var(--or)">' + t.letop + ' let op</span>' +
@@ -4567,89 +3453,6 @@ function _teken() {
   }
   box.innerHTML = h;
 }
-
-// ══════════════════════════════════════════════════════════════════
-// DE CAMPAGNE — herschrijf dit blok bij elke update
-// ══════════════════════════════════════════════════════════════════
-// Dit is wat déze versie moet uitwijzen. Het staat bovenaan het logboek, zodat
-// achteraf duidelijk is welke vraag een run moest beantwoorden en of hij dat
-// deed. Vervang bij de volgende update de titel én de vragen.
-// Hoort bij _blok5() hierboven: daar staat de controle, hier de vraag.
-// Herschrijf ze samen.
-const CAMPAGNE = {
-  titel: 'RIT 06-12 — Krimpen aan den IJssel heen en terug: #667 met spoor in de log, #650 opstart, de kaart (#648), standen (#682), opstart (#627)',
-  // vragen is een getter (#690): de laatste regel komt uit de proevenlijst,
-  // en die wordt pas geladen als de testrun opent.
-  get vragen() { return this._vragen.concat([_dekkingRegel()]); },
-  _vragen: [
-    '── RIT 06-12: HEEN EN TERUG, ÉÉN STOP ────────',
-    'VOORAF. Verbind met de motor UIT en start daarna (#650, #627). Kies bij "wat kan deze rit": stoplicht, snelweg en stilstaan. Tankbeurten bijhouden staat aan (Mijn voertuigen → Profiel). Twee meetopdrachten draaien vanzelf: gaten in de snelheid (40) en de tankvraag (45).',
-    '#650 DE OPSTART. Opdracht 40 sloot op 28-11 binnen de band 0–4 s. Eén keer nog gesloten = punt 1 dicht. Staat er een gat, dan noemt het bewijs in Second opinion het moment (tS).',
-    '#667 + #773 DE TANKVRAAG. Bij de stop in Krimpen: contact uit, een minuut wachten, weer aan. Elke tankbeslissing staat nu als "📍 tankvraag: …" in de log: gesteld (peil voor → na), antwoord ja/nee met de geleerde drempel, of een sprong zónder vraag met de reden (onder de geleerde drempel, of het peil zakte terug). Kwam de vraag zonder te tanken: tik Nee. Plak na de rit de 📍 tankvraag-regels in #667.',
-    '#648 DE VOLLEDIGE KAART (bij de stop, contact aan). Vraag "Volledig in kaart" (tweede toestel als expert, of zelf). Plak daarna de regel "🗺 Volledige kaart klaar — … s (diep zoeken …)" en meld of er STOPPED of een herverbinding was.',
-    '#682 STANDEN (bij de stop). Grondig → een paar standen (deur, rem, versnelling, A/C). Deur open/dicht, rempedaal, schakelen: klopt het woord met wat je doet? Noteer bij een omgekeerde stand de code en de eenheid (yesno/noyes/onoff/offon).',
-    '#627 OPSTART TERUG. Bij het wegrijden in Krimpen: verbindt hij zonder vraag, opent de check niet nog eens (zelfde dag), en zoekt hij zelf als de motor nog niet loopt? Zet de wekker-vragen (Android-versie, verschijnt de handsfree) erbij als je ze ziet.',
-    '#534 / #537 / #538 ALS HET UITKOMT. Warm op de terugweg: Er is iets mis → Ik merk niets bijzonders. Plak "Wat de auto al wist" en de scanduur.',
-    '#775 DE SWEEP. Draai de testrun één keer na de rit: staat 22402B (accustroom) nog als FOUT op "62402B80"? Plak die regel; dan bepaal ik of één byte een LET OP wordt.',
-    '#772 BEKEND. Bij "📍 toestand: contact uit" staat nog het toerental van vóór het afzetten tussen haken. Geen fout van de toeschouwer; niet melden.',
-    '#691 LOOPT VANZELF. Na 20 min of meer vraagt hij bij de volgende start het accupercentage uit Android.',
-    '── WAAROM DEZE RONDE ────────',
-    'DE MEETCOACH ZEGT HOE VER JE BENT. Bovenaan: hoeveel proeven klaar en hoe ver de rit is. Daaronder "Stap 1 van 3" met Volgende ›, ☰ Kies uit lijst en ✕ Niet deze rit, en wat vanzelf meet met "nog 2:30". In de lijst: welke proeven niet bij deze rit passen, weggezette stappen terug, en ✎ Rit aanpassen (de ritklok loopt door). Een uur snelweg zonder Stoplichten aangevinkt = geen contact-uit-stap. Klopt "nog …" niet met wat je reed, of mis je een stap: plak de regel van blok 5 over de meetcoach.',
-    'GEEN MEETKAMER MEER NODIG. Bij verbinden vraagt Live één keer: hoe lang rij je, en wat kan deze rit (stoplicht, snelweg, helling, stilstaan). Daarna staat er bovenaan Live één actie tegelijk — doe hem als het kan, of tik Kan nu niet. Alle opdrachten laden vanzelf, hun sensoren lezen mee, en een uitkomst gaat bij verbreken of na een minuut contact uit vanzelf naar Second opinion. Een opstelling hoeft niet meer gekeurd: ongekeurd telt als auto, afkeuren kan achteraf. Sta je stil, dan vraagt de balk of hij de bus even mag hebben — alleen na Ja.',
-    'JE HOEFT NIETS MEER TE MARKEREN VOOR STILSTAND, RIJDEN, CONTACT OF HELLING. De toeschouwer ziet het zelf en zet de markering; de regel 🔭 in de meetkamer zegt wat hij zag. Een stuk zonder snelheid telt niet als stilstand.',
-    'DE MEETPROEVEN STAAN IN D1, NIET HIER. Nieuwe staan in meetproeven/ (gekeurd door plopdracht.js) en gaan via beheer.html → Meetopdrachten de tabel in; de helling (#463) en contact uit (#487) zijn er nu zo één.',
-    'DE VERBINDING IS KLAAR. Verbinding, snelheid, herverbinden en protocol werken: op 08-10 vijf diagnoses tegelijk op de CX-5, 0 fouten in het log (#394 dicht). Alle meetopdrachten in D1 staan op afgerond; de meetkamer is leeg tot er een nieuw issue komt.',
-    'VIER FOUT-REGELS GINGEN OVER DE TESTRUN ZELF, NIET OVER DE APP. De PID-sweep vroeg berekende waarden (CA..) en telefoonsensoren (TL..) aan de adapter en meldde dat daarna als fout; de proef van Slim visueel telde vijf weergaven terwijl telemetrie de zesde is; een vaste sensor die de PID-poort terecht opruimde (221E1C) heette FOUT; en de bulk-recorder las twee keer de klok, waardoor zijn etiket 1 ms voor zijn starttijd lag. Alle vier opgelost.',
-    '── WAT JE DOET ────────',
-    'NIETS BIJZONDERS. Rij zoals je rijdt. Draai de testrun pas als je iets vreemds ziet, en plak dan alleen de FOUT- en LET OP-regels.',
-    'EEN NIEUW PROBLEEM = EEN NIEUW ISSUE. Daar hoort dan één meetopdracht bij, met één vraag. Die verschijnt in de meetkamer; staat hij groen, dan verzend je hem.',
-    '── #457, OP DE GEWONE RIT ────────',
-    'RENDEMENT (CA10) REKENT PAS VANAF 5 KW. Stationair gaf 0162 een frictiewaarde en bij gas los stroomt er lucht zonder brandstof: dan schoot de verhouding naar 99 %. Blijft "Berekende PIDs … binnen hun bereik" toch FOUT, dan staan de bronwaarden van het hoogste punt er nu achter — plak die regel.',
-    'DE METER: EEN DIAGNOSE DIE SENSOREN AANZET IS GEEN KNIPPEREN MEER. De tik boekte zo\'n herbouw als "indeling"; nu als "selectie". Draai gerust weer meerdere diagnoses tijdens het rijden en kijk of "De meter van Slim visueel knippert niet" groen wordt.',
-    '── 9.0: DE WIZARD EN DE AI-STIP ────────',
-    'AI-STIP ONDERWEG. Op 5G stond er "AI niet bereikbaar" terwijl de AI werkte. Nu pas rood na twee mislukte pings op rij, en elk antwoord van de proxy zet hem terug. Zie je hem toch rood terwijl je dekking hebt: tik op de statusknop, wacht een halve minuut, en plak de regel "AI-proxy niet bereikbaar" uit het logboek.',
-    'KOPEN, MET DE AUTO ERBIJ. Tegel Kopen of verkopen → Ik wil hem kopen → kenteken. Kijk of "Wat we al weten" klopt met wat je van de auto weet (APK, NAP, terugroepactie, merk), en of de proefrittips iets zijn wat je echt kunt doen. Kies daarna een proefrit uit het plan: de uitslag hoort terug te komen in de koopcheck ("✅ Proefrit-data opgenomen").',
-    'MEER OVER DIT MODEL kost tegoed. Probeer het één keer en beoordeel of het iets toevoegt aan de merktabel — of dat de AI iets algemeens zegt.',
-    '── 9.1: HET ONDERZOEK KENT HET MERK ────────',
-    'VOLLEDIG ONDERZOEK MET EEN BEKEND MERK. Er is iets mis → Ik merk niets bijzonders (of een klacht). Bovenaan het plan hoort nu "Bij <merk> bekend: …" te staan, en de verdenkingen die daaruit komen dragen "bekend bij dit merk". Klopt die lijst met wat je van dit merk weet? Komen de vragen over een koude start (ketting) of het schakelen (DSG) als ze erbij horen — en blijven ze weg als ze er niet bij horen?',
-    'HET RAPPORT. Onderaan staat een blok "BEKEND BIJ DIT MERK": per punt bevestigd, uitgesloten, open of niet getoetst, en wat je zelf moet nakijken. Plak dat blok als iets niet klopt.',
-    'SENSOREN REGISTREREN IN DE WIZARD. Start een onderzoek uit de wizard: het scherm "Sensoren registreren" hoort niet meer te blijven hangen op sensoren met 0/10 (nog geen data).',
-    '── DE TOTAALCHECK: STILSTAND EN RIJDEN ────────',
-    'STILSTAND. Live → Brede controle → Start stilstand. Na ± een minuut haalt hij de foutcodes en zelftests op; daarna staat de uitslag per categorie. Wat klopt staat dicht; open staat alleen wat afwijkt, met een Focusmeting.',
-    'RIJDEN. Start rijden en rij gewoon weg — geen fases, geen route. Na zo’n anderhalve minuut boven 15 km/h hoort het scherm vanzelf naar de uitslag te gaan. Wijkt een sensor rijdend af en stilstaand niet, dan hoort de focusmeting rijdend te meten. Valt er op een gezonde CX-5 iets op, plak dan die categorie.',
-    '── #555–#559: DE WINTER ────────',
-    'DE BANNER. Op het startscherm hoort één keer "Het wordt kouder" te staan. Tik Profiel aanpassen: kies je plaats, je banden en je sproeiervloeistof, en bewaar. Daarna hoort de kaart drie dagen weer en hoogstens één advies te tonen. Komt de banner na een herstart terug, of klopt het weer niet met je weerapp: zet het in #556.',
-    'EEN KOUDE START MET SNELWEG. Start koud en rij minstens tien minuten snelweg. Blok 5 zegt of je auto zelf de buitentemperatuur (0146) geeft. Na een week ritten hoort Mijn voertuigen → Advies niets over de thermostaat te zeggen als je motor gewoon warm wordt; zegt hij het toch, plak dat advies in #558.',
-    '── #469: TANKEN HERKENNEN ────────',
-    'ZET HET AAN. Mijn voertuigen → je auto → Profiel → Tankbeurten bijhouden: aan. Het staat standaard uit.',
-    'TANK MET DE APP VERBONDEN, OF ERNA. Sta stil vóór het tanken (de app legt het peil vast), tank, en verbind daarna weer of laat hem verbonden. Komt de vraag "Getankt?" met een peil dat klopt met wat je dashboard zegt? Komt hij maar één keer? Komt hij nooit bij een helling of een bocht zonder tanken? Zo niet: plak het peil vóór en na uit de vraag in #469.',
-    '── #475: DE CONDITIESCORE ────────',
-    'ZET HEM AAN. Mijn voertuigen → je auto → Profiel → Conditiescore bijhouden: aan. Open het tabblad Conditie en vul één keer de laatste beurt in. Was dat te veel gedoe? Zet het in #475.',
-    'RIJ ZOALS ALTIJD. Na elke rit van minstens 3 km verzamelt de app trim, stationair, opwarmtijd en laadspanning. Na tien ritten telt de rijmeting mee. Springt de score tussen twee gewone ritten meer dan vijf punten? Plak "Waarom deze score" in #475: dan is een dode zone te krap.',
-    'MODE 06 TIJDENS EEN RIT. Lees één keer de monitortests terwijl de rit loopt: de missers horen in die rit mee te gaan. Staat er na de rit niets onder Ontstekingsmissers, dan kent je auto geen misfire-monitor in mode 06 (zeg dat in #475).',
-    '── DE VERSNELLING IN HYPERLANE ────────',
-    'SCHAKEL EN KIJK NAAR HET MIDDEN. Hyperlane, midden op Versnelling. Schakel rustig 2 → 3 → 4: het cijfer hoort binnen een seconde na het opkomen van de koppeling te kloppen. Staat er 2 s na het schakelen nog de oude, of flitst er tijdens het schakelen een verkeerde versnelling, plak dan blok 5 en zeg welke versnelling het was.',
-    'DE LAMPJES EN DE PIJL. Rustig optrekken: de lampjes lopen op en bij het zuinige schakelpunt (rond 2400 tpm, diesel 2000) knipperen ze en staat er een rode ▲ naast de versnelling. Vol gas schuift het punt naar vlak onder de rode streep. In de hoogste versnelling geen pijl. Leidt het af bij gewoon rijden, zeg dat.',
-    '── WAT DEZE RONDE NIET OPLOST ────────',
-    'HYBRIDE (#430, #452) heeft een hybride nodig; het analyserapport (#448) een analyse met AI, geparkeerd.'
-  ]
-};
-function _dekkingRegel() {
-  const d = _dekkingB5();
-  if (!d) return 'BLOK 5 DEKT DEZE RONDE: de proevenlijst wordt geladen\u2026';
-  return 'BLOK 5 DEKT DEZE RONDE: ' + d.join(', ') + '. Deze regel wordt uit de proevenlijst zelf afgeleid, niet met de hand bijgehouden \u2014 komt er een proef bij, dan staat hij hier vanzelf.';
-}
-
-
-
-
-
-
-
-
-
-
-
 // Nulstellen aan het begin van een rit, zodat blok 14 over DEZE rit gaat en
 // niet over alles sinds het opstarten van de app. Bewust een knop en geen
 // automatische haak aan "verbonden": dan zou elke herverbinding onderweg het
@@ -4686,108 +3489,12 @@ window.PLTestrunLive = {
   einde: _liveEinde,
   schema: LIVE_SCHEMA,
 
-  /* ── WAT DE MEETKAMER MAG LEZEN (#246, 18-09-2026) ───────────────
-     Het scherm dat de lus tekent heeft drie dingen nodig die hier binnen de
-     IIFE staan: welke issues deze ronde gedekt worden, wat er tot nu toe
-     geboekt is, en of er nog iets loopt.
-
-     Dit zijn UITLENINGEN en geen kopieën, en dat is het hele punt. De
-     meetkamer mag geen eigen lijstje issues bijhouden en geen eigen telling
-     van wat er goed ging — dat is exact de vorm die §11 en PIDLANE-WERK.md
-     de kop kostte: twee lijsten van hetzelfde die uit de pas lopen. Komt er
-     een proef bij in PROEVEN_B5, dan staat hij vanzelf op het scherm.
-
-     `proeven()` geeft alleen de METADATA terug, niet de proeffuncties: het
-     scherm moet ze tonen, niet draaien. Draaien doet blok 5. */
-  proeven: function () {
-    // Nog niet geladen: laden en nu een lege lijst; de meetkamer tekent elke
-    // tik opnieuw (#690). Dit is een weergave, geen oordeel.
-    if (!proevenGeladen()) { laadProeven().catch(function (e) { console.warn('Meetkamer: proeven niet geladen', e); }); return []; }
-    return proevenB5().map(function (p) { return { issue: p.issue, naam: p.naam, waarom: p.waarom }; });
-  },
   log: function () { return _trLog.slice(); },
-
-  /* ── HET LIVE OORDEEL VASTLEGGEN (19-09-2026) ────────────────────
-     De meetkamer meet de proeven al tijdens de rit, met dezelfde functie
-     waarmee blok 5 ze straks beoordeelt. Alleen bleef dat oordeel op het
-     scherm: alleen een volledige testrun schreef het weg.
-
-     Gemeten op 19-09: dertien opdrachten achter elkaar gekozen, van elk het
-     oordeel op het scherm gelezen, en in de logtabel stond er nul van terug —
-     alleen vijftien regels "Nieuwe sessie". Een rit waarvan de uitkomst
-     nergens staat, is een rit die je opnieuw moet doen, en de rit is hier de
-     schaarste (#257).
-
-     `oordeelNu()` is wat de knop moet tekenen, `verzend()` is wat hij doet.
-     Allebei lopen ze langs _verzendOpdracht(), dus het scherm bouwt geen
-     eigen payload en kan niet iets anders wegschrijven dan het verslag. */
-  oordeelNu: function () {
-    if (!window.PLOpdracht || typeof PLOpdracht.actief !== 'function')
-      return { o: null, vonnis: null, alVerzonden: false, reden: 'PLOpdracht ontbreekt' };
-    let o = null;
-    try { o = PLOpdracht.actief(); }
-    catch (e) { return { o: null, vonnis: null, alVerzonden: false, reden: 'de opdracht is niet te lezen: ' + ((e && e.message) || e) }; }
-    if (!o) return { o: null, vonnis: null, alVerzonden: false, reden: 'er is geen opdracht gekozen' };
-    let vonnis = null;
-    try { vonnis = PLOpdracht.oordeel(o, _stapGezet); }
-    catch (e) { return { o: o, vonnis: null, alVerzonden: false, reden: 'het oordeel is niet te vellen: ' + ((e && e.message) || e) }; }
-    return { o: o, vonnis: vonnis, alVerzonden: _opdrachtStempel(o, vonnis) === _verzonden[o.naam], reden: '' };
-  },
-
-  verzend: function () {
-    const nu = window.PLTestrunLive.oordeelNu();
-    if (!nu.vonnis) return { ok: false, reden: nu.reden || 'er valt niets te verzenden' };
-    if (nu.alVerzonden) return { ok: false, reden: 'deze uitkomst staat er al — er is niets veranderd sinds de vorige keer' };
-    try {
-      const t = _verzendOpdracht(nu.o, (PLOpdracht.herkomst() || {}));
-      return { ok: true, staat: t.vonnis.staat, reden: t.vonnis.reden, regels: t.uitslagen.length + 1 };
-    } catch (e) {
-      // Niet stil: een verzending die niet aankomt terwijl je denkt van wel,
-      // is precies de fout die deze knop moet wegnemen.
-      return { ok: false, reden: 'verzenden mislukt: ' + ((e && e.message) || e) };
-    }
-  },
-
-  /* ── ALLES WAT DEZE RIT AL BEANTWOORDT (#277) ─────────────────────
-     Per opdracht het oordeel, en of dat al in de tabel staat. Afgerond is
-     gesloten of bevinding; "nog niet" is geen antwoord en gaat niet mee. */
-  oordeelAlle: function () {
-    if (!window.PLOpdracht || typeof PLOpdracht.oordeelAlle !== 'function') return [];
-    let alle = [];
-    try { alle = PLOpdracht.oordeelAlle(_stapGezet); }
-    catch (e) { console.warn('Testrun: de opdrachten konden niet samen beoordeeld worden (#277)', e); return []; }
-    return alle.map(function (r) {
-      const v = r.vonnis;
-      const af = !!v && (v.staat === 'gesloten' || v.staat === 'bevinding');
-      return { id: r.id, naam: r.naam, o: r.opdracht, vonnis: v, afgerond: af,
-               alVerzonden: !!v && _opdrachtStempel(r.opdracht, v) === _verzonden[r.opdracht.naam] };
-    });
-  },
-
-  verzendAlle: function () {
-    const klaar = window.PLTestrunLive.oordeelAlle().filter(function (r) { return r.afgerond && !r.alVerzonden; });
-    if (!klaar.length) return { ok: false, aantal: 0, reden: 'er is niets afgerond dat nog niet verzonden is' };
-    const uit = [];
-    klaar.forEach(function (r) {
-      try {
-        const t = _verzendOpdracht(r.o, { id: r.id, naam: r.naam });
-        uit.push({ naam: r.naam, staat: t.vonnis.staat });
-      } catch (e) {
-        // Niet stil: één opdracht die niet weggaat mag de rest niet tegenhouden,
-        // maar moet wel gezien worden.
-        console.warn('Testrun: "' + r.naam + '" is niet verzonden (#277)', e);
-        uit.push({ naam: r.naam, staat: 'mislukt', reden: (e && e.message) || String(e) });
-      }
-    });
-    const mis = uit.filter(function (u) { return u.staat === 'mislukt'; });
-    return { ok: mis.length === 0, aantal: uit.length - mis.length, opdrachten: uit,
-             reden: mis.length ? mis.length + ' niet verzonden: ' + mis.map(function (u) { return u.naam; }).join(', ') : '' };
-  },
 
   laadProeven: laadProeven,
   nieuweSessie: nieuweSessie,
   bezig: function () { return !!_trBezig; },
-  campagne: function () { return CAMPAGNE.titel; }
+  markeringen: markeringen
 };
 
 window.openTestrun = openTestrun;
@@ -4800,13 +3507,6 @@ window.stopTestrun = stopTestrun;
 window.testrunOpslaan = testrunOpslaan;
 window.testrunTekst = testrunTekst;
 window.plMarkeer = plMarkeer;
-window.begeleidStart = begeleidStart;
-window.begeleidVolgende = begeleidVolgende;
-window.begeleidOverslaan = begeleidOverslaan;
-window.begeleidActie = begeleidActie;
-window.begeleidAntwoord = begeleidAntwoord;
-window.begeleidPauze = begeleidPauze;
-window.begeleidAfronden = begeleidAfronden;
 // Bewust naar buiten voor test-begeleid.js: de stappenlijst en de
 // overgangsregel zijn de twee dingen die zonder browser te toetsen zijn, en
 // een stappenmachine die niet getoetst wordt slaat straks stil een stap over.
@@ -4815,34 +3515,9 @@ window.begeleidAfronden = begeleidAfronden;
 // wordt verliest bij de eerste opruimactie stil een entry.
 window.PLBlok5 = {
   proeven: function () { return proevenB5().map(function (p) { return { issue: p.issue, naam: p.naam, waarom: p.waarom, proef: p.proef }; }); },
-  // In de app eerst laden (#690); in een zandbak staat hij er al.
   laad: function () { return laadProeven(); },
-  dekking: _dekkingB5,
-  // CAMPAGNE hoort er hier bij en niet als eigen export: de enige vraag die de
-  // test erover stelt is of de dekkingsregel dáár uit dezelfde lijst komt.
-  campagne: function () { return CAMPAGNE; }
+  dekking: _dekkingB5
 };
 
-window.PLBegeleid = {
-  stappen: function () { return _STAPPEN; },
-  // De rondes en de filterregel erbij (#166): dat een ritronde niets
-  // stilstaands meesleept is de hele winst, en die hoort getoetst te worden
-  // in plaats van beloofd.
-  rondes: function () { return Object.keys(_RONDES); },
-  lijst: _bgLijst,
-  // De oogstpoort los, zodat test-begeleid.js hem op een nagemaakte ritstand
-  // kan draaien zonder browser en zonder auto.
-  oogst: _ritOogst,
-  // De meet-PIDs erbij sinds 6.5. Ze staan hier niet voor de app maar voor
-  // test-begeleid.js: welke sensoren een rit moet aanzetten is een afspraak met
-  // de issues (#19 de raildruk, #40 de twee bytelengtes), en zo'n afspraak die
-  // alleen in een array staat verdwijnt bij de eerste opruimactie zonder dat
-  // iets rood wordt.
-  ritPids: function () { return RIT_PIDS.slice(); },
-  stand: function () { return { aan: _BG.aan, i: _BG.i, gepauzeerd: _BG.gepauzeerd, gedaan: _BG.gedaan.slice() }; },
-  markeringen: markeringen,
-  _uitkomst: _bgUitkomst,
-  _verslag: _bgVerslag
-};
 
 })();

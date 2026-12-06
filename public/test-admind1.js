@@ -1,16 +1,12 @@
 // ══════════════════════════════════════════════════════════════════
-// test-admind1.js — /admin/d1: overzicht, rit, SQL-console, meetopdrachten
+// test-admind1.js — /admin/d1: overzicht, rit, SQL-console
 // ──────────────────────────────────────────────────────────────────
 // WAAROM APART VAN test-adminbron-d1.js. Die test gaat over één bron als
-// lijst (/admin/tabel). Dit gaat over de database als geheel, en over twee
-// dingen met een eigen gevaar:
-//   - de SQL-console belooft alleen te lezen. Die belofte rust op twee
-//     lagen, en elke laag wordt hier apart onderuitgehaald om te zien dat de
-//     andere dan nog houdt;
-//   - een meetopdracht aanzetten zet de rest uit. Op 22-09-2026 stonden er
-//     negen aan en won de verkeerde (schema.sql). De scherpste toets is dus
-//     niet "staat er één aan" maar "krijgt de APP daarna deze", en daarvoor
-//     wordt de echte leesroute van de app uit worker.js geknipt.
+// lijst (/admin/tabel). Dit gaat over de database als geheel, en over de
+// SQL-console: die belooft alleen te lezen. Die belofte rust op twee lagen,
+// en elke laag wordt hier apart onderuitgehaald om te zien dat de andere dan
+// nog houdt. (De meetopdrachten zijn op 06-12-2026 vervangen door de
+// ritvragen; die toetst test-ritvragen.js.)
 //
 // DE NEP-D1 IS ECHTE SQLITE uit schema.sql, net als in test-adminbron-d1.js:
 // een zelfgebouwde nabouw zou accepteren wat ík acceptabel vind.
@@ -47,10 +43,8 @@ function knip(vanAnker, totAnker, wat) {
 // Van de adminbronnen (d1Id staat daar) tot en met de nieuwe route.
 const src = knip('var ADMIN_BRONNEN = {', '__name(handleAdminD1Post', 'het /admin/d1-blok');
 const kolSrc = knip('var _d1Kolommen = ', '__name(d1Kolommen, "d1Kolommen");', 'd1Kolommen()');
-// De leesroute van de app. Niet nagebouwd: de vraag is wat de APP krijgt.
 // Het logarchief (01-10-2026): de routes archief/archiveer roepen het aan.
 const archSrc = knip('// ── Het logarchief (01-10-2026)', '// ── De dagelijkse logronde (#260)', 'logArchiveren()');
-const appSrc = knip('// ── DE KEURING VAN EEN OPSTELLING (23-10-2026)', '__name(handleOpdracht, "handleOpdracht");', 'handleOpdracht()');
 
 /* Het D1-oppervlak dat deze routes raken: prepare/bind/all/first/run en
    batch(). batch() draait in één transactie, zoals D1 belooft. */
@@ -83,7 +77,6 @@ function bouw(opties) {
   const o = opties || {};
   const db = new DatabaseSync(':memory:');
   db.exec(schemaTekst);
-  if (o.zonderOpdrachten) db.exec('DROP TABLE meetopdrachten');
   const staat = { sqls: [] };
   const kolBlok = new Function(kolSrc + '\nreturn { d1Kolommen, D1_NAAM_OK };')();
   const omg = {
@@ -103,16 +96,15 @@ function bouw(opties) {
     d1Kolommen: kolBlok.d1Kolommen,
     D1_NAAM_OK: kolBlok.D1_NAAM_OK
   };
-  const code = (o.bewerk ? o.bewerk(src) : src) + '\n' + archSrc + '\n' + appSrc;
+  const code = (o.bewerk ? o.bewerk(src) : src) + '\n' + archSrc;
   const maak = new Function(...Object.keys(omg),
-    code + '\nreturn { get: handleAdminD1Get, post: handleAdminD1Post, app: handleOpdracht, probleem: d1SqlProbleem };');
+    code + '\nreturn { get: handleAdminD1Get, post: handleAdminD1Post, probleem: d1SqlProbleem };');
   const api = maak(...Object.values(omg));
   const env = { LOGDB: o.geenDb ? null : maakD1(db, staat) };
   return {
     db, staat, api,
     get: (qs) => api.get({ url: 'https://w.dev/admin/d1?' + qs, headers: { get: () => '' } }, env),
-    post: (body) => api.post({ json: async () => body, headers: { get: () => '1.2.3.4' } }, env),
-    app: () => api.app({ url: 'https://w.dev/airtable/opdracht', headers: { get: () => '' } }, env)
+    post: (body) => api.post({ json: async () => body, headers: { get: () => '1.2.3.4' } }, env)
   };
 }
 
@@ -125,7 +117,6 @@ function vulLog(db, rijen) {
 }
 const T = (d) => new Date(Date.now() - d * 864e5).toISOString();
 const telLog = (db) => db.prepare('SELECT COUNT(*) AS n FROM logregels').get().n;
-const actieve = (db) => db.prepare('SELECT id FROM meetopdrachten WHERE Actief = 1').all().map((x) => x.id);
 
 (async function () {
 
@@ -211,8 +202,6 @@ const actieve = (db) => db.prepare('SELECT id FROM meetopdrachten WHERE Actief =
         SessionId: i % 3 ? 'rit-' + (i % 5) : null, AppVersion: '6.' + (i % 3), onbekend: i === 7 ? '{"Nieuw":1}' : null,
         Outcome: i === 9 ? 'gesloten' : null });
     vulLog(t.db, rijen);
-    t.db.prepare("INSERT INTO meetopdrachten (Naam, Actief, Gewijzigd, Opdracht) VALUES ('a',1,?, '{}'), ('b',1,?, '{}'), ('c',0,?, '{}')")
-      .run(T(1), T(0), T(2));
     const r = await t.get('actie=overzicht&dagen=30');
     const L = r.body.log || {};
     toets('totaal is de hele tabel', L.totaal === 260, JSON.stringify(L.totaal));
@@ -226,25 +215,13 @@ const actieve = (db) => db.prepare('SELECT id FROM meetopdrachten WHERE Actief =
     toets('uitkomsten worden geteld', L.uitkomsten === 1);
     toets('de meest voorkomende fout staat bovenaan', (L.topFouten || [])[0] && L.topFouten[0][0] === 'NO DATA op 010C');
     const namen = (r.body.tabellen || []).map((x) => x.naam);
-    toets('tabellen én views staan erin', ['logregels', 'meetopdrachten', 'sessies', 'bevindingen'].every((x) => namen.indexOf(x) >= 0),
+    toets('tabellen én views staan erin', ['logregels', 'sessies', 'bevindingen'].every((x) => namen.indexOf(x) >= 0),
       JSON.stringify(namen));
     const lg = (r.body.tabellen || []).find((x) => x.naam === 'logregels') || {};
     toets('met rijen, kolommen en indexen', lg.rijen === 260 && lg.kolommen.length > 20 && lg.indexen.indexOf('idx_log_sessie') >= 0,
       JSON.stringify({ r: lg.rijen, k: (lg.kolommen || []).length, i: lg.indexen }));
-    toets('twee actieve opdrachten worden als twee gemeld', r.body.opdrachten && r.body.opdrachten.actief.length === 2,
-      JSON.stringify(r.body.opdrachten));
     toets('en er staan geen fouten in', (r.body.fouten || []).length === 0, JSON.stringify(r.body.fouten));
   }
-  {
-    const t = bouw({ zonderOpdrachten: true });
-    vulLog(t.db, [{ ontvangen: T(0), Message: 'x' }]);
-    const r = await t.get('actie=overzicht');
-    toets('zonder meetopdrachten-tabel blijft het logdeel staan', r.body.ok === true && r.body.log && r.body.log.totaal === 1,
-      JSON.stringify(r.body).slice(0, 200));
-    toets('en de ontbrekende tabel staat als fout benoemd, niet stil weg',
-      (r.body.fouten || []).some((f) => /meetopdrachten/.test(f)), JSON.stringify(r.body.fouten));
-  }
-
   // ── 5. één rit ────────────────────────────────────────────────────
   console.log('\n5. Een rit komt compleet en in ontvangstvolgorde terug');
   {
@@ -263,59 +240,6 @@ const actieve = (db) => db.prepare('SELECT id FROM meetopdrachten WHERE Actief =
     toets('zonder SessionId: 400', leeg.status === 400, JSON.stringify(leeg.body));
     const zoek = await t.get('actie=rit&sessie=' + encodeURIComponent("rit-A' OR '1'='1"));
     toets('de SessionId gaat als parameter mee', zoek.body.aantal === 0, JSON.stringify(zoek.body).slice(0, 120));
-  }
-
-  // ── 6. meetopdrachten ─────────────────────────────────────────────
-  console.log('\n6. Een opdracht aanzetten zet de rest uit — en de app krijgt dan déze');
-  {
-    const t = bouw();
-    t.db.prepare("INSERT INTO meetopdrachten (Naam, Actief, Gewijzigd, Opdracht) VALUES ('oud1',1,?,'{\"schema\":2}'), ('oud2',1,?,'{\"schema\":2}'), ('rust',0,?,'{\"schema\":2}')")
-      .run('2026-09-22T10:00:00.000Z', '2026-09-22T10:00:00.000Z', '2026-09-20T10:00:00.000Z');
-    // De opdracht die we aanzetten is met opzet de OUDSTE. Wint hij daarna,
-    // dan komt dat door de route en niet doordat hij toch al de nieuwste was.
-    const r = await t.post({ actie: 'opdracht-activeer', id: 3 });
-    toets('activeren slaagt', r.body.ok === true, JSON.stringify(r.body));
-    toets('er staat daarna precies één aan', actieve(t.db).join() === '3', JSON.stringify(actieve(t.db)));
-    toets('en het antwoord zegt hoeveel er uitgingen', r.body.uitgezet === 2, JSON.stringify(r.body.uitgezet));
-    const app = await t.app();
-    toets('de leesroute van de app geeft nu déze opdracht', app.body.id === '3' && !app.body.meer, JSON.stringify(app.body).slice(0, 160));
-
-    const nieuw = await t.post({ actie: 'opdracht-nieuw', velden: { Naam: 'MAF warm', Reden: '#232', Opdracht: '{"schema":2}', Actief: true } });
-    toets('een nieuwe actieve opdracht krijgt een id', nieuw.body.ok === true && /^\d+$/.test(nieuw.body.id), JSON.stringify(nieuw.body));
-    toets('en neemt het over: weer precies één aan', actieve(t.db).join() === nieuw.body.id, JSON.stringify(actieve(t.db)));
-    toets('de app volgt', (await t.app()).body.id === nieuw.body.id);
-
-    const stil = await t.post({ actie: 'opdracht-nieuw', velden: { Naam: 'klad', Opdracht: '{}' } });
-    toets('een nieuwe zonder Actief blijft uit en laat de actieve staan',
-      stil.body.ok === true && actieve(t.db).join() === nieuw.body.id, JSON.stringify(actieve(t.db)));
-
-    const uit = await t.post({ actie: 'opdracht-uit', id: Number(nieuw.body.id) });
-    toets('uitzetten laat er nul over', uit.body.ok === true && actieve(t.db).length === 0);
-    toets('en de app krijgt dan geen opdracht', (await t.app()).body.opdracht === null);
-  }
-  {
-    const t = bouw();
-    t.db.prepare("INSERT INTO meetopdrachten (Naam, Actief, Gewijzigd, Opdracht) VALUES ('a',0,'2026-09-01T00:00:00.000Z','{}')").run();
-    const b = await t.post({ actie: 'opdracht-bewaar', id: 1, velden: { Opdracht: '{"schema":2,"naam":"x"}', Notitie: 'eerst koud' } });
-    const rij = t.db.prepare('SELECT * FROM meetopdrachten WHERE id = 1').get();
-    toets('bewaren schrijft de velden', b.body.ok === true && rij.Notitie === 'eerst koud' && /"x"/.test(rij.Opdracht), JSON.stringify(b.body));
-    toets('en zet Gewijzigd zelf — de app kiest op die tijd', rij.Gewijzigd > '2026-09-01T00:00:00.000Z', rij.Gewijzigd);
-    for (const [velden, wat] of [
-      [{ Actief: 1 }, 'Actief (dan staan er twee aan)'],
-      [{ Gewijzigd: '2099-01-01' }, 'Gewijzigd (dan kies je stil welke rijdt)'],
-      [{ id: 9 }, 'het id'],
-      [{ Opdracht: 'x'.repeat(8193) }, 'een opdracht die de app niet leest (>8192)'],
-      [{ Naam: '' }, 'een lege naam']
-    ]) {
-      const r = await t.post({ actie: 'opdracht-bewaar', id: 1, velden });
-      toets('geweigerd bij bewaren: ' + wat, r.status === 400, JSON.stringify(r.body));
-    }
-    const na = t.db.prepare('SELECT Actief FROM meetopdrachten WHERE id = 1').get();
-    toets('en er is niets van doorgekomen', na.Actief === 0);
-    const geen = await t.post({ actie: 'opdracht-activeer', id: 99 });
-    toets('een onbekend id: 404, niets gewijzigd', geen.status === 404 && actieve(t.db).length === 0, JSON.stringify(geen.body));
-    const half = await t.post({ actie: 'opdracht-nieuw', velden: { Naam: 'zonder tekst' } });
-    toets('een nieuwe zonder opdrachttekst wordt geweigerd', half.status === 400, JSON.stringify(half.body));
   }
 
   // ── 7. de poort ───────────────────────────────────────────────────

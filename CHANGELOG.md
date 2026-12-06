@@ -10,6 +10,15 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 06-12-2026 — Ritverslag en ritvragen vervangen meetopdrachten, meetcoach, meetkamer en campagne
+ ═════════════════════════════════════════════════════
+   • Nieuw: pidlane-ritverslag.js neemt elke beheerdersrit op en stuurt hem gzip naar /rit/verslag (5 min, verbergen, eind)
+   • worker.js: verslag in R2 + D1 (ritverslag, rit_antwoord), RITVRAGEN beoordeeld bij elke upload, ruw na 30 d weg
+   • beheer.html: tabblad Ritvragen; Meetopdrachten en Second opinion weg
+   • Weg: pidlane-opdracht/meetkamer/meetcoach.js, plopdracht.js, meetproeven/, CAMPAGNE, de begeleide rit
+   • Testrun blijft als diagnose op verzoek, zonder blok 5; blok 5 draait in CI (bproef-blok5.js)
+
+ ═════════════════════════════════════════════════════
  06-12-2026 — Tankvraag laat een spoor na (#773); campagne voor de rit van 06-12
  ═════════════════════════════════════════════════════
    • PLTank.peilTik() geeft `geen` terug bij een sprong zonder vraag: reden 'geleerd' of 'teruggezakt'
