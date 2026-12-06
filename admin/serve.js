@@ -28,15 +28,11 @@ const path = require('path');
 
 const MAP = __dirname;
 const POORT = Number(process.env.PORT || 8788);
-// Wat er buiten deze map mag. Precies twee bestanden, bij naam: de keurder van
-// de meetopdrachten en de PID-tabel die hij raadpleegt. beheer.html laadt ze
-// als ../public/…, zodat de pagina keurt met dezelfde witte lijst als de app.
-// Een kopie in admin/ zou een tweede lijst zijn die uit de pas gaat lopen; de
-// hele map public/ openzetten zou meer serveren dan de pagina nodig heeft.
-const BUITEN = {
-  '/public/pidlane-data.js': path.join(MAP, '..', 'public', 'pidlane-data.js'),
-  '/public/pidlane-opdracht.js': path.join(MAP, '..', 'public', 'pidlane-opdracht.js')
-};
+// Wat er buiten deze map mag: niets meer. Tot 06-12-2026 laadde beheer.html
+// de keurder van de meetopdrachten en de PID-tabel uit public/; de
+// meetopdrachten zijn vervangen door de ritvragen, die de Worker beoordeelt.
+// De lijst blijft, leeg, zodat een volgende uitzondering bij naam moet.
+const BUITEN = {};
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
