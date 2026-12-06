@@ -292,16 +292,16 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
     console.log('\n8. Ritvragen: elke stand met zijn kleur, en een rit opent');
     await app.ev('toon("ritvragen")');
     await rust(700);
-    toets('vier vragen in de tabel', await app.ev('document.querySelectorAll("#ritVragen tbody tr").length') === 4);
-    const kl = await app.ev(`Array.from(document.querySelectorAll('#ritVragen tbody tr')).map(r => r.cells[2].querySelector('.pill').className + ':' + r.cells[2].textContent).join(' | ')`);
+    toets('vier vragen in de tabel', await app.ev('document.querySelectorAll("#rvVragen tbody tr").length') === 4);
+    const kl = await app.ev(`Array.from(document.querySelectorAll('#rvVragen tbody tr')).map(r => r.cells[2].querySelector('.pill').className + ':' + r.cells[2].textContent).join(' | ')`);
     toets('klaar is groen, tegenbewijs rood', /p-ok[^|]*klaar/.test(kl) && /p-uit[^|]*tegenbewijs/.test(kl) && !/p-ok[^|]*tegenbewijs/.test(kl), kl);
-    toets('wat de app vraagt staat bij de vraag', await app.ev('/app vraagt: Open de volledige kaart/.test(document.getElementById("ritVragen").textContent)'));
-    toets('twee ritten, de oude met ruw weg', await app.ev('document.querySelectorAll("#ritRitten tbody tr").length') === 2 &&
-      await app.ev('/weg/.test(document.querySelectorAll("#ritRitten tbody tr")[1].textContent)'));
-    await app.ev('document.querySelector("#ritRitten tbody tr button").click()');
+    toets('wat de app vraagt staat bij de vraag', await app.ev('/app vraagt: Open de volledige kaart/.test(document.getElementById("rvVragen").textContent)'));
+    toets('twee ritten, de oude met ruw weg', await app.ev('document.querySelectorAll("#rvRitten tbody tr").length') === 2 &&
+      await app.ev('/weg/.test(document.querySelectorAll("#rvRitten tbody tr")[1].textContent)'));
+    await app.ev('document.querySelector("#rvRitten tbody tr button").click()');
     await rust(500);
-    toets('een rit openen toont zijn antwoorden', await app.ev('document.querySelectorAll("#ritDetail tbody tr").length') === 3,
-      await app.ev('document.getElementById("ritDetail").textContent.slice(0, 200)'));
+    toets('een rit openen toont zijn antwoorden', await app.ev('document.querySelectorAll("#rvDetail tbody tr").length') === 3,
+      await app.ev('document.getElementById("rvDetail").textContent.slice(0, 200)'));
 
     // ── 9. de statuskaart liegt niet in oefenmodus ──────────────
     console.log('\n9. In oefenmodus staat er geen groene vink');

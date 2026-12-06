@@ -300,7 +300,7 @@
           <button class="btn-pri btn-sm" onclick="toon('klanten');document.getElementById('nkEmail').focus()">➕ Klant aanmaken</button>
           <button class="btn-pri btn-sm" onclick="toon('codes')">🎟️ Codes genereren</button>
           <button class="btn-sec btn-sm" onclick="toon('logboek');logLaden()">📜 Logboek ophalen</button>
-          <button class="btn-sec btn-sm" onclick="toon('ritvragen');ritLaden()">🚗 Ritvragen</button>
+          <button class="btn-sec btn-sm" onclick="toon('ritvragen');rvLaden()">🚗 Ritvragen</button>
           <button class="btn-sec btn-sm" onclick="toon('database');$('sqlVraag').focus()">🧮 SQL-console</button>
           <button class="btn-sec btn-sm" onclick="toon('bronnen');bronnenControleren()">🌐 Bronnen controleren</button>
           <button class="btn-sec btn-sm" onclick="toon('gereedschap');opruimBekijken()">🧹 Verwijderwachtrij</button>
@@ -699,23 +699,23 @@
     <div class="paneel" id="p-ritvragen">
       <div class="card">
         <div class="card-kop"><h2>🚗 Ritvragen</h2>
-          <div class="bar"><button class="btn-sec btn-sm" onclick="ritLaden()">↻ Herladen</button></div></div>
+          <div class="bar"><button class="btn-sec btn-sm" onclick="rvLaden()">↻ Herladen</button></div></div>
         <details class="uitleg"><summary>Hoe een vraag beantwoord raakt</summary><div class="body">
           Je hoeft niets te starten. Rij je als beheerder, dan neemt de app de rit op en stuurt hem
           elke vijf minuten en aan het eind naar de Worker. Die legt <b>elke</b> vraag onder elke rit:
           <b>beantwoord</b>, <b>tegenbewijs</b>, <b>niet gezien</b> (de rit had niet wat de vraag nodig
           heeft) of <b>beoordelen</b> (er is iets, maar het oordeel is aan jou). Een vraag staat op
-          <b>klaar</b> na <span id="ritKlaarNa">2</span> ritten met antwoord en geen later tegenbewijs.
+          <b>klaar</b> na <span id="rvKlaarNa">2</span> ritten met antwoord en geen later tegenbewijs.
           Heeft een vraag iets nodig wat je niet vanzelf doet, dan vraagt de app dat één keer per rit,
-          als je stilstaat. Het ruwe verslag blijft <span id="ritRuwDagen">30</span> dagen in R2.
+          als je stilstaat. Het ruwe verslag blijft <span id="rvRuwDagen">30</span> dagen in R2.
         </div></details>
-        <div id="ritMsg" class="msg"></div>
-        <div id="ritVragen" style="margin-top:8px"><div class="leeg">Nog niet geladen.</div></div>
+        <div id="rvMsg" class="msg"></div>
+        <div id="rvVragen" style="margin-top:8px"><div class="leeg">Nog niet geladen.</div></div>
       </div>
       <div class="card">
         <div class="card-kop"><h2>Laatste ritten</h2></div>
-        <div id="ritRitten"><div class="leeg">Nog niet geladen.</div></div>
-        <div id="ritDetail" style="margin-top:8px"></div>
+        <div id="rvRitten"><div class="leeg">Nog niet geladen.</div></div>
+        <div id="rvDetail" style="margin-top:8px"></div>
       </div>
     </div>
 
@@ -1641,7 +1641,7 @@ function toon(naam){
   window.scrollTo(0, 0);
   // Pas ophalen als je er komt: wie alleen een saldo komt bijboeken hoeft
   // er niet op te wachten.
-  if(naam === 'ritvragen' && !RIT.geladen && TOKEN) ritLaden();
+  if(naam === 'ritvragen' && !RV.geladen && TOKEN) rvLaden();
   if(naam === 'database' && !RITTEN.length && TOKEN) rittenLaden();
   if(naam === 'bronnen' && !BRON.geladen && TOKEN) bronnenLaden();
 }
@@ -1689,7 +1689,7 @@ function logout(){
 function allesHerladen(){
   checkStatus(); loadConfig(); loadKlanten(); loadCodes(); loadUsers(); d1Laden();
   if(LOG_RIJEN.length) logLaden();
-  if(RIT.geladen) ritLaden();
+  if(RV.geladen) rvLaden();
   if(RITTEN.length) rittenLaden();
   toast('Alles opnieuw opgehaald');
 }
@@ -3080,47 +3080,47 @@ function sqlCsv(){
    niet hier — een tweede beoordeling op deze pagina zou een tweede waarheid
    zijn. Wat je hier ziet is precies wat de Worker bij de upload vond.
    ═══════════════════════════════════════ */
-let RIT = { geladen:false, vragen:[], ritten:[] };
-const RIT_STAND = { klaar:['p-ok','✓ klaar'], open:['p-wacht','open'], tegenbewijs:['p-uit','✗ tegenbewijs'], beoordelen:['p-wacht','beoordelen'] };
-const RIT_UITKOMST = { beantwoord:['p-ok','beantwoord'], tegenbewijs:['p-uit','tegenbewijs'], 'niet-gezien':['p-uit','niet gezien'], beoordelen:['p-wacht','beoordelen'] };
-function ritPil(tabel, k){ const x = tabel[k] || ['p-wacht', k || '—']; return '<span class="pill ' + x[0] + '">' + esc(x[1]) + '</span>'; }
-async function ritLaden(){
-  const m = $('ritMsg');
+let RV = { geladen:false, vragen:[], ritten:[] };
+const RV_STAND = { klaar:['p-ok','✓ klaar'], open:['p-wacht','open'], tegenbewijs:['p-uit','✗ tegenbewijs'], beoordelen:['p-wacht','beoordelen'] };
+const RV_UITKOMST = { beantwoord:['p-ok','beantwoord'], tegenbewijs:['p-uit','tegenbewijs'], 'niet-gezien':['p-uit','niet gezien'], beoordelen:['p-wacht','beoordelen'] };
+function rvPil(tabel, k){ const x = tabel[k] || ['p-wacht', k || '—']; return '<span class="pill ' + x[0] + '">' + esc(x[1]) + '</span>'; }
+async function rvLaden(){
+  const m = $('rvMsg');
   const r = await veilig(m, () => callWorker('worker', '/rit/vragen', { headers:H() }), 'Bezig…');
   if(!r.ok) return;
   const d = r.uit.data || {};
   if(!d.ok){ toon_msg(m, 'err', '❌ ' + (d.error || 'Ophalen mislukt') + (d.detail ? ' — ' + d.detail : '')); return; }
-  RIT = { geladen:true, vragen:d.vragen || [], ritten:d.ritten || [] };
-  if(d.klaarNa) $('ritKlaarNa').textContent = d.klaarNa;
-  if(d.ruwDagen) $('ritRuwDagen').textContent = d.ruwDagen;
+  RV = { geladen:true, vragen:d.vragen || [], ritten:d.ritten || [] };
+  if(d.klaarNa) $('rvKlaarNa').textContent = d.klaarNa;
+  if(d.ruwDagen) $('rvRuwDagen').textContent = d.ruwDagen;
   toon_msg(m, 'info', '');
-  ritTekenen();
+  rvTekenen();
 }
-function ritTekenen(){
-  $('ritVragen').innerHTML = !RIT.vragen.length ? '<div class="leeg">Geen ritvragen.</div>' :
+function rvTekenen(){
+  $('rvVragen').innerHTML = !RV.vragen.length ? '<div class="leeg">Geen ritvragen.</div>' :
     '<table><thead><tr><th>issue</th><th>vraag</th><th>stand</th><th>ritten</th><th>beantwoord</th><th>tegen</th><th>laatst</th></tr></thead><tbody>' +
-    RIT.vragen.map(v => `<tr><td>#${esc(v.issue)}</td><td>${esc(v.titel)}${v.verzoek ? '<div class="hint">app vraagt: ' + esc(v.verzoek) + '</div>' : ''}</td>
-      <td>${ritPil(RIT_STAND, v.stand)}</td><td>${esc(v.ritten)}</td><td>${esc(v.beantwoord)}</td><td>${esc(v.tegenbewijs)}</td>
-      <td>${v.laatste ? ritPil(RIT_UITKOMST, v.laatste.uitkomst) + ' ' + esc(v.laatste.reden || '') : esc(v.nogNodig ? 'nog nodig: ' + v.nogNodig : '—')}</td></tr>`).join('') +
+    RV.vragen.map(v => `<tr><td>#${esc(v.issue)}</td><td>${esc(v.titel)}${v.verzoek ? '<div class="hint">app vraagt: ' + esc(v.verzoek) + '</div>' : ''}</td>
+      <td>${rvPil(RV_STAND, v.stand)}</td><td>${esc(v.ritten)}</td><td>${esc(v.beantwoord)}</td><td>${esc(v.tegenbewijs)}</td>
+      <td>${v.laatste ? rvPil(RV_UITKOMST, v.laatste.uitkomst) + ' ' + esc(v.laatste.reden || '') : esc(v.nogNodig ? 'nog nodig: ' + v.nogNodig : '—')}</td></tr>`).join('') +
     '</tbody></table>';
-  $('ritRitten').innerHTML = !RIT.ritten.length ? '<div class="leeg">Nog geen ritten ontvangen. Rij als beheerder met de adapter verbonden.</div>' :
+  $('rvRitten').innerHTML = !RV.ritten.length ? '<div class="leeg">Nog geen ritten ontvangen. Rij als beheerder met de adapter verbonden.</div>' :
     '<table><thead><tr><th>rit</th><th>begonnen</th><th>duur</th><th>auto</th><th>punten</th><th>ruw</th><th></th></tr></thead><tbody>' +
-    RIT.ritten.map(r => `<tr><td><code>${esc(r.id)}</code></td><td>${esc(String(r.start || '').replace('T',' ').slice(0,16))}</td>
+    RV.ritten.map(r => `<tr><td><code>${esc(r.id)}</code></td><td>${esc(String(r.start || '').replace('T',' ').slice(0,16))}</td>
       <td>${Math.round((Number(r.duur_s) || 0) / 60)} min</td><td>${esc([r.merk, r.model].filter(Boolean).join(' ') || '—')}</td>
       <td>${esc(r.punten)}</td><td>${r.ruw_weg ? '<span class="pill p-uit">weg</span>' : '<span class="pill p-ok">in R2</span>'}</td>
-      <td><button class="btn-sec btn-sm" onclick="ritOpen('${esc(r.id)}')">Antwoorden</button></td></tr>`).join('') +
+      <td><button class="btn-sec btn-sm" onclick="rvOpen('${esc(r.id)}')">Antwoorden</button></td></tr>`).join('') +
     '</tbody></table>';
 }
-async function ritOpen(id){
-  const r = await veilig($('ritMsg'), () => callWorker('worker', '/rit/vragen?rit=' + encodeURIComponent(id), { headers:H() }), 'Bezig…');
+async function rvOpen(id){
+  const r = await veilig($('rvMsg'), () => callWorker('worker', '/rit/vragen?rit=' + encodeURIComponent(id), { headers:H() }), 'Bezig…');
   if(!r.ok) return;
   const d = r.uit.data || {};
-  if(!d.ok){ toon_msg($('ritMsg'), 'err', '❌ ' + (d.error || 'Ophalen mislukt')); return; }
-  toon_msg($('ritMsg'), 'info', '');
+  if(!d.ok){ toon_msg($('rvMsg'), 'err', '❌ ' + (d.error || 'Ophalen mislukt')); return; }
+  toon_msg($('rvMsg'), 'info', '');
   const a = d.antwoorden || [];
-  $('ritDetail').innerHTML = '<h3>' + esc(id) + '</h3>' + (!a.length ? '<div class="leeg">Geen antwoorden bij deze rit.</div>' :
+  $('rvDetail').innerHTML = '<h3>' + esc(id) + '</h3>' + (!a.length ? '<div class="leeg">Geen antwoorden bij deze rit.</div>' :
     '<table><thead><tr><th>vraag</th><th>uitkomst</th><th>reden</th></tr></thead><tbody>' +
-    a.map(x => `<tr><td>${x.issue ? '#' + esc(x.issue) + ' ' : ''}${esc(x.vraag)}</td><td>${ritPil(RIT_UITKOMST, x.uitkomst)}</td><td>${esc(x.reden || '')}</td></tr>`).join('') +
+    a.map(x => `<tr><td>${x.issue ? '#' + esc(x.issue) + ' ' : ''}${esc(x.vraag)}</td><td>${rvPil(RV_UITKOMST, x.uitkomst)}</td><td>${esc(x.reden || '')}</td></tr>`).join('') +
     '</tbody></table>');
 }
 
