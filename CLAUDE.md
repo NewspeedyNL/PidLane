@@ -269,6 +269,7 @@ zetten; hij wordt dan rood met de gemeten waarde erbij.
   |---|---|
   | `klaar` | af en gepusht — samenvoegen zodra *Tests* groen is |
   | `handmatig` | hard veto, wint van `klaar` |
+  | `kort` | tegenproef alleen over wat de PR raakt (`kort-besluit.js`); vol bij workflow, `worker.js`, `index.html`, css of testgereedschap |
   | (geen label) | blijft liggen; de workflow zegt dat op de PR |
 
   Een draft blijft ook liggen, en een PR uit een fork wordt nooit door de bot

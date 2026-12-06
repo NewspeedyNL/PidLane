@@ -457,6 +457,7 @@ async function deel4() {
   let klok = 1000;
   function opstelling(uitslag) {
     s.AIRTABLE_URL = 'https://voorbeeld/airtable/log';
+    s.APP_TOKEN = 'sessie-proef';
     s.logToSheets = function () { };
     s.flushAirtable = async function () { if (uitslag) uitslag.tijd = ++klok; };
     s.plLiveLogStatus = function () { return uitslag ? Object.assign({}, uitslag) : null; };
@@ -502,6 +503,15 @@ async function deel4() {
   r = await entry.proef();
   toets('niet ingelogd (401) → LET OP en geen FOUT',
     r.staat === 'LET OP' && /401/.test(r.detail),
+    'gaf: ' + JSON.stringify(r));
+
+  // Zonder sessie verstuurt flushAirtable bewust niets (#360); zonder deze
+  // poort staat de proef rood op elke run zonder login (blok 5 in CI, #778).
+  opstelling({ tijd: klok, ok: true, status: 200, aantal: 1, geschreven: 1, fout: '' });
+  s.APP_TOKEN = '';
+  r = await entry.proef();
+  toets('geen app-token (niet ingelogd) → LET OP, niet FOUT',
+    r.staat === 'LET OP' && /app-token/.test(r.detail),
     'gaf: ' + JSON.stringify(r));
 
   opstelling({ tijd: klok, ok: true, status: 200, aantal: 1, geschreven: 1, fout: '' });

@@ -94,25 +94,61 @@ jobs:
     # Acht delen sinds 10-11-2026: de tabel groeide van 732 (29-09) naar 2037
     # mutaties en het traagste van vier delen kostte 15 min — de wandtijd van
     # elke run. Acht halveert dat; het kost wel twee keer zoveel runnertijd.
+    #  KORT OF VOL — 06-12-2026. Met het label `kort` op de PR draait alleen
+    #  deel 1, en dan alleen de mutaties van wat de PR raakt (zoals lokaal met
+    #  --sinds). Wanneer dat mag beslist kort-besluit.js (test-kort.js); raakt
+    #  de PR de workflow, worker.js, index.html, de css of het testgereedschap,
+    #  dan is het vol. Een stap en geen eigen job: de jobs moeten gelijk lopen
+    #  met de ruleset (test-testgate.js). Labels komen via de API en niet uit
+    #  de gebeurtenis, zodat ook een label vlak na het openen telt. Faalt er
+    #  iets, dan is het vol.
+    permissions:
+      contents: read
+      pull-requests: read
     strategy:
       fail-fast: false
       matrix:
         deel: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
+      # Diepte 2: bij een PR is HEAD de samenvoegcommit en HEAD^1 de basis.
+      # Kort draait --sinds HEAD^1, dus precies wat de PR raakt.
       - name: Checkout
         uses: actions/checkout@v4.2.2
+        with:
+          fetch-depth: 2
 
       - name: Setup Node.js 24
         uses: actions/setup-node@v4.4.0
         with:
           node-version: '24'
 
+      - name: Kort of vol
+        id: soort
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "geen pull request: vol"; echo "kort=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if ! gh api "repos/${{ github.repository }}/issues/$NR/labels" --jq '.[].name' > /tmp/labels.txt \
+             || ! gh api "repos/${{ github.repository }}/pulls/$NR/files?per_page=100" --jq '.[].filename' > /tmp/bestanden.txt; then
+            echo "API onbereikbaar: vol"; echo "kort=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          node kort-besluit.js /tmp/labels.txt /tmp/bestanden.txt >> "$GITHUB_OUTPUT" || echo "kort=false" >> "$GITHUB_OUTPUT"
+
       # plmutate.sh toetst HEAD, in een eigen git worktree per werker, en
       # weigert op een werkmap met niet-vastgelegde wijzigingen; na een verse
       # checkout is die schoon. Nooit --sinds hier: dat is voor lokaal.
       # Vier tegelijk, zoveel kernen heeft de runner.
       - name: Draai plmutate
-        run: bash plmutate.sh . --parallel 4 --deel ${{ matrix.deel }}/8
+        run: |
+          if [ "${{ steps.soort.outputs.kort }}" = "true" ]; then
+            if [ "${{ matrix.deel }}" != "1" ]; then echo "kort: deel 1 draait wat deze PR raakte"; exit 0; fi
+            bash plmutate.sh . --parallel 4 --sinds HEAD^1
+          else
+            bash plmutate.sh . --parallel 4 --deel ${{ matrix.deel }}/8
+          fi
 
   tegenproef:
     name: tegenproef (bouwt fouten na, verwacht rood)

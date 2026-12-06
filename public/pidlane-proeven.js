@@ -482,7 +482,8 @@ const PROEVEN_B5 = [
       if (!window.PLBatterij) return { staat: 'FOUT', detail: 'PLBatterij ontbreekt — herladen?' };
       if (Date.now() > PLBatterij.CFG.tot) return { staat: 'LET OP', detail: 'de meetperiode is voorbij; haal pidlane-batterijmeting.js weg' };
       if (typeof navigator.getBattery !== 'function') return { staat: 'LET OP', detail: 'deze browser heeft geen Battery API; er wordt niets gemeten' };
-      if (!PLBatterij.actief()) return { staat: 'FOUT', detail: 'niet actief, terwijl de testrun alleen voor de beheerder is' };
+      if (typeof isAdmin !== 'function' || !isAdmin()) return { staat: 'LET OP', detail: 'niet ingelogd als beheerder: de batterijmeting loopt alleen bij de beheerder — log in als admin en draai opnieuw' };
+      if (!PLBatterij.actief()) return { staat: 'FOUT', detail: 'niet actief, terwijl de beheerder is ingelogd' };
       var s = PLBatterij.samenvatting(), n = PLBatterij.monsters().length;
       return { staat: 'OK', detail: n + ' monster(s), ' + PLBatterij.logN() + ' keer naar D1; ' + (Object.keys(s).map(function (k) { return k + ' ' + (s[k].pctUur === null ? s[k].min + ' min' : s[k].pctUur + ' %/u'); }).join(', ') || 'nog geen stuk zonder laden') };
     }
@@ -915,14 +916,16 @@ const PROEVEN_B5 = [
     proef: async function () {
       var R = window.PLRust, H = window.PLHyperlane;
       if (!R || typeof R.taken !== 'function') return { staat: 'FOUT', detail: 'PLRust ontbreekt — herladen?' };
-      var t = R.taken(), namen = t.map(function (x) { return x.naam; }).sort().join(',');
-      if (namen !== 'bulkdashboard,monitorchip,monitorknop') return { staat: 'FOUT', detail: 'schermtimers aan PLRust: ' + (namen || 'geen') };
+      // Sinds 08-11 hangen álle vaste timers van de boot aan PLRust (bproef-rust.js telt ze); hier alleen de drie van #691.
+      var t = R.taken(), namen = t.map(function (x) { return x.naam; });
+      var mist = ['bulkdashboard', 'monitorchip', 'monitorknop'].filter(function (n) { return namen.indexOf(n) < 0; });
+      if (mist.length) return { staat: 'FOUT', detail: 'niet aan PLRust: ' + mist.join(', ') + ' (wel: ' + (namen.sort().join(',') || 'geen') + ')' };
       if (document.visibilityState === 'hidden') return { staat: 'LET OP', detail: 'pagina niet in beeld: niet te zien of ze lopen' };
       var stil = t.filter(function (x) { return !x.loopt; }).map(function (x) { return x.naam; });
       if (stil.length) return { staat: 'FOUT', detail: 'in beeld, en toch stil: ' + stil.join(', ') };
       if (!H || typeof H.beeldOverslaan !== 'function') return { staat: 'FOUT', detail: 'PLHyperlane.beeldOverslaan ontbreekt — herladen?' };
       if (H.beeldOverslaan(1000 / 60, false) || !H.beeldOverslaan(1000 / 120, false) || !H.beeldOverslaan(1000 / 60, true)) return { staat: 'FOUT', detail: 'beeldtempo klopt niet: 60 Hz moet tekenen, 120 Hz om het andere beeld, rust 30' };
-      return { staat: 'OK', detail: '3 schermtimers lopen in beeld; Hyperlane 60/30 per seconde' };
+      return { staat: 'OK', detail: t.length + ' timers aan PLRust lopen in beeld; Hyperlane 60/30 per seconde' };
     }
   },
 
@@ -2066,7 +2069,8 @@ const PROEVEN_B5 = [
       var tst = PLVerzamel.toestandUit({ '010C': rpm });
       var b = PLVerzamel.beoordeel('0142', acc, getPidDef('0142'), window.PID_LET_OP, null, PID_TOESTAND['0142'], tst);
       if (b.oordeel !== 'ok') return { staat: 'FOUT', detail: 'de startdip van 10,1 V heet nog ' + b.oordeel + ': ' + b.reden };
-      var los = PLVerzamel.beoordeel('0105', r(20, function (i) { return i === 7 ? 112 : 90; }), getPidDef('0105'), window.PID_LET_OP, null);
+      // Buren op 105: 90 → 112 → 90 in een seconde is sinds #729 een losse sprong, geen meting.
+      var los = PLVerzamel.beoordeel('0105', r(20, function (i) { return i === 7 ? 112 : 105; }), getPidDef('0105'), window.PID_LET_OP, null);
       if (los.oordeel !== 'let') return { staat: 'FOUT', detail: 'één meting van 112 °C koelwater heet ' + los.oordeel + ' in plaats van let op' };
       return { staat: 'OK', detail: 'startdip geen vlag, één alarmmonster is let op. Rij: conditiecheck met een koude start in het stilstanddeel en flink optrekken in het rijdeel; accuspanning en motorbelasting horen niet rood of oranje te staan, en het AI-rapport hoort het oordeel van de app niet meer "te kort door de bocht" te noemen.' };
     }
@@ -2356,7 +2360,7 @@ const PROEVEN_B5 = [
       if (!window.PLRond || typeof PLRond.duiding !== 'function') return { staat: 'FOUT', detail: 'PLRond.duiding ontbreekt — oude pidlane-rondgang.js (herladen?)' };
       var d = PLRond.duiding('druk', { '010B': 110, '0133': 101 });
       if (!/0,09 bar boven/.test(d || '')) return { staat: 'FOUT', detail: 'duiding druk: ' + d };
-      if (PLRond.duiding('laden', { '0142': 12.6, '010C': 1500 }).indexOf('slimme dynamo') < 0) return { staat: 'FOUT', detail: 'een slimme dynamo heet defect' };
+      if (!/slimme (dynamo|laadregeling)/.test(PLRond.duiding('laden', { '0142': 12.6, '010C': 1500 }) || '')) return { staat: 'FOUT', detail: 'een slimme dynamo heet defect' };
       var st = PLRond.staat(), met = st.dias.filter(function (x) { return x.duid && x.duid.length; }).length;
       return { staat: 'OK', detail: met + ' van ' + st.dias.length + " pagina's met een duidingsregel; rij: Live → Slim, lees of de regel onder de titel klopt met wat de auto doet (gas los, optrekken, stationair, koude start)" };
     }
@@ -3142,10 +3146,11 @@ const PROEVEN_B5 = [
       var V = window.PLVerzamel;
       if (!V || !V.vanBron || !V.rijSecUit) return { staat: 'FOUT', detail: 'PLVerzamel mist vanBron of rijSecUit — pidlane-verzamel.js is niet de nieuwe' };
       var snel = [], kw = [];
-      for (var i = 0; i < 40; i++) { snel.push({ t: i * 2000, v: i < 5 ? 0 : 60 }); kw.push({ t: i * 2000, v: i === 20 ? 112 : 88 }); }
+      for (var i = 0; i < 40; i++) { snel.push({ t: i * 2000, v: i < 5 ? 0 : 60 }); kw.push({ t: i * 2000, v: i >= 19 && i <= 21 ? 112 : (i >= 17 && i <= 23 ? 104 : 88) }); }   // een piek van 6 s, geen losse sprong (#729) of één monster (let op)
       var rij = V.rijSecUit(snel);
       if (rij !== 68) return { staat: 'FOUT', detail: 'rijtijd uit een rit van 40 monsters (35 rijdend, elke 2 s): ' + rij + ' s in plaats van 68 s' };
-      var sam = V.vanBron({ hist: { '010D': snel, '0105': kw } });
+      // pids expliciet: zonder auto is geen sensor meetbaar (pidGate) en filtert vanBron alles weg.
+      var sam = V.vanBron({ pids: ['010D', '0105'], hist: { '010D': snel, '0105': kw } });
       var r = (sam && sam.rijen || []).filter(function (x) { return x.pid === '0105'; })[0];
       if (!r || r.oordeel !== 'afwijkend') return { staat: 'FOUT', detail: 'de koelwaterpiek in de rit werd ' + (r ? r.oordeel : 'niet gezien') };
       var O = window.PLRitverslag;
@@ -3164,7 +3169,7 @@ const PROEVEN_B5 = [
     proef: async function () {
       var V = window.PLVerzamel;
       if (!V || !V.samenvatting) return { staat: 'FOUT', detail: 'PLVerzamel ontbreekt — pidlane-verzamel.js is niet geladen' };
-      var h = []; for (var i = 0; i < 20; i++) h.push({ t: i * 1000, v: i === 7 ? 112 : 85 + (i % 5) * 2.5 });
+      var h = []; for (var i = 0; i < 20; i++) h.push({ t: i * 1000, v: i >= 6 && i <= 8 ? 112 : (i === 5 || i === 9) ? 104 : 85 + (i % 5) * 2.5 });   // piek van 3 s, geen losse sprong (#729) of één monster (let op)
       var bron = { hist: { '0105': h, '0110': [] }, def: function (p) { return getPidDef(p); }, letOp: window.PID_LET_OP || {},
                    kwal: function (p, v) { return assessPidQuality(p, v); } };
       var sam = V.samenvatting(['0110', '0105'], bron);
@@ -3728,14 +3733,14 @@ const PROEVEN_B5 = [
   // profiel waar niets op komt is op deze auto een lege kaart.
   {
     issue: '—',
-    naam: 'Slim visueel heeft zes weergaven en Volgende loopt ze rond',
+    naam: 'Slim visueel heeft acht weergaven en Volgende loopt ze rond',
     waarom: 'Een weergave die op deze auto geen enkele sensor vindt, toont een lege kaart — en dat zie je pas als je er tijdens het rijden naartoe tikt.',
     proef: async function () {
       var P = window.PLVisProfiel;
       if (!P) return { staat: 'FOUT', detail: 'PLVisProfiel ontbreekt — pidlane-visprofiel.js is niet geladen' };
       var id = 'basis', rond = [id];
       for (var i = 0; i < P.PROFIELEN.length; i++) { id = P.volgende(id); rond.push(id); }
-      if (rond.join(',') !== 'basis,temp,emissie,verbruik,motor,telemetrie,basis') return { staat: 'FOUT', detail: 'de rondgang is ' + rond.join(' → ') };
+      if (rond.join(',') !== 'basis,temp,emissie,verbruik,motor,telemetrie,hyperlane,klassiek,basis') return { staat: 'FOUT', detail: 'de rondgang is ' + rond.join(' → ') };
       var mag = function (p) { return typeof activePIDs !== 'undefined' && activePIDs.has(p) || (typeof discoveredPIDDefs !== 'undefined' && (discoveredPIDDefs || []).some(function (d) { return d.pid === p; })); };
       var leeg = [], tel = [];
       P.PROFIELEN.forEach(function (pr) {
@@ -3918,8 +3923,9 @@ const PROEVEN_B5 = [
     waarom: 'De accu stond als getal tussen koelwater en brandstof; Opnemen en Bewaken stonden dubbel naast het vak. (De balkjes onder de snelheid zijn op 08-10-2026 vier plekken geworden; zie de proef daarvoor.)',
     proef: async function () {
       if (!window.PLVisueel || typeof PLVisueel.aandrijfLampjes !== 'function') return { staat: 'FOUT', detail: 'PLVisueel.aandrijfLampjes ontbreekt' };
-      var b = PLVisueel.aandrijfLampjes(null, 'benzine', { volt: 12.4, rpm: 800 }).accu;
-      if (!b || b.waarde !== '12,4 V' || !/warn/.test(b.soort)) return { staat: 'FOUT', detail: 'benzine, 12,4 V bij 800 rpm hoort een oranje acculampje te geven — kreeg ' + JSON.stringify(b) };
+      // 12,4 V is sinds #532 niet te beoordelen (slim laden) en dus geen oranje; onder 12,2 V laadt geen enkele dynamo.
+      var b = PLVisueel.aandrijfLampjes(null, 'benzine', { volt: 12.1, rpm: 800 }).accu;
+      if (!b || b.waarde !== '12,1 V' || !/warn/.test(b.soort)) return { staat: 'FOUT', detail: 'benzine, 12,1 V bij 800 rpm hoort een oranje acculampje te geven — kreeg ' + JSON.stringify(b) };
       var h = PLVisueel.aandrijfLampjes(null, 'hybride', { accu: 60, volt: 12.6 }).accu;
       if (!h || !h.dubbel || h.hv !== '60%' || h.volt !== '12,6 V') return { staat: 'FOUT', detail: 'een hybride hoort twee accu\'s te tonen — kreeg ' + JSON.stringify(h) };
       if (!window.PLBanden || typeof PLBanden.mini !== 'function') return { staat: 'FOUT', detail: 'PLBanden.mini ontbreekt — het bandenlampje heeft geen autootje' };
@@ -4216,6 +4222,10 @@ const PROEVEN_B5 = [
       var nav = document.getElementById('plNav');
       var tabs = nav ? nav.querySelectorAll('.pl-nav-tab').length : 0;
       if (tabs !== 4) return { staat: 'FOUT', detail: 'de onderbalk heeft ' + tabs + ' tabs, verwacht 4' };
+      var cu = window.currentUser, inl = !!(cu && (cu.user || cu.name)) || (typeof demoMode !== 'undefined' && !!demoMode);
+      if (!inl && document.body.classList.contains('pl-nav-aan'))
+        return { staat: 'FOUT', detail: 'niet ingelogd en geen demo, en toch staat de onderbalk aan' };
+      if (!inl) return { staat: 'LET OP', detail: 'niet ingelogd: de onderbalk hoort dan uit te staan, en dat doet hij — log in en draai opnieuw voor de tabs en tegels' };
       if (!document.body.classList.contains('pl-nav-aan'))
         return { staat: 'FOUT', detail: 'ingelogd, maar de onderbalk staat niet aan (body.pl-nav-aan ontbreekt)' };
       if (!document.getElementById('plCheckBtn'))
@@ -4484,6 +4494,10 @@ const PROEVEN_B5 = [
         return { staat: 'FOUT', detail: 'flushAirtable ontbreekt — de buffer loopt dan vol zonder dat er ooit iets verstuurd wordt' };
       if (typeof AIRTABLE_URL === 'undefined' || !AIRTABLE_URL)
         return { staat: 'LET OP', detail: 'er is geen logadres ingesteld (AIRTABLE_URL leeg) — het kanaal is hier niet te toetsen. Dat is geen fout van de meting maar een ontbrekende voorwaarde.' };
+
+      // Zonder sessie verstuurt flushAirtable bewust niets (#360): geen uitslag is dan geen stil kanaal.
+      if (typeof window.APP_TOKEN !== 'string' || !window.APP_TOKEN)
+        return { staat: 'LET OP', detail: 'geen app-token in deze sessie: zonder inloggen gaat de live-log bewust niet weg (#360) — log in en draai opnieuw' };
 
       // De uitkomst van vóór deze proef onthouden: zonder dat zou een oude
       // geslaagde verzending van tien minuten geleden deze proef groen maken.
@@ -6810,9 +6824,11 @@ const PROEVEN_B5 = [
       if (typeof window.kaartStart !== 'function')
         return { staat: 'FOUT', detail: 'kaartStart() ontbreekt — de knoppen in dit paneel roepen iets aan dat niet bestaat' };
 
+      // Buiten het testrunpaneel (blok 5 in CI) zijn er geen knoppen om te tellen.
+      const paneel = !!document.getElementById('testrunOv');
       const knoppen = Array.prototype.slice.call(document.querySelectorAll('#testrunOv button'))
         .filter(function (b) { return /Kaart maken|Volledig/.test(b.textContent || ''); });
-      if (knoppen.length < 2)
+      if (paneel && knoppen.length < 2)
         return { staat: 'FOUT', detail: 'de kaartknoppen staan niet in het testrunpaneel (' + knoppen.length + ' gevonden)' };
 
       if (window._plScanActief)
@@ -6836,6 +6852,7 @@ const PROEVEN_B5 = [
           'dan is niet te zien wat genormeerd is en wat ooit gegokt is' };
 
       const sch = PLKaart.schatting({ volledig: true });
+      if (!paneel) return { staat: 'LET OP', detail: 'PLKaart geladen, leespoort en scanvlag goed; het testrunpaneel is niet open, dus de twee kaartknoppen niet geteld' };
       return 'PLKaart geladen, ' + PLKaart.trap().length + ' treden met bronvermelding, twee knoppen in dit paneel, ' +
         'scanvlag uit; de volledige sweep wordt vooraf opgegeven als ' + sch.tekst;
     }
@@ -7387,6 +7404,8 @@ const PROEVEN_B5 = [
         return { staat: 'FOUT', detail: 'PLTestrunLive.huidigeRit() ontbreekt — dan verzint elke logregel buiten een run zijn eigen sessie (#256)' };
 
       var rit = PLTestrunLive.huidigeRit();
+      if (!rit && !(typeof _trBezig !== 'undefined' && _trBezig))
+        return { staat: 'LET OP', detail: 'de vlag staat uit; er loopt geen testrun (blok 5 los), dus geen ritnummer om te vergelijken' };
       if (!rit)
         return { staat: 'FOUT', detail: 'er loopt een testrun maar huidigeRit() geeft niets terug — ' +
           'de gewone logregels van deze rit komen dan onder een ander nummer te staan dan dit verslag' };
