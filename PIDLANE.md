@@ -310,10 +310,10 @@ inline CSS en ~8,5 KB inline bootstrap-JS. Die changelog is op 28-08-2026 naar
 | 46i | `pidlane-schema.js` | 10 | `PLSchema` — **het onderhoudsschema van dit model** (#490, 14-10-2026). Op een tik onder de kenteken-check (`PLWijzer._schema()`): de AI (`apiFetch`, `{meet:false}`) geeft per onderdeel van `PLConditie.ONDERDELEN` een interval in een `<schema>`-blok; `lees()` houdt alleen bekende id's en zinnige intervallen over. Gelabeld als niet geverifieerd, alleen met tegoed (`geenToegang()`; niet in de demo), lokaal bewaard onder `pl_schema_<sleutel()>` per merk, model, bouwjaar, brandstof en cc. Het olie-interval gaat via `PLGarage.zetInterval()` naar `onderhoud_interval_km/mnd`. Hangt ná `pidlane-wijzer.js`. Test: `test-schema.js`, blok 5 |
 | 47c | `pidlane-kaart.js` | 27 | `PLKaart` — de datapuntenkaart. **Neemt de verbinding over**: busslot met `PLBus.raak()`-hartslag, `ATH1`, `ATAT0`, korte `ATST`, en zet alles in een `finally` terug. Ontdekt stuurapparaten door de sweep 700-7FF (of 18DAxxF1 bij 29-bit) en leest het antwoordadres **uit de header**, niet uit zender+8. Enumereert daarna per module de mode 01/06/09-bitmaps, de mode 22-identifiers uit een getrapte lijst, en mode 21. Tweede pas markeert wat beweegt. `magVerzenden()` is één leespoort: niets dat schrijft komt erdoor. Knop in het testrunpaneel (blok 15) |
 | 48 | `pidlane-export.js` | 20 | `plOpslaan`/`plMaakPdf` — jsPDF in huisstijl |
-| 48b | `pidlane-ritwaarnemer.js` | 34 | `PLBudget`, `PLRit` en de gat-duidingen (`plGatDuiding`, `plMeetgatDuiding`, `plOnderrandOordeel`). Draaien vanaf het laden, ook zonder testrun: `PLAanlevering` stuurt de meetgaten naar de AI, de pollus en de meetopdrachten lezen ze. Sinds 15-11-2026 uit `pidlane-testrun.js` (#690); laadt vóór de testrun |
-| 48c | `pidlane-testrunlader.js` | 6 | `PLTestrunLader`: laadt testrun, meetkamer en meetcoach pas bij de eerste aanroep van `openTestrun` e.a. (plaatshouders) of vanzelf zodra `isAdmin()` waar is. Een markering vóór het laden wacht in een rij. `plbrowser.js` laadt ze na de boot, behalve met `zonderTestrun` (bproef-testrunlader.js) |
-| 49 | `pidlane-testrun.js` | 76 | één knop, één rit, één logboek. Vervangt busdiag/zelftest/opdracht/diagbundel/logscherm/copiloot — zie §20. Sinds 08-11-2026 (#690) zonder de proeven van blok 5: `proevenB5()` maakt de lijst uit `pidlane-proeven.js`, `laadProeven()` haalt dat bestand pas op als de testrun opent, blok 5 draait of de meetkamer erom vraagt. `CAMPAGNE.vragen` is een getter (de dekkingsregel komt uit de lijst). Een zandbak laadt `pidlane-proeven.js` zelf vóór de testrun. Sinds 15-11-2026 laadt `pidlane-testrunlader.js` hem pas bij gebruik of voor de beheerder (#690) |
-| 49a | `pidlane-proeven.js` | — | `PLProevenB5(T)` — **de proeven van blok 5** (`PROEVEN_B5`, 537 KB). Geen script-tag in `index.html`: de testrun laadt hem op verzoek. `T` levert wat de proeven uit de testrun nodig hebben; `T.markeringenRuw()` en `T.trHerstel()` zijn functies omdat ze tijdens een run veranderen. Een nieuwe proef komt hier bovenaan (CLAUDE.md). Tests: `test-blok5lijst.js`, `bproef-meetkamer.js` 1, `bproef-opstartlast.js` |
+| 48b | `pidlane-ritwaarnemer.js` | 34 | `PLBudget`, `PLRit` en de gat-duidingen (`plGatDuiding`, `plMeetgatDuiding`, `plOnderrandOordeel`). Draaien vanaf het laden, ook zonder testrun: `PLAanlevering` stuurt de meetgaten naar de AI, de pollus leest ze. Sinds 15-11-2026 uit `pidlane-testrun.js` (#690); laadt vóór de testrun |
+| 48c | `pidlane-testrunlader.js` | 6 | `PLTestrunLader`: laadt de testrun pas bij de eerste aanroep van `openTestrun` e.a. (plaatshouders) of vanzelf zodra `isAdmin()` waar is. Een markering vóór het laden wacht in een rij. `plbrowser.js` laadt ze na de boot, behalve met `zonderTestrun` (bproef-testrunlader.js) |
+| 49 | `pidlane-testrun.js` | 76 | één knop, één rit, één logboek. Vervangt busdiag/zelftest/opdracht/diagbundel/logscherm/copiloot — zie §20. Sinds 08-11-2026 (#690) zonder de proeven van blok 5: `proevenB5()` maakt de lijst uit `pidlane-proeven.js`, `laadProeven()` haalt dat bestand pas op als de testrun opent of blok 5 draait. Sinds 06-12-2026 zit blok 5 niet meer in de standaardset (`startTestrun({b5:true})` voor CI) en zijn `CAMPAGNE`, de begeleide rit en het verzenden van meetopdrachten weg. Een zandbak laadt `pidlane-proeven.js` zelf vóór de testrun. Sinds 15-11-2026 laadt `pidlane-testrunlader.js` hem pas bij gebruik of voor de beheerder (#690) |
+| 49a | `pidlane-proeven.js` | — | `PLProevenB5(T)` — **de proeven van blok 5** (`PROEVEN_B5`, 537 KB). Geen script-tag in `index.html`: de testrun laadt hem op verzoek. `T` levert wat de proeven uit de testrun nodig hebben; `T.markeringenRuw()` en `T.trHerstel()` zijn functies omdat ze tijdens een run veranderen. Een nieuwe proef komt hier bovenaan (CLAUDE.md). Draait in CI via `bproef-blok5.js`. Tests: `test-blok5lijst.js`, `bproef-blok5.js`, `bproef-opstartlast.js` |
 | 50 | `pidlane-logboek.js` | 16 | `PLLogboek` — voegt vier logbronnen samen in één tijdlijn: `log()` (500 regels, via `plLokaalLog()`), `btDiag()` (1400, met kopie in localStorage), de diagbundel-ring (400) en de live-log-spiegel. Kebab → Logboek. **Trekt** data op bij openen; hangt zich niet in `log()` of `btDiag()` — die codebase heeft al één laag wrappers (`pidlane-remote.js`) en een tweede zou broncode-inspectie onbruikbaar maken |
 | 51 | `pidlane-privacy.js` | 12 | `PLPrivacy` — prominente Bluetooth-disclosure vóór `connectSerial()`, plus privacyscherm in het menu. Play Store-eis, zie `ANDROID-PLAYSTORE.md` |
 | 52 | `pidlane-start.js` | 20 | `PLStart` — startscherm: adapterprofielen per type, geheugen van eerdere verbindingen, verbindingscascade als live voortgang. Stuurt óók de ketenvolgorde in `connectSerial()` |
@@ -325,8 +325,8 @@ inline CSS en ~8,5 KB inline bootstrap-JS. Die changelog is op 28-08-2026 naar
 | 57a | `pidlane-kenmerk.js` | 21 | `PLKenmerk` — **de derde poort** (#532, 16-10-2026): geldt deze regel voor DÉZE auto? Een profiel van kenmerken (slim laden, kenveldthermostaat, turbo, diesel, hybride, LPG, CVT, breedband B1S1), elk `bewezen`/`waarschijnlijk`/onbekend met de bron erbij — uit de meting (gevraagde laadspanning via `PLEigen`, boost via `PLGate`, `supportedPIDs`), het RDW/profiel (`vehicleInfo`, `PLGarage.gekoppeld()`) en een mens (`PLWaarneming`). `geldt(voorwaarden)` + `toepassen(ruw)`: bewezen beslist, waarschijnlijk zwakt af tot let op, onbekend = onbeslist, bewezen afwezig = geen oordeel. **Eén grens per grootheid**: `laadspanning()` (hard < 12,2 / > 15,2 V) en `koelwater()` (hard > 112 °C); alle oordelende plekken lezen die. Onbeslist wordt genoteerd (`noteer`) en gaat via `blok()` als eigen blok in `apiFetch` naar de AI en met een vraag in het bevindingenvenster. Ontwerp: §11 van `PIDLANE-CONTRACT.md`. Tests: `test-kenmerk.js`, `bproef-kenmerk.js` |
 | 57b | `pidlane-accutest.js` | 50 | `PLAccu` — **accu en laadsysteem** (25/26-10-2026). Volle pagina (`open(tab)`, laag 9990) met de tabs Live (0142 + gevraagde laadspanning, `laadStaat()`, tegels per laadrol uit `PLEigen.laadCodes()`), Test (rust via ATRV, start via snelle ATRV in `PLScanSlot.doe` met live curve, belasting 60 s mee met de pollus incl. gevraagd/stroom/SOC), Trend (plateau per start, dip @20 °C, rust, tabel), Winter (`winterCurve()` met `PLWeer`) en Methode. Ingangen: 🔋 Accutest in Mijn voertuigen, het accu-lampje in Slim visueel en de kaart `wc-accu` in de deur Voorbereiden. `tempo(pid)` zet 0142/010C via `pidPollInterval()` op 1 s zolang de pagina open is; versheid via `plOud()`. `rapport()` maakt de PDF met `PLRapport.pdf` uit `rapportModel()` (puur). `activeer()` zet bij openen (alleen echt verbonden) 0142/010C/0146 en per ontbrekende laadrol de beste kandidaat uit `PLGarage.bibLijst()` aan, na een geldige `PLEigen.test`; `herstel()` zet bij sluiten de eigen sensoren van het voertuig terug. Stil bij elke start uit `pidVals`/`pidHist` (geen busverkeer). **De poort:** `bewijs(soort)` / `bevestigd('accu'|'dynamo')` — twee soorten of twee dagen binnen 30 dagen; `LAADSPANNING` en de correlatieregel `alternator` lopen erdoor. Grafieken als SVG-tekst (`grafiek()`, puur). Opslag per voertuig in `pl_accu`. Tests: `test-accutest.js`, `bproef-accutest.js`, blok 5 |
 | 57c | `pidlane-meeluister.js` | 7 | `PLMeeluister` — **ligt de CAN-bus open?** (#560 methode 2, 24-10-2026). Admin → 📻 Meeluisteren op CAN (`knop()`): via `PLScanSlot.doe` `ATDPN`, `ATH1`, 2 s `ATMA`, dan twee keer `ATI` (stoppen en bewijzen) en `ATH0`; mislukt herstel staat in `herstelFout`. `ontleed(raw, protocol)` is puur: telt zenders, 7DF/7E0–7EF en 18DB33F1/18DAxxxx niet (tester-verkeer); vanaf `DREMPEL_OPEN` (3) zenders of buffer vol = open, dat gaat naar `PLWaarneming` `canopen`; stil, weinig, busfout, geen ATMA en geen CAN worden niet vastgelegd. Laadt ná `pidlane-kenmerk.js`. Test: `test-meeluister.js`, blok 5 |
-| 58a | `pidlane-toeschouwer.js` | 9 | `PLToeschouwer` — **de rit als gebeurtenissen** (#594, 23-10-2026): stilstand, rijden, contact uit/aan en helling uit verse 010D (`pidHist`), `PLContact.stil()` en `PLTelemetrie.hellingVast()`; meet zelf niets. Overgangen wachten `minS` (3 s), contact uit niet; zonder verse snelheid is het een gat (`toestand-gat-s`), geen stilstand. Elke overgang wordt voor de beheerder een markering `toestand: …` (`plMarkeer`), zodat stap-voorwaarden doorstappen; `PLOpdracht` leest `duurS()` voor de voorwaarde `{wat, toestand, minS}` en `maat()` voor de app-maten `toestand-*`. `ritNulstellen()` zet hem op nul. Kern puur in `_kern` (`maak`, `stap`, `toestandVan`). Tests: `test-toeschouwer.js`, blok 5 |
-| 58c | `pidlane-meetcoach.js` | 12 | `PLMeetcoach` — **meetproeven zonder meetkamer** (24-10-2026, admin/ontwikkelaar). Elke 5 s `tik()`: verbonden → één keer `PLOpdracht.lijst()` en `zetSensorenAlle(12)`; verzenden via `PLTestrunLive.verzendAlle()` bij verbreken, na `contactUitS` contact uit en elke `verzendMs`. `#mcBalk` bovenaan `#pane-live`: eerst `vraagHtml()` (duur, situaties), daarna `balkHtml(plan(oordeelAlle(), keuze))` — één actieve actie per soort (`actieVoor(voorwaarde)`), met het aantal opdrachten dat hij helpt; `overslaan()`. Stilstand ≥ `stilVraagS`: vraag om de bus, `busJa()` draait `PLMeeluister.proef` (zolang `canopen` onbekend) en `PLM06.scan`, elk één keer per sessie. De keuring: `PLOpdracht.opstelling()` = `auto` voor ongekeurd. Puur: `plan`, `actieVoor`, `vraagHtml`, `balkHtml`. Laadt ná `pidlane-meetkamer.js`. Tests: `test-meetcoach.js`, `bproef-meetcoach.js`, blok 5 |
+| 58a | `pidlane-toeschouwer.js` | 9 | `PLToeschouwer` — **de rit als gebeurtenissen** (#594, 23-10-2026): stilstand, rijden, contact uit/aan en helling uit verse 010D (`pidHist`), `PLContact.stil()` en `PLTelemetrie.hellingVast()`; meet zelf niets. Overgangen wachten `minS` (3 s), contact uit niet; zonder verse snelheid is het een gat (`toestand-gat-s`), geen stilstand. Elke overgang wordt voor de beheerder een markering `toestand: …` (`plMarkeer`) en een event `pl-toestand` dat het ritverslag opneemt; `maat()` levert de app-maten `toestand-*`. `ritNulstellen()` zet hem op nul. Kern puur in `_kern` (`maak`, `stap`, `toestandVan`). Tests: `test-toeschouwer.js`, blok 5 |
+| 58b | `pidlane-ritverslag.js` | 9 | `PLRitverslag` — **het ritverslag** (06-12-2026). Alleen voor de beheerder, nooit in de demo. Start een rit bij verbinden, sluit hem 90 s na het verbreken. Neemt op: de `pl-toestand`-events van de toeschouwer, `gebeurtenis(soort, data)` van andere modules (tank), het app-log en het opvallende deel van het BT-log, PID-reeksen uit `pidHist` (hoogstens 1/s per PID), de app-maten (`MATEN`, elke naam hoort bij één module met `maat(naam)`), ATST-stappen en ELM-weigeringen, en de VIN alleen als pseudoniem. Stuurt gzip naar `POST /rit/verslag` elke 5 min, bij verbergen en aan het eind (idempotent op rit-id). Haalt `/rit/vragen?verzoeken=1` en vraagt hoogstens één verzoek per rit, na 20 s stilstand. Tests: `test-ritverslag.js`, `test-weigerlog.js` |
 | 58d | `pidlane-inrichten.js` | 41 | `PLInrichten` — **de setup-wizard** (04-11-2026). Na de eerste verbinding per voertuig (sleutel `pl_inricht_` + VIN, anders kenteken) toont `vraagNaVerbinding()` in `pidlane-bt.js` een keuzevenster in plaats van de samenvatting: **Inrichten** of **Meteen rijden** (standaardset staat al aan). De wizard roept alleen bestaande functies aan, meten eerst: toestemming (het akkoord van PLGarage), Leer de auto (kenteken + `rdwLookup`, brandstof via `mergeVehicleData('user')` + `herijkPidGate`, turbo, km uit 01A6 of gevraagd → `PLGarage.inrichtBewaar()`), adapter (`measureConnSpeed(16)` → `applyStrategy`), sensoren (snel, of grondig via `PLGarage.openSensoren` + `_pzStart`), weergave (`PLDash.herstel` als voorstel, `PLRond.modus`, `PLVisProfiel.bewaar`, `setPidView`), bijhouden (onderhoud/tanken/score aan, laatste beurt, nulpunt-tankbeurt via `inrichtTank`, daarna optioneel `PLSchema`), foto (`PLGarage.fotoKiesVoor`, alleen lokaal). Halverwege sluiten bewaart de stap; openen via Meer (`#kbInrichten`), Mijn voorkeuren (`#kbInrichtenVk`) en Mijn voertuigen (**Opnieuw inrichten**). De leerrit: `leerTik()` telt vijf minuten rijtijd na het afronden en meldt wat PLGear leerde. Puur: `_kern`; `test-inrichten.js` |
 | 58 | `pidlane-render.js` | 3 | `PLRender` — **meldt na een herstart of er een rendercrash aan voorafging** (#229, 22-09-2026). De native kant (`native/PLRender.java`) vangt `onRenderProcessGone` af, houdt het proces in leven en bouwt de activiteit opnieuw op; deze module vraagt daarna één keer `PLRender.laatste()` op en zet het moment plus de oorzaak (interne fout of geheugen) als fout in het logboek, en dus in D1. Zonder die regel leest een rendercrash als "het proces was bevroren". Test: `test-nativeschil.js` |
 | 59 | `pidlane-sppproef.js` | 7 | `PLSppProef` — **laat de SPP-plugin draden achter?** (#352, 30-09-2026). Acht knoppen in het Admin-menu: draden meten (native `PLDraden`), responstijd meten (15× `ATRV` en `010C1`), een mislukte verbinding nabootsen (connect naar een adres dat niet bestaat), de volle proef met oordeel, herverbinden langs het dode-socketpad, patchstatus, de patch voor de proef aan/uit, en 🧹 proces beëindigen. Elke busproef loopt via `PLScanSlot.doe()`. Na een nabootsing zonder patch zet hij `pl_spp_aangetast` met het proces-ID (pid + starttijd van `PLDraden`) in localStorage — hij geldt zo lang als dát proces leeft, niet de pagina: wegvegen terwijl de meetdienst draait laat het proces staan — en dan geeft `PLAdapter` voor #302 LET OP in plaats van FOUT. Tests: `test-sppproef.js`, `test-spppatch.js`, `test-nativeschil.js` |
@@ -541,49 +541,26 @@ meetopdracht aanzetten zet de andere uit. Vier regels:
 | **`Gewijzigd`** | zet de Worker zelf; `Actief`, `Gewijzigd` en `id` zijn niet met de hand te schrijven | de app kiest op die tijd — bijstellen is stil kiezen welke opdracht rijdt |
 | **logarchief** (01-10-2026) | `logArchiveren()`: regels ouder dan de termijn per rit (of per dag zonder rit) samengevat in `log_archief`, dan gewist — archiefrijen en `DELETE` in één `batch()`. Uitkomsten blijven in `logregels`; geen User/VIN in het archief. De nachtronde doet het met `LOG_BEWAARDAGEN`, de knop in beheer.html na een proefdraai | een kaal `DELETE` gooide het verloop van een rit weg; los archiveren en wissen kan een rij achterlaten die de volgende ronde dubbel telt (`test-logarchief.js`) |
 
-De Worker keurt geen opdracht; dat blijft op één plek, in
-`public/pidlane-opdracht.js`. `beheer.html` laadt dat bestand zelf en keurt
-vóór het activeren. Gedekt door `test-admind1.js` (69 controles, op echte
-SQLite uit `schema.sql`, met de leesroute van de app erbij geknipt), zes
-mutaties in `plmutate.sh`, en deel 7 en 8 van `bproef-beheerpagina.js`.
+Gedekt door `test-admind1.js` (op echte SQLite uit `schema.sql`), mutaties in
+`plmutate.sh`, en deel 7 van `bproef-beheerpagina.js`. De meetopdrachten die
+hier tot 06-12-2026 stonden zijn vervangen door het ritverslag hieronder; de
+tabellen `meetopdrachten` en `opdracht_uitkomsten` staan nog in D1, met data,
+maar niets leest of schrijft ze nog.
 
-**App-maten in een opdracht (#352, 30-09-2026).** Een proef of voorwaarde
-kan in plaats van `pid` een `app` noemen: een getal dat een module van de
-app zelf bijhoudt, zoals `spp-erbij-aan` (draaiende SPP-draden erbij in een
-volle proef met de patch aan). Het is een witte lijst (`APPMATEN` in
-`pidlane-opdracht.js`); elke naam hoort bij één module met `maat(naam)`, en
-null is "niet gemeten": een voorwaarde is dan niet na te gaan en een proef
-"nog niet". Een app-maat meet altijd `laatst`. Zo kan een vraag over de app
-zelf een kaart met voorwaarden en een oordeel krijgen, in plaats van tekst in
-`CAMPAGNE`. Test: `test-opdrachtappmaat.js`. Sinds #319 levert ook `PLPip`
-maten (`pip-langst-s`, `pip-gat-s`): een module per naam, via
-`PLOpdracht.appMaatModule()`.
+**Het ritverslag en de ritvragen (06-12-2026).** Eén weg van rit naar antwoord:
 
-**De keuring van een opstelling (#594, 23-10-2026).** Een meetproef kan zelf
-fout staan; dan zegt zijn uitkomst niets over de auto. De beheerder zet hem in
-de meetkamer op groen of rood (`POST /airtable/opdracht/keur`, rol admin, of
-`opdracht-keur` in `/admin/d1`). De worker bewaart `Keuring` met `KeurHash`, de
-vingerafdruk van `Opdracht` op dat moment; de leesroute geeft `keuring` mee en
-zegt `ongekeurd` zodra de tekst veranderd is. De kolommen zet de worker er zelf
-bij (`OPDRACHT_MIGRATIES`). Alleen bij groen schrijft `_verzendOpdracht()` het
-oordeel als `Outcome`; anders `proefopstelling`. `plopdracht.js` keurt sindsdien
-ook een proef af die al waar is zodra zijn voorwaarde vervuld is. Nieuwe
-meetproeven staan als data in `meetproeven/` (`test-meetproeven.js`), niet als
-tekst in `CAMPAGNE`. Test: `test-opdrachtkeuring.js`.
+| stap | waar | wat |
+|---|---|---|
+| opnemen | `pidlane-ritverslag.js` (app, alleen beheerder) | zie §4, rij 58b |
+| opslaan | `POST /rit/verslag` (sessie met rol admin, `X-Rit-Id`, `X-Rit-Gzip`) | ruw gzip in R2 op `ritten/<id>.json.gz`, een rij in `ritverslag` (D1); hoogstens 8 MB; dezelfde id opnieuw vervangt (tussentijdse en eindupload) |
+| beoordelen | `RITVRAGEN` in `worker.js` | elke vraag over elk verslag: `beantwoord`, `tegenbewijs`, `niet-gezien`, `beoordelen` (ook als de vraag gooit) → `rit_antwoord`, per upload eerst gewist |
+| stand | `ritStand()` | `klaar` na `RIT_KLAAR_NA` (2) ritten met antwoord en geen later tegenbewijs; `tegenbewijs` als de laatste dat zei |
+| lezen | `GET /rit/vragen` (admintoken of beheerdersessie), `?rit=`, `?verzoeken=1`; `GET /rit/ruw?id=` | beheer.html → Ritvragen |
+| opruimen | nachtronde `ritOpruimen()` | ruw na `RIT_RUW_DAGEN` (30) uit R2, `ruw_weg` gezet; rij en antwoorden blijven |
 
-**De bovengrens en de second opinion (#599, 24-10-2026).** Een toestand-
-voorwaarde met `maxS` gaat over één periode aan één stuk sinds de opdracht
-gekozen is (`PLToeschouwer.periodenS`, `nieuwePoging()` bij elke
-`nieuweSessie`): duurt er een langer dan `maxS`, dan is het oordeel `nog niet`
-met *BUITEN DE OPSTELLING* in plaats van een bevinding. Elke verzonden uitkomst
-(gesloten of bevinding) gaat daarnaast met een samenvatting als bewijs
-(`PLOpdracht.bewijs`) naar `POST /airtable/opdracht/uitkomst` (rol admin) en
-staat in `opdracht_uitkomsten` als **voorlopig**. beheer.html → Meetopdrachten
-→ Second opinion zet hem op bevestigd, ongeldig-bediening of
-ongeldig-opstelling (`uitkomst-oordeel` in `/admin/d1`; ongeldig vraagt een
-reden). `uitkomst-ai` vraagt Haiku om een voorstel, alleen als het bewijs
-genoeg data heeft (`uitkomstGenoegData`); de AI zet nooit zelf het oordeel.
-Tests: `test-toeschouwer.js`, `test-secondopinion.js`, `test-opdrachtverslag.js`.
+Een vraag erbij is een regel in `RITVRAGEN` plus een toets in
+`test-ritvragen.js` (laadt het echte blok uit `worker.js`). Waarom dit het
+oude model verving staat in `PIDLANE-ARCHIEF.md` onder 06-12-2026.
 
 **Secrets** (nooit in de repo): `AIRTABLE_TOKEN`, `ADMIN_TOKEN`,
 `SESSION_SECRET`, `USERS_JSON`, `ANTHROPIC_API_KEY`, en voor wachtwoordherstel
@@ -1068,9 +1045,9 @@ niet bij de repo kon. Dat is niet meer zo. Wat er nog open in stond staat in
   `pidlane-bedrading.js` achteraan staat. Exit 0 is de enige uitkomst waarna je
   mag committen. `tests.yml` draait hetzelfde in CI, met de tegenproef
   (`plmutate.sh`) en een sleutelscan als eigen jobs ernaast.
-- **Bij elke oplevering ook `CAMPAGNE` en `_blok5()` in `pidlane-testrun.js`
-  herschrijven**, zodat blok 5 toetst wat er in díé update veranderd is —
-  toegevoegd én verwijderd. Zie §20.
+- Een vraag die een rit moet beantwoorden wordt een ritvraag in `RITVRAGEN`
+  (`worker.js`); blok 5 draait in CI en is niet meer verplicht per oplevering
+  (06-12-2026, zie §6 en CLAUDE.md).
 - Build-changelog bovenaan `CHANGELOG.md`, niet meer in `index.html`:
   `build-apk.yml` triggert op elke wijziging aan `public/index.html`, dus een
   nieuwe changelogregel startte daar een Android-build zonder dat er iets aan
@@ -1981,111 +1958,14 @@ Copiloot is bewust vervallen in plaats van ingebouwd: dat was een live AI-chat
 die functies op runtime kon patchen. In een rijdende auto is dat een ander
 risico dan een leesbare meetronde, en het hoort niet achter dezelfde knop.
 
-### De campagne
+### De campagne en de begeleide rit — weg sinds 06-12-2026
 
-Onderaan `pidlane-testrun.js` staat `CAMPAGNE`: de vragen die déze versie moet
-beantwoorden. Elke update herschrijft dat blok; de rest van het bestand blijft.
-Het staat bovenaan het logboek, zodat achteraf zichtbaar is welke vraag een run
-moest beantwoorden en of hij dat deed.
-
-### De begeleide rit (01-09-2026, testrun 6.0)
-
-De campagne hierboven was een tekst die je vóór het wegrijden las en onderweg
-moest onthouden. Dat werkte niet. De rit van 01-09 22:32 verloor drie vragen
-tegelijk, geen van drieën door een bug: er werd vijf minuten gereden waar er
-tien nodig waren, "Rit nulstellen" is niet ingedrukt, en `0123`/`0159` stonden
-niet in de pollronde terwijl de hoofdvraag over die twee ging. Het verslag
-meldde dat pas achteraf, als *"staat hij in de actieve selectie?"* en *"niet
-uitgevoerd deze run"*.
-
-**Een voorwaarde die je achteraf meldt is een verwijt; dezelfde voorwaarde
-vóóraf is een knop.** Dat is de hele gedachte. `PLBegeleid` loopt tien stappen
-af. Elke stap zegt wat hij is, wáárom hij moet, wat de app zojuist zelf gedaan
-heeft en wat jij moet doen — en je sluit hem af met een knop.
-
-| # | stap | wat de app zelf doet |
-|---|---|---|
-| 1 | verbinding en versheidsbron | controleert `connected`, `_pidLastUpd`, `PLRit`, `PLBudget` |
-| 2 | de meet-PIDs in de selectie | `pidToevoegen(RIT_PIDS)` en meldt de weigeringen |
-| 3 | alle aanvragers aan | start waakronde, rit-monitor en bulk-recorder |
-| 4 | nulmeting | `PLRit.wis()` + `PLBudget.wis()` op een eigen knop |
-| 5 | rijden (≥10 min) | toont live hoeveel PIDs er écht ververst worden |
-| 6 | één keer stevig optrekken | markeert het moment met snelheid en toerental |
-| 7 | live view beoordelen | sluit het scherm, vraagt om een oordeel |
-| 8 | logboek nalopen | opent het logboek |
-| 9 | de meetblokken | `startTestrun()` |
-| 10 | afronden | schrijft het verslag weg |
-
-Drie ontwerpkeuzes, en ze hangen samen:
-
-1. **De stappen zijn data, geen doorlopende code.** Volgorde en voorwaarden
-   staan in één lijst, zodat `test-begeleid.js` ze zonder browser kan nalopen
-   en een volgende oplevering er een stap in kan zetten zonder de motor aan te
-   raken.
-2. **`controle()` beslist niet óf je door mag, maar wát er in het verslag
-   komt.** Doorgaan kan altijd — de auto staat stil terwijl je in dit scherm
-   zit en de bestuurder heeft het laatste woord. Wel is er verschil tussen
-   `gedaan`, `gedaan-met-bezwaar` (je zag de waarschuwing en ging door) en
-   `overgeslagen` (je drukte op Overslaan). Alle drie komen ze in het verslag.
-3. **Pauzeren en afronden staan bij élke stap.** Een rit die halverwege moet
-   stoppen levert een half verslag op, met een regel `NIET MEER AAN
-   TOEGEKOMEN` die de open stappen bij naam noemt. Dat is oneindig veel meer
-   waard dan een verloren rit, en het is de reden dat de afrondknop overal
-   staat.
-
-**Markeringen.** `plMarkeer(tekst, opmerking)` schrijft naar vier plekken
-tegelijk: de app-log, de BT-log, de bulk-recorder en een eigen lijst die
-bovenaan het verslag komt. Vier, omdat ze op vier verschillende momenten
-teruggelezen worden en er anders precies één wordt bijgehouden. Snelheid en
-toerental gaan mee uit `pidVals` — dat is de laatst bekende waarde en niet per
-se een verse meting, en dat staat er in het verslag zo bij.
-
-### Wat hierna nog te automatiseren valt, en wat niet
-
-Nagedacht bij het bouwen van 6.0, opgeschreven zodat de volgende ronde niet
-opnieuw begint. In volgorde van opbrengst.
-
-**1. Een meetgeschiktheidspoort vóór elk blok.** De begeleide rit dwingt de
-voorwaarden nu af aan de vóórkant, maar de meetblokken zelf doen dat nog niet:
-blok 13 meet STPX ook als de auto stilstaat, en meldt daarna zelf dat de meting
-daarom niets zegt. Dat is een halve stap. Elk blok zou moeten kunnen zeggen
-*"deze vraag is nu niet te beantwoorden, en dít ontbreekt eraan"* — vóórdat het
-de bus belast. Blok 14 doet dat sinds #74 wél (`_meetStand()`); dat patroon is
-uit te breiden naar 7, 10 en 13.
-
-**2. Een machineleesbare voet onder het verslag.** Het verslag is nu tekst voor
-mensen. Eén JSON-blok onderaan met de uitslagen per controle (id, staat, getal)
-maakt twee dingen mogelijk die nu handwerk zijn: automatisch verschillen zien
-tussen twee ritten, en een regressie herkennen die als "LET OP" wegvalt tussen
-honderd regels. De id's bestaan al — `_boek()` krijgt blok en naam mee.
-
-**3. Runvergelijking.** Met die voet erbij kan de testrun bij de start de
-vorige run uit `localStorage` lezen en meteen melden wat er veranderd is. De
-raildruk-geschiedenis van #19 (bewoog / bewoog niet / bewoog niet) had dan
-meteen als tegenstrijdig gemeld kunnen worden in plaats van drie ritten lang
-per stuk beoordeeld.
-
-**4. Een zelfcontrole op de meetinstrumenten.** #29, #74, #75 en #76 zijn alle
-vier dezelfde fout: een controle die zijn antwoord uit de verkeerde bron haalt
-en er tóch een stellige conclusie op plakt. Dat is een patroon, geen reeks
-toevalligheden. Een blok dat aan het begin van elke run naloopt of elke bron
-bestaat en beweegt — `_pidLastUpd`, `pidOpgeruimdLijst`, `PLBus.stats().perPid`,
-`_pidHealth` — vangt de volgende voordat er een rit aan opgaat. Blok 5 doet dit
-sinds 6.0 voor twee bronnen; het hoort een eigen, blijvend blok te zijn in
-plaats van iets dat per oplevering wordt herschreven.
-
-**5. Automatisch markeren op gebeurtenissen.** Optrekken, remmen, een
-herverbinding en een DTC zijn uit de data te herkennen. Zelf markeren blijft
-nodig voor wat alleen de bestuurder weet ("hier klonk het raar"), maar de
-mechanische helft hoeft niet met de hand.
-
-**Wat niet te automatiseren is, en waarom dat geen tekortkoming is.** Of de
-tellerplaat *iets zegt* als je intrapt; of een temperatuurschaal leesbaar is;
-of de onderste regel vrij van de Android-knoppen blijft; of een geluid
-verontrustend klinkt. Dat zijn oordelen, en een oordeel dat je automatiseert is
-een aanname die je niet meer terugziet. Wat wél kan, en wat 6.0 doet, is ze op
-het juiste moment vrágen en het antwoord vastleggen — inclusief "niet kunnen
-kijken", want ook dat is een uitkomst.
+Hier stonden `CAMPAGNE` (de vragen die een versie moest beantwoorden) en
+`PLBegeleid` (een rit in tien stappen). Allebei vervangen door het ritverslag
+en de ritvragen (§6): de app neemt elke beheerdersrit op en de Worker zegt per
+vraag of hij beantwoord is. De testrun blijft, als diagnose op verzoek; blok 5
+draait sindsdien alleen in CI (`bproef-blok5.js`). De oude tekst staat in de
+git-geschiedenis van dit bestand; waarom het wegging in `PIDLANE-ARCHIEF.md`.
 
 ### De selectie overschrijven
 

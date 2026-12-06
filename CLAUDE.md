@@ -92,25 +92,30 @@ hele uitvoer** — niet `| tail`. Op 10-11-2026 stond "1 ontsnapt" boven de
 laatste zes regels en ging de PR rood naar CI: een smallere chip maakte een
 browserproef tandeloos, en dat zie je alleen met de browser erbij.
 
-**Een meetopdracht is data en geen code.** Die keur je met `node
-plopdracht.js <bestand>` — 65 ms, buiten alle drie de poorten om. Zie de kop
-van dat bestand.
+**Een vraag die een rit moet beantwoorden is een ritvraag (sinds 06-12-2026).**
+Meetopdrachten, meetcoach, meetkamer, `CAMPAGNE` en de begeleide rit zijn weg.
+De app neemt elke beheerdersrit op (`pidlane-ritverslag.js`) en stuurt hem naar
+`POST /rit/verslag`; de Worker legt elke vraag uit `RITVRAGEN` in `worker.js`
+eronder en bewaart het antwoord. Er valt niets te starten en niets te keuren.
 
-**Bij elke oplevering toetst blok 5 wat er in díé update veranderd is.** Sinds
-testrun 6.6 is dat een lijst en geen functie: voeg een entry toe aan
-`PROEVEN_B5` in `pidlane-proeven.js` (tot 08-11-2026 in `pidlane-testrun.js`), of haal er een weg. Elke entry draagt
-`issue`, `naam`, `waarom` en `proef`; `_blok5()` eronder loopt de lijst af en
-verandert niet mee. Zie §20 van `PIDLANE.md`.
+- **Een vraag erbij is een regel in `RITVRAGEN`** met een `beoordeel(verslag)`
+  die `beantwoord`, `tegenbewijs`, `niet-gezien` of `beoordelen` zegt, plus een
+  toets in `test-ritvragen.js`. Heeft hij iets nodig wat je niet vanzelf doet,
+  dan krijgt hij een `verzoek`: de app vraagt dat één keer per rit, bij
+  stilstand.
+- **Ontbreekt er iets in het verslag** (een maat, een gebeurtenis), dan hoort
+  het in de module die het weet, via `PLRitverslag.gebeurtenis()` of een naam
+  in `MATEN` — niet in een tweede verzamelaar.
+- De stand staat in beheer.html → Ritvragen. Het ruwe verslag blijft 30 dagen
+  in R2 (nachtronde `ritOpruimen`); de antwoorden in D1 blijven.
 
-- **Schrijf geen opsomming van wat erbij kwam of eruit ging.** Die stond tot
-  6.5 twee keer met de hand — in de banner boven `_blok5()` en in `CAMPAGNE` —
-  en dat is dezelfde vorm die het oude §11 en `PIDLANE-WERK.md` de kop kostte. De regel
-  "BLOK 5 DEKT DEZE RONDE" in `CAMPAGNE` wordt uit de lijst afgeleid. Wat er
-  vorige ronde uitging is een vraag voor `git log`.
-- **`CAMPAGNE` blijft met de hand**, maar alleen voor wat een mens moet dóen:
-  waarom deze ronde, de stappen van de rit, wat deze ronde níét oplost.
-- `test-blok5lijst.js` bewaakt de vorm van de lijst en de koppeling met
-  `CAMPAGNE`; `plmutate.sh` maakt allebei rood.
+**Blok 5 draait in CI, niet meer in de app.** `PROEVEN_B5` in
+`pidlane-proeven.js` blijft, en `bproef-blok5.js` draait hem op elke PR in de
+échte app: een FOUT is rood, LET OP niet. Een entry erbij is welkom bij een
+bevinding die de app zonder auto kan nagaan, maar **niet meer verplicht bij
+elke oplevering**. Elke entry draagt `issue`, `naam`, `waarom` en `proef`;
+schrijf geen opsomming van wat erbij kwam (dat is een vraag voor `git log`).
+`test-blok5lijst.js` bewaakt de vorm van de lijst.
 
 ## Als je aan tests werkt
 
@@ -179,16 +184,16 @@ was één regel in de `<head>`: de stylesheet van Google Fonts. Een `<script>`
 wacht op openstaande CSS, en die CSS kwam zonder internet nooit.
 
 **De werkregel die daarmee verandert.** "Kan iets alleen in de auto getoetst
-worden, dan is het een vraag voor `CAMPAGNE`" stond er al, en is de goede
+worden, dan is het een vraag voor een rit" stond er al, en is de goede
 regel — maar hij werd op alles toegepast. Voortaan:
 
 | de vraag gaat over | waar hij thuishoort |
 |---|---|
 | een functie los | `test-*.js` (node) |
 | de koppeling tussen modules, de DOM, de opstartvolgorde | `bproef-*.js` (browser) |
-| wat een echte ECU of een volle bus doet | `CAMPAGNE`, dus een rit |
+| wat een echte ECU of een volle bus doet | een ritvraag in `RITVRAGEN` (`worker.js`) |
 
-Naar `CAMPAGNE` verhuizen is dus een **besluit met een reden**, geen
+Naar een ritvraag verhuizen is dus een **besluit met een reden**, geen
 restcategorie. Staat er "wachten op een rit" bij een issue, dan hoort erbij
 waarom een browserproef het niet kan.
 
@@ -471,4 +476,4 @@ In dezelfde PR:
 - Geen bestanden verwijderen, hernoemen of verplaatsen zonder te vragen.
 - Geen "opruimacties" of stijlrefactors erbij die niemand gevraagd heeft.
 - Niets live zetten wat niet getoetst is. Kan iets alleen in de auto getoetst
-  worden, dan is het een vraag voor `CAMPAGNE`, geen aanname in de code.
+  worden, dan is het een ritvraag in `RITVRAGEN`, geen aanname in de code.

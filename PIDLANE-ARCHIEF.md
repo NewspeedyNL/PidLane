@@ -14,6 +14,43 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 06-12-2026 — Meetopdrachten, meetcoach, meetkamer en campagne vervangen door het ritverslag
+
+**Wat er misging.** Om één vraag uit een rit te halen moesten vier dingen op
+elkaar passen: een actieve meetopdracht in D1, de keurder in de app, de
+voorwaarden van die opdracht (toestand, duur, stap) en de bediening onderweg
+(meetcoach, meetkamer of begeleide rit). Elk van die vier kon stil "nog niet"
+zeggen. De gebruiker reed dezelfde proef tien keer met een lopende timer en
+resultaten op nul; de app zelf werkte, alleen het model om issues op te lossen
+niet. Op 06-12 stonden opdrachten 37 en 45 op `Actief=0` zonder één uitkomst,
+en de laatste uitkomst (opdracht 40) was van 28-11.
+
+**De vorm van de fout.** Het oordeel zat vóór de rit: een opdracht moest
+gekozen, gekeurd en vervuld zijn, anders werd er niets bewaard. Een rit die
+de vraag wél had kunnen beantwoorden, maar bij een andere actieve opdracht,
+leverde niets op. En alles wat de rit verder liet zien ging verloren.
+
+**Wat ervoor in de plaats kwam.** Opnemen zonder te vragen, oordelen achteraf:
+de app stuurt van elke beheerdersrit het hele verslag (gebeurtenissen,
+logregels, PID-reeksen, app-maten); de Worker legt elke vraag uit `RITVRAGEN`
+eronder bij elke upload. Een rit beantwoordt dus álle vragen waarvoor hij iets
+heeft, en een vraag erbij kan oude ritten (30 dagen ruw in R2) niet herlezen,
+maar de volgende wel. De bediening is teruggebracht tot één verzoek per rit,
+bij stilstand, voor vragen die iets nodig hebben wat niet vanzelf gebeurt.
+
+**Besluiten van de gebruiker (06-12-2026).** R2 voor het ruwe verslag met een
+indexrij in D1; het oude systeem nu weg en niet naast het nieuwe; de Worker
+oordeelt bij de upload (geen dagtaak); alleen beheerdersritten, ruw na 30
+dagen weg; blok 5 uit de app maar in CI (de regel "elke oplevering een
+`PROEVEN_B5`-entry" vervalt); de testrun blijft als diagnose, de begeleide rit
+gaat.
+
+**Wat bleef staan.** De tabellen `meetopdrachten` en `opdracht_uitkomsten` in
+D1, met hun data; niets leest of schrijft ze nog. De Airtable-tabel voor
+opdrachten is niet aangeraakt.
+
+---
+
 ## 26-11-2026 — Diensten meldde een AI-verstoring die bij claude.ai lag
 
 Het venster Diensten gaf "Anthropic meldt een verstoring" terwijl de API in
