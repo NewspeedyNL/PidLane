@@ -262,7 +262,7 @@
        3. na een vraag `pauzeMs` lang geen nieuwe. */
   function peilTik(st, kmh, pct, nu, anker, drempel) {
     st = st || {};
-    st = { buf: (st.buf || []).slice(), rij: (st.rij || []).slice(), stil: !!st.stil, gevraagd: !!st.gevraagd,
+    st = { buf: (st.buf || []).slice(), rij: (st.rij || []).slice(), stil: !!st.stil, gevraagd: !!st.gevraagd, geleerdGemeld: !!st.geleerdGemeld,
       kand: st.kand ? { m: st.kand.m.slice(), rij: st.kand.rij, sinds: st.kand.sinds, op: st.kand.op } : null, pauzeTot: st.pauzeTot || 0 };
     var uit = { st: st, anker: null, sprong: null };
     if (typeof kmh !== 'number' || typeof pct !== 'number') return uit;
@@ -276,13 +276,14 @@
         var peil = { pct: Math.round(mediaan(st.kand.m.map(function (x) { return x.p; })) * 10) / 10, t: nu };
         var s = tankSprong(anker, peil, drempel);
         if (s) { s.op = st.kand.op; uit.sprong = s; st.pauzeTot = nu + CFG.pauzeMs; }
+        else uit.geen = _geen(anker, peil, drempel, 'teruggezakt');
         uit.anker = peil; st.kand = null; st.gevraagd = true; st.rij = [];
       }
       return uit;
     }
     if (rijdt) {
       st.rij.push(pct); if (st.rij.length > CFG.peilN * 2) st.rij.shift();
-      st.buf = []; st.stil = false; st.gevraagd = false;
+      st.buf = []; st.stil = false; st.gevraagd = false; st.geleerdGemeld = false;
       return uit;
     }
     // Stilstand. Eerst het peil van vlak voor het stoppen vastleggen.
@@ -301,7 +302,14 @@
     }
     if (st.gevraagd || nu < st.pauzeTot) return uit;
     if (tankSprong(anker, nuPeil, drempel)) st.kand = { m: [], rij: 0, sinds: nu, op: nu };
+    else if (!st.geleerdGemeld && tankSprong(anker, nuPeil, CFG.sprongMin)) {
+      st.geleerdGemeld = true; uit.geen = _geen(anker, nuPeil, drempel, 'geleerd');
+    }
     return uit;
+  }
+  function _geen(anker, peil, drempel, reden) {
+    return { voor: anker && typeof anker.pct === 'number' ? anker.pct : null, na: peil.pct,
+      drempel: typeof drempel === 'number' && isFinite(drempel) ? drempel : CFG.sprongMin, reden: reden };
   }
   /* Leren van een "Nee" (#667). `leer` = wat er per voertuig bewaard is
      ({ drempel, nee }) of null. Een "Nee" op sprong `s` is een waarneming:

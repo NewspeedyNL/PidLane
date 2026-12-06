@@ -155,9 +155,9 @@ console.log('\n7. Stap 2: tanken herkennen aan het brandstofpeil (13-10-2026)');
   // Een tikreeks: geeft per tik de uitkomst van peilTik terug, met het anker
   // zoals PLGarage het bewaart. Eén tik = tien seconden.
   const reeks = (anker, tikken, st0, drempel) => {
-    let st = st0 || {}, a = anker; const vragen = [];
-    tikken.forEach(([kmh, pct], i) => { const r = T.peilTik(st, kmh, pct, 1e6 + i * 1e4, a, drempel); st = r.st; if (r.anker) a = r.anker; if (r.sprong) vragen.push(r.sprong); });
-    return { vragen, anker: a, st };
+    let st = st0 || {}, a = anker; const vragen = [], geen = [];
+    tikken.forEach(([kmh, pct], i) => { const r = T.peilTik(st, kmh, pct, 1e6 + i * 1e4, a, drempel); st = r.st; if (r.anker) a = r.anker; if (r.sprong) vragen.push(r.sprong); if (r.geen) geen.push(r.geen); });
+    return { vragen, anker: a, st, geen };
   };
   const stil = (pct, n) => Array.from({ length: n || 5 }, () => [0, pct]);
   const rij = (pct, n) => Array.from({ length: n || 12 }, () => [50, pct]);
@@ -173,6 +173,13 @@ console.log('\n7. Stap 2: tanken herkennen aan het brandstofpeil (13-10-2026)');
   toets('#667: tegenproef — zonder het geleerde vraagt hij wél weer', reeks({ pct: 40, t: 0 }, scheef).vragen.length === 1);
   toets('#667: een echte tankbeurt (20 → 90) vraagt nog steeds', reeks({ pct: 20, t: 0 }, [].concat(stil(90), rij(89)), {}, T.drempelVan(leer)).vragen.length === 1);
   toets('#667: de drempel gaat nooit omlaag', T.leerNee(leer, { sprong: 16 }).drempel === 21);
+  // #773: een sprong die géén vraag werd, laat een reden na — één keer per stilstand.
+  const tegen = reeks({ pct: 40, t: 0 }, scheef, {}, T.drempelVan(leer));
+  toets('#773: geleerde sprong meldt "geleerd" met voor, na en drempel', tegen.geen.length === 1 && tegen.geen[0].reden === 'geleerd' && tegen.geen[0].voor === 40 && tegen.geen[0].na === 58 && tegen.geen[0].drempel === 21, JSON.stringify(tegen.geen));
+  toets('#773: tegenproef — zonder geleerde drempel wordt het een vraag, geen "geen"', eerst.geen.length === 0);
+  const helling = reeks({ pct: 40, t: 0 }, [].concat(rij(40, 6), stil(58), rij(40)));
+  toets('#773: een sprong die terugzakt meldt "teruggezakt"', helling.vragen.length === 0 && helling.geen.length === 1 && helling.geen[0].reden === 'teruggezakt', JSON.stringify(helling));
+  toets('#773: een gewone stilstand zonder sprong meldt niets', reeks({ pct: 40, t: 0 }, [].concat(rij(40, 6), stil(41), rij(41))).geen.length === 0);
   toets('#667: en nooit boven het plafond', T.leerNee(leer, { sprong: 60 }).drempel === T.CFG.sprongMax);
   toets('#667: een onleesbaar bewaard leer valt terug op sprongMin', T.drempelVan({ drempel: 'x' }) === T.CFG.sprongMin && T.drempelVan(null) === T.CFG.sprongMin);
 

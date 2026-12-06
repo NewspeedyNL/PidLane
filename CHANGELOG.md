@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 06-12-2026 — Tankvraag laat een spoor na (#773); campagne voor de rit van 06-12
+ ═════════════════════════════════════════════════════
+   • PLTank.peilTik() geeft `geen` terug bij een sprong zonder vraag: reden 'geleerd' of 'teruggezakt'
+   • PLGarage logt voor de beheerder "📍 tankvraag: …" bij gesteld, ja, nee (met geleerde drempel) en geen vraag
+   • Blok 5 #773; CAMPAGNE herschreven voor de rit van 06-12 (#650, #667, #648, #682, #627, #775)
+
+ ═════════════════════════════════════════════════════
  26-11-2026 — Diensten: geen valse AI-verstoring meer bij een storing van claude.ai
  ═════════════════════════════════════════════════════
    • worker.js dienstAi(): component "Claude API (api.anthropic.com)" wordt weer gevonden (naam matcht op het begin)
