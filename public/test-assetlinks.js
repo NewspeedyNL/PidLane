@@ -33,6 +33,18 @@ if (Array.isArray(links)) {
     const fmt = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/;
     if (fp.length && fp.every(f => fmt.test(f))) ok(fp.length + ' SHA-256-vingerafdruk(ken) in het juiste formaat');
     else faal('vingerafdruk ontbreekt of is niet 32 bytes AA:BB:…-hex');
+    // /beheer opent in de browser (08-12-2026): Android 15+ leest dit zonder app-update.
+    // De regels gelden op volgorde; de eerste die past wint.
+    const comp = (((t.relation_extensions || {})['delegate_permission/common.handle_all_urls'] || {}).dynamic_app_link_components) || [];
+    const eerste = (pad) => comp.find(c => {
+      const p = String(c['/'] || '');
+      return p === '*' || p === pad || (p.endsWith('*') && pad.indexOf(p.slice(0, -1)) === 0);
+    });
+    const uit = (pad) => { const c = eerste(pad); return !!(c && c.exclude); };
+    if (uit('/beheer') && uit('/beheer/uit')) ok('/beheer en /beheer/* openen in de browser, niet in de app');
+    else faal('/beheer opent in de app: geen exclude vóór de vangregel in dynamic_app_link_components');
+    if (!comp.length || (!uit('/') && !uit('/klant/reset') && eerste('/klant/reset'))) ok('de rest van app.pidlane.nl opent nog in de app');
+    else faal('dynamic_app_link_components sluit meer uit dan /beheer, of mist de vangregel "*": links openen dan in Chrome');
   }
 } else if (links) faal('assetlinks.json moet een array zijn');
 
@@ -56,6 +68,8 @@ else ok('/.well-known wordt statisch geserveerd');
 const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'build-apk.yml'), 'utf8');
 if (/android:autoVerify="true"/.test(wf) && /android:host="app\.pidlane\.nl"/.test(wf)) ok('build-apk.yml injecteert de App Links-intent-filter');
 else faal('build-apk.yml mist autoVerify/host app.pidlane.nl');
+if (/<uri-relative-filter-group android:allow="false">'\s*\n\s*'\\n\s*<data android:pathPrefix="\/beheer" \/>/.test(wf)) ok('het manifest sluit /beheer uit van de App Links');
+else faal('build-apk.yml sluit /beheer niet uit: de beheerpagina opent in de app');
 
 if (fout) { console.log('\n' + fout + ' fout(en)'); process.exit(1); }
 console.log('\nalles groen');

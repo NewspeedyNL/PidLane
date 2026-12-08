@@ -566,6 +566,9 @@ MUTATIES=(
 "worker.js@@Path=/beheer; Max-Age=\${BEHEER_DUUR_S}; HttpOnly; Secure; SameSite=Strict@@Path=/; Max-Age=\${BEHEER_DUUR_S}; Secure@@test-beheerroute.js@@de beheercookie is leesbaar voor script en gaat mee naar de hele app"
 "worker.js@@  if (rem.limited) return new Response(beheerPoort(\"Te veel@@  if (false) return new Response(beheerPoort(\"Te veel@@test-beheerroute.js@@de token is onbeperkt te raden"
 "worker.js@@    if (await beheerCookieGoed(env, beheerCookieLees(request), nu)) return new Response(BEHEER_HTML@@    if (true) return new Response(BEHEER_HTML@@test-beheerroute.js@@GET /beheer geeft de pagina met alle endpoints zonder token"
+"public/.well-known/assetlinks.json@@\"/\": \"/beheer\",\n            \"exclude\": true@@\"/\": \"/beheer\",\n            \"exclude\": false@@test-assetlinks.js@@een link naar /beheer opent de app in plaats van de beheerpagina"
+"public/.well-known/assetlinks.json@@\"/\": \"/beheer/*\",\n            \"exclude\": true@@\"/\": \"*\",\n            \"exclude\": true@@test-assetlinks.js@@de uitzondering pakt heel app.pidlane.nl: geen enkele link opent nog de app"
+".github/workflows/build-apk.yml@@<data android:pathPrefix=\"/beheer\" />@@<data android:pathPrefix=\"/klant\" />@@test-assetlinks.js@@het manifest sluit het verkeerde pad uit: /beheer opent in de app"
 
 # ── een klant aanmaken vanuit het beheer (04-09-2026) ──
 "worker.js@@      if (await klantZoek(env, email))\n        return json({ ok: false, error: \"Dit e-mailadres is al geregistreerd.\" }, 409);@@@@test-klant-aanmaken.js@@hetzelfde adres levert een tweede klantrij op: login pakt de eerste, jij boekt op de tweede bij"
