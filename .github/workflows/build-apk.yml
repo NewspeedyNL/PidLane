@@ -667,6 +667,11 @@ jobs:
                       '\n                <category android:name="android.intent.category.DEFAULT" />'
                       '\n                <category android:name="android.intent.category.BROWSABLE" />'
                       '\n                <data android:scheme="https" android:host="app.pidlane.nl" />'
+                      # /beheer opent in de browser, niet in de app (08-12-2026). Android 15+;
+                      # oudere versies negeren de groep en openen alles in de app.
+                      '\n                <uri-relative-filter-group android:allow="false">'
+                      '\n                    <data android:pathPrefix="/beheer" />'
+                      '\n                </uri-relative-filter-group>'
                       '\n            </intent-filter>')
               xml = xml.replace(nieuwTag, nieuwTag + filt, 1)
           pad.write_text(xml)
@@ -677,6 +682,7 @@ jobs:
               ('android:resizeableActivity="true"', 'de activiteit mag in split-screen naast de kaart (rijmodus)'),
               ('android:autoVerify="true"', 'App Links voor app.pidlane.nl'),
               ('android:host="app.pidlane.nl"', 'App Links-host'),
+              ('<uri-relative-filter-group android:allow="false">', '/beheer opent in de browser'),
               ('FOREGROUND_SERVICE_CONNECTED_DEVICE', 'het servicetype dat bij een gekoppelde adapter hoort'),
               ('POST_NOTIFICATIONS', 'de melding die bij een foreground service hoort'),
               ('WAKE_LOCK', 'de partial wake lock die de CPU wakker houdt'),
