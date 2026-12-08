@@ -10,6 +10,11 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 08-12-2026 — /beheer opent in de browser, niet in de app
+ ═════════════════════════════════════════════════════
+   • assetlinks.json: dynamic_app_link_components sluit /beheer en /beheer/* uit (Android 15+, zonder app-update)
+   • build-apk.yml: uri-relative-filter-group allow=false voor /beheer in de App Links-intent-filter (volgende APK)
+ ═════════════════════════════════════════════════════
  06-12-2026 — Beheerpagina online achter de token: app.pidlane.nl/beheer
  ═════════════════════════════════════════════════════
    • Worker serveert admin/beheer.html pas na ADMIN_TOKEN; HttpOnly-cookie 12 uur, Path=/beheer, no-store, noindex; 10 missers/min per IP

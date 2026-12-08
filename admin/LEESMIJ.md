@@ -31,6 +31,11 @@ voor `/beheer`). Tien missers per minuut per IP, daarna 429. *Uitloggen* wist
 de cookie. Werkt overal, ook op de telefoon, zonder repo of node. Code:
 `handleBeheer()` in `worker.js`, toets: `public/test-beheerroute.js`.
 
+Op een telefoon met de app opent een aangetikte link naar `/beheer` sinds
+08-12-2026 in de browser (Android 15+; uitzondering in `assetlinks.json` en
+het manifest). Op een oudere Android: typ het adres in de adresbalk — een
+getypt adres geeft Chrome nooit aan een app.
+
 **Lokaal** kan nog steeds, vanuit de repo:
 
 ```
