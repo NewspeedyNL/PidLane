@@ -1683,6 +1683,11 @@ function start(){
 }
 function logout(){
   TOKEN = ''; $('adminTok').value = '';
+  if(VIA_WORKER){
+    try{ sessionStorage.removeItem('pl_beheer_tok'); }catch(e){ console.warn('beheer: token niet gewist', e); }
+    const f = document.createElement('form'); f.method = 'post'; f.action = '/beheer/uit';
+    document.body.appendChild(f); f.submit(); return;
+  }
   $('app').classList.add('hidden');
   $('gate').classList.remove('hidden');
 }
@@ -1774,6 +1779,18 @@ try{
   const n = localStorage.getItem('pl_beheer_naam') || localStorage.getItem('pl_admin_naam');
   if(n) $('beheerNaam').value = n;
 }catch(e){ /* stil: opslag kan geblokkeerd zijn */ }
+
+/* Via de Worker geserveerd (/beheer, 06-12-2026)? Dan is de Worker de eigen
+   herkomst, en heeft het tokenveld van de Worker de token in sessionStorage
+   gezet (alleen dit tabblad, weg bij sluiten). Dan meteen naar binnen. */
+const VIA_WORKER = location.protocol === 'https:' && /^\/beheer\/?$/.test(location.pathname);
+if(VIA_WORKER){
+  $('workerUrl').value = location.origin;
+  let t = '';
+  try{ t = sessionStorage.getItem('pl_beheer_tok') || ''; }
+  catch(e){ console.warn('beheer: sessionStorage onleesbaar', e); }
+  if(t){ $('adminTok').value = t; setTimeout(enter, 0); }   // na de rest van dit script: start() leest consts van verderop
+}
 
 /* ════════════════════════════════════════════════════════════════
    🩺 STATUS EN KERNCIJFERS

@@ -24,7 +24,14 @@ zelfs te openen én accepteert de Worker die herkomst.
 
 ## Openen
 
-Vanuit de repo:
+**Online (sinds 06-12-2026):** open **https://app.pidlane.nl/beheer**, vul
+`ADMIN_TOKEN` in, klaar. De Worker toont daar alleen een tokenveld; pas na de
+goede token serveert hij deze pagina, met een HttpOnly-cookie (12 uur, alleen
+voor `/beheer`). Tien missers per minuut per IP, daarna 429. *Uitloggen* wist
+de cookie. Werkt overal, ook op de telefoon, zonder repo of node. Code:
+`handleBeheer()` in `worker.js`, toets: `public/test-beheerroute.js`.
+
+**Lokaal** kan nog steeds, vanuit de repo:
 
 ```
 npm run admin

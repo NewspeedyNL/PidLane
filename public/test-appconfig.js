@@ -35,7 +35,8 @@ function toets(naam, waar, uitleg) {
 }
 
 const wortel = path.join(__dirname, '..');
-const bron = fs.readFileSync(path.join(wortel, 'worker.js'), 'utf8');
+const bron = fs.readFileSync(path.join(wortel, 'worker.js'), 'utf8')
+  .replace(/^import BEHEER_HTML from .*$/m, 'const BEHEER_HTML = "";'); // de Text-module die wrangler bundelt, kent node niet
 const schemaSql = fs.readFileSync(path.join(wortel, 'schema.sql'), 'utf8');
 
 async function laadWorker(src) {

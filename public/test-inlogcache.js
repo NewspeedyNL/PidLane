@@ -35,7 +35,8 @@ function toets(naam, waar, uitleg) {
   console.log('  FOUT  ' + naam + (uitleg ? '\n        ' + uitleg : ''));
 }
 
-const bron = fs.readFileSync(path.join(__dirname, '..', 'worker.js'), 'utf8');
+const bron = fs.readFileSync(path.join(__dirname, '..', 'worker.js'), 'utf8')
+  .replace(/^import BEHEER_HTML from .*$/m, 'const BEHEER_HTML = "";'); // de Text-module die wrangler bundelt, kent node niet
 
 async function laadWorker() {
   const i = bron.lastIndexOf('export {');

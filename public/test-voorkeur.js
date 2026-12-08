@@ -48,7 +48,8 @@ function laad(extra) {
   const { V, K } = laad();
 
   console.log('\n1. Eén lijst in app en Worker');
-  const bron = fs.readFileSync(path.join(__dirname, '..', 'worker.js'), 'utf8');
+  const bron = fs.readFileSync(path.join(__dirname, '..', 'worker.js'), 'utf8')
+    .replace(/^import BEHEER_HTML from .*$/m, 'const BEHEER_HTML = "";'); // de Text-module die wrangler bundelt, kent node niet
   const i = bron.lastIndexOf('export {');
   const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vk-')), 'w.mjs');
   fs.writeFileSync(f, bron.slice(0, i) + 'export { KP_VOORKEUR };\n');
