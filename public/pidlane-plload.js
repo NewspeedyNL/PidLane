@@ -901,10 +901,19 @@ async function _pollRonde(alsBezet){
           // Met het antwoordcijfer erachter zodra het geleerd is (#302): dan
           // stopt de adapter na het laatste frame in plaats van zijn geleerde
           // wachttijd uit te zitten. Zie PLAntwoordtal hieronder.
-          const cmd=PLAntwoordtal.cmd(basis);
-          const _tx=Date.now(), _w0=_plWeigeringen();
-          const raw=await sendCmd(cmd,2500);
-          const _ms=Date.now()-_tx;
+          let cmd=PLAntwoordtal.cmd(basis);
+          let _tx=Date.now(); const _w0=_plWeigeringen();
+          let raw=await sendCmd(cmd,2500);
+          let _ms=Date.now()-_tx;
+          // NO DATA mét cijfer: meteen hetzelfde zonder cijfer. Komt er dan wel
+          // iets, dan lag het aan het cijfer en niet aan de auto (22-12-2026).
+          if(PLAntwoordtal.verdacht(basis, cmd, raw) && !_plEcuStil() && _plWeigeringen()===_w0){
+            _tx=Date.now();
+            const raw2=await sendCmd(basis,2500);
+            const lukt=Object.keys(splitBatchResponse(raw2,grp)||{}).length>0;
+            if(_plWeigeringen()===_w0) PLAntwoordtal.herkansing(basis, lukt);
+            if(lukt){ cmd=basis; raw=raw2; _ms=Date.now()-_tx; }
+          }
           // Geweigerd door de ELM-poort: dit verzoek is nooit de bus op gegaan.
           // Geen dip, geen leerles voor PLAntwoordtal, geen PID die als stil
           // geboekt wordt — en de rest van de ronde wordt net zo goed geweigerd.
@@ -1095,6 +1104,9 @@ async function plVraagSolo(pid){
    er met cijfer een PID die er eerder wél was, dan gaat het cijfer voor dat
    verzoek ANTWOORDTAL_BLOK_MS uit — terug naar het oude gedrag. */
 const ANTWOORDTAL_LEER=3, ANTWOORDTAL_HERIJK=200, ANTWOORDTAL_BLOK_MS=300000, ANTWOORDTAL_MAX=200;
+// Zo vaak moet "met cijfer NO DATA, zonder cijfer wel" gezien zijn voordat de
+// adapter het cijfer bij die commandolengte niet blijkt te kunnen.
+const ANTWOORDTAL_LENGTE_BEWIJS=2;
 
 // Hoeveel CAN-frames staan er in een ruw antwoord? Een frame is een "N:"-
 // marker (multiframe, ook als ze op één regel staan) of een losse regel met
@@ -1116,11 +1128,11 @@ function plFrames(raw){
 }
 
 const PLAntwoordtal={
-  _m:new Map(), _gen:null, _met:[], _zonder:[], _nMet:0, _nZonder:0, _nBlok:0,
+  _m:new Map(), _lengte:new Map(), _gen:null, _met:[], _zonder:[], _nMet:0, _nZonder:0, _nBlok:0,
   _fris(){
     // Een nieuwe verbinding kan een andere auto of adapter zijn: opnieuw leren.
     const g=window._btGen||0;
-    if(g!==this._gen){ this._m.clear(); this._gen=g; }
+    if(g!==this._gen){ this._m.clear(); this._lengte.clear(); this._gen=g; }
   },
   // Het verzoek zoals het de bus op gaat: met cijfer als het geleerd is.
   cmd(basis){
@@ -1129,9 +1141,33 @@ const PLAntwoordtal={
       const e=this._m.get(basis);
       if(!e || e.zeker<ANTWOORDTAL_LEER || !(e.n>=1 && e.n<=15)) return basis;
       if(Date.now()<e.blokTot) return basis;
+      if(this._lengteUit(basis)) return basis;
       if(++e.sinds>=ANTWOORDTAL_HERIJK){ e.sinds=0; return basis; }
       return basis+e.n.toString(16).toUpperCase();
     }catch(x){ console.warn('PLAntwoordtal.cmd mislukt — verzoek gaat zonder cijfer', x); return basis; }
+  },
+  /* ── DE ADAPTER DIE HET CIJFER NIET KAN (22-12-2026) ──
+     Een kloon gaf op '010C0D042' altijd NO DATA (34 van de 34), terwijl
+     '010C0D04' en '0115672' gewoon antwoordden: drie PIDs plus cijfer kan hij
+     niet. NO DATA alleen bewijst niets (de ECU kan stil zijn), dus de pollus
+     vraagt hetzelfde meteen zonder cijfer. Per lengte, voor de hele verbinding.
+     De groep gaat dan één kleiner: twee PIDs mét cijfer kostten daar ~50 ms,
+     drie zonder ~145 ms. */
+  _lengteUit(basis){ const l=this._lengte.get(basis.length); return !!(l && l.uit); },
+  verdacht(basis, verstuurd, raw){
+    return verstuurd!==basis && /NO ?DATA|\?/i.test(String(raw||''));
+  },
+  herkansing(basis, lukt){
+    this._fris();
+    if(!lukt) return;                               // ook zonder cijfer niets: de auto, niet het cijfer
+    const l=this._lengte.get(basis.length)||{ mis:0, uit:false };
+    this._lengte.set(basis.length, l);
+    if(l.uit || ++l.mis<ANTWOORDTAL_LENGTE_BEWIJS) return;
+    l.uit=true;
+    const pids=(basis.length-2)/2;
+    try{ btDiag(`Adapter kan geen antwoordcijfer achter ${pids} PIDs (${l.mis}x NO DATA met, wel antwoord zonder) — uit voor deze verbinding`,'warn'); }catch(x){ /* stil: melding mag nooit de stroom breken */ }
+    try{ if(pids>2 && window.PLBus && PLBus.batchPlafond()>=pids) PLBus.batchStart(pids-1, pids-1); }
+    catch(x){ console.warn('PLBus.batchStart mislukt — de groep blijft even groot, zonder cijfer', x); }
   },
   leer(basis, verstuurd, raw, oordeel, ms){
     try{
@@ -1142,6 +1178,8 @@ const PLAntwoordtal={
       if(metCijfer) this._nMet++; else this._nZonder++;
       let e=this._m.get(basis);
       if(metCijfer){
+        const l=this._lengte.get(basis.length);
+        if(l && !l.uit && oordeel==='goed') l.mis=0;   // het kan dus wel: een losse misser
         // Kwam er een 41-antwoord maar mist er iets dat eerder wél kwam, dan
         // kan het cijfer te laag zijn. Geen gok: uit voor dit verzoek.
         if(e && oordeel!=='goed' && /41[0-9A-F]{2}/i.test(String(raw||''))){
@@ -1163,13 +1201,13 @@ const PLAntwoordtal={
       // f<e.n: een PID ontbrak deze keer; het hoogste aantal blijft staan.
     }catch(x){ console.warn('PLAntwoordtal.leer mislukt — dit antwoord telt niet mee', x); }
   },
-  reset(){ this._m.clear(); this._met=[]; this._zonder=[]; this._nMet=this._nZonder=this._nBlok=0; },
+  reset(){ this._m.clear(); this._lengte.clear(); this._met=[]; this._zonder=[]; this._nMet=this._nZonder=this._nBlok=0; },
   // Voor het adapterpaneel en blok 5: werkt het, en wat levert het op?
   stand(){
     const med=a=>{ if(!a.length) return null; const s=a.slice().sort((x,y)=>x-y); return s[s.length>>1]; };
     let geleerd=0, geblokt=0; const nu=Date.now();
     this._m.forEach(e=>{ if(e.zeker>=ANTWOORDTAL_LEER) geleerd++; if(nu<e.blokTot) geblokt++; });
-    return { verzoeken:this._m.size, geleerd, geblokt, met:this._nMet, zonder:this._nZonder,
+    return { lengteUit:[...this._lengte].filter(x=>x[1].uit).map(x=>(x[0]-2)/2), verzoeken:this._m.size, geleerd, geblokt, met:this._nMet, zonder:this._nZonder,
              blokkades:this._nBlok, msMet:med(this._met), msZonder:med(this._zonder) };
   }
 };

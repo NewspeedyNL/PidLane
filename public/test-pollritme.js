@@ -96,7 +96,7 @@ function bouw() {
     function detectEngineType(){ return 'benzine'; }
     function isMode01(p){ return /^01/i.test(String(p)); }
     var PLLoad = { reset(){}, tick(){}, mult(){ return 1; } };
-    var PLAntwoordtal = { cmd(b){ return b; }, leer(){} };
+    var PLAntwoordtal = { cmd(b){ return b; }, verdacht(){ return false; }, leer(){} };
     function splitBatchResponse(raw, grp){ const o = {}; grp.forEach(function(p){ o[p] = [1]; gevraagd[p] = (gevraagd[p]||[]).concat(Date.now()); }); return o; }
     function _diagNote(){} function plGroepOordeel(grp){ return { gekregen: grp.length, oordeel: 'goed' }; }
     function _groepTel(){} function batchOk(){} function batchDip(){}

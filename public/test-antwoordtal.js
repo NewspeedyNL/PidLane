@@ -144,6 +144,30 @@ console.log('\n4. Een nieuwe verbinding leert opnieuw');
   toets('verbinding 2: zonder cijfer', T.cmd(B) === B, T.cmd(B));
 }
 
+// ── 4b: de adapter die het cijfer bij drie PIDs niet kan (22-12-2026) ──
+console.log('\n4b. Een kloon die 3 PIDs plus cijfer met NO DATA beantwoordt');
+{
+  const leer = (T, B, k) => { for (let i = 0; i < 3; i++) T.leer(B, B, k, 'goed', 140); };
+  const drie = '008 0:410C1AF80D32 1:04330000000000', D1 = '010C0D04', D2 = '01060743';
+  const s = bouw(); const T = s.PLAntwoordtal;
+  s.groep = null; s.PLBus = { batchPlafond: () => 3, batchStart: (a, b) => { s.groep = [a, b]; } };
+  leer(T, D1, drie); leer(T, D2, drie); leer(T, '010C0D', '410C1AF80D32');
+  toets('NO DATA met cijfer is verdacht, zonder cijfer niet, een antwoord niet',
+    T.verdacht(D1, D1 + '2', 'NO DATA') && !T.verdacht(D1, D1, 'NO DATA') && !T.verdacht(D1, D1 + '2', drie));
+  for (let i = 0; i < 5; i++) T.herkansing(D1, false);
+  toets('zonder cijfer ook niets (stille ECU): het cijfer blijft', T.cmd(D1) === D1 + '2', T.cmd(D1));
+  T.herkansing(D1, true);
+  toets('één keer bewijs is te weinig', T.cmd(D1) === D1 + '2', T.cmd(D1));
+  T.leer(D1, D1 + '2', drie, 'goed', 50); T.herkansing(D1, true);
+  toets('een goed antwoord met cijfer ertussen wist het bewijs', T.cmd(D1) === D1 + '2', T.cmd(D1));
+  T.herkansing(D2, true);
+  toets('twee keer: uit voor elke groep van drie', T.cmd(D1) === D1 && T.cmd(D2) === D2, T.cmd(D1) + ' ' + T.cmd(D2));
+  toets('maar niet voor twee PIDs', T.cmd('010C0D') === '010C0D1', T.cmd('010C0D'));
+  toets('en de groep gaat naar twee, met dat plafond', JSON.stringify(s.groep) === '[2,2]', JSON.stringify(s.groep));
+  s._btGen = 2; leer(T, D1, drie);
+  toets('een nieuwe verbinding begint schoon', T.cmd(D1) === D1 + '2', T.cmd(D1));
+}
+
 // ── 5: de simulatie ───────────────────────────────────────────────
 console.log('\n5. Een ELM die zijn wachttijd leert, zoals de datasheet beschrijft');
 {

@@ -1205,7 +1205,7 @@ async function _sendBTRaw(cmd, timeoutMs){
      met de reden in het BT-log. Weigert de plugin startNotifications: idem.
    - localStorage 'pl_spp_poll' = '1' dwingt pollen af, zonder deploy. */
 const SPP_EV_MISSERS=3;
-const _sppEv={ aan:false, teken:null, uitVoor:null, handle:null, wacht:null, missers:0, reden:'', vuil:false, vragen:0, flushes:0, flushVond:0 };
+const _sppEv={ aan:false, teken:null, uitVoor:null, handle:null, wacht:null, missers:0, reden:'', vuil:false, vragen:0, flushes:0, flushVond:0, openstaand:false, vreemd:0 };
 function _sppTeken(address){ return (window._btGen||0)+':'+(window._sppSocketNr||0)+':'+address; }
 function _sppNieuweSocket(){ window._sppSocketNr=(window._sppSocketNr||0)+1; _sppEv.aan=false; }
 function plSppModus(){
@@ -1213,15 +1213,67 @@ function plSppModus(){
            reden:_sppEv.reden, missers:_sppEv.missers,
            // De opruimread (01-10-2026): hoeveel commando's er per event gingen,
            // hoe vaak er vooraf geruimd werd, en hoe vaak dat iets opleverde.
-           vragen:_sppEv.vragen, flushes:_sppEv.flushes, flushVond:_sppEv.flushVond, altijdFlush:_sppAltijdFlush() };
+           vragen:_sppEv.vragen, flushes:_sppEv.flushes, flushVond:_sppEv.flushVond, vreemd:_sppEv.vreemd, altijdFlush:_sppAltijdFlush() };
 }
 window.plSppModus=plSppModus;
+
+/* ── VRAAG EN ANTWOORD BLIJVEN BIJ ELKAAR (22-12-2026) ──────────────────
+   Een goedkope kloon (naam "OBDII") was na een time-out nog bezig met de vorige
+   vraag. De app stuurde door, en daarna hoorde elk antwoord bij de vraag ervóór:
+   410C op 010D, "OK" op 010C. Dat bleef zo, tientallen seconden lang. Twee lagen:
+     1. na een time-out eerst op de openstaande prompt wachten (SPP_NAIJL_MS):
+        wat je stuurt terwijl hij bezig is, slikt een kloon in en breekt een
+        echte ELM af met STOPPED;
+     2. een antwoord dat aantoonbaar bij een andere vraag hoort weggooien en
+        doorwachten op het eigen antwoord.
+   Zie PIDLANE-ARCHIEF.md, 22-12-2026. */
+const SPP_NAIJL_MS=2000, SPP_VREEMD_MAX=8;
+// Puur. Alleen true als het zeker niet bij `cmd` hoort; bij twijfel false.
+function plAndermansAntwoord(cmd, ruw){
+  const c=String(cmd||'').toUpperCase().replace(/\s+/g,'');
+  const regels=String(ruw||'').toUpperCase().replace(/>/g,'').split(/[\r\n]+/).map(r=>r.replace(/\s+/g,'')).filter(Boolean);
+  if(!regels.length || regels.includes(c)) return false;
+  if(c.startsWith('AT')){
+    if(/^AT(MA|MR|MT|MP|BD|RD)/.test(c)) return false;   // die geven zelf busdata
+    return regels.every(r=>r==='NODATA' || /^(41|61|62)[0-9A-F]{4,}$/.test(r));
+  }
+  if(!/^[0-9A-F]+$/.test(c)) return false;
+  if(regels.every(r=>r==='OK')) return true;
+  const modus=c.slice(0,2);
+  if(!['01','21','22'].includes(modus)) return false;
+  const eigen={'01':'41','21':'61','22':'62'}[modus], breed=modus==='22'?4:2, pids=[];
+  for(let i=2;i+breed<=c.length;i+=breed) pids.push(c.slice(i,i+breed));
+  let gezien=0;
+  for(const r of regels){
+    const m=r.match(/^(?:[0-9A-F]{3}0:|0:)?(41|61|62)([0-9A-F]{2,})/);
+    if(!m) continue;
+    gezien++;
+    if(m[1]===eigen && pids.includes(m[2].slice(0,breed))) return false;
+  }
+  return gezien>0;
+}
+window.plAndermansAntwoord=plAndermansAntwoord;
+
+// Wacht op de prompt die een vorige vraag nog schuldig is. Hoogstens één keer
+// per time-out, dus een dode adapter kost dit niet bij elk commando opnieuw.
+async function _sppNaijl(){
+  _sppEv.openstaand=false;
+  const t0=Date.now();
+  let t=null;
+  const v=await Promise.race([new Promise(r=>{ _sppEv.wacht=r; }), new Promise(r=>{ t=setTimeout(()=>r(null), SPP_NAIJL_MS); })]);
+  clearTimeout(t);
+  _sppEv.wacht=null;
+  if(v===null){ btDiag(`Geen prompt meer na een time-out (${SPP_NAIJL_MS} ms gewacht)`,'warn'); return; }
+  _sppEv.missers=0;   // hij leeft, hij was alleen nog bezig
+  btDiag(`Laat antwoord op de vorige vraag afgewacht (${Date.now()-t0} ms): "${v.replace(/[\r\n]+/g,' ').slice(0,40)}"`,'info');
+}
 
 function _sppOntvang(r){
   const v=(r&&r.value!=null)?String(r.value):'';
   const w=_sppEv.wacht;
   if(!w){
     _sppEv.vuil=true;   // zo'n ronde is niet netjes geëindigd; volgende keer ruimen
+    _sppEv.openstaand=false;   // de prompt die nog kwam, is er nu
     if(v.trim()) btDiag(`RX zonder vraag weggegooid (te laat antwoord): "${v.replace(/[\r\n]+/g,' ').slice(0,40)}"`,'warn');
     return;
   }
@@ -1255,7 +1307,7 @@ async function _sppEventsKlaar(spp, address){
     await spp.startNotifications({ address, delimiter:'>' });
     // Wat er nog half in de buffer stond, hoort bij niets meer.
     try{ await spp.read({address}); }catch(e){ console.warn('SPP: opruimread na startNotifications mislukt', e); }
-    _sppEv.aan=true; _sppEv.teken=teken; _sppEv.missers=0; _sppEv.reden='';
+    _sppEv.aan=true; _sppEv.teken=teken; _sppEv.missers=0; _sppEv.openstaand=false; _sppEv.reden='';
     btDiag('SPP: antwoorden komen nu per event binnen, niet meer per 50 ms-poll','ok');
     return true;
   }catch(e){
@@ -1291,6 +1343,10 @@ async function _sppVraagEvent(spp, address, cmd, str, TIMEOUT, myGen){
   // Half antwoord uit een vorige ronde (zonder '>') weghalen — alleen als die
   // ronde niet netjes eindigde, of als de oude stand afgedwongen is.
   _sppEv.vragen++;
+  if(_sppEv.openstaand){
+    await _sppNaijl();
+    if((window._btGen||0)!==myGen){ btDiag(`"${cmd}" afgebroken: nieuwe verbindsessie gestart`,'warn'); return ''; }
+  }
   if(_sppEv.vuil || _sppAltijdFlush()){
     _sppEv.vuil=false; _sppEv.flushes++;
     try{
@@ -1302,9 +1358,8 @@ async function _sppVraagEvent(spp, address, cmd, str, TIMEOUT, myGen){
   }
   btDiag(`TX: ${cmd}`,'info');
   const start=Date.now();
-  let klaar=null;
-  const antwoord=new Promise(r=>{ klaar=r; });
-  _sppEv.wacht=klaar;
+  const luister=()=>new Promise(r=>{ _sppEv.wacht=r; });
+  let antwoord=luister(), vreemd=0;
   try{ await spp.write({address, value:str}); }
   catch(we){
     _sppEv.wacht=null; _sppEv.vuil=true;
@@ -1317,7 +1372,13 @@ async function _sppVraagEvent(spp, address, cmd, str, TIMEOUT, myGen){
     let t=null;
     v=await Promise.race([antwoord, new Promise(r=>{ t=setTimeout(()=>r(null), Math.max(0,deadline-Date.now())); })]);
     clearTimeout(t);
-    if(v!==null) break;
+    if(v!==null){
+      if(vreemd>=SPP_VREEMD_MAX || !plAndermansAntwoord(cmd,buf+v)) break;
+      vreemd++; _sppEv.vreemd++;
+      btDiag(`Antwoord op een andere vraag weggegooid bij "${cmd}": "${v.replace(/[\r\n]+/g,' ').slice(0,40)}"`,'warn');
+      buf=''; antwoord=luister();
+      continue;
+    }
     if((window._btGen||0)!==myGen){ _sppEv.wacht=null; btDiag(`"${cmd}" afgebroken: nieuwe verbindsessie gestart`,'warn'); return ''; }
     // Tijd om zonder '>'. Wat er half binnen is, staat nog in de plugin.
     try{
@@ -1331,6 +1392,7 @@ async function _sppVraagEvent(spp, address, cmd, str, TIMEOUT, myGen){
   _sppEv.wacht=null;
   if(v===null){
     _sppEv.vuil=true;   // de rest van dit antwoord kan nog onderweg zijn
+    _sppEv.openstaand=true;
     _sppEv.missers++;
     if(_sppEv.missers>=SPP_EV_MISSERS) await _sppEventsUit(spp, `${_sppEv.missers} time-outs op rij in eventstand`);
   } else _sppEv.missers=0;

@@ -970,6 +970,10 @@ MUTATIES=(
 "public/pidlane-plload.js@@    if(/^[0-9A-Fa-f]{4,}$/.test(hex)) n++;       // data; \"008\" (3 tekens) is een lengte@@    if(/^[0-9A-Fa-f]{3,}$/.test(hex)) n++;@@test-antwoordtal.js@@de lengteregel telt als frame en het cijfer is één te hoog, zodat de adapter alsnog zijn wachttijd uitzit"
 "public/pidlane-plload.js@@          const cmd=PLAntwoordtal.cmd(basis);@@          const cmd=basis;@@bproef-antwoordtal.js@@de pollus stuurt het geleerde cijfer niet mee en de responstijd loopt weer op zoals in #302"
 
+# De kloon van 22-12-2026: drie PIDs plus cijfer gaf altijd NO DATA.
+"public/pidlane-plload.js@@      if(this._lengteUit(basis)) return basis;@@@@test-antwoordtal.js@@een adapter die het cijfer niet kan krijgt het toch, en elke groep van drie kost een seconde NO DATA"
+"public/pidlane-plload.js@@    if(!lukt) return;   @@    if(false) return;   @@test-antwoordtal.js@@een stille ECU zet het antwoordcijfer uit op een adapter die het wel kan"
+
 # SPP-antwoorden per event (#302). De browserproeven vervangen _sendBTOnce
 # helemaal, dus alleen test-sppevents.js ziet deze laag. De fouten die ertoe
 # doen: het eventpad niet gebruiken (terug op 50 ms per commando), na een
@@ -980,6 +984,8 @@ MUTATIES=(
 "public/pidlane-bt.js@@    if(!searchExtended && buf.includes('SEARCHING')){ searchExtended=true; deadline=start+13000; continue; }@@    if(false){ }@@test-sppevents.js@@een protocolzoektocht wordt na de gewone deadline afgekapt en het antwoord erna gaat verloren"
 "public/pidlane-bt.js@@    if(_sppEv.missers>=SPP_EV_MISSERS) await _sppEventsUit(@@    if(false) await _sppEventsUit(@@test-sppevents.js@@een toestel dat geen events aflevert valt nooit terug naar pollen en elk commando loopt in de time-out"
 "public/pidlane-bt.js@@  if(_sppEv.uitVoor===teken) return false;@@  if(false) return false;@@test-sppevents.js@@een plugin die startNotifications weigert, krijgt die vraag vóór elk commando opnieuw"
+"public/pidlane-bt.js@@    _sppEv.openstaand=true;@@@@test-sppevents.js@@na een time-out gaat de volgende vraag naar een adapter die nog bezig is, en die slikt haar in"
+"public/pidlane-bt.js@@      if(vreemd>=SPP_VREEMD_MAX || !plAndermansAntwoord(cmd,buf+v)) break;@@      break;@@test-sppevents.js@@een verschoven antwoord wordt als het eigen antwoord aangenomen"
 # De opruimread alleen na een onnette ronde (01-10-2026): weer elke keer
 # flushen kost een brugrondgang per commando, nooit meer flushen laat een half
 # laat antwoord aan het volgende plakken.
