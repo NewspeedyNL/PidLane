@@ -1229,6 +1229,12 @@ window.plSppModus=plSppModus;
    Zie PIDLANE-ARCHIEF.md, 22-12-2026. */
 const SPP_NAIJL_MS=2000, SPP_VREEMD_MAX=8;
 // Puur. Alleen true als het zeker niet bij `cmd` hoort; bij twijfel false.
+// Een kloon kent vaak een deel van de AT-commando's niet en zegt dan '?'. In
+// het logboek stond alleen "ATCRA728 klaar: 31ms, 2 tekens": niet te zien dat
+// het filter er nooit stond. Zo'n regel blijft ook bij het afkappen bewaard.
+function plAtGeweigerd(cmd, ruw){
+  return /^AT/i.test(cmd) && /^\s*\?/.test(String(ruw||'').replace(/>/g,'')) ? ' — geweigerd (?)' : '';
+}
 function plAndermansAntwoord(cmd, ruw){
   const c=String(cmd||'').toUpperCase().replace(/\s+/g,'');
   const regels=String(ruw||'').toUpperCase().replace(/>/g,'').split(/[\r\n]+/).map(r=>r.replace(/\s+/g,'')).filter(Boolean);
@@ -1397,7 +1403,7 @@ async function _sppVraagEvent(spp, address, cmd, str, TIMEOUT, myGen){
     if(_sppEv.missers>=SPP_EV_MISSERS) await _sppEventsUit(spp, `${_sppEv.missers} time-outs op rij in eventstand`);
   } else _sppEv.missers=0;
   const ruw=buf+(v||'');
-  btDiag(`${cmd} klaar: ${Date.now()-start}ms, ${ruw.length} tekens, event`,'info');
+  btDiag(`${cmd} klaar: ${Date.now()-start}ms, ${ruw.length} tekens, event${plAtGeweigerd(cmd,ruw)}`,'info');
   if(!ruw) await sppReconnectGuard(spp,address,cmd);
   let out=ruw.replace(/>/g,'').trim();
   if(out.toUpperCase().startsWith(cmd.toUpperCase())) out=out.slice(cmd.length).trim();
@@ -1487,7 +1493,7 @@ async function _sendBTOnce(cmd, timeoutMs){
         if(buf.includes('>')) break;
       }
 
-      btDiag(`${cmd} klaar: ${Date.now()-start}ms, ${buf.length} tekens, ${pollCount} polls`,'info');
+      btDiag(`${cmd} klaar: ${Date.now()-start}ms, ${buf.length} tekens, ${pollCount} polls${plAtGeweigerd(cmd,buf)}`,'info');
 
       // Reconnect-guard: lege buffer kan stille socket-dood betekenen
       if(!buf){

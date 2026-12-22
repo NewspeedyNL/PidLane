@@ -267,6 +267,9 @@ async function vraag(s, cmd, ms) {
     const a = await vraag(s, '010D1', 500);
     toets('een verschoven antwoord wordt overgeslagen, het eigen antwoord komt door', a.r === '410D32', JSON.stringify(a.r));
     toets('en geteld', s.plSppModus().vreemd === 1, JSON.stringify(s.plSppModus()));
+    const g = (c, r) => /geweigerd/.test(s.plAtGeweigerd(c, r));
+    toets('een geweigerd AT-commando staat als geweigerd in het logboek, een OK of een sensor niet',
+      g('ATCRA728', '?\r\r>') && !g('ATCRA728', 'OK\r\r>') && !g('ATI', 'ELM327 v1.5\r>') && !g('010D', '?\r>') && !g('ATSH720', ''));
     const v = s.plAndermansAntwoord;
     const wel = [['010D', 'OK'], ['0104', '410C176A'], ['ATSH720', '411133'], ['ATSH7DF', 'NO DATA'], ['222B0D1', '62402B82'], ['ATSH760', '5902FF12600020'], ['0106071', '008 0: 410C17640D17 1: 04330000000000']];
     const niet = [['010D', 'NO DATA'], ['010C0D042', '410D17'], ['0115672', '008 \r0: 41150C806703 \r1: 6E690000000000'], ['ATSH720', 'OK'], ['ATI', 'ELM327 v1.5'],

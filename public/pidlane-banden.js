@@ -178,17 +178,20 @@
     _gen = window._btGen || 0;
     _laatstGevraagd = Date.now();
     let goed = 0;
+    const rauw = [];
     _bezig = (async () => {
       try {
         await withBus('banden', async () => {
           for (const pid of pids) {
             if (!connected) break;
-            const r = parsePID(pid, await PLEigen.vraag(pid));
+            const raw = await PLEigen.vraag(pid);
+            rauw.push(pid + '=' + (String(raw || '').replace(/\s+/g, '').slice(0, 40) || 'leeg'));
+            const r = parsePID(pid, raw);
             if (r != null) { goed++; markPidData(pid); updPID(pid, r); }
             else markPidNoData(pid);
           }
         }, 15000);
-        if (typeof btDiag === 'function') btDiag('🛞 Banden gevraagd: ' + goed + ' van ' + pids.length + ' gaven antwoord', goed ? 'info' : 'warn');
+        if (typeof btDiag === 'function') btDiag('🛞 Banden gevraagd: ' + goed + ' van ' + pids.length + ' gaven antwoord — ' + rauw.join(' '), goed ? 'info' : 'warn');
         return { ok: true, gevraagd: pids.length, goed };
       } catch (e) {
         if (typeof btDiag === 'function') btDiag('🛞 Banden vragen mislukt: ' + (e.message || e), 'warn');

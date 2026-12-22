@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 22-12-2026 — Logboek: meldingen blijven bewaard, alleen meetverkeer valt weg (#786)
+ ═════════════════════════════════════════════════════
+   • BT-log: uit het midden verdwijnen alleen pollregels; meldingen blijven (400 in totaal, 30 per soort, nieuwste eerst)
+   • De markering van het gat staat op de tijd van het gat en noemt hoeveel meldingen bewaard zijn
+   • Banden: het ruwe antwoord per band in het logboek; een geweigerd AT-commando staat er als "geweigerd (?)"
+ ═════════════════════════════════════════════════════
  22-12-2026 — Kloon: banden krijgen een tweede kans, overal dezelfde foutcode is geen uitslag (#786)
  ═════════════════════════════════════════════════════
    • Eigen PID op een ECU-adres: bij NO DATA opnieuw zonder antwoordcijfer, dan met ontvangstfilter; wat werkt geldt voor de hele verbinding
