@@ -7,7 +7,7 @@
    geen scherm meer dat ze samen laat zien:
 
      log()            pidlane-auth.js       localLog, 500 regels
-     btDiag()         pidlane-btflow.js     _btLog, 1400 regels, persist
+     btDiag()         pidlane-btflow.js     _btLog, 1900 regels, persist
      _diagRing        pidlane-diagbundel.js plDiagGevallen(), 400 gevallen
      liveLogWrite()   pidlane-koopcheck.js  schijf/localStorage-spiegel
 

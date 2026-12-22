@@ -48,7 +48,7 @@ function maakOmgeving(opgeslagen) {
   const localStorage = { getItem: () => null };
   const _btLog = [];
   const f = new Function('_btLog', 'document', 'sessionStorage', 'localStorage', 'console',
-    capBron + '\n' + restoreBron + '\nreturn { restoreBtLog, btLogAfkappen, stand: _btCapStand, KOP: BTLOG_KOP, STAART: BTLOG_STAART, CAP: BTLOG_CAP };');
+    capBron + '\n' + restoreBron + '\nreturn { restoreBtLog, btLogAfkappen, stand: _btCapStand, KOP: BTLOG_KOP, STAART: BTLOG_STAART, MELD: BTLOG_MELD, CAP: BTLOG_CAP };');
   const m = f(_btLog, document, sessionStorage, localStorage, { warn() {} });
   m.log = _btLog;
   return m;
@@ -110,6 +110,31 @@ console.log('\n3. Zonder herlaad blijft het anker wat het was');
   toets('eerste regel is het protocol', m.log[0].msg === 'Protocol: A6', m.log[0].msg);
   toets('de markering staat direct na een kop van 300', /geheugen-cap/.test(m.log[m.KOP].msg), m.log[m.KOP].msg);
   toets('geen "vóór de herlaad" in de markering', !/vóór de herlaad/.test(m.log[m.KOP].msg), m.log[m.KOP].msg);
+}
+
+console.log('\n3b. Meldingen tussen het meetverkeer blijven staan (#786)');
+{
+  const m = maakOmgeving([]);
+  const zet = (msg, type) => { m.log.push(Object.assign(regel(msg), type ? { type } : {})); m.btLogAfkappen(m.log, m.stand, '08:40:00'); };
+  const poll = (n) => { for (let i = 0; i < n; i++) { zet('TX: 010C0D1'); zet('010C0D1 klaar: 34ms, 15 tekens, event'); } };
+  poll(1500);
+  zet('🛞 Banden gevraagd: 0 van 8 gaven antwoord — 222A05=NODATA', 'warn');
+  zet('UDS 7E0 RX: 5902FF126000');
+  zet('ATCRA728 klaar: 31ms, 2 tekens, event — geweigerd (?)');
+  for (let i = 0; i < 900; i++) { zet('read() fout (poll #' + i + '): weg', 'err'); poll(3); }
+  poll(3000);
+  const tekst = m.log.map((r) => r.msg), heeft = (s) => tekst.some((t) => t.startsWith(s));
+  toets('de uitkomst van de banden staat er nog', heeft('🛞 Banden gevraagd'));
+  toets('het ruwe antwoord van een stuurapparaat staat er nog', heeft('UDS 7E0 RX'));
+  toets('een geweigerd AT-commando staat er nog', heeft('ATCRA728 klaar'));
+  const herhaald = tekst.filter((t) => t.startsWith('read() fout'));
+  toets('een melding die zich 900 keer herhaalt blijft beperkt, met de nieuwste', herhaald.length === 30 && herhaald[29].includes('#899'), herhaald.length + ' regels');
+  toets('binnen de cap', m.log.length <= m.CAP, m.log.length + ' regels');
+  toets('niet elke regel opnieuw afkappen: er blijft ruimte onder de cap', m.CAP - (m.KOP + m.STAART + m.MELD + 1) >= 300);
+  const merk = m.log.filter((r) => r.cap);
+  toets('de markering telt wat echt weg is', merk.length === 1 && merk[0].msg.includes('… ' + (3000 + 3 + 900 * 7 + 6000 - (m.log.length - 1)) + ' regels'), merk[0] && merk[0].msg);
+  toets('de markering staat op de tijd van het gat, niet van nu', merk[0].t === m.log[m.KOP - 1].t);
+  toets('alles staat nog op volgorde', m.log.every((r, i) => !i || r.t >= m.log[i - 1].t));
 }
 
 console.log('\n4. TEGENPROEF — de oude cap en de oude restore vallen hier door');

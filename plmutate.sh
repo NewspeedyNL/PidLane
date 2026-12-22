@@ -2337,7 +2337,12 @@ MUTATIES=(
 # ── het anker van de BT-log na een herlaad (30-09-2026) ──
 "public/pidlane-btflow.js@@Object.assign({},e,{vorige:true})@@Object.assign({},e)@@test-btlogcap.js@@teruggezette regels zijn niet meer herkenbaar: na een herlaad houdt het anker weer de vorige sessie vast en valt de VIN weg"
 "public/pidlane-btflow.js@@const eigen=log.filter(r=>r && !r.vorige && !r.cap);@@const eigen=log.filter(r=>r && !r.cap);@@test-btlogcap.js@@de cap telt de vorige sessie mee als eigen regels: het anker is weer het pollverkeer van vóór de herlaad"
-"public/pidlane-btflow.js@@  stand.weg+=eigen.length-kop.length-staart.length;@@  stand.weg=eigen.length-kop.length-staart.length;@@test-btlogcap.js@@de markering telt alleen de laatste ronde: \"301 regels weggelaten\" na tien minuten pollen"
+"public/pidlane-btflow.js@@    if(BTLOG_VERKEER.test(msg)) continue;@@    continue;@@test-btlogcap.js@@bij het afkappen valt alles uit het midden weg: na vijf minuten rijden is de uitkomst van de banden en de stuurapparaten uit het logboek (#786)"
+"public/pidlane-btflow.js@@    if(per[soort]<=BTLOG_SOORT) uit.push(midden[i]);@@    uit.push(midden[i]);@@test-btlogcap.js@@een foutmelding die zich honderden keren herhaalt verdringt de uitkomst van de banden alsnog"
+"public/pidlane-btflow.js@@{ts:eind.ts||ts,t:eind.t||Date.now(),msg@@{ts,t:Date.now(),msg@@test-btlogcap.js@@de markering van het gat staat in het logboek tussen de nieuwste regels in plaats van bij het gat"
+"public/pidlane-bt.js@@  return /^AT/i.test(cmd) && @@  return false && @@test-sppevents.js@@een kloon die een AT-commando weigert staat in het logboek als gewoon klaar"
+"public/pidlane-banden.js@@' gaven antwoord — ' + rauw.join(' '), goed ?@@' gaven antwoord', goed ?@@test-banden.js@@het logboek zegt 0 van 8 banden, maar niet wat de adapter antwoordde"
+"public/pidlane-btflow.js@@  stand.weg+=eigen.length-kop.length-meld.length-staart.length;@@  stand.weg=eigen.length-kop.length-meld.length-staart.length;@@test-btlogcap.js@@de markering telt alleen de laatste ronde: \"301 regels weggelaten\" na tien minuten pollen"
 # ── de accountstatus bij stand, elke keer vers uit D1 (#327, 01-10-2026) ──
 # Hier stonden drie mutaties op de bewaartijd van PR #380; die is dezelfde
 # dag weer weggehaald toen de klantentabel naar D1 ging.

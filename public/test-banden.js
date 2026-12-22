@@ -132,6 +132,7 @@ t('zonder wielen: vier grijze', (B.mini(null).match(/vbm-wiel geen/g) || []).len
   E.vraag = async (pid) => { gevraagd.push(pid); return pid === '222A0D' ? 'NO DATA' : '62' + pid.slice(2) + '45'; };
   const [r1, r2] = await Promise.all([B.ververs(), B.ververs()]);
   t('ververs vraagt de acht banden één keer, in één busbeurt', [gevraagd.length, new Set(gevraagd).size, bus.length, gevraagd.indexOf('221310')], [8, 8, 1, -1]);
+  t('het logboek krijgt per band het ruwe antwoord', diag.filter(m => /Banden gevraagd/.test(m) && (m.match(/22[0-9A-F]{4}=\S+/g) || []).length === 8).length, 1);
   t('een tweede ververs tijdens de eerste wacht op dezelfde beurt', r1 === r2 || JSON.stringify(r1) === JSON.stringify(r2), true);
   t('wat antwoordt komt in pidVals, wat niet antwoordt niet', [r1.goed, '222A05' in waarden, '222A0D' in waarden], [7, true, false]);
   await B.eenmaal();

@@ -110,7 +110,26 @@ try{ window.addEventListener('pagehide',_btPersistNow); document.addEventListene
 // De markering telt alles wat er deze sessie wegviel. Hij zei "301": wat de
 // laatste ronde weghaalde, terwijl de vorige markering zelf ook in het midden
 // verdween. Na tien minuten pollen waren het er duizenden.
-const BTLOG_CAP=1400, BTLOG_KOP=300, BTLOG_STAART=800;
+//
+// Uit het midden valt alleen MEETVERKEER weg (22-12-2026, #786). Na een rit
+// van vijf minuten met de kloon waren de uitkomst van de banden en van Alle
+// stuurapparaten weg: twee regels tussen 3592 pollregels. Meldingen blijven nu
+// staan, met twee grenzen zodat een melding die zich herhaalt de rest niet
+// verdringt: hoogstens BTLOG_SOORT per soort (cijfers tellen niet mee) en
+// BTLOG_MELD in totaal, telkens de nieuwste.
+const BTLOG_CAP=1900, BTLOG_KOP=300, BTLOG_STAART=800, BTLOG_MELD=400, BTLOG_SOORT=30;
+const BTLOG_VERKEER=/^TX: |^\S+ klaar: \d+ms(?!.*geweigerd)|^BATCH-diag|^Pollbudget /;
+function btLogMeldingen(midden){
+  const per={}, uit=[];
+  for(let i=midden.length-1;i>=0 && uit.length<BTLOG_MELD;i--){
+    const msg=String(midden[i].msg||'');
+    if(BTLOG_VERKEER.test(msg)) continue;
+    const soort=msg.replace(/\d+/g,'#').slice(0,40);
+    per[soort]=(per[soort]||0)+1;
+    if(per[soort]<=BTLOG_SOORT) uit.push(midden[i]);
+  }
+  return uit.reverse();
+}
 const _btCapStand={ weg:0, vorige:0 };
 function btLogAfkappen(log, stand, ts){
   if(log.length<=BTLOG_CAP) return false;
@@ -118,12 +137,17 @@ function btLogAfkappen(log, stand, ts){
   const vorige=log.filter(r=>r && r.vorige && !r.cap).length;
   const ruimte=eigen.length>BTLOG_KOP+BTLOG_STAART;
   const kop=ruimte?eigen.slice(0,BTLOG_KOP):eigen, staart=ruimte?eigen.slice(-BTLOG_STAART):[];
-  stand.weg+=eigen.length-kop.length-staart.length;
+  const meld=ruimte?btLogMeldingen(eigen.slice(BTLOG_KOP,-BTLOG_STAART)):[];
+  stand.weg+=eigen.length-kop.length-meld.length-staart.length;
   stand.vorige+=vorige;
   const msg=`… ${stand.weg} regels weggelaten (geheugen-cap)`+
-            (stand.vorige?`, plus ${stand.vorige} uit de sessie van vóór de herlaad`:'')+' …';
+            (stand.vorige?`, plus ${stand.vorige} uit de sessie van vóór de herlaad`:'')+
+            (meld.length?`; ${meld.length} meldingen uit dat stuk bewaard`:'')+' …';
+  // De tijd van de laatste kopregel: het logboek sorteert op tijd, en met de
+  // tijd van nu stond de markering tussen de nieuwste regels in plaats van bij het gat.
+  const eind=kop[kop.length-1]||{};
   log.length=0;
-  log.push(...kop,{ts,t:Date.now(),msg,type:'info',cap:true},...staart);
+  log.push(...kop,{ts:eind.ts||ts,t:eind.t||Date.now(),msg,type:'info',cap:true},...meld,...staart);
   return true;
 }
 // De cap hierboven geldt de array; het element #btLog kreeg er bij elke

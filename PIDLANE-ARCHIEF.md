@@ -14,6 +14,34 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 22-12-2026 — het logboek gooide weg waar de rit om ging, en wat er online over klonen staat (#786)
+
+De proefrit met de kloon moest zeggen of de banden en *Alle stuurapparaten* nu
+werken. De stuurapparaten zijn om 17:56 uitgelezen (telemetrie); het logboek had
+uit 17:54–17:57 geen enkele BT-regel, dus ook of de banden gevraagd zijn is niet
+te zien, want de cap bewaarde de eerste 300 en de laatste 800 regels en
+bij pollen is dat ruim een minuut. Het gewone meten was goed: 386 van 386
+antwoorden bij de eigen vraag, geen NO DATA in wat bewaard bleef.
+
+Nagezocht op internet:
+
+- **ELM327-datablad (Elm Electronics):** `AT CRA hhh` zet masker én filter voor
+  één adres, een kaal `AT CRA` zet ze terug op de standaard. Het kan ook los,
+  met `AT CF hhh` en `AT CM hhh`. `AT AR` staat er beschreven als instelling
+  voor het ontvangstadres, niet als wisser van het CAN-filter: de terugval op
+  `ATAR` hieronder is dus een gok, geen gedocumenteerde weg.
+- **FORScan-forum, "Known problems with china clones" (2015):** klonen met v2.1
+  of v1.5 kennen de helft van de commando's niet en zeggen dan `?` (`ATPPS`,
+  `ATR1`, soms ook `ATST`, `ATS0`, `ATAT1`, `ATCF`, `ATCM`). Een soort leest
+  hoogstens twee bytes van een verzoek; een andere loopt vast op lange antwoorden.
+
+**De twee-byte-soort is dit niet:** `221310` (drie bytes) kreeg op 7E0 het juiste
+antwoord, en `ATS0`, `ATAT1` en `ATST` gaven vijf tekens: de lengte van `OK`. Over een vast filter op
+7E8–7EF, dat 728 zou tegenhouden, is geen bron gevonden; dat blijft een vermoeden.
+
+Nog te proberen als `ATCRA728` geweigerd wordt: `ATCF728` met `ATCM7FF`. Pas
+bouwen als het logboek dat laat zien; een geweigerd commando staat er nu bij.
+
 ## 22-12-2026 — zelfde kloon: geen banden, en overal P1260 (#786)
 
 De OBDLink gaf op dezelfde CX-5 wel bandendruk (720), de kloon niet. *Alle
