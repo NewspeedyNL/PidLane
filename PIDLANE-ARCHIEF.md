@@ -34,6 +34,14 @@ NO DATA alleen bewijst niets. Het bewijs is dezelfde vraag zonder cijfer.
 Of het ATST-plafond daarmee laag blijft moet een volgende rit laten zien. De
 oude polltak (`pl_spp_poll`) en BLE hebben de tweede bescherming niet.
 
+## 22-12-2026 — bproef-rust werd rood zonder dat er code veranderde
+
+`main` stond op 08-12 groen; op 22-12 was dezelfde proef rood. De batterijmeting
+(#691) heeft einddatum 13-12 en meldt daarna bij zijn eerste tik zijn timer af.
+De proef verwachtte hem nog. Met alleen die datum verzet was hij weer groen.
+Eronder zat een echte fout: `PLRust.zicht()` liep over de lijst zelf. Meldde
+een taak zich in die ronde af, dan werd de volgende timer overgeslagen.
+
 ## 06-12-2026 — beheer.html via de Worker in plaats van `npm run admin`
 
 `npm run admin` faalde in de praktijk op de map: wie niet ín de repo stond,

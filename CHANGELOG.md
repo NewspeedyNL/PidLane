@@ -15,6 +15,8 @@
    • NO DATA op een groep mét antwoordcijfer: meteen opnieuw zonder; twee keer bewezen = cijfer uit voor die lengte, groep één kleiner
    • SPP: na een time-out eerst op de openstaande prompt wachten (max 2 s)
    • SPP: een antwoord dat bij een andere vraag hoort wordt weggegooid in plaats van doorgegeven
+   • PLRust: een taak die zich bij terugkeer in beeld afmeldt laat de volgende timer niet meer stilstaan
+   • bproef-rust: de batterijmeting (einddatum 13-12) mag er na die datum niet meer zijn
  ═════════════════════════════════════════════════════
  08-12-2026 — /beheer opent in de browser, niet in de app
  ═════════════════════════════════════════════════════
