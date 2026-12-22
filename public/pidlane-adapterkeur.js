@@ -25,7 +25,7 @@
 (function () {
   'use strict';
 
-  const VERSIE = 1, SLEUTEL = 'pl_adapterkeur', MAX_ADAPTERS = 8;
+  const VERSIE = 2, SLEUTEL = 'pl_adapterkeur', MAX_ADAPTERS = 8;
   const MAX_MS = 9000, AT_MS = 1000, VRAAG_MS = 1500, POGINGEN = 2, BANDEN_MIS = 3, MAX_LEEG = 3, MAX_MISLUKT = 2;
 
   function diag(m, soort) { try { if (typeof btDiag === 'function') btDiag(m, soort || 'info'); } catch (e) { console.warn('PLAdapterkeur: diag', e); } }
@@ -45,6 +45,9 @@
   }
   const plus8 = (h) => (parseInt(h, 16) + 8).toString(16).toUpperCase();
   const min8 = (h) => (parseInt(h, 16) - 8).toString(16).toUpperCase();
+  /* Schrijfwijzen van "stuur naar dit adres". Een klein deel van de klonen
+     begrijpt er maar één; de rest zegt OK en blijft op 7DF staan. */
+  const SH = { kort: (h) => 'ATSH' + h, lang: (h) => 'ATSH000' + h, spatie: (h) => 'AT SH ' + h };
   // Een motoradres waar op deze auto niemand antwoordde.
   function leegAdres(van) { return ['7E7', '7E6', '7E5', '7E4', '7E3'].find((a) => van.indexOf(plus8(a)) < 0) || ''; }
 
@@ -54,7 +57,7 @@
   async function keur(stuur, ctx) {
     ctx = ctx || {};
     const nu = ctx.nu || Date.now, start = nu();
-    const K = { v: VERSIE, tijd: start, ati: '', stn: false, adres: null, filter: '', wis: ['ATCRA'], drie: null, lang: null, cijferUit: [], hersteld: true };
+    const K = { v: VERSIE, tijd: start, ati: '', stn: false, adres: null, sh: 'kort', spoor: '', filter: '', wis: ['ATCRA'], drie: null, lang: null, cijferUit: [], hersteld: true };
     const at = (c) => stuur(c, AT_MS);
     const vraag = async (c) => {
       if (nu() - start > MAX_MS) throw new Error('duurt te lang');
@@ -79,18 +82,28 @@
       const motor = van.indexOf('7E8') >= 0 ? '7E8' : van[0], leeg = leegAdres(van);
 
       // ── adres ── fout is pas fout als het twee keer fout ging
-      let goed = 0, vals = 0;
-      for (let i = 0; i < POGINGEN && !goed; i++) {
-        await at('ATSH' + min8(motor));
-        const a = await wie();
-        if (a.length !== 1 || a[0] !== motor) { vals++; continue; }
-        if (!leeg) break;
-        await at('ATSH' + leeg);
-        const b = await wie();
-        if (b.length && b.some((x) => x !== plus8(leeg))) vals++; else goed++;
+      const naar = (h) => at(SH[K.sh](h));
+      let zeker = 0;
+      for (const vorm of Object.keys(SH)) {
+        K.sh = vorm;
+        let goed = 0, vals = 0;
+        for (let i = 0; i < POGINGEN && !goed; i++) {
+          await naar(min8(motor));
+          const a = await wie();
+          K.spoor += ' ' + vorm + ':' + min8(motor) + '→' + (a.join('+') || '-');
+          if (a.length !== 1 || a[0] !== motor) { vals++; continue; }
+          if (!leeg) break;
+          await naar(leeg);
+          const b = await wie();
+          K.spoor += ',' + leeg + '→' + (b.join('+') || '-');
+          if (b.length && b.some((x) => x !== plus8(leeg))) vals++; else goed++;
+        }
+        if (goed) { K.adres = true; break; }
+        if (vals >= POGINGEN) zeker++;
+        if (!leeg) break;                            // niets om tegen te toetsen: een andere schrijfwijze zegt ook niets
       }
-      K.adres = goed ? true : (vals >= POGINGEN ? false : null);
-      await at('ATSH7DF');
+      if (!K.adres) { K.adres = zeker === Object.keys(SH).length ? false : null; K.sh = 'kort'; }
+      await naar('7DF');
 
       // ── filter ── met het filter op de motor: antwoord. Op niemand: stil.
       if (leeg) {
@@ -109,7 +122,6 @@
           }
           if (!open) { K.hersteld = false; K.filter = ''; break; }
           if (door && dicht) { K.filter = soort; break; }
-          if (kent) break;                          // OK gezegd en niets gedaan: het andere paar doet dat ook
         }
       }
       if (!K.hersteld) return K;
@@ -118,10 +130,10 @@
       // ── drie bytes ── DID 0000 bestaat niet: "31" (buiten bereik) is goed,
       // "13" (verkeerde lengte) betekent dat er een byte afviel.
       if (K.adres) {
-        await at('ATSH' + min8(motor));
+        await naar(min8(motor));
         const m = plat(await vraag('220000')).replace(/[^0-9A-F]/g, '');
         K.drie = /7F2231|^620000/.test(m) ? true : (/7F2213/.test(m) ? false : null);
-        await at('ATSH7DF');
+        await naar('7DF');
       }
 
       // ── lang ── een groep van drie past al niet in één frame
@@ -148,7 +160,7 @@
     } finally {
       if (geraakt) {
         try {
-          for (const c of K.wis.concat(['ATSH7DF', 'ATH0'])) await at(c);
+          for (const c of K.wis.concat([SH[K.sh]('7DF'), 'ATH0'])) await at(c);
           const r = await stuur('0100', VRAAG_MS);
           if (!antwoordt(r) || afzenders(r).length) K.hersteld = false;
         } catch (e) { K.hersteld = false; console.warn('PLAdapterkeur: terugzetten mislukt', e); }
@@ -165,11 +177,13 @@
      zijn pas "ja" als er druk binnenkwam: niet elke auto heeft ze. */
   function kan(K, wat) {
     if (!K) return null;
+    // Gezien gaat voor beredeneerd: een rondvraag kan een band toch opleveren.
+    if (wat === 'banden' && K.banden && K.banden.goed) return true;
     if (K.adres === false) return false;
     if (wat === 'banden') {
       if (K.drie === false) return false;
       const b = K.banden || {};
-      return b.goed ? true : ((b.mis || 0) >= BANDEN_MIS ? false : null);
+      return ((b.mis || 0) >= BANDEN_MIS ? false : null);
     }
     return K.adres === null ? null : true;
   }
@@ -226,7 +240,7 @@
   }
   function samenvatting(K) {
     const j = (x) => x === true ? 'ja' : (x === false ? 'nee' : '?');
-    return 'niveau=' + niveau(K) + ';adres=' + j(K.adres) + ';filter=' + (K.filter || 'geen') + ';wis=' + K.wis.join('+') + ';drie=' + j(K.drie) +
+    return 'niveau=' + niveau(K) + ';adres=' + j(K.adres) + (K.sh && K.sh !== 'kort' ? '(' + K.sh + ')' : '') + ';filter=' + (K.filter || 'geen') + ';wis=' + K.wis.join('+') + ';drie=' + j(K.drie) +
       ';lang=' + j(K.lang) + ';cijferuit=' + (K.cijferUit.join('/') || '-') + ';hersteld=' + j(K.hersteld);
   }
 
@@ -251,12 +265,14 @@
       const K = (typeof withBus === 'function') ? await withBus('adapterkeur', doe, 8000) : await doe();
       if (!K) { diag('Adapterkeuring: geen afzender te zien, niet gekeurd', 'warn'); return null; }
       if (gen !== (window._btGen || 0)) return null;   // tussendoor opnieuw verbonden
-      if (opnieuw !== 'schoon' && oud && oud.banden) K.banden = oud.banden;
+      if (opnieuw !== 'schoon' && oud && oud.v === VERSIE && oud.banden) K.banden = oud.banden;
       if (!K.hersteld) {
         diag('Adapterkeuring: de adapter kwam niet terug in zijn beginstand — opnieuw instellen', 'warn');
         K.filter = '';
         if (typeof initELM327 === 'function') await initELM327({ herstelProtocol: true });
       }
+      if (K.adres !== true || K.sh !== 'kort') diag('Adapterkeuring, wie antwoordde:' + K.spoor);
+      delete K.spoor;
       _K = K; _gen = gen;
       bewaar(id, K); pasToe(K);
       diag('Adapterkeuring (' + K.ati + (K.stn ? ', STN' : '') + '): ' + samenvatting(K), niveau(K) === 'volledig' ? 'ok' : 'warn');
@@ -282,6 +298,7 @@
     if (!K || K.adres === null) return ['ATCRA' + rx];     // niet gekeurd: zoals het altijd ging
     return K.filter === 'cra' ? ['ATCRA' + rx] : (K.filter === 'cf' ? ['ATCF' + rx, 'ATCM7FF'] : []);
   }
+  function shCmd(h) { const K = huidig(); return SH[(K && K.sh) || 'kort'](h); }
   function wisCmds() { const K = huidig(); return K ? K.wis.slice() : ['ATCRA']; }
   function bandenUitslag(goed) {
     const K = huidig();
@@ -302,7 +319,7 @@
   }
 
   window.PLAdapterkeur = {
-    VERSIE, NIVEAU_TEKST, keur, niveau, lijst, afzenders, leegAdres, samenvatting, bijVerbinden, opnieuw, opnieuwMet, huidig, filterCmds, wisCmds, bandenUitslag, cijferGeleerd,
+    VERSIE, NIVEAU_TEKST, keur, niveau, lijst, afzenders, leegAdres, samenvatting, bijVerbinden, opnieuw, opnieuwMet, huidig, shCmd, filterCmds, wisCmds, bandenUitslag, cijferGeleerd,
     kan: (wat) => kan(huidig(), wat), bandenTekst: () => bandenTekst(huidig()),
     _kern: { kan, bandenTekst },
     bezig: () => _bezig

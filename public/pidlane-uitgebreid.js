@@ -712,7 +712,7 @@
   function eigenInterval(pid) { const d = _eigen[String(pid || '').toUpperCase()]; return d ? (d.tempo === 'opverzoek' ? EIGEN_OPVERZOEK_MS : EIGEN_TEMPO[d.tempo] || EIGEN_TEMPO.normaal) : null; }
   /* Gaat deze eigen PID buiten de pollus om? Dan slaat pidsDueNow hem over
      en komt hij niet in de keuzelijst (#396). */
-  function eigenOpVerzoek(pid) { const d = _eigen[String(pid || '').toUpperCase()]; return !!(d && d.tempo === 'opverzoek'); }
+  function eigenOpVerzoek(pid) { const c = String(pid || '').toUpperCase(), d = _eigen[c]; return !!(d && (d.tempo === 'opverzoek' || rondVan(c).mis >= 2)); }
   /* Opnieuw zetten na een andere drukvoorkeur. Waarden in de oude eenheid
      gaan weg: met een band die eens per minuut gevraagd wordt stond er
      anders tot een minuut lang "2,3 psi". */
@@ -739,9 +739,7 @@
     if (_terug) { const t = _terug; _terug = null; for (const c of t) await sendCmd(c, 1500); }
     if (!ecu) return sendCmd(cmd, 2500);
     const keur = window.PLAdapterkeur || null;
-    // Bewezen dat ATSH niets doet: dan antwoordt de motor in plaats van dit
-    // stuurapparaat. Niet vragen is eerlijker dan een verkeerd getal (#786).
-    if (keur && keur.kan('apparaten') === false) return 'NO DATA';
+    if (keur && keur.kan('apparaten') === false) return rondvraag(code, cmd, ecu, keur);
     const w = wijzeVan(ecu);
     let terug = await adresZet(ecu);
     try {
@@ -772,6 +770,47 @@
     finally { await adresTerug(terug, code); }
   }
 
+  /* ── EEN ADAPTER DIE NIET KAN ADRESSEREN (#786) ──
+     Zijn ATSH doet niets: elke vraag gaat naar iedereen tegelijk. Dat is geen
+     reden om niet te vragen (motorwaarden en 22402B kwamen op de kloon van
+     22-12 zo binnen), wel om na te kijken wie er antwoordt. Eén keer met de kop
+     aan: komt het van het juiste apparaat en van niemand anders, dan mag de code
+     voortaan gewoon mee. Na twee keer niet: niet meer vragen, en uit de pollus. */
+  let _rond = {}, _rondGen = null;
+  function rondVan(code) {
+    const gen = (typeof window !== 'undefined' && window._btGen) || 0;
+    if (gen !== _rondGen) { _rond = {}; _rondGen = gen; }
+    return _rond[code] || (_rond[code] = { goed: false, mis: 0 });
+  }
+  async function rondvraag(code, cmd, ecu, keur) {
+    const w = rondVan(code), p = ecu.split('>');
+    if (w.goed) return sendCmd(cmd, 2500);
+    if (w.mis >= 2) return 'NO DATA';
+    if (!/^7[0-9A-F]{2}$/.test(p[0]) || (p[1] && !/^7[0-9A-F]{2}$/.test(p[1]))) { w.mis = 2; return 'NO DATA'; }   // 29-bit en BMW-adressen: niet zonder ATSH
+    const rx = p[1] || (parseInt(p[0], 16) + 8).toString(16).toUpperCase();
+    const zetten = keur.filterCmds(rx);
+    const terug = (zetten.length ? keur.wisCmds() : []).concat(['ATH0']);
+    let raw = '';
+    try {
+      for (const c of zetten) await sendCmd(c, 1500);
+      await sendCmd('ATH1', 1500);
+      raw = String(await sendCmd(code, 2500) || '');
+    } finally {
+      try { for (const c of terug) await sendCmd(c, 1500); }
+      catch (x) { _terug = terug; btDiagSafe('Terugzetten na rondvraag ' + code + ' mislukt — volgende vraag probeert het opnieuw: ' + (x && x.message || x)); }
+    }
+    const pos = (parseInt(code.slice(0, 2), 16) + 0x40).toString(16).toUpperCase() + code.slice(2);
+    const van = raw.toUpperCase().split(/[\r\n]+/).map(r => r.replace(/[^0-9A-F]/g, '').match(/^(7[0-9A-F]{2})(?:0[1-7]|1[0-9A-F]{3})(6[12][0-9A-F]+)/))
+      .filter(m => m && m[2].indexOf(pos) === 0).map(m => m[1]);
+    if (van.length && van.every(a => a === rx)) {
+      w.goed = true;
+      btDiagSafe(code + ': ' + rx + ' antwoordt op de rondvraag — deze adapter kan niet adresseren, maar dit komt van het juiste apparaat');
+      return sendCmd(cmd, 2500);
+    }
+    if (++w.mis >= 2) btDiagSafe(code + ' (' + ecu + ') is met deze adapter niet te lezen' + (van.length ? ': het antwoord komt van ' + van.join(', ') : '') + ' — niet meer gevraagd deze verbinding');
+    return 'NO DATA';
+  }
+
   /* ── HOE EEN STUURAPPARAAT OP DEZE ADAPTER GEVRAAGD WIL WORDEN (22-12-2026) ──
      De banden (720) gaven op een OBDLink druk en op een kloon acht keer
      NO DATA, op dezelfde auto. Zwijgt een adres, dan nog eens zonder
@@ -799,9 +838,10 @@
     // ELM zendt alleen 29-bit op protocol 7 (500k) of 9 (250k); daarna terug.
     const bus = String((typeof selectedNetwork !== 'undefined' && selectedNetwork && selectedNetwork.id) || '').toUpperCase().replace(/^A/, '');
     const wissel = p[0].length === 8 && (bus === '6' || bus === '8') ? (bus === '6' ? '7' : '9') : '';
-    const functioneel = 'ATSH' + (p[0].length === 8 && !wissel ? '18DB33F1' : '7DF');
+    const sh = (h) => (window.PLAdapterkeur && /^7[0-9A-F]{2}$/.test(h)) ? PLAdapterkeur.shCmd(h) : 'ATSH' + h;
+    const functioneel = sh(p[0].length === 8 && !wissel ? '18DB33F1' : '7DF');
     if (wissel) await sendCmd('ATSP' + wissel, 1500);
-    if (p.length === 1) { await sendCmd('ATSH' + ecu, 1500); return (wissel ? ['ATSP' + bus] : []).concat([functioneel]); }
+    if (p.length === 1) { await sendCmd(sh(ecu), 1500); return (wissel ? ['ATSP' + bus] : []).concat([functioneel]); }
     // VAG 29-bit (17FC00xx > 17FE00xx, #670): de prioriteit (17, niet de
     // standaard 18) gaat met ATCP, de rest met een ATSH van zes tekens —
     // dat kent elke ELM vanaf 1.x; een ATSH van acht niet.
@@ -811,7 +851,7 @@
     // eerste databyte 12 (de ECU), antwoord van 612. ATCEA zet dat byte voor
     // elk frame; in de flow control (ATFCSM1) staat het in de data zelf.
     const tx = p[0].split(':')[0], ea = p[0].split(':')[1] || '';
-    await sendCmd('ATSH' + (tx.length === 8 ? tx.slice(2) : tx), 1500);
+    await sendCmd(sh(tx.length === 8 ? tx.slice(2) : tx), 1500);
     if (ea) await sendCmd('ATCEA' + ea, 1500);
     await sendCmd('ATCRA' + p[1], 1500);
     for (const c of ['ATFCSH' + tx, 'ATFCSD' + ea + '300000', 'ATFCSM1']) {

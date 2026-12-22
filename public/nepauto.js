@@ -202,11 +202,13 @@
         if (e.opname[cmd]) { uit.push({ adres: e.adres, bytes: bytes(e.opname[cmd]) }); return; }
         // UDS-lezen (21xx, 22xxxx): alleen fysiek gevraagd, alleen wat de ECU kent.
         if (/^2[12]/.test(cmd)) {
-          if (st.sh && e.did[cmd]) uit.push({ adres: e.adres, ecu: e, bytes: [hx(parseInt(m, 16) + 0x40)].concat(bytes(rest), e.did[cmd]) });
+          // Bij een kloon zonder ATSH (geenSH) gaat hij naar iedereen; wie de code kent antwoordt.
+          if ((st.sh || (opties.kloon || {}).geenSH) && e.did[cmd]) uit.push({ adres: e.adres, ecu: e, bytes: [hx(parseInt(m, 16) + 0x40)].concat(bytes(rest), e.did[cmd]) });
           else if (st.sh && Object.keys(e.did).length) uit.push({ adres: e.adres, bytes: ['7F', m, '31'] });
           return;
         }
         if (m === '01' && rest.length >= 2 && rest.length % 2 === 0) {
+          if (!Object.keys(e.pids).length) return;            // een module zonder OBD zwijgt op mode 01
           const lijst = rest.match(/../g);
           if (lijst.length > 1 && !can) return;               // meer-PID bestaat alleen op CAN
           if (lijst.length > 6) return;
@@ -280,12 +282,15 @@
     // Klonen zoals ze echt voorkomen (#786), via opties.kloon: geenSH (OK, maar
     // alles blijft op 7DF), geenCRA ('?'), nepCRA (OK, doet niets), craVast (een
     // kaal ATCRA of ATAR wist niets), geenCF ('?'), cijferMax (NO DATA met een
-    // cijfer achter meer PIDs), tweeByte (derde byte valt weg), eenFrame.
+    // cijfer achter meer PIDs), allesDoor (ook antwoorden buiten 7E8-7EF),
+    // alleenSH6 (ATSH720 doet niets, ATSH000720 wel), tweeByte (derde byte valt weg), eenFrame.
     const kloon = opties.kloon || {};
     function at(c) {
       const a = c.slice(2);
       if (a === 'Z' || a === 'WS') { st.CF = null; st.CM = null; }
       if (kloon.geenSH && /^SH/.test(a)) return 'OK';
+      if (kloon.alleenSH6 && /^SH[0-9A-F]{3}$/.test(a)) return 'OK';   // OK en niets doen; zes tekens werkt wel
+      if (/^SH000[0-9A-F]{3}$/.test(a)) { const h = a.slice(5); st.sh = h === '7DF' ? null : h; return 'OK'; }
       if (/^CRA/.test(a)) {
         if (kloon.geenCRA) return '?';
         if (kloon.nepCRA) return 'OK';
@@ -361,7 +366,7 @@
       // Zonder ATCRA neemt de ELM ook het antwoord op kop + 8 aan (ATSH 720 →
       // 728): zo leest de app de bandenspanning van de CX-5 (720 → 728) op de
       // echte auto, met alleen ATSH (adresZet in pidlane-uitgebreid.js).
-      else ber = ber.filter((m) => !can || /^7E[89A-F]$|^18DAF1/.test(m.adres) || !isCan(proto) ||
+      else ber = ber.filter((m) => !can || (kloon.allesDoor ? /^7/ : /^7E[89A-F]$|^18DAF1/).test(m.adres) || !isCan(proto) ||
         (st.sh && /^[0-9A-F]{3}$/.test(st.sh) && m.adres === (parseInt(st.sh, 16) + 8).toString(16).toUpperCase()));
       // Meer dan 7 bytes: het tweede frame komt pas na een flow control op
       // het zendadres van de ECU. Gaat die ergens anders heen, dan blijft

@@ -14,6 +14,20 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 22-12-2026 — de keuring in de auto: ATSH is op deze kloon nep (#786)
+
+Logboek 20:45, OBDII-kloon (ELM327 v1.5): op `ATSH7E7`, waar niemand woont, kwam
+op `0100` steeds hetzelfde antwoord van de motor. `ATCRA7EF` hield ook niets tegen.
+Allebei OK gezegd, allebei niets gedaan. Alles gaat dus naar iedereen, en dat past
+op de andere verschijnselen: overal dezelfde P1260, ABS (760) en banden (720)
+NO DATA, terwijl motorwaarden en `22402B` wel kwamen. Of `22402B` van 72E of van
+de motor komt is niet gemeten; de rondvraag laat dat nu zien.
+
+Fout van versie 1: "kan niet adresseren" blokkeerde álle eigen PIDs, ook die het
+op dezelfde kloon deden (17:58: 19× 221310 en 220307). Nu vraagt de app ze zonder
+adres, met de kop aan, en telt een antwoord alleen als het van het juiste apparaat
+komt. Ook nieuw: twee andere schrijfwijzen van ATSH, en ATCF na een nep-ATCRA.
+
 ## 22-12-2026 — de adapterkeuring: bewijzen in plaats van geloven (#786)
 
 Een kloon zegt OK op wat hij niet uitvoert, dus de keuring vraagt om gedrag met
