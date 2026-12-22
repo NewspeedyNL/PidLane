@@ -106,5 +106,13 @@ R.elke(200, () => {}, 'gear');
 o.weg = true; R.zicht();
 toets('met elke() stopt hij uit beeld ook tijdens een rit — daarom bestaat meet()', R.actief() === 0);
 
+console.log('\n10. Een taak die zich bij terugkeer zelf afmeldt (22-12-2026)');
+o = omgeving(); R = maak(o); n = 0;
+const zelf = R.elke(3000, () => R.weg(zelf), 'eindig');
+R.elke(1000, () => n++, 'volgende');
+o.weg = true; R.zicht(); o.weg = false; R.zicht();
+toets('de volgende taak loopt gewoon weer', n === 1 && R.actief() === 1, 'n=' + n + ' actief=' + R.actief());
+toets('en de afgemelde krijgt geen timer meer', o.lopend.size === 1 && R.taken().length === 1, 'lopend=' + o.lopend.size);
+
 console.log(fout ? '\ntest-rust: ' + fout + ' fout' : '\ntest-rust: alles goed');
 process.exit(fout ? 1 : 0);

@@ -14,6 +14,34 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 22-12-2026 — waarom een goedkope kloon ("OBDII") zo slecht werkte
+
+Logboek van een CX-5, zelfde auto als met de OBDLink. De losse antwoordtijd was
+goed (solo en twee PIDs met cijfer rond 50 ms). Twee dingen in de app maakten hem slecht:
+
+1. **Het antwoordcijfer achter drie PIDs.** `010C0D042` gaf 34 van de 34 keer
+   NO DATA; zonder cijfer, en met cijfer achter één of twee PIDs, niet (3 van de
+   365, solo tijdens een storing). De app zag dat als een zwak
+   antwoord: groep 3 → 2 → 1, ATST naar 0xFF, na 25 goede rondes weer naar 3,
+   en opnieuw. Met ATST 0xFF kostte elke NO DATA ruim een seconde.
+2. **Vraag en antwoord schoven op.** Een banden-PID op 720 had met die ATST
+   ruim 3 s nodig, de app wachtte 2,5 s. Wat daarna verstuurd werd slikte de
+   adapter in of beantwoordde hij een vraag te laat. Gevolg: valse "de auto
+   antwoordt niet meer", wielsnelheden en accustroom onterecht opgeruimd.
+
+De toets op 28-09 zei "NO DATA met cijfer: het cijfer blijft", en dat klopt nog:
+NO DATA alleen bewijst niets. Het bewijs is dezelfde vraag zonder cijfer.
+Of het ATST-plafond daarmee laag blijft moet een volgende rit laten zien. De
+oude polltak (`pl_spp_poll`) en BLE hebben de tweede bescherming niet.
+
+## 22-12-2026 — bproef-rust werd rood zonder dat er code veranderde
+
+`main` stond op 08-12 groen; op 22-12 was dezelfde proef rood. De batterijmeting
+(#691) heeft einddatum 13-12 en meldt daarna bij zijn eerste tik zijn timer af.
+De proef verwachtte hem nog. Met alleen die datum verzet was hij weer groen.
+Eronder zat een echte fout: `PLRust.zicht()` liep over de lijst zelf. Meldde
+een taak zich in die ronde af, dan werd de volgende timer overgeslagen.
+
 ## 06-12-2026 — beheer.html via de Worker in plaats van `npm run admin`
 
 `npm run admin` faalde in de praktijk op de map: wie niet ín de repo stond,

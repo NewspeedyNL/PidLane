@@ -66,9 +66,12 @@
     }
     function zicht() {
       var weg = omg.verborgen();
-      taken.forEach(function (t) {
+      // Over een kopie: een taak kan zich in t.fn() zelf afmelden (weg). Over de
+      // echte lijst schoof de volgende taak dan onder de lus door en bleef stil
+      // staan, en de afgemelde taak kreeg juist weer een timer (22-12-2026).
+      taken.slice().forEach(function (t) {
         if (!mag(t)) stop(t);
-        else if (t.id === null) { if (!weg || t.meet) t.fn(); start(t); }
+        else if (t.id === null) { if (!weg || t.meet) t.fn(); if (taken.indexOf(t) >= 0) start(t); }
       });
       wekkerZet();
     }

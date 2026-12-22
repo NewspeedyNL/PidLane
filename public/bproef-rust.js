@@ -58,14 +58,17 @@ function toets(naam, waar, uitleg) {
   try {
     console.log('1. Na de boot');
     const b = await app.ev(`(function(){
-      return { er: !!window.PLRust, taken: PLRust.taken() };
+      return { er: !!window.PLRust, taken: PLRust.taken(), batKlaar: !!window.PLBatterij && Date.now() > PLBatterij.CFG.tot };
     })()`);
     const namen = (b.taken || []).map(t => t.naam).sort().join(',');
     toets('PLRust is er', b.er);
-    const scherm = (b.taken || []).filter(t => !t.meet).map(t => t.naam).sort().join(',');
+    // De batterijmeting (#691) heeft een einddatum. Daarna meldt hij zijn timer
+    // bij de eerste tik (3 s) zelf af: hij kan er dan nog net wel of al niet zijn.
+    const telt = n => !(b.batKlaar && n === 'batterij');
+    const scherm = (b.taken || []).filter(t => !t.meet).map(t => t.naam).filter(telt).sort().join(',');
     const meetN = (b.taken || []).filter(t => t.meet).map(t => t.naam);
     const VERWACHT = ['ai-ping', 'batterij', 'bulkdashboard', 'dienst', 'grafiek', 'help', 'herinneringen', 'monitorchip', 'monitorknop', 'onderbalk', 'ritverslag', 'run-stip', 'scherm-aan', 'startscherm', 'topbar', 'versie', 'weer', 'weer-opstart', 'winterkaart', 'zonder-adapter'];
-    toets('de schermtimers hangen eraan', scherm === VERWACHT.join(','), scherm);
+    toets('de schermtimers hangen eraan', scherm === VERWACHT.filter(telt).join(','), scherm);
     toets('de meettimers ook (versnelling, telemetrie, berekend, garage, accu, caravanwachter)', ['versnelling', 'telemetrie', 'berekend', 'garage', 'accu', 'caravanwachter'].every(x => meetN.indexOf(x) >= 0), meetN.join(','));
     toets('en ze lopen', (b.taken || []).every(t => t.loopt), JSON.stringify(b.taken));
 
@@ -79,7 +82,7 @@ function toets(naam, waar, uitleg) {
       const r = { verborgen: n, actief: PLRust.actief() };
       delete document.visibilityState;
       document.dispatchEvent(new Event('visibilitychange'));
-      r.terugMeteen = n - r.verborgen; r.terugActief = PLRust.actief();
+      r.terugMeteen = n - r.verborgen; r.terugActief = PLRust.actief(); r.terugTaken = PLRust.taken().length;
       window._monChipTick = echt;
       return r;
     })()`);
@@ -89,7 +92,7 @@ function toets(naam, waar, uitleg) {
     toets('uit beeld: geen timer meer', r.actief === 0, JSON.stringify(r));
     toets('uit beeld: de chip niet één keer ververst in 2,6 s', r.verborgen === 0, JSON.stringify(r));
     toets('terug: meteen één keer ververst', r.terugMeteen === 1, JSON.stringify(r));
-    toets('terug: alle timers lopen weer', r.terugActief === (b.taken || []).length, JSON.stringify(r));
+    toets('terug: alle timers lopen weer', r.terugActief > 0 && r.terugActief === r.terugTaken, JSON.stringify(r));
 
     // #691 punt 3: de CSS-animaties staan uit beeld stil.
     const css = await app.ev(`(async function(){
