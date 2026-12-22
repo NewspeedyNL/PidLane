@@ -188,8 +188,10 @@ function toets(naam, waar, uitleg) {
         PLHyperlane._zetRun({ t: nu, tv: nu, km: 1, top: 50, maxT: 3000, rijS: 90, beste: null, kmV: 0, liter: 0 });
         // De lus telt stilstand in zijn eigen frames (hoogstens 0,05 s per frame): in een trage browser
         // duren 3 s stilstand langer. Wachten op de scène, niet op de klok — hoogstens 25 s.
-        for (let i = 0; i < 125 && v().getAttribute('data-scene') !== 'stil'; i++) await wacht(200);
-        await wacht(600);
+        // En hij moet stil blíjven: wordt het vak net na "stil" herbouwd, dan begint de telling
+        // opnieuw en stond er "rijden" (22-12-2026, rood in CI). Dan nog eens wachten, zelfde grens.
+        const isStil = () => v().getAttribute('data-scene') === 'stil';
+        for (let i = 0, n = 0; i < 125 && n < 4; i++) { await wacht(200); n = isStil() ? n + 1 : 0; }
         const r = { stil: v().getAttribute('data-scene'), stad: aan() };
         PLHyperlane._zetRun({ t: nu, tv: nu, km: 6, top: 112, maxT: 4200, rijS: 300, beste: null, kmV: 0, liter: 0,
                               prof: { dt: 2, t: nu, pts: [0, 30, 60, 90, 112, 100, 80, 40, 0] } });
