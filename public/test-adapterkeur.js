@@ -82,6 +82,21 @@ const SOORTEN = [
     toets('   en daarna antwoordt de motor weer', /410C/.test(s.auto.stuur('010C').tekst));
   }
 
+  console.log('\n1b. Een auto met alleen een motor: het lege adres is dan het enige bewijs');
+  {
+    // Op 7E0 antwoordt alleen de motor, precies zoals het hoort; pas op een adres
+    // waar niemand woont valt de kloon door de mand. En deze motor kent 222A05 zelf.
+    const motor = Object.assign({ did: { '222A05': '11' } }, CX5.ecus[0]);
+    const s = maak({ geenSH: true, geenCRA: true, geenCF: true }, null, { ecus: [motor] });
+    const K = await s.PLAdapterkeur.bijVerbinden(11);
+    toets('ATSH zonder werking wordt herkend', K && K.adres === false && s.PLAdapterkeur.niveau(K) === 'basis', K);
+    await s.PLEigen.zet([{ code: '222A05', naam: 'Bandenspanning voor-links', formule: 'A', eenheid: 'kPa', ecu: '720' }], 'CX-5');
+    const n = s.auto.log.length, r = String(await s.PLEigen.vraag('222A05'));
+    toets('het getal van de motor gaat niet door voor bandenspanning, en er is niets gevraagd', r === 'NO DATA' && s.auto.log.length === n, r);
+    const g = maak({}, null, { ecus: [motor] }), G = await g.PLAdapterkeur.bijVerbinden(11);
+    toets('een goede adapter op dezelfde auto blijft goed', G && G.adres === true, G);
+  }
+
   console.log('\n2. Bekende adapter: nul vragen, zelfde werkwijze');
   {
     const op = {}, a = maak({ cijferMax: 2 }, op);
