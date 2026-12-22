@@ -215,6 +215,12 @@ MUTATIES=(
 "public/pidlane-kmcheck.js@@    return !!(laatste && laatste.vin && vin && laatste.vin === vin && laatste.niveau === 'kritiek');@@    return !!(laatste && laatste.niveau === 'kritiek');@@test-softwareoorzaak.js@@de km-check van een andere auto telt als VIN-afwijking voor deze (#426)"
 # ── PLUds: foutcodes van alle stuurapparaten (UDS 0x19, 15-10-2026)
 "public/pidlane-uds.js@@        try { await stuur('ATSH7DF', CFG.atTimeoutMs); }@@        try { }@@test-uds.js@@na de UDS-scan blijft de adapter op het laatste stuurapparaat staan"
+"public/pidlane-uds.js@@  var ZELFDE_VANAF = 3;@@  var ZELFDE_VANAF = 99;@@test-uds.js@@een kloon geeft elk stuurapparaat weer dezelfde foutcode (#786)"
+"public/pidlane-uds.js@@      if (van === rxVan(m.hdr)) continue;@@@@test-uds.js@@codes die echt van elk stuurapparaat komen heten onbetrouwbaar"
+"public/pidlane-uds.js@@        try { await stuur('ATH0', CFG.atTimeoutMs); }@@        try { }@@test-uds.js@@na de afzendervraag blijven de headers aanstaan"
+"public/pidlane-uitgebreid.js@@      if (cmd !== code && await probeer(@@      if (false && await probeer(@@test-mode21.js@@een stuurapparaat dat het antwoordcijfer niet verdraagt blijft NO DATA (#786)"
+"public/pidlane-uitgebreid.js@@await sendCmd('ATAR', 1500);@@void 0;@@test-mode21.js@@een kloon blijft op het ontvangstfilter van de banden staan"
+"public/pidlane-uitgebreid.js@@      if (++w.mis >= 2) w.op = true;@@@@test-mode21.js@@een zwijgend stuurapparaat kost elke ronde drie vragen"
 "public/pidlane-uds.js@@      if (!w || isNaN(w) || !(st & FOUTBITS)) continue;@@      if (!w || isNaN(w)) continue;@@test-uds.js@@een record met status 0 telt weer als foutcode"
 "public/pidlane-uds.js@@  var FOUTBITS = 0x01 | 0x02 | 0x04 | 0x08 | 0x20 | 0x80;@@  var FOUTBITS = 0xFF;@@test-uds.js@@\"test nog niet gedraaid\" telt weer als foutcode (Mazda: elf codes in beeld)"
 "public/pidlane-foutcodes.js@@    if (u && Math.abs(u.tijd - s.tijd) < 30 * 60000) {@@    if (u) {@@test-uds.js@@een UDS-uitlezing van uren eerder komt onder de codes van nu"

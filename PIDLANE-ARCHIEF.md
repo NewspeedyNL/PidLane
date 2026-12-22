@@ -14,6 +14,21 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 22-12-2026 — zelfde kloon: geen banden, en overal P1260 (#786)
+
+De OBDLink gaf op dezelfde CX-5 wel bandendruk (720), de kloon niet. *Alle
+stuurapparaten* gaf op de kloon bij minstens zeven adressen exact P1260-00
+(status alleen "sinds het wissen"), ook bij twee airbag- en twee ABS-adressen.
+
+**De oorzaak in de adapter is niet bewezen.** Er is geen logboek van die
+uitlezing. Vermoeden: de kloon stuurt `1902FF` niet naar het gezette adres, of
+negeert het filter. Volledig negeren doet hij ATSH niet: `22402B` op 726 gaf
+wel het juiste antwoord. Daarom zegt de app nu alleen wat hij kan aantonen: hij vraagt
+de afzender op en zet het ruwe antwoord in het logboek ("met afzender").
+
+Gelijke codes alleen bewijzen niets: bij lage spanning zetten veel apparaten
+dezelfde U-code. Daarom de afzender, en niet een verbod op dubbele codes.
+
 ## 22-12-2026 — waarom een goedkope kloon ("OBDII") zo slecht werkte
 
 Logboek van een CX-5, zelfde auto als met de OBDLink. De losse antwoordtijd was

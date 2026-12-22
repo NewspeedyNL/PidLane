@@ -738,10 +738,48 @@
     const cmd = (typeof pidCmd === 'function') ? pidCmd(code, true) : code + '1';
     if (_terug) { const t = _terug; _terug = null; for (const c of t) await sendCmd(c, 1500); }
     if (!ecu) return sendCmd(cmd, 2500);
-    const terug = await adresZet(ecu);
-    try { return await sendCmd(cmd, 2500); }
+    const w = wijzeVan(ecu);
+    let terug = await adresZet(ecu);
+    try {
+      // "728" bij 720: alleen voor een kaal 11-bit adres; de rest heeft al een filter.
+      const rx = /^7[0-9A-F]{2}$/.test(ecu) ? (parseInt(ecu, 16) + 8).toString(16).toUpperCase() : '';
+      const filter = async () => { terug = ['ATCRA'].concat(terug); await sendCmd('ATCRA' + rx, 1500); };
+      if (w.filter) await filter();
+      let raw = await sendCmd(w.kaal ? code : cmd, 2500);
+      if (!zwijgt(raw)) { w.goed = true; return raw; }
+      if (w.goed || w.op) return raw;
+      const probeer = async (wat, zet) => {
+        if (typeof connected !== 'undefined' && !connected) return false;
+        const r = await sendCmd(code, 3500);
+        if (zwijgt(r)) return false;
+        raw = r; w.goed = true; zet();
+        btDiagSafe('Stuurapparaat ' + ecu + ' antwoordt op deze adapter alleen ' + wat + ' — zo gevraagd voor deze verbinding');
+        return true;
+      };
+      if (cmd !== code && await probeer('zonder antwoordcijfer', () => { w.kaal = true; })) return raw;
+      if (rx) {
+        await filter();
+        if (await probeer('met ontvangstfilter ' + rx, () => { w.kaal = true; w.filter = true; })) return raw;
+      }
+      if (++w.mis >= 2) w.op = true;
+      return raw;
+    }
     finally { await adresTerug(terug, code); }
   }
+
+  /* ── HOE EEN STUURAPPARAAT OP DEZE ADAPTER GEVRAAGD WIL WORDEN (22-12-2026) ──
+     De banden (720) gaven op een OBDLink druk en op een kloon acht keer
+     NO DATA, op dezelfde auto. Zwijgt een adres, dan nog eens zonder
+     antwoordcijfer, en dan met het ontvangstfilter erbij. Wat werkt blijft
+     gelden voor dat adres en deze verbinding; na twee codes waar niets hielp
+     (of één die gewoon antwoordde) komt er geen extra vraag meer. */
+  let _wijze = {}, _wijzeGen = null;
+  function wijzeVan(ecu) {
+    const gen = (typeof window !== 'undefined' && window._btGen) || 0;
+    if (gen !== _wijzeGen) { _wijze = {}; _wijzeGen = gen; }
+    return _wijze[ecu] || (_wijze[ecu] = { kaal: false, filter: false, goed: false, op: false, mis: 0 });
+  }
+  function zwijgt(raw) { const t = String(raw || '').trim(); return !t || /NO ?DATA|^\?$/i.test(t); }
 
   /* Het adres zetten, en wat er daarna terug moet. Bij "tx>rx" ook het
      ontvangstfilter (ATCRA) en de flow control: een antwoord van meer dan
@@ -780,7 +818,11 @@
   }
   async function adresTerug(lijst, code) {
     for (const c of lijst) {
-      try { await sendCmd(c, 1500); }
+      try {
+        const r = await sendCmd(c, 1500);
+        // Een kloon die een kaal ATCRA niet kent, zou op het filter blijven staan.
+        if (c === 'ATCRA' && /\?/.test(String(r || ''))) await sendCmd('ATAR', 1500);
+      }
       // Het protocol en het functionele adres moeten terug, anders blijft de
       // bus stil (#751): die twee probeert de volgende vraag opnieuw.
       catch (x) { _terug = lijst.filter((y, j) => j === lijst.length - 1 || (j >= lijst.indexOf(c) && /^ATSP/.test(y))); btDiagSafe(c + ' terugzetten na ' + code + ' mislukt — volgende vraag probeert het opnieuw: ' + (x && x.message || x)); }

@@ -1235,7 +1235,7 @@ function plAndermansAntwoord(cmd, ruw){
   if(!regels.length || regels.includes(c)) return false;
   if(c.startsWith('AT')){
     if(/^AT(MA|MR|MT|MP|BD|RD)/.test(c)) return false;   // die geven zelf busdata
-    return regels.every(r=>r==='NODATA' || /^(41|61|62)[0-9A-F]{4,}$/.test(r));
+    return regels.every(r=>r==='NODATA' || /^(41|61|62|5902)[0-9A-F]{4,}$/.test(r));
   }
   if(!/^[0-9A-F]+$/.test(c)) return false;
   if(regels.every(r=>r==='OK')) return true;

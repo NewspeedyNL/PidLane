@@ -291,7 +291,7 @@ function haalZeef(isMode01) {
 
   console.log('\n— ECU-adres, tempo en de bibliotheek (27-09-2026) —');
   {
-    const s = bouw({ antwoorden: { '221E1C1': '7E9 04 62 1E 1C 5A', '2202021': '62020 2 64' } });
+    const s = bouw({ antwoorden: { '221E1C1': '7E9 04 62 1E 1C 5A', '2202021': '62020 2 64', '2203351': '62033564', '22400B1': '62400B64' } });
     const E = s.PLEigen;
     const c = (x) => E.controleer(Object.assign({ code: '221E1C', naam: 'T', formule: 'A' }, x));
     t('ECU-adres 7e1 wordt 7E1', c({ ecu: '7e1' }).ecu, '7E1');
@@ -335,6 +335,33 @@ function haalZeef(isMode01) {
     await E.vraag('221E1C');
     t('terugzetten mislukt: de volgende vraag zet eerst het functionele adres terug', s._verzonden.join(' '),
       'ATSH18DA18F1 221E1C1 ATSH18DB33F1 ATSH18DB33F1 ATSH18DA18F1 221E1C1 ATSH18DB33F1');
+    s.sendCmd = echt;
+
+    // Een kloon die op 720 zwijgt waar een OBDLink de bandendruk geeft (#786).
+    const kloon = (kan) => { let filter = ''; return async (cmd) => {
+      s._verzonden.push(cmd);
+      if (cmd === 'ATAR' || (cmd === 'ATCRA' && !kan.geenKaleATCRA)) { filter = ''; return 'OK'; }
+      if (cmd === 'ATCRA') return '?';
+      if (/^ATCRA/.test(cmd)) { filter = cmd.slice(5); return 'OK'; }
+      if (/^AT/.test(cmd)) return 'OK';
+      return kan.ok(cmd, filter) ? '62' + cmd.slice(2, 6) + 'A8' : 'NO DATA';
+    }; };
+    const band = async (kan, n) => { window_gen(); s.sendCmd = kloon(kan); s._verzonden.length = 0; const uit = [];
+      for (let i = 0; i < n; i++) uit.push(await E.vraag('222A05')); return uit.join('|'); };
+    const window_gen = () => { s.window._btGen = (s.window._btGen || 0) + 1; };
+    E.zet([{ code: '222A05', naam: 'Band', formule: 'A', ecu: '720' }], 'x');
+    t('kloon kan het cijfer niet: zonder cijfer komt de druk binnen, en de tweede vraag gaat meteen goed',
+      await band({ ok: (c) => c === '222A05' }, 2) + ' ' + s._verzonden.join(' '),
+      '622A05A8|622A05A8 ATSH720 222A051 222A05 ATSH7DF ATSH720 222A05 ATSH7DF');
+    t('kloon heeft het filter nodig: ATCRA728 erbij, en altijd weer weg',
+      await band({ ok: (c, f) => f === '728' }, 2) + ' ' + s._verzonden.join(' '),
+      '622A05A8|622A05A8 ATSH720 222A051 222A05 ATCRA728 222A05 ATCRA ATSH7DF ATSH720 ATCRA728 222A05 ATCRA ATSH7DF');
+    await band({ ok: (c, f) => f === '728', geenKaleATCRA: true }, 1);
+    t('kloon kent een kaal ATCRA niet: dan ATAR, anders blijft de motor onhoorbaar', s._verzonden.slice(-3).join(' '), 'ATCRA ATAR ATSH7DF');
+    await band({ ok: () => false }, 3);
+    t('niets helpt: na twee codes geen extra vragen meer', s._verzonden.filter((c) => /^222A05/.test(c)).length, 7);
+    await band({ ok: () => true }, 1);
+    t('TEGENPROEF: antwoordt hij gewoon, dan gaat er niets extra de bus op', s._verzonden.join(' '), 'ATSH720 222A051 ATSH7DF');
     s.sendCmd = echt;
 
     // OBDb in plaats van de AI-zoektocht (#526). Het bestand hieronder heeft
