@@ -10,6 +10,14 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 22-12-2026 — De app keurt elke nieuwe adapter en kiest wat bewezen werkt (#786)
+ ═════════════════════════════════════════════════════
+   • Nieuw: PLAdapterkeur — één keer per adapter: adres, filter, drie bytes, lange antwoorden, antwoordcijfer; daarna onthouden
+   • Eigen PIDs en Alle stuurapparaten gebruiken het filter dat werkt (ATCRA, of ATCF/ATCM); kan een adapter geen adres aanspreken, dan vraagt de app niets en zegt dat
+   • Banden: na drie keer niets zegt het venster dat het waarschijnlijk de adapter is
+   • Adapterpaneel: "Wat deze adapter kan", met een knop om opnieuw te keuren
+   • Store-tekst, README en verbindhulp: bandenspanning, ABS en airbag lukken niet met elke goedkope adapter
+ ═════════════════════════════════════════════════════
  22-12-2026 — Logboek: meldingen blijven bewaard, alleen meetverkeer valt weg (#786)
  ═════════════════════════════════════════════════════
    • BT-log: uit het midden verdwijnen alleen pollregels; meldingen blijven (400 in totaal, 30 per soort, nieuwste eerst)

@@ -141,13 +141,24 @@
     for (var i = 0; i < r.length; i++) { var f = r[i].match(/^([0-9A-F]{3})(?:0[0-9A-F]|1[0-9A-F]{3})5902/); if (f) return f[1]; }
     return '';
   }
+  // Het ontvangstfilter zoals deze adapter het kan (PLAdapterkeur, #786).
+  function keuring() { return (!isDemo() && typeof window !== 'undefined' && window.PLAdapterkeur) || null; }
+  async function zetFilter(stuur, rx) {
+    var k = keuring(), l = k ? k.filterCmds(rx) : ['ATCRA' + rx];
+    for (var i = 0; i < l.length; i++) await stuur(l[i], CFG.atTimeoutMs);
+  }
+  async function wisFilter(stuur) {
+    var k = keuring(), l = k ? k.wisCmds() : ['ATCRA'];
+    for (var i = 0; i < l.length; i++) await stuur(l[i], CFG.atTimeoutMs);
+  }
+  var KANNIET = 'Deze adapter kan stuurapparaten niet los aanspreken: elke vraag gaat naar de motor. Voor ABS, airbag en andere apparaten heb je een betere adapter nodig, zoals de OBDLink MX+. Motorfoutcodes lees je gewoon met Check mijn auto.';
   async function keurZelfde(res, stuur) {
     var groepen = zelfde(res.modules);
     for (var i = 0; i < groepen.length; i++) {
       var g = groepen[i], m = g[g.length - 1], van = '';
       try {
         await stuur('ATSH' + m.hdr, CFG.atTimeoutMs);
-        await stuur('ATCRA' + rxVan(m.hdr), CFG.atTimeoutMs);
+        await zetFilter(stuur, rxVan(m.hdr));
         await stuur('ATH1', CFG.atTimeoutMs);
         var ruw = await stuur('1902FF', CFG.cmdTimeoutMs);
         van = afzender(ruw);
@@ -184,6 +195,7 @@
       stuur = function (c, ms) { return sendCmd(c, ms); };
     }
     var res = { tijd: Date.now(), protocol: '', modules: [] };
+    if (keuring() && keuring().kan('apparaten') === false) { res.kanNiet = true; _laatste = res; diag('UDS: overgeslagen, deze adapter kan geen los stuurapparaat aanspreken', 'warn'); return res; }
     var werk = async function () {
       try { res.protocol = String(await stuur('ATDPN', CFG.atTimeoutMs) || '').replace(/[^0-9A-Za-z]/g, ''); }
       catch (e) { console.warn('PLUds: ATDPN mislukt', e); }
@@ -193,7 +205,7 @@
           var m = MODULES[i], r = { hdr: m.hdr, naam: m.naam };
           try {
             await stuur('ATSH' + m.hdr, CFG.atTimeoutMs);
-            try { await stuur('ATCRA' + rxVan(m.hdr), CFG.atTimeoutMs); }
+            try { await zetFilter(stuur, rxVan(m.hdr)); }
             catch (e) { console.warn('PLUds: ATCRA geweigerd voor ' + m.hdr + ', zonder filter verder', e); r.zonderFilter = true; }
             var ruw = await stuur('1902FF', CFG.cmdTimeoutMs);
             var p = parse19(ruw);
@@ -206,7 +218,7 @@
         await keurZelfde(res, stuur);
       } finally {
         try { await stuur('ATSH7DF', CFG.atTimeoutMs); } catch (e) { console.warn('PLUds: ATSH7DF mislukt — verbind opnieuw', e); diag('UDS: adapter niet teruggezet op 7DF — verbind opnieuw', 'warn'); }
-        try { await stuur('ATCRA', CFG.atTimeoutMs); } catch (e) { console.warn('PLUds: ATCRA (wissen) mislukt', e); }
+        try { await wisFilter(stuur); } catch (e) { console.warn('PLUds: ATCRA (wissen) mislukt', e); }
       }
     };
     if (!isDemo() && typeof withBus === 'function') await withBus('uds', werk, CFG.busWachtMs);
@@ -261,6 +273,7 @@
 
   function alsTekst(res) {
     if (!res) return [];
+    if (res.kanNiet) return [KANNIET];
     if (res.nietCan) return ['Geen 11-bit CAN (ATDPN ' + (res.protocol || '—') + '): stuurapparaten niet apart te bevragen.'];
     var r = (res.verdacht || []).map(verdachtTekst);
     res.modules.forEach(function (m) {
@@ -276,7 +289,7 @@
 
   function render(res) {
     if (!res) return '';
-    if (res.nietCan) return '<div style="color:var(--tx2)">' + esc(alsTekst(res)[0]) + '</div>';
+    if (res.nietCan || res.kanNiet) return '<div style="color:var(--tx2)">' + esc(alsTekst(res)[0]) + '</div>';
     var h = (res.verdacht || []).map(function (v) { return '<div style="padding:8px 0;color:var(--am,#f59e0b)">⚠ ' + esc(verdachtTekst(v)) + '</div>'; }).join('');
     res.modules.filter(function (m) { return m.staat !== 'stil' && m.staat !== 'onzeker'; }).forEach(function (m) {
       h += '<div style="padding:8px 0;border-top:1px solid var(--bd)"><div style="font-weight:700">' + esc(m.naam) + ' <span style="color:var(--tx3);font-weight:500">' + esc(m.hdr) + '</span></div>';

@@ -192,6 +192,7 @@
           }
         }, 15000);
         if (typeof btDiag === 'function') btDiag('🛞 Banden gevraagd: ' + goed + ' van ' + pids.length + ' gaven antwoord — ' + rauw.join(' '), goed ? 'info' : 'warn');
+        if (window.PLAdapterkeur) PLAdapterkeur.bandenUitslag(goed);
         return { ok: true, gevraagd: pids.length, goed };
       } catch (e) {
         if (typeof btDiag === 'function') btDiag('🛞 Banden vragen mislukt: ' + (e.message || e), 'warn');
@@ -251,11 +252,12 @@
     let body;
     if (!n.ind) body = '<p class="plb-uitleg">Deze auto heeft geen sensoren voor de banden. Voeg ze toe in Mijn voertuigen → Sensoren, bijvoorbeeld uit "Codes voor dit model".</p>';
     else {
-      const w = n.st.wielen, mist = ontbreekt(n.ind);
+      const w = n.st.wielen, mist = ontbreekt(n.ind), keurTekst = window.PLAdapterkeur ? PLAdapterkeur.bandenTekst() : '';
       const gat = mist.druk.map(p => 'de druk ' + POS_NAAM[p].toLowerCase()).concat(mist.temp.map(p => 'de temperatuur ' + POS_NAAM[p].toLowerCase()));
       body = '<div class="plb-rooster">' + tegel('VL', w.VL, n.ind.VL, mist) + auto(n.st) + tegel('VR', w.VR, n.ind.VR, mist) +
         tegel('AL', w.AL, n.ind.AL, mist) + tegel('AR', w.AR, n.ind.AR, mist) + '</div>' +
         '<p class="plb-oordeel ' + n.st.ernst + '">' + esc(n.st.uitleg) + '</p>' +
+        (keurTekst ? '<p class="plb-uitleg plb-adapter">⚠ ' + esc(keurTekst) + '</p>' : '') +
         (gat.length ? '<p class="plb-uitleg plb-gat">Voor ' + esc(gat.join(' en ')) + ' staat geen sensor bij deze auto. Voeg hem toe in Mijn voertuigen → Sensoren, bijvoorbeeld uit "Codes voor dit model".</p>' : '') +
         '<p class="plb-uitleg">De app vergelijkt de vier banden met elkaar: 10% lager dan de rest is oranje, 20% rood. Of ze samen op de voorgeschreven druk staan, ' +
         'zie je op de sticker in de deurstijl — die kent de app niet. Gevraagd bij het openen van dit venster en van Slim visueel' +

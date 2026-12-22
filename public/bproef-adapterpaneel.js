@@ -89,6 +89,31 @@ function toets(naam, waar, uitleg) {
     toets('de verzoeken per seconde staan op het scherm', tekst.indexOf('2.7') >= 0);
     toets('geen echowaarschuwing zonder echo', tekst.indexOf('herhaalt frames') < 0);
 
+    console.log('\n── 3b. wat deze adapter kan (#786) ──');
+    const keur = await app.ev(`(async function(){
+      const blok = () => document.getElementById('plAdapterKeur');
+      const voor = blok() ? blok().textContent : '';
+      const echt = sendCmd; let sh = '7DF';
+      // Een kloon die ATSH negeert: op elk adres antwoordt de motor.
+      window.sendCmd = sendCmd = async function(c){ return c === 'ATI' ? 'ELM327 v2.1' : /^AT|^STI/.test(c) ? (c === 'STI' ? '?' : 'OK') : c === '0100' ? '7E8064100BE3FA813' : 'NO DATA'; };
+      const prof = PLVerbind.profiel; PLVerbind.profiel = { protocol:{ bits:11 } };
+      const oudInit = initELM327; window.initELM327 = initELM327 = async function(){};
+      const knop = [...blok().querySelectorAll('button')].find(b => /opnieuw keuren/.test(b.textContent));
+      knop.click();
+      for (let i = 0; i < 60 && (PLAdapterkeur.bezig() || !PLAdapterkeur.huidig()); i++) await new Promise(r => setTimeout(r, 50));
+      await new Promise(r => setTimeout(r, 100));
+      const na = blok().textContent;
+      const psi = [{ code:'222A05', naam:'Bandenspanning voor-links', ecu:'720', formule:'A', eenheid:'kPa' }];
+      PLEigen.zet(psi, 'proef'); PLBanden.open();
+      const band = (document.querySelector('#plBandenOv .plb-adapter') || {}).textContent || '';
+      PLBanden.sluit(); PLEigen.zet([], '');
+      window.sendCmd = sendCmd = echt; PLVerbind.profiel = prof; window.initELM327 = initELM327 = oudInit;
+      return { voor, na, band };
+    })()`);
+    toets('vóór de keuring: nog niet gekeurd', /Nog niet gekeurd/.test(keur.voor), keur.voor);
+    toets('de knop keurt, en een adapter zonder ATSH is "Basis"', /✗ nee/.test(keur.na) && /Basis: live meten/.test(keur.na), keur.na);
+    toets('het bandenvenster zegt dat het aan de adapter ligt', /kan de bandenmodule niet aanspreken/.test(keur.band), keur.band);
+
     console.log('\n── 4. de knop Handmatig verzet het tempo echt ──');
     // Via de DOM, niet via de API: een knop die niet aan zijn functie hangt is
     // precies wat blok 5 een "dode knop" noemt.

@@ -277,8 +277,26 @@
       return uit;
     }
 
+    // Klonen zoals ze echt voorkomen (#786), via opties.kloon: geenSH (OK, maar
+    // alles blijft op 7DF), geenCRA ('?'), nepCRA (OK, doet niets), craVast (een
+    // kaal ATCRA of ATAR wist niets), geenCF ('?'), cijferMax (NO DATA met een
+    // cijfer achter meer PIDs), tweeByte (derde byte valt weg), eenFrame.
+    const kloon = opties.kloon || {};
     function at(c) {
       const a = c.slice(2);
+      if (a === 'Z' || a === 'WS') { st.CF = null; st.CM = null; }
+      if (kloon.geenSH && /^SH/.test(a)) return 'OK';
+      if (/^CRA/.test(a)) {
+        if (kloon.geenCRA) return '?';
+        if (kloon.nepCRA) return 'OK';
+        if (a === 'CRA' && kloon.craVast) return '?';
+      }
+      if (/^C[FM][0-9A-F]{3}$/.test(a)) {
+        if (kloon.geenCF) return '?';
+        st[a.slice(0, 2)] = parseInt(a.slice(2), 16); if (a[1] === 'F') st.cra = null; return 'OK';
+      }
+      if (a === 'CRA' || a === 'AR' && !kloon.craVast) { st.CF = null; st.CM = null; }
+      if (a === 'AR' && !kloon.craVast) st.cra = null;
       if (a === 'Z' || a === 'WS') { st.E = true; st.H = false; st.S = true; st.sh = null; st.cp = '18'; st.cea = null; st.cra = null; st.fcsh = null; st.fcsd = null; st.fcsm = 0; st.init = false; return 'ELM327 v1.5'; }
       if (a === 'I') return 'ELM327 v1.5';
       if (a === '@1') return 'OBDII to RS232 Interpreter';
@@ -334,7 +352,11 @@
       if (/^01/.test(c) && (c.length - 2) % 2 === 1) body = c.slice(0, -1);
       if (/^09/.test(c) && c.length === 5) body = c.slice(0, -1);
       if (/^2[12]/.test(c) && c.length % 2 === 1) body = c.slice(0, -1);
+      if (kloon.cijferMax && body !== c && /^01/.test(c) && (body.length - 2) / 2 > kloon.cijferMax) return { tekst: echo('NO DATA'), ms: ms + 60 };
+      if (kloon.tweeByte && /^22/.test(body) && body.length > 4) return { tekst: echo('7F' + sep() + '22' + sep() + '13'), ms: ms };
       let ber = antwoordBytes(body);
+      if (st.CM != null && st.CF != null) ber = ber.filter((m) => (parseInt(m.adres, 16) & st.CM) === (st.CF & st.CM));
+      if (kloon.eenFrame) ber = ber.map((m) => m.bytes.length > 7 ? Object.assign({}, m, { afgebroken: true }) : m);
       if (st.cra) ber = ber.filter((m) => m.adres === st.cra || m.adres.endsWith(st.cra));
       // Zonder ATCRA neemt de ELM ook het antwoord op kop + 8 aan (ATSH 720 →
       // 728): zo leest de app de bandenspanning van de CX-5 (720 → 728) op de

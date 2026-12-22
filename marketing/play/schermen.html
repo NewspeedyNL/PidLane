@@ -61,7 +61,7 @@ const SCHERMEN = [
   { vorm:'staand', kop:'Alleen wat er <em>nu toe doet</em>', sub:'Slim kiest de sensoren bij wat je auto op dit moment doet, met het normale bereik erbij.', ac:'#4d82ff', beeld:[['slim.png',90]] },
   { vorm:'staand', kop:'Zie het <em>verloop</em>, niet één moment', sub:'Grafieken met het normale bereik als groene band. Afwijkingen springen eruit.', ac:'#4d82ff', beeld:[['grafiek.png',220,1200]] },
   { vorm:'staand', kop:'Weet hoe je <em>accu</em> ervoor staat', sub:'Laadspanning, startdip en trend. Vóór je in de kou met een lege accu staat.', ac:'#1fd189', beeld:[['accu.png',0,1080]] },
-  { vorm:'staand', kop:'Kopen, verkopen of op reis: <em>één tik</em>', sub:'Koopcheck, ritmonitor en wintercheck. Werkt met elke Bluetooth OBD2-adapter.', ac:'#9a78ff', beeld:[['thuis.png',100,1100]] }
+  { vorm:'staand', kop:'Kopen, verkopen of op reis: <em>één tik</em>', sub:'Koopcheck, ritmonitor en wintercheck. Meten lukt met de meeste Bluetooth OBD2-adapters.', ac:'#9a78ff', beeld:[['thuis.png',100,1100]] }
 ];
 const n = +(new URLSearchParams(location.search).get('n') || 1), s = SCHERMEN[n - 1];
 document.documentElement.style.setProperty('--ac', s.ac);

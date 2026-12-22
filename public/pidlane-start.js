@@ -88,7 +88,9 @@
         'Vraagt hij een pincode, vul dan 1234 in — anders 0000',
         'Terug naar PidLane en verbinden'
       ],
-      tip: 'Goedkope klonen verschillen onderling sterk. Lukt het verbinden niet, ' +
+      tip: 'Goedkope klonen verschillen onderling sterk. De app keurt de adapter bij de eerste ' +
+           'verbinding. Live meten en motorfoutcodes lukken meestal; bandenspanning, ABS en airbag ' +
+           'niet met elke adapter. Lukt het verbinden niet, ' +
            'trek de adapter er dan even uit en zet het contact opnieuw aan.'
     },
     ble: {

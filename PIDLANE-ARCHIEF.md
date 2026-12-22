@@ -14,6 +14,24 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 22-12-2026 — de adapterkeuring: bewijzen in plaats van geloven (#786)
+
+Een kloon zegt OK op wat hij niet uitvoert, dus de keuring vraagt om gedrag met
+een tegenproef: een leeg adres moet stil zijn, een filter op niemand ook. Het
+nut zit in de tegenproef: een adapter die ATSH negeert, geeft op elk adres het
+antwoord van de motor, en dat is precies overal dezelfde P1260. Of deze kloon dat
+doet is nog niet gemeten; de keuring van de volgende verbinding zegt het.
+
+**Rechtzetting.** Hieronder staat als vermoeden dat een vast filter op 7E8–7EF het
+antwoord van de banden (728) tegenhoudt. Dat past niet bij wat er al lag:
+`22402B` op 726 gaf op dezelfde kloon antwoord, en dat komt van 72E, ook buiten
+dat bereik. Aannemelijker is de verschoven volgorde na de time-out (#783), en
+sindsdien zijn de banden met de kloon niet zichtbaar gemeten.
+
+Fout onderweg: "minstens twee frames" als bewijs voor lange antwoorden. Twee
+stuurapparaten met elk alleen een eerste frame tellen ook tot twee; nu telt het
+volgnummer.
+
 ## 22-12-2026 — het logboek gooide weg waar de rit om ging, en wat er online over klonen staat (#786)
 
 De proefrit met de kloon moest zeggen of de banden en *Alle stuurapparaten* nu

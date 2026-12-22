@@ -1163,9 +1163,17 @@ const PLAntwoordtal={
     const l=this._lengte.get(basis.length)||{ mis:0, uit:false };
     this._lengte.set(basis.length, l);
     if(l.uit || ++l.mis<ANTWOORDTAL_LENGTE_BEWIJS) return;
-    l.uit=true;
     const pids=(basis.length-2)/2;
+    this.zetUit(pids);
+    try{ if(window.PLAdapterkeur) PLAdapterkeur.cijferGeleerd(pids); }
+    catch(x){ console.warn('PLAdapterkeur.cijferGeleerd mislukt — volgende verbinding leert het opnieuw', x); }
     try{ btDiag(`Adapter kan geen antwoordcijfer achter ${pids} PIDs (${l.mis}x NO DATA met, wel antwoord zonder) — uit voor deze verbinding`,'warn'); }catch(x){ /* stil: melding mag nooit de stroom breken */ }
+  },
+  // Geen cijfer achter dit aantal PIDs, deze verbinding. Ook uit de keuring (#786).
+  zetUit(pids){
+    this._fris();
+    const len=2+pids*2, l=this._lengte.get(len)||{ mis:0, uit:false };
+    l.uit=true; this._lengte.set(len, l);
     try{ if(pids>2 && window.PLBus && PLBus.batchPlafond()>=pids) PLBus.batchStart(pids-1, pids-1); }
     catch(x){ console.warn('PLBus.batchStart mislukt — de groep blijft even groot, zonder cijfer', x); }
   },
