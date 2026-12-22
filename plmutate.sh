@@ -1988,7 +1988,7 @@ MUTATIES=(
 "public/pidlane-visueel.js@@  return g===0 ? 'N' : g===-1 ? 'R' : String(g);@@  return g===0 ? 'N' : String(g);@@test-visueel.js@@achteruit staat als -1 in het midden van de meter"
 "public/pidlane-visueel.js@@  if(t.length<=m) return t;@@  return t;@@test-visueel.js@@een te breed getal op een plek loopt buiten zijn vak en over de boog ernaast"
 "public/pidlane-uitgebreid.js@@      if (typeof t === 'number' && nu - t < grens) ok.push(@@      if (typeof t === 'number') ok.push(@@test-mode21.js@@blok 5 noemt een eigen PID die een minuut niets meer zei nog steeds goed"
-"public/pidlane-uitgebreid.js@@      try { await sendCmd(c, 1500); }@@      try { void 0; }@@test-mode21.js@@na een vraag met ECU-adres blijft de adapter op 7E1 staan: de motor antwoordt niet meer"
+"public/pidlane-uitgebreid.js@@    finally { await adresTerug(terug, code); }@@    finally { }@@test-mode21.js@@na een vraag met ECU-adres blijft de adapter op 7E1 staan: de motor antwoordt niet meer"
 "public/pidlane-uitgebreid.js@@    const functioneel = 'ATSH' + (p[0].length === 8 && !wissel ? '18DB33F1' : '7DF');@@    const functioneel = 'ATSH7DF';@@test-mode21.js@@een 29-bit auto krijgt na een eigen PID het 11-bit functionele adres terug"
 "public/pidlane-uitgebreid.js@@    if (_terug) { const t = _terug; _terug = null; for (const c of t) await sendCmd(c, 1500); }@@    _terug = null;@@test-mode21.js@@mislukt het terugzetten één keer, dan blijft de adapter op het fysieke adres staan"
 "public/pidlane-plload.js@@  if(window.PLEigen && PLEigen.is(pid)) return PLEigen.vraag(pid);@@  if(false) return PLEigen.vraag(pid);@@bproef-garage.js@@de pollus negeert het ECU-adres van een eigen PID"
