@@ -214,7 +214,7 @@ MUTATIES=(
 "public/pidlane-kmcheck.js@@  var VIN_TEKENS = /^[A-HJ-NPR-Z0-9]{17}$/;@@  var VIN_TEKENS = /^[A-Z0-9]{17}$/;@@test-kmcheck.js@@de VIN-herkenning accepteert een O en een I, die in geen enkele VIN voorkomen"
 "public/pidlane-kmcheck.js@@    return !!(laatste && laatste.vin && vin && laatste.vin === vin && laatste.niveau === 'kritiek');@@    return !!(laatste && laatste.niveau === 'kritiek');@@test-softwareoorzaak.js@@de km-check van een andere auto telt als VIN-afwijking voor deze (#426)"
 # ── PLUds: foutcodes van alle stuurapparaten (UDS 0x19, 15-10-2026)
-"public/pidlane-uds.js@@        try { await stuur('ATSH7DF', CFG.atTimeoutMs); }@@        try { }@@test-uds.js@@na de UDS-scan blijft de adapter op het laatste stuurapparaat staan"
+"public/pidlane-uds.js@@        try { await stuur(kop('7DF'), CFG.atTimeoutMs); }@@        try { }@@test-uds.js@@na de UDS-scan blijft de adapter op het laatste stuurapparaat staan"
 "public/pidlane-uds.js@@  var ZELFDE_VANAF = 3;@@  var ZELFDE_VANAF = 99;@@test-uds.js@@een kloon geeft elk stuurapparaat weer dezelfde foutcode (#786)"
 "public/pidlane-uds.js@@      if (van === rxVan(m.hdr)) continue;@@@@test-uds.js@@codes die echt van elk stuurapparaat komen heten onbetrouwbaar"
 "public/pidlane-uds.js@@        try { await stuur('ATH0', CFG.atTimeoutMs); }@@        try { }@@test-uds.js@@na de afzendervraag blijven de headers aanstaan"
@@ -1989,7 +1989,7 @@ MUTATIES=(
 "public/pidlane-visueel.js@@  if(t.length<=m) return t;@@  return t;@@test-visueel.js@@een te breed getal op een plek loopt buiten zijn vak en over de boog ernaast"
 "public/pidlane-uitgebreid.js@@      if (typeof t === 'number' && nu - t < grens) ok.push(@@      if (typeof t === 'number') ok.push(@@test-mode21.js@@blok 5 noemt een eigen PID die een minuut niets meer zei nog steeds goed"
 "public/pidlane-uitgebreid.js@@    finally { await adresTerug(terug, code); }@@    finally { }@@test-mode21.js@@na een vraag met ECU-adres blijft de adapter op 7E1 staan: de motor antwoordt niet meer"
-"public/pidlane-uitgebreid.js@@    const functioneel = 'ATSH' + (p[0].length === 8 && !wissel ? '18DB33F1' : '7DF');@@    const functioneel = 'ATSH7DF';@@test-mode21.js@@een 29-bit auto krijgt na een eigen PID het 11-bit functionele adres terug"
+"public/pidlane-uitgebreid.js@@    const functioneel = sh(p[0].length === 8 && !wissel ? '18DB33F1' : '7DF');@@    const functioneel = sh('7DF');@@test-mode21.js@@een 29-bit auto krijgt na een eigen PID het 11-bit functionele adres terug"
 "public/pidlane-uitgebreid.js@@    if (_terug) { const t = _terug; _terug = null; for (const c of t) await sendCmd(c, 1500); }@@    _terug = null;@@test-mode21.js@@mislukt het terugzetten één keer, dan blijft de adapter op het fysieke adres staan"
 "public/pidlane-plload.js@@  if(window.PLEigen && PLEigen.is(pid)) return PLEigen.vraag(pid);@@  if(false) return PLEigen.vraag(pid);@@bproef-garage.js@@de pollus negeert het ECU-adres van een eigen PID"
 "worker.js@@var KP_EIGEN_ECU = /^(7[0-9A-F]{2}|18DA[0-9A-F]{2}F1|[67][0-9A-F]{2}>[0-9A-F]{3}|[0-9A-F]{2}FC00[0-9A-F]{2}>[0-9A-F]{2}FE00[0-9A-F]{2}|[67][0-9A-F]{2}:[0-9A-F]{2}>[67][0-9A-F]{2})$/;@@var KP_EIGEN_ECU = /^[0-9A-Z;>]{3,20}$/;@@test-klantplatform.js@@de server bewaart een AT-commando als ECU-adres en stuurt het naar elk toestel"
