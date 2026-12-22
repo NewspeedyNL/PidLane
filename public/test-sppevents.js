@@ -268,7 +268,7 @@ async function vraag(s, cmd, ms) {
     toets('een verschoven antwoord wordt overgeslagen, het eigen antwoord komt door', a.r === '410D32', JSON.stringify(a.r));
     toets('en geteld', s.plSppModus().vreemd === 1, JSON.stringify(s.plSppModus()));
     const v = s.plAndermansAntwoord;
-    const wel = [['010D', 'OK'], ['0104', '410C176A'], ['ATSH720', '411133'], ['ATSH7DF', 'NO DATA'], ['222B0D1', '62402B82'], ['0106071', '008 0: 410C17640D17 1: 04330000000000']];
+    const wel = [['010D', 'OK'], ['0104', '410C176A'], ['ATSH720', '411133'], ['ATSH7DF', 'NO DATA'], ['222B0D1', '62402B82'], ['ATSH760', '5902FF12600020'], ['0106071', '008 0: 410C17640D17 1: 04330000000000']];
     const niet = [['010D', 'NO DATA'], ['010C0D042', '410D17'], ['0115672', '008 \r0: 41150C806703 \r1: 6E690000000000'], ['ATSH720', 'OK'], ['ATI', 'ELM327 v1.5'],
       ['ATDPN', 'A6'], ['ATRV', '14.0V'], ['0100', 'SEARCHING...4100FE3FA813'], ['010C1', '7E8 04 41 0C 1A F8'], ['ATMA', '410C1AF8'], ['010D', '410C1AF8\r410D32'],
       ['222B0D1', '622B0D10'], ['222B0D1', '7F2231'], ['2101', '6101AABB'], ['03', '4300'], ['010D', ''], ['010D', '?']];

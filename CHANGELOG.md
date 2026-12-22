@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 22-12-2026 — Kloon: banden krijgen een tweede kans, overal dezelfde foutcode is geen uitslag (#786)
+ ═════════════════════════════════════════════════════
+   • Eigen PID op een ECU-adres: bij NO DATA opnieuw zonder antwoordcijfer, dan met ontvangstfilter; wat werkt geldt voor de hele verbinding
+   • Kent de adapter een kaal ATCRA niet, dan ATAR
+   • Alle stuurapparaten: vanaf drie gelijke uitkomsten vraagt PLUds wie er antwoordt (ATH1); klopt de afzender niet, dan staat er "niet betrouwbaar" in plaats van de code
+ ═════════════════════════════════════════════════════
  22-12-2026 — Goedkope kloon: antwoordcijfer per adapter, antwoorden schuiven niet meer op
  ═════════════════════════════════════════════════════
    • NO DATA op een groep mét antwoordcijfer: meteen opnieuw zonder; twee keer bewezen = cijfer uit voor die lengte, groep één kleiner

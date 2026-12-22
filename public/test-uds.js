@@ -88,6 +88,26 @@ function eis(ok, naam, extra) {
   res = await U.scan(U.demoStuur());
   eis(res.modules.some((x) => (x.codes || []).some((c) => c.code === 'C0035')), 'de demo levert een ABS-code', JSON.stringify(res.modules.filter((x) => x.staat !== 'stil')));
 
+  console.log('\n2b. Overal hetzelfde antwoord: vragen wie er antwoordt');
+  const P = '59 02 FF 12 60 00 20';
+  const kloon = (id, ant) => { let h = false; return async (c) => { log.push(c); if (c === 'ATDPN') return 'A6'; if (/^ATH[01]$/.test(c)) h = c === 'ATH1';
+    if (/^AT/.test(c)) return 'OK'; return h ? (id ? id(log) + '07' + ant.replace(/ /g, '') : 'NO DATA') : ant; }; };
+  const eigenId = (l) => l.filter((c) => /^ATCRA./.test(c)).pop().slice(5);
+  log.length = 0;
+  res = await U.scan(kloon(() => '7E8', P));
+  eis(res.modules.every((x) => x.staat === 'onzeker' && !x.codes.length) && res.verdacht.length === 1, 'steeds de motor aan de lijn: geen enkel stuurapparaat krijgt de code', JSON.stringify(res.verdacht));
+  eis(log.slice(-3).join() === 'ATH0,ATSH7DF,ATCRA', 'headers weer uit en terug op 7DF', log.slice(-4).join(' '));
+  eis(U.alsTekst(res).length === 1 && /Niet betrouwbaar.*P1260-00/.test(U.alsTekst(res)[0]), 'het rapport zegt dat de uitslag niet klopt', U.alsTekst(res).join(' | '));
+  res = await U.scan(kloon(null, P));
+  eis(res.verdacht && res.verdacht.length === 1, 'afzender niet te zien, zelfde P-code overal: ook niet betrouwbaar');
+  res = await U.scan(kloon(eigenId, P));
+  eis(!res.verdacht && res.modules.every((x) => x.codes.length === 1), 'TEGENPROEF: elk apparaat antwoordt aantoonbaar zelf, dan blijven de codes staan');
+  res = await U.scan(kloon(null, '59 02 FF F0 03 16 08'));
+  eis(!res.verdacht && res.modules[0].codes[0].code === 'U3003', 'TEGENPROEF: een netwerkcode (lage spanning) mag overal gelijk zijn', JSON.stringify(res.modules[0]));
+  log.length = 0;
+  res = await U.scan(nep({ '7E0': P, '760': P }));
+  eis(!res.verdacht && log.indexOf('ATH1') < 0, 'TEGENPROEF: twee gelijke is geen reden, en kost geen extra vraag');
+
   console.log('\n3. Het verslag gaat mee: Rapporten en het foutcoderapport');
   const gemeld = [];
   s.registerSessionReport = (e) => { gemeld.push(e); return e; };

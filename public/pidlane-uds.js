@@ -119,6 +119,57 @@
     return { staat: 'gelezen', codes: codes };
   }
 
+  /* ── OVERAL HETZELFDE ANTWOORD (22-12-2026) ──
+     Een kloon liet motor, ABS, airbag en dashboard alle negen P1260-00 melden,
+     ook op adressen die de auto niet hoeft te hebben. Het kan ook echt: bij een
+     lage accuspanning zetten veel apparaten dezelfde U-code. Dus niet raden maar
+     vragen wie er antwoordt: één keer met de afzender erbij (ATH1).
+     Geeft de adressen terug die vanaf drie apparaten exact gelijk zijn. */
+  var ZELFDE_VANAF = 3;
+  function zelfde(modules) {
+    var groep = {};
+    modules.forEach(function (m) {
+      if (m.staat !== 'gelezen' || !m.codes.length) return;
+      var s = m.codes.map(function (c) { return c.code + c.ftb + c.status; }).join();
+      (groep[s] = groep[s] || []).push(m);
+    });
+    return Object.keys(groep).map(function (s) { return groep[s]; }).filter(function (g) { return g.length >= ZELFDE_VANAF; });
+  }
+  // CAN-id van wie er antwoordde, uit een antwoord met headers aan; '' = niet te zien.
+  function afzender(raw) {
+    var r = String(raw || '').toUpperCase().split(/[\r\n]+/).map(function (l) { return l.replace(/[^0-9A-F]/g, ''); });
+    for (var i = 0; i < r.length; i++) { var f = r[i].match(/^([0-9A-F]{3})(?:0[0-9A-F]|1[0-9A-F]{3})5902/); if (f) return f[1]; }
+    return '';
+  }
+  async function keurZelfde(res, stuur) {
+    var groepen = zelfde(res.modules);
+    for (var i = 0; i < groepen.length; i++) {
+      var g = groepen[i], m = g[g.length - 1], van = '';
+      try {
+        await stuur('ATSH' + m.hdr, CFG.atTimeoutMs);
+        await stuur('ATCRA' + rxVan(m.hdr), CFG.atTimeoutMs);
+        await stuur('ATH1', CFG.atTimeoutMs);
+        var ruw = await stuur('1902FF', CFG.cmdTimeoutMs);
+        van = afzender(ruw);
+        diag('UDS: ' + g.length + ' adressen gaven hetzelfde; ' + m.hdr + ' met afzender: ' + String(ruw || '').replace(/\s+/g, ' ').trim().slice(0, 200), 'warn');
+      } catch (e) { console.warn('PLUds: afzender niet op te vragen', e); }
+      finally {
+        try { await stuur('ATH0', CFG.atTimeoutMs); }
+        catch (e) { console.warn('PLUds: ATH0 mislukt — verbind opnieuw', e); diag('UDS: headers staan nog aan — verbind opnieuw', 'warn'); }
+      }
+      if (van === rxVan(m.hdr)) continue;
+      // Geen afzender te zien: een netwerkcode (U) mag overal gelijk zijn, de rest niet.
+      if (!van && g[0].codes.every(function (c) { return c.code[0] === 'U'; })) continue;
+      res.verdacht = (res.verdacht || []).concat({ hdrs: g.map(function (x) { return x.hdr; }), codes: g[0].codes, van: van });
+      g.forEach(function (x) { x.staat = 'onzeker'; x.codes = []; });
+    }
+  }
+  function verdachtTekst(v) {
+    return 'Niet betrouwbaar: ' + v.hdrs.length + ' stuurapparaten (' + v.hdrs.join(', ') + ') gaven precies hetzelfde antwoord: ' +
+      v.codes.map(function (c) { return c.code + '-' + c.ftb; }).join(', ') +
+      '. Dat komt van de adapter, niet van ' + v.hdrs.length + ' losse storingen. Lees opnieuw uit met een andere adapter.';
+  }
+
   function pauze(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function diag(msg, lvl) { try { if (typeof btDiag === 'function') btDiag(msg, lvl || 'info'); } catch (e) { console.warn('PLUds: diag', e); } }
   function isDemo() { try { return typeof demoMode !== 'undefined' && !!demoMode; } catch (e) { return false; } }
@@ -152,6 +203,7 @@
           res.modules.push(r);
           await pauze(CFG.pauzeMs);
         }
+        await keurZelfde(res, stuur);
       } finally {
         try { await stuur('ATSH7DF', CFG.atTimeoutMs); } catch (e) { console.warn('PLUds: ATSH7DF mislukt — verbind opnieuw', e); diag('UDS: adapter niet teruggezet op 7DF — verbind opnieuw', 'warn'); }
         try { await stuur('ATCRA', CFG.atTimeoutMs); } catch (e) { console.warn('PLUds: ATCRA (wissen) mislukt', e); }
@@ -161,7 +213,7 @@
     else await werk();
     _laatste = res;
     var n = res.modules.reduce(function (s, m) { return s + ((m.codes || []).length); }, 0);
-    diag('UDS: ' + res.modules.filter(function (m) { return m.staat !== 'stil'; }).length + ' stuurapparaten antwoordden, ' + n + ' code(s)', n ? 'warn' : 'ok');
+    diag('UDS: ' + res.modules.filter(function (m) { return m.staat !== 'stil' && m.staat !== 'onzeker'; }).length + ' stuurapparaten antwoordden, ' + n + ' code(s)', n ? 'warn' : 'ok');
     return res;
   }
 
@@ -210,9 +262,9 @@
   function alsTekst(res) {
     if (!res) return [];
     if (res.nietCan) return ['Geen 11-bit CAN (ATDPN ' + (res.protocol || '—') + '): stuurapparaten niet apart te bevragen.'];
-    var r = [];
+    var r = (res.verdacht || []).map(verdachtTekst);
     res.modules.forEach(function (m) {
-      if (m.staat === 'stil') return;
+      if (m.staat === 'stil' || m.staat === 'onzeker') return;
       if (m.staat === 'geweigerd') { r.push(m.naam + ' (' + m.hdr + '): ' + m.tekst); return; }
       if (!m.codes.length) { r.push(m.naam + ' (' + m.hdr + '): geen codes'); return; }
       m.codes.forEach(function (c) { r.push(m.naam + ' (' + m.hdr + '): ' + c.code + '-' + c.ftb + ' — ' + statusTekst(c) + (omschrijving(c.code) ? ' — ' + omschrijving(c.code) : '')); });
@@ -225,8 +277,8 @@
   function render(res) {
     if (!res) return '';
     if (res.nietCan) return '<div style="color:var(--tx2)">' + esc(alsTekst(res)[0]) + '</div>';
-    var h = '';
-    res.modules.filter(function (m) { return m.staat !== 'stil'; }).forEach(function (m) {
+    var h = (res.verdacht || []).map(function (v) { return '<div style="padding:8px 0;color:var(--am,#f59e0b)">⚠ ' + esc(verdachtTekst(v)) + '</div>'; }).join('');
+    res.modules.filter(function (m) { return m.staat !== 'stil' && m.staat !== 'onzeker'; }).forEach(function (m) {
       h += '<div style="padding:8px 0;border-top:1px solid var(--bd)"><div style="font-weight:700">' + esc(m.naam) + ' <span style="color:var(--tx3);font-weight:500">' + esc(m.hdr) + '</span></div>';
       if (m.staat === 'geweigerd') h += '<div style="color:var(--tx2)">' + esc(m.tekst) + '</div>';
       else if (!m.codes.length) h += '<div style="color:var(--gn)">Geen foutcodes</div>';
