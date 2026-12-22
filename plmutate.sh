@@ -968,7 +968,7 @@ MUTATIES=(
 "public/pidlane-plload.js@@        if(e && oordeel!=='goed' && /41[0-9A-F]{2}/i.test(String(raw||''))){@@        if(false){@@test-antwoordtal.js@@een cijfer dat antwoorden afkapt blijft staan"
 "public/pidlane-plload.js@@      if(++e.sinds>=ANTWOORDTAL_HERIJK){ e.sinds=0; return basis; }@@      ++e.sinds;@@test-antwoordtal.js@@het cijfer wordt nooit meer nagemeten, en een ECU die later meepraat wordt afgekapt"
 "public/pidlane-plload.js@@    if(/^[0-9A-Fa-f]{4,}$/.test(hex)) n++;       // data; \"008\" (3 tekens) is een lengte@@    if(/^[0-9A-Fa-f]{3,}$/.test(hex)) n++;@@test-antwoordtal.js@@de lengteregel telt als frame en het cijfer is één te hoog, zodat de adapter alsnog zijn wachttijd uitzit"
-"public/pidlane-plload.js@@          const cmd=PLAntwoordtal.cmd(basis);@@          const cmd=basis;@@bproef-antwoordtal.js@@de pollus stuurt het geleerde cijfer niet mee en de responstijd loopt weer op zoals in #302"
+"public/pidlane-plload.js@@          let cmd=PLAntwoordtal.cmd(basis);@@          let cmd=basis;@@bproef-antwoordtal.js@@de pollus stuurt het geleerde cijfer niet mee en de responstijd loopt weer op zoals in #302"
 
 # De kloon van 22-12-2026: drie PIDs plus cijfer gaf altijd NO DATA.
 "public/pidlane-plload.js@@      if(this._lengteUit(basis)) return basis;@@@@test-antwoordtal.js@@een adapter die het cijfer niet kan krijgt het toch, en elke groep van drie kost een seconde NO DATA"
