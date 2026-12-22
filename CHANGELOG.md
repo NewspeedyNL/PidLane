@@ -16,7 +16,7 @@
    • Eigen PIDs en Alle stuurapparaten gebruiken het filter dat werkt (ATCRA, of ATCF/ATCM); kan een adapter geen adres aanspreken, dan vraagt de app niets en zegt dat
    • Banden: na drie keer niets zegt het venster dat het waarschijnlijk de adapter is
    • Adapterpaneel: "Wat deze adapter kan", met een knop om opnieuw te keuren
-   • Store-tekst, README en verbindhulp: bandenspanning, ABS en airbag lukken niet met elke goedkope adapter
+   • Verbindhulp en handleiding: bandenspanning, ABS en airbag lukken niet met elke goedkope adapter
  ═════════════════════════════════════════════════════
  22-12-2026 — Logboek: meldingen blijven bewaard, alleen meetverkeer valt weg (#786)
  ═════════════════════════════════════════════════════

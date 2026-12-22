@@ -56,10 +56,6 @@ Geen adapter? Probeer de **demomodus** op het startscherm.
 
 Getest met **OBDLink MX+** (STN, Bluetooth Classic SPP) en **Vgate iCar Pro BT 3.0**.
 
-De app keurt elke nieuwe adapter bij de eerste verbinding (`PLAdapterkeur`). Live meten en
-motorfoutcodes lukken met de meeste; **bandenspanning, ABS en airbag niet met elke goedkope
-kloon**. Bandenspanning is getest met de OBDLink MX+.
-
 | platform | verbinding |
 |---|---|
 | Android-app | Capacitor Bluetooth Serial-plugin |

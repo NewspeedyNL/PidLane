@@ -122,13 +122,13 @@ Cruise, of laat Auto meeschakelen.
 JE MONTEUR KIJKT LIVE MEE
 
 1. Adapter in de OBD2-poort, tik op Laat iemand meekijken.
-2. Deel de code, QR of link.
+2. Deel de code, QR of link — voorlezen, scannen of via WhatsApp.
 3. De expert ziet je live data op zijn eigen telefoon. Hij kan waarden en
-   foutcodes opvragen, maar niets veranderen.
+   foutcodes opvragen, maar niets veranderen: alleen lezen.
 
 WAT PIDLANE NOG MEER DOET
 
-• Check mijn auto — foutcodes en keuringsstatus in een halve minuut,
+• Check mijn auto — foutcodes en keuringsstatus in ongeveer een halve minuut,
   met uitleg in gewone taal en wat je nu doet.
 • Diagnoserapport — de meting uitgelegd: wat is er aan de hand, hoe zeker
   is dat, en welk onderdeel is de eerste verdachte.
@@ -137,7 +137,7 @@ WAT PIDLANE NOG MEER DOET
 • Grafieken — het verloop, met het normale bereik als band.
 • Accu & laadsysteem — laadspanning, startdip en trend.
 • Waakronde — let op de sensoren die je niet bekijkt, ook tijdens de rit,
-  en meldt alleen wat telt.
+  en meldt alleen wat je moet weten.
 • Koopcheck — verraden de readiness-monitors dat er kort geleden fouten
   zijn gewist?
 • Aankooprapport — de koopcheck als PDF, met een oordeel uit vaste regels.
@@ -153,21 +153,20 @@ WAT PIDLANE NOG MEER DOET
 
 WAT JE NODIG HEBT
 
-Een OBD2-adapter met Bluetooth en een auto met OBD2-poort:
-benzine vanaf 2001, diesel vanaf 2004. Getest met OBDLink MX+ en Vgate iCar
-Pro BT 3.0. PidLane keurt je adapter en kiest wat werkt.
+Een OBD2-adapter met Bluetooth. Getest met de OBDLink MX+ en de Vgate iCar
+Pro BT 3.0; andere ELM327-adapters werken meestal ook. Vrijwel elke
+personenauto vanaf bouwjaar 2001 (benzine) of 2004 (diesel) heeft een
+OBD2-poort.
 
-LET OP: bandenspanning, ABS en airbag lezen lukt niet met elke goedkope
-adapter. Bandenspanning is getest met de OBDLink MX+, en je auto moet eigen
-bandensensoren hebben. Live meten en motorfoutcodes lukken met de meeste.
-
-Geen adapter? Probeer de demo, zonder account.
+Zonder adapter kun je de app toch bekijken: er zit een demomodus in met
+een gesimuleerde auto. Geen account nodig.
 
 OVER DE AI-ANALYSE
 
 Het diagnoserapport wordt geschreven door een taalmodel. Daarvoor heb je een
 account en tegoed nodig; vóór elke analyse zie je precies wat hij kost. De
-rest van de app werkt zonder tegoed. Een rapport is een hulpmiddel, geen uitspraak van een
+rest van de app — uitlezen, meten, grafieken, foutcodes opzoeken — werkt
+zonder tegoed. Een rapport is een hulpmiddel, geen uitspraak van een
 monteur, en vervangt geen inspectie of APK.
 
 PRIVACY
