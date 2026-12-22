@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 22-12-2026 — Adapterkeuring 2: motorwaarden terug op een kloon zonder adressering (#786)
+ ═════════════════════════════════════════════════════
+   • Hersteld: eigen PIDs werden allemaal geblokkeerd als de adapter niet kan adresseren; nu telt wie er antwoordt
+   • Een code die zo niet te lezen is, gaat na twee keer uit de meting en drukt de datakwaliteit niet meer
+   • De keuring probeert drie schrijfwijzen van ATSH, en ATCF als ATCRA niets doet
+   • Het logboek zegt welk stuurapparaat er bij de keuring antwoordde
+ ═════════════════════════════════════════════════════
  22-12-2026 — De app keurt elke nieuwe adapter en kiest wat bewezen werkt (#786)
  ═════════════════════════════════════════════════════
    • Nieuw: PLAdapterkeur — één keer per adapter: adres, filter, drie bytes, lange antwoorden, antwoordcijfer; daarna onthouden

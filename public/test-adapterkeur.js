@@ -59,8 +59,9 @@ const SOORTEN = [
   ['ATSH zegt OK en doet niets', { geenSH: true }, { niveau: 'basis', adres: false, filter: 'cra', wis: 'ATCRA', drie: null, lang: true, uit: '' }, false],
   ['ATCRA onbekend, ATCF/ATCM wel', { geenCRA: true }, { niveau: 'volledig', adres: true, filter: 'cf', wis: 'ATCRA+ATAR', drie: true, lang: true, uit: '' }, true],
   ['geen enkel filter', { geenCRA: true, geenCF: true }, { niveau: 'volledig', adres: true, filter: '', wis: 'ATCRA', drie: true, lang: true, uit: '' }, true],
-  ['ATCRA zegt OK en filtert niet', { nepCRA: true }, { niveau: 'volledig', adres: true, filter: '', wis: 'ATCRA', drie: true, lang: true, uit: '' }, true],
+  ['ATCRA zegt OK en filtert niet, ATCF wel', { nepCRA: true }, { niveau: 'volledig', adres: true, filter: 'cf', wis: 'ATCRA+ATAR', drie: true, lang: true, uit: '' }, true],
   ['een filter dat niet met ATCRA of ATAR weggaat', { craVast: true }, { niveau: 'volledig', adres: true, filter: 'cra', wis: 'ATCF700+ATCM700', drie: true, lang: true, uit: '' }, true],
+  ['ATSH720 doet niets, ATSH000720 wel', { alleenSH6: true }, { niveau: 'volledig', adres: true, filter: 'cra', wis: 'ATCRA', drie: true, lang: true, uit: '' }, true],
   ['stuurt hoogstens twee bytes', { tweeByte: true }, { niveau: 'basis', adres: true, filter: 'cra', wis: 'ATCRA', drie: false, lang: true, uit: '' }, false],
   ['alleen het eerste frame', { eenFrame: true }, { niveau: 'beperkt', adres: true, filter: 'cra', wis: 'ATCRA', drie: true, lang: false, uit: '' }, true]
 ];
@@ -90,11 +91,45 @@ const SOORTEN = [
     const s = maak({ geenSH: true, geenCRA: true, geenCF: true }, null, { ecus: [motor] });
     const K = await s.PLAdapterkeur.bijVerbinden(11);
     toets('ATSH zonder werking wordt herkend', K && K.adres === false && s.PLAdapterkeur.niveau(K) === 'basis', K);
-    await s.PLEigen.zet([{ code: '222A05', naam: 'Bandenspanning voor-links', formule: 'A', eenheid: 'kPa', ecu: '720' }], 'CX-5');
+    await s.PLEigen.zet([{ code: '222A05', naam: 'Proef', formule: 'A', eenheid: '%', ecu: '720', tempo: 'normaal' }], 'CX-5');
     const n = s.auto.log.length, r = String(await s.PLEigen.vraag('222A05'));
-    toets('het getal van de motor gaat niet door voor bandenspanning, en er is niets gevraagd', r === 'NO DATA' && s.auto.log.length === n, r);
+    toets('het getal van de motor gaat niet door voor bandenspanning', r === 'NO DATA' && s.auto.log.length > n, r);
+    toets('   één keer mis: nog niet opgegeven', s.PLEigen.opVerzoek('222A05') === false);
+    await s.PLEigen.vraag('222A05');
+    const n2 = s.auto.log.length;
+    toets('   na twee keer: niet meer gevraagd en uit de pollus', await s.PLEigen.vraag('222A05') === 'NO DATA' && s.auto.log.length === n2 && s.PLEigen.opVerzoek('222A05') === true);
+    s._btGen++;
+    toets('   en een nieuwe verbinding begint weer schoon', s.PLEigen.opVerzoek('222A05') === false);
     const g = maak({}, null, { ecus: [motor] }), G = await g.PLAdapterkeur.bijVerbinden(11);
     toets('een goede adapter op dezelfde auto blijft goed', G && G.adres === true, G);
+  }
+
+  console.log('\n1c. De OBDII-kloon van 22-12 zoals gemeten: ATSH en ATCRA zeggen OK en doen niets');
+  {
+    const kloon = { geenSH: true, nepCRA: true, geenCF: true, cijferMax: 2, allesDoor: true };
+    const ecus = [Object.assign({ did: { '221310': '1234' } }, CX5.ecus[0]), { adres: '72E', tx: '726', naam: 'BCM', pids: '', did: { '22402B': '5A' } }];
+    const s = maak(kloon, null, { ecus });
+    const K = await s.PLAdapterkeur.bijVerbinden(11);
+    toets('zelfde uitslag als in de auto', K && K.adres === false && K.filter === '' && K.cijferUit.join() === '3', K);
+    await s.PLEigen.zet([['221310', '7E0'], ['22402B', '726'], ['222A05', '720']].map(([code, ecu]) => ({ code, ecu, naam: 'Proef ' + code, formule: 'A', eenheid: '%', tempo: 'normaal' })), 'CX-5');
+    const v = {}; for (const c of ['221310', '22402B', '222A05', '221310', '22402B', '222A05']) v[c] = String(await s.PLEigen.vraag(c)).trim();
+    toets('motorwaarde en 22402B komen gewoon binnen', /^6213101234/.test(v['221310']) && /^62402B5A/.test(v['22402B']), v);
+    toets('de band blijft leeg en gaat uit de pollus', v['222A05'] === 'NO DATA' && s.PLEigen.opVerzoek('222A05') && !s.PLEigen.opVerzoek('221310'), v);
+    const n = s.auto.log.length; await s.PLEigen.vraag('22402B');
+    toets('een bewezen code kost daarna één commando', s.auto.log.length === n + 1, s.auto.log.slice(n));
+    const na = s.auto.stuur('010C').tekst;
+    toets('de adapter staat daarna zonder kop', /410C/.test(na) && !/7E8/.test(na), na);
+    toets('het logboek zegt wie er antwoordde', s.logs.some((l) => /7E7→7E8|7E0→7E8,/.test(l)), s.logs);
+
+    const b = maak(kloon, null, { ecus: ecus.concat([BAND]) });
+    await b.PLAdapterkeur.bijVerbinden(11);
+    await b.PLEigen.zet([{ code: '222A05', ecu: '720', naam: 'Bandenspanning voor-links', formule: 'A', eenheid: 'kPa' }], 'CX-5');
+    toets('luistert de bandenmodule wel naar de rondvraag, dan is er druk', /622A05AA/.test(String(await b.PLEigen.vraag('222A05'))));
+    b.PLAdapterkeur.bandenUitslag(1);
+    toets('   en dan zegt het venster niet meer dat het niet kan', b.PLAdapterkeur.kan('banden') === true && b.PLAdapterkeur.bandenTekst() === '');
+    const oud = {}; oud.pl_adapterkeur = JSON.stringify({ 'AA:BB': { v: 1, adres: false, wis: ['ATCRA'], cijferUit: [], banden: { goed: 0, mis: 5 } } });
+    const o = maak({}, oud), O = await o.PLAdapterkeur.bijVerbinden(11);
+    toets('een keuring van versie 1 telt niet meer, ook de bandentelling niet', O && O.v === 2 && O.adres === true && !O.banden, O);
   }
 
   console.log('\n2. Bekende adapter: nul vragen, zelfde werkwijze');

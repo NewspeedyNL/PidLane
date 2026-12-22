@@ -143,6 +143,7 @@
   }
   // Het ontvangstfilter zoals deze adapter het kan (PLAdapterkeur, #786).
   function keuring() { return (!isDemo() && typeof window !== 'undefined' && window.PLAdapterkeur) || null; }
+  function kop(h) { var k = keuring(); return k && /^7[0-9A-F]{2}$/.test(h) ? k.shCmd(h) : 'ATSH' + h; }
   async function zetFilter(stuur, rx) {
     var k = keuring(), l = k ? k.filterCmds(rx) : ['ATCRA' + rx];
     for (var i = 0; i < l.length; i++) await stuur(l[i], CFG.atTimeoutMs);
@@ -157,7 +158,7 @@
     for (var i = 0; i < groepen.length; i++) {
       var g = groepen[i], m = g[g.length - 1], van = '';
       try {
-        await stuur('ATSH' + m.hdr, CFG.atTimeoutMs);
+        await stuur(kop(m.hdr), CFG.atTimeoutMs);
         await zetFilter(stuur, rxVan(m.hdr));
         await stuur('ATH1', CFG.atTimeoutMs);
         var ruw = await stuur('1902FF', CFG.cmdTimeoutMs);
@@ -204,7 +205,7 @@
         for (var i = 0; i < MODULES.length; i++) {
           var m = MODULES[i], r = { hdr: m.hdr, naam: m.naam };
           try {
-            await stuur('ATSH' + m.hdr, CFG.atTimeoutMs);
+            await stuur(kop(m.hdr), CFG.atTimeoutMs);
             try { await zetFilter(stuur, rxVan(m.hdr)); }
             catch (e) { console.warn('PLUds: ATCRA geweigerd voor ' + m.hdr + ', zonder filter verder', e); r.zonderFilter = true; }
             var ruw = await stuur('1902FF', CFG.cmdTimeoutMs);
@@ -217,7 +218,7 @@
         }
         await keurZelfde(res, stuur);
       } finally {
-        try { await stuur('ATSH7DF', CFG.atTimeoutMs); } catch (e) { console.warn('PLUds: ATSH7DF mislukt — verbind opnieuw', e); diag('UDS: adapter niet teruggezet op 7DF — verbind opnieuw', 'warn'); }
+        try { await stuur(kop('7DF'), CFG.atTimeoutMs); } catch (e) { console.warn('PLUds: ATSH7DF mislukt — verbind opnieuw', e); diag('UDS: adapter niet teruggezet op 7DF — verbind opnieuw', 'warn'); }
         try { await wisFilter(stuur); } catch (e) { console.warn('PLUds: ATCRA (wissen) mislukt', e); }
       }
     };
