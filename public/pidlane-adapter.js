@@ -1284,12 +1284,39 @@
     '</div>';
   }
 
+  /* Wat deze adapter kan (#786): de uitslag van PLAdapterkeur in vier regels. */
+  function _keurBlok() {
+    const Q = window.PLAdapterkeur;
+    if (!Q) return '';
+    const K = Q.huidig(), bezig = Q.bezig();
+    const rij = Q.lijst(K).map(function (r) {
+      const t = r[1] === true ? ['✓', 'var(--gn)', 'ja'] : (r[1] === false ? ['✗', 'var(--rd)', 'nee'] : ['?', 'var(--tx3)', 'nog niet gezien']);
+      return '<div style="display:flex;gap:8px;font:600 12px var(--f);color:var(--tx);padding:3px 0"><span style="flex:1">' + r[0] + '</span>' +
+        '<span style="color:' + t[1] + '">' + t[0] + ' ' + t[2] + '</span></div>';
+    }).join('');
+    return '<div id="plAdapterKeur" style="margin-top:10px;background:var(--sur);border:1px solid var(--bd);border-radius:10px;padding:10px 11px">' +
+      '<div style="font:800 11px var(--f);color:var(--tx3);letter-spacing:.4px;margin-bottom:4px">WAT DEZE ADAPTER KAN</div>' + rij +
+      '<div style="font:400 11px var(--f);color:var(--tx2);margin:5px 0 8px">' + Q.NIVEAU_TEKST[Q.niveau(K)] + '</div>' +
+      '<button onclick="PLAdapter.keur()"' + (bezig ? ' disabled' : '') + ' style="border:1px solid var(--bd);background:var(--sur2);color:var(--tx);border-radius:8px;padding:8px 11px;min-height:40px;font:700 11px var(--f);cursor:pointer">' +
+        (bezig ? 'Bezig met keuren…' : '🔎 Adapter opnieuw keuren') + '</button></div>';
+  }
+  async function keur() {
+    if (!window.PLAdapterkeur) return;
+    if (!_verbonden()) { _melding('Verbind eerst met de auto.'); return; }
+    const p = PLAdapterkeur.opnieuw();
+    _teken();
+    const K = await p;
+    if (!K) _melding('Keuren lukte niet. Contact aan en opnieuw proberen.');
+    _teken();
+  }
+
   function _teken() {
     if (!_open) return;
     const box = document.getElementById('plAdapterBody');
     if (!box) return;
     box.innerHTML =
       _kopBlok() +
+      _keurBlok() +
       '<div style="margin-top:10px">' + _nuBlok() + '</div>' +
       '<div style="margin-top:12px">' +
         _driftBlok() +
@@ -1592,6 +1619,7 @@
     open: open,
     sluit: sluit,
     teken: _teken,
+    keur: keur,
     meet: meet,
     advies: advies,
     laatsteMeting: laatsteMeting,

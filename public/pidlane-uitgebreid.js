@@ -738,12 +738,17 @@
     const cmd = (typeof pidCmd === 'function') ? pidCmd(code, true) : code + '1';
     if (_terug) { const t = _terug; _terug = null; for (const c of t) await sendCmd(c, 1500); }
     if (!ecu) return sendCmd(cmd, 2500);
+    const keur = window.PLAdapterkeur || null;
+    // Bewezen dat ATSH niets doet: dan antwoordt de motor in plaats van dit
+    // stuurapparaat. Niet vragen is eerlijker dan een verkeerd getal (#786).
+    if (keur && keur.kan('apparaten') === false) return 'NO DATA';
     const w = wijzeVan(ecu);
     let terug = await adresZet(ecu);
     try {
       // "728" bij 720: alleen voor een kaal 11-bit adres; de rest heeft al een filter.
       const rx = /^7[0-9A-F]{2}$/.test(ecu) ? (parseInt(ecu, 16) + 8).toString(16).toUpperCase() : '';
-      const filter = async () => { terug = ['ATCRA'].concat(terug); await sendCmd('ATCRA' + rx, 1500); };
+      const zetten = rx ? (keur ? keur.filterCmds(rx) : ['ATCRA' + rx]) : [];
+      const filter = async () => { terug = (keur ? keur.wisCmds() : ['ATCRA']).concat(terug); for (const c of zetten) await sendCmd(c, 1500); };
       if (w.filter) await filter();
       let raw = await sendCmd(w.kaal ? code : cmd, 2500);
       if (!zwijgt(raw)) { w.goed = true; return raw; }
@@ -757,7 +762,7 @@
         return true;
       };
       if (cmd !== code && await probeer('zonder antwoordcijfer', () => { w.kaal = true; })) return raw;
-      if (rx) {
+      if (zetten.length) {
         await filter();
         if (await probeer('met ontvangstfilter ' + rx, () => { w.kaal = true; w.filter = true; })) return raw;
       }

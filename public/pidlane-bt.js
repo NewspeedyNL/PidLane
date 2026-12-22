@@ -3145,6 +3145,13 @@ async function startDiscovery(){
     addProg('📏','Verbinding inmeten...');
     const _vp=await PLVerbind.koudePoort(protoId==='0' ? (_bekendProtocolId()||'0') : protoId);   // AUTO gekozen: het gevonden protocol
     if(_vp) addProg('✅',`Ingemeten: ATST ${_vp.st.ms?_vp.st.ms+' ms':'standaard'}${_vp.groep?', groep '+_vp.groep.start:''}`);
+    // Eén keer per adapter: wat kan hij echt (#786)? Alleen als de auto net
+    // antwoordde, anders keur je een slapende ECU. Mislukken houdt niets op.
+    if(_vp && _vp.bron==='gemeten' && window.PLAdapterkeur){
+      addProg('🔎','Adapter keuren...');
+      const _ak=await PLAdapterkeur.bijVerbinden(_vp.protocol.bits);
+      if(_ak) addProg('✅',PLAdapterkeur.NIVEAU_TEKST[PLAdapterkeur.niveau(_ak)]);
+    }
   }
 
   // VIN uitlezen

@@ -1980,6 +1980,7 @@ function closeConnOv(){
 <script src="pidlane-wijzer.js"></script><!-- PLWijzer: milieuzones, kosten per maand, klachtenwijzer, past een adapter — vereist PLZonder._blad, PLOnderzoek -->
 <script src="pidlane-pompprijs.js"></script><!-- PLPompprijs: de standaardprijs per liter uit de CBS-pompprijs (80416ned) — vereist ná berekend + wijzer -->
 <script src="pidlane-schema.js"></script><!-- PLSchema: onderhoudsschema per model via de AI, lokaal bewaard — vereist PLZonder._blad, apiFetch; leest PLConditie.ONDERDELEN -->
+<script src="pidlane-adapterkeur.js"></script><!-- PLAdapterkeur (#786): wat kan deze adapter echt — één keuring per adapter, stuurt PLEigen, PLUds, PLBanden en PLAntwoordtal; vereist pidlane-data.js (withBus) en pidlane-plload.js (plFrames) -->
 <script src="pidlane-adapter.js"></script><!-- PLAdapter (#210/#211/#212): het verbindingspaneel achter de OBD-chip; vereist ná pidlane-data.js (PLBus), pidlane-plload.js (PLLoad) en pidlane-uihelpers.js (obdChipTap) -->
 <script src="pidlane-sppproef.js"></script><!-- PLSppProef (#352): adminknoppen die de SPP-plugin op draaiende leesdraden beproeven; vereist PLScanSlot en getSPP, en markeert de bus voor PLAdapter -->
 <script src="pidlane-snelproef.js"></script><!-- PLSnelProef (#352/#302): stap-voor-stapproef in het Admin-menu — welke ingreep brengt de responstijd van de adapter terug onder 80 ms; vereist PLBus, connectSerial en (optioneel) PLSppProef -->

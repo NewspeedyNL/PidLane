@@ -28,7 +28,7 @@
    ══════════════════════════════════════════════════════════════════ */
 var PL_HULP = {
 
-  gecontroleerd: { datum: '2026-11-25', app: '3.6.0' },
+  gecontroleerd: { datum: '2026-12-22', app: '3.6.0' },
 
   groepen: [
     { id: 'start', titel: 'Beginnen' },
@@ -148,7 +148,7 @@ var PL_HULP = {
         '<li>Zet het contact aan.</li>' +
         '<li>Zet Bluetooth aan op je telefoon.</li>' +
         '<li>Tik op <b>⚡ Plug in. Let\'s go.</b> De eerste keer legt PidLane eerst uit waarvoor Bluetooth nodig is.</li>' +
-        '<li>PidLane zoekt de adapter en daarna de auto. Bij <b>Verbinding inmeten…</b> meet hij hoe snel jouw auto antwoordt; dat duurt meestal minder dan een seconde. Na afloop zie je de sensoren van jouw auto.</li>' +
+        '<li>PidLane zoekt de adapter en daarna de auto. Bij <b>Verbinding inmeten…</b> meet hij hoe snel jouw auto antwoordt; dat duurt meestal minder dan een seconde. Een nieuwe adapter wordt daarna één keer gekeurd (<b>Adapter keuren…</b>, een paar seconden): kan hij alleen de motor lezen, of ook losse stuurapparaten? Bandenspanning, ABS en airbag lukken niet met elke goedkope adapter; live meten en motorfoutcodes meestal wel. De uitslag staat bij een tik op de OBD-chip onder <b>Wat deze adapter kan</b>. Na afloop zie je de sensoren van jouw auto.</li>' +
         '</ol>' +
         '<p><b>Verbinden zonder vensters.</b> Na het inloggen kom je in het hoofdmenu; de app werkt ook zonder auto. Verbinden stelt geen vragen: bovenin staat een strook met vijf regels, <b>Adapter</b>, <b>Protocol</b>, <b>Auto</b>, <b>Klaarzetten</b> en <b>Foutcodes</b>, die elk een vinkje krijgen. Zolang het verbinden loopt, dekt de strook de app eronder af; met <b>Stoppen</b> breek je het af en werk je verder zonder adapter. Staat alles goed, dan verdwijnt hij vanzelf. ' +
         'Alleen de allereerste keer kies je de adapter in het verbindscherm. Het kenteken hoort bij het chassisnummer: een auto die de app kent, krijgt zijn eigen kenteken. Kent de app een auto nog niet, dan wacht het verbinden bij <b>Auto</b> op het kenteken: vul het in en tik op <b>Opzoeken</b>, of kies <b>Later</b>. Dat gebeurt alleen als je stilstaat; rijd je al, dan vraagt de strook het na het verbinden. Het vorige kenteken staat dan al ingevuld, controleer of het klopt. Bij een nieuwe auto staat er ook <b>Inrichten</b> of <b>Niet nu</b> in de strook. De foutcodes worden één keer per auto per dag gelezen; staat er iets, dan wordt die regel oranje of rood en opent een tik <a data-hulp="check">Check mijn auto</a>. Gaat er iets mis, dan zegt de strook wat en staat er <b>Opnieuw</b> bij.</p>' +
