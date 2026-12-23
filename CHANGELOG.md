@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 23-12-2026 — Banden, ABS en stuurapparaten via de omweg op een goedkope kloon (#786)
+ ═════════════════════════════════════════════════════
+   • Een adapter zonder adressering maar met een werkend filter heet nu "via een omweg" in plaats van "Basis: geen bandenspanning"
+   • Alle stuurapparaten werkt daar ook: vraag aan iedereen, filter per apparaat
+   • Een eigen sensor die na het eerste antwoord wegvalt (22402B) gaat voortaan met het filter
+ ═════════════════════════════════════════════════════
  22-12-2026 — Adapterkeuring 2: motorwaarden terug op een kloon zonder adressering (#786)
  ═════════════════════════════════════════════════════
    • Hersteld: eigen PIDs werden allemaal geblokkeerd als de adapter niet kan adresseren; nu telt wie er antwoordt

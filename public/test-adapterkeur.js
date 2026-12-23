@@ -56,7 +56,7 @@ function maak(kloon, opslag, extra) {
 const SOORTEN = [
   ['een goede adapter (MX+)', {}, { niveau: 'volledig', adres: true, filter: 'cra', wis: 'ATCRA', drie: true, lang: true, uit: '' }, true],
   ['de OBDII-kloon van 22-12: geen cijfer achter 3 PIDs', { cijferMax: 2 }, { niveau: 'volledig', adres: true, filter: 'cra', wis: 'ATCRA', drie: true, lang: true, uit: '3' }, true],
-  ['ATSH zegt OK en doet niets', { geenSH: true }, { niveau: 'basis', adres: false, filter: 'cra', wis: 'ATCRA', drie: null, lang: true, uit: '' }, false],
+  ['ATSH zegt OK en doet niets', { geenSH: true }, { niveau: 'omweg', adres: false, filter: 'cra', wis: 'ATCRA', drie: null, lang: true, uit: '' }, true],
   ['ATCRA onbekend, ATCF/ATCM wel', { geenCRA: true }, { niveau: 'volledig', adres: true, filter: 'cf', wis: 'ATCRA+ATAR', drie: true, lang: true, uit: '' }, true],
   ['geen enkel filter', { geenCRA: true, geenCF: true }, { niveau: 'volledig', adres: true, filter: '', wis: 'ATCRA', drie: true, lang: true, uit: '' }, true],
   ['ATCRA zegt OK en filtert niet, ATCF wel', { nepCRA: true }, { niveau: 'volledig', adres: true, filter: 'cf', wis: 'ATCRA+ATAR', drie: true, lang: true, uit: '' }, true],
@@ -132,6 +132,32 @@ const SOORTEN = [
     toets('een keuring van versie 1 telt niet meer, ook de bandentelling niet', O && O.v === 2 && O.adres === true && !O.banden, O);
   }
 
+  console.log('\n1d. Dezelfde kloon met keuring 2 (logboek 23-12): ATCF werkt, en daarmee de banden en het ABS');
+  {
+    const kloon = { geenSH: true, nepCRA: true, craVast: true, cijferMax: 2, anderEerst: ['22402B'] };
+    const abs = { adres: '768', tx: '760', naam: 'ABS', pids: '', did: { '222B0D': '0102' }, opname: { '1902FF': '5902FF40351109' } };
+    const bcm = { adres: '72E', tx: '726', naam: 'BCM', pids: '', did: { '22402B': '5A' } };
+    const motor = Object.assign({ opname: { '1902FF': '5902FF12600008' } }, CX5.ecus[0]);
+    const s = maak(kloon, null, { ecus: [motor, bcm, abs, BAND] });
+    const K = await s.PLAdapterkeur.bijVerbinden(11);
+    toets('zelfde uitslag als in de auto', K && K.adres === false && K.filter === 'cf' && K.wis.join('+') === 'ATCF700+ATCM700' && s.PLAdapterkeur.niveau(K) === 'omweg', K);
+    toets('vóór het eerste antwoord: apparaten en banden "nog niet gezien", geen "nee"', s.PLAdapterkeur.kan('apparaten') === null && s.PLAdapterkeur.kan('banden') === null && s.PLAdapterkeur.bandenTekst() === '');
+    await s.PLEigen.zet([['22402B', '726'], ['222A05', '720'], ['222B0D', '760']].map(([code, ecu]) => ({ code, ecu, naam: 'Proef ' + code, formule: 'A', eenheid: '%', tempo: 'normaal' })), 'CX-5');
+    toets('de band geeft druk', /^622A05AA/.test(String(await s.PLEigen.vraag('222A05'))));
+    toets('   en dan kan hij apparaten lezen', s.PLAdapterkeur.kan('apparaten') === true);
+    const r = []; for (let i = 0; i < 3; i++) r.push(String(await s.PLEigen.vraag('22402B')).trim());
+    toets('22402B blijft waarden geven, ook als een ander eerst weigert', r.every((x) => /^62402B5A/.test(x)), r);
+    let n = s.auto.log.length; await s.PLEigen.vraag('22402B');
+    toets('   daarna meteen met filter, zonder eerst mis te vragen', !s.auto.log.slice(n).includes('22402B1'), s.auto.log.slice(n));
+    n = s.auto.log.length; await s.PLEigen.vraag('222A05');
+    toets('   een code zonder dat probleem houdt één commando', s.auto.log.length === n + 1);
+    const u = await s.PLUds.scan(), van = (h) => u.modules.find((m) => m.hdr === h);
+    toets('Alle stuurapparaten: ABS geeft zijn eigen code, de motor de zijne', van('760').codes.map((c) => c.code).join() === 'C0035' && van('7E0').codes.map((c) => c.code).join() === 'P1260' && !u.verdacht, u);
+    toets('   de rest is stil, en het rapport zegt dat dat geen "geen codes" is', van('737').staat === 'stil' && /betekent hier dus niet "geen codes"/.test(s.PLUds.rapport(u)));
+    const na = s.auto.stuur('010C').tekst;
+    toets('   en de motor antwoordt daarna gewoon', /410C/.test(na) && !/7E8/.test(na), na);
+  }
+
   console.log('\n2. Bekende adapter: nul vragen, zelfde werkwijze');
   {
     const op = {}, a = maak({ cijferMax: 2 }, op);
@@ -187,7 +213,7 @@ const SOORTEN = [
 
   console.log('\n5. Alle stuurapparaten en de banden');
   {
-    const s = maak({ geenSH: true });
+    const s = maak({ geenSH: true, geenCRA: true, geenCF: true });
     await s.PLAdapterkeur.bijVerbinden(11);
     const n = s.auto.log.length, r = await s.PLUds.scan();
     toets('kan hij geen adres aanspreken, dan vraagt de app niets en zegt waarom', r.kanNiet && s.auto.log.length === n && /niet los aanspreken/.test(s.PLUds.rapport(r)), r);

@@ -14,6 +14,24 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 23-12-2026 — banden en ABS tóch via de goedkope kloon (#786)
+
+Logboek 11:36, dezelfde OBDII-kloon: 4× 8 van 8 banden (van 728), ABS van 768 en
+`22402B` van 72E. Zijn ATSH en ATCRA doen niets, maar `ATCF`/`ATCM` wel. Hij zendt
+alles op 7DF, de modules van deze Mazda luisteren daar ook naar, en het filter
+laat het juiste antwoord door. De eerdere NO DATA was dus het ontvangstfilter van
+de kloon, niet de vraag. Terug naar "alles door" lukt alleen met `ATCF700`+`ATCM700`.
+
+**Rechtzetting.** Op 22-12 stond hier en in de app dat zo'n adapter geen banden kan.
+Dat was een conclusie uit de adressering alleen. Nu: zonder adres maar mét filter
+heet "via een omweg", en banden zijn pas "nee" als er drie keer niets kwam.
+Of andere merken op 7DF antwoorden is niet gemeten.
+
+`22402B` gaf één keer antwoord en daarna niets (11:22–11:29). Het verschil: het
+bewijs ging met filter en zonder antwoordcijfer, de vragen erna zonder filter en
+met cijfer. Welke van de twee het was staat niet in het logboek; valt het antwoord
+weg, dan vraagt de app nu weer zoals bij het bewijs.
+
 ## 22-12-2026 — de keuring in de auto: ATSH is op deze kloon nep (#786)
 
 Logboek 20:45, OBDII-kloon (ELM327 v1.5): op `ATSH7E7`, waar niemand woont, kwam

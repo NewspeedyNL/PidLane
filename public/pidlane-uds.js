@@ -152,6 +152,7 @@
     var k = keuring(), l = k ? k.wisCmds() : ['ATCRA'];
     for (var i = 0; i < l.length; i++) await stuur(l[i], CFG.atTimeoutMs);
   }
+  var ROND = 'Deze adapter kan geen stuurapparaat kiezen: de app vroeg ze allemaal tegelijk en keek per apparaat wie er antwoordde. Geen antwoord betekent hier dus niet "geen codes".';
   var KANNIET = 'Deze adapter kan stuurapparaten niet los aanspreken: elke vraag gaat naar de motor. Voor ABS, airbag en andere apparaten heb je een betere adapter nodig, zoals de OBDLink MX+. Motorfoutcodes lees je gewoon met Check mijn auto.';
   async function keurZelfde(res, stuur) {
     var groepen = zelfde(res.modules);
@@ -196,6 +197,7 @@
       stuur = function (c, ms) { return sendCmd(c, ms); };
     }
     var res = { tijd: Date.now(), protocol: '', modules: [] };
+    if (keuring() && keuring().zonderAdres()) res.rond = true;
     if (keuring() && keuring().kan('apparaten') === false) { res.kanNiet = true; _laatste = res; diag('UDS: overgeslagen, deze adapter kan geen los stuurapparaat aanspreken', 'warn'); return res; }
     var werk = async function () {
       try { res.protocol = String(await stuur('ATDPN', CFG.atTimeoutMs) || '').replace(/[^0-9A-Za-z]/g, ''); }
@@ -283,6 +285,7 @@
       if (!m.codes.length) { r.push(m.naam + ' (' + m.hdr + '): geen codes'); return; }
       m.codes.forEach(function (c) { r.push(m.naam + ' (' + m.hdr + '): ' + c.code + '-' + c.ftb + ' — ' + statusTekst(c) + (omschrijving(c.code) ? ' — ' + omschrijving(c.code) : '')); });
     });
+    if (res.rond) r.push(ROND);
     var stil = res.modules.filter(function (m) { return m.staat === 'stil'; }).map(function (m) { return m.hdr; });
     if (stil.length) r.push('Geen antwoord (bestaat niet op deze auto, of een ander adres): ' + stil.join(', '));
     return r;
@@ -303,6 +306,7 @@
       });
       h += '</div>';
     });
+    if (res.rond) h += '<div style="color:var(--tx2);margin-top:6px;font-size:12px">' + esc(ROND) + '</div>';
     var stil = res.modules.filter(function (m) { return m.staat === 'stil'; });
     if (stil.length === res.modules.length) h += '<div style="color:var(--tx2)">Geen enkel stuurapparaat antwoordde apart. Dat is geen "geen codes".</div>';
     else if (stil.length) h += '<div style="color:var(--tx3);margin-top:6px;font-size:12px">Geen antwoord op ' + esc(stil.map(function (m) { return m.hdr; }).join(', ')) + ' — dat adres bestaat niet op deze auto, of het stuurapparaat zit op een ander adres.</div>';

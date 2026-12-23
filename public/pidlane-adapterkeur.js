@@ -171,6 +171,7 @@
   // ── Puur: wat betekent het? ──────────────────────────────────────
   function niveau(K) {
     if (!K || K.adres === null || K.adres === undefined) return 'onbekend';
+    if (K.adres === false && K.filter) return 'omweg';
     return (K.adres === false || K.drie === false) ? 'basis' : (K.lang === false ? 'beperkt' : 'volledig');
   }
   /* true / false / null voor 'apparaten' (ABS, airbag, …) en 'banden'. Banden
@@ -179,17 +180,20 @@
     if (!K) return null;
     // Gezien gaat voor beredeneerd: een rondvraag kan een band toch opleveren.
     if (wat === 'banden' && K.banden && K.banden.goed) return true;
-    if (K.adres === false) return false;
+    // Geen adres maar wel een filter: iedereen vragen en één antwoord doorlaten
+    // (de OBDII-kloon van 23-12 leest zo de banden en het ABS). Bewezen of nog niet.
+    if (K.adres === false && !K.filter && !K.rond) return false;
     if (wat === 'banden') {
       if (K.drie === false) return false;
       const b = K.banden || {};
       return ((b.mis || 0) >= BANDEN_MIS ? false : null);
     }
-    return K.adres === null ? null : true;
+    return K.adres === null ? null : (K.adres === true || K.rond ? true : null);
   }
   const NIVEAU_TEKST = {
     volledig: 'Volledig: ook losse stuurapparaten zijn te lezen.',
     beperkt: 'Beperkt: lange antwoorden komen niet compleet binnen. Foutcodelijsten en het chassisnummer kunnen ontbreken.',
+    omweg: 'Via een omweg: de adapter kan geen stuurapparaat kiezen, dus de app vraagt alles tegelijk en laat alleen het juiste antwoord door. Bandenspanning en ABS kunnen zo lukken.',
     basis: 'Basis: live meten en motorfoutcodes werken. Bandenspanning, ABS, airbag en andere stuurapparaten niet.',
     onbekend: 'Nog niet gekeurd. De app werkt gewoon door.'
   };
@@ -206,7 +210,7 @@
   function bandenTekst(K) {
     if (kan(K, 'banden') !== false) return '';
     const adv = ' Met een OBDLink MX+ is het wel getest.';
-    if (K.adres === false || K.drie === false) return 'Deze adapter kan de bandenmodule niet aanspreken, dus bandenspanning werkt hier niet mee.' + adv;
+    if ((K.adres === false && !K.filter && !K.rond) || K.drie === false) return 'Deze adapter kan de bandenmodule niet aanspreken, dus bandenspanning werkt hier niet mee.' + adv;
     return 'Deze adapter gaf ' + K.banden.mis + ' keer geen bandenspanning. Rijd eerst een paar minuten: de sensoren slapen als de auto stilstaat. Blijft het leeg, dan ligt het waarschijnlijk aan de adapter.' + adv;
   }
 
@@ -311,6 +315,13 @@
       catch (e) { console.warn('PLAdapterkeur: banden niet gemeld', e); }
     }
   }
+  function zonderAdres() { const K = huidig(); return !!K && K.adres === false; }
+  // Een ander stuurapparaat dan de motor antwoordde aantoonbaar op de rondvraag.
+  function rondGezien(rx) {
+    const K = huidig();
+    if (!K || K.rond || /^7E[89A-F]$/.test(rx)) return;
+    K.rond = true; bewaar(sleutel(), K);
+  }
   // De pollus ontdekte onderweg dat het cijfer niet kan: volgende keer meteen goed.
   function cijferGeleerd(n) {
     const K = huidig();
@@ -319,7 +330,7 @@
   }
 
   window.PLAdapterkeur = {
-    VERSIE, NIVEAU_TEKST, keur, niveau, lijst, afzenders, leegAdres, samenvatting, bijVerbinden, opnieuw, opnieuwMet, huidig, shCmd, filterCmds, wisCmds, bandenUitslag, cijferGeleerd,
+    VERSIE, NIVEAU_TEKST, keur, niveau, lijst, afzenders, leegAdres, samenvatting, bijVerbinden, opnieuw, opnieuwMet, huidig, zonderAdres, rondGezien, shCmd, filterCmds, wisCmds, bandenUitslag, cijferGeleerd,
     kan: (wat) => kan(huidig(), wat), bandenTekst: () => bandenTekst(huidig()),
     _kern: { kan, bandenTekst },
     bezig: () => _bezig

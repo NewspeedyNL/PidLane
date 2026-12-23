@@ -739,7 +739,7 @@
     if (_terug) { const t = _terug; _terug = null; for (const c of t) await sendCmd(c, 1500); }
     if (!ecu) return sendCmd(cmd, 2500);
     const keur = window.PLAdapterkeur || null;
-    if (keur && keur.kan('apparaten') === false) return rondvraag(code, cmd, ecu, keur);
+    if (keur && keur.zonderAdres()) return rondvraag(code, cmd, ecu, keur);
     const w = wijzeVan(ecu);
     let terug = await adresZet(ecu);
     try {
@@ -784,28 +784,45 @@
   }
   async function rondvraag(code, cmd, ecu, keur) {
     const w = rondVan(code), p = ecu.split('>');
-    if (w.goed) return sendCmd(cmd, 2500);
     if (w.mis >= 2) return 'NO DATA';
     if (!/^7[0-9A-F]{2}$/.test(p[0]) || (p[1] && !/^7[0-9A-F]{2}$/.test(p[1]))) { w.mis = 2; return 'NO DATA'; }   // 29-bit en BMW-adressen: niet zonder ATSH
     const rx = p[1] || (parseInt(p[0], 16) + 8).toString(16).toUpperCase();
     const zetten = keur.filterCmds(rx);
-    const terug = (zetten.length ? keur.wisCmds() : []).concat(['ATH0']);
-    let raw = '';
-    try {
-      for (const c of zetten) await sendCmd(c, 1500);
-      await sendCmd('ATH1', 1500);
-      raw = String(await sendCmd(code, 2500) || '');
-    } finally {
-      try { for (const c of terug) await sendCmd(c, 1500); }
-      catch (x) { _terug = terug; btDiagSafe('Terugzetten na rondvraag ' + code + ' mislukt — volgende vraag probeert het opnieuw: ' + (x && x.message || x)); }
-    }
     const pos = (parseInt(code.slice(0, 2), 16) + 0x40).toString(16).toUpperCase() + code.slice(2);
+    // Vragen met het filter op dit ene antwoordadres; `kop` = afzender erbij.
+    const metFilter = async (kop) => {
+      const terug = (zetten.length ? keur.wisCmds() : []).concat(kop ? ['ATH0'] : []);
+      try {
+        for (const c of zetten) await sendCmd(c, 1500);
+        if (kop) await sendCmd('ATH1', 1500);
+        return String(await sendCmd(code, 2500) || '');
+      } finally {
+        try { for (const c of terug) await sendCmd(c, 1500); }
+        catch (x) { _terug = terug; btDiagSafe('Terugzetten na rondvraag ' + code + ' mislukt — volgende vraag probeert het opnieuw: ' + (x && x.message || x)); }
+      }
+    };
+    /* Bewezen code: gewoon vragen, dat kost één commando. Iedereen hoort hem,
+       dus een ander kan eerst antwoorden (22402B, 23-12: na het bewijs geen
+       enkele waarde meer). Dan voortaan met het filter erop. */
+    const gewoon = async () => {
+      if (w.filter) return metFilter(false);
+      const r = await sendCmd(cmd, 2500);
+      if (!zetten.length || String(r || '').toUpperCase().replace(/[^0-9A-F]/g, '').indexOf(pos) >= 0) return r;
+      const f = await metFilter(false);
+      if (f.toUpperCase().replace(/[^0-9A-F]/g, '').indexOf(pos) < 0) return r;
+      w.filter = true;
+      btDiagSafe(code + ' gaat voortaan met filter ' + rx + ': zonder gaf hij "' + String(r || '').replace(/\s+/g, ' ').trim().slice(0, 40) + '"');
+      return f;
+    };
+    if (w.goed) return gewoon();
+    const raw = await metFilter(true);
     const van = raw.toUpperCase().split(/[\r\n]+/).map(r => r.replace(/[^0-9A-F]/g, '').match(/^(7[0-9A-F]{2})(?:0[1-7]|1[0-9A-F]{3})(6[12][0-9A-F]+)/))
       .filter(m => m && m[2].indexOf(pos) === 0).map(m => m[1]);
     if (van.length && van.every(a => a === rx)) {
       w.goed = true;
       btDiagSafe(code + ': ' + rx + ' antwoordt op de rondvraag — deze adapter kan niet adresseren, maar dit komt van het juiste apparaat');
-      return sendCmd(cmd, 2500);
+      keur.rondGezien(rx);
+      return gewoon();
     }
     if (++w.mis >= 2) btDiagSafe(code + ' (' + ecu + ') is met deze adapter niet te lezen' + (van.length ? ': het antwoord komt van ' + van.join(', ') : '') + ' — niet meer gevraagd deze verbinding');
     return 'NO DATA';
