@@ -283,6 +283,7 @@
     // alles blijft op 7DF), geenCRA ('?'), nepCRA (OK, doet niets), craVast (een
     // kaal ATCRA of ATAR wist niets), geenCF ('?'), cijferMax (NO DATA met een
     // cijfer achter meer PIDs), allesDoor (ook antwoorden buiten 7E8-7EF),
+    // anderEerst ([codes] waarop een ander apparaat eerst weigert),
     // alleenSH6 (ATSH720 doet niets, ATSH000720 wel), tweeByte (derde byte valt weg), eenFrame.
     const kloon = opties.kloon || {};
     function at(c) {
@@ -359,6 +360,8 @@
       if (/^2[12]/.test(c) && c.length % 2 === 1) body = c.slice(0, -1);
       if (kloon.cijferMax && body !== c && /^01/.test(c) && (body.length - 2) / 2 > kloon.cijferMax) return { tekst: echo('NO DATA'), ms: ms + 60 };
       if (kloon.tweeByte && /^22/.test(body) && body.length > 4) return { tekst: echo('7F' + sep() + '22' + sep() + '13'), ms: ms };
+      // Een vraag aan iedereen, met antwoordcijfer en zonder smal filter: een ander weigert als eerste.
+      if ((kloon.anderEerst || []).indexOf(body) >= 0 && body !== c && !st.sh && st.CM !== 0x7FF) return { tekst: echo('7F' + sep() + '22' + sep() + '31'), ms: ms };
       let ber = antwoordBytes(body);
       if (st.CM != null && st.CF != null) ber = ber.filter((m) => (parseInt(m.adres, 16) & st.CM) === (st.CF & st.CM));
       if (kloon.eenFrame) ber = ber.map((m) => m.bytes.length > 7 ? Object.assign({}, m, { afgebroken: true }) : m);
@@ -366,7 +369,7 @@
       // Zonder ATCRA neemt de ELM ook het antwoord op kop + 8 aan (ATSH 720 →
       // 728): zo leest de app de bandenspanning van de CX-5 (720 → 728) op de
       // echte auto, met alleen ATSH (adresZet in pidlane-uitgebreid.js).
-      else ber = ber.filter((m) => !can || (kloon.allesDoor ? /^7/ : /^7E[89A-F]$|^18DAF1/).test(m.adres) || !isCan(proto) ||
+      else ber = ber.filter((m) => !can || st.CM != null || (kloon.allesDoor ? /^7/ : /^7E[89A-F]$|^18DAF1/).test(m.adres) || !isCan(proto) ||
         (st.sh && /^[0-9A-F]{3}$/.test(st.sh) && m.adres === (parseInt(st.sh, 16) + 8).toString(16).toUpperCase()));
       // Meer dan 7 bytes: het tweede frame komt pas na een flow control op
       // het zendadres van de ECU. Gaat die ergens anders heen, dan blijft
