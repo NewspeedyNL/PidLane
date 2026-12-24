@@ -2084,7 +2084,7 @@ MUTATIES=(
 # hier vier mutaties op de cache van 28-09; die cache is weg sinds de tabel
 # in D1 staat en lezen niets meer kost.
 "worker.js@@      if (f.Active === false) continue;\n      out[name] = {@@      out[name] = {@@test-inlogcache.js@@een via beheer uitgezette gebruiker komt er gewoon in — zoals bij Airtable, waar een uitgevinkt vakje nooit false was"
-"worker.js@@    await atPatch(env, \"gebruikers\", recId, { PassHash: await hashPassword(pass, env) });@@    await hashPassword(pass, env);@@test-inlogcache.js@@een oud sha256-wachtwoord wordt nooit herhasht en blijft voorgoed op het zwakke formaat staan"
+"worker.js@@    await atPatch(env, \"gebruikers\", recId, { PassHash: hash });@@@@test-inlogcache.js@@een oud sha256-wachtwoord wordt nooit herhasht en blijft voorgoed op het zwakke formaat staan"
 "worker.js@@    if (hit) await atPatch(env, \"gebruikers\", hit.id, fields);\n    else await atMaak(env, \"gebruikers\", fields);@@    if (!hit) await atMaak(env, \"gebruikers\", fields);@@test-inlogcache.js@@een gewijzigd wachtwoord in beheer zegt ok maar wordt niet opgeslagen"
 "worker.js@@    if (p.w && !await sessieGeldig(env, p)) return null;@@@@test-wachtwoordsessie.js@@een oude sessie blijft na een nieuw wachtwoord tot twaalf uur geldig"
 "worker.js@@  if (oud && Date.now() - oud.t < SESSIE_CACHE_MS && past(oud.stand)) return true;@@  if (oud && Date.now() - oud.t < SESSIE_CACHE_MS) return past(oud.stand);@@test-wachtwoordsessie.js@@een verouderde cache weigert het token van na de wijziging"
@@ -2245,7 +2245,7 @@ MUTATIES=(
 "worker.js@@        const sporen = await klantSporenWissen(env.LOGDB, emailVan[id]);@@        const sporen = null;@@test-klantsporen.js@@een verwijderd account laat zijn logregels en veldlabrecords met zijn e-mailadres staan"
 "worker.js@@ OR INSTR(LOWER(\"JSON\"), LOWER(?)) > 0@@ OR ? IS NULL@@test-klantsporen.js@@een veldlabrecord met het adres alleen in het JSON-blob blijft na verwijderen staan"
 "public/pidlane-demo.js@@      if (Array.isArray(l)) for (var i = l.length - 1; i >= 0; i--) if (l[i] && l[i].demo) l.splice(i, 1);@@      void 0;@@test-demozandbak.js@@demorapporten blijven na de demo in het overzicht — en gaan als eerdere rapporten mee naar de AI"
-"public/pidlane-demo.js@@  demoMode=true; connected=true; dataStable=true;\n  plDemoAan();\n  closeConnOv();@@  demoMode=true; connected=true; dataStable=true;\n  closeConnOv();@@test-demozandbak.js@@de gewone demostart zet de zandbak niet aan"
+"public/pidlane-demo.js@@  demoMode=true; connected=true; dataStable=true;\n  plDemoAan();\n  _demoFoutcodes(!!(car@@  demoMode=true; connected=true; dataStable=true;\n  _demoFoutcodes(!!(car@@test-demozandbak.js@@de gewone demostart zet de zandbak niet aan"
 "public/pidlane-demo.js@@    if(!ingelogd) setTimeout(()=>{ try{@@    if(false) setTimeout(()=>{ try{@@bproef-demozandbak.js@@een demo zonder login eindigt op een verbindscherm achter de login"
 "public/pidlane-demo.js@@    : demoPIDsForFuel(vehicleInfo.brandstof||demoVin.brandstof, vehicleInfo.verbranding);@@    : demoPIDsForFuel('benzine');@@bproef-demozandbak.js@@elke demo-auto krijgt weer de sensoren van een benzine: lambdasondes op een diesel"
 "public/pidlane-thuis.js@@c.foutcodes = new Set([].concat(s.codes.bevestigd || [], s.codes.permanent || [])).size;@@c.foutcodes = [].concat(s.codes.bevestigd || [], s.codes.permanent || []).length;@@bproef-demozandbak.js@@Home telt een bevestigde en permanente foutcode dubbel"
