@@ -267,10 +267,64 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 __name(safeEqual, "safeEqual");
-async function makeToken(env, user, role, label) {
+// Het sessietoken hangt aan het wachtwoord (24-12-2026). Tot dan bleef een
+// oude sessie na een nieuw wachtwoord tot twaalf uur geldig, ook na herstel van
+// een gekaapt account. `w` is een merk van de PassHash; verandert die, dan klopt
+// het merk niet meer. Geen nieuwe kolom, en de hash zelf staat niet in het token.
+async function sessieMerk(env, passHash) {
+  return (await hmacSign(env.SESSION_SECRET, "wachtwoord:" + String(passHash || ""))).slice(0, 22);
+}
+__name(sessieMerk, "sessieMerk");
+var SESSIE_CACHE_MS = 3e4;
+var _sessieStand = /* @__PURE__ */ new Map();
+// Wat er nú bij dit account hoort: {w, r}, of null als het weg of uit is.
+async function sessieStand(env, p) {
+  if (p.r === "klant") {
+    const rec = await klantZoek(env, p.u);
+    return rec ? { w: await sessieMerk(env, (rec.fields || {}).PassHash), r: "klant" } : null;
+  }
+  let vast = {};
+  try { vast = JSON.parse(env.USERS_JSON || "{}"); } catch (_) { /* stil: USERS_JSON leeg of kapot, dan telt alleen de tabel, zoals in allUsers() */ }
+  let acc = vast[p.u] ? { hash: vast[p.u].passHash, r: vast[p.u].role } : null;
+  if (!acc) {
+    // Niet via gebruikersLijst(): die geeft bij een storing een lege lijst, en
+    // dan zou een haperende D1 al het personeel uitloggen.
+    const rec = (await atAlle(env, "gebruikers")).find((x) => String((x.fields || {}).User || "").trim() === p.u);
+    const f = rec && rec.fields || {};
+    if (!rec || f.Active === false) return null;
+    acc = { hash: String(f.PassHash || "").trim().toLowerCase(), r: String(f.Role || "user").trim() };
+  }
+  return { w: await sessieMerk(env, acc.hash), r: acc.r || "user" };
+}
+__name(sessieStand, "sessieStand");
+// Een halve minuut onthouden per isolate: telemetrie komt vele keren per minuut.
+// Klopt het merk niet met wat er onthouden is, dan eerst vers lezen; anders zou
+// een net gewijzigd wachtwoord het NIEUWE token weigeren.
+async function sessieGeldig(env, p) {
+  if (!env.LOGDB) return true;
+  const sleutel = p.r + ":" + String(p.u).toLowerCase();
+  const past = /* @__PURE__ */ __name((s) => !!s && s.w === p.w && s.r === p.r, "past");
+  const oud = _sessieStand.get(sleutel);
+  if (oud && Date.now() - oud.t < SESSIE_CACHE_MS && past(oud.stand)) return true;
+  try {
+    const stand = await sessieStand(env, p);
+    if (_sessieStand.size > 5e3) _sessieStand.clear();
+    _sessieStand.set(sleutel, { t: Date.now(), stand });
+    return past(stand);
+  } catch (e) {
+    // De handtekening en de einddatum kloppen al. Een storing in D1 hoort niet
+    // iedereen uit te loggen; wat D1 nodig heeft faalt daarna vanzelf.
+    console.error("[auth] sessie niet na te kijken voor rol " + p.r + ", token blijft geldig :: " + String(e && e.message || e));
+    return true;
+  }
+}
+__name(sessieGeldig, "sessieGeldig");
+async function makeToken(env, user, role, label, passHash) {
   const ttl = Number(env.TOKEN_TTL_HOURS || 12) * 3600;
   const exp = Math.floor(Date.now() / 1e3) + ttl;
-  const payload = b64url(_enc.encode(JSON.stringify({ u: user, r: role, l: label, exp })));
+  const inhoud = { u: user, r: role, l: label, exp };
+  if (passHash) inhoud.w = await sessieMerk(env, passHash);
+  const payload = b64url(_enc.encode(JSON.stringify(inhoud)));
   const sig = await hmacSign(env.SESSION_SECRET, payload);
   return { token: `${payload}.${sig}`, exp, user, role, label };
 }
@@ -290,6 +344,8 @@ async function verifyToken(env, token) {
     if (!safeEqual(sig, await hmacSign(env.SESSION_SECRET, payload))) return null;
     const p = JSON.parse(b64urlToString(payload));
     if (!p.exp || Math.floor(Date.now() / 1e3) >= p.exp) return null;
+    // Een token zonder merk is van vóór 24-12-2026 en verloopt vanzelf.
+    if (p.w && !await sessieGeldig(env, p)) return null;
     return p;
   } catch (_) {
     return null;
@@ -409,14 +465,17 @@ async function allUsers(env) {
 }
 __name(allUsers, "allUsers");
 async function herhashGebruiker(env, recId, pass) {
-  if (!recId) return;
+  if (!recId) return null;
   // Faalt dit, dan blijft het account op het oude (legacy) hashformaat staan
   // en probeert de volgende inlog het gewoon opnieuw — niet catastrofaal.
   // Maar blijft het telkens mislukken, dan wil je dat weten.
   try {
-    await atPatch(env, "gebruikers", recId, { PassHash: await hashPassword(pass, env) });
+    const hash = await hashPassword(pass, env);
+    await atPatch(env, "gebruikers", recId, { PassHash: hash });
+    return hash;
   } catch (e) {
     try { console.error("[auth] herhashen gaf een fout voor " + recId + " :: " + String(e && e.message || e)); } catch (_) { /* stil: melden mag de stroom nooit breken */ }
+    return null;
   }
 }
 __name(herhashGebruiker, "herhashGebruiker");
@@ -451,12 +510,11 @@ async function handleLogin(request, env, ctx) {
     await new Promise((r) => setTimeout(r, 500));
     return json({ error: "invalid_credentials" }, 401);
   }
-  if (res.legacy && acc._id) {
-    const job = herhashGebruiker(env, acc._id, pass);
-    if (ctx && ctx.waitUntil) ctx.waitUntil(job);
-    else await job;
-  }
-  const t = await makeToken(env, key, acc.role || "user", acc.label || key);
+  // Afwachten en niet in waitUntil: het token draagt een merk van de hash, en
+  // dat moet de hash zijn die er na het herhashen staat.
+  let hash = acc.passHash;
+  if (res.legacy && acc._id) hash = await herhashGebruiker(env, acc._id, pass) || hash;
+  const t = await makeToken(env, key, acc.role || "user", acc.label || key, hash);
   return json(t, 200);
 }
 __name(handleLogin, "handleLogin");
@@ -2076,6 +2134,8 @@ async function atPatch(env, sleutel, id, fields) {
       .bind(...namen.map((v) => d1Naar(def.velden[v], fields[v], v)), String(id)).run();
     if (!r || !r.meta || !r.meta.changes) throw new Error(`d1_niet_gevonden_${def.d1}_${id}`);
   }
+  // Nieuw wachtwoord, andere rol of uitgezet: niet wachten tot de cache verloopt.
+  if (sleutel === "gebruikers" || "PassHash" in (fields || {})) _sessieStand.clear();
   return atHaal(env, sleutel, id);
 }
 __name(atPatch, "atPatch");
@@ -2093,6 +2153,7 @@ __name(atMaak, "atMaak");
 async function atWis(env, sleutel, id) {
   const { db, def } = await d1Tabel(env, sleutel);
   const r = await db.prepare(`DELETE FROM ${def.d1} WHERE id = ?`).bind(String(id)).run();
+  _sessieStand.clear();   // een gewist account verliest zijn sessie meteen
   return !!(r && r.meta && r.meta.changes);
 }
 __name(atWis, "atWis");
@@ -3635,11 +3696,12 @@ async function handleKlantRegistreer(request, env, ctx) {
       return json({ ok: false, error: "Dit e-mailadres is al geregistreerd." }, 409);
 
     const nu = new Date().toISOString();
+    const hash = await hashPassword(pass, env);
     let rec;
     try {
       rec = await atMaak(env, "klanten", {
         Email: email,
-        PassHash: await hashPassword(pass, env),
+        PassHash: hash,
         Naam: naam,
         // Nog geen tegoed: dat wordt uitgekeerd via /klant/onboarding,
         // pas nadat de klant de akkoorden heeft gegeven.
@@ -3668,7 +3730,7 @@ async function handleKlantRegistreer(request, env, ctx) {
       try { uitnodiging = await uitnodigKoppel(env, email, body.uitnodiging); }
       catch (e) { console.error("[uitnodiging] koppelen bij registreren mislukt :: " + String(e && e.message || e)); uitnodiging = { gekoppeld: false, reden: "tijdelijk niet te koppelen" }; }
     }
-    const t = await makeToken(env, email, "klant", naam || email);
+    const t = await makeToken(env, email, "klant", naam || email, hash);
     return json({ ok: true, ...t, klant: klantPubliek(rec), uitnodiging }, 201);
   } catch (e) {
     return klantFout(e, "Registratie mislukt.");
@@ -3786,10 +3848,19 @@ async function handleKlantLogin(request, env, ctx) {
     if (bezwaar) return json({ ok: false, code: bezwaar.code, error: bezwaar.bericht }, bezwaar.status);
 
     // Oude hash tegengekomen? Stilletjes omzetten naar PBKDF2.
-    const werk = [];
-    if (res.legacy) werk.push(klantPatch(env, rec.id, { PassHash: await hashPassword(pass, env) }));
-    werk.push(klantPatch(env, rec.id, { LaatsteLogin: new Date().toISOString() }));
-    const job = Promise.all(werk).catch(() => {});
+    // Afgewacht, want het token draagt een merk van de hash die er straks staat.
+    let hash = f.PassHash;
+    if (res.legacy) {
+      try {
+        const nieuw = await hashPassword(pass, env);
+        await klantPatch(env, rec.id, { PassHash: nieuw });
+        hash = nieuw;
+      } catch (e) {
+        console.error("[klant] herhashen mislukt, het oude formaat blijft staan :: " + String(e && e.message || e));
+      }
+    }
+    const job = klantPatch(env, rec.id, { LaatsteLogin: new Date().toISOString() })
+      .catch((e) => console.error("[klant] laatste login niet bewaard :: " + String(e && e.message || e)));
     if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
 
     // Schone start (29-10-2026): een testaccount begint bij elke login leeg.
@@ -3797,7 +3868,7 @@ async function handleKlantLogin(request, env, ctx) {
     // voertuigen meteen na de login, en mag dan niets van de vorige keer zien.
     if (f.SchoneStart === true) await klantSchoneStart(env, email);
 
-    const t = await makeToken(env, email, "klant", f.Naam || email);
+    const t = await makeToken(env, email, "klant", f.Naam || email, hash);
     return json({ ok: true, ...t, klant: klantPubliek(rec) });
   } catch (e) {
     return klantFout(e, "Inloggen mislukt.");
@@ -3846,12 +3917,15 @@ async function handleKlantWachtwoord(request, env) {
       return json({ ok: false, error: "Huidig wachtwoord klopt niet." }, 401);
     }
     // Openstaand herstelverzoek vervalt bij een geslaagde wijziging.
+    const hash = await hashPassword(nieuw, env);
     await klantPatch(env, rec.id, {
-      PassHash: await hashPassword(nieuw, env),
+      PassHash: hash,
       ResetToken: "",
       ResetVerloopt: null
     });
-    return json({ ok: true });
+    // Elke andere sessie vervalt; dit toestel krijgt een nieuw token mee.
+    const t = await makeToken(env, p.u, "klant", p.l || p.u, hash);
+    return json({ ok: true, ...t });
   } catch (e) {
     return klantFout(e, "Wijzigen mislukt.");
   }
