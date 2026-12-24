@@ -79,16 +79,29 @@ const wacht = (ms) => `await new Promise(function(r){ setTimeout(r, ${ms}); });`
     })()`);
     toets('elke dia past boven de navigatie, zonder splitsen', pas.n >= 3 && pas.uit.length === 0, JSON.stringify(pas));
     toets('en minstens één dia werd daarvoor dichter getekend', pas.dicht >= 1, JSON.stringify(pas));
-    // De uitleg wordt langer terwijl de dia al staat (24-12-2026).
+    // De uitleg wordt langer terwijl de dia al staat (24-12-2026). De dia wordt
+    // eerst precies op maat gezet, zodat één regel erbij altijd te veel is. Een
+    // herbouw tussendoor (alarm, demo) past hem ook, en dan bewijst de meting
+    // niets: die poging telt niet mee en gaat over.
+    await app.venster(412, 915);
     const arm = await app.ev(`(async function(){
       const zet=function(p, x){ pidVals[p]=x; if(typeof pidHist!=='undefined') pidHist[p]=[{t:Date.now(), v:x}]; PLRond.bij(p, x); };
-      let i=0; while(PLRond.staat().dias[PLRond.staat().i].id!=='mengsel' && i++<20) PLRond.stap(1);
-      ['0105','0106','0107'].forEach(function(p){ zet(p, p==='0105' ? 90 : 0); }); ${wacht(700)}
-      const kort=document.getElementById('rondDuid').textContent;
-      zet('0105', 90); zet('0106', 2); zet('0107', 17); ${wacht(700)}
-      return { kort:kort, lang:document.getElementById('rondDuid').textContent, onder:Math.round(document.getElementById('rondDia').getBoundingClientRect().bottom), nav:Math.round(document.getElementById('plNav').getBoundingClientRect().top) };
+      const echt=window.pidOordeel; window.pidOordeel=function(){ return 'ok'; };   // 17 % trim is een alarm, en dat herbouwt de dia
+      const onder=function(){ return document.getElementById('rondDia').getBoundingClientRect().bottom; };
+      let u=null;
+      try{ for(let n=1;n<=8;n++){
+        let i=0; while(PLRond.staat().dias[PLRond.staat().i].id!=='mengsel' && i++<20) PLRond.stap(1);
+        zet('0105', 90); zet('0106', 0); zet('0107', 0); ${wacht(700)}
+        const r=document.getElementById('rondDia'), nav=document.getElementById('plNav').getBoundingClientRect().top, kort=document.getElementById('rondDuid').textContent;
+        r.classList.remove('dicht1','dicht2');
+        const ruimte=nav-9-onder(); r.style.paddingBottom=(parseFloat(getComputedStyle(r).paddingBottom)+Math.max(0, ruimte))+'px';
+        zet('0105', 90); zet('0106', 2); zet('0107', 17); ${wacht(700)}
+        u={ n:n, zelfde:document.getElementById('rondDia')===r, ruimte:Math.round(ruimte), kort:kort, lang:document.getElementById('rondDuid').textContent, onder:Math.round(onder()), nav:Math.round(nav) };
+        if(u.zelfde && /in orde/.test(u.kort) && /arm/.test(u.lang)) break;
+      } } finally { window.pidOordeel=echt; const r=document.getElementById('rondDia'); if(r) r.style.paddingBottom=''; }
+      return u;
     })()`);
-    toets('een langere uitleg maakt de dia opnieuw passend', /in orde/.test(arm.kort) && /arm/.test(arm.lang) && arm.onder <= arm.nav, JSON.stringify(arm));
+    toets('een langere uitleg maakt de dia opnieuw passend', arm.zelfde && /in orde/.test(arm.kort) && /arm/.test(arm.lang) && arm.onder <= arm.nav, JSON.stringify(arm));
     await app.venster(412, 915);
 
     // De regel "wat dit zegt": in de demo geeft de accu altijd een waarde
