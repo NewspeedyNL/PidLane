@@ -774,15 +774,25 @@ async function handleMessages(request, env, ctx) {
             // voor dit specifieke geval.
             try { console.error("[tegoed] verbruik niet af te lezen voor " + session.u + " :: " + String(e && e.message || e)); } catch (_) { /* stil: melden mag de stroom nooit breken */ }
           }
-          const saldoNa = Math.max(0, saldoVoor - kosten);
+          // Opnieuw lezen vlak vóór het schrijven (24-12-2026). De AI-call duurt
+          // soms langer dan het slot geldt; dan heeft een ander intussen
+          // geschreven, en saldoVoor van vóór de call zou dat overschrijven.
+          let saldoVers = saldoVoor;
+          try {
+            const vers = await klantZoek(env, session.u);
+            if (vers && vers.fields) saldoVers = Number(vers.fields.Saldo || 0);
+          } catch (e) {
+            console.error("[tegoed] saldo niet opnieuw te lezen voor " + session.u + ", verder met het saldo van vóór de call :: " + String(e && e.message || e));
+          }
+          const saldoNa = Math.max(0, saldoVers - kosten);
           // Wat er WERKELIJK af ging, en dat is niet altijd `kosten`: staat er
           // 3 op de teller en kost de call er 10, dan kapt saldoNa af op 0 en
           // gaat er 3 af. Zou het kasboek hier -10 noteren, dan telt de kolom
           // niet meer op tegen SaldoNa en is de eerste vraag die je er ooit
           // aan stelt meteen fout beantwoord.
-          const afgeboekt = saldoVoor - saldoNa;
+          const afgeboekt = saldoVers - saldoNa;
           const tekort = afgeboekt < kosten
-            ? ` — kosten waren ${kosten}, saldo stond op ${saldoVoor} en is afgekapt op 0`
+            ? ` — kosten waren ${kosten}, saldo stond op ${saldoVers} en is afgekapt op 0`
             : "";
           const meting = {
             klant: session.u, soort: "ai-call", model,
@@ -799,12 +809,12 @@ async function handleMessages(request, env, ctx) {
             } catch (_) {
               /* stil: melden mag de stroom nooit breken */
             }
-            kop["X-PidLane-Saldo"] = String(saldoVoor);
+            kop["X-PidLane-Saldo"] = String(saldoVers);
             // Credits 0 en niet -kosten: er is niets van het saldo af gegaan.
             // Dit is de regel waar het kasboek voor gebouwd is — AI verbruikt,
             // saldo onaangeroerd — dus de reden gaat mee.
             kasboek = {
-              ...meting, credits: 0, saldoNa: saldoVoor,
+              ...meting, credits: 0, saldoNa: saldoVers,
               details: `afboeken van ${kosten} credits MISLUKT, AI wel verbruikt${voor} :: ` + String(e && e.message || e)
             };
           }
@@ -2456,16 +2466,17 @@ __name(saldoStub, "saldoStub");
 async function metSaldoSlot(env, email, fn) {
   if (!env.REMOTE_SESSION) throw new Error("geen REMOTE_SESSION-binding — saldo kan niet veilig gemuteerd worden");
   const slot = saldoStub(env, email);
-  const grendel = await slot.fetch("https://do/saldo-lock", { method: "POST" });
+  const wie = crypto.randomUUID();
+  const grendel = await slot.fetch("https://do/saldo-lock", { method: "POST", headers: { "X-Slot": wie } });
   if (!grendel.ok) return { bezet: true, result: void 0 };
   try {
     const result = await fn();
     return { bezet: false, result };
   } finally {
     try {
-      await slot.fetch("https://do/saldo-unlock", { method: "POST" });
+      await slot.fetch("https://do/saldo-unlock", { method: "POST", headers: { "X-Slot": wie } });
     } catch (_) {
-      /* stil: lukt het loslaten niet, dan verloopt het slot vanzelf na 30s (zie metSaldoSlot) */
+      /* stil: lukt het loslaten niet, dan verloopt het slot vanzelf na 120 s (zie saldo-lock in de DO) */
     }
   }
 }
@@ -2631,22 +2642,31 @@ var RemoteSessionDO = class {
   // Gedeelde implementatie achter redeem-lock/-unlock EN saldo-lock/-unlock:
   // één instance per beschermde entiteit (zie redeemStub/saldoStub) maakt dit
   // veilig generiek te maken over de sleutel en hoe lang een slot geldig blijft.
-  async _lock(key, staleMs) {
+  // `wie` is de eigenaar (24-12-2026). Zonder eigenaar gaf een verzoek dat
+  // langer duurde dan staleMs bij het afronden het slot van zijn OPVOLGER vrij,
+  // en kon een derde naast die opvolger naar binnen.
+  async _lock(key, staleMs, wie = "") {
     const nu = Date.now();
     let gelukt = false;
     await this.ctx.blockConcurrencyWhile(async () => {
-      const cur = Number(await this.ctx.storage.get(key)) || 0;
+      const oud = await this.ctx.storage.get(key);
+      // Een kaal getal is een slot van vóór 24-12-2026.
+      const cur = Number(oud && typeof oud === "object" ? oud.t : oud) || 0;
       // Een slot ouder dan staleMs is een restant van een verzoek dat
       // halverwege is gesneuveld (Worker herstart, netwerkfout); dat mag
       // verlopen in plaats van de entiteit voorgoed op slot te zetten.
       if (cur && nu - cur < staleMs) return;
-      await this.ctx.storage.put(key, nu);
+      await this.ctx.storage.put(key, { t: nu, wie });
       gelukt = true;
     });
     return gelukt;
   }
-  async _unlock(key) {
-    await this.ctx.storage.delete(key);
+  async _unlock(key, wie = "") {
+    await this.ctx.blockConcurrencyWhile(async () => {
+      const cur = await this.ctx.storage.get(key);
+      if (cur && typeof cur === "object" && cur.wie !== wie) return;
+      await this.ctx.storage.delete(key);
+    });
   }
   async fetch(request) {
     if (request.headers.get("Upgrade") === "websocket") return this.handleConnect(request);
@@ -2729,11 +2749,11 @@ var RemoteSessionDO = class {
     // Airtable werken zoals je gewend bent, en blokkeert een afgebroken
     // verzoek een code niet voorgoed.
     if (op === "redeem-lock") {
-      const gelukt = await this._lock("redeemLock", 3e4);
+      const gelukt = await this._lock("redeemLock", 3e4, request.headers.get("X-Slot") || "");
       return Response.json({ ok: gelukt }, { status: gelukt ? 200 : 409 });
     }
     if (op === "redeem-unlock") {
-      await this._unlock("redeemLock");
+      await this._unlock("redeemLock", request.headers.get("X-Slot") || "");
       return Response.json({ ok: true });
     }
     // Zelfde soort kortstondig slot, nu rond Saldo lezen-en-terugschrijven.
@@ -2748,11 +2768,11 @@ var RemoteSessionDO = class {
     // max_tokens=8192 tientallen seconden duren en het slot moet daar
     // overheen blijven staan.
     if (op === "saldo-lock") {
-      const gelukt = await this._lock("saldoLock", 12e4);
+      const gelukt = await this._lock("saldoLock", 12e4, request.headers.get("X-Slot") || "");
       return Response.json({ ok: gelukt }, { status: gelukt ? 200 : 409 });
     }
     if (op === "saldo-unlock") {
-      await this._unlock("saldoLock");
+      await this._unlock("saldoLock", request.headers.get("X-Slot") || "");
       return Response.json({ ok: true });
     }
     if (op === "code-put") {
@@ -3262,6 +3282,7 @@ async function handleCreditsRedeem(request, env, ctx) {
     return json({ ok: false, error: "Inwisselen kan nu even niet. Probeer het zo opnieuw." }, 503);
 
   let slot = null;
+  const slotWie = crypto.randomUUID();   // eigenaar van het slot, zie _lock()
   try {
     // 1. Code opzoeken
     let rec;
@@ -3300,7 +3321,7 @@ async function handleCreditsRedeem(request, env, ctx) {
 
     // 2. Claimen met unieke stempel
     slot = redeemStub(env, code);
-    const grendel = await slot.fetch("https://do/redeem-lock", { method: "POST" });
+    const grendel = await slot.fetch("https://do/redeem-lock", { method: "POST", headers: { "X-Slot": slotWie } });
     if (!grendel.ok) {
       slot = null;
       return json({ ok: false, error: "Deze code wordt op dit moment al ingewisseld." }, 409);
@@ -3403,7 +3424,7 @@ async function handleCreditsRedeem(request, env, ctx) {
     // code nooit permanent op slot komt te staan.
     if (slot) {
       try {
-        await slot.fetch("https://do/redeem-unlock", { method: "POST" });
+        await slot.fetch("https://do/redeem-unlock", { method: "POST", headers: { "X-Slot": slotWie } });
       } catch (_) {
         /* stil: lukt het loslaten niet, dan verloopt het slot vanzelf na 30s (zie hierboven) */
       }

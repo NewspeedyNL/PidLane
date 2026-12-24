@@ -124,6 +124,7 @@ function bouwTegoed(opties) {
       const u = String(url);
       if (u.indexOf('api.anthropic.com') >= 0) {
         staat.aiCalls++;
+        if (o.tijdensAi) o.tijdensAi(staat);
         staat.aiBodies.push(JSON.parse(init.body));
         const st = o.aiStatus || 200;
         return { ok: st < 400, status: st, text: async () => aiAntwoord };
@@ -242,6 +243,13 @@ const gezien = new Set();
     await z.api.tegoedLog({}, undefined, { klant: 'a@b.nl', soort: 'ai-call', credits: -1 });
     toets('zonder LOGDB wordt er niets geprobeerd', z.staat.posts.length === 0);
     toets('maar het wordt wel gemeld', z.staat.meldingen.some((m) => m.indexOf('[kasboek]') >= 0), JSON.stringify(z.staat.meldingen));
+  }
+
+  // Een lange AI-call kan het slot overleven; dan is er intussen geschreven.
+  {
+    const t = bouwTegoed({ saldo: 180, tijdensAi: (s) => { s.saldo += 100; } });
+    await t.analyse(true);
+    toets('een bijboeking tijdens de AI-call blijft staan (280 - 6)', t.staat.saldo === 274, String(t.staat.saldo));
   }
 
   // ── 5. ai-call: de gewone afboeking ─────────────────────────────

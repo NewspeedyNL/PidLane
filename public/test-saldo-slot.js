@@ -61,8 +61,8 @@ function pakBlok(bron, startMarker, viaAccolades) {
 console.log('\nSaldo-slot\n');
 
 // ── 1. _lock/_unlock: het slot-algoritme zelf ──────────────────────
-const lockSrc = pakBlok(src, 'async _lock(key, staleMs) {');
-const unlockSrc = pakBlok(src, 'async _unlock(key) {');
+const lockSrc = pakBlok(src, 'async _lock(key, staleMs, wie = "") {');
+const unlockSrc = pakBlok(src, 'async _unlock(key, wie = "") {');
 if (!lockSrc || !unlockSrc) {
   console.error('FOUT: _lock/_unlock niet gevonden in worker.js — is de DO-klasse herschreven?');
   process.exit(1);
@@ -128,6 +128,19 @@ function maakHarnas() {
     toets('saldoLock en redeemLock zijn onafhankelijke sleutels', gA === true && gB === true);
   }
 
+  // een verlopen eigenaar geeft het slot van zijn opvolger niet vrij (24-12-2026)
+  {
+    const { obj, opslag } = maakHarnas();
+    await obj._lock('saldoLock', 12e4, 'A');
+    opslag.set('saldoLock', { t: Date.now() - 121000, wie: 'A' });
+    const b = await obj._lock('saldoLock', 12e4, 'B');
+    await obj._unlock('saldoLock', 'A');
+    const c = await obj._lock('saldoLock', 12e4, 'C');
+    toets('trage A laat los: het slot van B blijft dicht voor C', b === true && c === false);
+    await obj._unlock('saldoLock', 'B');
+    toets('B zelf laat wel los', await obj._lock('saldoLock', 12e4, 'C') === true);
+  }
+
   // ── 2. metSaldoSlot: mag fn() nooit onbeschermd draaien ──────────
   const msSrc = pakBlok(src, 'async function metSaldoSlot(env, email, fn) {');
   const stubSrc = pakBlok(src, 'function saldoStub(env, email) {');
@@ -150,6 +163,15 @@ function maakHarnas() {
         })
       }
     };
+  }
+
+  // vergrendelen en loslaten dragen dezelfde eigenaar mee
+  {
+    const wie = [];
+    const env = { REMOTE_SESSION: { idFromName: n => n, get: () => ({ fetch: async (u, o) => { wie.push(o && o.headers && o.headers['X-Slot']); return { ok: true }; } }) } };
+    await metSaldoSlot(env, 'a@b.nl', async () => 1);
+    await metSaldoSlot(env, 'a@b.nl', async () => 1);
+    toets('lock en unlock met dezelfde eigenaar, per keer een andere', !!wie[0] && wie[0] === wie[1] && wie[2] === wie[3] && wie[0] !== wie[2], wie.join(' '));
   }
 
   // gewone gang: fn draait, resultaat komt terug, bezet=false
