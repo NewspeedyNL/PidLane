@@ -723,6 +723,22 @@ function _sweepLijst(lijst) {
 }
 // ── einde sweeplijst ──
 
+/* Gaf de ECU minder bytes dan de formule van een eigen sensor nodig heeft?
+   Dat is een vraag over de definitie en geen fout van de parser: 22402B op de
+   CX-5 antwoordt met één byte (#775). Aangevuld met nullen lukt de formule dan
+   wél. */
+function _korterDanFormule(pid, raw) {
+  try {
+    const def = getPidDef(pid);
+    if (!def || !def.eigen || typeof def.parse !== 'function') return false;
+    const hex = plIsoTpHex(raw).toUpperCase(), kop = (parseInt(pid.slice(0, 2), 16) + 0x40).toString(16).toUpperCase() + pid.slice(2).toUpperCase();
+    const i = hex.indexOf(kop); if (i < 0) return false;
+    const b = (hex.slice(i + kop.length).match(/../g) || []).map(function (x) { return parseInt(x, 16); });
+    if (!b.length || def.parse(b) != null) return false;
+    return def.parse(b.concat(new Array(256).fill(0))) != null;
+  } catch (e) { console.warn('Sweep: antwoordlengte van ' + pid + ' niet na te gaan', e); return false; }
+}
+
 async function _blok3() {
   try { _budgetVoor = (window.PLLoad && PLLoad.staat) ? PLLoad.staat().tempoPct : null; } catch (e) { console.warn('Tempo vóór de sweep niet gemeten — blok 4 kan dan geen vóór/na-vergelijking tonen voor PLAN.md punt 2/13', e); }
   if (typeof connected === 'undefined' || !connected) {
@@ -868,6 +884,7 @@ async function _blok3() {
     const schoon = String(raw || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 44);
     if (!raw) { leeg++; stille.push(pid); _boek(3, pid + ' ' + naam, 'LET OP', 'geen antwoord', ms); }
     else if (/NO DATA|UNABLE|ERROR|STOPPED/i.test(raw)) { leeg++; stille.push(pid); _boek(3, pid + ' ' + naam, 'LET OP', schoon, ms); }
+    else if (waarde == null && _korterDanFormule(pid, raw)) { leeg++; _boek(3, pid + ' ' + naam, 'LET OP', 'antwoord korter dan de definitie verwacht: "' + schoon + '" (#775)', ms); }
     else if (waarde == null) { fout++; _boek(3, pid + ' ' + naam, 'FOUT', 'parser gaf niets terug op "' + schoon + '"', ms); }
     else { gelukt++; _boek(3, pid + ' ' + naam, 'ok', waarde + '   [ruw: ' + schoon + ']', ms); }
 
@@ -3119,6 +3136,13 @@ function testrunOpslaan() {
 // bijgehouden en zijn de andere drie stil.
 let _markeringen = [];
 
+/* "[0 km/u, 650 tpm, 6 s oud]". Zonder die leeftijd stond er bij "contact uit"
+   een draaiend toerental, alsof de motor nog liep (#772). */
+function _omstandig(m) {
+  if (m.kmh == null) return '';
+  return '  [' + m.kmh + ' km/u' + (m.rpm == null ? '' : ', ' + m.rpm + ' tpm') + (m.oud >= 3 ? ', ' + m.oud + ' s oud' : '') + ']';
+}
+
 function plMarkeer(tekst, opmerking) {
   const t = new Date();
   const m = {
@@ -3128,7 +3152,7 @@ function plMarkeer(tekst, opmerking) {
     opm: String(opmerking || '').slice(0, 300),
     // Sinds de begeleide run weg is (06-12-2026) is elke markering 'los'.
     ronde: 'los',
-    kmh: null, rpm: null
+    kmh: null, rpm: null, oud: 0
   };
   // De omstandigheden erbij, want een markering zonder toestand is achteraf
   // niet te plaatsen. Uit pidVals, dus dit is de laatst bekende waarde en niet
@@ -3137,12 +3161,16 @@ function plMarkeer(tekst, opmerking) {
     if (typeof pidVals !== 'undefined' && pidVals) {
       if (typeof pidVals['010D'] === 'number') m.kmh = pidVals['010D'];
       if (typeof pidVals['010C'] === 'number') m.rpm = Math.round(pidVals['010C']);
+      // Hoe oud de oudste van de twee is, in seconden (#772).
+      const vers = (typeof _pidLastUpd !== 'undefined' && _pidLastUpd) || {};
+      ['010D', '010C'].forEach(function (p) {
+        if (typeof pidVals[p] === 'number' && vers[p]) m.oud = Math.max(m.oud, Math.round((m.ms - vers[p]) / 1000));
+      });
     }
   } catch (e) { console.warn('Markering zonder snelheid/toerental — pidVals niet leesbaar', e); }
   _markeringen.push(m);
 
-  const regel = '📍 ' + m.tekst + (m.opm ? ' — ' + m.opm : '') +
-    (m.kmh == null ? '' : '  [' + m.kmh + ' km/u' + (m.rpm == null ? '' : ', ' + m.rpm + ' tpm') + ']');
+  const regel = '📍 ' + m.tekst + (m.opm ? ' — ' + m.opm : '') + _omstandig(m);
   try { if (typeof log === 'function') log(regel, 'ok'); }
   catch (e) { console.warn('Markering niet in de app-log gezet', e); }
   try { if (typeof btDiag === 'function') btDiag(regel, 'info'); }
@@ -3164,11 +3192,10 @@ function _markeringVerslag() {
   r.push('MARKERINGEN (' + _markeringen.length + ')');
   r.push('────────────────────────────────────────────────');
   _markeringen.forEach(function (m) {
-    r.push('[' + m.t + '] ' + m.tekst +
-      (m.kmh == null ? '' : '  [' + m.kmh + ' km/u' + (m.rpm == null ? '' : ', ' + m.rpm + ' tpm') + ']'));
+    r.push('[' + m.t + '] ' + m.tekst + _omstandig(m));
     if (m.opm) r.push('             ' + m.opm);
   });
-  r.push('(snelheid en toerental zijn de laatst bekende waarden op dat moment, niet per se een verse meting)');
+  r.push('(snelheid en toerental zijn de laatst bekende waarden; is die 3 seconden of ouder, dan staat dat erbij)');
   r.push('');
   return r;
 }
@@ -3490,6 +3517,7 @@ window.PLTestrunLive = {
   schema: LIVE_SCHEMA,
 
   log: function () { return _trLog.slice(); },
+  korterDanFormule: _korterDanFormule,
 
   laadProeven: laadProeven,
   nieuweSessie: nieuweSessie,

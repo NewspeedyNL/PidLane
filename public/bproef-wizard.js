@@ -189,7 +189,11 @@ const ROUTE = (p) => `(async function(){
       const pol = await app.ev(`(async function(){
         const voor = window._PL_AUTO.log.length;
         try { startPoll(); } catch (e) { return { fout: e.message }; }
+        // Hoe vlot de machine zelf liep: een tik van 50 ms die onder belasting
+        // uitblijft, blijft bij de pollus ook uit (#761).
+        let tikken = 0; const tk = setInterval(function(){ tikken++; }, 50);
         await new Promise(function(z){ setTimeout(z, 12000); });
+        clearInterval(tk);
         try { if (typeof stopPoll === 'function') stopPoll(); } catch (e) { console.warn(e); }
         const na = window._PL_AUTO.log.slice(voor);
         const codes = ${JSON.stringify([])}.concat((window._nepPlatform.voertuig.eigen_pids || []).map(function(x){ return x.code; }));
@@ -198,16 +202,16 @@ const ROUTE = (p) => `(async function(){
         // De kern naast de eigen codes: toerental en snelheid, hun interval en hoe vaak ze op de bus kwamen (ook in een batch 010C0D…).
         const kern = ['010C', '010D'].filter(function(k){ return activePIDs.has(k); }).map(function(k){
           return { pid: k, ms: pidPollInterval(k), n: na.filter(function(l){ return /^01/.test(l) && (l.slice(2).match(/../g) || []).indexOf(k.slice(2)) >= 0; }).length }; });
-        return { n: na.length, gevraagd: gevraagd, waarde: waarde, codes: codes, kern: kern };
+        return { n: na.length, gevraagd: gevraagd, waarde: waarde, codes: codes, kern: kern, vlot: Math.min(1, tikken / 240) };
       })()`);
       toets('de pollus liep', pol && !pol.fout && pol.n > 0, pol && (pol.fout || pol.n + ' commando\'s'));
       toets('de pollus vroeg opgenomen codes op de bus', pol && pol.gevraagd.length > 0, pol && ('0 van ' + pol.codes.length));
       toets('en er kwam een waarde terug (pidVals)', pol && pol.waarde.length > 0, pol && ('gevraagd: ' + pol.gevraagd.join(',')));
       // Verdringing: de kern moet minstens een derde halen van wat zijn interval belooft.
       // Gemeten 05-11-2026: CX-5 (9 eigen) 29× bij 316 ms, Golf (20 eigen, tx>rx) 13× bij 439 ms — de helft.
-      const kern = (pol && pol.kern) || [];
+      const kern = (pol && pol.kern) || [], vlot = (pol && pol.vlot) || 1;
       toets('de kern (toerental, snelheid) staat aan na de wizard', kern.length === 2, JSON.stringify(kern));
-      kern.forEach((k) => toets('kern ' + k.pid + ': ' + k.n + '× in 12 s bij een interval van ' + k.ms + ' ms (minstens een derde)', k.n >= Math.floor(12000 / Math.max(k.ms, 250) / 3), JSON.stringify(k)));
+      kern.forEach((k) => toets('kern ' + k.pid + ': ' + k.n + '× in 12 s bij een interval van ' + k.ms + ' ms (minstens een derde; machine ' + Math.round(vlot * 100) + '% vlot)', k.n >= Math.floor(12000 * vlot / Math.max(k.ms, 250) / 3), JSON.stringify(k)));
       console.log('  pollus 12 s: ' + (pol ? pol.n : 0) + ' commando\'s, ' + (pol ? pol.gevraagd.length : 0) + ' van ' + (pol ? pol.codes.length : 0) + ' eigen codes gevraagd, ' + (pol ? pol.waarde.length : 0) + ' met een waarde');
       toets('geen JS-fouten', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
     } catch (e) {

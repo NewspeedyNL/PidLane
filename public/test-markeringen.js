@@ -91,5 +91,29 @@ eis(L().length === 1, 'lezen geeft een kopie: wie hem leegmaakt, wist de echte n
 s.plMarkeer('split-screen in', 'zichtbaar maar niet vooraan');
 eis(L().length === 2 && /achtergrond in/.test(L()[0].tekst), 'een tweede markering laat de eerste staan');
 
+console.log('3. een oude waarde zegt dat ze oud is (#772)');
+const regels = [];
+s.log = function (t) { regels.push(t); };
+s.pidVals = { '010D': 0, '010C': 650 };
+s._pidLastUpd = { '010D': Date.now() - 6000, '010C': Date.now() - 6000 };
+s.plMarkeer('toestand: contact uit');
+eis(/650 tpm, 6 s oud\]/.test(regels[0] || ''), '"contact uit" met een toerental van 6 s geleden: de leeftijd staat erbij (' + regels[0] + ')');
+s._pidLastUpd = { '010D': Date.now(), '010C': Date.now() };
+s.plMarkeer('losse markering');
+eis(/650 tpm\]/.test(regels[1] || ''), 'een verse meting blijft zonder leeftijd (' + regels[1] + ')');
+
+console.log('4. sweep: een antwoord korter dan de definitie is geen parserfout (#775)');
+const bron = fs.readFileSync('pidlane-diagbundel.js', 'utf8');
+const a = bron.indexOf('function plIsoTpHex(raw){'), b = bron.indexOf('window.plIsoTpHex=', a);
+if (a < 0 || b < 0) throw new Error('plIsoTpHex() niet gevonden in pidlane-diagbundel.js');
+vm.runInContext(bron.slice(a, b), s);
+let def = { eigen: true, parse: function (x) { return typeof x[1] === 'number' ? x[0] * 256 + x[1] : null; } };
+s.getPidDef = function () { return def; };
+eis(s.PLTestrunLive.korterDanFormule('22402B', '62402B80') === true, 'één byte terwijl de formule er twee leest: te kort');
+eis(s.PLTestrunLive.korterDanFormule('22402B', '62402B8001') === false, 'genoeg bytes: niet te kort');
+eis(s.PLTestrunLive.korterDanFormule('22402B', '7F2231') === false, 'een weigering is geen kort antwoord');
+def = { eigen: true, parse: function () { return null; } };
+eis(s.PLTestrunLive.korterDanFormule('22402B', '62402B80') === false, 'een formule die nooit iets geeft blijft een FOUT');
+
 console.log(fouten === 0 ? '\nAlles goed.' : '\n' + fouten + ' fout(en).');
 process.exit(fouten ? 1 : 0);

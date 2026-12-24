@@ -83,6 +83,12 @@ const SAB = 48;
     toets('en niet over de ringen van toeren en snelheid', h.boven >= h.podOnder - 2, JSON.stringify(h));
     toets('het middengetal maakt plaats (geen tekst onder het paneel)', h.mid === 'hidden' && h.midTekst !== '', JSON.stringify(h));
 
+    const mn = await app.ev(`(function(){ const v=document.querySelector('.vis .vpf-hyper'), m=v.querySelector('.vhl-standmenu'), was=m.hidden; m.hidden=false;
+      const r=m.getBoundingClientRect(), pods=[...v.querySelectorAll('.vhl-pod')].map(function(p){ return p.getBoundingClientRect().bottom; });
+      const u={ vol:document.body.classList.contains('pl-vis-vol'), boven:Math.round(r.top), onder:Math.round(r.bottom), hoog:Math.round(r.height), podOnder:Math.round(Math.max.apply(null,pods)) };
+      m.hidden=was; return u; })()`);
+    toets('het standmenu valt onder de ringen, niet eroverheen (#767)', mn.vol && mn.hoog > 0 && mn.boven >= mn.podOnder, JSON.stringify(mn));
+
     console.log('\n3. Motor zonder paneel vult de hoogte');
     await app.ev(`toggleSituatie('caravan'); localStorage.setItem('pl_vis_profiel','motor'); setPidView('slim'); setPidView('visueel'); PLVisThema.aan(); true`);
     await W(3000);
@@ -120,6 +126,8 @@ const SAB = 48;
         // De rit-monitor alleen in de basismeter in de gewone weergave (22-11-2026):
         // in volledig scherm en in een profiel dekt hij de meters af.
         if (soort === 'rit-monitor' && !(p === 'basis' && !vol)) {
+          // Wachten op het element zelf: op een drukke CI-machine stond het er na 4 s nog niet (#761).
+          for (let i = 0; i < 30 && !(await app.ev(`!!document.querySelector('#visRitMon .vrm')`)); i++) await W(200);
           const hoogte = await app.ev(`(function(){ const e=document.querySelector('#visRitMon .vrm'); return e ? Math.round(e.getBoundingClientRect().height) : -1; })()`);
           toets(n + ': rit-monitor niet in beeld (wel aan: ' + lopend.join(' + ') + ')', hoogte === 0, hoogte);
           // De onderrand houdt ruimte voor de Android-knoppen, ook zonder paneel eronder.

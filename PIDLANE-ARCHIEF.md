@@ -14,6 +14,14 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 24-12-2026 — de rondgang liep onder de navigatie door, en de proef heette wisselvallig
+
+`bproef-rondgang.js` stond in CI soms rood ("mengsel:810>737"). Dat was geen wisselvalligheid:
+bij een arm mengsel komt de samenhangmelding (124–195 px) boven de rondgang en duwt de dia omlaag,
+en de dichtste stand liet de mengselbalken ongemoeid. De demo liet het de ene keer zien en de andere
+niet. Eerst paste alleen `duidBij()` de dia opnieuw; dat was te smal. Nu past een ResizeObserver hem
+bij elke andere hoogte, en meldt `renderCorrelationBanner()` zich als de balk verandert.
+
 ## 24-12-2026 — tarief gehalveerd, proeftegoed achter de bevestigingsmail
 
 Een analyse kostte ±€0,06 inkoop en ±21 tokens (€1,05) verkoop; het tarief is gehalveerd.

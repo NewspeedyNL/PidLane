@@ -1106,6 +1106,8 @@ body.uiL #vtag{ font-size:10px; padding:1px 5px; }
 .phealth.bad { color:var(--rd); }
 .phealth.warn { color:var(--or); }
 .catadd { font-size:11px; font-weight:700; padding:2px 7px; border-radius:5px; border:1px solid var(--bd); background:var(--sur2); color:var(--bl); cursor:pointer; }
+/* Tikbaar in de auto: deze knopjes waren 18–21 px hoog (24-12-2026). */
+#slPanel .slttl button, .catadd { min-height:32px; }
 .catadd:hover { background:var(--bls); border-color:var(--bl); }
 #showAllPidBtn.on { background:rgba(26,111,255,.12); color:var(--bl); border-color:var(--bl); }
 /* Connectie-optimalisatie strategie-overlay */
@@ -1386,6 +1388,17 @@ body.uiL #vtag{ font-size:10px; padding:1px 5px; }
 .rond-dia.dicht2 .rk-held .rk-w b { font-size:24px; }
 .rond-dia.dicht2 .rk-lijn { margin-top:0; }
 .rond-dia.dicht2 .rs-buis { height:44px; }
+/* Nog te hoog (twee samenhangmeldingen erboven): de uitleg staat dan al daar. */
+.rond-dia.dicht3 .rond-duid { display:none; }
+/* Een arm mengsel: twee blokken balken plus een lange uitleg (24-12-2026). */
+.rond-dia.dicht2 { gap:5px; }
+.rond-dia.dicht2 .rond-duid { line-height:1.3; padding:4px 10px; }
+.rond-dia.dicht2 .rk { padding:5px 12px; }
+.rond-dia.dicht2 .rk h4 { margin-bottom:2px; }
+.rond-dia.dicht2 .rm { padding:0; line-height:1.15; }
+.rond-dia.dicht2 .rm-w b { font-size:14px; }
+.rond-dia.dicht2 .rm-baan { height:9px; }
+.rond-dia.dicht2 .rm-as { margin-top:0; line-height:1.1; }
 @keyframes rondIn { from { opacity:0; transform:translateX(12px); } to { opacity:1; transform:none; } }
 .rond-tijd { grid-template-columns:repeat(5,1fr); }
 @media (prefers-reduced-motion:reduce){ .rond-dia.rond-in { animation:none; } .rond-voort i, .rs-buis i, .rm-baan i { transition:none; } }
@@ -2389,6 +2402,7 @@ body.pl-vis-vol .vis:has(.vpf-hyper) .vis-meldingen, body.pl-vis-vol .vis:has(.v
   body:not(.pl-vis-vol) .vpf-hyper .vhl-score-tegels > .vhl-tegel { flex-basis:50%; }
   /* Het standmenu onder de ringen, niet eroverheen. */
   body:not(.pl-vis-vol) .vpf-hyper .vhl-standmenu { top:37%; }
+  body.pl-vis-vol .vpf-hyper .vhl-standmenu { top:42%; }   /* volledig scherm: ringen lager (#767) */
   /* Temperatuur (glas) en Verbruik (digitaal): de kaart vult, de inhoud groeit mee. */
   body:not(.pl-vis-vol) .vpf-glas, body:not(.pl-vis-vol) .vpf-digitaal { display:flex; flex-direction:column; min-height:max(440px, calc(var(--pl-vh) - 320px)); }
   body:not(.pl-vis-vol) .vpf-glas .vpf-buizen { flex:1; align-items:stretch; }

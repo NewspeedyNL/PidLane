@@ -69,6 +69,8 @@ const wacht = (ms) => `await new Promise(function(r){ setTimeout(r, ${ms}); });`
       const n=PLRond.staat().dias.length, nav=document.getElementById('plNav').getBoundingClientRect().top, uit=[];
       let dicht=0;
       for(let i=0;i<n;i++){
+        // Ná een beeldje: ertussenin kan een waarde net gegroeid en nog niet gepast zijn.
+        await new Promise(function(z){ requestAnimationFrame(function(){ requestAnimationFrame(z); }); });
         const r=document.getElementById('rondDia'), b=Math.round(r.getBoundingClientRect().bottom);
         if(/dicht/.test(r.className)) dicht++;
         if(b>nav) uit.push(PLRond.staat().dias[PLRond.staat().i].id+':'+b+'>'+Math.round(nav));
@@ -79,16 +81,51 @@ const wacht = (ms) => `await new Promise(function(r){ setTimeout(r, ${ms}); });`
     })()`);
     toets('elke dia past boven de navigatie, zonder splitsen', pas.n >= 3 && pas.uit.length === 0, JSON.stringify(pas));
     toets('en minstens één dia werd daarvoor dichter getekend', pas.dicht >= 1, JSON.stringify(pas));
-    // De uitleg wordt langer terwijl de dia al staat (24-12-2026).
+    // De volste dia: mengsel met de langste uitleg. Stak 73 px uit, ook op de
+    // dichtste stand (24-12-2026). De tekst staat er vast in, want de demo wisselt.
+    const vol = await app.ev(`(async function(){
+      const beeld=function(){ return new Promise(function(z){ requestAnimationFrame(function(){ requestAnimationFrame(z); }); }); };
+      const hits=[1,2].map(function(n){ return { id:'proef'+n, naam:'Mogelijk vals-luchtlek', uitleg:'Hoge positieve brandstoftrim bij een normale luchtmassa wijst op lucht die de sensor niet ziet.' }; });
+      let u=null;
+      for(let n=1;n<=8;n++){   // de demo tekent de balk zelf ook; dan opnieuw
+        renderCorrelationBanner([]);
+        let i=0; while(PLRond.staat().dias[PLRond.staat().i].id!=='mengsel' && i++<20) PLRond.stap(1);
+        const d=document.getElementById('rondDuid'), r=document.getElementById('rondDia'); d.hidden=false;
+        d.textContent='De ECU spuit 19,6 % extra in: de motor loopt van zichzelf arm — denk aan valse lucht, brandstofdruk of de luchtmassameter';
+        await beeld();
+        const top0=r.getBoundingClientRect().top;
+        renderCorrelationBanner(hits);
+        const b=r.getBoundingClientRect();
+        u={ n:n, klas:r.className, zakt:Math.round(b.top-top0), onder:Math.round(b.bottom), nav:Math.round(document.getElementById('plNav').getBoundingClientRect().top) };
+        if(document.getElementById('rondDia')===r && u.zakt>=100) break;
+      }
+      renderCorrelationBanner([]);
+      return u;
+    })()`);
+    toets('mengsel met de langste uitleg past op 385×800, ook als de samenhangmelding erboven schuift', vol.zakt >= 100 && vol.onder <= vol.nav, JSON.stringify(vol));
+    // De uitleg wordt langer terwijl de dia al staat (24-12-2026). De dia wordt
+    // eerst precies op maat gezet, zodat één regel erbij altijd te veel is. Een
+    // herbouw tussendoor (alarm, demo) past hem ook, en dan bewijst de meting
+    // niets: die poging telt niet mee en gaat over.
+    await app.venster(412, 915);
     const arm = await app.ev(`(async function(){
       const zet=function(p, x){ pidVals[p]=x; if(typeof pidHist!=='undefined') pidHist[p]=[{t:Date.now(), v:x}]; PLRond.bij(p, x); };
-      let i=0; while(PLRond.staat().dias[PLRond.staat().i].id!=='mengsel' && i++<20) PLRond.stap(1);
-      ['0105','0106','0107'].forEach(function(p){ zet(p, p==='0105' ? 90 : 0); }); ${wacht(700)}
-      const kort=document.getElementById('rondDuid').textContent;
-      zet('0105', 90); zet('0106', 2); zet('0107', 17); ${wacht(700)}
-      return { kort:kort, lang:document.getElementById('rondDuid').textContent, onder:Math.round(document.getElementById('rondDia').getBoundingClientRect().bottom), nav:Math.round(document.getElementById('plNav').getBoundingClientRect().top) };
+      const echt=window.pidOordeel; window.pidOordeel=function(){ return 'ok'; };   // 17 % trim is een alarm, en dat herbouwt de dia
+      const onder=function(){ return document.getElementById('rondDia').getBoundingClientRect().bottom; };
+      let u=null;
+      try{ for(let n=1;n<=8;n++){
+        let i=0; while(PLRond.staat().dias[PLRond.staat().i].id!=='mengsel' && i++<20) PLRond.stap(1);
+        zet('0105', 90); zet('0106', 0); zet('0107', 0); ${wacht(700)}
+        const r=document.getElementById('rondDia'), nav=document.getElementById('plNav').getBoundingClientRect().top, kort=document.getElementById('rondDuid').textContent;
+        r.classList.remove('dicht1','dicht2','dicht3');
+        const ruimte=nav-9-onder(); r.style.paddingBottom=(parseFloat(getComputedStyle(r).paddingBottom)+Math.max(0, ruimte))+'px';
+        zet('0105', 90); zet('0106', 2); zet('0107', 17); ${wacht(700)}
+        u={ n:n, zelfde:document.getElementById('rondDia')===r, ruimte:Math.round(ruimte), kort:kort, lang:document.getElementById('rondDuid').textContent, onder:Math.round(onder()), nav:Math.round(nav) };
+        if(u.zelfde && /in orde/.test(u.kort) && /arm/.test(u.lang)) break;
+      } } finally { window.pidOordeel=echt; const r=document.getElementById('rondDia'); if(r) r.style.paddingBottom=''; }
+      return u;
     })()`);
-    toets('een langere uitleg maakt de dia opnieuw passend', /in orde/.test(arm.kort) && /arm/.test(arm.lang) && arm.onder <= arm.nav, JSON.stringify(arm));
+    toets('een langere uitleg maakt de dia opnieuw passend', arm.zelfde && /in orde/.test(arm.kort) && /arm/.test(arm.lang) && arm.onder <= arm.nav, JSON.stringify(arm));
     await app.venster(412, 915);
 
     // De regel "wat dit zegt": in de demo geeft de accu altijd een waarde
