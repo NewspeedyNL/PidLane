@@ -2390,11 +2390,12 @@ async function handleSessionConnect(request, env) {
   const jt = url.searchParams.get("jt") || request.headers.get("X-Join-Token") || "";
   if (!sid) return json({ error: "no_session_id" }, 400);
   if (!env.REMOTE_SESSION) return json({ error: "no_do_binding" }, 500);
-  let role = null;
+  // Alleen met de sleutel van déze sessie. Tot 24-12-2026 was ingelogd zijn en
+  // het sessie-id kennen genoeg voor de rol "owner", ook na het verlopen van de
+  // sleutel. De app stuurt altijd een sleutel mee (pidlane-remote.js).
   const p = await verifyJoinToken(env, jt);
-  if (p && p.sid === sid) role = p.sr || "expert";
-  else if (await auth(request, env)) role = "owner";
-  if (!role) return json({ error: "unauthorized" }, 401);
+  if (!p || p.sid !== sid) return json({ error: "unauthorized" }, 401);
+  const role = p.sr || "expert";
   const stub = sessionStub(env, sid);
   const doUrl = new URL("https://do/connect");
   doUrl.searchParams.set("role", role);
@@ -3397,33 +3398,13 @@ async function handleCreditsRedeem(request, env, ctx) {
     if ((dc.fields || {}).Gebruikt === true)
       return json({ ok: false, error: "Deze code is zojuist al gebruikt." }, 409);
 
-    // 4. Afstempelen. GebruiktOp is een dateTime-veld, dus hier hoort een
-    //    geldige ISO-tijd. Er stond eerder een zelfgemaakte "stempel" met een
-    //    willekeurig staartje in ("…T21:15:00.a1b2c3Z"); dat is als datum
-    //    ongeldig, en omdat deze PATCH zonder typecast ging antwoordde Airtable
-    //    met 422 — inwisselen werkte dus vermoedelijk helemaal niet. typecast
-    //    staat nu aan zodat het ook goed blijft gaan als het veld ooit naar
-    //    tekst wordt omgezet.
-    try {
-      await atPatch(env, "codes", rec.id, {
-        Gebruikt: true,
-        GebruiktOp: new Date().toISOString(),
-        GebruiktDoor: door
-      });
-    } catch (e2) {
-      try {
-        console.error("[credits] afstempelen mislukt :: " + String(e2 && e2.message || e2));
-      } catch (_) {
-        /* stil: melden mag de stroom nooit breken */
-      }
-      return json({ ok: false, error: "Inwisselen mislukt, probeer later opnieuw." }, 502);
-    }
-
-    // 5. Bijboeken op het account van de ingelogde klant. Vanaf hier is de code
-    //    verbruikt, dus alles wat hierna misgaat wordt gemeld als "geldig maar
-    //    bijboeken mislukt" — nooit als een stille ok:true, want dan verdampt
-    //    het tegoed zonder dat iemand het merkt.
-    let saldo = null;
+    // 4. Afstempelen en bijboeken, allebei BINNEN het saldo-slot (24-12-2026).
+    //    Het stempel stond ervoor, en metSaldoSlot wacht niet: wie een code
+    //    inwisselde terwijl zijn analyse liep, was de code kwijt zonder tokens.
+    //    Nu blijft de code heel zolang er niet bijgeboekt kan worden. Vanaf het
+    //    stempel is hij verbruikt; gaat het daarna mis, dan wordt dat gemeld —
+    //    nooit een stille ok:true.
+    let saldo = null, afgestempeld = false;
     try {
       // Lezen-optellen-terugschrijven op Saldo, dus door hetzelfde slot als
       // handleMessages (AI-afboeking) en handleKlantOnboarding
@@ -3439,6 +3420,12 @@ async function handleCreditsRedeem(request, env, ctx) {
         // tokens die nergens staan.
         if (!kr) throw new Error("klantrecord niet gevonden voor " + klant.u);
         const kf = kr.fields || {};
+        await atPatch(env, "codes", rec.id, {
+          Gebruikt: true,
+          GebruiktOp: new Date().toISOString(),
+          GebruiktDoor: door
+        });
+        afgestempeld = true;
         const nieuwSaldo = Number(kf.Saldo || 0) + credits;
         await klantPatch(env, kr.id, {
           Saldo: nieuwSaldo,
@@ -3450,11 +3437,15 @@ async function handleCreditsRedeem(request, env, ctx) {
         return nieuwSaldo;
       });
       if (uitkomst.bezet)
-        throw new Error("saldo-slot bezet — er loopt al een andere saldowijziging voor dit account");
+        return json({ ok: false, code: "tegoed_bezet", error: "Er loopt nog een analyse op je account. Wacht tot die klaar is en wissel de code dan in — hij blijft geldig." }, 409);
       saldo = uitkomst.result;
       if (typeof saldo !== "number" || !Number.isFinite(saldo))
         throw new Error("bijboeken gaf geen saldo terug");
     } catch (e) {
+      if (!afgestempeld) {
+        try { console.error("[credits] inwisselen mislukt vóór het stempel :: " + String(e && e.message || e)); } catch (_) { /* stil: melden mag de stroom nooit breken */ }
+        return json({ ok: false, error: "Inwisselen mislukt, probeer het later opnieuw. Je code is nog geldig." }, 502);
+      }
       try {
         console.error("[credits] code " + code + " afgestempeld maar niet bijgeboekt voor " + door + " :: " + String(e && e.message || e));
       } catch (_) { /* stil: melden mag de stroom nooit breken */ }

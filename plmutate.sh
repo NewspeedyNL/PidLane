@@ -2097,6 +2097,8 @@ MUTATIES=(
 "worker.js@@  if (oud && Date.now() - oud.t < SESSIE_CACHE_MS && past(oud.stand)) return true;@@  if (oud && Date.now() - oud.t < SESSIE_CACHE_MS) return past(oud.stand);@@test-wachtwoordsessie.js@@een verouderde cache weigert het token van na de wijziging"
 "worker.js@@&& s.r === p.r, \"past\"@@, \"past\"@@test-wachtwoordsessie.js@@een verlaagde rol houdt zijn beheerderstoken"
 "worker.js@@      if (cur && typeof cur === \"object\" && cur.wie !== wie) return;@@@@test-saldo-slot.js@@een verlopen eigenaar geeft het saldoslot van zijn opvolger vrij"
+"worker.js@@        return json({ ok: false, code: \"tegoed_bezet\", error: \"Er loopt nog een analyse op je account.@@        await atPatch(env, \"codes\", rec.id, { Gebruikt: true });\n        return json({ ok: false, code: \"tegoed_bezet\", error: \"Er loopt nog een analyse op je account.@@test-codeverzilver.js@@een code inwisselen tijdens een analyse kost de code zonder tokens"
+"worker.js@@  if (!p || p.sid !== sid) return json({ error: \"unauthorized\" }, 401);\n  const role@@  if (!p && !(await auth(request, env))) return json({ error: \"unauthorized\" }, 401);\n  const role@@test-sessietoegang.js@@ingelogd zijn en het sessie-id kennen is genoeg om mee te kijken"
 
 # ── 28-09-2026: Tegoed uit voor een klant met Ontwikkelaar aan. De fouten die
 # gratis AI geven aan wie dat niet hoort te krijgen, of de schakelaar stil

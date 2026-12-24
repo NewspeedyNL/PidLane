@@ -21,6 +21,16 @@ bij een arm mengsel komt de samenhangmelding (124–195 px) boven de rondgang en
 en de dichtste stand liet de mengselbalken ongemoeid. De demo liet het de ene keer zien en de andere
 niet. Eerst paste alleen `duidBij()` de dia opnieuw; dat was te smal. Nu past een ResizeObserver hem
 bij elke andere hoogte, en meldt `renderCorrelationBanner()` zich als de balk verandert.
+## 24-12-2026 — een code raakte op tijdens een analyse; meekijken zonder sleutel
+
+**Code.** `handleCreditsRedeem` stempelde de code af en vroeg daarna pas het saldoslot. Dat slot
+wacht niet, het zegt "bezet", en een analyse houdt het tot een minuut vast. Wie in die minuut
+inwisselde was zijn code kwijt; `test-codeverzilver.js` §7 eiste alleen "niet ok" en stond groen.
+Het stempel zit nu binnen het slot. Oude gevallen staan in het kasboek: soort `code-ingewisseld`,
+0 credits, "bijboeken MISLUKT".
+
+**Sessie.** `/session/connect` viel zonder geldige sleutel terug op "is ingelogd → owner". De app
+gebruikte dat pad nooit; wie het sessie-id kende wel. Weg, `test-sessietoegang.js`.
 
 ## 24-12-2026 — tarief gehalveerd, proeftegoed achter de bevestigingsmail
 

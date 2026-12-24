@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 24-12-2026 — Een activatiecode raakt niet meer verloren; meekijken alleen met sleutel
+ ═════════════════════════════════════════════════════
+   • Wie een code inwisselt terwijl een analyse loopt, krijgt "wacht even" en houdt zijn code. Tot nu toe was de code dan verbruikt zonder tokens
+   • Meekijken kan alleen nog met de sleutel van die sessie; ingelogd zijn en het sessie-id kennen is niet genoeg
+
+ ═════════════════════════════════════════════════════
  24-12-2026 — Drie kleine meldingen: #767, #772 en #775
  ═════════════════════════════════════════════════════
    • Hyperlane, volledig scherm staand: het standmenu valt niet meer over de ringen
