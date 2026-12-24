@@ -12,6 +12,7 @@
  ═════════════════════════════════════════════════════
  24-12-2026 — Saldoslot, oude sessies, dieseltip en demo
  ═════════════════════════════════════════════════════
+   • Alle stuurapparaten, meteen na het openen van Check mijn auto getikt, komt niet meer onder dat venster te liggen
    • Rondgang: een pagina past weer op het scherm als de uitleg langer wordt (arm of rijk mengsel)
    • Een AI-analyse kost de helft: ±10 tokens in plaats van ±21
    • Proeftegoed is 60 tokens (was 20) en komt na een klik in de bevestigingsmail; opnieuw sturen kan via Mijn account

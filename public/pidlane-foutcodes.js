@@ -645,11 +645,16 @@
      venster opent. Ligt er iets over het venster, dan zeggen we dat (met de
      naam van wat erboven ligt) en zetten we het venster erboven. */
   function nietBedekt(ov) {
+    // Wat pas ná het openen verscheen (Alle stuurapparaten, snel getikt) hoort
+    // er juist boven te liggen (24-12-2026).
+    var al = Array.prototype.slice.call(document.body.children);
     setTimeout(function () {
       try {
         var d = ov.querySelector('.fc-doos'); if (!d || ov.style.display !== 'flex') return;
         var q = d.getBoundingClientRect(), t = document.elementFromPoint(q.left + q.width / 2, q.top + Math.min(20, q.height / 2));
         if (!t || t.closest('#plFcOv')) return;
+        var top = t; while (top.parentElement && top.parentElement !== document.body) top = top.parentElement;
+        if (top.parentElement === document.body && al.indexOf(top) < 0) return;
         var w = t.closest('[id]'), naam = w ? '#' + w.id : t.tagName, z = 0;
         for (var e = t; e && e !== document.body; e = e.parentElement) { var zi = parseInt(getComputedStyle(e).zIndex, 10); if (zi > z) z = zi; }
         console.warn('PLFoutcodes: het checkvenster lag onder ' + naam + ' (z ' + z + ') — erboven gezet');
