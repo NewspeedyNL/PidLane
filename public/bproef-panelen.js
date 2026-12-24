@@ -89,6 +89,8 @@ const WACHT = (id, re) => `new Promise(function (klaar) { var n = 0; var i = set
     console.log('\n2. Alle stuurapparaten, boven Check mijn auto');
     await app.ev(`PLFoutcodes.open(); PLUds.open(); 1`);
     await app.ev(WACHT('plUdsPaneel', '/Niet gelezen|Geen /'));
+    // Voorbij de 250 ms waarna Check mijn auto kijkt of er iets over hem ligt.
+    await new Promise((r) => setTimeout(r, 500));
     m = JSON.parse(await app.ev(BOVENOP('uds')));
     toets('Sluiten ligt boven het venster Check mijn auto', m.knop && m.bovenop, JSON.stringify(m).slice(0, 200));
     toets('en binnen het scherm', m.binnen, JSON.stringify(m).slice(0, 200));

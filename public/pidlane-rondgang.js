@@ -672,8 +672,12 @@ function duidBij(){
   if(ped) v.pedaal=(window.PLToon) ? PLToon.waarde(ped, vers(ped)) : vers(ped);
   const regels=d.duid.map(function(k){ return duiding(k, v, { zwaai:zwaai, diesel:motor()==='diesel', laad:laadNu(), koel:koelNu() }); }).filter(Boolean);
   const t=regels.join('\n');
-  if(el.textContent!==t) el.textContent=t;
-  el.hidden=!t;
+  if(el.textContent===t && el.hidden===!t) return;
+  // Een langere regel (arm mengsel) komt ná het tekenen: opnieuw passend maken,
+  // anders loopt de dia onder de navigatie door (24-12-2026).
+  const was=el.offsetHeight;
+  el.textContent=t; el.hidden=!t;
+  if(el.offsetHeight!==was) pasIn();
 }
 function lijn(pid){
   delete _lijnVuil[pid];

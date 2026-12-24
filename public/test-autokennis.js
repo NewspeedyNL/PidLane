@@ -72,5 +72,13 @@ toets('de uitkomst is altijd een lijst teksten (zoals PLWeten en PLOnderzoek ver
 const mazda = f('MAZDA', 'Diesel');
 toets('de korte vorm [tekst, brandstof] werkt nog', heeft(mazda, /DPF kortritten/) && !heeft(mazda, /^undefined/));
 
+// ── let_op volgt de auto (24-12-2026) ──
+const cx = f('Mazda', 'benzine', { jaar: 2018 }).let_op;
+toets('CX-5 op benzine: geen SkyActiv-D of roetfilter in let_op', !/SkyActiv-D|roetfilter/.test(cx) && /breedband/.test(cx), cx);
+toets('Mazda diesel: die tip staat er wel', /SkyActiv-D/.test(mazda.let_op), mazda.let_op);
+toets('onbekende brandstof: niets weggelaten', /SkyActiv-D/.test(f('Mazda', '').let_op));
+toets('een gewone tekst zonder brandstof blijft staan', /VW\/Audi/.test(f('Skoda', 'benzine').let_op));
+toets('let_op is naar buiten altijd één tekst', ['Volkswagen', 'BMW', 'Ford', 'Volvo', 'Peugeot', 'Audi'].every((m) => typeof f(m, 'benzine', { jaar: 2020 }).let_op === 'string'));
+
 console.log('\n' + n + ' toetsen, ' + fout + ' fout');
 process.exit(fout ? 1 : 0);

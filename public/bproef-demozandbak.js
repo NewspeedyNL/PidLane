@@ -59,6 +59,18 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
     toets('de demo loopt', await wacht(`typeof demoMode!=='undefined' && demoMode===true`, 15000));
     toets('de zandbak staat aan', await app.ev(`PLDemo.stand().aan === true`));
     toets('een diesel-demo heeft geen lambdasonde (sensoren bij de brandstof)', await app.ev(`!supportedPIDs.has('0114') && !supportedPIDs.has('0124') && supportedPIDs.has('010C')`));
+    // ── foutcodes per demo-auto (24-12-2026) ──
+    const scan = `PLFoutcodes.scanStil().then(function(){ var c=PLFoutcodes.staat().scan.codes; PLThuis.teken(); return { b:c.bevestigd.join(), p:c.permanent.join(), home:document.getElementById('plThuisHeld').textContent }; })`;
+    const gezond = await app.ev(scan, { await: true });
+    toets('de Volvo heet gezond en geeft geen codes', gezond.b === '' && gezond.p === '' && /0\s*foutcodes/.test(gezond.home), JSON.stringify(gezond));
+    await app.ev(`startDemoCar(0); 'ok'`);
+    toets('een andere demo-auto begint zonder uitlezing van de vorige', await app.ev(`PLFoutcodes.staat().scan === null`));
+    const ziek = await app.ev(scan, { await: true });
+    toets('de Mazda met storing geeft P0171 en P0420', ziek.b === 'P0171,P0420', JSON.stringify(ziek));
+    toets('Home telt een bevestigde én permanente code één keer', /2\s*foutcodes/.test(ziek.home), ziek.home.slice(0, 160));
+    await app.ev(`openDemoCarChooser(); 'ok'`);
+    toets('de keuzelijst noemt precies één auto met storing', (await app.ev(`document.getElementById('demoCarModal').textContent.split('met storing').length`)) === 2);
+    await app.ev(`document.getElementById('demoCarModal').style.display='none'; startDemoCar(3); 'ok'`);
     await app.ev(`localStorage.setItem('pl_proef','demo'); localStorage.setItem('pl_proefnieuw','demo'); 'ok'`);
     toets('in de demo leest de app wat de demo schreef', (await app.ev(`localStorage.getItem('pl_proef')`)) === 'demo');
     const ai = await app.ev(`apiFetch('Analyseer deze auto', 500)`, { await: true });

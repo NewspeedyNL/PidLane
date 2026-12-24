@@ -126,7 +126,7 @@ const BLIJFT = {
     await r.P.naLogin({ schoneStart: false, startTegoed: true, akkoordActueel: true });
     toets('zonder de vlag: niets', r.ctx.localStorage._m.has('pl_kenteken') && r.st.herladen === 0);
     r = laadSchoon({ ls: Object.assign({}, AUTO) });
-    await r.P.naLogin({ schoneStart: true, startTegoed: true, akkoordActueel: true });
+    await r.P.naLogin({ schoneStart: true, startTegoed: false, akkoordActueel: true });
     toets('met de vlag: gewist zonder vraag, en herstart', !r.ctx.localStorage._m.has('pl_kenteken') && r.st.vragen.length === 0 && r.st.herladen === 1);
     r = laadSchoon({ ls: Object.assign({}, AUTO) });
     await r.P.naLogin({ schoneStart: true, startTegoed: true, akkoordActueel: false });

@@ -10,6 +10,18 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 24-12-2026 — Saldoslot, oude sessies, dieseltip en demo
+ ═════════════════════════════════════════════════════
+   • Alle stuurapparaten, meteen na het openen van Check mijn auto getikt, komt niet meer onder dat venster te liggen
+   • Rondgang: een pagina past weer op het scherm als de uitleg langer wordt (arm of rijk mengsel)
+   • Een AI-analyse kost de helft: ±10 tokens in plaats van ±21
+   • Proeftegoed is 60 tokens (was 20) en komt na een klik in de bevestigingsmail; opnieuw sturen kan via Mijn account
+   • Een nieuw wachtwoord logt alle andere toestellen uit; bij personeel ook een andere rol, uitzetten of wissen
+   • Saldoslot met eigenaar: een trage analyse geeft het slot van de volgende niet meer vrij, en schrijft niet over een bijboeking heen
+   • De tip per merk volgt brandstof en bouwjaar: een benzineauto krijgt geen SkyActiv-D of roetfilter meer
+   • Demo: alleen de Mazda heeft een storing, en dat staat in de lijst; een uitlezing blijft niet hangen bij de volgende auto
+   • Home telt een code die bevestigd én permanent is één keer, ook bij een echte auto
+ ═════════════════════════════════════════════════════
  23-12-2026 — Banden, ABS en stuurapparaten via de omweg op een goedkope kloon (#786)
  ═════════════════════════════════════════════════════
    • Een adapter zonder adressering maar met een werkend filter heet nu "via een omweg" in plaats van "Basis: geen bandenspanning"

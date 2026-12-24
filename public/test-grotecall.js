@@ -96,7 +96,7 @@ const nogBezig = async (p) => { const uit = await Promise.race([p.then(() => 'kl
   {
     // Het geval van 15-10: lokaal stond er minder dan de kosten, de server had 100.
     const { PLC, logs } = laad(klant);
-    PLC.zetServerSaldo(50);
+    PLC.zetServerSaldo(30);
     const res = { credits: 80, tekensIn: 250000, maxTokens: 2000, geboekt: false };
     PLC.boek(res, { input_tokens: 116015, output_tokens: 945 });
     toets('boek() schrijft zelf geen afboekregel meer', afboekregels(logs).length === 0,
@@ -105,7 +105,7 @@ const nogBezig = async (p) => { const uit = await Promise.race([p.then(() => 'kl
     PLC.meld(res, vanServer, 'brandstof');
     const r = afboekregels(logs);
     toets('meld() schrijft precies één regel', r.length === 1, r.length + ' regels');
-    toets('met de echte kosten', r[0] && r[0].m.indexOf('-85') > 0, r[0] && r[0].m);
+    toets('met de echte kosten (half tarief sinds 24-12-2026)', r[0] && r[0].m.indexOf('-43') > 0, r[0] && r[0].m);
     toets('en het saldo van de server (15, niet 0)', r[0] && /saldo 15[ ,)]/.test(r[0].m), r[0] && r[0].m);
     toets('met de analyse erbij', r[0] && r[0].m.indexOf('voor brandstof') > 0, r[0] && r[0].m);
     toets('zonder "geschat": de server gaf een getal', r[0] && r[0].m.indexOf('geschat') < 0, r[0] && r[0].m);

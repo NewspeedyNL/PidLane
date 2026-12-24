@@ -185,6 +185,9 @@ function toets(naam, waar, uitleg) {
     // Gemeten in deze proef op 16-09: op de demo-auto (die niets mankeert)
     // stond "EGR-klep — zwakke aanwijzing" op het scherm, gedragen door één
     // voorwaarde van gewicht 2. Dat is geen verdachte maar een vermoeden.
+    // Sinds 24-12-2026 heeft de Mazda (0) een storing met een hoge trim; de Golf is gezond.
+    await app.ev('startDemoCar(1); true');
+    await new Promise(r => setTimeout(r, 2500));
     const gezond = await app.ev(`(function(){
       dtcCodes = []; window._didDTCScan = true;
       return PLOnderdeel.beoordeel().map(function(r){

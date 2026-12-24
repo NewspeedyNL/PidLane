@@ -190,7 +190,7 @@
   /* stuur(cmd, ms) → Promise<string>. Standaard sendCmd; de test en de
      demo geven een eigen. */
   async function scan(stuur) {
-    stuur = stuur || (isDemo() ? demoStuur() : null);
+    stuur = stuur || (isDemo() ? demoStuur(window._demoStoring === false) : null);
     if (!stuur) {
       if (typeof sendCmd !== 'function') throw new Error('sendCmd niet beschikbaar');
       if (typeof connected !== 'undefined' && !connected) throw new Error('geen verbinding');
@@ -232,7 +232,7 @@
     return res;
   }
 
-  function demoStuur() {
+  function demoStuur(gezond) {
     var hdr = '7DF';
     var A = {
       '7E0': '59 02 FF 01 71 00 08',
@@ -240,6 +240,7 @@
       '720': '59 02 FF',
       '737': '7F 19 11'
     };
+    if (gezond) A['7E0'] = A['760'] = '59 02 FF';
     return function (cmd) {
       if (cmd === 'ATDPN') return pauze(40).then(function () { return 'A6'; });
       if (/^ATSH/.test(cmd)) { hdr = cmd.slice(4); return pauze(20).then(function () { return 'OK'; }); }

@@ -253,7 +253,7 @@ async function scanDTC(){
   if(demoMode){
     // Scenario-override: gebruik handmatig gezette DTC's als die er zijn.
     if(_scenario.enabled && _scenario.dtcs.length) dtcCodes=[..._scenario.dtcs];
-    else dtcCodes=Math.random()>.5?['P0171','P0420']:[];
+    else dtcCodes=window._demoStoring===false?[]:['P0171','P0420'];
   }
   else{
     try{ dtcCodes=await realScanDTC(); }

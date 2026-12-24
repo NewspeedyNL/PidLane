@@ -32,6 +32,7 @@ function loadDemoVehicle(key){
   try{ if(window.PidLaneEvalLog&&PidLaneEvalLog.active) log('🚫 DEMO geactiveerd tijdens evaluatie — deze sessiedata is ongeldig','err'); }catch(e){ /* stil: melding mag nooit de stroom breken */ }
   demoMode=true; connected=true; dataStable=true;
   plDemoAan();
+  _demoFoutcodes(false);
   const pids=demoPIDsForFuel(dv.brandstof);
   supportedPIDs=new Set(pids);
   activePIDs.clear(); manualPIDs.clear();
@@ -60,6 +61,7 @@ function plDemoStop(){
   try{ if(window.PLAandrijving) PLAandrijving.reset(); }catch(e){ console.warn('Demo stoppen: aandrijfstand niet gewist — de volgende auto erft hem even', e); }
   try{ resetVehicleSources(); }catch(e){ console.warn('Demo stoppen: voertuigbronnen niet geleegd — de demo-auto kan blijven doorwerken', e); }
   // De zandbak dicht: wat de demo schreef is weg, demorapporten ook.
+  _demoFoutcodes(undefined);
   try{ if(window.PLDemo) PLDemo.stop(); }catch(e){ console.warn('Demo stoppen: zandbak niet gesloten — demowaarden kunnen tot het herladen blijven staan', e); }
   // Een demo zonder login (Play-reviewer, of wie nog geen account heeft)
   // eindigt op het loginscherm, niet op een verbindscherm achter de login.
@@ -73,6 +75,16 @@ function plDemoStop(){
 }
 /* Het ene punt waar elke demo begint: direct ná demoMode=true. Zet de
    zandbak aan en zegt één keer wat dat betekent. */
+/* Wat er aan foutcodes van de vorige auto lag, hoort niet bij deze (24-12-2026).
+   Bij elke demo-auto en bij het stoppen: anders stond een storing van de demo
+   op Home bij de volgende auto. Alleen een auto met `storing` in DEMO_CARS geeft
+   codes; _demoStoring === false zegt de demo-ECU's dat hij gezond is. */
+function _demoFoutcodes(storing){
+  window._demoStoring=storing;
+  try{ if(window.PLFoutcodes && PLFoutcodes.vergeet) PLFoutcodes.vergeet(); }catch(e){ console.warn('Demo: uitlezing van de vorige auto niet gewist', e); }
+  dtcCodes=[]; window._didDTCScan=false;
+  try{ renderDTC(); }catch(e){ console.warn('Demo: foutcodelijst niet opnieuw getekend', e); }
+}
 function plDemoAan(){
   const al=!!(window.PLDemo && PLDemo.stand().aan);
   try{ if(window.PLDemo) PLDemo.start(); }catch(e){ console.warn('Demo: zandbak niet aangezet — de losse demopoorten blijven de enige bescherming', e); }
@@ -145,7 +157,7 @@ function openDemoCarChooser(){
   const eigenKaarten=eigen.map((c,i)=>c.bron==='garage'
     ? knop(`startDemoEigen(${i})`, c.icon, esc(c.naam||[c.merk,c.model].filter(Boolean).join(' ')||'Mijn voertuig'), esc([c.merk,c.model,c.year,c.brandstof].filter(Boolean).join(' · ')||'uit Mijn voertuigen'))
     : knop(`startDemoEigen(${i})`, '🚗', 'Mijn auto — '+esc(c.kenteken), 'Merk, model en brandstof uit het RDW')).join('');
-  const cards=DEMO_CARS.map((c,i)=>knop(`startDemoCar(${i})`, c.icon, `${c.merk} ${c.model} ${c.year}`, `${c.motortype} · ${c.brandstof} · gezond ✅`)).join('');
+  const cards=DEMO_CARS.map((c,i)=>knop(`startDemoCar(${i})`, c.icon, `${c.merk} ${c.model} ${c.year}`, `${c.motortype} · ${c.brandstof} · ${c.storing?'met storing 🔧':'gezond ✅'}`)).join('');
   const kop=t=>`<div style="font-size:11px;font-weight:800;color:var(--tx2);margin:4px 0 6px">${t}</div>`;
   m.innerHTML=`<div style="background:var(--sur);width:100%;max-width:560px;max-height:90vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--bd)">
@@ -190,6 +202,7 @@ function _startDemoCore(car, kent){
   try{ if(window.PidLaneEvalLog&&PidLaneEvalLog.active) log('🚫 DEMO geactiveerd tijdens evaluatie — deze sessiedata is ongeldig','err'); }catch(e){ /* stil: melding mag nooit de stroom breken */ }
   demoMode=true; connected=true; dataStable=true;
   plDemoAan();
+  _demoFoutcodes(!!(car && car.storing));
   closeConnOv();
   resetToStep1();
   setConn(true);

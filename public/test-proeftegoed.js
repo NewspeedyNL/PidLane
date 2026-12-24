@@ -8,7 +8,7 @@
 // en dan is een tweede plek die tegoed uitdeelt het grootste gat.
 //
 // De fix is niet "deel minder uit" maar "deel niets uit": het proeftegoed
-// hangt aan het account (handleKlantOnboarding in worker.js, KLANT_START_SALDO
+// hangt aan het account (handleKlantBevestig in worker.js, KLANT_START_SALDO
 // + StartTegoedGegeven) en localStorage is nog slechts een afschrift.
 //
 // DAT LEVERT EEN DERDE TOESTAND OP, en die is de kern van deze test. Naast

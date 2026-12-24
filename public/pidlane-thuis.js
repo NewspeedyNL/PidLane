@@ -218,7 +218,10 @@
     try { c.checkVandaag = !!(c.verbonden && window.PLOpstart && PLOpstart.checkVandaag()); } catch (e) { console.warn('PLThuis: dagcheck onleesbaar', e); }
     try {
       var s = window.PLFoutcodes && PLFoutcodes.staat().scan;
-      if (s && s.codes) c.foutcodes = (s.codes.bevestigd || []).length + (s.codes.permanent || []).length;
+      if (s && s.codes) {
+        // Bevestigd én permanent is één code, net als in PLFoutcodes.stoplicht().
+        c.foutcodes = new Set([].concat(s.codes.bevestigd || [], s.codes.permanent || [])).size;
+      }
     } catch (e) { console.warn('PLThuis: foutcodes onleesbaar', e); }
     var v = null;
     try { v = window.PLGarage && PLGarage.actief ? PLGarage.actief() : null; } catch (e) { console.warn('PLThuis: voertuig onleesbaar', e); }

@@ -267,10 +267,64 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 __name(safeEqual, "safeEqual");
-async function makeToken(env, user, role, label) {
+// Het sessietoken hangt aan het wachtwoord (24-12-2026). Tot dan bleef een
+// oude sessie na een nieuw wachtwoord tot twaalf uur geldig, ook na herstel van
+// een gekaapt account. `w` is een merk van de PassHash; verandert die, dan klopt
+// het merk niet meer. Geen nieuwe kolom, en de hash zelf staat niet in het token.
+async function sessieMerk(env, passHash) {
+  return (await hmacSign(env.SESSION_SECRET, "wachtwoord:" + String(passHash || ""))).slice(0, 22);
+}
+__name(sessieMerk, "sessieMerk");
+var SESSIE_CACHE_MS = 3e4;
+var _sessieStand = /* @__PURE__ */ new Map();
+// Wat er nú bij dit account hoort: {w, r}, of null als het weg of uit is.
+async function sessieStand(env, p) {
+  if (p.r === "klant") {
+    const rec = await klantZoek(env, p.u);
+    return rec ? { w: await sessieMerk(env, (rec.fields || {}).PassHash), r: "klant" } : null;
+  }
+  let vast = {};
+  try { vast = JSON.parse(env.USERS_JSON || "{}"); } catch (_) { /* stil: USERS_JSON leeg of kapot, dan telt alleen de tabel, zoals in allUsers() */ }
+  let acc = vast[p.u] ? { hash: vast[p.u].passHash, r: vast[p.u].role } : null;
+  if (!acc) {
+    // Niet via gebruikersLijst(): die geeft bij een storing een lege lijst, en
+    // dan zou een haperende D1 al het personeel uitloggen.
+    const rec = (await atAlle(env, "gebruikers")).find((x) => String((x.fields || {}).User || "").trim() === p.u);
+    const f = rec && rec.fields || {};
+    if (!rec || f.Active === false) return null;
+    acc = { hash: String(f.PassHash || "").trim().toLowerCase(), r: String(f.Role || "user").trim() };
+  }
+  return { w: await sessieMerk(env, acc.hash), r: acc.r || "user" };
+}
+__name(sessieStand, "sessieStand");
+// Een halve minuut onthouden per isolate: telemetrie komt vele keren per minuut.
+// Klopt het merk niet met wat er onthouden is, dan eerst vers lezen; anders zou
+// een net gewijzigd wachtwoord het NIEUWE token weigeren.
+async function sessieGeldig(env, p) {
+  if (!env.LOGDB) return true;
+  const sleutel = p.r + ":" + String(p.u).toLowerCase();
+  const past = /* @__PURE__ */ __name((s) => !!s && s.w === p.w && s.r === p.r, "past");
+  const oud = _sessieStand.get(sleutel);
+  if (oud && Date.now() - oud.t < SESSIE_CACHE_MS && past(oud.stand)) return true;
+  try {
+    const stand = await sessieStand(env, p);
+    if (_sessieStand.size > 5e3) _sessieStand.clear();
+    _sessieStand.set(sleutel, { t: Date.now(), stand });
+    return past(stand);
+  } catch (e) {
+    // De handtekening en de einddatum kloppen al. Een storing in D1 hoort niet
+    // iedereen uit te loggen; wat D1 nodig heeft faalt daarna vanzelf.
+    console.error("[auth] sessie niet na te kijken voor rol " + p.r + ", token blijft geldig :: " + String(e && e.message || e));
+    return true;
+  }
+}
+__name(sessieGeldig, "sessieGeldig");
+async function makeToken(env, user, role, label, passHash) {
   const ttl = Number(env.TOKEN_TTL_HOURS || 12) * 3600;
   const exp = Math.floor(Date.now() / 1e3) + ttl;
-  const payload = b64url(_enc.encode(JSON.stringify({ u: user, r: role, l: label, exp })));
+  const inhoud = { u: user, r: role, l: label, exp };
+  if (passHash) inhoud.w = await sessieMerk(env, passHash);
+  const payload = b64url(_enc.encode(JSON.stringify(inhoud)));
   const sig = await hmacSign(env.SESSION_SECRET, payload);
   return { token: `${payload}.${sig}`, exp, user, role, label };
 }
@@ -290,6 +344,8 @@ async function verifyToken(env, token) {
     if (!safeEqual(sig, await hmacSign(env.SESSION_SECRET, payload))) return null;
     const p = JSON.parse(b64urlToString(payload));
     if (!p.exp || Math.floor(Date.now() / 1e3) >= p.exp) return null;
+    // Een token zonder merk is van vóór 24-12-2026 en verloopt vanzelf.
+    if (p.w && !await sessieGeldig(env, p)) return null;
     return p;
   } catch (_) {
     return null;
@@ -409,14 +465,17 @@ async function allUsers(env) {
 }
 __name(allUsers, "allUsers");
 async function herhashGebruiker(env, recId, pass) {
-  if (!recId) return;
+  if (!recId) return null;
   // Faalt dit, dan blijft het account op het oude (legacy) hashformaat staan
   // en probeert de volgende inlog het gewoon opnieuw — niet catastrofaal.
   // Maar blijft het telkens mislukken, dan wil je dat weten.
   try {
-    await atPatch(env, "gebruikers", recId, { PassHash: await hashPassword(pass, env) });
+    const hash = await hashPassword(pass, env);
+    await atPatch(env, "gebruikers", recId, { PassHash: hash });
+    return hash;
   } catch (e) {
     try { console.error("[auth] herhashen gaf een fout voor " + recId + " :: " + String(e && e.message || e)); } catch (_) { /* stil: melden mag de stroom nooit breken */ }
+    return null;
   }
 }
 __name(herhashGebruiker, "herhashGebruiker");
@@ -451,12 +510,11 @@ async function handleLogin(request, env, ctx) {
     await new Promise((r) => setTimeout(r, 500));
     return json({ error: "invalid_credentials" }, 401);
   }
-  if (res.legacy && acc._id) {
-    const job = herhashGebruiker(env, acc._id, pass);
-    if (ctx && ctx.waitUntil) ctx.waitUntil(job);
-    else await job;
-  }
-  const t = await makeToken(env, key, acc.role || "user", acc.label || key);
+  // Afwachten en niet in waitUntil: het token draagt een merk van de hash, en
+  // dat moet de hash zijn die er na het herhashen staat.
+  let hash = acc.passHash;
+  if (res.legacy && acc._id) hash = await herhashGebruiker(env, acc._id, pass) || hash;
+  const t = await makeToken(env, key, acc.role || "user", acc.label || key, hash);
   return json(t, 200);
 }
 __name(handleLogin, "handleLogin");
@@ -489,8 +547,8 @@ function tegoedTarief(env) {
     return Number.isFinite(v) && v >= 0 ? v : standaard;
   }, "g");
   return {
-    per1kIn: g("CREDIT_PER_1K_IN", 0.7),
-    per1kUit: g("CREDIT_PER_1K_UIT", 3.5),
+    per1kIn: g("CREDIT_PER_1K_IN", 0.35),
+    per1kUit: g("CREDIT_PER_1K_UIT", 1.75),
     min: Math.max(1, Math.round(g("CREDIT_MIN", 1)))
   };
 }
@@ -774,15 +832,25 @@ async function handleMessages(request, env, ctx) {
             // voor dit specifieke geval.
             try { console.error("[tegoed] verbruik niet af te lezen voor " + session.u + " :: " + String(e && e.message || e)); } catch (_) { /* stil: melden mag de stroom nooit breken */ }
           }
-          const saldoNa = Math.max(0, saldoVoor - kosten);
+          // Opnieuw lezen vlak vóór het schrijven (24-12-2026). De AI-call duurt
+          // soms langer dan het slot geldt; dan heeft een ander intussen
+          // geschreven, en saldoVoor van vóór de call zou dat overschrijven.
+          let saldoVers = saldoVoor;
+          try {
+            const vers = await klantZoek(env, session.u);
+            if (vers && vers.fields) saldoVers = Number(vers.fields.Saldo || 0);
+          } catch (e) {
+            console.error("[tegoed] saldo niet opnieuw te lezen voor " + session.u + ", verder met het saldo van vóór de call :: " + String(e && e.message || e));
+          }
+          const saldoNa = Math.max(0, saldoVers - kosten);
           // Wat er WERKELIJK af ging, en dat is niet altijd `kosten`: staat er
           // 3 op de teller en kost de call er 10, dan kapt saldoNa af op 0 en
           // gaat er 3 af. Zou het kasboek hier -10 noteren, dan telt de kolom
           // niet meer op tegen SaldoNa en is de eerste vraag die je er ooit
           // aan stelt meteen fout beantwoord.
-          const afgeboekt = saldoVoor - saldoNa;
+          const afgeboekt = saldoVers - saldoNa;
           const tekort = afgeboekt < kosten
-            ? ` — kosten waren ${kosten}, saldo stond op ${saldoVoor} en is afgekapt op 0`
+            ? ` — kosten waren ${kosten}, saldo stond op ${saldoVers} en is afgekapt op 0`
             : "";
           const meting = {
             klant: session.u, soort: "ai-call", model,
@@ -799,12 +867,12 @@ async function handleMessages(request, env, ctx) {
             } catch (_) {
               /* stil: melden mag de stroom nooit breken */
             }
-            kop["X-PidLane-Saldo"] = String(saldoVoor);
+            kop["X-PidLane-Saldo"] = String(saldoVers);
             // Credits 0 en niet -kosten: er is niets van het saldo af gegaan.
             // Dit is de regel waar het kasboek voor gebouwd is — AI verbruikt,
             // saldo onaangeroerd — dus de reden gaat mee.
             kasboek = {
-              ...meting, credits: 0, saldoNa: saldoVoor,
+              ...meting, credits: 0, saldoNa: saldoVers,
               details: `afboeken van ${kosten} credits MISLUKT, AI wel verbruikt${voor} :: ` + String(e && e.message || e)
             };
           }
@@ -2066,6 +2134,8 @@ async function atPatch(env, sleutel, id, fields) {
       .bind(...namen.map((v) => d1Naar(def.velden[v], fields[v], v)), String(id)).run();
     if (!r || !r.meta || !r.meta.changes) throw new Error(`d1_niet_gevonden_${def.d1}_${id}`);
   }
+  // Nieuw wachtwoord, andere rol of uitgezet: niet wachten tot de cache verloopt.
+  if (sleutel === "gebruikers" || "PassHash" in (fields || {})) _sessieStand.clear();
   return atHaal(env, sleutel, id);
 }
 __name(atPatch, "atPatch");
@@ -2083,6 +2153,7 @@ __name(atMaak, "atMaak");
 async function atWis(env, sleutel, id) {
   const { db, def } = await d1Tabel(env, sleutel);
   const r = await db.prepare(`DELETE FROM ${def.d1} WHERE id = ?`).bind(String(id)).run();
+  _sessieStand.clear();   // een gewist account verliest zijn sessie meteen
   return !!(r && r.meta && r.meta.changes);
 }
 __name(atWis, "atWis");
@@ -2441,7 +2512,7 @@ __name(saldoStub, "saldoStub");
 // klantZoek() te doen zodra hij binnen is: dat is de eigenlijke
 // racebeveiliging, niet het slot op zich. VIJF plekken gebruiken dit, en dat
 // zijn alle plekken die Saldo schrijven: handleMessages (AI-afboeking),
-// handleCreditsRedeem (activatiecode), handleKlantOnboarding (proeftegoed) en
+// handleCreditsRedeem (activatiecode), handleKlantBevestig (proeftegoed) en
 // handleAdminKlantenPost met de acties "bijboeken" en "update". Die laatste
 // twee gingen er buitenom tot 02-09-2026 (#82) respectievelijk 03-09-2026
 // (#93); komt er ooit een zesde schrijver bij, dan hoort hij hier ook door —
@@ -2456,16 +2527,17 @@ __name(saldoStub, "saldoStub");
 async function metSaldoSlot(env, email, fn) {
   if (!env.REMOTE_SESSION) throw new Error("geen REMOTE_SESSION-binding — saldo kan niet veilig gemuteerd worden");
   const slot = saldoStub(env, email);
-  const grendel = await slot.fetch("https://do/saldo-lock", { method: "POST" });
+  const wie = crypto.randomUUID();
+  const grendel = await slot.fetch("https://do/saldo-lock", { method: "POST", headers: { "X-Slot": wie } });
   if (!grendel.ok) return { bezet: true, result: void 0 };
   try {
     const result = await fn();
     return { bezet: false, result };
   } finally {
     try {
-      await slot.fetch("https://do/saldo-unlock", { method: "POST" });
+      await slot.fetch("https://do/saldo-unlock", { method: "POST", headers: { "X-Slot": wie } });
     } catch (_) {
-      /* stil: lukt het loslaten niet, dan verloopt het slot vanzelf na 30s (zie metSaldoSlot) */
+      /* stil: lukt het loslaten niet, dan verloopt het slot vanzelf na 120 s (zie saldo-lock in de DO) */
     }
   }
 }
@@ -2631,22 +2703,31 @@ var RemoteSessionDO = class {
   // Gedeelde implementatie achter redeem-lock/-unlock EN saldo-lock/-unlock:
   // één instance per beschermde entiteit (zie redeemStub/saldoStub) maakt dit
   // veilig generiek te maken over de sleutel en hoe lang een slot geldig blijft.
-  async _lock(key, staleMs) {
+  // `wie` is de eigenaar (24-12-2026). Zonder eigenaar gaf een verzoek dat
+  // langer duurde dan staleMs bij het afronden het slot van zijn OPVOLGER vrij,
+  // en kon een derde naast die opvolger naar binnen.
+  async _lock(key, staleMs, wie = "") {
     const nu = Date.now();
     let gelukt = false;
     await this.ctx.blockConcurrencyWhile(async () => {
-      const cur = Number(await this.ctx.storage.get(key)) || 0;
+      const oud = await this.ctx.storage.get(key);
+      // Een kaal getal is een slot van vóór 24-12-2026.
+      const cur = Number(oud && typeof oud === "object" ? oud.t : oud) || 0;
       // Een slot ouder dan staleMs is een restant van een verzoek dat
       // halverwege is gesneuveld (Worker herstart, netwerkfout); dat mag
       // verlopen in plaats van de entiteit voorgoed op slot te zetten.
       if (cur && nu - cur < staleMs) return;
-      await this.ctx.storage.put(key, nu);
+      await this.ctx.storage.put(key, { t: nu, wie });
       gelukt = true;
     });
     return gelukt;
   }
-  async _unlock(key) {
-    await this.ctx.storage.delete(key);
+  async _unlock(key, wie = "") {
+    await this.ctx.blockConcurrencyWhile(async () => {
+      const cur = await this.ctx.storage.get(key);
+      if (cur && typeof cur === "object" && cur.wie !== wie) return;
+      await this.ctx.storage.delete(key);
+    });
   }
   async fetch(request) {
     if (request.headers.get("Upgrade") === "websocket") return this.handleConnect(request);
@@ -2729,11 +2810,11 @@ var RemoteSessionDO = class {
     // Airtable werken zoals je gewend bent, en blokkeert een afgebroken
     // verzoek een code niet voorgoed.
     if (op === "redeem-lock") {
-      const gelukt = await this._lock("redeemLock", 3e4);
+      const gelukt = await this._lock("redeemLock", 3e4, request.headers.get("X-Slot") || "");
       return Response.json({ ok: gelukt }, { status: gelukt ? 200 : 409 });
     }
     if (op === "redeem-unlock") {
-      await this._unlock("redeemLock");
+      await this._unlock("redeemLock", request.headers.get("X-Slot") || "");
       return Response.json({ ok: true });
     }
     // Zelfde soort kortstondig slot, nu rond Saldo lezen-en-terugschrijven.
@@ -2748,11 +2829,11 @@ var RemoteSessionDO = class {
     // max_tokens=8192 tientallen seconden duren en het slot moet daar
     // overheen blijven staan.
     if (op === "saldo-lock") {
-      const gelukt = await this._lock("saldoLock", 12e4);
+      const gelukt = await this._lock("saldoLock", 12e4, request.headers.get("X-Slot") || "");
       return Response.json({ ok: gelukt }, { status: gelukt ? 200 : 409 });
     }
     if (op === "saldo-unlock") {
-      await this._unlock("saldoLock");
+      await this._unlock("saldoLock", request.headers.get("X-Slot") || "");
       return Response.json({ ok: true });
     }
     if (op === "code-put") {
@@ -3262,6 +3343,7 @@ async function handleCreditsRedeem(request, env, ctx) {
     return json({ ok: false, error: "Inwisselen kan nu even niet. Probeer het zo opnieuw." }, 503);
 
   let slot = null;
+  const slotWie = crypto.randomUUID();   // eigenaar van het slot, zie _lock()
   try {
     // 1. Code opzoeken
     let rec;
@@ -3300,7 +3382,7 @@ async function handleCreditsRedeem(request, env, ctx) {
 
     // 2. Claimen met unieke stempel
     slot = redeemStub(env, code);
-    const grendel = await slot.fetch("https://do/redeem-lock", { method: "POST" });
+    const grendel = await slot.fetch("https://do/redeem-lock", { method: "POST", headers: { "X-Slot": slotWie } });
     if (!grendel.ok) {
       slot = null;
       return json({ ok: false, error: "Deze code wordt op dit moment al ingewisseld." }, 409);
@@ -3403,7 +3485,7 @@ async function handleCreditsRedeem(request, env, ctx) {
     // code nooit permanent op slot komt te staan.
     if (slot) {
       try {
-        await slot.fetch("https://do/redeem-unlock", { method: "POST" });
+        await slot.fetch("https://do/redeem-unlock", { method: "POST", headers: { "X-Slot": slotWie } });
       } catch (_) {
         /* stil: lukt het loslaten niet, dan verloopt het slot vanzelf na 30s (zie hierboven) */
       }
@@ -3614,11 +3696,12 @@ async function handleKlantRegistreer(request, env, ctx) {
       return json({ ok: false, error: "Dit e-mailadres is al geregistreerd." }, 409);
 
     const nu = new Date().toISOString();
+    const hash = await hashPassword(pass, env);
     let rec;
     try {
       rec = await atMaak(env, "klanten", {
         Email: email,
-        PassHash: await hashPassword(pass, env),
+        PassHash: hash,
         Naam: naam,
         // Nog geen tegoed: dat wordt uitgekeerd via /klant/onboarding,
         // pas nadat de klant de akkoorden heeft gegeven.
@@ -3647,7 +3730,7 @@ async function handleKlantRegistreer(request, env, ctx) {
       try { uitnodiging = await uitnodigKoppel(env, email, body.uitnodiging); }
       catch (e) { console.error("[uitnodiging] koppelen bij registreren mislukt :: " + String(e && e.message || e)); uitnodiging = { gekoppeld: false, reden: "tijdelijk niet te koppelen" }; }
     }
-    const t = await makeToken(env, email, "klant", naam || email);
+    const t = await makeToken(env, email, "klant", naam || email, hash);
     return json({ ok: true, ...t, klant: klantPubliek(rec), uitnodiging }, 201);
   } catch (e) {
     return klantFout(e, "Registratie mislukt.");
@@ -3765,10 +3848,19 @@ async function handleKlantLogin(request, env, ctx) {
     if (bezwaar) return json({ ok: false, code: bezwaar.code, error: bezwaar.bericht }, bezwaar.status);
 
     // Oude hash tegengekomen? Stilletjes omzetten naar PBKDF2.
-    const werk = [];
-    if (res.legacy) werk.push(klantPatch(env, rec.id, { PassHash: await hashPassword(pass, env) }));
-    werk.push(klantPatch(env, rec.id, { LaatsteLogin: new Date().toISOString() }));
-    const job = Promise.all(werk).catch(() => {});
+    // Afgewacht, want het token draagt een merk van de hash die er straks staat.
+    let hash = f.PassHash;
+    if (res.legacy) {
+      try {
+        const nieuw = await hashPassword(pass, env);
+        await klantPatch(env, rec.id, { PassHash: nieuw });
+        hash = nieuw;
+      } catch (e) {
+        console.error("[klant] herhashen mislukt, het oude formaat blijft staan :: " + String(e && e.message || e));
+      }
+    }
+    const job = klantPatch(env, rec.id, { LaatsteLogin: new Date().toISOString() })
+      .catch((e) => console.error("[klant] laatste login niet bewaard :: " + String(e && e.message || e)));
     if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
 
     // Schone start (29-10-2026): een testaccount begint bij elke login leeg.
@@ -3776,7 +3868,7 @@ async function handleKlantLogin(request, env, ctx) {
     // voertuigen meteen na de login, en mag dan niets van de vorige keer zien.
     if (f.SchoneStart === true) await klantSchoneStart(env, email);
 
-    const t = await makeToken(env, email, "klant", f.Naam || email);
+    const t = await makeToken(env, email, "klant", f.Naam || email, hash);
     return json({ ok: true, ...t, klant: klantPubliek(rec) });
   } catch (e) {
     return klantFout(e, "Inloggen mislukt.");
@@ -3825,12 +3917,15 @@ async function handleKlantWachtwoord(request, env) {
       return json({ ok: false, error: "Huidig wachtwoord klopt niet." }, 401);
     }
     // Openstaand herstelverzoek vervalt bij een geslaagde wijziging.
+    const hash = await hashPassword(nieuw, env);
     await klantPatch(env, rec.id, {
-      PassHash: await hashPassword(nieuw, env),
+      PassHash: hash,
       ResetToken: "",
       ResetVerloopt: null
     });
-    return json({ ok: true });
+    // Elke andere sessie vervalt; dit toestel krijgt een nieuw token mee.
+    const t = await makeToken(env, p.u, "klant", p.l || p.u, hash);
+    return json({ ok: true, ...t });
   } catch (e) {
     return klantFout(e, "Wijzigen mislukt.");
   }
@@ -3912,7 +4007,7 @@ __name(handleKlantResetAanvraag, "handleKlantResetAanvraag");
 // Verstuurt via een REST-mailprovider (standaard Resend-formaat). Instelbaar
 // met MAIL_API_URL, MAIL_API_KEY en MAIL_FROM. Geen provider = geen herstel
 // per mail; gebruik dan /klant/admin-wachtwoord als noodklep.
-async function klantMailVersturen(env, email, link) {
+async function klantMailVersturen(env, email, link, bericht) {
   try {
     const url = env.MAIL_API_URL || "https://api.resend.com/emails";
     const r = await fetch(url, {
@@ -3924,8 +4019,8 @@ async function klantMailVersturen(env, email, link) {
       body: JSON.stringify({
         from: env.MAIL_FROM,
         to: [email],
-        subject: "Nieuw wachtwoord instellen voor PidLane",
-        text:
+        subject: bericht ? bericht.onderwerp : "Nieuw wachtwoord instellen voor PidLane",
+        text: bericht ? bericht.tekst :
           "Je hebt gevraagd om je PidLane-wachtwoord opnieuw in te stellen.\n\n" +
           link + "\n\n" +
           "Deze link verloopt over een uur en werkt eenmalig.\n" +
@@ -5629,51 +5724,133 @@ async function handleKlantOnboarding(request, env, ctx) {
     const akkoorden = ["survey", "anondata"];
     if (b.nieuwsbrief === true) akkoorden.push("nieuwsbrief");
 
-    // Leest en telt op bij Saldo, dus door hetzelfde slot als handleMessages
-    // en handleCreditsRedeem: zonder slot kon deze eenmalige welkomstbonus
-    // een gelijktijdige AI-afboeking of code-inwisseling overschrijven.
-    const uitkomst = await metSaldoSlot(env, p.u, async () => {
-      const rec = await klantZoek(env, p.u);
-      if (!rec) return { status: 404, body: { ok: false, error: "Account niet gevonden." } };
-      const f = rec.fields || {};
-      const alGehad = f.StartTegoedGegeven === true;
-      const bedrag = Math.max(0, Math.round(Number(env.KLANT_START_SALDO || 20)));
-      const huidig = Number(f.Saldo || 0);
-      const nieuw = alGehad ? huidig : huidig + bedrag;
-
-      await klantPatch(env, rec.id, {
-        Akkoorden: akkoorden,
-        AkkoordOp: new Date().toISOString(),
-        StartTegoedGegeven: true,
-        Saldo: nieuw
-      });
-
-      return { status: 200, body: { ok: true, saldo: nieuw, toegekend: alGehad ? 0 : bedrag, akkoorden } };
-    });
-    if (uitkomst.bezet)
-      return json({ ok: false, error: "Je keuzes worden al vastgelegd. Probeer het over een paar seconden opnieuw." }, 409);
-    const res = uitkomst.result;
-    // Alleen als er werkelijk iets is toegekend. Een tweede onboarding van
-    // hetzelfde account raakt het saldo niet — StartTegoedGegeven staat dan al
-    // aan — en hoort dus geen regel op te leveren; anders vult de tabel zich
-    // met mutaties van 0 en wordt juist de kolom die je wilt optellen
-    // onleesbaar.
-    //
-    // Er is hier géén mislukte-mutatieregel zoals bij de AI-call en de
-    // activatiecode. Daar was er iets verbruikt terwijl het saldo stil bleef
-    // staan; hier is het toekennen zelf de mutatie, dus mislukt de patch, dan
-    // is er niets gebeurd en valt er ook niets recht te zetten.
-    if (res && res.body && res.body.ok && Number(res.body.toegekend) > 0)
-      await tegoedLog(env, ctx, {
-        klant: p.u, soort: "proeftegoed", credits: Number(res.body.toegekend),
-        saldoNa: Number(res.body.saldo), details: "welkomsttegoed bij onboarding"
-      });
-    return json(res.body, res.status);
+    const rec = await klantZoek(env, p.u);
+    if (!rec) return json({ ok: false, error: "Account niet gevonden." }, 404);
+    const f = rec.fields || {};
+    // Het saldo blijft hier buiten: het proeftegoed komt sinds 24-12-2026 pas
+    // na de klik in de bevestigingsmail (handleKlantBevestig hieronder).
+    await klantPatch(env, rec.id, { Akkoorden: akkoorden, AkkoordOp: new Date().toISOString() });
+    const uit = { ok: true, saldo: Number(f.Saldo || 0), toegekend: 0, akkoorden };
+    if (f.StartTegoedGegeven !== true) uit.bevestigMail = (await klantBevestigMail(env, rec)).ok;
+    return json(uit);
   } catch (e) {
     return klantFout(e, "Vastleggen van je keuzes mislukte.");
   }
 }
 __name(handleKlantOnboarding, "handleKlantOnboarding");
+
+// ── Proeftegoed na e-mailbevestiging (24-12-2026) ───────────────────
+// Het proeftegoed is ruim genoeg om de app te leren kennen (KLANT_START_SALDO,
+// standaard 60), en dan is een verzonnen adres geen gratis AI meer waard.
+//
+// De link draagt alles zelf: recordId.verloopt.handtekening. Geen kolom en geen
+// rij erbij. Hij werkt ook zonder login (de mail wordt vaak in een andere
+// browser geopend dan de app) en meer dan één keer, want de vlag
+// StartTegoedGegeven op het ACCOUNT is de grendel. Het adres zit in de
+// handtekening: wijzigt dat, dan vervalt de link.
+var KLANT_START_SALDO_STANDAARD = 60;
+var BEVESTIG_DAGEN = 7;
+function klantStartSaldo(env) {
+  const v = Math.round(Number(env.KLANT_START_SALDO || KLANT_START_SALDO_STANDAARD));
+  return Number.isFinite(v) ? Math.max(0, v) : KLANT_START_SALDO_STANDAARD;
+}
+__name(klantStartSaldo, "klantStartSaldo");
+function bevestigTeken(env, id, exp, email) {
+  return hmacSign(env.SESSION_SECRET, "bevestig:" + id + ":" + exp + ":" + String(email || "").trim().toLowerCase());
+}
+__name(bevestigTeken, "bevestigTeken");
+async function klantBevestigMail(env, rec) {
+  const email = String((rec.fields || {}).Email || "").trim();
+  if (!env.MAIL_API_KEY || !env.MAIL_FROM) {
+    console.error("[klant] bevestigingsmail niet verstuurd: MAIL_API_KEY of MAIL_FROM ontbreekt");
+    return { ok: false, code: "mail_not_configured" };
+  }
+  // Per account, over beide routes heen: anders is dit een manier om iemands
+  // mailbox vol te gooien.
+  const rl = await rateLimit(env, "klant-bevestig-mail", email.toLowerCase(), { limit: 3, windowMs: 36e5 }, true);
+  if (rl.limited) return { ok: false, code: "te_vaak", rl };
+  const exp = Date.now() + BEVESTIG_DAGEN * 864e5;
+  const basis = String(env.APP_BASE_URL || "https://app.pidlane.nl").replace(/\/+$/, "");
+  const link = `${basis}/?bevestig=${rec.id}.${exp}.${await bevestigTeken(env, rec.id, exp, email)}`;
+  return await klantMailVersturen(env, email, link, {
+    onderwerp: "Bevestig je e-mailadres voor PidLane",
+    tekst:
+      "Welkom bij PidLane.\n\n" +
+      "Bevestig je e-mailadres, dan staan er " + klantStartSaldo(env) + " tokens voor je klaar:\n\n" +
+      link + "\n\n" +
+      "Deze link verloopt over " + BEVESTIG_DAGEN + " dagen.\n" +
+      "Heb je geen account aangemaakt, dan hoef je niets te doen.\n"
+  });
+}
+__name(klantBevestigMail, "klantBevestigMail");
+// ── POST /klant/bevestig-aanvraag  (ingelogd) — de mail opnieuw ─────
+async function handleKlantBevestigAanvraag(request, env) {
+  const p = await klantAuth(request, env);
+  if (!p) return json({ ok: false, error: "Niet ingelogd." }, 401);
+  if (!env.LOGDB) return json({ ok: false, error: "no_logdb" }, 500);
+  try {
+    const rec = await klantZoek(env, p.u);
+    if (!rec) return json({ ok: false, error: "Account niet gevonden." }, 404);
+    if ((rec.fields || {}).StartTegoedGegeven === true) return json({ ok: true, al: true });
+    const m = await klantBevestigMail(env, rec);
+    if (m.rl) return rateLimitResponse(m.rl);
+    if (!m.ok) return json({ ok: false, error: "De mail kon niet verstuurd worden. Probeer het later opnieuw." }, 502);
+    return json({ ok: true });
+  } catch (e) {
+    return klantFout(e, "Versturen mislukt.");
+  }
+}
+__name(handleKlantBevestigAanvraag, "handleKlantBevestigAanvraag");
+// ── POST /klant/bevestig  { token } ─────────────────────────────────
+// Een POST vanuit de app en geen GET: mailscanners openen elke link vooraf.
+async function handleKlantBevestig(request, env, ctx) {
+  if (!env.SESSION_SECRET) return json({ ok: false, error: "no_session_secret" }, 500);
+  if (!env.LOGDB) return json({ ok: false, error: "no_logdb" }, 500);
+  const ip = request.headers.get("CF-Connecting-IP") || "onbekend";
+  const rl = await rateLimit(env, "klant-bevestig", ip, { limit: 20, windowMs: 36e5 }, true);
+  if (rl.limited) return rateLimitResponse(rl);
+  let b = {};
+  try { b = await request.json(); } catch (e) { /* stil: kapotte of ontbrekende JSON-body — b blijft {}, het token hieronder weigert */ }
+  const ongeldig = () => json({ ok: false, error: "Deze link is ongeldig of verlopen. Vraag in de app een nieuwe aan." }, 400);
+  const m = /^([A-Za-z0-9]{6,40})\.(\d{13})\.([A-Za-z0-9_-]{43})$/.exec(String(b.token || ""));
+  if (!m || Date.now() > Number(m[2])) return ongeldig();
+  try {
+    const eerst = await atHaal(env, "klanten", m[1]);
+    const email = eerst && (eerst.fields || {}).Email;
+    if (!email || !safeEqual(m[3], await bevestigTeken(env, m[1], m[2], email))) return ongeldig();
+    // Leest en telt op bij Saldo, dus door hetzelfde slot als handleMessages en
+    // handleCreditsRedeem. Binnen het slot opnieuw lezen: dubbel tikken op de
+    // link mag geen twee keer tegoed geven.
+    const uitkomst = await metSaldoSlot(env, String(email).trim().toLowerCase(), async () => {
+      const rec = await klantZoek(env, email);
+      if (!rec) return { status: 404, body: { ok: false, error: "Account niet gevonden." } };
+      const f = rec.fields || {};
+      const bezwaar = klantToegangProbleem(f);
+      if (bezwaar) return { status: bezwaar.status, body: { ok: false, code: bezwaar.code, error: bezwaar.bericht } };
+      const alGehad = f.StartTegoedGegeven === true;
+      const huidig = Number(f.Saldo || 0);
+      if (alGehad) return { status: 200, body: { ok: true, saldo: huidig, toegekend: 0 } };
+      const bedrag = klantStartSaldo(env);
+      await klantPatch(env, rec.id, { StartTegoedGegeven: true, Saldo: huidig + bedrag });
+      return { status: 200, body: { ok: true, saldo: huidig + bedrag, toegekend: bedrag } };
+    });
+    if (uitkomst.bezet)
+      return json({ ok: false, error: "Je tegoed is even in gebruik. Probeer het over een paar seconden opnieuw." }, 409);
+    const res = uitkomst.result;
+    // Alleen als er werkelijk iets is toegekend: een regel met 0 maakt de kolom
+    // die je wilt optellen onleesbaar.
+    if (res.body.ok && res.body.toegekend > 0)
+      await tegoedLog(env, ctx, {
+        klant: String(email).trim().toLowerCase(), soort: "proeftegoed", credits: res.body.toegekend,
+        saldoNa: res.body.saldo, details: "welkomsttegoed na e-mailbevestiging"
+      });
+    // Geen saldo naar buiten: wie de link heeft, hoeft niet ingelogd te zijn.
+    return json(res.body.ok ? { ok: true, toegekend: res.body.toegekend } : res.body, res.status);
+  } catch (e) {
+    return klantFout(e, "Bevestigen mislukt.");
+  }
+}
+__name(handleKlantBevestig, "handleKlantBevestig");
 
 // ── POST /klant/verwijder  { pass } ─────────────────────────────────
 // Het recht op verwijdering uit de AVG, en tegelijk de knop die Google Play
@@ -7647,8 +7824,8 @@ __name(logRondeOpruimen, "logRondeOpruimen");
 // de eerste auto van de vriend die nog niet eerder bij PidLane bekend was:
 //   • de vriend: UITNODIG.vriend credits, bovenop het welkomsttegoed;
 //   • de uitnodiger: UITNODIG.uitnodiger credits, hoogstens UITNODIG.max keer.
-// WAAROM NIET BIJ HET REGISTREREN. Het e-mailadres wordt niet geverifieerd:
-// tien nepaccounts zijn dan tien keer gratis tegoed. Een auto die nog nooit
+// WAAROM NIET BIJ HET REGISTREREN. Dit tegoed hangt niet
+// aan de e-mailbevestiging: tien nepaccounts zijn dan tien keer gratis tegoed. Een auto die nog nooit
 // verbond is veel lastiger na te maken. Wat telt als "nieuw":
 //   • het pseudoniem staat niet bij een ándere klant in kp_voertuig;
 //   • er is geen verbindprofiel van vóór de aanmelding, en wél een van erna
@@ -7983,6 +8160,10 @@ var worker_default = {
         return lockOrigin(request, await handleKlantLogin(request, env, ctx));
       if (url.pathname === "/klant/onboarding" && request.method === "POST")
         return lockOrigin(request, await handleKlantOnboarding(request, env, ctx));
+      if (url.pathname === "/klant/bevestig" && request.method === "POST")
+        return lockOrigin(request, await handleKlantBevestig(request, env, ctx));
+      if (url.pathname === "/klant/bevestig-aanvraag" && request.method === "POST")
+        return lockOrigin(request, await handleKlantBevestigAanvraag(request, env));
       if (url.pathname === "/klant/mij" && request.method === "GET")
         return lockOrigin(request, await handleKlantMij(request, env));
       if (url.pathname === "/klant/verwijder" && request.method === "POST")

@@ -399,7 +399,7 @@ MUTATIES=(
 # de klant zijn analyse. De laatste twee bewaken de leeskant: een boek dat je
 # vanaf de beheerpagina kunt bijstellen bewijst alleen nog wat erin staat.
 "worker.js@@credits: -afgeboekt, saldoNa, details: \"analyse afgeboekt\" + voor + tekort@@credits: -kosten, saldoNa, details: \"analyse afgeboekt\" + voor + tekort@@test-kasboek.js@@het kasboek boekt de volle prijs terwijl er minder van het saldo af ging (#83)"
-"worker.js@@credits: 0, saldoNa: saldoVoor,@@credits: -kosten, saldoNa: saldoVoor,@@test-kasboek.js@@een mislukte afboeking wordt geboekt alsof hij gelukt is (#83)"
+"worker.js@@credits: 0, saldoNa: saldoVers,@@credits: -kosten, saldoNa: saldoVers,@@test-kasboek.js@@een mislukte afboeking wordt geboekt alsof hij gelukt is (#83)"
 "worker.js@@if (na !== null) velden.SaldoNa = na;@@velden.SaldoNa = na || 0;@@test-kasboek.js@@een onbekend saldo komt als 0 in het kasboek en leest later als een leeg account (#83)"
 "worker.js@@  async obdb_bestand(c, b) {\n    const repo = String(b.repo || \"\");\n    if (!/^[A-Za-z0-9][A-Za-z0-9-]{1,60}$/.test(repo)) return@@  async obdb_bestand(c, b) {\n    const repo = String(b.repo || \"\");\n    if (false) return@@test-klantplatform.js@@een OBDb-naam met / of .. gaat ongezien het net op, naar een ander pad op GitHub (#526)"
 "worker.js@@  async obdb_steun(c, b) {\n    const repo = String(b.repo || \"\");\n    if (!/^[A-Za-z0-9][A-Za-z0-9-]{1,60}$/.test(repo)) return@@  async obdb_steun(c, b) {\n    const repo = String(b.repo || \"\");\n    if (false) return@@test-klantplatform.js@@obdb_steun met een naam met / of .. gaat ongezien het net op (#670)"
@@ -416,7 +416,8 @@ MUTATIES=(
 "worker.js@@            kasboek: r.ok ? aiVerbruikRegel(session.u, text, rol, \"tegoed uit\") : null@@            kasboek: null@@test-kasboek.js@@tegoed uit laat weer geen spoor na in het kasboek (#526)"
 "worker.js@@    } catch (e) {\n      try {\n        console.error(\"[kasboek] regel niet weggeschreven :: \" + String(e && e.message || e));\n      } catch (_) { /* stil: melden mag de stroom nooit breken */ }\n    }\n  })();@@    } catch (e) {\n      throw e;\n    }\n  })();@@test-kasboek.js@@een kapot kasboek sleurt de analyse mee: administratie kost de klant zijn antwoord (#83)"
 "worker.js@@if (uit && uit.kasboek) await tegoedLog(env, ctx, uit.kasboek);@@@@test-kasboek.js@@de AI-afboeking laat geen spoor meer na — precies de toestand van vóór #83"
-"worker.js@@if (res && res.body && res.body.ok && Number(res.body.toegekend) > 0)@@if (res && res.body && res.body.ok && Number(res.body.toegekend) >= 0)@@test-kasboek.js@@elke tweede onboarding schrijft een lege regel van 0 credits (#83)"
+"worker.js@@    if (res.body.ok && res.body.toegekend > 0)@@    if (res.body.ok && res.body.toegekend >= 0)@@test-kasboek.js@@elke tweede klik op de bevestigingslink schrijft een lege regel van 0 credits (#83)"
+"worker.js@@          const saldoNa = Math.max(0, saldoVers - kosten);@@          const saldoNa = Math.max(0, saldoVoor - kosten);@@test-kasboek.js@@een bijboeking tijdens een lange AI-call wordt overschreven door de afboeking"
 "worker.js@@Regels komen uitsluitend uit tegoedLog().\n    schrijven: false,@@Regels komen uitsluitend uit tegoedLog().\n    schrijven: true,@@test-adminbron.js@@het kasboek is vanaf de beheerpagina te bewerken (#83)"
 "worker.js@@    naam: \"Kasboek (tokenmutaties)\", motor: \"d1\", d1: \"kasboek\", at: \"kasboek\",@@    naam: \"Kasboek (tokenmutaties)\", motor: \"d1\", d1: \"klanten\", at: \"kasboek\",@@test-adminbron.js@@de kasboekbron leest de klantentabel; \"leeg\" ziet er hetzelfde uit als \"niets gebeurd\" (#83)"
 "worker.js@@if (a.length !== b.length) return false;@@if (a.length !== b.length) return true;@@test-token.js@@safeEqual keurt ongelijke lengtes goed"
@@ -639,9 +640,13 @@ MUTATIES=(
 "public/pidlane-voorkennis.js@@          (opties.knop && /^sr\\d+_\\d+$/.test(id) ?@@          (opties.knop ?@@test-voorkennis.js@@een rapport-id van de peer belandt ongetoetst in een onclick"
 # ── het proeftegoed hangt aan het account, niet aan het toestel (#113, 08-09-2026) ──
 # StartTegoedGegeven is de hele grendel. Legt iemand alGehad plat, dan keert
-# elke onboarding-call opnieuw KLANT_START_SALDO uit — hetzelfde gat als het
+# elke klik op de link opnieuw KLANT_START_SALDO uit — hetzelfde gat als het
 # oude localStorage-tegoed, alleen verplaatst van het toestel naar de route.
-"worker.js@@      const alGehad = f.StartTegoedGegeven === true;@@      const alGehad = false;@@test-onboarding-tegoed.js@@de vlag doet niets meer: elke onboarding keert opnieuw proeftegoed uit"
+"worker.js@@      const alGehad = f.StartTegoedGegeven === true;@@      const alGehad = false;@@test-onboarding-tegoed.js@@de vlag doet niets meer: elke klik op de link keert opnieuw proeftegoed uit"
+"worker.js@@    if (!email || !safeEqual(m[3], await bevestigTeken(env, m[1], m[2], email))) return ongeldig();@@    if (!email) return ongeldig();@@test-onboarding-tegoed.js@@een zelfgemaakte bevestigingslink geeft proeftegoed"
+"worker.js@@  if (rl.limited) return { ok: false, code: \"te_vaak\", rl };@@@@test-onboarding-tegoed.js@@de bevestigingsmail is onbeperkt te versturen"
+"public/pidlane-credits.js@@    creditPer1kOut: 1.75,@@    creditPer1kOut: 3.50,@@test-kasboek.js@@het kostenvenster rekent met een ander tarief dan de afboeking"
+"public/pidlane-klant.js@@    if (k.akkoordActueel !== true) {@@    if (k.startTegoed !== true || k.akkoordActueel !== true) {@@bproef-bevestig.js@@wie zijn mail nog niet bevestigde moet bij elke login opnieuw akkoord geven"
 
 # ── FILTERED_PIDS op de vorm die de meetketen doorgeeft (#158, 09-09-2026) ──
 # De tabel stond op suffixen ('05') terwijl validateAndSmooth() de volledige
@@ -1375,6 +1380,7 @@ MUTATIES=(
 "public/pidlane-rondgang.js@@        if(d.tegels.length>=VUL_TOT) return;@@        void 0;@@test-rondgang.js@@het aanvullen houdt niet op: een volle dia krijgt er nog verwante rijen bij"
 "public/pidlane-rondgang.js@@ && hier.indexOf(p)<0 && inKop@@ && inKop@@test-rondgang.js@@een verwante sensor komt dubbel op een dia waar hij al staat"
 "public/pidlane-rondgang.js@@  pasIn(); voortBij(); startKlok();@@  voortBij(); startKlok();@@bproef-rondgang.js@@een volle dia steekt onder de navigatie uit: niet alles is af te lezen"
+"public/pidlane-rondgang.js@@  if(el.offsetHeight!==was) pasIn();@@@@bproef-rondgang.js@@bij een arm mengsel loopt de pagina onder de navigatie door"
 "public/pidlane-rondgang.js@@    eigen[c].forEach(function(p){ if(!gebruikt[p] && heeft(p)){ gebruikt[p]=1; handmatig.push@@    eigen[c].forEach(function(p){ if(!gebruikt[p] && heeft(p)){ handmatig.push@@test-rondgang.js@@een met de hand gekozen sensor staat ook nog op zijn gewone plek"
 "public/pidlane-rondgang.js@@      if(typeof p!=='string' || !/^[0-9A-Za-z_:.-]{2,24}$/.test(p) || gezien[p]) return false;@@      if(typeof p!=='string' || !/^[0-9A-Za-z_:.-]{2,24}$/.test(p)) return false;@@test-rondgang.js@@schoonEigen laat één PID in twee categorieën staan"
 "public/pidlane-rondgang.js@@  if(erbij && !actief(p) && typeof pidToevoegen==='function'){@@  if(false){@@bproef-rondgang.js@@een sensor die je bij een categorie zet, blijft uit en verschijnt dus nergens"
@@ -2083,8 +2089,12 @@ MUTATIES=(
 # hier vier mutaties op de cache van 28-09; die cache is weg sinds de tabel
 # in D1 staat en lezen niets meer kost.
 "worker.js@@      if (f.Active === false) continue;\n      out[name] = {@@      out[name] = {@@test-inlogcache.js@@een via beheer uitgezette gebruiker komt er gewoon in — zoals bij Airtable, waar een uitgevinkt vakje nooit false was"
-"worker.js@@    await atPatch(env, \"gebruikers\", recId, { PassHash: await hashPassword(pass, env) });@@    await hashPassword(pass, env);@@test-inlogcache.js@@een oud sha256-wachtwoord wordt nooit herhasht en blijft voorgoed op het zwakke formaat staan"
+"worker.js@@    await atPatch(env, \"gebruikers\", recId, { PassHash: hash });@@@@test-inlogcache.js@@een oud sha256-wachtwoord wordt nooit herhasht en blijft voorgoed op het zwakke formaat staan"
 "worker.js@@    if (hit) await atPatch(env, \"gebruikers\", hit.id, fields);\n    else await atMaak(env, \"gebruikers\", fields);@@    if (!hit) await atMaak(env, \"gebruikers\", fields);@@test-inlogcache.js@@een gewijzigd wachtwoord in beheer zegt ok maar wordt niet opgeslagen"
+"worker.js@@    if (p.w && !await sessieGeldig(env, p)) return null;@@@@test-wachtwoordsessie.js@@een oude sessie blijft na een nieuw wachtwoord tot twaalf uur geldig"
+"worker.js@@  if (oud && Date.now() - oud.t < SESSIE_CACHE_MS && past(oud.stand)) return true;@@  if (oud && Date.now() - oud.t < SESSIE_CACHE_MS) return past(oud.stand);@@test-wachtwoordsessie.js@@een verouderde cache weigert het token van na de wijziging"
+"worker.js@@&& s.r === p.r, \"past\"@@, \"past\"@@test-wachtwoordsessie.js@@een verlaagde rol houdt zijn beheerderstoken"
+"worker.js@@      if (cur && typeof cur === \"object\" && cur.wie !== wie) return;@@@@test-saldo-slot.js@@een verlopen eigenaar geeft het saldoslot van zijn opvolger vrij"
 
 # ── 28-09-2026: Tegoed uit voor een klant met Ontwikkelaar aan. De fouten die
 # gratis AI geven aan wie dat niet hoort te krijgen, of de schakelaar stil
@@ -2145,7 +2155,7 @@ MUTATIES=(
 "public/pidlane-schoon.js@@    'pl_session', 'pl_sessie', 'pl_tok', 'pl_uitloggen',@@    'pl_session', 'pl_sessie', 'pl_uitloggen',@@test-schoon.js@@na de schone start is de gebruiker uitgelogd"
 "public/pidlane-schoon.js@@    for (i = 0; i < opslag.length; i++) { k = opslag.key(i); if (k !== null && !bewaar(k)) weg.push(k); }\n    for (i = 0; i < weg.length; i++) opslag.removeItem(weg[i]);@@    for (i = 0; i < opslag.length; i++) { k = opslag.key(i); if (k !== null && !bewaar(k)) { weg.push(k); opslag.removeItem(k); } }@@test-schoon.js@@wissen tijdens het aflopen slaat elke tweede sensorsleutel van de vorige auto over"
 "public/pidlane-schoon.js@@    if (verbonden()) { melding('Verbreek eerst de verbinding met de auto'); return false; }@@@@test-schoon.js@@schone start midden in een verbinding, terwijl de app nog naar de auto schrijft"
-"public/pidlane-schoon.js@@    if (k.startTegoed === true && k.akkoordActueel === true) herstart();@@    herstart();@@test-schoon.js@@de herstart klikt het akkoordscherm van een testaccount weg"
+"public/pidlane-schoon.js@@    if (k.akkoordActueel === true) herstart();@@    herstart();@@test-schoon.js@@de herstart klikt het akkoordscherm van een testaccount weg"
 "public/pidlane-schoon.js@@    if (!k || k.schoneStart !== true) return false;@@    if (!k) return false;@@test-schoon.js@@elke klantlogin wist het toestel, ook zonder de vlag"
 "public/pidlane-schoon.js@@    try { localStorage.setItem(MERK, String(Date.now())); }@@    try { void MERK; }@@test-schoon.js@@na het wissen geen merkteken: wat pagehide terugschrijft (pl_appstate met de vorige auto) blijft staan"
 "public/pidlane-schoon.js@@window.PLSchoon = { start: start, naLogin: naLogin, naReset: naReset, bijStart: bijStart, lokaalWissen: lokaalWissen, bewaar: bewaar, BEWAAR: BEWAAR, MERK: MERK };\n  bijStart();@@window.PLSchoon = { start: start, naLogin: naLogin, naReset: naReset, bijStart: bijStart, lokaalWissen: lokaalWissen, bewaar: bewaar, BEWAAR: BEWAAR, MERK: MERK };@@test-schoon.js@@de start kijkt niet naar het merkteken: de vorige auto laadt weer in"
@@ -2240,9 +2250,11 @@ MUTATIES=(
 "worker.js@@        const sporen = await klantSporenWissen(env.LOGDB, emailVan[id]);@@        const sporen = null;@@test-klantsporen.js@@een verwijderd account laat zijn logregels en veldlabrecords met zijn e-mailadres staan"
 "worker.js@@ OR INSTR(LOWER(\"JSON\"), LOWER(?)) > 0@@ OR ? IS NULL@@test-klantsporen.js@@een veldlabrecord met het adres alleen in het JSON-blob blijft na verwijderen staan"
 "public/pidlane-demo.js@@      if (Array.isArray(l)) for (var i = l.length - 1; i >= 0; i--) if (l[i] && l[i].demo) l.splice(i, 1);@@      void 0;@@test-demozandbak.js@@demorapporten blijven na de demo in het overzicht — en gaan als eerdere rapporten mee naar de AI"
-"public/pidlane-demo.js@@  demoMode=true; connected=true; dataStable=true;\n  plDemoAan();\n  closeConnOv();@@  demoMode=true; connected=true; dataStable=true;\n  closeConnOv();@@test-demozandbak.js@@de gewone demostart zet de zandbak niet aan"
+"public/pidlane-demo.js@@  demoMode=true; connected=true; dataStable=true;\n  plDemoAan();\n  _demoFoutcodes(!!(car@@  demoMode=true; connected=true; dataStable=true;\n  _demoFoutcodes(!!(car@@test-demozandbak.js@@de gewone demostart zet de zandbak niet aan"
 "public/pidlane-demo.js@@    if(!ingelogd) setTimeout(()=>{ try{@@    if(false) setTimeout(()=>{ try{@@bproef-demozandbak.js@@een demo zonder login eindigt op een verbindscherm achter de login"
 "public/pidlane-demo.js@@    : demoPIDsForFuel(vehicleInfo.brandstof||demoVin.brandstof, vehicleInfo.verbranding);@@    : demoPIDsForFuel('benzine');@@bproef-demozandbak.js@@elke demo-auto krijgt weer de sensoren van een benzine: lambdasondes op een diesel"
+"public/pidlane-thuis.js@@c.foutcodes = new Set([].concat(s.codes.bevestigd || [], s.codes.permanent || [])).size;@@c.foutcodes = [].concat(s.codes.bevestigd || [], s.codes.permanent || []).length;@@bproef-demozandbak.js@@Home telt een bevestigde en permanente foutcode dubbel"
+"public/pidlane-demo.js@@  _demoFoutcodes(!!(car && car.storing));@@@@bproef-demozandbak.js@@de uitlezing van de vorige demo-auto blijft staan bij de volgende"
 # ── Zonder adapter (29-09-2026) ──
 # De kenteken-check zegt dingen waar iemand op handelt. Een verkeerde kleur
 # hier is geen cosmetiek: "verzekerd" op een onverzekerde auto, of "logisch"
@@ -2296,6 +2308,7 @@ MUTATIES=(
 "public/pidlane-motortype.js@@  const binnen=(r,w)=>!r||w==null||(w>=r[0]&&(r[1]==null||w<=r[1]));@@  const binnen=(r,w)=>!r||w==null||(w>=r[0]);@@test-autokennis.js@@een zwak punt van tot 2013 geldt ook voor een auto van 2016 (#491)"
 "public/pidlane-motortype.js@@  const binnen=(r,w)=>!r||w==null||(@@  const binnen=(r,w)=>!r||(@@test-autokennis.js@@een onbekende cilinderinhoud verbergt een bekend probleem in plaats van het voorbehoud te tonen (#491)"
 "public/pidlane-motortype.js@@  const tekst=p=>p.t+(((p.cc&&!cc)||(p.jaar&&!jaar))?@@  const tekst=p=>p.t+(((p.jaar&&!jaar))?@@test-autokennis.js@@het voorbehoud \"bij sommige motoren\" valt weg als alleen het bouwjaar bekend is (#491)"
+"public/pidlane-motortype.js@@    .filter(p=>(!fuelClass||!p.bs||p.bs===fuelClass)&&@@    .filter(p=>@@test-autokennis.js@@een benzineauto krijgt de dieseltip weer (SkyActiv-D, roetfilter)"
 "public/pidlane-lampjes.js@@  var GROEN = { cruise: 1, mist: 1 };@@  var GROEN = {};@@test-lampjes.js@@cruisecontrol en mistlicht worden blauw getekend, terwijl ze in de auto groen zijn (#495)"
 "public/pidlane-lampjes.js@@  handrem: '<circle@@  parkeer: '<circle@@test-lampjes.js@@een lampje zonder pictogram, of een pictogram zonder lampje (#495)"
 "public/pidlane-lampjes.js@@    return '<svg class=\"pll-svg\" viewBox=\"0 0 48 48\" width@@    return '<svg class=\"pll-svg\" width@@test-lampjes.js@@het pictogram verliest zijn viewBox en tekent op de verkeerde schaal (#495)"
@@ -2871,6 +2884,7 @@ MUTATIES=(
 "public/pidlane-onderzoek.js@@      if (v && (best === null || v[vak].length > best)) best = v[vak].length;@@      if (v && best === null) best = v[vak].length;@@test-onderzoek.js@@de eerste bron telt in plaats van de rijkste per vak (#738)"
 "public/pidlane-foutcodes.js@@      if (wat === 'oorzaak') { if (window.PLOnderzoek) PLOnderzoek.open({ scan: _st.scan }); else PLWizard.open('storing'); }@@      if (wat === 'oorzaak') PLWizard.open('storing');@@bproef-onderzoek.js@@Oorzaak laten zoeken opent weer de lijst losse modules in plaats van het onderzoek"
 "public/pidlane-foutcodes.js@@  function magTerug(s) { return magDoor(s) && stoplicht(s).kleur === 'groen'; }@@  function magTerug(s) { return magDoor(s); }@@test-foutcodes.js@@zelf getikt met een zelftest die nog niet klaar is: het venster gaat toch vanzelf dicht en de Let op-regel is weg"
+"public/pidlane-foutcodes.js@@      if (gezond) Object.assign(@@      if (false) Object.assign(@@test-foutcodes.js@@een gezonde demo-auto geeft weer foutcodes"
 "public/pidlane-foutcodes.js@@    _st.doorGewild = !isGarage() ||@@    _st.doorGewild = !!opties.auto && !isGarage() ||@@bproef-foutcodes.js@@zelf op Check mijn auto getikt en alles groen: het venster blijft weer staan"
 "public/pidlane-foutcodes.js@@    _st.doorGewild = !isGarage() || !!opties.opstart;@@    _st.doorGewild = !isGarage();@@bproef-foutcodes.js@@bulk of waak zet de garagemodus aan, en dan komt een klant na het starten nooit meer vanzelf op Live (27-10-2026)"
 "public/index.html@@onclick=\"PLFoutcodes.open();PLFoutcodes.scan()\" id=\"bscan\"@@onclick=\"scanDTC()\" id=\"bscan\"@@bproef-foutcodes.js@@de knop in het foutcode-tabblad leest weer alleen mode 03, zonder 07, 0A en keuringsstatus"
@@ -2940,6 +2954,7 @@ MUTATIES=(
 "public/pidlane-thuis.js@@    document.body.classList.toggle('pl-zonder-auto', t === 'geen');\n@@@@bproef-zonderadapter.js@@zonder adapter staat er geen 🔌 meer bij de meetkaarten"
 "public/pidlane-thuis.js@@    if (c.herinner && !c.herinner.aan && !c.herinnerWeg)@@    if (c.herinner && !c.herinner.aan)@@test-thuis.js@@Niet nodig bij de APK-herinnering helpt niet: de kaart komt bij elke start terug — #715"
 "public/pidlane-thuis.js@@PLThuis.antwoord(false)@@PLThuis.antwoord(true)@@bproef-thuis.js@@Nee op de vormvraag op Home wordt als Ja bewaard (#695)"
+"public/pidlane-foutcodes.js@@        if (top.parentElement === document.body && al.indexOf(top) < 0) return;\n@@@@bproef-panelen.js@@Check mijn auto springt over een venster heen dat je er net uit opende"
 "public/pidlane-foutcodes.js@@    teken();\n    nietBedekt(ov);@@    teken();@@bproef-thuis.js@@ligt er op de telefoon iets over het checkvenster, dan doet Check mijn auto zichtbaar niets — #714"
 "public/pidlane-wijzer.js@@    if (_w.gekozen.length) { verder(); if (_w.st) return; }\n@@@@bproef-zonderadapter.js@@de klachtenwijzer vraagt opnieuw wat je merkt terwijl je dat in de wizard al koos"
 "public/pidlane-wizard.js@@    (uitSoort ? '<div class=\"wz-plan-item\" id=\"wzZonderUit\"@@    (false ? '<div class=\"wz-plan-item\" id=\"wzZonderUit\"@@bproef-zonderadapter.js@@de adapterkaart in de wizard biedt het papierenrapport niet meer aan"

@@ -3,7 +3,7 @@
 // ──────────────────────────────────────────────────────────────────
 // WAAROM
 // Tot 26-08-2026 lazen handleMessages (AI-afboeking), handleCreditsRedeem
-// (activatiecode inwisselen) en handleKlantOnboarding (welkomstbonus) alle
+// (activatiecode inwisselen) en handleKlantBevestig (welkomstbonus) alle
 // drie onafhankelijk hetzelfde Saldo-veld, rekenden een nieuwe waarde uit en
 // schreven die terug — zonder dat iets die drie tegen elkaar beschermde.
 // Airtable kent geen transacties: twee gelijktijdige mutaties op hetzelfde
@@ -25,7 +25,7 @@
 //      REMOTE_SESSION-binding een harde fout geeft in plaats van een
 //      onbeschermde doorgang.
 //   3. Een bronscan die bevestigt dat alle drie de Saldo-schrijvers
-//      (handleMessages, handleCreditsRedeem, handleKlantOnboarding) hun
+//      (handleMessages, handleCreditsRedeem, handleKlantBevestig) hun
 //      klantPatch(...Saldo...) daadwerkelijk BINNEN een metSaldoSlot-blok
 //      hebben staan, en dat redeem- en saldo-sloten aparte naamruimtes
 //      gebruiken zodat een activatiecode nooit botst met een e-mailadres.
@@ -61,8 +61,8 @@ function pakBlok(bron, startMarker, viaAccolades) {
 console.log('\nSaldo-slot\n');
 
 // ── 1. _lock/_unlock: het slot-algoritme zelf ──────────────────────
-const lockSrc = pakBlok(src, 'async _lock(key, staleMs) {');
-const unlockSrc = pakBlok(src, 'async _unlock(key) {');
+const lockSrc = pakBlok(src, 'async _lock(key, staleMs, wie = "") {');
+const unlockSrc = pakBlok(src, 'async _unlock(key, wie = "") {');
 if (!lockSrc || !unlockSrc) {
   console.error('FOUT: _lock/_unlock niet gevonden in worker.js — is de DO-klasse herschreven?');
   process.exit(1);
@@ -128,6 +128,19 @@ function maakHarnas() {
     toets('saldoLock en redeemLock zijn onafhankelijke sleutels', gA === true && gB === true);
   }
 
+  // een verlopen eigenaar geeft het slot van zijn opvolger niet vrij (24-12-2026)
+  {
+    const { obj, opslag } = maakHarnas();
+    await obj._lock('saldoLock', 12e4, 'A');
+    opslag.set('saldoLock', { t: Date.now() - 121000, wie: 'A' });
+    const b = await obj._lock('saldoLock', 12e4, 'B');
+    await obj._unlock('saldoLock', 'A');
+    const c = await obj._lock('saldoLock', 12e4, 'C');
+    toets('trage A laat los: het slot van B blijft dicht voor C', b === true && c === false);
+    await obj._unlock('saldoLock', 'B');
+    toets('B zelf laat wel los', await obj._lock('saldoLock', 12e4, 'C') === true);
+  }
+
   // ── 2. metSaldoSlot: mag fn() nooit onbeschermd draaien ──────────
   const msSrc = pakBlok(src, 'async function metSaldoSlot(env, email, fn) {');
   const stubSrc = pakBlok(src, 'function saldoStub(env, email) {');
@@ -150,6 +163,15 @@ function maakHarnas() {
         })
       }
     };
+  }
+
+  // vergrendelen en loslaten dragen dezelfde eigenaar mee
+  {
+    const wie = [];
+    const env = { REMOTE_SESSION: { idFromName: n => n, get: () => ({ fetch: async (u, o) => { wie.push(o && o.headers && o.headers['X-Slot']); return { ok: true }; } }) } };
+    await metSaldoSlot(env, 'a@b.nl', async () => 1);
+    await metSaldoSlot(env, 'a@b.nl', async () => 1);
+    toets('lock en unlock met dezelfde eigenaar, per keer een andere', !!wie[0] && wie[0] === wie[1] && wie[2] === wie[3] && wie[0] !== wie[2], wie.join(' '));
   }
 
   // gewone gang: fn draait, resultaat komt terug, bezet=false
@@ -216,7 +238,7 @@ function maakHarnas() {
   const FUNCTIES = [
     ['handleMessages', 'async function handleMessages(request, env, ctx) {', '__name(handleMessages, "handleMessages");'],
     ['handleCreditsRedeem', 'async function handleCreditsRedeem(request, env, ctx) {', '__name(handleCreditsRedeem, "handleCreditsRedeem");'],
-    ['handleKlantOnboarding', 'async function handleKlantOnboarding(request, env, ctx) {', '__name(handleKlantOnboarding, "handleKlantOnboarding");']
+    ['handleKlantBevestig', 'async function handleKlantBevestig(request, env, ctx) {', '__name(handleKlantBevestig, "handleKlantBevestig");']
   ];
   for (const [naam, startM, eindM] of FUNCTIES) {
     const i = src.indexOf(startM);

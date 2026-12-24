@@ -2345,7 +2345,7 @@ const PROEVEN_B5 = [
       var d = PLCredits.CFG && PLCredits.CFG.bevestigDrempel;
       if (d !== 10) return { staat: 'FOUT', detail: 'bevestigDrempel is ' + d + ', verwacht 10' };
       if (typeof window.plAnalyseRol !== 'function') return { staat: 'FOUT', detail: 'plAnalyseRol ontbreekt — oude pidlane-fuel.js (herladen?)' };
-      var a = PLCredits.ontleed('Je bent expert automonteur.\n' + new Array(4000).join('0105 91 010C 2208\n'), '', 2000);
+      var a = PLCredits.ontleed('Je bent expert automonteur.\n' + new Array(8000).join('0105 91 010C 2208\n'), '', 2000);
       if (!(a.credits > d)) return { staat: 'FOUT', detail: 'een prompt van ' + a.totTekens + ' tekens komt maar op ' + a.credits + ' tokens' };
       return { staat: 'OK', detail: 'drempel ' + d + ' tokens; start een grote analyse (bijv. Diagnose met veel sensoren) en kijk of je het getal moet overtypen, daarna in het logboek "Tegoed afgeboekt: -N voor …" met het saldo uit het kasboek' };
     }

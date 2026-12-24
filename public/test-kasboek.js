@@ -66,7 +66,7 @@ function knip(vanAnker, totAnker, wat) {
 // hetzelfde stuk bron komen.
 const srcTegoed = knip('function tegoedTarief(env) {', '__name(handleMessages, "handleMessages");', 'de tegoedketen');
 const srcAdmin = knip('async function handleAdminKlantenPost', '__name(handleAdminKlantenPost', 'handleAdminKlantenPost');
-const srcOnboard = knip('async function handleKlantOnboarding', '__name(handleKlantOnboarding', 'handleKlantOnboarding');
+const srcOnboard = knip('async function handleKlantBevestig(', '__name(handleKlantBevestig, ', 'handleKlantBevestig');
 const srcRedeem = knip('async function handleCreditsRedeem', '__name(handleCreditsRedeem', 'handleCreditsRedeem');
 
 // ── nagemaakte omgeving voor de tegoedketen ───────────────────────
@@ -124,6 +124,7 @@ function bouwTegoed(opties) {
       const u = String(url);
       if (u.indexOf('api.anthropic.com') >= 0) {
         staat.aiCalls++;
+        if (o.tijdensAi) o.tijdensAi(staat);
         staat.aiBodies.push(JSON.parse(init.body));
         const st = o.aiStatus || 200;
         return { ok: st < 400, status: st, text: async () => aiAntwoord };
@@ -244,21 +245,28 @@ const gezien = new Set();
     toets('maar het wordt wel gemeld', z.staat.meldingen.some((m) => m.indexOf('[kasboek]') >= 0), JSON.stringify(z.staat.meldingen));
   }
 
+  // Een lange AI-call kan het slot overleven; dan is er intussen geschreven.
+  {
+    const t = bouwTegoed({ saldo: 180, tijdensAi: (s) => { s.saldo += 100; } });
+    await t.analyse(true);
+    toets('een bijboeking tijdens de AI-call blijft staan (280 - 3)', t.staat.saldo === 277, String(t.staat.saldo));
+  }
+
   // ── 5. ai-call: de gewone afboeking ─────────────────────────────
   console.log('\n5. Een geslaagde analyse levert één ai-call-regel op');
   {
-    const t = bouwTegoed({ saldo: 180 });          // 4880 in, 720 uit → 6 credits
+    const t = bouwTegoed({ saldo: 180 });          // 4880 in, 720 uit → 3 credits
     const r = await t.analyse(true);
     await Promise.all(t.staat.jobs);
     toets('het antwoord van Anthropic gaat naar de klant', r.status === 200, 'status ' + r.status);
-    toets('en het saldo in de kop is bijgewerkt', r.headers.get('X-PidLane-Saldo') === '174',
+    toets('en het saldo in de kop is bijgewerkt', r.headers.get('X-PidLane-Saldo') === '177',
           String(r.headers.get('X-PidLane-Saldo')));
     toets('er is één kasboekregel', t.staat.posts.length === 1, t.staat.posts.length + ' regel(s)');
     const v = laatste(t.staat);
     gezien.add(v.Soort);
     toets('soort ai-call', v.Soort === 'ai-call', String(v.Soort));
-    toets('Credits -6', v.Credits === -6, String(v.Credits));
-    toets('SaldoNa 174', v.SaldoNa === 174, String(v.SaldoNa));
+    toets('Credits -3', v.Credits === -3, String(v.Credits));
+    toets('SaldoNa 177', v.SaldoNa === 177, String(v.SaldoNa));
     toets('het echte verbruik gaat mee', v.TokensIn === 4880 && v.TokensUit === 720,
           v.TokensIn + '/' + v.TokensUit);
     toets('en het model waarop afgerekend is', v.Model === 'claude-sonnet-4-6', String(v.Model));
@@ -332,7 +340,7 @@ const gezien = new Set();
       toets(naam + ': de klant krijgt zijn antwoord', r && r.status === 200, r && ('status ' + r.status));
       toets(naam + ': de tekst is compleet', r && (await r.text()) === t.aiAntwoord);
       toets(naam + ': en er is wél gewoon afgeboekt',
-            t.staat.patches.length === 1 && t.staat.patches[0].Saldo === 174,
+            t.staat.patches.length === 1 && t.staat.patches[0].Saldo === 177,
             JSON.stringify(t.staat.patches) + ' — het saldo is de bron van waarheid, niet het kasboek');
       toets(naam + ': het gemis is gemeld',
             t.staat.meldingen.some((m) => m.indexOf('[kasboek]') >= 0), JSON.stringify(t.staat.meldingen));
@@ -401,6 +409,16 @@ const gezien = new Set();
           m.staat.kasboek.length ? String(m.staat.kasboek[0].details) : 'geen regel');
   }
 
+  // ── 10b. het kostenvenster en de afboeking rekenen met hetzelfde tarief ─
+  {
+    const app = fs.readFileSync(path.join(__dirname, 'pidlane-credits.js'), 'utf8');
+    const van = bron.indexOf('function tegoedTarief('), tot = bron.indexOf('__name(tegoedTarief,', van);
+    const t = new Function('__name', bron.slice(van, tot) + 'return tegoedTarief({});')((f) => f);
+    const uit = (n) => Number((app.match(new RegExp(n + ':\\s*([0-9.]+)')) || [])[1]);
+    toets('tarief in de app = tarief in de Worker', uit('creditPer1kIn') === t.per1kIn && uit('creditPer1kOut') === t.per1kUit,
+      uit('creditPer1kIn') + '/' + uit('creditPer1kOut') + ' tegen ' + t.per1kIn + '/' + t.per1kUit);
+  }
+
   // ── 11. bron proeftegoed ────────────────────────────────────────
   console.log('\n11. Het welkomsttegoed komt in het kasboek — één keer');
   {
@@ -411,7 +429,11 @@ const gezien = new Set();
         json: (body, status) => ({ body, status: status || 200 }),
         rateLimit: async () => ({ limited: false }),
         rateLimitResponse: () => ({ body: { ok: false }, status: 429 }),
-        klantAuth: async () => ({ u: 'nieuw@voorbeeld.nl', r: 'klant' }),
+        atHaal: async () => ({ id: 'recKLANT000000002', fields: { Email: 'nieuw@voorbeeld.nl' } }),
+        safeEqual: (a, b) => a === b,
+        bevestigTeken: async () => 'a'.repeat(43),
+        klantStartSaldo: () => 25,
+        klantToegangProbleem: () => null,
         klantFout: (e, m) => ({ body: { ok: false, error: m }, status: 500 }),
         klantZoek: async () => ({ id: 'recKLANT000000002', fields: { Saldo: alGehad ? 25 : 0, StartTegoedGegeven: !!alGehad } }),
         klantPatch: async (env, id, f) => { staat.velden = f; },
@@ -419,11 +441,11 @@ const gezien = new Set();
         tegoedLog: async (env, ctx, regel) => { staat.kasboek.push(regel); },
         console: { error() {}, warn() {}, log() {} }
       };
-      const maak = new Function(...Object.keys(omg), srcOnboard + '\nreturn handleKlantOnboarding;');
+      const maak = new Function(...Object.keys(omg), srcOnboard + '\nreturn handleKlantBevestig;');
       const fn = maak(...Object.values(omg));
       return { staat, roep: () => fn(
-        { json: async () => ({ survey: true, anon: true }), headers: { get: () => '1.2.3.4' } },
-        { LOGDB: {}, KLANT_START_SALDO: 25 }, { waitUntil() {} }) };
+        { json: async () => ({ token: 'recKLANT000000002.' + (Date.now() + 1e6) + '.' + 'a'.repeat(43) }), headers: { get: () => '1.2.3.4' } },
+        { LOGDB: {}, SESSION_SECRET: 'x' }, { waitUntil() {} }) };
     };
 
     const e = bouwOnboard(false);
@@ -436,7 +458,7 @@ const gezien = new Set();
           e.staat.kasboek[0].credits === 25 && e.staat.kasboek[0].saldoNa === 25,
           JSON.stringify(e.staat.kasboek[0]));
 
-    // Een tweede onboarding raakt het saldo niet. Een regel met Credits 0 zou
+    // Een tweede klik op de link raakt het saldo niet. Een regel met Credits 0 zou
     // hier ruis zijn: er is geen mutatie om terug te vinden.
     const t2 = bouwOnboard(true);
     const r2 = await t2.roep();

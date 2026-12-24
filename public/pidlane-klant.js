@@ -31,6 +31,10 @@
   'use strict';
 
   const CFG = {
+    // Proeftegoed na e-mailbevestiging; gelijk aan KLANT_START_SALDO_STANDAARD
+    // in worker.js (test-onboarding-tegoed.js bewaakt dat).
+    startTokens: 60,
+
     // Wat één token kost bij verkoop. Alleen voor de tekst in het scherm —
     // de echte prijs staat op de code in Airtable.
     euroPerToken: 0.05,
@@ -206,7 +210,7 @@
 
   // ── Registratie ──────────────────────────────────────────────────────
   function openRegistratie() {
-    const gratis = Math.round(1 / CFG.euroPerToken);
+    const gratis = CFG.startTokens;
     const o = _ov('klantRegOv');
     o.innerHTML =
       '<div class="modal"><div class="modal-scroll">' +
@@ -214,7 +218,7 @@
         '<div class="lg-form">' +
           '<div style="font-size:12px;color:var(--tx2);line-height:1.6;margin-bottom:14px">' +
             'Je krijgt <b style="color:var(--tx)">' + gratis + ' tokens</b> om de AI-analyses uit te ' +
-            'proberen — genoeg voor een paar volledige rapporten. Daarna kun je bijkopen ' +
+            'proberen, zodra je je e-mailadres hebt bevestigd. Daarna kun je bijkopen ' +
             'als je wilt. Je hoeft niets.' +
           '</div>' +
           _veld('regEmail', 'email', 'E-mailadres', 'email') +
@@ -321,21 +325,22 @@
     catch (e) { _log('Schone start na inloggen mislukt: ' + e.message, 'warn'); }
     _log('Klantlogin ok \u2014 ' + (k.email || email) + ', ' + (k.saldo || 0) + ' tokens', 'ok');
 
-    // Proeftegoed nog niet opgehaald, of het akkoord staat nog op de
-    // inmiddels achterhaalde omschrijving van de meetdata als anoniem?
+    // Nog geen akkoord, of het akkoord staat nog op de inmiddels
+    // achterhaalde omschrijving van de meetdata als anoniem?
     // Dan eerst (opnieuw) de akkoorden. akkoordActueel komt van de server
     // (klantPubliek() in worker.js) en vergelijkt AkkoordOp met het moment
     // waarop de tekst is gecorrigeerd — geen aparte versie bijhouden aan
     // deze kant.
-    if (k.startTegoed !== true || k.akkoordActueel !== true) {
-      setTimeout(function () { openOnboarding(k.saldo || 0, k.startTegoed === true); }, 400);
+    // Het proeftegoed telt hier niet mee: dat hangt aan de bevestigingsmail.
+    if (k.akkoordActueel !== true) {
+      setTimeout(function () { openOnboarding(k.saldo || 0, k.startTegoed === true || (k.akkoorden || []).length > 0); }, 400);
     }
     pasMenuAan();
   }
 
   // ── Akkoorden + proeftegoed ──────────────────────────────────────────
-  // Verschijnt na registratie, en opnieuw bij inloggen zolang het
-  // proeftegoed nog niet is opgehaald. Bewust géén wegklik-kruisje: zonder
+  // Verschijnt na registratie, en opnieuw bij inloggen zolang er geen geldig
+  // akkoord ligt. De tokens volgen na de klik in de bevestigingsmail. Bewust géén wegklik-kruisje: zonder
   // akkoord op het uitlezen en het delen van de meetdata kan de app zijn
   // werk niet doen. De nieuwsbrief staat er los onder en is optioneel — een
   // beloning koppelen aan marketingtoestemming maakt die toestemming
@@ -360,14 +365,14 @@
   // zijn dan anders: er komen geen tokens meer, dus dat mag het scherm niet
   // beloven.
   function openOnboarding(saldoNu, heraccorderen) {
-    const gratis = Math.round(1 / CFG.euroPerToken);
+    const gratis = CFG.startTokens;
     const o = _ov('klantOnbOv');
     o.dataset.heraccorderen = heraccorderen ? '1' : '';
     o.innerHTML =
       '<div class="modal"><div class="modal-scroll">' +
         (heraccorderen
           ? _kop('Onze voorwaarden zijn aangescherpt', 'Je tokens blijven gewoon staan \u2014 lees de bijgewerkte tekst en ga opnieuw akkoord')
-          : _kop('Nog \u00e9\u00e9n stap', 'Daarna staan je ' + gratis + ' tokens klaar')) +
+          : _kop('Nog \u00e9\u00e9n stap', 'Daarna mailen we je een link voor je ' + gratis + ' tokens')) +
         '<div class="lg-form">' +
 
           _vink('onbSurvey', 'Uitlezen van mijn voertuig',
@@ -396,7 +401,7 @@
         '</div>' +
       '</div>' +
       '<div class="mact"><button class="mbtn p" id="onbGo" style="width:100%">' +
-        (heraccorderen ? 'Ga akkoord met de bijgewerkte tekst' : 'Akkoord \u2014 geef mij mijn tokens') +
+        (heraccorderen ? 'Ga akkoord met de bijgewerkte tekst' : 'Akkoord \u2014 stuur mij de link') +
       '</button></div></div>';
 
     o.querySelector('#onbGo').onclick = _doeOnboarding;
@@ -441,8 +446,10 @@
       try { if (window.PLCredits) PLCredits.zetServerSaldo(r.data.saldo); } catch(e){ console.warn('PLCredits.zetServerSaldo mislukt:', e); }
       const heraccorderen = o.dataset.heraccorderen === '1';
       _sluit('klantOnbOv');
-      if (r.data.toegekend > 0) {
-        try { (window.showToast || function () {})('\u26A1 ' + r.data.toegekend + ' tokens toegevoegd'); } catch(e){ /* stil: melding mag nooit de stroom breken */ }
+      if (r.data.bevestigMail !== undefined) {
+        try { (window.showToast || function () {})(r.data.bevestigMail
+          ? '\u2709\uFE0F Kijk in je mail: na bevestigen krijg je ' + CFG.startTokens + ' tokens'
+          : 'De bevestigingsmail is niet verstuurd. Probeer het opnieuw via Mijn account.', 7000); } catch(e){ /* stil: melding mag nooit de stroom breken */ }
       } else if (heraccorderen) {
         // Geen tokens deze keer \u2014 dit was een heraccordering op de bijgewerkte
         // tekst, geen eerste keer. Zonder deze melding lijkt de knop niets te
@@ -541,6 +548,51 @@
     o.classList.remove('hidden');
   }
 
+  // ── E-mailadres bevestigen (24-12-2026) ──────────────────────────────
+  // Via de link uit de mail (?bevestig=…). Werkt zonder login: de mail gaat
+  // vaak in een andere browser open dan de app.
+  async function checkBevestigLink() {
+    let token = '';
+    try { token = new URLSearchParams(location.search).get('bevestig') || ''; } catch(e){ /* stil: browser-API kan ontbreken of geweigerd worden */ }
+    if (!token) return;
+    const o = _ov('klantBevestigOv');
+    o.innerHTML =
+      '<div class="modal"><div class="modal-scroll">' +
+        _kop('E-mailadres bevestigen', 'Voor je proeftegoed') +
+        '<div class="lg-form"><div id="bvMeld" style="font-size:13px;min-height:18px;text-align:center"></div></div>' +
+      '</div><div class="mact"><button class="mbtn p" id="bvSluit" style="width:100%">Verder</button></div></div>';
+    o.querySelector('#bvSluit').onclick = () => _sluit('klantBevestigOv');
+    o.classList.remove('hidden');
+    const meld = o.querySelector('#bvMeld');
+    _zetMelding(meld, 'ok', 'Bezig\u2026');
+    try {
+      const r = await _post('/klant/bevestig', { token });
+      if (!r.ok) return _zetMelding(meld, 'err', r.data.error || 'Bevestigen mislukt.');
+      try { history.replaceState(null, '', location.pathname); } catch(e){ /* stil: browser-API kan ontbreken of geweigerd worden */ }
+      _zetMelding(meld, 'ok', r.data.toegekend > 0
+        ? 'Bevestigd. Er staan ' + r.data.toegekend + ' tokens op je account.'
+        : 'Je e-mailadres was al bevestigd.');
+      await verversSaldo();
+    } catch (e) {
+      console.warn('PLKlant: bevestigen mislukt', e);
+      _zetMelding(meld, 'err', 'Geen verbinding met de server. Open de link opnieuw.');
+    }
+  }
+
+  async function _bevestigOpnieuw(knop, meld) {
+    knop.disabled = true;
+    try {
+      const r = await _post('/klant/bevestig-aanvraag', {}, true);
+      if (r.ok) return _zetMelding(meld, 'ok', r.data.al ? 'Je e-mailadres is al bevestigd.' : 'Verstuurd. Kijk ook bij ongewenste mail.');
+      knop.disabled = false;
+      _zetMelding(meld, 'warn', r.status === 429 ? 'Al een paar keer verstuurd. Probeer het over een uur opnieuw.' : (r.data.error || 'Versturen mislukt.'));
+    } catch (e) {
+      knop.disabled = false;
+      console.warn('PLKlant: bevestigingsmail niet aangevraagd', e);
+      _zetMelding(meld, 'err', 'Geen verbinding met de server.');
+    }
+  }
+
   // ── De handmatige route (#42, eerste fase) ───────────────────────────
   // Er staat geen koopknop in de app zolang `tikkie_kopen` leeg is, en dat
   // blijft voorlopig zo: tokens verkopen ín de app is precies wat Google's
@@ -620,6 +672,13 @@
       (k ? '<div style="font-size:11.5px;color:var(--tx3,#7c8aa5);text-align:center;margin-bottom:14px">' +
         _esc(k.email) + (k.totaal ? ' \u00b7 ooit bijgekocht: ' + _nl(k.totaal) : '') + '</div>' : '') +
 
+      (k && k.startTegoed !== true
+        ? '<div style="font-size:11.5px;color:var(--tx2);line-height:1.55;margin-bottom:14px">' +
+            'Bevestig je e-mailadres via de link in je mail, dan krijg je ' + CFG.startTokens + ' tokens.' +
+            '<button class="mbtn" id="mtBevestig" style="width:100%;margin-top:9px">Mail opnieuw sturen</button>' +
+            '<div id="mtBevMeld" style="min-height:18px;text-align:center;margin-top:6px"></div></div>'
+        : '') +
+
       (saldo <= 5
         ? '<div style="background:var(--ors,rgba(245,158,11,.12));border-left:3px solid var(--or,#f59e0b);' +
           'padding:10px 12px;border-radius:8px;font-size:11.5px;color:var(--tx2);line-height:1.55;margin-bottom:14px">' +
@@ -673,6 +732,8 @@
       _sluit('klantTokenOv');
       try { if (window.PLCredits) PLCredits.openVerzilver(); } catch(e){ console.warn('PLCredits.openVerzilver mislukt:', e); }
     };
+    const bb = body.querySelector('#mtBevestig');
+    if (bb) bb.onclick = () => _bevestigOpnieuw(bb, body.querySelector('#mtBevMeld'));
     const kb = body.querySelector('#mtKoop');
     if (kb) kb.onclick = () => openKoop(k);
     const db = body.querySelector('#mtDonatie');
@@ -935,6 +996,7 @@
     openDonatie: openDonatie,
     pasMenuAan: pasMenuAan,
     checkHerstelLink: checkHerstelLink,
+    checkBevestigLink: checkBevestigLink,
     verversSaldo: verversSaldo,
     CFG: CFG
   };
@@ -942,8 +1004,10 @@
   // Herstellink uit de mail direct oppakken.
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', checkHerstelLink);
+    document.addEventListener('DOMContentLoaded', checkBevestigLink);
   } else {
     checkHerstelLink();
+    checkBevestigLink();
   }
 
   _log('pidlane-klant.js geladen', 'info');
