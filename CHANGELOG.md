@@ -14,6 +14,7 @@
  ═════════════════════════════════════════════════════
    • Hyperlane, volledig scherm staand: het standmenu valt niet meer over de ringen
    • Een markering zegt hoe oud snelheid en toerental zijn (vanaf 3 s), zodat "contact uit" niet met een lopend toerental in het verslag staat
+   • Rondgang: mengsel met een lange uitleg past ook op een kleinere telefoon, en een dia past zich weer aan als hij groeit of als er een melding boven schuift
    • Sensorpaneel: Toon alles, Diep zoeken en + Alles zijn groter en dus beter te raken
    • Testrun, sweep: een antwoord met minder bytes dan de definitie verwacht is LET OP met de ruwe bytes, geen fout van de parser
 

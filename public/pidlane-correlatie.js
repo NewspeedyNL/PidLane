@@ -188,7 +188,14 @@ function _bevRegelHtml(h, inVenster){
     `<div class="bev-regel-tx"><b>${h.naam}</b><br><span style="color:var(--tx2)">${h.uitleg}</span></div>${knop}</div>`;
 }
 
+// De balk staat boven de rondgang en duwt die omlaag, juist bij een arm
+// mengsel. Andere hoogte: de dia opnieuw passend maken (24-12-2026).
 function renderCorrelationBanner(hits){
+  const hoog=function(){ const b=document.getElementById('corrBanner'); return b ? (b.offsetHeight||0) : 0; }, was=hoog();
+  _corrBalk(hits);
+  if(hoog()!==was && window.PLRond && typeof PLRond.pasIn==='function') PLRond.pasIn();
+}
+function _corrBalk(hits){
   hits = hits || [];
   let box=document.getElementById('corrBanner');
   // Uit, of niets gevonden: geen balk. Twee verschillende redenen, dezelfde

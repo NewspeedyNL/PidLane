@@ -673,11 +673,7 @@ function duidBij(){
   const regels=d.duid.map(function(k){ return duiding(k, v, { zwaai:zwaai, diesel:motor()==='diesel', laad:laadNu(), koel:koelNu() }); }).filter(Boolean);
   const t=regels.join('\n');
   if(el.textContent===t && el.hidden===!t) return;
-  // Een langere regel (arm mengsel) komt ná het tekenen: opnieuw passend maken,
-  // anders loopt de dia onder de navigatie door (24-12-2026).
-  const was=el.offsetHeight;
   el.textContent=t; el.hidden=!t;
-  if(el.offsetHeight!==was) pasIn();
 }
 function lijn(pid){
   delete _lijnVuil[pid];
@@ -716,7 +712,7 @@ function na(){
       if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5) api.stap(dx<0 ? 1 : -1);
     }, { passive:true });
   }
-  pasIn(); voortBij(); startKlok();
+  pasIn(); volgMaat(r); voortBij(); startKlok();
 }
 // Alles op één scherm (17-10-2026): niet splitsen maar dichter tekenen.
 // Steekt de dia onder de navigatie uit, dan eerst kleinere getallen en
@@ -727,13 +723,28 @@ function grens(){
   const n=document.getElementById('plNav'), t=n ? n.getBoundingClientRect().top : 0;
   return (t>0 && t<=window.innerHeight ? t : window.innerHeight)-8;
 }
+// Ná het tekenen groeit een dia nog: een langere uitleg (arm mengsel), een
+// waarde die over twee regels loopt. Elke andere
+// hoogte past hem opnieuw (24-12-2026). Schuift er iets bóven de dia in, dan
+// roept dat zelf PLRond.pasIn() aan (renderCorrelationBanner). pasIn() zet bij dezelfde inhoud dezelfde klassen terug, dus de
+// hoogte blijft dan gelijk en de waarnemer zwijgt.
+let _maat=null;
+function volgMaat(r){
+  if(_maat){ _maat.disconnect(); _maat=null; }
+  if(!r || typeof ResizeObserver==='undefined') return;
+  _maat=new ResizeObserver(function(){ pasIn(); });
+  _maat.observe(r);
+}
 function pasIn(){
   const r=document.getElementById('rondDia'); if(!r || !r.getClientRects().length) return 0;
-  r.classList.remove('dicht1', 'dicht2');
+  r.classList.remove('dicht1', 'dicht2', 'dicht3');
   const past=function(){ return r.getBoundingClientRect().bottom<=grens(); };
   if(past()) return 0;
   r.classList.add('dicht1'); if(past()) return 1;
-  r.classList.add('dicht2'); return 2;
+  r.classList.add('dicht2'); if(past()) return 2;
+  // Pas als laatste de uitlegregel weg: staat er een samenhangmelding boven,
+  // dan zegt die hetzelfde.
+  r.classList.add('dicht3'); return 3;
 }
 
 // ── Remmen op de bus — gelezen in pidPollInterval() ──
