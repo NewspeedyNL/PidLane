@@ -472,7 +472,8 @@
   }
 
   // ── demo: een gesimuleerde auto met iets om te laten zien ─────────
-  function demoStuur() {
+  // `gezond`: alles klaar en geen codes, voor de demo-auto's zonder storing.
+  function demoStuur(gezond) {
     var gewist = false;
     var f = function (cmd) {
       var A = {
@@ -489,8 +490,9 @@
         '020400': '42 04 00 40', '021100': '42 11 00 22', '020600': '42 06 00 99', '020700': '42 07 00 A0',
         '010C': '41 0C 00 00', '010D': '41 0D 00'
       };
+      if (gezond) Object.assign(A, { '0101': '41 01 00 07 65 00', '03': '43 00', '07': '47 00', '0A': '4A 00', '0121': '41 21 00 00' });
       if (cmd === '04') { gewist = true; return pauze(600).then(function () { return '44'; }); }
-      if (gewist && /^02/.test(cmd)) return pauze(80).then(function () { return 'NO DATA'; });
+      if ((gewist || gezond) && /^02/.test(cmd)) return pauze(80).then(function () { return 'NO DATA'; });
       return pauze(120).then(function () { return A[cmd] || 'NO DATA'; });
     };
     f.isCAN = true;
@@ -507,7 +509,10 @@
   function isDemo() { try { return typeof demoMode !== 'undefined' && !!demoMode; } catch (e) { return false; } }
   function isVerbonden() { try { return typeof connected !== 'undefined' && !!connected; } catch (e) { return false; } }
   function isRemote() { return !!window._remoteVehicleMode; }
-  function stuurNu() { if (isDemo()) { _demo = _demo || demoStuur(); return _demo; } return echteStuur; }
+  function stuurNu() { if (isDemo()) { _demo = _demo || demoStuur(window._demoStoring === false); return _demo; } return echteStuur; }
+
+  /* Een andere auto: de uitlezing en de demo-ECU van de vorige weg. */
+  function vergeet() { _demo = null; _st.scan = _st.voor = _st.na = _st.uitslag = _st.fout = null; _st.fase = 'lijst'; }
 
   function info(code) {
     try { if (typeof dtcInfo === 'function') return dtcInfo(code) || {}; }
@@ -1166,6 +1171,7 @@
     wis: wis,
     alsTekst: alsTekst,
     demoStuur: demoStuur,
+    vergeet: vergeet,
     cfg: CFG
   };
 })();

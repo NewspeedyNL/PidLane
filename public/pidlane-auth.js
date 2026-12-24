@@ -671,6 +671,8 @@ function demo(pid){
   if(pid==='015E') _ds[pid]=Math.max(0.5,6.5+rijcyclus*4+Math.random()); // verbruik 2.5-10.5 L/h
   if(pid==='0106') _ds[pid]=(Math.random()-.5)*4;                        // STFT ±2%
   if(pid==='0107') _ds[pid]=1.5+Math.random()*2;                         // LTFT +1.5-3.5%
+  // De demo-auto met storing geeft P0171 (te mager): dan hoort de lange trim dat te laten zien.
+  if(pid==='0107' && typeof _demoStoring!=='undefined' && _demoStoring===true) _ds[pid]=16+Math.random()*2;
   if(pid==='010A') _ds[pid]=330+Math.random()*10;                        // brandstofdruk 330 kPa
 
   // O2 sensoren — moderne auto (Mazda CX-5): B1S1 upstream is BREEDBAND.

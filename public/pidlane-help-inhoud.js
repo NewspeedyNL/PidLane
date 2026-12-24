@@ -28,7 +28,7 @@
    ══════════════════════════════════════════════════════════════════ */
 var PL_HULP = {
 
-  gecontroleerd: { datum: '2026-12-22', app: '3.6.0' },
+  gecontroleerd: { datum: '2026-12-24', app: '3.6.0' },
 
   groepen: [
     { id: 'start', titel: 'Beginnen' },
@@ -516,7 +516,7 @@ var PL_HULP = {
     { id: 'verbinden', anker: '#btnConnect', bron: 'index.html', onderwerp: 'verbinden',
       tekst: 'Adapter in de OBD-poort, contact aan, Bluetooth aan. Daarna zoekt PidLane zelf de adapter en de auto.' },
     { id: 'demo', anker: '#btnDemo', bron: 'index.html', onderwerp: 'wat',
-      tekst: 'Gesimuleerde data, zonder adapter. In de demo wordt niets bewaard.' },
+      tekst: 'Gesimuleerde data, zonder adapter. De Mazda in de lijst heeft een storing, de andere voorbeeldauto\'s zijn gezond. In de demo wordt niets bewaard.' },
     { id: 'zonder', anker: '[data-pl="zonder"]', bron: 'index.html', onderwerp: 'zonder',
       tekst: 'Kenteken-check, lampjes en foutcodes opzoeken werken ook zonder adapter.' },
     { id: 'status', anker: '#sysChip', bron: 'index.html', onderwerp: 'status',

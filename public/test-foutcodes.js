@@ -213,6 +213,9 @@ function nepEcu(antwoorden) {
   eis(p.gestuurd.lastIndexOf('03') > p.gestuurd.indexOf('04'), 'na het wissen wordt opnieuw uitgelezen');
 
   console.log('\n9. Demomodus: een hele ronde');
+  const heel = await F.leesUit(F.demoStuur(true));
+  eis(!heel.codes.bevestigd.length && !heel.codes.pending.length && !heel.codes.permanent.length && F.stoplicht(heel).kleur === 'groen',
+    'gezonde demo-auto: geen codes en groen', JSON.stringify(heel.codes) + ' ' + F.stoplicht(heel).kleur);
   const demo = F.demoStuur();
   const v1 = await F.leesUit(demo);
   eis(v1.codes.bevestigd.length === 2 && v1.freeze && v1.freeze.code === 'P0171', 'demo vóór: twee codes en een freeze frame');
