@@ -76,10 +76,11 @@ async function laadWorker() {
   toets('geen geldig pseudoniem: niet', !O({ vin: 'xyz' }).betaal);
 
   const db = new DatabaseSync(':memory:');
+  let bezet = () => false;   // houdt een lopende analyse het saldoslot van dit account vast?
   const env = {
     LOGDB: maakD1(db), SESSION_SECRET: 'test-geheim-dat-lang-genoeg-is-0123456789', KENTEKEN_SLEUTEL: Buffer.alloc(32, 7).toString('base64'),
-    UITNODIG_MAX: '2',
-    REMOTE_SESSION: { idFromName: (x) => x, get: () => ({ fetch: async () => new Response('ok') }) }
+    UITNODIG_MAX: '2', UITNODIG_WACHT_MS: '1',
+    REMOTE_SESSION: { idFromName: (x) => x, get: (id) => ({ fetch: async (u) => new Response('ok', { status: /saldo-lock/.test(String(u)) && bezet(String(id)) ? 409 : 200 }) }) }
   };
   W.D1_SCHEMA.forEach((st) => db.exec(st));
   const ctx = { waitUntil() {} };
@@ -183,6 +184,19 @@ async function laadWorker() {
   const voor = saldo('gijs@voorbeeld.nl') || 0;
   const race = await W.uitnodigBeloon({ db: racer, klantId: gijsId, env, u: 'gijs@voorbeeld.nl' });
   toets('een ander verzoek claimde de rij al: niet nog eens betalen', race === null && (saldo('gijs@voorbeeld.nl') || 0) === voor, JSON.stringify(race) + ' saldo ' + saldo('gijs@voorbeeld.nl'));
+  // Er loopt een analyse (24-12-2026): de claim stond er al, de tokens kwamen niet.
+  const hans = await registreer('hans@voorbeeld.nl', st.mijnCode); await akkoord(hans.token);
+  const v6 = '1123456789abcdef'; await auto(hans.token, v6); profiel(v6, new Date(Date.now() + 6000).toISOString());
+  db.prepare('UPDATE kp_uitnodiging SET uitnodiger_credits = 0 WHERE code = ?').run(st.mijnCode);   // ruimte onder het plafond
+  bezet = (id) => id.indexOf('hans@') >= 0;
+  const h1 = await post('/klant/platform', { actie: 'uitnodiging' }, hans.token);
+  toets('slot van de vriend bezet: niets betaald, en dat staat er', !h1.beloning.beloond && /analyse/.test(h1.beloning.reden) && !saldo('hans@voorbeeld.nl'), JSON.stringify(h1.beloning));
+  let keer = 0; bezet = (id) => id.indexOf('anna@') >= 0 && ++keer <= 2;
+  const annaVoor = saldo('anna@voorbeeld.nl');
+  await post('/klant/platform', { actie: 'uitnodiging' }, hans.token);
+  toets('daarna krijgt de vriend zijn 10 alsnog', saldo('hans@voorbeeld.nl') === 10, String(saldo('hans@voorbeeld.nl')));
+  toets('slot van de uitnodiger even bezet: na opnieuw proberen toch 20', keer === 3 && saldo('anna@voorbeeld.nl') === annaVoor + 20, keer + '× / ' + annaVoor + ' → ' + saldo('anna@voorbeeld.nl'));
+  bezet = () => false;
   const zelf = await registreer('Anna@Voorbeeld.nl', st.mijnCode);
   toets('je eigen code bij een tweede registratie: dubbel adres geweigerd', zelf._status === 409);
   // Via de registratie komt dat adres nooit langs de koppeling (409 eerst), dus

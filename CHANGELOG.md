@@ -13,6 +13,8 @@
  24-12-2026 — Een activatiecode raakt niet meer verloren; meekijken alleen met sleutel
  ═════════════════════════════════════════════════════
    • Wie een code inwisselt terwijl een analyse loopt, krijgt "wacht even" en houdt zijn code. Tot nu toe was de code dan verbruikt zonder tokens
+   • Vriend uitgenodigd: loopt er net een analyse, dan komen de tokens alsnog in plaats van stil te verdwijnen
+   • AI-Automonteur: bij een fout geen verwijzing meer naar een AI-sleutel die klanten niet hebben
    • Meekijken kan alleen nog met de sleutel van die sessie; ingelogd zijn en het sessie-id kennen is niet genoeg
 
  ═════════════════════════════════════════════════════

@@ -7897,7 +7897,7 @@ async function uitnodigTegoedBij(env, email, bedrag, details) {
     await klantPatch(env, rec.id, { Saldo: nieuw });
     return nieuw;
   });
-  if (u.bezet) throw new Error("saldo-slot bezet");
+  if (u.bezet) { const e = new Error("saldo-slot bezet"); e.bezet = true; throw e; }
   if (u.result == null) return null;
   await tegoedLog(env, null, { klant: email, soort: "uitnodiging", credits: bedrag, saldoNa: u.result, details });
   return u.result;
@@ -7937,10 +7937,27 @@ async function uitnodigBeloon(c) {
     if (!claim || !claim.meta || claim.meta.changes !== 1) return null;   // een ander verzoek was eerst
     const uit = { beloond: true, credits: inst.vriend, saldo: null };
     try { uit.saldo = await uitnodigTegoedBij(c.env, c.u, inst.vriend, "welkom via uitnodiging " + rij.code); }
-    catch (e) { console.error("[uitnodiging] tegoed vriend niet bijgeschreven :: " + String(e && e.message || e)); }
+    catch (e) {
+      console.error("[uitnodiging] tegoed vriend niet bijgeschreven :: " + String(e && e.message || e));
+      // Slot bezet (er loopt een analyse): er is niets geschreven, dus de claim
+      // gaat terug en de volgende aanroep betaalt alsnog (24-12-2026).
+      if (e && e.bezet) {
+        await db.prepare("UPDATE kp_uitnodiging SET beloond = NULL, vin_pseudo = NULL, uitnodiger_credits = 0 WHERE vriend_id = ?").bind(c.klantId).run();
+        return { beloond: false, reden: "er loopt nog een analyse — je tokens komen zodra je dit scherm opnieuw opent" };
+      }
+    }
     if (voorUitnodiger) {
-      try { await uitnodigTegoedBij(c.env, van.klant_u, voorUitnodiger, "vriend geregistreerd met " + rij.code); }
-      catch (e) { console.error("[uitnodiging] tegoed uitnodiger niet bijgeschreven :: " + String(e && e.message || e)); }
+      // De vriend is betaald, dus de claim kan niet meer terug: een paar keer
+      // proberen, en anders een regel in het kasboek om het recht te zetten.
+      for (let poging = 1; poging <= 4; poging++) {
+        try { await uitnodigTegoedBij(c.env, van.klant_u, voorUitnodiger, "vriend geregistreerd met " + rij.code); break; }
+        catch (e) {
+          if (e && e.bezet && poging < 4) { await new Promise((z) => setTimeout(z, Number(c.env.UITNODIG_WACHT_MS || 2000))); continue; }
+          console.error("[uitnodiging] tegoed uitnodiger niet bijgeschreven :: " + String(e && e.message || e));
+          await tegoedLog(c.env, null, { klant: van.klant_u, soort: "uitnodiging", credits: 0, details: voorUitnodiger + " credits voor " + rij.code + " NIET bijgeschreven :: " + String(e && e.message || e) });
+          break;
+        }
+      }
     }
     return uit;
   }
