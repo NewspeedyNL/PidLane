@@ -194,8 +194,12 @@ function autoKennisVoorMerk(merk, brandstof, auto){
   const tekst=p=>p.t+(((p.cc&&!cc)||(p.jaar&&!jaar))?' (bij sommige motoren)':'');
   const alle=hit.zwak.map(pt);
   const opBrandstof=alle.filter(p=>!fuelClass||!p.bs||p.bs===fuelClass);
+  // let_op volgt dezelfde grenzen (24-12-2026): een CX-5 op benzine kreeg de
+  // SkyActiv-D-tip over het roetfilter. Naar buiten blijft het één tekst.
+  const letOp=[].concat(hit.let_op||[]).map(z=>typeof z==='string'?{t:z}:pt(z))
+    .filter(p=>(!fuelClass||!p.bs||p.bs===fuelClass)&&binnen(p.cc,cc)&&binnen(p.jaar,jaar)).map(p=>p.t).join(' ');
   const zwak=(opBrandstof.length?opBrandstof:alle).filter(p=>binnen(p.cc,cc)&&binnen(p.jaar,jaar)).map(tekst);
-  return {...hit, zwak};
+  return {...hit, zwak, let_op:letOp};
 }
 
 function closeAutoExpert(){ document.getElementById('autoExpertSheet').classList.add('hidden'); }
