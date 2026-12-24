@@ -181,7 +181,7 @@ Formaat (exact deze sleutels):
     renderCauses(causes,causesEl);
     log(`${causes.length} oorzaken ${fromCache?'(uit geheugen)':'gevonden'} (${reliability}% PID dekking)`,'ok');
   }catch(e){
-    document.getElementById('causesBox').innerHTML=pidInfoHtml+`<div style="padding:10px;background:var(--rds);border-radius:8px;font-size:13px;color:var(--rd)">Fout: ${e.message}</div>`;
+    document.getElementById('causesBox').innerHTML=pidInfoHtml+`<div style="padding:10px;background:var(--rds);border-radius:8px;font-size:13px;color:var(--rd)">Fout: ${foutTekst(e)}</div>`;
   }
   document.getElementById('btnFindCauses').disabled=false;
 }

@@ -2991,6 +2991,8 @@ MUTATIES=(
 "public/pidlane-koopcheck.js@@  if(uit && uit.ai){\n    try{\n      const prompt = buildWinterPrompt@@  if(true){\n    try{\n      const prompt = buildWinterPrompt@@test-verzamelroutes.js@@nee op het scherm van de klimaatcheck vraagt toch de AI"
 "public/pidlane-koopcheck.js@@  if(!uit || !uit.ai) return;\n  try{ ['ddProgRow',@@  try{ ['ddProgRow',@@test-verzamelroutes.js@@nee op het scherm van de diepe analyse vraagt toch de AI"
 "public/pidlane-koopcheck.js@@  if(letters<1) return /^(#\\d{1,3}|\\d[\\d-]{1,5}\\+?)$/.test(t);@@  if(letters<1) return false;@@test-rdwnaam.js@@elke Peugeot heet weer een onbetrouwbare modelnaam"
+"public/pidlane-fuel.js@@'+foutTekst(e)+'</div></div>'@@'+((e&&e.message)||e)+'</div></div>'@@test-fouttekst.js@@een foutmelding van buiten wordt als HTML getoond"
+"public/pidlane-data.js@@  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')@@  return String(t).replace(/&/g,'&amp;')@@test-fouttekst.js@@foutTekst laat een tag door"
 "public/pidlane-rit.js@@  if(!_uit || !_uit.ai){@@  if(false){@@test-ritrapport.js@@nee op het scherm na de rit maakt toch een betaald ritrapport"
 "public/pidlane-rit.js@@    try{ const _rb=plRitBron(); _rs=PLVerzamel.vanBron(_rb);@@    try{ const _rb=null; _rs=PLVerzamel.vanBron(_rb);@@test-ritrapport.js@@het ritrapport krijgt de samenvatting over de hele rit niet meer"
 # ── #446: de samenhang. Elk van deze is een fout die een monteur niet zou maken.

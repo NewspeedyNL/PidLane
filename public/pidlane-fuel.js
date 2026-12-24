@@ -75,7 +75,7 @@ async function runFuelAnalysis(){
     html+=`<div style="margin-top:8px"><button class="btn" onclick="exportFuelReport()" style="width:100%;justify-content:center">💾 Exporteer rapport</button></div></div>`;
     document.getElementById('fuelResults').innerHTML=html;
     renderAIText(ruw,document.getElementById('aiContent'));
-  }catch(e){document.getElementById('fuelResults').innerHTML=`<div class="ai-sec"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">${e.message}</div></div>`;}
+  }catch(e){document.getElementById('fuelResults').innerHTML=`<div class="ai-sec"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">${foutTekst(e)}</div></div>`;}
   btn.disabled=false;
 }
 function renderFuelGauges(measurements){
@@ -855,7 +855,7 @@ async function aiReplyRevise(){
     openAIReportSheet();
     showToast?.('Rapport herzien');
   }catch(e){
-    if(body) body.innerHTML='<div class="ai-sec red"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">'+((e&&e.message)||e)+'</div></div>';
+    if(body) body.innerHTML='<div class="ai-sec red"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">'+foutTekst(e)+'</div></div>';
     if(btn){ btn.disabled=false; btn.textContent='🔄 Herzie rapport'; }
   }
 }
@@ -1127,7 +1127,7 @@ async function callAI(prompt,contentEl,aanlevering){
       log('AI niet beschikbaar — regelgebaseerde fallback getoond ('+e.message+')','warn');
       return;
     }catch(_){ /* stil: valt door naar de kale foutmelding hieronder */ }
-    contentEl.innerHTML=`<div class="ai-sec"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">${e.message}</div></div>`;
+    contentEl.innerHTML=`<div class="ai-sec"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">${foutTekst(e)}</div></div>`;
     log('AI fout: '+e.message,'err');
   }
 }
