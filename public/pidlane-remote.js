@@ -21,8 +21,11 @@ window.PLRemote=(function(){
   function tok(){return (typeof window.APP_TOKEN==='string'&&window.APP_TOKEN)||'';}
   function logA(m,c){try{if(typeof log==='function')log(m,c||'info');}catch(_){ /* stil: melding mag nooit de stroom breken */ }}
   function vehLabel(){
-    try{if(window.rdwData&&rdwData.merk)return (rdwData.merk+' '+(rdwData.handelsbenaming||'')).trim();}catch(_){ /* stil: valt door naar de volgende bron hieronder */ }
-    try{if(typeof selectedDemoVehicle!=='undefined'&&selectedDemoVehicle&&selectedDemoVehicle.naam)return selectedDemoVehicle.naam;}catch(_){ /* stil: valt door naar null hieronder */ }
+    // Alleen merk en model: de meekijker ziet zo om welke auto het gaat, zonder
+    // kenteken of VIN. De twee oude bronnen bestonden niet meer (24-12-2026).
+    const v=(typeof vehicleInfo!=='undefined'&&vehicleInfo)||{};
+    const naam=[v.merk,v.model].filter(Boolean).join(' ').trim();
+    if(naam)return naam.slice(0,60);
     return null;
   }
 

@@ -146,6 +146,7 @@
     var ov = document.getElementById('plFcOv');
     return !!ov && ov.style.display !== 'none';
   }
+  var _vraagOpen = false;
   // Wacht tot de check dicht is en de auto stilstaat; hoogstens tien minuten.
   function kentekenLater() {
     if (!kentOnbekend() || _vraagOpen) return;

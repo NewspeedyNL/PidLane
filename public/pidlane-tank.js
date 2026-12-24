@@ -456,5 +456,5 @@
 
   window.PLTank = { telVraag: telVraag, maat: maat, CFG: CFG, bedragVan: bedragVan, ritKm: ritKm, kmTussen: kmTussen, cycli: cycli, volleTank: volleTank,
     samenvatting: samenvatting, csv: csv, ritSom: ritSom, html: html, uitFormulier: uitFormulier,
-    mediaan: mediaan, tankSprong: tankSprong, peilTik: peilTik, leerNee: leerNee, drempelVan: drempelVan, CFG: CFG, uitSprong: uitSprong, cyclusRitten: cyclusRitten };
+    mediaan: mediaan, tankSprong: tankSprong, peilTik: peilTik, leerNee: leerNee, drempelVan: drempelVan, uitSprong: uitSprong, cyclusRitten: cyclusRitten };
 })();

@@ -14,6 +14,16 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 24-12-2026 — drie namen die nergens bestonden
+
+Een statische controle (`no-undef`, eenmalig buiten de repo, met de globals van alle modules bij
+elkaar) gaf op alle modules en `worker.js` drie echte treffers: `_vraagOpen` in `pidlane-opstart.js`,
+`btn` in `runDeepDiag()`, en `rdwData`/`selectedDemoVehicle` in `vehLabel()` van `pidlane-remote.js`.
+`node --check` ziet zoiets niet, en de laatste zat achter `typeof` en een stille catch: daardoor stond
+er bij de meekijker altijd "voertuig onbekend" zonder één foutmelding. Merk en model gingen al mee in
+het voertuigprofiel (`vstate`); er wordt dus niets nieuws gedeeld. `no-unreachable`,
+`no-unsafe-optional-chaining` en verwante regels gaven niets.
+
 ## 24-12-2026 — de rondgang liep onder de navigatie door, en de proef heette wisselvallig
 
 `bproef-rondgang.js` stond in CI soms rood ("mengsel:810>737"). Dat was geen wisselvalligheid:

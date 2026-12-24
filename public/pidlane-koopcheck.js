@@ -1104,7 +1104,6 @@ async function runDeepDiag(){
   }catch(e){
     if(res) res.innerHTML='<div class="ai-sec red"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">'+foutTekst(e)+'</div></div>';
   }
-  if(btn){ btn.disabled=false; btn.textContent='▶ Evalueer opnieuw'; }
 }
 
 function setKoopRit(v){

@@ -10,6 +10,14 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 24-12-2026 — Drie plekken die op een niet-bestaande naam klapten
+ ═════════════════════════════════════════════════════
+   • Meekijken: de kop zegt weer om welke auto het gaat (merk en model) in plaats van altijd "voertuig onbekend"
+   • Diepe storingsanalyse eindigt niet meer met een fout op een knop die niet bestaat
+   • De kentekenvraag bij een onbekende auto (alleen als de strook er niet is) kwam nooit, en nu wel
+   • Nieuwe browserproef bproef-naamfouten.js
+
+ ═════════════════════════════════════════════════════
  24-12-2026 — Een activatiecode raakt niet meer verloren; meekijken alleen met sleutel
  ═════════════════════════════════════════════════════
    • Wie een code inwisselt terwijl een analyse loopt, krijgt "wacht even" en houdt zijn code. Tot nu toe was de code dan verbruikt zonder tokens
