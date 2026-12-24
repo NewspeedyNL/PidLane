@@ -576,7 +576,7 @@ invullen om te overschrijven):
 
 | Variabele | Standaard | Doet |
 |---|---|---|
-| `TOKEN_TTL_HOURS` | 12 | geldigheid sessietoken |
+| `TOKEN_TTL_HOURS` | 12 | geldigheid sessietoken; een nieuw wachtwoord, een andere rol of een gewist/uitgezet account beëindigt hem eerder (`sessieGeldig()`, hoogstens 30 s later door de cache per isolate) |
 | `PBKDF2_ITERS` | 100000 | wachtwoord-hashing; **Workers staat niet méér toe** |
 | `KLANT_START_SALDO` | 20 | proeftegoed na onboarding |
 | `APP_BASE_URL` | `https://app.pidlane.nl` | basis voor de herstellink |

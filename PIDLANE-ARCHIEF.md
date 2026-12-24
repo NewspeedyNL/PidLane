@@ -14,6 +14,22 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 24-12-2026 — saldoslot zonder eigenaar, sessies die een nieuw wachtwoord overleefden
+
+**Slot.** `_unlock()` wiste het slot zonder te kijken van wie het was. Duurde een AI-call
+langer dan 120 s, dan gaf hij bij het afronden het slot van zijn opvolger vrij en kon een derde
+ernaast naar binnen. Het slot draagt nu een eigenaar (`X-Slot`), en het saldo wordt vlak vóór het
+afboeken opnieuw gelezen. Niet opgelost: valt de telefoon tijdens een analyse weg, dan is het
+antwoord kwijt en kan het slot tot 120 s dicht blijven.
+
+**Sessies.** Het token wist niets van het wachtwoord. Het draagt nu een merk van de PassHash (`w`),
+zonder nieuwe kolom. Twee valkuilen: `gebruikersLijst()` geeft bij een storing een lege lijst, dus
+die is hier niet bruikbaar (dan vliegt al het personeel eruit); en een cache van 30 s mag nooit
+weigeren zonder vers te lezen, anders geldt het níéuwe token niet.
+
+**Demo.** "gezond ✅" stond bij elke auto terwijl de demo-ECU altijd P0171 en P0420 gaf. Home telde
+bevestigd plus permanent, dus één code dubbel, ook bij een echte auto.
+
 ## 23-12-2026 — banden en ABS tóch via de goedkope kloon (#786)
 
 Logboek 11:36, dezelfde OBDII-kloon: 4× 8 van 8 banden (van 728), ABS van 768 en
