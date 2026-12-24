@@ -547,8 +547,8 @@ function tegoedTarief(env) {
     return Number.isFinite(v) && v >= 0 ? v : standaard;
   }, "g");
   return {
-    per1kIn: g("CREDIT_PER_1K_IN", 0.7),
-    per1kUit: g("CREDIT_PER_1K_UIT", 3.5),
+    per1kIn: g("CREDIT_PER_1K_IN", 0.35),
+    per1kUit: g("CREDIT_PER_1K_UIT", 1.75),
     min: Math.max(1, Math.round(g("CREDIT_MIN", 1)))
   };
 }

@@ -583,8 +583,8 @@ invullen om te overschrijven):
 | `MAIL_API_URL` | Resend | andere mailprovider |
 | `RL_REGISTREER` | 25/uur/IP | rem op zelfregistratie |
 | `RL_RESET` | 3/uur/adres | rem op herstelmails |
-| `CREDIT_PER_1K_IN` | 0.70 | credits per 1000 invoertokens |
-| `CREDIT_PER_1K_UIT` | 3.50 | credits per 1000 uitvoertokens |
+| `CREDIT_PER_1K_IN` | 0.35 | credits per 1000 invoertokens |
+| `CREDIT_PER_1K_UIT` | 1.75 | credits per 1000 uitvoertokens |
 | `CREDIT_MIN` | 1 | minimum per AI-call |
 
 ### Activatiecodes inwisselen — waarom er een slot omheen zit

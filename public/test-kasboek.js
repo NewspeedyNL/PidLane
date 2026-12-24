@@ -249,24 +249,24 @@ const gezien = new Set();
   {
     const t = bouwTegoed({ saldo: 180, tijdensAi: (s) => { s.saldo += 100; } });
     await t.analyse(true);
-    toets('een bijboeking tijdens de AI-call blijft staan (280 - 6)', t.staat.saldo === 274, String(t.staat.saldo));
+    toets('een bijboeking tijdens de AI-call blijft staan (280 - 3)', t.staat.saldo === 277, String(t.staat.saldo));
   }
 
   // ── 5. ai-call: de gewone afboeking ─────────────────────────────
   console.log('\n5. Een geslaagde analyse levert één ai-call-regel op');
   {
-    const t = bouwTegoed({ saldo: 180 });          // 4880 in, 720 uit → 6 credits
+    const t = bouwTegoed({ saldo: 180 });          // 4880 in, 720 uit → 3 credits
     const r = await t.analyse(true);
     await Promise.all(t.staat.jobs);
     toets('het antwoord van Anthropic gaat naar de klant', r.status === 200, 'status ' + r.status);
-    toets('en het saldo in de kop is bijgewerkt', r.headers.get('X-PidLane-Saldo') === '174',
+    toets('en het saldo in de kop is bijgewerkt', r.headers.get('X-PidLane-Saldo') === '177',
           String(r.headers.get('X-PidLane-Saldo')));
     toets('er is één kasboekregel', t.staat.posts.length === 1, t.staat.posts.length + ' regel(s)');
     const v = laatste(t.staat);
     gezien.add(v.Soort);
     toets('soort ai-call', v.Soort === 'ai-call', String(v.Soort));
-    toets('Credits -6', v.Credits === -6, String(v.Credits));
-    toets('SaldoNa 174', v.SaldoNa === 174, String(v.SaldoNa));
+    toets('Credits -3', v.Credits === -3, String(v.Credits));
+    toets('SaldoNa 177', v.SaldoNa === 177, String(v.SaldoNa));
     toets('het echte verbruik gaat mee', v.TokensIn === 4880 && v.TokensUit === 720,
           v.TokensIn + '/' + v.TokensUit);
     toets('en het model waarop afgerekend is', v.Model === 'claude-sonnet-4-6', String(v.Model));
@@ -340,7 +340,7 @@ const gezien = new Set();
       toets(naam + ': de klant krijgt zijn antwoord', r && r.status === 200, r && ('status ' + r.status));
       toets(naam + ': de tekst is compleet', r && (await r.text()) === t.aiAntwoord);
       toets(naam + ': en er is wél gewoon afgeboekt',
-            t.staat.patches.length === 1 && t.staat.patches[0].Saldo === 174,
+            t.staat.patches.length === 1 && t.staat.patches[0].Saldo === 177,
             JSON.stringify(t.staat.patches) + ' — het saldo is de bron van waarheid, niet het kasboek');
       toets(naam + ': het gemis is gemeld',
             t.staat.meldingen.some((m) => m.indexOf('[kasboek]') >= 0), JSON.stringify(t.staat.meldingen));

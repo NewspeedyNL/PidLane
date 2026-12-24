@@ -66,8 +66,8 @@
     // IJKPUNT: een volwaardige analyse (~1,2k invoer + ~1,2k antwoord) komt
     // hiermee op ±6 credits, dus 25 gratis credits ≈ 4 analyses. Verhoog of
     // verlaag deze twee getallen om je marge en proefperiode te sturen.
-    creditPer1kIn: 0.70,
-    creditPer1kOut: 3.50,
+    creditPer1kIn: 0.35,
+    creditPer1kOut: 1.75,
     minCredits: 1,
 
     // Startwaarden voor de schatting; worden gekalibreerd op echte usage.
