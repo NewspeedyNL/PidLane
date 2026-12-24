@@ -126,6 +126,8 @@ const SAB = 48;
         // De rit-monitor alleen in de basismeter in de gewone weergave (22-11-2026):
         // in volledig scherm en in een profiel dekt hij de meters af.
         if (soort === 'rit-monitor' && !(p === 'basis' && !vol)) {
+          // Wachten op het element zelf: op een drukke CI-machine stond het er na 4 s nog niet (#761).
+          for (let i = 0; i < 30 && !(await app.ev(`!!document.querySelector('#visRitMon .vrm')`)); i++) await W(200);
           const hoogte = await app.ev(`(function(){ const e=document.querySelector('#visRitMon .vrm'); return e ? Math.round(e.getBoundingClientRect().height) : -1; })()`);
           toets(n + ': rit-monitor niet in beeld (wel aan: ' + lopend.join(' + ') + ')', hoogte === 0, hoogte);
           // De onderrand houdt ruimte voor de Android-knoppen, ook zonder paneel eronder.
