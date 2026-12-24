@@ -728,11 +728,16 @@ function grens(){
 // hoogte past hem opnieuw (24-12-2026). Schuift er iets bóven de dia in, dan
 // roept dat zelf PLRond.pasIn() aan (renderCorrelationBanner). pasIn() zet bij dezelfde inhoud dezelfde klassen terug, dus de
 // hoogte blijft dan gelijk en de waarnemer zwijgt.
-let _maat=null;
+let _maat=null, _maatBeeld=0;
 function volgMaat(r){
   if(_maat){ _maat.disconnect(); _maat=null; }
   if(!r || typeof ResizeObserver==='undefined') return;
-  _maat=new ResizeObserver(function(){ pasIn(); });
+  // Pas in het volgende beeldje: pasIn() verandert de hoogte die hier gemeten
+  // wordt, en binnen de melding zelf geeft dat "ResizeObserver loop".
+  _maat=new ResizeObserver(function(){
+    if(_maatBeeld) return;
+    _maatBeeld=requestAnimationFrame(function(){ _maatBeeld=0; pasIn(); });
+  });
   _maat.observe(r);
 }
 function pasIn(){

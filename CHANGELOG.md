@@ -16,6 +16,7 @@
    • Vriend uitgenodigd: loopt er net een analyse, dan komen de tokens alsnog in plaats van stil te verdwijnen
    • AI-Automonteur: bij een fout geen verwijzing meer naar een AI-sleutel die klanten niet hebben
    • Een foutmelding van buiten staat overal als tekst in beeld, nooit als opmaak
+   • Rondgang: geen verborgen browserfout meer als een dia zich aan het scherm aanpast
    • Meekijken kan alleen nog met de sleutel van die sessie; ingelogd zijn en het sessie-id kennen is niet genoeg
 
  ═════════════════════════════════════════════════════
