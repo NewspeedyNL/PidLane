@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 24-12-2026 — Drie kleine meldingen: #767, #772 en #775
+ ═════════════════════════════════════════════════════
+   • Hyperlane, volledig scherm staand: het standmenu valt niet meer over de ringen
+   • Een markering zegt hoe oud snelheid en toerental zijn (vanaf 3 s), zodat "contact uit" niet met een lopend toerental in het verslag staat
+   • Testrun, sweep: een antwoord met minder bytes dan de definitie verwacht is LET OP met de ruwe bytes, geen fout van de parser
+
+ ═════════════════════════════════════════════════════
  24-12-2026 — Saldoslot, oude sessies, dieseltip en demo
  ═════════════════════════════════════════════════════
    • Alle stuurapparaten, meteen na het openen van Check mijn auto getikt, komt niet meer onder dat venster te liggen

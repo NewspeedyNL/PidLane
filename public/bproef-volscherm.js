@@ -83,6 +83,12 @@ const SAB = 48;
     toets('en niet over de ringen van toeren en snelheid', h.boven >= h.podOnder - 2, JSON.stringify(h));
     toets('het middengetal maakt plaats (geen tekst onder het paneel)', h.mid === 'hidden' && h.midTekst !== '', JSON.stringify(h));
 
+    const mn = await app.ev(`(function(){ const v=document.querySelector('.vis .vpf-hyper'), m=v.querySelector('.vhl-standmenu'), was=m.hidden; m.hidden=false;
+      const r=m.getBoundingClientRect(), pods=[...v.querySelectorAll('.vhl-pod')].map(function(p){ return p.getBoundingClientRect().bottom; });
+      const u={ vol:document.body.classList.contains('pl-vis-vol'), boven:Math.round(r.top), onder:Math.round(r.bottom), hoog:Math.round(r.height), podOnder:Math.round(Math.max.apply(null,pods)) };
+      m.hidden=was; return u; })()`);
+    toets('het standmenu valt onder de ringen, niet eroverheen (#767)', mn.vol && mn.hoog > 0 && mn.boven >= mn.podOnder, JSON.stringify(mn));
+
     console.log('\n3. Motor zonder paneel vult de hoogte');
     await app.ev(`toggleSituatie('caravan'); localStorage.setItem('pl_vis_profiel','motor'); setPidView('slim'); setPidView('visueel'); PLVisThema.aan(); true`);
     await W(3000);
