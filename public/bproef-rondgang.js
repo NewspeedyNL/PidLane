@@ -79,6 +79,16 @@ const wacht = (ms) => `await new Promise(function(r){ setTimeout(r, ${ms}); });`
     })()`);
     toets('elke dia past boven de navigatie, zonder splitsen', pas.n >= 3 && pas.uit.length === 0, JSON.stringify(pas));
     toets('en minstens één dia werd daarvoor dichter getekend', pas.dicht >= 1, JSON.stringify(pas));
+    // De uitleg wordt langer terwijl de dia al staat (24-12-2026).
+    const arm = await app.ev(`(async function(){
+      const zet=function(p, x){ pidVals[p]=x; if(typeof pidHist!=='undefined') pidHist[p]=[{t:Date.now(), v:x}]; PLRond.bij(p, x); };
+      let i=0; while(PLRond.staat().dias[PLRond.staat().i].id!=='mengsel' && i++<20) PLRond.stap(1);
+      ['0105','0106','0107'].forEach(function(p){ zet(p, p==='0105' ? 90 : 0); }); ${wacht(700)}
+      const kort=document.getElementById('rondDuid').textContent;
+      zet('0105', 90); zet('0106', 2); zet('0107', 17); ${wacht(700)}
+      return { kort:kort, lang:document.getElementById('rondDuid').textContent, onder:Math.round(document.getElementById('rondDia').getBoundingClientRect().bottom), nav:Math.round(document.getElementById('plNav').getBoundingClientRect().top) };
+    })()`);
+    toets('een langere uitleg maakt de dia opnieuw passend', /in orde/.test(arm.kort) && /arm/.test(arm.lang) && arm.onder <= arm.nav, JSON.stringify(arm));
     await app.venster(412, 915);
 
     // De regel "wat dit zegt": in de demo geeft de accu altijd een waarde

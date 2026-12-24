@@ -1380,6 +1380,7 @@ MUTATIES=(
 "public/pidlane-rondgang.js@@        if(d.tegels.length>=VUL_TOT) return;@@        void 0;@@test-rondgang.js@@het aanvullen houdt niet op: een volle dia krijgt er nog verwante rijen bij"
 "public/pidlane-rondgang.js@@ && hier.indexOf(p)<0 && inKop@@ && inKop@@test-rondgang.js@@een verwante sensor komt dubbel op een dia waar hij al staat"
 "public/pidlane-rondgang.js@@  pasIn(); voortBij(); startKlok();@@  voortBij(); startKlok();@@bproef-rondgang.js@@een volle dia steekt onder de navigatie uit: niet alles is af te lezen"
+"public/pidlane-rondgang.js@@  if(el.offsetHeight!==was) pasIn();@@@@bproef-rondgang.js@@bij een arm mengsel loopt de pagina onder de navigatie door"
 "public/pidlane-rondgang.js@@    eigen[c].forEach(function(p){ if(!gebruikt[p] && heeft(p)){ gebruikt[p]=1; handmatig.push@@    eigen[c].forEach(function(p){ if(!gebruikt[p] && heeft(p)){ handmatig.push@@test-rondgang.js@@een met de hand gekozen sensor staat ook nog op zijn gewone plek"
 "public/pidlane-rondgang.js@@      if(typeof p!=='string' || !/^[0-9A-Za-z_:.-]{2,24}$/.test(p) || gezien[p]) return false;@@      if(typeof p!=='string' || !/^[0-9A-Za-z_:.-]{2,24}$/.test(p)) return false;@@test-rondgang.js@@schoonEigen laat één PID in twee categorieën staan"
 "public/pidlane-rondgang.js@@  if(erbij && !actief(p) && typeof pidToevoegen==='function'){@@  if(false){@@bproef-rondgang.js@@een sensor die je bij een categorie zet, blijft uit en verschijnt dus nergens"
