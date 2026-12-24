@@ -2649,3 +2649,10 @@ window.dtcPlan = function (code) {
   }
   return null;
 };
+
+// Een foutmelding als tekst, klaar om in innerHTML te zetten (24-12-2026). De
+// melding komt van buiten (AI-dienst, proxy, netwerk) en kan opmaak bevatten.
+function foutTekst(e){
+  const t = (e && e.message) || e || 'onbekende fout';
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}

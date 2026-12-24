@@ -281,7 +281,10 @@ async function autoExpertAsk(mode){
     else ansEl.textContent=txt;
     logUsage('ai_rapport', 'auto-expert/'+mode);
   }catch(e){
-    ansEl.innerHTML=`<div class="aex-empty" style="color:var(--rd)">⚠️ ${e.message||'Er ging iets mis'}<br><br>Stel je AI-sleutel in via 🤖 rechtsboven.</div>`;
+    // Klanten hebben geen AI-sleutel; de fout zelf zegt wat er is (24-12-2026).
+    ansEl.innerHTML='<div class="aex-empty"></div>';
+    ansEl.firstChild.textContent=(e&&e.plAfgebroken) ? 'Vraag geannuleerd. Er is niets afgeschreven.' : '⚠️ '+((e&&e.message)||'Er ging iets mis')+' — probeer het zo opnieuw.';
+    if(!(e&&e.plAfgebroken)) console.warn('AI-Automonteur:', e);
   }
 }
 

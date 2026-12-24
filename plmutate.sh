@@ -1382,6 +1382,7 @@ MUTATIES=(
 "public/pidlane-rondgang.js@@  pasIn(); volgMaat(r); voortBij(); startKlok();@@  voortBij(); startKlok();@@bproef-rondgang.js@@een volle dia steekt onder de navigatie uit: niet alles is af te lezen"
 "public/pidlane.css@@.rond-dia.dicht2 .rk { padding:5px 12px; }\n.rond-dia.dicht2 .rk h4 { margin-bottom:2px; }\n.rond-dia.dicht2 .rm { padding:0; line-height:1.15; }\n.rond-dia.dicht2 .rm-w b { font-size:14px; }\n@@@@bproef-rondgang.js@@bij een arm mengsel past de dia ook op de dichtste stand niet"
 "public/pidlane-rondgang.js@@  _maat.observe(r);@@@@bproef-rondgang.js@@een dia die na het tekenen groeit loopt onder de navigatie door"
+"public/pidlane-rondgang.js@@    _maatBeeld=requestAnimationFrame(function(){ _maatBeeld=0; pasIn(); });@@    pasIn();@@bproef-rondgang.js@@de dia past zich aan binnen zijn eigen meting: ResizeObserver loop"
 "public/pidlane-correlatie.js@@  if(hoog()!==was && window.PLRond && typeof PLRond.pasIn==='function') PLRond.pasIn();@@@@bproef-rondgang.js@@de samenhangmelding duwt de rondgang onder de navigatie"
 "public/pidlane-rondgang.js@@    eigen[c].forEach(function(p){ if(!gebruikt[p] && heeft(p)){ gebruikt[p]=1; handmatig.push@@    eigen[c].forEach(function(p){ if(!gebruikt[p] && heeft(p)){ handmatig.push@@test-rondgang.js@@een met de hand gekozen sensor staat ook nog op zijn gewone plek"
 "public/pidlane-rondgang.js@@      if(typeof p!=='string' || !/^[0-9A-Za-z_:.-]{2,24}$/.test(p) || gezien[p]) return false;@@      if(typeof p!=='string' || !/^[0-9A-Za-z_:.-]{2,24}$/.test(p)) return false;@@test-rondgang.js@@schoonEigen laat één PID in twee categorieën staan"
@@ -2097,6 +2098,8 @@ MUTATIES=(
 "worker.js@@  if (oud && Date.now() - oud.t < SESSIE_CACHE_MS && past(oud.stand)) return true;@@  if (oud && Date.now() - oud.t < SESSIE_CACHE_MS) return past(oud.stand);@@test-wachtwoordsessie.js@@een verouderde cache weigert het token van na de wijziging"
 "worker.js@@&& s.r === p.r, \"past\"@@, \"past\"@@test-wachtwoordsessie.js@@een verlaagde rol houdt zijn beheerderstoken"
 "worker.js@@      if (cur && typeof cur === \"object\" && cur.wie !== wie) return;@@@@test-saldo-slot.js@@een verlopen eigenaar geeft het saldoslot van zijn opvolger vrij"
+"worker.js@@        return json({ ok: false, code: \"tegoed_bezet\", error: \"Er loopt nog een analyse op je account.@@        await atPatch(env, \"codes\", rec.id, { Gebruikt: true });\n        return json({ ok: false, code: \"tegoed_bezet\", error: \"Er loopt nog een analyse op je account.@@test-codeverzilver.js@@een code inwisselen tijdens een analyse kost de code zonder tokens"
+"worker.js@@  if (!p || p.sid !== sid) return json({ error: \"unauthorized\" }, 401);\n  const role@@  if (!p && !(await auth(request, env))) return json({ error: \"unauthorized\" }, 401);\n  const role@@test-sessietoegang.js@@ingelogd zijn en het sessie-id kennen is genoeg om mee te kijken"
 
 # ── 28-09-2026: Tegoed uit voor een klant met Ontwikkelaar aan. De fouten die
 # gratis AI geven aan wie dat niet hoort te krijgen, of de schakelaar stil
@@ -2203,6 +2206,9 @@ MUTATIES=(
 "public/pidlane-opstart.js@@    if (ruw === 'dode socket') return ruw;@@@@test-opstart.js@@een dode socket na een lange stilstand telt als opstart: midden in een rit springt de check open"
 "public/pidlane-opstart.js@@    return !(kaart && kaart[sleutel] === vandaag);@@    return !(kaart && Object.keys(kaart).length);@@test-opstart.js@@de dagcheck geldt per toestel in plaats van per auto: de tweede auto van de dag krijgt geen check"
 "public/pidlane-opstart.js@@      return v > 0 && (nu - t) < VERS_MS;@@      return v > 0;@@test-opstart.js@@een oud toerental houdt pl_laatst_actief vers: na een nacht stilstand toch geen opstart"
+"public/pidlane-opstart.js@@  var _vraagOpen = false;\n@@@@bproef-naamfouten.js@@de kentekenvraag bij een onbekende auto klapt en komt nooit"
+"public/pidlane-remote.js@@    const naam=[v.merk,v.model]@@    const naam=[v.merk,v.model,v.kenteken]@@bproef-naamfouten.js@@het kenteken gaat mee naar de meekijker"
+"public/pidlane-remote.js@@    if(naam)return naam.slice(0,60);\n@@@@bproef-naamfouten.js@@de meekijker ziet altijd voertuig onbekend"
 "public/pidlane-identiteit.js@@    if (!uit.kenteken && norm(profielKent).length >= 4) { uit.kenteken = norm(profielKent); uit.bron = 'profiel'; }@@@@test-identiteit.js@@een bekende VIN neemt het kenteken uit zijn profiel niet meer: elke opstart vraagt opnieuw"
 "public/pidlane-nav.js@@    try { if (w === 'ontvang') PLRemote.openExpert(); else PLRemote.openShare(); }@@    try { PLRemote.openShare(); }@@bproef-navigatie.js@@Ik ben de expert opent het deelvenster: de expert krijgt een code om zelf te delen in plaats van een codeveld"
 "public/pidlane-thuis.js@@    if (t === 'geen') return 'verbind';@@    if (t === 'geen') return 'check';@@test-thuis.js@@zonder adapter zegt Home toch Check mijn auto"
@@ -2815,6 +2821,8 @@ MUTATIES=(
 "worker.js@@  if (!o.profielNa) return { betaal: false, reden: \"nog geen verbinding met deze auto gezien\" };@@@@test-uitnodiging.js@@een verzonnen chassispseudoniem zonder verbinding levert tegoed op"
 "worker.js@@  return { betaal: true, uitnodiger: Number(o.aantalBeloond || 0) < Number(o.max || 0), reden: \"\" };@@  return { betaal: true, uitnodiger: true, reden: \"\" };@@test-uitnodiging.js@@de uitnodiger krijgt tegoed boven het plafond"
 "worker.js@@    if (!claim || !claim.meta || claim.meta.changes !== 1) return null;   // een ander verzoek was eerst@@@@test-uitnodiging.js@@dezelfde vriend levert bij elke volgende auto opnieuw tegoed op"
+"worker.js@@      if (e && e.bezet) {\n        await db.prepare(\"UPDATE kp_uitnodiging SET beloond = NULL@@      if (false) {\n        await db.prepare(\"UPDATE kp_uitnodiging SET beloond = NULL@@test-uitnodiging.js@@de beloning voor een vriend verdwijnt als er net een analyse loopt"
+"worker.js@@          if (e && e.bezet && poging < 4) {@@          if (false) {@@test-uitnodiging.js@@de uitnodiger krijgt niets als er net een analyse loopt"
 "worker.js@@  if (van.klant_u === String(email || \"\").trim().toLowerCase()) return { gekoppeld: false, reden: \"eigen code\" };@@@@test-uitnodiging.js@@je eigen code werkt bij een tweede account"
 "worker.js@@  if (!o.behoudAkkoord) {\n    const code = await db.prepare(\"SELECT code FROM kp_uitnodigcode@@  if (false) {\n    const code = await db.prepare(\"SELECT code FROM kp_uitnodigcode@@test-uitnodiging.js@@na het verwijderen van een account blijven de uitnodigingsrijen met zijn code staan"
 "public/pidlane-data.js@@    return PLConditie.recentVervangen(v, Date.now());@@    return [];@@test-softwareoorzaak.js@@het onderhoudslogboek komt nooit bij softwareOorzaken() aan (#426)"
@@ -2987,6 +2995,9 @@ MUTATIES=(
 "public/pidlane-koopcheck.js@@  if(uit && uit.ai){\n    try{\n      const prompt = buildWinterPrompt@@  if(true){\n    try{\n      const prompt = buildWinterPrompt@@test-verzamelroutes.js@@nee op het scherm van de klimaatcheck vraagt toch de AI"
 "public/pidlane-koopcheck.js@@  if(!uit || !uit.ai) return;\n  try{ ['ddProgRow',@@  try{ ['ddProgRow',@@test-verzamelroutes.js@@nee op het scherm van de diepe analyse vraagt toch de AI"
 "public/pidlane-koopcheck.js@@  if(letters<1) return /^(#\\d{1,3}|\\d[\\d-]{1,5}\\+?)$/.test(t);@@  if(letters<1) return false;@@test-rdwnaam.js@@elke Peugeot heet weer een onbetrouwbare modelnaam"
+"public/pidlane-koopcheck.js@@  var res=document.getElementById('dd_result');\n  if(res){@@  btn.disabled=true; var res=document.getElementById('dd_result');\n  if(res){@@bproef-naamfouten.js@@de diepe storingsanalyse klapt op een knop die niet bestaat"
+"public/pidlane-fuel.js@@'+foutTekst(e)+'</div></div>'@@'+((e&&e.message)||e)+'</div></div>'@@test-fouttekst.js@@een foutmelding van buiten wordt als HTML getoond"
+"public/pidlane-data.js@@  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')@@  return String(t).replace(/&/g,'&amp;')@@test-fouttekst.js@@foutTekst laat een tag door"
 "public/pidlane-rit.js@@  if(!_uit || !_uit.ai){@@  if(false){@@test-ritrapport.js@@nee op het scherm na de rit maakt toch een betaald ritrapport"
 "public/pidlane-rit.js@@    try{ const _rb=plRitBron(); _rs=PLVerzamel.vanBron(_rb);@@    try{ const _rb=null; _rs=PLVerzamel.vanBron(_rb);@@test-ritrapport.js@@het ritrapport krijgt de samenvatting over de hele rit niet meer"
 # ── #446: de samenhang. Elk van deze is een fout die een monteur niet zou maken.

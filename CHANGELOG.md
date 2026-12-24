@@ -10,6 +10,24 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 24-12-2026 — Drie plekken die op een niet-bestaande naam klapten
+ ═════════════════════════════════════════════════════
+   • Meekijken: de kop zegt weer om welke auto het gaat (merk en model) in plaats van altijd "voertuig onbekend"
+   • Diepe storingsanalyse eindigt niet meer met een fout op een knop die niet bestaat
+   • De kentekenvraag bij een onbekende auto (alleen als de strook er niet is) kwam nooit, en nu wel
+   • Nieuwe browserproef bproef-naamfouten.js
+
+ ═════════════════════════════════════════════════════
+ 24-12-2026 — Een activatiecode raakt niet meer verloren; meekijken alleen met sleutel
+ ═════════════════════════════════════════════════════
+   • Wie een code inwisselt terwijl een analyse loopt, krijgt "wacht even" en houdt zijn code. Tot nu toe was de code dan verbruikt zonder tokens
+   • Vriend uitgenodigd: loopt er net een analyse, dan komen de tokens alsnog in plaats van stil te verdwijnen
+   • AI-Automonteur: bij een fout geen verwijzing meer naar een AI-sleutel die klanten niet hebben
+   • Een foutmelding van buiten staat overal als tekst in beeld, nooit als opmaak
+   • Rondgang: geen verborgen browserfout meer als een dia zich aan het scherm aanpast
+   • Meekijken kan alleen nog met de sleutel van die sessie; ingelogd zijn en het sessie-id kennen is niet genoeg
+
+ ═════════════════════════════════════════════════════
  24-12-2026 — Drie kleine meldingen: #767, #772 en #775
  ═════════════════════════════════════════════════════
    • Hyperlane, volledig scherm staand: het standmenu valt niet meer over de ringen

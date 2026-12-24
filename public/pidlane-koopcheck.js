@@ -1012,7 +1012,7 @@ async function pidRecRunAI(){
     window._lastAIReport={ text:txt, html:_aiReportHtml(txt), ts:new Date() };
     var acts='<div class="ai-acts" style="margin-top:10px"><button class="ai-act pri" onclick="openAIReportSheet()">📄 Open rapport — bekijk, deel &amp; download</button></div>';
     if(aiout) aiout.innerHTML=_aiReportHtml(txt)+acts;
-  }catch(e){ if(aiout) aiout.innerHTML='<div class="ai-sec red"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">'+((e&&e.message)||e)+'</div></div>'; }
+  }catch(e){ if(aiout) aiout.innerHTML='<div class="ai-sec red"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">'+foutTekst(e)+'</div></div>'; }
   if(btn){ btn.disabled=false; btn.textContent='▶ Analyseer opnieuw'; }
 }
 function deepLogStart(){
@@ -1102,9 +1102,8 @@ async function runDeepDiag(){
     var acts='<div class="ai-acts" style="margin-top:10px"><button class="ai-act pri" onclick="openAIReportSheet()">📄 Open rapport — bekijk, deel &amp; download</button></div>';
     if(res) res.innerHTML=head+_aiReportHtml(txt)+acts;
   }catch(e){
-    if(res) res.innerHTML='<div class="ai-sec red"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">'+((e&&e.message)||e)+'</div></div>';
+    if(res) res.innerHTML='<div class="ai-sec red"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">'+foutTekst(e)+'</div></div>';
   }
-  if(btn){ btn.disabled=false; btn.textContent='▶ Evalueer opnieuw'; }
 }
 
 function setKoopRit(v){
@@ -1235,7 +1234,7 @@ ADVIES: [1-2 zinnen; benadruk serviceboekje compleet houden]`;
     scanLogAdd?.({type:'onderhoud',msg:`${v.merk} ${v.model} ${v.km}km: ${text.slice(0,180)}`});
     // 15-07: óók in het 📄 Rapporten-archief — dit was (met EV/klimaat/koop) het enige AI-pad dat daar niet in kwam
     try{ registerSessionReport({type:'ai', title:'Onderhoudsadvies — '+[v.merk,v.model].filter(Boolean).join(' '), text:(_tw?'LET OP: '+_tw+' kon vlak vóór deze analyse niet ververst worden — de beoordeling kan op verouderde sensordata draaien.\n\n':'')+_withDisclaimer(text)}); }catch(e){ console.warn('Onderhoudsadvies niet in het rapportarchief gezet', e); }
-  }catch(e){ res.innerHTML=`<div style="color:#fca5a5;font-size:13px;text-align:center;padding:14px">AI niet beschikbaar: ${e.message}</div>`; }
+  }catch(e){ res.innerHTML=`<div style="color:#fca5a5;font-size:13px;text-align:center;padding:14px">AI niet beschikbaar: ${foutTekst(e)}</div>`; }
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -1341,7 +1340,7 @@ ADVIES: [concrete vervolgstap; is de SoH hierboven uitgelezen, gebruik die en ve
     res.innerHTML=kaart+_plSensorBanner()+`<div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;font-size:13px;color:#e2e8f0;line-height:1.6;white-space:pre-line">${text.replace(/</g,'&lt;')}</div>`;
     scanLogAdd?.({type:'ev-check',msg:`${v.merk} ${v.model} (${ft}): ${text.slice(0,180)}`});
     try{ registerSessionReport({type:'ai', title:'EV/Hybride check — '+[v.merk,v.model].filter(Boolean).join(' '), text:_evAccuRegel(hv)+'\n\n'+(_tw?'LET OP: '+_tw+' kon vlak vóór deze analyse niet ververst worden — de beoordeling kan op verouderde sensordata draaien.\n\n':'')+_withDisclaimer(text)}); }catch(e){ console.warn('EV/Hybride check niet in het rapportarchief gezet', e); }
-  }catch(e){ res.innerHTML=`<div style="color:#fca5a5;font-size:13px;text-align:center;padding:14px">AI niet beschikbaar: ${e.message}</div>`; }
+  }catch(e){ res.innerHTML=`<div style="color:#fca5a5;font-size:13px;text-align:center;padding:14px">AI niet beschikbaar: ${foutTekst(e)}</div>`; }
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -1393,7 +1392,7 @@ ADVIES: [concrete stappen voor vertrek]`;
       'Go/no-go voor een lange rit: kan deze auto zonder risico op pad?','totaal'))||'Geen reactie';
     res.innerHTML=_plSensorBanner()+`<div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;font-size:13px;color:#e2e8f0;line-height:1.6;white-space:pre-line;margin-bottom:12px">${text.replace(/</g,'&lt;')}</div>`+langeRitChecklistHTML();
     scanLogAdd?.({type:'lange-rit',msg:`${v.merk} ${v.model}: ${text.slice(0,150)}`});
-  }catch(e){ res.innerHTML=`<div style="color:#fca5a5;font-size:13px;text-align:center;padding:14px">AI niet beschikbaar: ${e.message}</div>`+langeRitChecklistHTML(); }
+  }catch(e){ res.innerHTML=`<div style="color:#fca5a5;font-size:13px;text-align:center;padding:14px">AI niet beschikbaar: ${foutTekst(e)}</div>`+langeRitChecklistHTML(); }
 }
 function renderLangeRitChecklist(){
   const res=document.getElementById('langeRitResult');

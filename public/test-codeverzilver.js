@@ -171,23 +171,28 @@ console.log('\n5. Lukt het bijboeken niet, dan is dat geen geslaagde inwisseling
         'anders klopt de melding niet met wat er gebeurd is');
 }
 
-console.log('\n6. Een geldige sessie zonder klantrecord meldt hetzelfde');
+console.log('\n6. Een geldige sessie zonder klantrecord: geen tokens, en de code blijft heel');
 {
   // Account verwijderd of hernoemd tussen inloggen en inwisselen. Hier gaf de
   // oude code ok:true met saldo:null terug — een geslaagde inwisseling van
   // tokens die nergens staan.
-  const { roep } = bouw({ geenRecord: true });
+  const { staat, roep } = bouw({ geenRecord: true });
   const r = await roep({ code: 'PIDL-TEST-000001' });
   toets('het antwoord is niet ok', r.body.ok === false, JSON.stringify(r.body));
+  toets('en de code blijft heel', staat.afgestempeld === false && /nog geldig/.test(r.body.error || ''), r.body.error);
   toets('en er komt geen saldo mee', r.body.saldo === undefined || r.body.saldo === null,
         'saldo: ' + r.body.saldo);
 }
 
 console.log('\n7. Een bezet saldo-slot is geen geslaagde inwisseling');
 {
-  const { roep } = bouw({ slotBezet: true });
+  // Een analyse houdt het slot soms een minuut vast. Tot 24-12-2026 stond het
+  // stempel ervoor: de klant was zijn code dan kwijt zonder tokens.
+  const { staat, roep } = bouw({ slotBezet: true });
   const r = await roep({ code: 'PIDL-TEST-000001' });
   toets('het antwoord is niet ok', r.body.ok === false, JSON.stringify(r.body));
+  toets('de code is NIET afgestempeld', staat.afgestempeld === false, 'de code is verbruikt terwijl er niets bijgeschreven is');
+  toets('de melding zegt dat de code geldig blijft', r.status === 409 && /blijft geldig/.test(r.body.error || ''), r.status + ' ' + r.body.error);
 }
 
 console.log('\n8. Een onzinnige code komt niet eens bij Airtable');

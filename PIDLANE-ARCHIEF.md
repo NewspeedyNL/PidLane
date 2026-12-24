@@ -14,6 +14,16 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 24-12-2026 — drie namen die nergens bestonden
+
+Een statische controle (`no-undef`, eenmalig buiten de repo, met de globals van alle modules bij
+elkaar) gaf op alle modules en `worker.js` drie echte treffers: `_vraagOpen` in `pidlane-opstart.js`,
+`btn` in `runDeepDiag()`, en `rdwData`/`selectedDemoVehicle` in `vehLabel()` van `pidlane-remote.js`.
+`node --check` ziet zoiets niet, en de laatste zat achter `typeof` en een stille catch: daardoor stond
+er bij de meekijker altijd "voertuig onbekend" zonder één foutmelding. Merk en model gingen al mee in
+het voertuigprofiel (`vstate`); er wordt dus niets nieuws gedeeld. `no-unreachable`,
+`no-unsafe-optional-chaining` en verwante regels gaven niets.
+
 ## 24-12-2026 — de rondgang liep onder de navigatie door, en de proef heette wisselvallig
 
 `bproef-rondgang.js` stond in CI soms rood ("mengsel:810>737"). Dat was geen wisselvalligheid:
@@ -21,6 +31,16 @@ bij een arm mengsel komt de samenhangmelding (124–195 px) boven de rondgang en
 en de dichtste stand liet de mengselbalken ongemoeid. De demo liet het de ene keer zien en de andere
 niet. Eerst paste alleen `duidBij()` de dia opnieuw; dat was te smal. Nu past een ResizeObserver hem
 bij elke andere hoogte, en meldt `renderCorrelationBanner()` zich als de balk verandert.
+## 24-12-2026 — een code raakte op tijdens een analyse; meekijken zonder sleutel
+
+**Code.** `handleCreditsRedeem` stempelde de code af en vroeg daarna pas het saldoslot. Dat slot
+wacht niet, het zegt "bezet", en een analyse houdt het tot een minuut vast. Wie in die minuut
+inwisselde was zijn code kwijt; `test-codeverzilver.js` §7 eiste alleen "niet ok" en stond groen.
+Het stempel zit nu binnen het slot. Oude gevallen staan in het kasboek: soort `code-ingewisseld`,
+0 credits, "bijboeken MISLUKT".
+
+**Sessie.** `/session/connect` viel zonder geldige sleutel terug op "is ingelogd → owner". De app
+gebruikte dat pad nooit; wie het sessie-id kende wel. Weg, `test-sessietoegang.js`.
 
 ## 24-12-2026 — tarief gehalveerd, proeftegoed achter de bevestigingsmail
 

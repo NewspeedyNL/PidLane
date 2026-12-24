@@ -69,8 +69,8 @@ const wacht = (ms) => `await new Promise(function(r){ setTimeout(r, ${ms}); });`
       const n=PLRond.staat().dias.length, nav=document.getElementById('plNav').getBoundingClientRect().top, uit=[];
       let dicht=0;
       for(let i=0;i<n;i++){
-        // Ná een beeldje: ertussenin kan een waarde net gegroeid en nog niet gepast zijn.
-        await new Promise(function(z){ requestAnimationFrame(function(){ requestAnimationFrame(z); }); });
+        // Ná drie beeldjes (meten, passen, tekenen): ertussenin kan een waarde net gegroeid en nog niet gepast zijn.
+        await new Promise(function(z){ requestAnimationFrame(function(){ requestAnimationFrame(function(){ requestAnimationFrame(z); }); }); });
         const r=document.getElementById('rondDia'), b=Math.round(r.getBoundingClientRect().bottom);
         if(/dicht/.test(r.className)) dicht++;
         if(b>nav) uit.push(PLRond.staat().dias[PLRond.staat().i].id+':'+b+'>'+Math.round(nav));
@@ -84,7 +84,7 @@ const wacht = (ms) => `await new Promise(function(r){ setTimeout(r, ${ms}); });`
     // De volste dia: mengsel met de langste uitleg. Stak 73 px uit, ook op de
     // dichtste stand (24-12-2026). De tekst staat er vast in, want de demo wisselt.
     const vol = await app.ev(`(async function(){
-      const beeld=function(){ return new Promise(function(z){ requestAnimationFrame(function(){ requestAnimationFrame(z); }); }); };
+      const beeld=function(){ return new Promise(function(z){ requestAnimationFrame(function(){ requestAnimationFrame(function(){ requestAnimationFrame(z); }); }); }); };
       const hits=[1,2].map(function(n){ return { id:'proef'+n, naam:'Mogelijk vals-luchtlek', uitleg:'Hoge positieve brandstoftrim bij een normale luchtmassa wijst op lucht die de sensor niet ziet.' }; });
       let u=null;
       for(let n=1;n<=8;n++){   // de demo tekent de balk zelf ook; dan opnieuw
@@ -126,6 +126,20 @@ const wacht = (ms) => `await new Promise(function(r){ setTimeout(r, ${ms}); });`
       return u;
     })()`);
     toets('een langere uitleg maakt de dia opnieuw passend', arm.zelfde && /in orde/.test(arm.kort) && /arm/.test(arm.lang) && arm.onder <= arm.nav, JSON.stringify(arm));
+    // Het passen verandert de hoogte die gemeten wordt. Gebeurt dat binnen de
+    // melding zelf, dan geeft de browser "ResizeObserver loop" (24-12-2026).
+    const lus = await app.ev(`(async function(){
+      const fout=[], op=function(e){ fout.push(e.message); }; window.addEventListener('error', op);
+      let keer=0, klas='';
+      for(let k=0;k<3;k++){
+        const r=document.getElementById('rondDia'); r.style.minHeight='900px'; ${wacht(120)}
+        if(document.getElementById('rondDia')===r && /dicht/.test(r.className)){ keer++; klas=r.className; }
+        r.style.minHeight=''; ${wacht(120)}
+      }
+      window.removeEventListener('error', op);
+      return { fout:fout, keer:keer, klas:klas };
+    })()`);
+    toets('het aanpassen geeft geen "ResizeObserver loop"', lus.keer > 0 && !lus.fout.length, JSON.stringify(lus));
     await app.venster(412, 915);
 
     // De regel "wat dit zegt": in de demo geeft de accu altijd een waarde
