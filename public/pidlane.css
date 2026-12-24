@@ -1106,6 +1106,8 @@ body.uiL #vtag{ font-size:10px; padding:1px 5px; }
 .phealth.bad { color:var(--rd); }
 .phealth.warn { color:var(--or); }
 .catadd { font-size:11px; font-weight:700; padding:2px 7px; border-radius:5px; border:1px solid var(--bd); background:var(--sur2); color:var(--bl); cursor:pointer; }
+/* Tikbaar in de auto: deze knopjes waren 18–21 px hoog (24-12-2026). */
+#slPanel .slttl button, .catadd { min-height:32px; }
 .catadd:hover { background:var(--bls); border-color:var(--bl); }
 #showAllPidBtn.on { background:rgba(26,111,255,.12); color:var(--bl); border-color:var(--bl); }
 /* Connectie-optimalisatie strategie-overlay */

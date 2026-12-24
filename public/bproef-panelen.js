@@ -97,6 +97,17 @@ const WACHT = (id, re) => `new Promise(function (klaar) { var n = 0; var i = set
     await app.ev(`document.querySelector('[data-uds="sluit"]').click(); 1`);
     toets('Sluiten sluit, Check mijn auto blijft', await app.ev(`!document.getElementById('plUdsPaneel') && !!document.getElementById('plFcOv')`) === true);
 
+    console.log('\n3. De knopjes van het sensorpaneel zijn tikbaar (360 px)');
+    await app.venster(360, 740);
+    await app.ev(`startDemoCar(0); 1`);
+    let kn = [];
+    for (let i = 0; i < 40; i++) {
+      kn = JSON.parse(await app.ev(`JSON.stringify([...document.querySelectorAll('#slPanel .slttl button, #slPanel .catadd')].map(function (e) { return [e.textContent.trim(), Math.round(e.getBoundingClientRect().height)]; }).filter(function (x) { return x[1] > 0; }))`));
+      if (kn.some((x) => /Alles$/.test(x[0]))) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    toets('elk knopje is minstens 32 px hoog', kn.length >= 3 && kn.every((x) => x[1] >= 32), JSON.stringify(kn.slice(0, 6)));
+
     const f = JSON.parse(await app.ev(`JSON.stringify(window.__fouten)`));
     toets('zonder fouten in de console', f.length === 0, JSON.stringify(f));
     console.log('\nbproef-panelen: ' + (fouten ? fouten + ' FOUT' : 'alles goed'));
