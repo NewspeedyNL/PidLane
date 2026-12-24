@@ -3,7 +3,7 @@
 // ──────────────────────────────────────────────────────────────────
 // WAAROM
 // Tot 26-08-2026 lazen handleMessages (AI-afboeking), handleCreditsRedeem
-// (activatiecode inwisselen) en handleKlantOnboarding (welkomstbonus) alle
+// (activatiecode inwisselen) en handleKlantBevestig (welkomstbonus) alle
 // drie onafhankelijk hetzelfde Saldo-veld, rekenden een nieuwe waarde uit en
 // schreven die terug — zonder dat iets die drie tegen elkaar beschermde.
 // Airtable kent geen transacties: twee gelijktijdige mutaties op hetzelfde
@@ -25,7 +25,7 @@
 //      REMOTE_SESSION-binding een harde fout geeft in plaats van een
 //      onbeschermde doorgang.
 //   3. Een bronscan die bevestigt dat alle drie de Saldo-schrijvers
-//      (handleMessages, handleCreditsRedeem, handleKlantOnboarding) hun
+//      (handleMessages, handleCreditsRedeem, handleKlantBevestig) hun
 //      klantPatch(...Saldo...) daadwerkelijk BINNEN een metSaldoSlot-blok
 //      hebben staan, en dat redeem- en saldo-sloten aparte naamruimtes
 //      gebruiken zodat een activatiecode nooit botst met een e-mailadres.
@@ -238,7 +238,7 @@ function maakHarnas() {
   const FUNCTIES = [
     ['handleMessages', 'async function handleMessages(request, env, ctx) {', '__name(handleMessages, "handleMessages");'],
     ['handleCreditsRedeem', 'async function handleCreditsRedeem(request, env, ctx) {', '__name(handleCreditsRedeem, "handleCreditsRedeem");'],
-    ['handleKlantOnboarding', 'async function handleKlantOnboarding(request, env, ctx) {', '__name(handleKlantOnboarding, "handleKlantOnboarding");']
+    ['handleKlantBevestig', 'async function handleKlantBevestig(request, env, ctx) {', '__name(handleKlantBevestig, "handleKlantBevestig");']
   ];
   for (const [naam, startM, eindM] of FUNCTIES) {
     const i = src.indexOf(startM);

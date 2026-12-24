@@ -145,7 +145,7 @@
     var weg = lokaalWissen();
     await idbWissen();
     console.info('PLSchoon: testaccount — ' + weg.length + ' sleutels gewist', weg);
-    if (k.startTegoed === true && k.akkoordActueel === true) herstart();
+    if (k.akkoordActueel === true) herstart();
     return true;
   }
 

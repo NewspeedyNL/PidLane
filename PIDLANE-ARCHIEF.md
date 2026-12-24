@@ -14,6 +14,16 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 24-12-2026 — tarief gehalveerd, proeftegoed achter de bevestigingsmail
+
+Een analyse kostte ±€0,06 inkoop en ±21 tokens (€1,05) verkoop; het tarief is gehalveerd.
+Het proeftegoed ging van 20 naar 60, en dan loont een verzonnen adres. Daarom keert niet meer
+de onboarding uit maar de link uit de mail. Die is een handtekening over record, vervaldatum en
+adres, dus zonder kolom; `StartTegoedGegeven` blijft de grendel (#113).
+
+**Bewust niet gebouwd:** de server een analyse laten afmaken en bewaren als het bereik wegvalt.
+De schade is hoogstens één analyse, en ervoor zou meer van de klant op de server blijven staan.
+
 ## 24-12-2026 — saldoslot zonder eigenaar, sessies die een nieuw wachtwoord overleefden
 
 **Slot.** `_unlock()` wiste het slot zonder te kijken van wie het was. Duurde een AI-call

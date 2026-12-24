@@ -66,7 +66,7 @@ function knip(vanAnker, totAnker, wat) {
 // hetzelfde stuk bron komen.
 const srcTegoed = knip('function tegoedTarief(env) {', '__name(handleMessages, "handleMessages");', 'de tegoedketen');
 const srcAdmin = knip('async function handleAdminKlantenPost', '__name(handleAdminKlantenPost', 'handleAdminKlantenPost');
-const srcOnboard = knip('async function handleKlantOnboarding', '__name(handleKlantOnboarding', 'handleKlantOnboarding');
+const srcOnboard = knip('async function handleKlantBevestig(', '__name(handleKlantBevestig, ', 'handleKlantBevestig');
 const srcRedeem = knip('async function handleCreditsRedeem', '__name(handleCreditsRedeem', 'handleCreditsRedeem');
 
 // ── nagemaakte omgeving voor de tegoedketen ───────────────────────
@@ -409,6 +409,16 @@ const gezien = new Set();
           m.staat.kasboek.length ? String(m.staat.kasboek[0].details) : 'geen regel');
   }
 
+  // ── 10b. het kostenvenster en de afboeking rekenen met hetzelfde tarief ─
+  {
+    const app = fs.readFileSync(path.join(__dirname, 'pidlane-credits.js'), 'utf8');
+    const van = bron.indexOf('function tegoedTarief('), tot = bron.indexOf('__name(tegoedTarief,', van);
+    const t = new Function('__name', bron.slice(van, tot) + 'return tegoedTarief({});')((f) => f);
+    const uit = (n) => Number((app.match(new RegExp(n + ':\\s*([0-9.]+)')) || [])[1]);
+    toets('tarief in de app = tarief in de Worker', uit('creditPer1kIn') === t.per1kIn && uit('creditPer1kOut') === t.per1kUit,
+      uit('creditPer1kIn') + '/' + uit('creditPer1kOut') + ' tegen ' + t.per1kIn + '/' + t.per1kUit);
+  }
+
   // ── 11. bron proeftegoed ────────────────────────────────────────
   console.log('\n11. Het welkomsttegoed komt in het kasboek — één keer');
   {
@@ -419,7 +429,11 @@ const gezien = new Set();
         json: (body, status) => ({ body, status: status || 200 }),
         rateLimit: async () => ({ limited: false }),
         rateLimitResponse: () => ({ body: { ok: false }, status: 429 }),
-        klantAuth: async () => ({ u: 'nieuw@voorbeeld.nl', r: 'klant' }),
+        atHaal: async () => ({ id: 'recKLANT000000002', fields: { Email: 'nieuw@voorbeeld.nl' } }),
+        safeEqual: (a, b) => a === b,
+        bevestigTeken: async () => 'a'.repeat(43),
+        klantStartSaldo: () => 25,
+        klantToegangProbleem: () => null,
         klantFout: (e, m) => ({ body: { ok: false, error: m }, status: 500 }),
         klantZoek: async () => ({ id: 'recKLANT000000002', fields: { Saldo: alGehad ? 25 : 0, StartTegoedGegeven: !!alGehad } }),
         klantPatch: async (env, id, f) => { staat.velden = f; },
@@ -427,11 +441,11 @@ const gezien = new Set();
         tegoedLog: async (env, ctx, regel) => { staat.kasboek.push(regel); },
         console: { error() {}, warn() {}, log() {} }
       };
-      const maak = new Function(...Object.keys(omg), srcOnboard + '\nreturn handleKlantOnboarding;');
+      const maak = new Function(...Object.keys(omg), srcOnboard + '\nreturn handleKlantBevestig;');
       const fn = maak(...Object.values(omg));
       return { staat, roep: () => fn(
-        { json: async () => ({ survey: true, anon: true }), headers: { get: () => '1.2.3.4' } },
-        { LOGDB: {}, KLANT_START_SALDO: 25 }, { waitUntil() {} }) };
+        { json: async () => ({ token: 'recKLANT000000002.' + (Date.now() + 1e6) + '.' + 'a'.repeat(43) }), headers: { get: () => '1.2.3.4' } },
+        { LOGDB: {}, SESSION_SECRET: 'x' }, { waitUntil() {} }) };
     };
 
     const e = bouwOnboard(false);
@@ -444,7 +458,7 @@ const gezien = new Set();
           e.staat.kasboek[0].credits === 25 && e.staat.kasboek[0].saldoNa === 25,
           JSON.stringify(e.staat.kasboek[0]));
 
-    // Een tweede onboarding raakt het saldo niet. Een regel met Credits 0 zou
+    // Een tweede klik op de link raakt het saldo niet. Een regel met Credits 0 zou
     // hier ruis zijn: er is geen mutatie om terug te vinden.
     const t2 = bouwOnboard(true);
     const r2 = await t2.roep();

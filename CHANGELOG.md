@@ -12,6 +12,8 @@
  ═════════════════════════════════════════════════════
  24-12-2026 — Saldoslot, oude sessies, dieseltip en demo
  ═════════════════════════════════════════════════════
+   • Een AI-analyse kost de helft: ±10 tokens in plaats van ±21
+   • Proeftegoed is 60 tokens (was 20) en komt na een klik in de bevestigingsmail; opnieuw sturen kan via Mijn account
    • Een nieuw wachtwoord logt alle andere toestellen uit; bij personeel ook een andere rol, uitzetten of wissen
    • Saldoslot met eigenaar: een trage analyse geeft het slot van de volgende niet meer vrij, en schrijft niet over een bijboeking heen
    • De tip per merk volgt brandstof en bouwjaar: een benzineauto krijgt geen SkyActiv-D of roetfilter meer

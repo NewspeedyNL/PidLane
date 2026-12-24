@@ -640,9 +640,13 @@ MUTATIES=(
 "public/pidlane-voorkennis.js@@          (opties.knop && /^sr\\d+_\\d+$/.test(id) ?@@          (opties.knop ?@@test-voorkennis.js@@een rapport-id van de peer belandt ongetoetst in een onclick"
 # ── het proeftegoed hangt aan het account, niet aan het toestel (#113, 08-09-2026) ──
 # StartTegoedGegeven is de hele grendel. Legt iemand alGehad plat, dan keert
-# elke onboarding-call opnieuw KLANT_START_SALDO uit — hetzelfde gat als het
+# elke klik op de link opnieuw KLANT_START_SALDO uit — hetzelfde gat als het
 # oude localStorage-tegoed, alleen verplaatst van het toestel naar de route.
-"worker.js@@      const alGehad = f.StartTegoedGegeven === true;@@      const alGehad = false;@@test-onboarding-tegoed.js@@de vlag doet niets meer: elke onboarding keert opnieuw proeftegoed uit"
+"worker.js@@      const alGehad = f.StartTegoedGegeven === true;@@      const alGehad = false;@@test-onboarding-tegoed.js@@de vlag doet niets meer: elke klik op de link keert opnieuw proeftegoed uit"
+"worker.js@@    if (!email || !safeEqual(m[3], await bevestigTeken(env, m[1], m[2], email))) return ongeldig();@@    if (!email) return ongeldig();@@test-onboarding-tegoed.js@@een zelfgemaakte bevestigingslink geeft proeftegoed"
+"worker.js@@  if (rl.limited) return { ok: false, code: \"te_vaak\", rl };@@@@test-onboarding-tegoed.js@@de bevestigingsmail is onbeperkt te versturen"
+"public/pidlane-credits.js@@    creditPer1kOut: 1.75,@@    creditPer1kOut: 3.50,@@test-kasboek.js@@het kostenvenster rekent met een ander tarief dan de afboeking"
+"public/pidlane-klant.js@@    if (k.akkoordActueel !== true) {@@    if (k.startTegoed !== true || k.akkoordActueel !== true) {@@bproef-bevestig.js@@wie zijn mail nog niet bevestigde moet bij elke login opnieuw akkoord geven"
 
 # ── FILTERED_PIDS op de vorm die de meetketen doorgeeft (#158, 09-09-2026) ──
 # De tabel stond op suffixen ('05') terwijl validateAndSmooth() de volledige

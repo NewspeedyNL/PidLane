@@ -1,179 +1,108 @@
 // ══════════════════════════════════════════════════════════════════
-// test-onboarding-tegoed.js — het proeftegoed hangt aan het account (#113)
+// test-onboarding-tegoed.js — proeftegoed één keer, na e-mailbevestiging
 // ──────────────────────────────────────────────────────────────────
-// WAAROM DEZE TEST BESTAAT
-//
-// Tot #49 kende de client zichzelf 25 proefcredits toe in localStorage. App-
-// gegevens wissen, herinstalleren of een tweede browserprofiel gaf telkens
-// opnieuw 25 — het tegoed hing aan het TOESTEL. Sinds #49 is dat model weg en
-// kent alléén de Worker het proeftegoed toe: handleKlantOnboarding() boekt
-// KLANT_START_SALDO bij en zet het vinkje StartTegoedGegeven op het
-// klantrecord. Dat vinkje is de hele grendel: het hangt aan het ACCOUNT en
-// overleeft dus elke toestelwissel.
-//
-// test-saldo-slot.js bewijst met een bronscan dát die functie binnen het
-// saldoslot schrijft. Dat is niet hetzelfde als bewijzen dat de grendel
-// wérkt. Deze test draait de echte functie en meet het gedrag: één keer
-// toekennen, een tweede keer niets, en — de kern — dat de VLAG beslist en niet
-// het saldo of het toestel.
-//
-// DE TEGENPROEF die erin zit (deel 3): een account met de vlag aan maar saldo
-// 0 (het is verbruikt) krijgt géén nieuwe 20, en een account met de vlag uit
-// maar een dik saldo krijgt ze wél. Zou de grendel op iets anders dan de vlag
-// hangen, dan valt precies dat paar om. En de mutatie in plmutate.sh die
-// `alGehad` platlegt maakt deel 2 en deel 3 rood.
-//
+// Het proeftegoed hangt aan het ACCOUNT (#113, vlag StartTegoedGegeven) en
+// sinds 24-12-2026 aan een klik in de bevestigingsmail. De echte worker.js,
+// door de echte router, met een echte SQLite als D1; alleen de mailprovider
+// en het saldoslot zijn nagebouwd (dat slot is test-saldo-slot.js).
 // Draaien vanuit public/:  node test-onboarding-tegoed.js   (exit 0 = goed)
 // ══════════════════════════════════════════════════════════════════
 'use strict';
-const fs = require('fs');
-const path = require('path');
-
-let fouten = 0;
+const fs = require('fs'), os = require('os'), path = require('path');
+const { DatabaseSync } = require('node:sqlite');
+const { maakD1 } = require(path.join(__dirname, '..', 'pltest-d1.js'));
+let fout = 0, n = 0;
 function toets(naam, waar, uitleg) {
-  if (waar) { console.log('  ok  ' + naam); }
-  else { console.log('  FOUT ' + naam + (uitleg ? ' — ' + uitleg : '')); fouten++; }
+  n++;
+  if (waar) { console.log('  ok    ' + naam); return; }
+  fout++; console.log('  FOUT  ' + naam + (uitleg !== undefined ? ' — ' + uitleg : ''));
 }
-
-// ── de echte handler uit worker.js knippen ────────────────────────
-// Ankers en geen kopie: verdwijnt of hernoemt handleKlantOnboarding, dan stopt
-// deze test in plaats van groen te blijven op code die niet meer draait.
-const bron = fs.readFileSync(path.join(__dirname, '..', 'worker.js'), 'utf8');
-const van = bron.indexOf('async function handleKlantOnboarding(request, env, ctx) {');
-const tot = bron.indexOf('__name(handleKlantOnboarding, "handleKlantOnboarding");');
-if (van < 0 || tot < 0 || tot < van) {
-  console.error('FOUT: handleKlantOnboarding niet gevonden in worker.js.');
-  process.exit(1);
+const bron = fs.readFileSync(path.join(__dirname, '..', 'worker.js'), 'utf8')
+  .replace(/^import BEHEER_HTML from .*$/m, 'const BEHEER_HTML = "";');
+async function laadWorker() {
+  const i = bron.lastIndexOf('export {');
+  if (i < 0) throw new Error('export-blok niet gevonden in worker.js');
+  const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'onb-')), 'worker.mjs');
+  fs.writeFileSync(f, bron.slice(0, i) + 'export { worker_default as default, klantZoek, klantPatch, KLANT_START_SALDO_STANDAARD };\n');
+  return import('file://' + f);
 }
-const src = bron.slice(van, tot);
+const mails = []; let mailStuk = false;
+global.fetch = async (url, init) => {
+  if (/api\.resend\.com/.test(String(url))) {
+    if (mailStuk) return new Response('kapot', { status: 500 });
+    mails.push(JSON.parse(init.body)); return new Response('{}', { status: 200 });
+  }
+  if (/api\.airtable\.com/.test(String(url))) return new Response('{"records":[]}', { status: 200 });
+  throw new Error('onverwachte fetch: ' + url);
+};
+console.error = () => {};   // de mislukte mail hieronder meldt met opzet
 
-// ── nagemaakte omgeving ───────────────────────────────────────────
-// `record` is wat er in Airtable staat vóór de call; `geschreven` en `kasboek`
-// leggen vast wat de handler werkelijk deed. Het slot staat open — dat het
-// binnen het slot gebeurt is de zorg van test-saldo-slot.js, hier gaat het om
-// de uitkomst.
-function bouw(record, opties) {
-  const o = opties || {};
-  const staat = { record, geschreven: [], kasboek: [], gezocht: 0 };
-  const omg = {
-    klantAuth: async () => ({ u: 'klant@example.com', r: 'klant' }),
-    json: (body, status) => ({ body, status: status || 200 }),
-    rateLimit: async () => ({ limited: false }),
-    rateLimitResponse: (rl) => ({ body: { ok: false, error: 'rate' }, status: 429, rl }),
-    klantZoek: async () => { staat.gezocht++; return staat.record; },
-    klantPatch: async (env, id, f) => { staat.geschreven.push(f); if (f.Saldo !== undefined) staat.record.fields.Saldo = f.Saldo; },
-    // Sinds #83 laat elke saldomutatie een kasboekregel na. Hier alleen
-    // opvangen; test-kasboek.js toetst wat erin hoort.
-    tegoedLog: async (env, ctx, regel) => { staat.kasboek.push(regel); },
-    klantFout: (e, m) => ({ body: { ok: false, error: m }, status: 500 }),
-    metSaldoSlot: async (env, adres, fn) => {
-      if (o.slot === 'bezet') return { bezet: true, result: undefined };
-      staat.slotOp = adres;
-      return { bezet: false, result: await fn() };
-    },
-    __name: () => {}
+(async () => {
+  const W = await laadWorker();
+  const slot = { idFromName: (x) => x, get: () => ({ fetch: async (u) => new Response('{"ok":true}', { status: /rate-limit/.test(u) ? 500 : 200 }) }) };
+  const env = { LOGDB: maakD1(new DatabaseSync(':memory:')), AIRTABLE_TOKEN: 'x', REMOTE_SESSION: slot,
+    SESSION_SECRET: 'test-geheim-dat-lang-genoeg-is-0123456789', PBKDF2_ITERS: '1000', MAIL_API_KEY: 'x', MAIL_FROM: 'PidLane <a@b.nl>' };
+  const post = async (pad, body, tok) => {
+    const r = await W.default.fetch(new Request('https://app.pidlane.nl' + pad, { method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/json', Origin: 'https://app.pidlane.nl' }, tok ? { 'X-App-Token': tok } : {}),
+      body: JSON.stringify(body || {}) }), env, { waitUntil() {} });
+    return { s: r.status, j: await r.json().catch(() => ({})) };
   };
-  const maak = new Function(...Object.keys(omg), src + '\nreturn handleKlantOnboarding;');
-  const fn = maak(...Object.values(omg));
-  const env = { LOGDB: {}, KLANT_START_SALDO: o.startSaldo };
-  const roep = (body) => fn(
-    { headers: { get: () => 'ip' }, json: async () => body },
-    env, {}
-  );
-  return { staat, roep };
-}
+  const saldo = async (e) => Number((await W.klantZoek(env, e)).fields.Saldo || 0);
+  const nieuw = async (e) => (await post('/klant/registreer', { email: e, pass: 'Fietsbel-Regen-41' })).j.token;
+  const link = () => (/\?bevestig=(\S+)/.exec((mails[mails.length - 1] || {}).text || '') || [])[1];
+  const boek = async () => (await env.LOGDB.prepare('SELECT * FROM kasboek').all().catch(() => ({ results: [] }))).results;
+  const A = 'anna@voorbeeld.nl', JA = { survey: true, anon: true };
 
-const AKKOORD = { survey: true, anon: true };
+  console.log('\n1. Akkoord geeft een mail en nog geen tokens');
+  const tA = await nieuw(A);
+  toets('zonder akkoord: 400 en geen mail', (await post('/klant/onboarding', { survey: true }, tA)).s === 400 && mails.length === 0);
+  const o = await post('/klant/onboarding', JA, tA);
+  toets('akkoord vastgelegd, mail verstuurd, niets toegekend', o.j.ok && o.j.bevestigMail === true && o.j.toegekend === 0 && await saldo(A) === 0, JSON.stringify(o));
+  toets('de mail gaat naar het eigen adres met een link', mails.length === 1 && mails[0].to[0] === A && !!link());
 
-(async function () {
+  console.log('\n2. De link: één keer tegoed');
+  const l = link();
+  const vals = l.slice(0, -1) + (l.slice(-1) === 'A' ? 'B' : 'A');
+  toets('een vervalste handtekening wordt geweigerd', (await post('/klant/bevestig', { token: vals })).s === 400 && await saldo(A) === 0);
+  const verl = l.split('.'); verl[1] = String(Number(verl[1]) + 864e5);
+  toets('de vervaldatum oprekken ook', (await post('/klant/bevestig', { token: verl.join('.') })).s === 400);
+  const b1 = await post('/klant/bevestig', { token: l });
+  toets('60 tokens, zonder login', b1.j.toegekend === 60 && await saldo(A) === 60, JSON.stringify(b1));
+  const b2 = await post('/klant/bevestig', { token: l });
+  toets('nog eens klikken geeft niets', b2.s === 200 && b2.j.toegekend === 0 && await saldo(A) === 60, JSON.stringify(b2));
+  const kb = (await boek()).filter((x) => x.Soort === 'proeftegoed');
+  toets('één kasboekregel van 60', kb.length === 1 && kb[0].Credits === 60 && kb[0].SaldoNa === 60, JSON.stringify(kb));
+  await W.klantPatch(env, (await W.klantZoek(env, A)).id, { Saldo: 0 });
+  await post('/klant/bevestig', { token: l });
+  toets('de vlag is de grendel, niet het saldo: verbruikt blijft 0', await saldo(A) === 0);
+  const m0 = mails.length;
+  const o2 = await post('/klant/onboarding', JA, tA);
+  toets('opnieuw akkoord: geen mail meer', o2.j.ok && o2.j.bevestigMail === undefined && mails.length === m0);
 
-  // ── 1. eerste keer: het tegoed wordt toegekend ──────────────────
-  console.log('\n1. Een nieuw account krijgt het proeftegoed één keer');
-  {
-    const { staat, roep } = bouw({ id: 'rec0123456789abcd', fields: { Saldo: 0 } });
-    const r = await roep(AKKOORD);
-    toets('antwoord is ok', r.body.ok === true, JSON.stringify(r.body));
-    toets('er is 20 toegekend', r.body.toegekend === 20, 'toegekend=' + r.body.toegekend);
-    toets('het saldo staat op 20', r.body.saldo === 20, 'saldo=' + r.body.saldo);
-    toets('de vlag StartTegoedGegeven is gezet', staat.geschreven[0].StartTegoedGegeven === true,
-      JSON.stringify(staat.geschreven[0]));
-    toets('en het saldo is naar Airtable geschreven', staat.geschreven[0].Saldo === 20);
-    toets('er staat één kasboekregel, soort proeftegoed', staat.kasboek.length === 1 &&
-      staat.kasboek[0].soort === 'proeftegoed', JSON.stringify(staat.kasboek));
-    toets('met 20 credits en het saldo erna', staat.kasboek[0] &&
-      staat.kasboek[0].credits === 20 && staat.kasboek[0].saldoNa === 20, JSON.stringify(staat.kasboek[0]));
-  }
+  console.log('\n3. Opnieuw sturen, en een ander adres');
+  const B = 'bert@voorbeeld.nl', tB = await nieuw(B);
+  mailStuk = true;
+  toets('mail mislukt: het akkoord telt en de app hoort het', (await post('/klant/onboarding', JA, tB)).j.bevestigMail === false);
+  mailStuk = false;
+  toets('opnieuw sturen lukt', (await post('/klant/bevestig-aanvraag', {}, tB)).s === 200 && mails[mails.length - 1].to[0] === B);
+  const lB = link();
+  await post('/klant/bevestig-aanvraag', {}, tB);
+  toets('na drie mails per uur stopt het', (await post('/klant/bevestig-aanvraag', {}, tB)).s === 429);
+  toets('opnieuw sturen zonder login: 401', (await post('/klant/bevestig-aanvraag', {})).s === 401);
+  await W.klantPatch(env, (await W.klantZoek(env, B)).id, { Status: 'geblokkeerd' });
+  toets('een geblokkeerd account krijgt niets', (await post('/klant/bevestig', { token: lB })).s === 403 && await saldo(B) === 0);
 
-  // ── 2. tweede keer: niets erbij (idempotent per account) ────────
-  // Dit is de kern van #113: het wissen van app-gegevens laat de vlag op het
-  // account onaangeroerd, dus een nieuwe onboarding-call keert niets uit.
-  console.log('\n2. Hetzelfde account een tweede keer krijgt er niets bij');
-  {
-    const { staat, roep } = bouw({ id: 'rec0123456789abcd', fields: { Saldo: 20, StartTegoedGegeven: true } });
-    const r = await roep(AKKOORD);
-    toets('antwoord is ok', r.body.ok === true, JSON.stringify(r.body));
-    toets('er is 0 toegekend', r.body.toegekend === 0, 'toegekend=' + r.body.toegekend);
-    toets('het saldo is onveranderd 20', r.body.saldo === 20, 'saldo=' + r.body.saldo);
-    toets('er is geen kasboekregel bijgekomen', staat.kasboek.length === 0, JSON.stringify(staat.kasboek));
-    // De akkoorden worden wél opnieuw vastgelegd (AVG), maar het saldo niet opgehoogd.
-    toets('de akkoorden zijn opnieuw vastgelegd', Array.isArray(staat.geschreven[0].Akkoorden),
-      JSON.stringify(staat.geschreven[0]));
-    toets('en het weggeschreven saldo blijft 20', staat.geschreven[0].Saldo === 20);
-  }
+  console.log('\n4. Het bedrag');
+  const C = 'cees@voorbeeld.nl', tC = await nieuw(C);
+  env.KLANT_START_SALDO = '35';
+  await post('/klant/onboarding', JA, tC);
+  await W.klantPatch(env, (await W.klantZoek(env, C)).id, { Saldo: 500 });
+  await post('/klant/bevestig', { token: link() });
+  toets('een eigen KLANT_START_SALDO wordt gevolgd en opgeteld', await saldo(C) === 535, String(await saldo(C)));
+  const app = fs.readFileSync(path.join(__dirname, 'pidlane-klant.js'), 'utf8');
+  toets('de app belooft wat de Worker geeft', Number((/startTokens:\s*(\d+)/.exec(app) || [])[1]) === W.KLANT_START_SALDO_STANDAARD);
 
-  // ── 3. TEGENPROEF — de vlag beslist, niet het saldo ─────────────
-  // Zou de grendel aan het saldo hangen ("heeft al tegoed, dus niet nog eens")
-  // in plaats van aan de vlag, dan valt precies dit paar om.
-  console.log('\n3. Tegenproef: de vlag is de grendel, niet het saldo');
-  {
-    // Vlag aan, saldo 0 (verbruikt): geen bijvulling.
-    const a = bouw({ id: 'rec0123456789abcd', fields: { Saldo: 0, StartTegoedGegeven: true } });
-    const ra = await a.roep(AKKOORD);
-    toets('vlag aan + saldo 0 → niets erbij', ra.body.toegekend === 0 && ra.body.saldo === 0,
-      'toegekend=' + ra.body.toegekend + ' saldo=' + ra.body.saldo + ' — dan vult hij een leeg saldo tóch bij');
-    // Vlag uit, saldo 500 (bestaand, betalend account): tóch de eenmalige 20.
-    const b = bouw({ id: 'rec0123456789abcd', fields: { Saldo: 500 } });
-    const rb = await b.roep(AKKOORD);
-    toets('vlag uit + saldo 500 → wél de eenmalige 20', rb.body.toegekend === 20 && rb.body.saldo === 520,
-      'toegekend=' + rb.body.toegekend + ' saldo=' + rb.body.saldo + ' — dan hangt de grendel aan het saldo');
-  }
-
-  // ── 4. zonder akkoord gebeurt er niets ──────────────────────────
-  // Geen toekenning zonder expliciete toestemming, en dus ook geen schrijfactie
-  // die de vlag zou zetten en een latere echte onboarding zou blokkeren.
-  console.log('\n4. Zonder akkoord: geen tegoed en geen schrijfactie');
-  {
-    for (const body of [{ survey: true, anon: false }, { survey: false, anon: true }, {}]) {
-      const { staat, roep } = bouw({ id: 'rec0123456789abcd', fields: { Saldo: 0 } });
-      const r = await roep(body);
-      toets('geweigerd bij ' + JSON.stringify(body), r.body.ok === false && r.status === 400,
-        'status ' + r.status + ' — ' + JSON.stringify(r.body));
-      toets('er is niets geschreven', staat.geschreven.length === 0 && staat.kasboek.length === 0);
-    }
-  }
-
-  // ── 5. het bedrag komt uit KLANT_START_SALDO en wordt niet negatief ─
-  console.log('\n5. Het bedrag volgt KLANT_START_SALDO en blijft ≥ 0');
-  {
-    const a = bouw({ id: 'rec0123456789abcd', fields: { Saldo: 0 } }, { startSaldo: '35' });
-    const ra = await a.roep(AKKOORD);
-    toets('een eigen KLANT_START_SALDO wordt gevolgd', ra.body.toegekend === 35 && ra.body.saldo === 35,
-      'toegekend=' + ra.body.toegekend);
-    const b = bouw({ id: 'rec0123456789abcd', fields: { Saldo: 0 } }, { startSaldo: '-5' });
-    const rb = await b.roep(AKKOORD);
-    toets('een negatieve waarde wordt op 0 geklemd', rb.body.toegekend === 0 && rb.body.saldo === 0,
-      'toegekend=' + rb.body.toegekend + ' — een negatief startsaldo mag geen saldo afsnoepen');
-  }
-
-  // ── 6. een bezet slot kent niets toe ────────────────────────────
-  console.log('\n6. Een bezet saldoslot levert 409 en geen toekenning');
-  {
-    const { staat, roep } = bouw({ id: 'rec0123456789abcd', fields: { Saldo: 0 } }, { slot: 'bezet' });
-    const r = await roep(AKKOORD);
-    toets('antwoord is 409', r.status === 409 && r.body.ok === false, 'status ' + r.status);
-    toets('er is niets geschreven en niets geboekt', staat.geschreven.length === 0 && staat.kasboek.length === 0);
-  }
-
-  console.log('\n' + (fouten ? fouten + ' FOUT(EN)' : 'alle tests geslaagd') + '\n');
-  process.exit(fouten ? 1 : 0);
-})().catch(e => { console.error('FOUT: test wierp een exception:', e); process.exit(1); });
+  console.log('\n' + n + ' toetsen, ' + fout + ' fout');
+  process.exit(fout ? 1 : 0);
+})().catch((e) => { console.log('FOUT ' + (e && e.stack || e)); process.exit(1); });

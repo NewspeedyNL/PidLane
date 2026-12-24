@@ -477,6 +477,7 @@ var PL_HULP = {
       icoon: '🪙', kort: 'Tokens zijn tegoed voor AI-analyses; uitlezen en live meten kosten niets.',
       tekst:
         '<p><b>Meer → 👤 Mijn account en tegoed</b> toont je tokens. Tokens zijn tegoed voor AI-analyses; uitlezen en live meten gebruiken geen tokens.</p>' +
+        '<p>Nieuw account? Je proeftegoed komt erbij zodra je op de link in de bevestigingsmail tikt. Niets gekregen? Tik hier op <b>Mail opnieuw sturen</b>.</p>' +
         '<p>Heb je een activatiecode gekregen? Tik op <b>Activatiecode invullen</b>. Staat er <b>Tokens aanvragen</b>, dan opent je mailprogramma ' +
         'met je account erin. Codes worden met de hand verstuurd.</p>' +
         '<p>Een beheeraccount heeft geen tegoed.</p>',

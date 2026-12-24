@@ -484,7 +484,9 @@ als een routingfout):
 | `/pair/create,claim,poll` + `/code/create,resolve` | QR-pairing, 10-cijferige sessiecodes |
 | `/expert/koppelcode` | **vaste expert** (#646, 29-10-2026): personeel (`isPersoneel()`: geen klant, demo of legacy) maakt een code van 8 tekens, 7 dagen, één keer te gebruiken (`kp_expertcode`). De klant koppelt met `/klant/platform` `expert_koppel {koppelcode, akkoord: KP_EXPERT_VERSIE}` (eigen akkoord, tekst `KP_EXPERT_TEKST`), ziet `experts` en trekt in met `expert_ontkoppel {id}` (`kp_expert`). `/session/create` van een klant zet de vaste experts in de DO (`op vast`); de expert stuurt na het verbinden `identiteit {token}` en de DO geeft die socket volledig (`socketNiveau`). Verzoeken van zo'n socket krijgen `vast:true`; de klant trekt in met `toestemming {vastIntrekken:true}`. De inlognaam van de expert gaat nooit naar de klant (`metaVoorSocket`). Tests: `test-vasteexpert.js`, `bproef-toestemming.js` |
 | `/klant/registreer`, `/klant/login` | zelfregistratie en login van consumenten (tabel `Klanten`, rol `klant`) |
-| `/klant/onboarding` | akkoorden vastleggen + eenmalig proeftegoed uitkeren |
+| `/klant/onboarding` | akkoorden vastleggen + de bevestigingsmail sturen |
+| `/klant/bevestig` | link uit die mail: eenmalig proeftegoed uitkeren (zonder login; `StartTegoedGegeven` is de grendel) |
+| `/klant/bevestig-aanvraag` | bevestigingsmail opnieuw, 3 per uur per account |
 | `/klant/mij` | eigen account + saldo opvragen |
 | `/klant/wachtwoord` | wachtwoord wijzigen (ingelogd) |
 | `/klant/reset-aanvraag`, `/klant/reset-uitvoeren` | wachtwoordherstel per mail (token-hash in `klanten`) |
@@ -578,7 +580,7 @@ invullen om te overschrijven):
 |---|---|---|
 | `TOKEN_TTL_HOURS` | 12 | geldigheid sessietoken; een nieuw wachtwoord, een andere rol of een gewist/uitgezet account beëindigt hem eerder (`sessieGeldig()`, hoogstens 30 s later door de cache per isolate) |
 | `PBKDF2_ITERS` | 100000 | wachtwoord-hashing; **Workers staat niet méér toe** |
-| `KLANT_START_SALDO` | 20 | proeftegoed na onboarding |
+| `KLANT_START_SALDO` | 60 | proeftegoed na e-mailbevestiging |
 | `APP_BASE_URL` | `https://app.pidlane.nl` | basis voor de herstellink |
 | `MAIL_API_URL` | Resend | andere mailprovider |
 | `RL_REGISTREER` | 25/uur/IP | rem op zelfregistratie |
@@ -951,7 +953,7 @@ afboeking konden overschrijven — met de Durable Object als toekomstige
 oplossing. Die is er sinds 26-08-2026: `metSaldoSlot()` serialiseert elke
 saldomutatie per klant (zie §7). Sinds 03-09-2026 lopen **alle vijf** de
 schrijvers erdoorheen: `handleMessages` (AI-afboeking), `handleCreditsRedeem`
-(activatiecode), `handleKlantOnboarding` (proeftegoed) en
+(activatiecode), `handleKlantBevestig` (proeftegoed) en
 `handleAdminKlantenPost` met de acties `bijboeken` (sinds 02-09, #82) en
 `update` (sinds 03-09, #93).
 

@@ -2512,7 +2512,7 @@ __name(saldoStub, "saldoStub");
 // klantZoek() te doen zodra hij binnen is: dat is de eigenlijke
 // racebeveiliging, niet het slot op zich. VIJF plekken gebruiken dit, en dat
 // zijn alle plekken die Saldo schrijven: handleMessages (AI-afboeking),
-// handleCreditsRedeem (activatiecode), handleKlantOnboarding (proeftegoed) en
+// handleCreditsRedeem (activatiecode), handleKlantBevestig (proeftegoed) en
 // handleAdminKlantenPost met de acties "bijboeken" en "update". Die laatste
 // twee gingen er buitenom tot 02-09-2026 (#82) respectievelijk 03-09-2026
 // (#93); komt er ooit een zesde schrijver bij, dan hoort hij hier ook door —
@@ -4007,7 +4007,7 @@ __name(handleKlantResetAanvraag, "handleKlantResetAanvraag");
 // Verstuurt via een REST-mailprovider (standaard Resend-formaat). Instelbaar
 // met MAIL_API_URL, MAIL_API_KEY en MAIL_FROM. Geen provider = geen herstel
 // per mail; gebruik dan /klant/admin-wachtwoord als noodklep.
-async function klantMailVersturen(env, email, link) {
+async function klantMailVersturen(env, email, link, bericht) {
   try {
     const url = env.MAIL_API_URL || "https://api.resend.com/emails";
     const r = await fetch(url, {
@@ -4019,8 +4019,8 @@ async function klantMailVersturen(env, email, link) {
       body: JSON.stringify({
         from: env.MAIL_FROM,
         to: [email],
-        subject: "Nieuw wachtwoord instellen voor PidLane",
-        text:
+        subject: bericht ? bericht.onderwerp : "Nieuw wachtwoord instellen voor PidLane",
+        text: bericht ? bericht.tekst :
           "Je hebt gevraagd om je PidLane-wachtwoord opnieuw in te stellen.\n\n" +
           link + "\n\n" +
           "Deze link verloopt over een uur en werkt eenmalig.\n" +
@@ -5724,51 +5724,133 @@ async function handleKlantOnboarding(request, env, ctx) {
     const akkoorden = ["survey", "anondata"];
     if (b.nieuwsbrief === true) akkoorden.push("nieuwsbrief");
 
-    // Leest en telt op bij Saldo, dus door hetzelfde slot als handleMessages
-    // en handleCreditsRedeem: zonder slot kon deze eenmalige welkomstbonus
-    // een gelijktijdige AI-afboeking of code-inwisseling overschrijven.
-    const uitkomst = await metSaldoSlot(env, p.u, async () => {
-      const rec = await klantZoek(env, p.u);
-      if (!rec) return { status: 404, body: { ok: false, error: "Account niet gevonden." } };
-      const f = rec.fields || {};
-      const alGehad = f.StartTegoedGegeven === true;
-      const bedrag = Math.max(0, Math.round(Number(env.KLANT_START_SALDO || 20)));
-      const huidig = Number(f.Saldo || 0);
-      const nieuw = alGehad ? huidig : huidig + bedrag;
-
-      await klantPatch(env, rec.id, {
-        Akkoorden: akkoorden,
-        AkkoordOp: new Date().toISOString(),
-        StartTegoedGegeven: true,
-        Saldo: nieuw
-      });
-
-      return { status: 200, body: { ok: true, saldo: nieuw, toegekend: alGehad ? 0 : bedrag, akkoorden } };
-    });
-    if (uitkomst.bezet)
-      return json({ ok: false, error: "Je keuzes worden al vastgelegd. Probeer het over een paar seconden opnieuw." }, 409);
-    const res = uitkomst.result;
-    // Alleen als er werkelijk iets is toegekend. Een tweede onboarding van
-    // hetzelfde account raakt het saldo niet — StartTegoedGegeven staat dan al
-    // aan — en hoort dus geen regel op te leveren; anders vult de tabel zich
-    // met mutaties van 0 en wordt juist de kolom die je wilt optellen
-    // onleesbaar.
-    //
-    // Er is hier géén mislukte-mutatieregel zoals bij de AI-call en de
-    // activatiecode. Daar was er iets verbruikt terwijl het saldo stil bleef
-    // staan; hier is het toekennen zelf de mutatie, dus mislukt de patch, dan
-    // is er niets gebeurd en valt er ook niets recht te zetten.
-    if (res && res.body && res.body.ok && Number(res.body.toegekend) > 0)
-      await tegoedLog(env, ctx, {
-        klant: p.u, soort: "proeftegoed", credits: Number(res.body.toegekend),
-        saldoNa: Number(res.body.saldo), details: "welkomsttegoed bij onboarding"
-      });
-    return json(res.body, res.status);
+    const rec = await klantZoek(env, p.u);
+    if (!rec) return json({ ok: false, error: "Account niet gevonden." }, 404);
+    const f = rec.fields || {};
+    // Het saldo blijft hier buiten: het proeftegoed komt sinds 24-12-2026 pas
+    // na de klik in de bevestigingsmail (handleKlantBevestig hieronder).
+    await klantPatch(env, rec.id, { Akkoorden: akkoorden, AkkoordOp: new Date().toISOString() });
+    const uit = { ok: true, saldo: Number(f.Saldo || 0), toegekend: 0, akkoorden };
+    if (f.StartTegoedGegeven !== true) uit.bevestigMail = (await klantBevestigMail(env, rec)).ok;
+    return json(uit);
   } catch (e) {
     return klantFout(e, "Vastleggen van je keuzes mislukte.");
   }
 }
 __name(handleKlantOnboarding, "handleKlantOnboarding");
+
+// ── Proeftegoed na e-mailbevestiging (24-12-2026) ───────────────────
+// Het proeftegoed is ruim genoeg om de app te leren kennen (KLANT_START_SALDO,
+// standaard 60), en dan is een verzonnen adres geen gratis AI meer waard.
+//
+// De link draagt alles zelf: recordId.verloopt.handtekening. Geen kolom en geen
+// rij erbij. Hij werkt ook zonder login (de mail wordt vaak in een andere
+// browser geopend dan de app) en meer dan één keer, want de vlag
+// StartTegoedGegeven op het ACCOUNT is de grendel. Het adres zit in de
+// handtekening: wijzigt dat, dan vervalt de link.
+var KLANT_START_SALDO_STANDAARD = 60;
+var BEVESTIG_DAGEN = 7;
+function klantStartSaldo(env) {
+  const v = Math.round(Number(env.KLANT_START_SALDO || KLANT_START_SALDO_STANDAARD));
+  return Number.isFinite(v) ? Math.max(0, v) : KLANT_START_SALDO_STANDAARD;
+}
+__name(klantStartSaldo, "klantStartSaldo");
+function bevestigTeken(env, id, exp, email) {
+  return hmacSign(env.SESSION_SECRET, "bevestig:" + id + ":" + exp + ":" + String(email || "").trim().toLowerCase());
+}
+__name(bevestigTeken, "bevestigTeken");
+async function klantBevestigMail(env, rec) {
+  const email = String((rec.fields || {}).Email || "").trim();
+  if (!env.MAIL_API_KEY || !env.MAIL_FROM) {
+    console.error("[klant] bevestigingsmail niet verstuurd: MAIL_API_KEY of MAIL_FROM ontbreekt");
+    return { ok: false, code: "mail_not_configured" };
+  }
+  // Per account, over beide routes heen: anders is dit een manier om iemands
+  // mailbox vol te gooien.
+  const rl = await rateLimit(env, "klant-bevestig-mail", email.toLowerCase(), { limit: 3, windowMs: 36e5 }, true);
+  if (rl.limited) return { ok: false, code: "te_vaak", rl };
+  const exp = Date.now() + BEVESTIG_DAGEN * 864e5;
+  const basis = String(env.APP_BASE_URL || "https://app.pidlane.nl").replace(/\/+$/, "");
+  const link = `${basis}/?bevestig=${rec.id}.${exp}.${await bevestigTeken(env, rec.id, exp, email)}`;
+  return await klantMailVersturen(env, email, link, {
+    onderwerp: "Bevestig je e-mailadres voor PidLane",
+    tekst:
+      "Welkom bij PidLane.\n\n" +
+      "Bevestig je e-mailadres, dan staan er " + klantStartSaldo(env) + " tokens voor je klaar:\n\n" +
+      link + "\n\n" +
+      "Deze link verloopt over " + BEVESTIG_DAGEN + " dagen.\n" +
+      "Heb je geen account aangemaakt, dan hoef je niets te doen.\n"
+  });
+}
+__name(klantBevestigMail, "klantBevestigMail");
+// ── POST /klant/bevestig-aanvraag  (ingelogd) — de mail opnieuw ─────
+async function handleKlantBevestigAanvraag(request, env) {
+  const p = await klantAuth(request, env);
+  if (!p) return json({ ok: false, error: "Niet ingelogd." }, 401);
+  if (!env.LOGDB) return json({ ok: false, error: "no_logdb" }, 500);
+  try {
+    const rec = await klantZoek(env, p.u);
+    if (!rec) return json({ ok: false, error: "Account niet gevonden." }, 404);
+    if ((rec.fields || {}).StartTegoedGegeven === true) return json({ ok: true, al: true });
+    const m = await klantBevestigMail(env, rec);
+    if (m.rl) return rateLimitResponse(m.rl);
+    if (!m.ok) return json({ ok: false, error: "De mail kon niet verstuurd worden. Probeer het later opnieuw." }, 502);
+    return json({ ok: true });
+  } catch (e) {
+    return klantFout(e, "Versturen mislukt.");
+  }
+}
+__name(handleKlantBevestigAanvraag, "handleKlantBevestigAanvraag");
+// ── POST /klant/bevestig  { token } ─────────────────────────────────
+// Een POST vanuit de app en geen GET: mailscanners openen elke link vooraf.
+async function handleKlantBevestig(request, env, ctx) {
+  if (!env.SESSION_SECRET) return json({ ok: false, error: "no_session_secret" }, 500);
+  if (!env.LOGDB) return json({ ok: false, error: "no_logdb" }, 500);
+  const ip = request.headers.get("CF-Connecting-IP") || "onbekend";
+  const rl = await rateLimit(env, "klant-bevestig", ip, { limit: 20, windowMs: 36e5 }, true);
+  if (rl.limited) return rateLimitResponse(rl);
+  let b = {};
+  try { b = await request.json(); } catch (e) { /* stil: kapotte of ontbrekende JSON-body — b blijft {}, het token hieronder weigert */ }
+  const ongeldig = () => json({ ok: false, error: "Deze link is ongeldig of verlopen. Vraag in de app een nieuwe aan." }, 400);
+  const m = /^([A-Za-z0-9]{6,40})\.(\d{13})\.([A-Za-z0-9_-]{43})$/.exec(String(b.token || ""));
+  if (!m || Date.now() > Number(m[2])) return ongeldig();
+  try {
+    const eerst = await atHaal(env, "klanten", m[1]);
+    const email = eerst && (eerst.fields || {}).Email;
+    if (!email || !safeEqual(m[3], await bevestigTeken(env, m[1], m[2], email))) return ongeldig();
+    // Leest en telt op bij Saldo, dus door hetzelfde slot als handleMessages en
+    // handleCreditsRedeem. Binnen het slot opnieuw lezen: dubbel tikken op de
+    // link mag geen twee keer tegoed geven.
+    const uitkomst = await metSaldoSlot(env, String(email).trim().toLowerCase(), async () => {
+      const rec = await klantZoek(env, email);
+      if (!rec) return { status: 404, body: { ok: false, error: "Account niet gevonden." } };
+      const f = rec.fields || {};
+      const bezwaar = klantToegangProbleem(f);
+      if (bezwaar) return { status: bezwaar.status, body: { ok: false, code: bezwaar.code, error: bezwaar.bericht } };
+      const alGehad = f.StartTegoedGegeven === true;
+      const huidig = Number(f.Saldo || 0);
+      if (alGehad) return { status: 200, body: { ok: true, saldo: huidig, toegekend: 0 } };
+      const bedrag = klantStartSaldo(env);
+      await klantPatch(env, rec.id, { StartTegoedGegeven: true, Saldo: huidig + bedrag });
+      return { status: 200, body: { ok: true, saldo: huidig + bedrag, toegekend: bedrag } };
+    });
+    if (uitkomst.bezet)
+      return json({ ok: false, error: "Je tegoed is even in gebruik. Probeer het over een paar seconden opnieuw." }, 409);
+    const res = uitkomst.result;
+    // Alleen als er werkelijk iets is toegekend: een regel met 0 maakt de kolom
+    // die je wilt optellen onleesbaar.
+    if (res.body.ok && res.body.toegekend > 0)
+      await tegoedLog(env, ctx, {
+        klant: String(email).trim().toLowerCase(), soort: "proeftegoed", credits: res.body.toegekend,
+        saldoNa: res.body.saldo, details: "welkomsttegoed na e-mailbevestiging"
+      });
+    // Geen saldo naar buiten: wie de link heeft, hoeft niet ingelogd te zijn.
+    return json(res.body.ok ? { ok: true, toegekend: res.body.toegekend } : res.body, res.status);
+  } catch (e) {
+    return klantFout(e, "Bevestigen mislukt.");
+  }
+}
+__name(handleKlantBevestig, "handleKlantBevestig");
 
 // ── POST /klant/verwijder  { pass } ─────────────────────────────────
 // Het recht op verwijdering uit de AVG, en tegelijk de knop die Google Play
@@ -7742,8 +7824,8 @@ __name(logRondeOpruimen, "logRondeOpruimen");
 // de eerste auto van de vriend die nog niet eerder bij PidLane bekend was:
 //   • de vriend: UITNODIG.vriend credits, bovenop het welkomsttegoed;
 //   • de uitnodiger: UITNODIG.uitnodiger credits, hoogstens UITNODIG.max keer.
-// WAAROM NIET BIJ HET REGISTREREN. Het e-mailadres wordt niet geverifieerd:
-// tien nepaccounts zijn dan tien keer gratis tegoed. Een auto die nog nooit
+// WAAROM NIET BIJ HET REGISTREREN. Dit tegoed hangt niet
+// aan de e-mailbevestiging: tien nepaccounts zijn dan tien keer gratis tegoed. Een auto die nog nooit
 // verbond is veel lastiger na te maken. Wat telt als "nieuw":
 //   • het pseudoniem staat niet bij een ándere klant in kp_voertuig;
 //   • er is geen verbindprofiel van vóór de aanmelding, en wél een van erna
@@ -8078,6 +8160,10 @@ var worker_default = {
         return lockOrigin(request, await handleKlantLogin(request, env, ctx));
       if (url.pathname === "/klant/onboarding" && request.method === "POST")
         return lockOrigin(request, await handleKlantOnboarding(request, env, ctx));
+      if (url.pathname === "/klant/bevestig" && request.method === "POST")
+        return lockOrigin(request, await handleKlantBevestig(request, env, ctx));
+      if (url.pathname === "/klant/bevestig-aanvraag" && request.method === "POST")
+        return lockOrigin(request, await handleKlantBevestigAanvraag(request, env));
       if (url.pathname === "/klant/mij" && request.method === "GET")
         return lockOrigin(request, await handleKlantMij(request, env));
       if (url.pathname === "/klant/verwijder" && request.method === "POST")

@@ -55,17 +55,17 @@
     // GEEN gratisStart meer (#49, 29-08-2026). Hier stond `gratisStart: 25`:
     // saldo() deelde dat uit zodra de localStorage-sleutel ontbrak, dus
     // app-gegevens wissen leverde onbeperkt nieuwe tokens op. Het echte
-    // proeftegoed staat op het account — handleKlantOnboarding in worker.js
-    // boekt KLANT_START_SALDO (20) bij en zet StartTegoedGegeven, zodat het
+    // proeftegoed staat op het account — handleKlantBevestig in worker.js
+    // boekt KLANT_START_SALDO (60) bij en zet StartTegoedGegeven, zodat het
     // per account precies één keer gebeurt. Twee getallen (25 hier, 20 daar)
     // voor één begrip was bovendien precies de vorm die in dit project al
     // drie keer een bug is geweest.
 
     // Prijs per 1000 tokens, in credits. De verhouding in:uit (1:5) volgt
     // de echte inkoopprijs, zodat een lang antwoord ook echt zwaarder weegt.
-    // IJKPUNT: een volwaardige analyse (~1,2k invoer + ~1,2k antwoord) komt
-    // hiermee op ±6 credits, dus 25 gratis credits ≈ 4 analyses. Verhoog of
-    // verlaag deze twee getallen om je marge en proefperiode te sturen.
+    // GEHALVEERD op 24-12-2026: een analyse kostte in de praktijk ±21 tokens
+    // (€1,05), nu ±10. Zelfde getallen als tegoedTarief() in worker.js;
+    // test-kasboek.js bewaakt dat.
     creditPer1kIn: 0.35,
     creditPer1kOut: 1.75,
     minCredits: 1,
