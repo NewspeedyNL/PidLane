@@ -85,7 +85,7 @@ console.log('\n5. De dashboards waarvoor de balk wijkt bestaan echt');
 const bronnen = ['pidlane-koopcheck.js'].map(function (f) { return fs.readFileSync(__dirname + '/' + f, 'utf8'); }).join('\n');
 // Sinds 19-11-2026 krijgen de checkpagina's hun laag van de gedeelde klasse
 // .plc-ov (PLCheck.ov, pidlane-checkopmaak.js): die z-index uitrekenen.
-const CSS = fs.readFileSync(__dirname + '/pidlane.css', 'utf8');
+const CSS = fs.readFileSync(__dirname + '/pidlane.css', 'utf8') + fs.readFileSync(__dirname + '/pidlane-stijl.css', 'utf8');
 const zModal = Number((CSS.match(/--z-modal:\s*(\d+)/) || [])[1]);
 const zCheck = (function () {
   const r = (CSS.match(/\.plc-ov \{[^}]*z-index:([^;]+);/) || [])[1] || '';

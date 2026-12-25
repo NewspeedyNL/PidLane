@@ -507,6 +507,32 @@ html.dark .kl-vol { color-scheme:dark; }
 .kl-vol:has(> .fc-doos > .kl-meld[data-s="bezig"]) .fc-ring { --g-k:var(--g-schijfink); --g-kv:var(--g-schijfv); } .kl-vol:has(> .fc-doos > .kl-meld[data-s="bezig"]) .fc-ring::after { border-color:var(--g-streep) transparent transparent; animation:plFcDraai 1.6s linear infinite; }
 @media (prefers-reduced-motion:reduce) { .kl-vol .fc-ring::after { animation:none!important; } }
 
+/* ══ CHECKPAGINA'S (.plc-ov, PLCheck in pidlane-checkopmaak.js) ══
+   Wintercheck, Onderhoud, Klaar voor vertrek, Accu & elektrisch, Diensten. Op
+   9520: boven het startscherm (9500), onder de navigatiebalk (9550, die wijkt:
+   ONDER_DE_BALK in pidlane-nav.js) en onder de modal-band, zodat verzamelscherm,
+   verbindscherm en AI-rapport erboven komen. */
+.plc-ov { z-index:calc(var(--z-modal) - 80); }
+#dienstVenster.plc-ov { z-index:var(--z-modal); }
+body:has(> .plc-ov[style*="display: block"]) .topbar { visibility:hidden; }   /* de bovenbalk van Live (9550) lag over het kruisje */
+.plc-ov .fc-doos { margin:0 auto; } .plc-ov h2.cv-t { margin-block-end:0; } .plc-ov .fc-k:not(.hoofd) { margin-bottom:var(--g-a3); } .plc-ov .fc-kop .fc-x:first-of-type { margin-left:auto; }
+.plc-ov .kl-veld select { display:block; box-sizing:border-box; width:100%; min-height:38px; padding:0 0 4px; border:0; outline:none; background:var(--g-veld); color:var(--g-ink); font:500 var(--g-t3)/1.2 var(--g-letter); }
+.plc-ov .plc-keus-t { margin:var(--g-a1) var(--g-a1) 0; color:var(--g-ink2); font-size:var(--g-t2); font-weight:600; }
+.plc-ov .plc-keus { display:flex; gap:var(--g-a1); padding:var(--g-a1); border-radius:var(--g-h2); background:var(--g-veld); }
+.plc-ov .plc-keus-knop { flex:1; min-width:0; min-height:var(--g-raak); padding:var(--g-a1); border:0; border-radius:14px; background:none; color:var(--g-ink2); font:600 var(--g-t2)/1.15 var(--g-letter); cursor:pointer; }
+.plc-ov .plc-keus-knop.aan { background:var(--g-accent); color:var(--g-opaccent); }
+.plc-ov .plc-stap { display:flex; align-items:flex-start; gap:var(--g-a3); font-size:var(--g-t3); line-height:1.3; } .plc-ov .plc-stap small, .plc-ov .fc-rij small { display:block; margin-top:2px; color:var(--g-ink2); font-size:var(--g-t2); font-weight:500; line-height:1.4; }
+.plc-ov .plc-nr { display:grid; place-items:center; flex:none; width:32px; height:32px; border-radius:50%; background:var(--g-schijfv); color:var(--g-schijfink); font-size:var(--g-t2); font-weight:700; }
+.plc-ov .plc-los { cursor:default; } .plc-ov .plc-los > b { flex:none; font-size:18px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; } .plc-ov .fc-s .g-ic { width:24px; height:24px; }
+.plc-ov .plc-antw { gap:var(--g-a4); } .plc-ov .plc-antw h3 { margin:0 0 var(--g-a1); font-size:18px; font-weight:700; line-height:1.2; text-transform:lowercase; } .plc-ov .plc-antw h3::first-letter { text-transform:uppercase; } .plc-ov .plc-antw p { margin:0; color:var(--g-ink); font-size:var(--g-t3); white-space:pre-line; }
+.plc-ov .plc-groot { color:var(--g-ink); font-size:var(--g-t6); font-weight:700; line-height:1; } .plc-ov .plc-groot.oranje { color:var(--g-let); } .plc-ov .plc-groot.rood { color:var(--g-fout); }
+.plc-ov .plc-resultaat:empty { display:none; } .plc-ov .plc-lijst { padding-left:36px; color:var(--g-ink); font-size:var(--g-t3); line-height:1.45; }
+.plc-ov .plc-thermo { display:block; width:100%; margin:var(--g-a3) 0; fill:none; stroke:var(--g-schijfink); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; } .plc-ov .plc-thermo text { fill:var(--g-ink2); stroke:none; font:600 15px var(--g-letter); } .plc-ov .plc-thermo .pijl { stroke:var(--g-let); }
+.plc-ov .fc-ring.groen { --g-k:var(--g-beeldgoed); --g-kv:var(--g-goedv); }
+.plc-ov .fc-ring.plc-meter::before { inset:-3px; background:conic-gradient(var(--g-k) var(--g-deel),var(--g-streep) 0); } .plc-ov .fc-ring.plc-meter::after { border-width:1px; border-color:var(--g-streep); }
+.plc-ov:has(.plc-resultaat > .kl-meld[data-s="err"]) .fc-ring, .plc-ov:has([data-go="nee"]) .fc-ring { --g-k:var(--g-beeldfout); --g-kv:var(--g-foutv); } .plc-ov:has([data-go="ja"]) .fc-ring { --g-k:var(--g-beeldgoed); --g-kv:var(--g-goedv); }
+.plc-ov:has(.plc-resultaat > .kl-meld[data-s="bezig"]) .fc-ring::after { border-color:var(--g-streep) transparent transparent; animation:plFcDraai 1.6s linear infinite; }
+
 /* ══ VERBINDSCHERM (#connOv in index.html; pidlane-start.js, -bt.js, -btflow.js) ══
    Een heel scherm (.g-vol). De ring op de weg is de stand: hij draait zolang de
    app zoekt, wordt groen bij een vondst en oranje als jij iets moet doen. Dat

@@ -1,0 +1,58 @@
+// ══════════════════════════════════════════════════════════════════
+// bproef-checkpaginas.js — de checkpagina's in stijl Glas (25-12-2026)
+// ──────────────────────────────────────────────────────────────────
+// Eén opmaak (PLCheck) voor Onderhoud, Accu, Klaar voor vertrek, Wintercheck en
+// Diensten: het kruisje is te raken, de ring toont de uitslag, en met 125%
+// tekst op 360 px valt er niets weg.
+// Draaien vanuit public/:  node bproef-checkpaginas.js
+// ══════════════════════════════════════════════════════════════════
+'use strict';
+const path = require('path');
+const { startApp } = require(path.join(__dirname, '..', 'plbrowser.js'));
+let fouten = 0;
+function toets(naam, waar, uitleg) {
+  if (waar) console.log('  ok  ' + naam);
+  else { console.log('  FOUT ' + naam + (uitleg ? ' — ' + uitleg : '')); fouten++; }
+}
+(async () => {
+  let app;
+  try { app = await startApp({ root: __dirname }); }
+  catch (e) {
+    if (e.message === 'GEEN_CHROMIUM') { console.log('  LET OP  overgeslagen: ' + e.uitleg.split('\n')[0]); process.exit(0); }
+    throw e;
+  }
+  try {
+    await app.venster(360, 740);
+    await app.ev(`document.getElementById('loginOv').classList.add('hidden'); (document.getElementById('bronBanner') || { style: {} }).style.display = 'none'; window.showToast = function () {};
+      PLVerzamel.meet = async function () { return { ai: true, sam: {}, sec: 10 }; }; PLVerzamel.promptBlok = function () { return ''; }; PLVerzamel.aanlevering = function () { return null; }; 'ok'`);
+    const uit = (id) => app.ev(`document.getElementById('${id}').style.display = 'none'; 'ok'`);
+    const raak = (id) => app.ev(`(function(){ var x = document.querySelector('#${id} .fc-x[aria-label="Sluiten"]'), b = x.getBoundingClientRect(), e = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return !!e && x.contains(e); })()`);
+    const kleur = (id) => app.ev(`(function(){ var r = getComputedStyle(document.querySelector('#${id} .fc-ring')), k = function(n){ return r.getPropertyValue(n).trim(); }, z = k('--g-k'); return z === k('--g-beeldgoed') ? 'groen' : z === k('--g-beeldlet') ? 'oranje' : z === k('--g-beeldfout') ? 'rood' : 'rust'; })()`);
+    const past = async (id) => { const over = await app.ev(`(function(){ var l = [].slice.call(document.querySelectorAll('#${id} *')).filter(function(e){ return e.getClientRects().length && !e.closest('svg'); });
+        l.map(function(e){ return [e, parseFloat(getComputedStyle(e).fontSize)]; }).forEach(function(p){ p[0].style.setProperty('font-size', p[1] * 1.25 + 'px', 'important'); });
+        return l.filter(function(e){ return !e.matches('.fc-land,.fc-ring,.fc-doos') && (e.getBoundingClientRect().right > innerWidth + 1 || (e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 2)); }).map(function(e){ return e.className || e.tagName; }).slice(0, 4).join(', '); })()`);
+      toets(id + ': past op 360 px met 125% tekst', over === '', over); };
+
+    console.log('\n1. Elke pagina: het kruisje vrij, alles past');
+    for (const [open, id] of [['openOnderhoud()', 'onderhoudDash'], ['openEVCheck()', 'evDash'], ['openLangeRit()', 'langeRitDash'], ['openClimateCheck()', 'climateDash'], ['PLDienst.open()', 'dienstVenster']]) {
+      await app.ev(open + "; 'ok'");
+      toets(id + ': het kruisje ligt niet onder de bovenbalk', await raak(id));
+      await past(id); await uit(id);
+    }
+
+    console.log('\n2. De ring is de uitslag');
+    const rit = async (antwoord) => { await app.ev(`window.apiFetch = apiFetch = async function () { return ${JSON.stringify(antwoord)}; }; openLangeRit(); 'ok'`); await app.ev('runLangeRitTech()', { await: true }); return kleur('langeRitDash'); };
+    toets('no-go: rood', (await rit('GO / NO-GO: NO-GO, eerst de koeling\nADVIES: niet rijden')) === 'rood');
+    toets('go: groen', (await rit('GO / NO-GO: GO\nADVIES: goede reis')) === 'groen');
+    toets('TEGENPROEF: geen duidelijk oordeel, dan geen kleur', (await rit('Dat is niet te zeggen.')) === 'rust');
+    await uit('langeRitDash');
+    await app.ev(`openClimateCheck(); pidVals['0105'] = 44; _climateData.t0 = Date.now(); _climateData.duur = 600; climateRenderLive(); 'ok'`);
+    toets('opwarmen: 44 °C is een halve ring', await app.ev(`(function(){ var r = document.querySelector('#climateDash .fc-ring'); return r.querySelector('b').textContent === '44' && r.style.getPropertyValue('--g-deel') === '50%'; })()`));
+    await app.ev(`climateRenderResult({ eindCoolant: 70, tijd88: null, voltKoud: 11.7, accu: 'zwak', oordeel: 'Thermostaat blijft open', kleur: 'rood' }, ''); 'ok'`);
+    toets('wintercheck, thermostaat fout: rood', (await kleur('climateDash')) === 'rood');
+    await past('climateDash');
+    toets('geen JS-fouten', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
+  } finally { await app.stop(); }
+  console.log('\nbproef-checkpaginas: ' + (fouten ? fouten + ' FOUT' : 'goed'));
+  process.exit(fouten ? 1 : 0);
+})();

@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 11: de checkpagina's en Diensten
+ ═════════════════════════════════════════════════════
+   • Onderhoud, Accu, Klaar voor vertrek, Wintercheck en Diensten: één heel scherm met de uitslag in de ring
+   • Wintercheck: de ring loopt vol met de temperatuur van het koelwater tot de motor warm is
+   • De bovenbalk van Live lag over het kruisje van deze pagina's; hij wijkt nu
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 10: Mijn tokens en de accountvensters
  ═════════════════════════════════════════════════════
    • Mijn tokens: je saldo staat in de ring op de weg, oranje als het bijna op is en rood als het op is

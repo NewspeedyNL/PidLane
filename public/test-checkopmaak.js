@@ -14,17 +14,17 @@ const path = require('path');
 const vm = require('vm');
 let fouten = 0, n = 0;
 function ok(v, wat, extra){ n++; if (v) console.log('  ok  ' + wat); else { fouten++; console.log('  FOUT  ' + wat + (extra !== undefined ? ' — ' + JSON.stringify(extra) : '')); } }
-const ctx = { window: {}, String };
+const ctx = { window: {}, String, plIcoon: n => '<svg data-n="' + n + '"></svg>' };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'pidlane-checkopmaak.js'), 'utf8'), ctx);
 const C = ctx.window.PLCheck;
 if (!C) { console.log('  FOUT  PLCheck niet gezet'); process.exit(1); }
 
 console.log('\n— de bouwstenen —');
-const k = C.kop({ icoon: '🛠️', titel: 'Onderhoud', tekst: 'uitleg', sluit: "closeExtraDash('x')" });
-ok(/class="plc-x"[^>]*aria-label="Sluiten"/.test(k) && /plc-ring/.test(k) && /<h2>Onderhoud<\/h2>/.test(k), 'de kop: ✕ met aria-label (de terugknop vindt hem), icoon in een ring, titel');
-ok(!/<script|<img/.test(C.kop({ icoon: '<img>', titel: '<script>', sluit: 'x' })), 'titel en icoon worden ontsnapt');
-ok(/class="plc-knop pri"/.test(C.knop('Start', 'go()')) && /class="plc-knop sec"/.test(C.knop('Lijst', 'l()', 'sec')), 'één primaire en één secundaire knopstijl');
+const k = C.kop({ ic: 'sleutel', titel: 'Onderhoud', tekst: 'uitleg', sluit: "closeExtraDash('x')" });
+ok(/class="fc-x"[^>]*aria-label="Sluiten"/.test(k) && /fc-ring[^>]*><svg data-n="sleutel"/.test(k) && /<h2[^>]*>Onderhoud<\/h2>/.test(k), 'de kop: ✕ met aria-label (de terugknop vindt hem), icoon in de ring, titel');
+ok(!/<script|<img/.test(C.kop({ getal: '<img>', eenheid: '<img>', titel: '<script>', sluit: 'x' })), 'titel en getal worden ontsnapt');
+ok(/class="fc-k hoofd"/.test(C.knop('Start', 'go()')) && /class="fc-k"/.test(C.knop('Lijst', 'l()', 'sec')), 'één primaire en één secundaire knopstijl');
 ok(/data-soort="let"/.test(C.tip('x', 'let')) && /data-soort="info"/.test(C.tip('x')), 'tip: info of let op');
 const kz = C.keus('r', [['a', 'A'], ['b', 'B']], 'b', "kies('$')");
 ok(/data-r="b" role="radio" aria-checked="true"/.test(kz) && /onclick="kies\(&#39;a&#39;\)"|onclick="kies\('a'\)"/.test(kz), 'keuze: de gekozen staat aan, elke knop roept zijn eigen waarde aan', kz);
@@ -32,7 +32,11 @@ ok((C.stappen([['Een', 'x'], ['Twee', 'y']]).match(/class="plc-nr">\d</g) || [])
 
 const el = { className: 'x', style: { cssText: 'background:red' } };
 C.ov(el);
-ok(el.className === 'plc-ov' && el.style.cssText === '', "ov(): de gedeelde klasse, de oude inline stijl weg — en niet .pl-check (dat is de knop 'Check mijn auto')");
+ok(el.className === 'plc-ov g-vol kl-vol' && el.style.cssText === '', "ov(): de gedeelde klasse, de oude inline stijl weg — en niet .pl-check (dat is de knop 'Check mijn auto')");
+const an = C.antwoord('GO / NO-GO: NO-GO, eerst de koeling\n**ADVIES:** <b>niet</b> rijden\nen laat hem nakijken');
+ok(/data-go="nee"/.test(an) && (an.match(/<h3>/g) || []).length === 2 && !/<b>/.test(an) && /rijden\nen laat/.test(an), 'antwoord van de AI: kopjes eruit, no-go herkend, HTML ontsnapt, vervolgregel blijft erbij', an);
+ok(/data-go="ja"/.test(C.antwoord('GO / NO-GO: GO')) && !/data-go/.test(C.antwoord('GO / NO-GO: onbekend')), 'go is go, en twijfel kleurt de ring niet');
+ok(C.antwoord('Gewoon een zin: zonder kopje').indexOf('Gewoon een zin: zonder kopje') > 0, 'een antwoord zonder kopjes komt er heel uit');
 console.log('\n— de vier pagina\'s gebruiken het —');
 const kc = fs.readFileSync(path.join(__dirname, 'pidlane-koopcheck.js'), 'utf8');
 function blok(kop){ const a = kc.indexOf(kop); if (a < 0) { console.log('  FOUT  ' + kop + ' niet gevonden'); process.exit(1); } return kc.slice(a, kc.indexOf('\n}\n', a)); }

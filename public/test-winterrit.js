@@ -249,11 +249,11 @@ console.log('\n#558 — één oordeel: de wintercheck leest PLWinterRit.opwarmin
   const maak = new Function('window', '_climateData', src.slice(van, tot) + '\nreturn winterLocalVerdict();');
   const ms = function (lijst) { return lijst.map(function (c, i) { return { t: i * 30, coolant: c }; }); };
   const zakt = maak({ PLWinterRit: WR }, { baseline: { coolant: 10, volt: 12.4 }, eind: { coolant: 86 }, samples: ms([20, 50, 80, 89, 92, 74, 70, 86]) });
-  toets('wintercheck: terugzakken na het opwarmen wordt nu gezien (oude code zei OK)', /zakt terug/.test(zakt.oordeel) && zakt.kleur === '#ef4444', JSON.stringify(zakt));
+  toets('wintercheck: terugzakken na het opwarmen wordt nu gezien (oude code zei OK)', /zakt terug/.test(zakt.oordeel) && zakt.kleur === 'rood', JSON.stringify(zakt));
   const goed = maak({ PLWinterRit: WR }, { baseline: { coolant: 10 }, eind: { coolant: 90 }, samples: ms([20, 50, 80, 89, 90, 90]) });
-  toets('wintercheck: gezonde opwarming is groen, opwarmtijd tot 88 °C = 90 s', goed.kleur === '#22c55e' && goed.tijd88 === 90, JSON.stringify(goed));
+  toets('wintercheck: gezonde opwarming is groen, opwarmtijd tot 88 °C = 90 s', goed.kleur === 'groen' && goed.tijd88 === 90, JSON.stringify(goed));
   const zonder = maak({}, { baseline: {}, eind: { coolant: 90 }, samples: [] });
-  toets('wintercheck zonder PLWinterRit: onbekend, en niet stil', zonder.kleur === '#8b949e');
+  toets('wintercheck zonder PLWinterRit: onbekend, en niet stil', zonder.kleur === '');
 }
 
 console.log('\n' + (fout ? fout + ' van ' + n + ' FOUT' : 'Alle ' + n + ' toetsen goed'));
