@@ -37,9 +37,11 @@ function toets(naam, waar, uitleg) {
       rij('0104').click(); uit.uitgezet = !activePIDs.has('0104') && $('#pidCnt').textContent === '1' && !motor().querySelector('.sk-vakje').hidden;
       activePIDs.add('0105'); await rust(1500);
       uit.volgt = rij('0105').getAttribute('aria-checked') + ' ' + $('#pidCnt').textContent;
+      const _mx = _pidMax; _pidMax = pr => Object.assign(_mx(pr), { cap: { pidsPerSec: 15, bron: 'live' }, budget: 22.5, kost: 0 });
       ['010C','0104','010B','010D','0111','0149','0145','015A','010E','0110'].forEach(p => { activePIDs.add(p); manualPIDs.add(p); }); _pidDoelenBij(); uit.vol = $('#pidRing').classList.contains('let') + ' ' + $('#pidPresetTip').textContent;
       manualPIDs.clear(); manualPIDs.add('010C'); _pidDoelenBij(); uit.app = $('#pidRing').classList.contains('let') + ' ' + $('#pidPresetTip').textContent;
       activePIDs.clear(); activePIDs.add('0105'); _pidDoelenBij(); uit.leeg = $('#pidRing').classList.contains('let') + ' ' + $('#pidPresetTip').textContent;
+      _pidMax = _mx; applyPidPreset('basis'); uit.basis = $('#pidRing').classList.contains('let'); applyPidPreset('plus'); uit.max = $('#pidRing').classList.contains('let');
       const inner = $('#slPanel .sl-inner').getBoundingClientRect(), voet = $('.sk-voet').getBoundingClientRect();
       uit.past = document.documentElement.scrollWidth <= 360 && voet.bottom <= innerHeight + 1 && inner.height > 300;
       $('.sk-voet button').click(); uit.sluit = !ladeOpen();
@@ -57,6 +59,7 @@ function toets(naam, waar, uitleg) {
     toets('te veel snelle sensoren: de ring waarschuwt', /^true.*trager/.test(r.vol), r.vol);
     toets('zet de weergave er te veel bij, dan is dat geen waarschuwing aan jou', /^false.*zelf \d+ bij/.test(r.app), r.app);
     toets('één trage sensor: ruimte genoeg', /^false.*makkelijk/.test(r.leeg), r.leeg);
+    toets('Basis en Max haalbaar geven nooit een waarschuwing', !r.basis && !r.max, r.basis + ' ' + r.max);
     toets('op 360 px past alles, met de knop onderaan in beeld', r.past);
     toets('Naar Live weergave sluit het scherm', r.sluit);
     const f = JSON.parse(await app.ev(`JSON.stringify(window.__fouten)`));

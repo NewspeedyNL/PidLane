@@ -1218,6 +1218,7 @@ function buildDiscoveredPIDList(){
 // sensoren er gekozen zijn, en of dat er zoveel zijn dat de meters trager
 // verversen — de bus haalt grofweg vijftien antwoorden per seconde, verdeeld
 // over álles wat aanstaat.
+const PID_VEEL = 20;               // vlot bij te houden, zolang de adapter niet gemeten is
 let _pidPresetNu = null;           // het laatst toegepaste doel (id)
 let _pidPresetSet = '';            // en welke PIDs dat toen waren
 function _pidMotor(){
@@ -1244,8 +1245,11 @@ function _pidDoelenBij(){
   // zelf aanzet telt mee in de ring, maar is geen reden om de klant te waarschuwen.
   let vol=0, zelf=0;
   try{
-    const budget=Math.max(1,_pidMax((window.PID_PRESETS||[]).find(x=>x.max)).budget);
-    activePIDs.forEach(p=>{ const k=_pidMaxKost(p)/budget; vol+=k; if(manualPIDs.has(p)) zelf+=k; });
+    // De kern staat altijd aan, ook boven het budget: de grens is wat Max haalbaar zelf kiest.
+    // Zonder meting van déze adapter is de som een gok: dan telt het aantal.
+    const mx=_pidMax((window.PID_PRESETS||[]).find(x=>x.max)), gok=mx.cap.bron==='schatting';
+    const budget=gok ? Math.max(PID_VEEL, mx.ids.length) : Math.max(1, mx.budget, mx.kost);
+    activePIDs.forEach(p=>{ const k=(gok ? 1 : _pidMaxKost(p))/budget; vol+=k; if(manualPIDs.has(p)) zelf+=k; });
   }
   catch(e){ console.warn('Belasting van de adapter niet te berekenen', e); }
   const teveel=zelf>1.05, bij=[...activePIDs].filter(p=>!manualPIDs.has(p)).length;
