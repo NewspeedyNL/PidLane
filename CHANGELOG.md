@@ -10,6 +10,14 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 2: intro en inloggen in de stijl Glas
+ ═════════════════════════════════════════════════════
+   • Intro: hetzelfde landschap als Home, je rijdt de weg op naar het logo. Even lang als eerst (3 seconden), één tik slaat hem nog steeds over, en geen WebGL meer nodig
+   • Inloggen: groter, rustiger en leesbaar met 25% grotere tekst; dezelfde knoppen, teksten en volgorde
+   • Een foutmelding bij het inloggen staat nu op een rood vlak in plaats van als kleine rode tekst
+   • De oude opmaak van intro en inloggen is uit pidlane.css; het verbindscherm houdt de neontunnel tot het aan de beurt is
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 1: het startscherm in de stijl Glas
  ═════════════════════════════════════════════════════
    • Home: je auto groot in een landschap, koelwater en spanning in één oogopslag, kleur alleen als er iets is, lijniconen in plaats van emoji

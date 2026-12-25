@@ -33,7 +33,8 @@ eis(oudeTokens(rest).length === 0, 'de onderdelen leunen niet op oude tokens: ' 
 // Intro en inloggen staan in index.html en deels in pidlane.css. Het logo is een
 // merkteken met eigen kleuren en telt niet mee.
 const logoWeg = t => t.replace(/<svg[^>]*viewBox="0 0 512 512"[\s\S]*?<\/svg>/g, '').replace(/<!--[\s\S]*?-->/g, '');
-const DEUR = [['intro', '<div id="plIntro"', '<script src="pidlane-intro.js">', '#plIntro']];
+const DEUR = [['intro', '<div id="plIntro"', '<script src="pidlane-intro.js">', '#plIntro'],
+  ['inloggen', '<div class="ov" id="loginOv">', '<!-- Versie op het loginscherm.', '#loginOv']];
 DEUR.forEach(([naam, a, b, sel]) => {
   const i = html.indexOf(a), stuk = logoWeg(html.slice(i, html.indexOf(b, i)));
   eis(i > 0 && stuk.length > 200 && !losse(stuk).length && !oudeTokens(stuk).length, 'index.html, ' + naam + ': ' + (losse(stuk).concat(oudeTokens(stuk)).join(' ') || 'geen losse kleur'));
@@ -61,14 +62,14 @@ console.log('4. de rest van de app verandert niet mee');
 const zet = [...rest.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(m => [...m[2].matchAll(/(--[\w-]+)\s*:/g)].map(x => ({ sel: m[1].trim(), naam: x[1] })));
 eis(zet.every(z => /^--g-/.test(z.naam) || (z.naam === '--pl-nav-h' && /#wmDoors:not/.test(z.sel))), 'een oude variabele wordt nergens gezet, behalve de balkhoogte op Home zelf');
 const vreemd = [...rest.matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(s => !/^@|^:root|^html\.dark \.th-/.test(s))
-  .flatMap(s => s.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => !/^(button)?\.(g|gl|th)-|^html\.dark \.th-|#plThuis|^#plIntro( |$)|#wmDoors:not\(\[style\*="none"\]\)|^#(plGarageKaart|plZonderKaart)$|^#welcomeScreen \.welcome-header$/.test(s));
+  .flatMap(s => s.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => !/^(button)?\.(g|gl|th)-|^html\.dark \.th-|#plThuis|^#plIntro( |$)|^\.ov#loginOv(?![\w-])|^body:has\(#loginOv:not\(\.hidden\)\) #lgWaveBg$|#wmDoors:not\(\[style\*="none"\]\)|^#(plGarageKaart|plZonderKaart)$|^#welcomeScreen \.welcome-header$/.test(s));
 eis(vreemd.length === 0, 'regels gelden alleen voor de onderdelen en Home: ' + (vreemd.join(' | ') || 'ja'));
 eis(!/--g-|class="[^"]*\bg-(tegel|knop|melding)/.test(oud), 'pidlane.css kent de nieuwe stijl niet');
 eis(html.indexOf('href="pidlane-stijl.css"') > html.indexOf('href="pidlane.css"') && html.indexOf('href="pidlane.css"') > 0, 'pidlane-stijl.css laadt ná pidlane.css');
 // In een <use> gelden alleen regels op het element zelf; '.g-tafereel .zon' gaf een zwart landschap.
 const vlakken = [...new Set(html.slice(html.indexOf('<g id="gLand">'), html.indexOf('</g></defs>')).match(/class="[^"]+"/g))].map(x => x.slice(7, -1));
 eis(vlakken.length === 5 && vlakken.every(k => new RegExp('(^|[}\\s])\\.' + k + ' \\{ fill:var').test(rest) && !new RegExp('\\S \\.' + k + ' \\{').test(rest.replace(/\} /g, '}'))), 'elk vlak van het landschap heeft een eigen kleurregel zonder ouder: ' + vlakken.join(' '));
-eis(!/backdrop-filter\s*:|filter\s*:\s*blur/.test(rest), 'geen vervaging: dat kost te veel op een scherm dat ververst');
+eis(!/filter\s*:(?!\s*none)/.test(rest), 'geen vervaging: dat kost te veel op een scherm dat ververst');
 
 console.log('5. elk icoon bestaat');
 const data = lees('pidlane-data.js'), a = data.indexOf('window.PL_ICOON = {'), z = data.indexOf('/* Staat deze PID in het tekstblok', a);

@@ -59,7 +59,7 @@ for (const w of anims) {
 // 3. Minder beweging zet alles stil wat beweegt.
 const rm = /@media \(prefers-reduced-motion:reduce\)\{([^]*?)\n\}/.exec(BLOK);
 toets('er is een regel voor minder beweging', !!rm);
-for (const sel of ['.hlg-vlak i', '.hlg-horizon', '.hlg-strepen b', '.ov#loginOv .modal::before', '.ov#loginOv .mbtn.p::after'])
+for (const sel of ['.hlg-vlak i', '.hlg-horizon', '.hlg-strepen b', '.ov#connOv .modal::before', '.ov#connOv .mbtn.p::after'])
   toets('minder beweging dekt ' + sel, !!rm && rm[1].includes(sel));
 
 // 4. Het verbindscherm laat de app er niet doorheen als de tunnel uit staat:

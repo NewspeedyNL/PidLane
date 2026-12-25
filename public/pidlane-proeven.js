@@ -1463,7 +1463,7 @@ const PROEVEN_B5 = [
   // ── Hyperlane-deur: intro, inloggen en verbinden in de look van Hyperlane (29-10-2026) ──
   {
     issue: 'hyperlane-deur',
-    naam: 'Intro, inlog- en verbindscherm in de Hyperlane-look: neon-tunnel (CSS) achter het glas, die na ruim een minuut stilvalt',
+    naam: 'Verbindscherm in de Hyperlane-look: neon-tunnel (CSS) achter het glas, die na ruim een minuut stilvalt',
     waarom: 'Gevraagd op 29-10: de deur van de app in dezelfde look als Hyperlane. Of de tunnel op dit toestel vloeiend loopt en of het glas (backdrop-filter) werkt, verschilt per telefoon.',
     proef: async function () {
       var laag = document.getElementById('lgWaveBg');

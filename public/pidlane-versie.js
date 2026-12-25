@@ -115,7 +115,8 @@
   function markeer() {
     var l = labels(nieuwer(_geladen, _live), appVersie());
     var k = el('plFrisBtn');
-    if (k && !k.disabled) { k.textContent = l.knop; k.classList.toggle('nieuw', l.nieuw); }
+    if (k && !k.disabled) { (el('plFrisTxt') || k).textContent = l.knop.replace(/^\S+ (?=N)/, '');   // de emoji is daar een lijnicoon
+      k.classList.toggle('nieuw', l.nieuw); }
     var m = el('kbVersie');
     if (m) {
       m.classList.toggle('nieuw', l.nieuw);

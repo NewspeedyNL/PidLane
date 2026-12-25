@@ -29,7 +29,7 @@
   --g-goed:#0b6b41; --g-goedv:rgba(178,238,208,.85);
   --g-let:#7d4a00; --g-letv:rgba(255,221,158,.9);
   --g-fout:#ad1e27; --g-foutv:rgba(255,205,203,.9);
-  --g-sluier:rgba(17,26,43,.5); --g-schaduw:0 8px 24px rgba(17,26,43,.2); --g-focus:#0b6bb0;
+  --g-paneel:rgba(255,255,255,.84); --g-veld:#fff; --g-sluier:rgba(17,26,43,.5); --g-schaduw:0 8px 24px rgba(17,26,43,.2); --g-focus:#0b6bb0;
   --g-staaf:#4b7fd0; --g-onder:#d6cfee;
   /* het tafereel */
   --g-lucht1:#3f86c6; --g-lucht2:#86b9e2; --g-lucht3:#f6cfa8; --g-zon:#fff3d6;
@@ -45,7 +45,7 @@ html.dark {
   --g-goed:#5fdc9b; --g-goedv:rgba(28,112,74,.62);
   --g-let:#ffc05c; --g-letv:rgba(128,82,18,.7);
   --g-fout:#ff8f87; --g-foutv:rgba(134,34,42,.7);
-  --g-sluier:rgba(5,8,16,.66); --g-schaduw:0 8px 26px rgba(0,0,0,.35); --g-focus:#fff;
+  --g-paneel:rgba(15,19,38,.82); --g-veld:#0d1226; --g-sluier:rgba(5,8,16,.66); --g-schaduw:0 8px 26px rgba(0,0,0,.35); --g-focus:#fff;
   --g-staaf:#4b7fd0; --g-onder:#1c2038;
   --g-lucht1:#3a2f5c; --g-lucht2:#a2566c; --g-lucht3:#f3a268; --g-zon:#ffd9a0;
   --g-berg1:#39304f; --g-berg2:#1d2036; --g-weg:#1a1c28;
@@ -116,6 +116,53 @@ button.g-tegel:active, .g-knop:active { transform:scale(.98); }
 #plIntro .pli-naam { color:var(--g-beeldink); font-weight:700; text-shadow:var(--g-beeldschim); }
 #plIntro .pli-naam span { font-weight:300; }
 #plIntro .pli-tip { color:var(--g-beeldink); font-size:var(--g-t2); }
+
+/* ══ INLOGGEN (#loginOv) ══
+   Hetzelfde landschap als de intro, met het paneel over de weg. De tunnel
+   (#lgWaveBg) hoort nog bij het verbindscherm en staat hier uit, zodat hij
+   er niet onder doorrekent. */
+body:has(#loginOv:not(.hidden)) #lgWaveBg { display:none; }
+.ov#loginOv { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:var(--g-a4); overflow-y:auto; isolation:isolate;
+  padding:calc(var(--g-a4) + var(--pl-sat)) 14px calc(var(--g-a4) + var(--pl-sab)); background:var(--g-berg2); -webkit-backdrop-filter:none; backdrop-filter:none;
+  color:var(--g-ink); font-family:var(--g-letter); transition:opacity .26s ease,transform .26s ease; }
+.ov#loginOv.hidden { display:none; }
+.ov#loginOv .lg-land { position:fixed; z-index:-1; left:0; top:0; width:100%; height:64%; min-height:420px; -webkit-mask:linear-gradient(var(--g-weg) 70%,transparent); mask:linear-gradient(var(--g-weg) 70%,transparent); }
+/* margin:auto in plaats van centreren: past het niet, dan blijft de bovenkant bereikbaar. */
+.ov#loginOv .modal { flex:none; width:100%; max-width:420px; max-height:none; margin:auto 0 0; border-radius:0; background:none; box-shadow:none; animation:none; }
+.ov#loginOv .modal-scroll { flex:none; overflow:visible; }
+.ov#loginOv .mh { padding:var(--g-a2) 0 var(--g-a4); color:var(--g-beeldink); text-align:center; text-shadow:var(--g-beeldschim); }
+.ov#loginOv .lg-logo { width:72px; height:72px; margin:0 auto 10px; border-radius:var(--g-h2); background:none; box-shadow:var(--g-schaduw); }
+.ov#loginOv .mttl { margin:0; font-size:var(--g-t6); font-weight:700; line-height:1.1; }
+.ov#loginOv .mttl span { font-weight:300; }
+.ov#loginOv .msub { margin-top:var(--g-a1); font-size:var(--g-t3); line-height:1.3; color:inherit; }
+/* Formulier en knoppen zijn twee blokken in de HTML en samen één paneel. */
+.ov#loginOv .lg-form, .ov#loginOv .mact { display:flex; flex-direction:column; gap:10px; margin:0; border:1px solid var(--g-rand); background:var(--g-paneel); }
+.ov#loginOv .lg-form { padding:var(--g-a4) var(--g-a4) 0; border-bottom:0; border-radius:var(--g-h3) var(--g-h3) 0 0; }
+.ov#loginOv .mact { padding:10px var(--g-a4) var(--g-a4); border-top:0; border-radius:0 0 var(--g-h3) var(--g-h3); }
+.ov#loginOv .api-inp { min-height:54px; padding:var(--g-a2) 48px var(--g-a2) 16px; border:1px solid var(--g-lijn); border-radius:var(--g-h2); background:var(--g-veld); color:var(--g-ink); font:500 var(--g-t3)/1.2 var(--g-letter); }
+.ov#loginOv .api-inp::placeholder { color:var(--g-ink2); opacity:1; }
+.ov#loginOv .api-inp:focus { border-color:var(--g-focus); box-shadow:0 0 0 2px var(--g-accent); }
+.ov#loginOv .lg-field .lg-ico { right:16px; width:21px; height:21px; color:var(--g-ink2); }
+.ov#loginOv .lg-field .api-inp:focus + .lg-ico { color:var(--g-ink); }
+.ov#loginOv .lg-rij { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 var(--g-a4); }
+.ov#loginOv .lg-rij a { display:flex; align-items:center; min-height:44px; color:var(--g-ink); font-size:var(--g-t2); font-weight:600; text-decoration:none; }
+/* plLoginMeld() zet de kleur inline en zegt in data-soort wat het is; dat laatste telt hier. */
+.ov#loginOv #loginErr { padding:10px 14px; border-radius:var(--g-h1); background:var(--g-foutv); color:var(--g-ink)!important; font-size:var(--g-t2); font-weight:600; line-height:1.35; text-align:center; }
+.ov#loginOv #loginErr[data-soort="bezig"] { background:none; color:var(--g-ink2)!important; }
+.ov#loginOv .g-knop { width:100%; text-decoration:none; letter-spacing:0; }
+.ov#loginOv .g-knop.hoofd { font-size:18px; font-weight:700; }
+.ov#loginOv .g-knop:focus-visible { outline:3px solid var(--g-focus); outline-offset:2px; }
+.ov#loginOv #btnDemoLogin { min-height:52px; border-color:var(--g-lijn); color:var(--g-ink); }
+.ov#loginOv .lg-of { display:flex; align-items:center; gap:var(--g-a3); color:var(--g-ink2); font-size:var(--g-t2); line-height:1.2; }
+.ov#loginOv .lg-of::before, .ov#loginOv .lg-of::after { content:""; flex:1; height:1px; background:var(--g-lijn); }
+.ov#loginOv .lg-nieuw { flex-wrap:wrap; gap:0 6px; border:0; background:none; font-weight:500; }
+.ov#loginOv .lg-nieuw b { font-weight:700; text-decoration:underline; text-underline-offset:4px; }
+.ov#loginOv .lg-versie { flex:none; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:var(--g-a2) var(--g-a3); margin:0 0 auto; color:var(--g-beeldink); font-size:var(--g-t2); }
+.ov#loginOv.lg-open .lg-versie { margin-bottom:0; }
+.ov#loginOv .lg-fris { width:auto; min-height:44px; padding:var(--g-a1) 16px; border-radius:var(--g-hvol); border-color:var(--g-streep); background:var(--g-beeldstil); color:var(--g-beeldink); }
+.ov#loginOv .lg-fris.nieuw { border-color:var(--g-goed); background:var(--g-goedv); color:var(--g-ink); }
+.ov#loginOv .lg-foot { flex:none; margin:0 0 auto; text-align:center; color:var(--g-beeldink); font-size:var(--g-t2); line-height:1.7; }
+.ov#loginOv .lg-site { color:inherit; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
 
 /* ══ STARTSCHERM (pidlane-thuis.js) ══
    De grond, de kop en de onderbalk gelden alleen zolang Home zelf in beeld is:
