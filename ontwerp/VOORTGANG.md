@@ -34,6 +34,7 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Rit-monitorvenster, diepe storingsanalyse, PID-recorder | om |
 | Verzamelscherm | om |
 | Vragen vooraf, bevindingen, AI-uitleg | om |
+| Accu en laadsysteem | om |
 | Overige vensters | nog niet |
 | Grafiek | nog niet, als laatste |
 | Overzicht, Slim, Visueel, Hyperlane, sensorpaneel, weergaverij, pip, rijmodus | **gaat niet mee** |
