@@ -229,7 +229,7 @@ MUTATIES=(
 "public/pidlane-uds.js@@    _laatste = res;@@@@test-uds.js@@de laatste UDS-uitlezing is nergens meer op te vragen"
 "public/pidlane-mode06.js@@        registerSessionReport({ type: 'm06'@@        ({ type: 'm06'@@test-onderzoek.js@@een losse mode 06-uitlezing verdwijnt als het venster dicht gaat"
 "public/pidlane-uds.js@@      v.style.cssText = 'display:flex;z-index:var(--z-modal-hoog,9800)@@      v.style.cssText = 'display:flex;z-index:9000@@bproef-panelen.js@@het stuurapparatenpaneel ligt weer onder Check mijn auto"
-"public/pidlane-mode06.js@@      v.style.cssText = 'position:fixed;inset:0;z-index:var(--z-modal-hoog,9800);@@      v.style.cssText = 'position:fixed;inset:0;z-index:9000;@@bproef-panelen.js@@het mode 06-paneel ligt weer onder de topbalk en de onderbalk (15-10-2026)"
+"public/pidlane-mode06.js@@      PLCheck.ov(v).classList.add('plc-boven');@@      PLCheck.ov(v).style.zIndex = '9000';@@bproef-panelen.js@@het mode 06-paneel ligt weer onder de topbalk en de onderbalk (15-10-2026)"
 "public/pidlane-uds.js@@    if (body == null) return weiger ?@@    if (body == null) return false ?@@test-uds.js@@een weigering (7F 19 11) heet weer stilte"
 "public/pidlane-uds.js@@  function rxVan(hdr) { return (parseInt(hdr, 16) + 8)@@  function rxVan(hdr) { return (parseInt(hdr, 16) + 0)@@test-uds.js@@het ontvangstfilter staat op het zendadres in plaats van adres + 8"
 "public/pidlane-uds.js@@      if (!/^A?[68]$/i.test(res.protocol)) { res.nietCan = true; return; }@@@@test-uds.js@@op een bus zonder CAN wordt toch per adres gevraagd"
@@ -1505,7 +1505,7 @@ MUTATIES=(
 "public/pidlane-pidgate.js@@  try{ localStorage.setItem('pl_selectie', JSON.stringify({ pids:[...nu], t:Date.now() })); }@@  try{ }@@test-sessiedoorloop.js@@de selectie wordt niet bewaard: na een crash staat de standaardset aan in plaats van wat er liep (#229)"
 "public/pidlane-pidgate.js@@    if(!supportedPIDs.has(pid) && !inLijst.has(pid)) return;\n    if(!pidGate(pid,'kiesbaar')) return;\n    activePIDs.add(pid); manualPIDs.add(pid); n++;\n  });\n  plSelectieMeld(voor,'hervatten@@    if(!pidGate(pid,'kiesbaar')) return;\n    activePIDs.add(pid); manualPIDs.add(pid); n++;\n  });\n  plSelectieMeld(voor,'hervatten@@test-sessiedoorloop.js@@de teruggezette selectie neemt sensoren mee die deze auto niet heeft (#229)"
 "public/pidlane-bt.js@@  if(!n){\n    bron='de standaardset';@@  if(false){\n    bron='de standaardset';@@test-sessiedoorloop.js@@een hervatting zonder bewaarde selectie zet nul sensoren aan: de meting staat stil, de fout van de eerste versie (#229)"
-"public/pidlane.css@@padding:20px 18px calc(28px + var(--pl-sab));max-height:92vh@@padding:20px 18px 28px;max-height:92vh@@bproef-schermranden.js@@Start analyse valt weer half achter de Android-knoppenbalk (#286)"
+"public/pidlane-stijl.css@@14px calc(24px + var(--pl-sab)); }@@14px 24px; }@@bproef-schermranden.js@@Start analyse valt weer half achter de Android-knoppenbalk (#286)"
 "public/pidlane-theme.js@@  wcBind('wc-waak',()=>openWaakvenster());@@  wcBind('wc-waak',()=>{});@@bproef-vensters.js@@de kaart Waakronde doet niets: hij staat nergens meer, ook niet in het menu (#286)"
 "public/pidlane-klant.js@@      ['admGroupBtn', 'admGroup', 'kbSchoon'].forEach(function (id) {@@      ['admGroupBtn', 'admGroup', 'kbSchoon', 'wc-bulkrec'].forEach(function (id) {@@bproef-vensters.js@@een klant ziet de bulk-recorder weer niet in de deur Live data (#478)"
 "public/pidlane-bulk.js@@function openDash() {\n@@function openDash() {\n  if (!(typeof isAdmin === 'function' && isAdmin())) { toast('Alleen voor ontwikkelaars'); return; }\n@@bproef-vensters.js@@het recordervenster weigert een klant weer met 'Alleen voor ontwikkelaars' (#478)"
@@ -1515,7 +1515,7 @@ MUTATIES=(
 "public/pidlane-fuel.js@@    if(_ant && _ant.geannuleerd){@@    if(false){@@bproef-aanlevering.js@@een geannuleerde analyse wordt alsnog verstuurd"
 "public/pidlane-fuel.js@@    if(e && e.plAfgebroken) throw e;                 // bewuste keuze van de gebruiker\n    console.warn('Eerdere rapporten@@    console.warn('Eerdere rapporten@@bproef-aanlevering.js@@de annulering wordt ingeslikt door de catch om de rapportenvraag heen en de analyse loopt door"
 "public/pidlane-fuel.js@@    if(e && e.plAfgebroken){\n      contentEl.innerHTML=@@    if(false){\n      contentEl.innerHTML=@@test-analysestart.js@@een geannuleerde analyse krijgt een noodrapport alsof de AI stuk was"
-"public/pidlane-fuel.js@@padding:10px 14px calc(10px + var(--pl-sab));background:linear-gradient(135deg,#161b2b@@padding:10px 14px;background:linear-gradient(135deg,#161b2b@@bproef-schermranden.js@@de balk AI analyseert valt weer achter de Android-knoppenbalk"
+"public/pidlane-stijl.css@@right:10px; bottom:calc(10px + var(--pl-sab)); display:flex@@right:10px; bottom:10px; display:flex@@bproef-schermranden.js@@de balk AI analyseert valt weer achter de Android-knoppenbalk"
 "public/pidlane-diagnose.js@@  if(!uit || !uit.ai) return;\n  const v=getVehicle();\n  const desc=@@  const v=getVehicle();\n  const desc=@@test-analysestart.js@@de AI-monteur werkt een oorzaak weer uit zonder dat de klant op het verzamelscherm ja zei"
 "schema.sql@@  Message       TEXT,@@  Bericht       TEXT,@@test-logschema.js@@een kolom in D1 hernoemd zonder de app mee te nemen: het berichtveld komt nergens meer aan"
 # ── De logroute schrijft sinds #262 naar D1. Deze drie bouwen de fouten na
@@ -2072,7 +2072,7 @@ MUTATIES=(
 "public/pidlane-pidgate.js@@    if(!supportedPIDs.has(pid) && !inLijst.has(pid)) return;@@    if(!supportedPIDs.has(pid)) return;@@test-sessiedoorloop.js@@hervatten laat eigen en berekende sensoren weer vallen"
 "public/pidlane-garage.js@@PLVoorkeur.selectieToepassen(sel, v.naam || v.merk, { erbij: !basis.length })@@PLVoorkeur.selectieToepassen(sel, v.naam || v.merk, { erbij: false })@@bproef-garage.js@@de eigen sensoren van het voertuig vervangen de standaardset: geen toerental meer"
 "public/pidlane-voorkeur.js@@    if (!erbij) {@@    if (true) {@@bproef-garage.js@@\"erbij\" wist toch de hele selectie"
-"public/pidlane-voorkeur.js@@    var klant = isKlant();\n    if@@    var klant = isKlant();\n    if (!klant) return;\n    if@@bproef-voorkeur.js@@Mijn voorkeuren opent weer niet voor een beheerder: Garagemodus en de andere schakelaars zijn voor hem onbereikbaar"
+"public/pidlane-voorkeur.js@@    var klant = isKlant();\n    var ov@@    var klant = isKlant();\n    if (!klant) return;\n    var ov@@bproef-voorkeur.js@@Mijn voorkeuren opent weer niet voor een beheerder: Garagemodus en de andere schakelaars zijn voor hem onbereikbaar"
 "public/pidlane-voorkeur.js@@ plek.appendChild(t); t.hidden = false; }@@ plek.appendChild(t); }@@bproef-voorkeur.js@@het blok Op dit toestel verhuist naar het venster maar blijft verborgen"
 "public/pidlane-garage.js@@    if (mist.length) return { staat: 'FOUT'@@    if (false) return { staat: 'FOUT'@@test-garage.js@@blok 5 ziet niet dat de vaste sensoren na het verbinden ontbreken"
 "public/pidlane-uitgebreid.js@@    if (!/^(21|22[0-9A-F]{2})$/.test(prefix)) return@@    if (false) return@@test-mode21.js@@de buurscan scant ook een blok met schrijfcodes (2E)"
@@ -2244,7 +2244,7 @@ MUTATIES=(
 "public/pidlane-stijl.css@@gap:7px; min-width:min-content;@@gap:7px; max-width:33%; min-width:0;@@bproef-navigatie.js@@een lang woord in Meer loopt met grote letters uit zijn knop in plaats van een eigen rij te krijgen"
 "public/pidlane-stijl.css@@.kb-groep:not(:has(.kebab-item:not([style*=\"none\"]))) { display:none; }@@@@bproef-navigatie.js@@wie een groep in Meer niet mag zien, ziet een leeg vlak"
 "public/pidlane-help-inhoud.js@@<b>Meer → Logboek</b>@@<b>Meer → Logboeken</b>@@test-help.js@@de handleiding stuurt naar een menuregel die niet bestaat: zonder emoji herkende de test hem niet meer"
-"public/index.html@@<i data-ic=\"kompas\"></i>Setup-wizard@@<i data-ic=\"compas\"></i>Setup-wizard@@test-stijl.js@@een tikfout in een icoonnaam: de menuregel staat er zonder icoon"
+"public/index.html@@<i data-ic=\"kompas\"></i>Setup-wizard</button>@@<i data-ic=\"compas\"></i>Setup-wizard</button>@@test-stijl.js@@een tikfout in een icoonnaam: de menuregel staat er zonder icoon"
 "public/pidlane.css@@body.pl-nav-aan { --pl-nav-h:78px;@@body.pl-nav-aan { --pl-nav-h:62px;@@bproef-navigatie.js@@de zwevende onderbalk is hoger dan de ruimte die de rest ervoor vrijhoudt: de onderste knop in Live ligt eronder"
 "public/pidlane-datalog.js@@  if(typeof PROXY_URL!=='undefined' && PROXY_URL){ openAiUitleg(); return; }@@  if(typeof PROXY_URL!=='undefined' && PROXY_URL){ showToast('🤖 AI ✓ Actief via proxy'); return; }@@bproef-navigatie.js@@AI-uitleg in het statusmenu is weer alleen een toast"
 "public/pidlane-stijl.css@@linear-gradient(var(--g-top),transparent); pointer-events:none; }@@linear-gradient(var(--g-top),transparent); pointer-events:none; animation:softblink 2.6s ease-in-out infinite; }@@bproef-navigatie.js@@de achtergrond van het startscherm beweegt weer eindeloos: de telefoon tekent hem bij elk beeldje opnieuw (#302)"
@@ -2635,11 +2635,11 @@ MUTATIES=(
 # een andere id, een menuregel een andere tekst, en er sluipt een prijs in de
 # tekst. De eerste twee laten een ! of een beschrijving stil verouderen.
 "public/index.html@@id=\"wc-liveshare\"@@id=\"wc-livedelen\"@@test-help.js@@een knop met een uitroepteken is hernoemd en de tip vindt hem niet meer"
-"public/index.html@@🩺 Check na verbinden<span@@🩺 Check na het verbinden<span@@test-help.js@@een menuregel is hernoemd en de handleiding noemt de oude tekst"
+"public/index.html@@</i>Check na verbinden<span@@</i>Check na het verbinden<span@@test-help.js@@een menuregel is hernoemd en de handleiding noemt de oude tekst"
 "public/pidlane-help-inhoud.js@@Codes worden met de hand verstuurd.@@Codes kosten € 4,99.@@test-help.js@@er staat een prijs in de handleiding"
 # De beeldtaal (22-10-2026): een knoplabel in een stappenkaart veroudert net zo
 # stil als een in de tekst, en de weergave kan het beeld laten vallen.
-"public/pidlane-help-inhoud.js@@<b>● Start opname</b>' }@@<b>● Begin opname</b>' }@@test-help.js@@een knoplabel in een stappenkaart is verouderd en de test leest alleen de tekst"
+"public/pidlane-help-inhoud.js@@<b>Start opname</b>' }@@<b>Begin opname</b>' }@@test-help.js@@een knoplabel in een stappenkaart is verouderd en de test leest alleen de tekst"
 "public/pidlane-help-inhoud.js@@icoon: 'motor'@@icoon: 'verkeerslicht'@@test-help.js@@een onderwerp in de handleiding krijgt een leeg rondje in plaats van een icoon"
 "public/pidlane-help.js@@(beeld ? '<details class=\"plh-meer\">@@(false ? '<details class=\"plh-meer\">@@test-help.js@@de lange tekst staat weer open onder de stappen in plaats van onder Meer uitleg"
 "public/pidlane-help.js@@    return svg ? svg.outerHTML : '';@@    return '';@@test-help.js@@het balkschema tekent zonder de echte iconen van de onderbalk"

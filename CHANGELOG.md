@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 31: oude stijlcode opgeruimd
+ ═════════════════════════════════════════════════════
+   • Ruim honderd ongebruikte stijlregels weg uit pidlane.css
+   • Zes tegenproeven wijzen weer naar de nieuwe code
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 30: de grafiek en de kaartjes onderin
  ═════════════════════════════════════════════════════
    • Grafiek: hoogstens drie grote banen, de waarde groot erboven
