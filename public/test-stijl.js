@@ -9,7 +9,7 @@ let fouten = 0, n = 0;
 function eis(ok, wat) { n++; if (!ok) fouten++; console.log((ok ? '  ok    ' : '  FOUT  ') + wat); }
 
 // Een scherm dat om is komt hierbij, in dezelfde commit.
-const OM = ['pidlane-thuis.js', 'pidlane-foutcodes.js', 'pidlane-uds.js', 'pidlane-garage.js', 'pidlane-conditie.js', 'pidlane-tank.js', 'pidlane-rr.js', 'pidlane-start.js', 'pidlane-klant.js', 'pidlane-vriend.js', 'pidlane-checkopmaak.js'];
+const OM = ['pidlane-thuis.js', 'pidlane-foutcodes.js', 'pidlane-uds.js', 'pidlane-garage.js', 'pidlane-conditie.js', 'pidlane-tank.js', 'pidlane-rr.js', 'pidlane-start.js', 'pidlane-klant.js', 'pidlane-vriend.js', 'pidlane-checkopmaak.js', 'pidlane-strook.js'];
 
 // Van een gemengd bestand alleen het stuk van het scherm dat om is.
 const DEEL = [['pidlane-archief.js', 'const PL_AANVRAAG=[', 'async function srShare('], ['pidlane-fuel.js', 'function openAIReportSheet(', "window._aiReplyModel='fast';"],
@@ -70,7 +70,7 @@ console.log('4. de rest van de app verandert niet mee');
 const zet = [...rest.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(m => [...m[2].matchAll(/(--[\w-]+)\s*:/g)].map(x => ({ sel: m[1].trim(), naam: x[1] })));
 eis(zet.every(z => /^--g-/.test(z.naam)), 'een oude variabele wordt nergens gezet');
 const vreemd = [...rest.matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(s => !/^@|^\d+%$|^:root|^html\.dark \.th-/.test(s))
-  .flatMap(s => s.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => !/^(button)?\.(g|gl|th)-|^\.pl-nav(-tab|-tel)?(?![\w-])|^\.(pl-meer|kb-groep|wm-door-panel|wm-door-h|fav-(ov|sheet|list)(-[hx])?|favchip|fc-(ic|t))(?![\w-])|^html\.dark \.th-|^(html\.dark )?#plGarOv(?![\w-])|#plThuis|^#plIntro( |$)|^\.ov#loginOv(?![\w-])|^(\.ov)?#connOv(?![\w-])|^(#dienstVenster)?\.plc-ov(?![\w-])|^body:has\(> \.plc-ov\[style\*="display: block"\]\) \.topbar$|^#step2:has|^\.ov\.g-vol(?![\w-])|^(html\.dark )?\.kl-vol(?![\w-])|^body:has\(#(loginOv|connOv):not\(\.hidden\)\) #lgWaveBg$|^(body(\.pl-nav-aan)?:has\(#welcomeScreen:not\(\.hidden\)\)|#welcomeScreen(\.pl-alle)?)|^body\.pl-zonder-auto \.wm-door-panel |^#(plGarageKaart|plZonderKaart)$|^#welcomeScreen \.welcome-header$/.test(s));
+  .flatMap(s => s.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => !/^(button)?\.(g|gl|th)-|^\.pl-nav(-tab|-tel)?(?![\w-])|^\.(pl-meer|kb-groep|wm-door-panel|wm-door-h|fav-(ov|sheet|list)(-[hx])?|favchip|fc-(ic|t))(?![\w-])|^html\.dark \.th-|^(html\.dark )?#plGarOv(?![\w-])|#plThuis|^#plIntro( |$)|^\.ov#loginOv(?![\w-])|^(\.ov)?#connOv(?![\w-])|^(#dienstVenster)?\.plc-ov(?![\w-])|^body:has\(> \.plc-ov\[style\*="display: block"\]\) \.topbar$|^\.pl-strook(-[a-z]+)?(?![\w-])|^#step2:has|^\.ov\.g-vol(?![\w-])|^(html\.dark )?\.kl-vol(?![\w-])|^body:has\(#(loginOv|connOv):not\(\.hidden\)\) #lgWaveBg$|^(body(\.pl-nav-aan)?:has\(#welcomeScreen:not\(\.hidden\)\)|#welcomeScreen(\.pl-alle)?)|^body\.pl-zonder-auto \.wm-door-panel |^#(plGarageKaart|plZonderKaart)$|^#welcomeScreen \.welcome-header$/.test(s));
 eis(vreemd.length === 0, 'regels gelden alleen voor de onderdelen en Home: ' + (vreemd.join(' | ') || 'ja'));
 eis(!/--g-|class="[^"]*\bg-(tegel|knop|melding)/.test(oud), 'pidlane.css kent de nieuwe stijl niet');
 eis(html.indexOf('href="pidlane-stijl.css"') > html.indexOf('href="pidlane.css"') && html.indexOf('href="pidlane.css"') > 0, 'pidlane-stijl.css laadt ná pidlane.css');

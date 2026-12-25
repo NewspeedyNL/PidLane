@@ -22,7 +22,8 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Alle stuurapparaten (`pidlane-uds.js`) | om, wacht op akkoord |
 | Rapporten, tekstrapport en AI-rapport (`pidlane-archief.js`, `pidlane-fuel.js`) | om, wacht op akkoord; de vraag vooraf (`#srCtxAsk`) nog oud |
 | Mijn voertuigen met conditie, tankbeurten en RR (`pidlane-garage.js`, `-conditie.js`, `-tank.js`, `-rr.js`) | om, goedgekeurd |
-| Verbindscherm (`#connOv`, `pidlane-start.js`, stukken van `-bt.js` en `-btflow.js`) | om, goedgekeurd; de verbindstrook (`.pl-strook`) nog oud |
+| Verbindscherm (`#connOv`, `pidlane-start.js`, stukken van `-bt.js` en `-btflow.js`) | om, goedgekeurd |
+| Verbindstrook (`pidlane-strook.js`): tijdens het verbinden de ring op de weg | om |
 | Aanmelden, akkoord, wachtwoord vergeten/nieuw, e-mail bevestigen (`_scherm()` in `pidlane-klant.js`) | om, goedgekeurd |
 | Mijn tokens, kopen, trakteren, resetten, verwijderen, kosten (`pidlane-credits.js`), vriend (`pidlane-vriend.js`) | om |
 | Checkpagina's via `PLCheck` (`pidlane-checkopmaak.js`): Onderhoud, Accu, Klaar voor vertrek, Wintercheck, Diensten | om |

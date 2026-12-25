@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 12: het verbinden zelf
+ ═════════════════════════════════════════════════════
+   • Tijdens het verbinden: de ring op de weg loopt per stap vol, in plaats van een leeg scherm
+   • Daarna een smalle strook in dezelfde stijl; het kenteken in een geel veld
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 11: de checkpagina's en Diensten
  ═════════════════════════════════════════════════════
    • Onderhoud, Accu, Klaar voor vertrek, Wintercheck en Diensten: één heel scherm met de uitslag in de ring

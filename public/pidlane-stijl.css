@@ -507,6 +507,36 @@ html.dark .kl-vol { color-scheme:dark; }
 .kl-vol:has(> .fc-doos > .kl-meld[data-s="bezig"]) .fc-ring { --g-k:var(--g-schijfink); --g-kv:var(--g-schijfv); } .kl-vol:has(> .fc-doos > .kl-meld[data-s="bezig"]) .fc-ring::after { border-color:var(--g-streep) transparent transparent; animation:plFcDraai 1.6s linear infinite; }
 @media (prefers-reduced-motion:reduce) { .kl-vol .fc-ring::after { animation:none!important; } }
 
+/* ══ VERBINDSTROOK (.pl-strook, pidlane-strook.js) ══
+   Smal en bovenin; de app blijft eronder bruikbaar. Loopt het verbinden, dan
+   ligt het doek erachter: de weg, met de ring die per stap volloopt (.vol). */
+.pl-strook { position:fixed; left:var(--g-a2); right:var(--g-a2); top:calc(var(--pl-sat,0px) + 6px); z-index:var(--z-modal,9600); box-sizing:border-box; max-width:480px; max-height:calc(100% - var(--pl-sat,0px) - var(--pl-sab,0px) - 12px); margin:0 auto; padding:var(--g-a2) 14px; overflow-y:auto; border-radius:var(--g-h3); background:var(--g-glas2); color:var(--g-ink); font:500 var(--g-t2)/1.35 var(--g-letter); box-shadow:var(--g-schaduw); }
+.pl-strook[hidden], .pl-strook-doek[hidden] { display:none; }
+/* Net onder de modal-band, zodat het verbindscherm (#connOv) er bij een vraag gewoon overheen komt. */
+.pl-strook-doek { position:fixed; inset:0; z-index:calc(var(--z-modal,9600) - 1); overflow:hidden; background:var(--g-nacht); }
+.pl-strook-land { position:absolute; inset:0 0 auto; height:560px; --g-hor:calc(var(--pl-sat) + 290px); } .pl-strook-land::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent 42%,var(--g-beeldstil) 66%,var(--g-nacht) 88%); }
+.pl-strook-merk { padding:var(--g-a2) 0; color:var(--g-beeldink); font-size:var(--g-t4); font-weight:700; line-height:1.2; text-shadow:var(--g-beeldschim); } .pl-strook-merk span { font-weight:300; }
+.pl-strook-ring { position:relative; display:grid; place-items:center; width:184px; height:184px; margin:22px auto 18px; border-radius:50%; color:var(--g-beeldink); background:radial-gradient(closest-side,var(--g-beeldstil) 84%,transparent 85%); box-shadow:0 0 70px var(--g-schijfv); }
+.pl-strook-ring::before { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(var(--g-schijfink) var(--g-deel),var(--g-streep) 0); -webkit-mask:radial-gradient(closest-side,transparent 88%,var(--g-nacht) 89%); mask:radial-gradient(closest-side,transparent 88%,var(--g-nacht) 89%); }
+.pl-strook-ring::after { content:""; position:absolute; inset:22px; border:2px solid transparent; border-top-color:var(--g-schijfink); border-radius:50%; animation:plFcDraai 1.6s linear infinite; } .pl-strook-ring .g-ic { width:64px; height:64px; }
+.pl-strook-kop { display:flex; align-items:center; justify-content:space-between; gap:var(--g-a2); width:100%; min-height:40px; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; } .pl-strook-kop b { font-size:var(--g-t3); font-weight:700; } .pl-strook-kop span, .pl-strook-kop .g-ic { color:var(--g-ink2); } .pl-strook-kop .g-ic { transform:rotate(-90deg); } .pl-strook.in .pl-strook-kop .g-ic { transform:rotate(90deg); }
+.pl-strook-balk { height:6px; margin:2px 0 var(--g-a2); border-radius:3px; background:var(--g-lijn); overflow:hidden; } .pl-strook-balk i { display:block; height:100%; background:var(--g-schijfink); transition:width .2s linear; }
+.pl-strook-r { display:grid; grid-template-columns:22px auto minmax(0,1fr); gap:10px; align-items:center; min-height:34px; } .pl-strook-r[role=button] { min-height:44px; cursor:pointer; }
+.pl-strook-i { display:grid; place-items:center; width:22px; height:22px; font-size:15px; } .pl-strook-n { font-weight:600; } .pl-strook-t { min-width:0; color:var(--g-ink2); overflow-wrap:anywhere; }
+.pl-strook-r.s-wacht .pl-strook-n, .pl-strook-r.s-over .pl-strook-n { color:var(--g-ink2); } .pl-strook-r.s-ok .pl-strook-i { color:var(--g-goed); } .pl-strook-r.s-let .pl-strook-i { color:var(--g-let); } .pl-strook-r.s-fout .pl-strook-i { color:var(--g-fout); }
+.pl-strook-r.s-wacht .pl-strook-i::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--g-ink2); } .pl-strook-r.s-over .pl-strook-i::before { content:""; width:10px; height:2px; background:var(--g-ink2); }
+.pl-strook-r.s-bezig .pl-strook-i::before { content:""; box-sizing:border-box; width:18px; height:18px; border:2px solid var(--g-lijn); border-top-color:var(--g-schijfink); border-radius:50%; animation:plFcDraai 1s linear infinite; }
+.pl-strook-kent { display:flex; flex-wrap:wrap; gap:var(--g-a2); align-items:center; padding:var(--g-a1) 0 var(--g-a2); } .pl-strook-kent .pl-strook-t { flex-basis:100%; } .pl-strook-kent .pl-strook-t:empty { display:none; }
+.pl-strook-kent input { flex:1 1 100%; box-sizing:border-box; min-width:0; min-height:52px; padding:var(--g-a2) var(--g-a3); border:0; border-radius:var(--g-h1); background:var(--g-plaat); color:var(--g-opplaat); font:700 24px/1.1 var(--g-letter); letter-spacing:.06em; text-align:center; text-transform:uppercase; } .pl-strook-kent input::placeholder { color:var(--g-opplaat); opacity:.6; letter-spacing:0; text-transform:none; }
+.pl-strook-fout { margin:var(--g-a2) 0; color:var(--g-fout); }
+.pl-strook-knoppen { display:flex; flex-wrap:wrap; gap:var(--g-a2); align-items:center; margin:var(--g-a2) 0 var(--g-a1); } .pl-strook-knoppen .pl-strook-t { flex:1 1 60%; }
+.pl-strook-k { flex:1 1 auto; min-height:var(--g-raak); padding:var(--g-a2) 14px; border:0; border-radius:var(--g-h2); background:var(--g-schijfv); color:var(--g-ink); font:600 var(--g-t2)/1.2 var(--g-letter); cursor:pointer; } .pl-strook-k.p { background:var(--g-hoofd); color:var(--g-ophoofd); } .pl-strook-k:focus-visible { outline:3px solid var(--g-focus); outline-offset:-3px; }
+.pl-strook.vol { padding-inline:var(--g-a2); background:none; box-shadow:none; } .pl-strook.vol .pl-strook-kop { justify-content:center; margin-bottom:var(--g-a3); color:var(--g-beeldink); text-shadow:var(--g-beeldschim); } .pl-strook.vol .pl-strook-kop b { font-size:var(--g-t5); line-height:1.15; text-align:center; } .pl-strook.vol .pl-strook-kop .g-ic { display:none; }
+.pl-strook.vol .pl-strook-lijst { padding:var(--g-a2) 14px; border-radius:var(--g-h3); background:var(--g-glas); font-size:var(--g-t3); } .pl-strook.vol .pl-strook-r { min-height:46px; } .pl-strook.vol .pl-strook-r + .pl-strook-r { border-top:1px solid var(--g-rand); }
+.pl-strook.vol .pl-strook-knoppen { flex-direction:column; align-items:stretch; margin-top:var(--g-a3); text-align:center; } .pl-strook.vol .pl-strook-k { min-height:52px; font-size:var(--g-t3); } .pl-strook.vol .pl-strook-k:not(.p) { background:var(--g-glas2); }
+@media (max-height:700px) { .pl-strook-ring { width:128px; height:128px; margin:0 auto 14px; } .pl-strook-ring::after { inset:16px; } .pl-strook-ring .g-ic { width:46px; height:46px; } .pl-strook-land { --g-hor:calc(var(--pl-sat) + 200px); } }
+@media (prefers-reduced-motion:reduce) { .pl-strook-ring::after, .pl-strook-r.s-bezig .pl-strook-i::before { animation:none; } }
+
 /* ══ CHECKPAGINA'S (.plc-ov, PLCheck in pidlane-checkopmaak.js) ══
    Wintercheck, Onderhoud, Klaar voor vertrek, Accu & elektrisch, Diensten. Op
    9520: boven het startscherm (9500), onder de navigatiebalk (9550, die wijkt:
