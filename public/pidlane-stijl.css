@@ -203,17 +203,54 @@ body:has(#loginOv:not(.hidden)) #lgWaveBg { display:none; }
 .pl-meer .kebab-sub.open { display:block; }
 .pl-meer .kebab-sub .kebab-item { width:100%; }
 
+/* ══ ALLE FUNCTIES (.wm-door-panel) ══
+   Per groep één vlak; een functie is een regel met een ronde knop. De aanbevolen
+   functie heeft de volle schijf. De tijd en "adapter" staan samen onderaan. */
+.wm-door-panel { position:relative; z-index:1; max-width:720px; margin-inline:auto; color:var(--g-ink); font-family:var(--g-letter); }
+#welcomeScreen.pl-alle .wm-door-panel { width:100%; margin-bottom:var(--g-a4); }
+.wm-door-panel .wm-back { min-height:44px; margin:0 0 var(--g-a3); padding:var(--g-a1) 16px; border:1px solid var(--g-rand); border-radius:var(--g-hvol); background:var(--g-glas2); color:var(--g-ink); font:600 var(--g-t2)/1.2 var(--g-letter); cursor:pointer; }
+.wm-door-panel .wm-door-h { display:flex; align-items:center; gap:var(--g-a2); margin:0 var(--g-a1) var(--g-a2); color:var(--g-ink); font:700 var(--g-t4)/1.2 var(--g-letter); }
+.wm-door-h > i { color:var(--g-schijfink); }
+.wm-door-panel .welcome-choices { display:block; max-width:none; padding:var(--g-a1) 0; border-radius:var(--g-h3); background:var(--g-glas); }
+.wm-door-panel .choice-card { display:grid; grid-template-columns:48px auto auto minmax(0,1fr) 40px; column-gap:var(--g-a2); align-items:center; margin:0 14px; padding:14px 0; border:0; border-radius:0; background:none; }
+.wm-door-panel .choice-card:not(:first-child) { border-top:1px solid var(--g-rand); }
+.wm-door-panel .choice-head { display:contents; }
+.wm-door-panel .choice-icon { grid-area:1/1/4/2; align-self:start; display:grid; place-items:center; width:46px; height:46px; margin:0; border-radius:50%; background:var(--g-schijfv); color:var(--g-schijfink); font-size:16px; }
+.wm-door-panel .hl .choice-icon { background:var(--g-schijf); color:var(--g-opaccent); }
+.wm-door-panel .choice-title { grid-area:2/2/3/5; margin:0; color:var(--g-ink); font:700 var(--g-t3)/1.25 var(--g-letter); }
+.wm-door-panel .choice-tag { grid-area:1/2/2/5; justify-self:start; display:flex; align-items:center; gap:var(--g-a1); margin:0 0 2px; padding:0; background:none; color:var(--g-schijfink); font:600 var(--g-t1)/1.2 var(--g-letter); }
+.wm-door-panel .choice-desc { grid-area:3/2/4/6; margin-top:3px; color:var(--g-ink2); font-size:var(--g-t2); line-height:1.4; }
+.wm-door-panel .choice-out { grid-area:4/2/5/6; margin-top:6px; padding:0; border:0; color:var(--g-ink2); font-size:var(--g-t2); line-height:1.4; }
+.wm-door-panel .choice-out b { color:var(--g-ink); }
+.wm-door-panel .choice-time, body.pl-zonder-auto .wm-door-panel .choice-card .choice-head::after { grid-row:5; display:flex; align-items:center; gap:var(--g-a1); margin:var(--g-a2) 0 0; padding:3px 9px; border:0; border-radius:var(--g-hvol); background:var(--g-glas2); color:var(--g-ink2); font:600 var(--g-t1)/1.3 var(--g-letter); }
+.wm-door-panel .choice-time { grid-column:2; }
+body.pl-zonder-auto .wm-door-panel .choice-card .choice-head::after { content:'adapter'; grid-column:3; }
+.wm-door-panel .fav-star { position:static; grid-area:1/5/3/6; width:44px; height:44px; margin:-12px 0 -12px -4px; padding:0; border:0; background:none; color:var(--g-ink2); font-size:21px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.wm-door-panel .fav-star.on { color:var(--g-schijfink); }
+/* Favorieten: het venster achter "Favorieten" in Snel naar. */
+.fav-ov { position:fixed; inset:0; z-index:9700; display:none; align-items:center; justify-content:center; padding:18px; background:var(--g-sluier); }
+.fav-ov.open { display:flex; }
+.fav-sheet { display:flex; flex-direction:column; gap:var(--g-a2); width:100%; max-width:400px; max-height:min(76vh,560px); padding:14px; border:1px solid var(--g-rand); border-radius:28px; background:linear-gradient(var(--g-menu),var(--g-onder) 60%); box-shadow:var(--g-schaduw); color:var(--g-ink); font-family:var(--g-letter); }
+.fav-sheet-h { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:var(--g-t4); font-weight:700; }
+.fav-sheet-h span { display:flex; align-items:center; gap:var(--g-a2); }
+.fav-sheet-h span > i { color:var(--g-schijfink); }
+.fav-sheet-x { display:grid; place-items:center; flex:none; width:var(--g-raak); height:var(--g-raak); padding:0; border:0; border-radius:50%; background:var(--g-glas2); color:var(--g-ink); font-size:14px; cursor:pointer; }
+.fav-list { overflow-y:auto; padding:var(--g-a1) 14px; border-radius:var(--g-h3); background:var(--g-glas); }
+.favchip { display:flex; align-items:center; gap:var(--g-a3); width:100%; min-height:62px; padding:var(--g-a2) 0; border:0; background:none; color:var(--g-ink); font:600 var(--g-t3)/1.25 var(--g-letter); text-align:left; cursor:pointer; }
+.favchip + .favchip { border-top:1px solid var(--g-rand); }
+.fc-ic { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:50%; background:var(--g-schijfv); color:var(--g-schijfink); }
+.fc-t { min-width:0; overflow-wrap:anywhere; }
+
 /* ══ STARTSCHERM (pidlane-thuis.js) ══
-   De grond en de kop gelden alleen zolang Home zelf in beeld is:
-   Alle functies en Live houden hun oude uiterlijk tot ze aan de beurt zijn. */
-body:has(#welcomeScreen:not(.hidden) #wmDoors:not([style*="none"])) #welcomeScreen { background:var(--g-grond); }
-body:has(#welcomeScreen:not(.hidden) #wmDoors:not([style*="none"])) #welcomeScreen .welcome-scroll { padding-top:var(--g-a2); overflow-x:hidden; }
+   De grond en de kop gelden zolang het startscherm in beeld is: Home en
+   Alle functies. Live eronder houdt zijn eigen uiterlijk. */
+#welcomeScreen { background:var(--g-grond); }
+#welcomeScreen .welcome-scroll { padding-top:var(--g-a2); overflow-x:hidden; }
 /* De lucht begint in de kleur van de bovenbalk. */
-body:has(#welcomeScreen:not(.hidden) #wmDoors:not([style*="none"])) #welcomeScreen .welcome-scroll::before { content:""; position:absolute; z-index:0; left:0; right:0; top:0; height:110px; background:linear-gradient(var(--g-top),transparent); pointer-events:none; }
+#welcomeScreen .welcome-scroll::before { content:""; position:absolute; z-index:0; left:0; right:0; top:0; height:110px; background:linear-gradient(var(--g-top),transparent); pointer-events:none; }
 /* Onder de zwevende balk loopt de lijst weg in de grond, anders steekt er een halve regel onderuit. */
-body.pl-nav-aan:has(#welcomeScreen:not(.hidden) #wmDoors:not([style*="none"])) #welcomeScreen::after { content:""; position:absolute; z-index:2; left:0; right:0; bottom:0; height:calc(74px + var(--pl-sab)); background:linear-gradient(transparent,var(--g-onder) 62%); pointer-events:none; }
-body:has(#welcomeScreen:not(.hidden) #wmDoors:not([style*="none"])) #plAmbient { display:none; }
-body:has(#welcomeScreen:not(.hidden) #wmDoors:not([style*="none"])) .topbar { background:var(--g-top); border-bottom-color:transparent; box-shadow:none; }
+body.pl-nav-aan:has(#welcomeScreen:not(.hidden)) #welcomeScreen::after { content:""; position:absolute; z-index:2; left:0; right:0; bottom:0; height:calc(74px + var(--pl-sab)); background:linear-gradient(transparent,var(--g-onder) 62%); pointer-events:none; }
+body:has(#welcomeScreen:not(.hidden)) .topbar { background:var(--g-top); border-bottom-color:transparent; box-shadow:none; }
 
 #plThuis [hidden], #plThuisOv[hidden] { display:none!important; }
 #plGarageKaart, #plZonderKaart, #welcomeScreen .welcome-header { display:none; }

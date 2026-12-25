@@ -62,7 +62,7 @@ console.log('4. de rest van de app verandert niet mee');
 const zet = [...rest.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(m => [...m[2].matchAll(/(--[\w-]+)\s*:/g)].map(x => ({ sel: m[1].trim(), naam: x[1] })));
 eis(zet.every(z => /^--g-/.test(z.naam)), 'een oude variabele wordt nergens gezet');
 const vreemd = [...rest.matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(s => !/^@|^:root|^html\.dark \.th-/.test(s))
-  .flatMap(s => s.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => !/^(button)?\.(g|gl|th)-|^\.pl-nav(-tab|-tel)?(?![\w-])|^\.(pl-meer|kb-groep)(?![\w-])|^html\.dark \.th-|#plThuis|^#plIntro( |$)|^\.ov#loginOv(?![\w-])|^body:has\(#loginOv:not\(\.hidden\)\) #lgWaveBg$|#wmDoors:not\(\[style\*="none"\]\)|^#(plGarageKaart|plZonderKaart)$|^#welcomeScreen \.welcome-header$/.test(s));
+  .flatMap(s => s.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => !/^(button)?\.(g|gl|th)-|^\.pl-nav(-tab|-tel)?(?![\w-])|^\.(pl-meer|kb-groep|wm-door-panel|wm-door-h|fav-(ov|sheet|list)(-[hx])?|favchip|fc-(ic|t))(?![\w-])|^html\.dark \.th-|#plThuis|^#plIntro( |$)|^\.ov#loginOv(?![\w-])|^body:has\(#loginOv:not\(\.hidden\)\) #lgWaveBg$|^(body(\.pl-nav-aan)?:has\(#welcomeScreen:not\(\.hidden\)\)|#welcomeScreen(\.pl-alle)?)|^body\.pl-zonder-auto \.wm-door-panel |^#(plGarageKaart|plZonderKaart)$|^#welcomeScreen \.welcome-header$/.test(s));
 eis(vreemd.length === 0, 'regels gelden alleen voor de onderdelen en Home: ' + (vreemd.join(' | ') || 'ja'));
 eis(!/--g-|class="[^"]*\bg-(tegel|knop|melding)/.test(oud), 'pidlane.css kent de nieuwe stijl niet');
 eis(html.indexOf('href="pidlane-stijl.css"') > html.indexOf('href="pidlane.css"') && html.indexOf('href="pidlane.css"') > 0, 'pidlane-stijl.css laadt ná pidlane.css');

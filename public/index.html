@@ -461,89 +461,6 @@ function closeConnOv(){
 <!-- ══ WELCOME SCREEN ══ -->
 <div id="welcomeScreen" class="hidden">
 
-  <style>
-    /* ── Deur-accent: de nette look van de PID-deur, nu op ALLE deuren.
-       Alleen accent (rand/gloed/wash + icoon-glow), geen layout — de basis
-       .wm-door komt uit pidlane.css. Elke deur zet z'n eigen kleur via vars. */
-    .wm-door{position:relative;overflow:hidden;transition:border-color .15s,box-shadow .15s}
-    .wm-door::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-      background:radial-gradient(120% 90% at 85% 0%,var(--wash,transparent),transparent 62%)}
-    .wm-door{border-color:var(--edge,var(--bd)) !important;
-      box-shadow:0 0 0 1px var(--edgeIn,transparent) inset,0 8px 22px -8px var(--glow,transparent)}
-    .wm-door:hover{border-color:var(--edgeHi,var(--bd)) !important;
-      box-shadow:0 0 0 1px var(--edgeIn,transparent) inset,0 10px 26px -8px var(--glow,transparent)}
-    .wm-door .wm-door-t,.wm-door .wm-door-d{position:relative}
-    .wm-door .wm-door-ic{filter:drop-shadow(0 0 6px var(--icoGlow,transparent))}
-    /* Per-deur kleurset */
-    .wm-door.dr-live{--wash:rgba(0,212,255,.16);--edge:rgba(0,212,255,.46);--edgeHi:rgba(0,212,255,.8);--edgeIn:rgba(0,212,255,.10);--glow:rgba(0,212,255,.36);--icoGlow:rgba(0,212,255,.55)}
-    .wm-door.dr-diag{--wash:rgba(59,130,246,.15);--edge:rgba(59,130,246,.42);--edgeHi:rgba(59,130,246,.74);--edgeIn:rgba(59,130,246,.09);--glow:rgba(59,130,246,.32);--icoGlow:rgba(59,130,246,.5)}
-    .wm-door.dr-deal{--wash:rgba(34,197,94,.15);--edge:rgba(34,197,94,.42);--edgeHi:rgba(34,197,94,.74);--edgeIn:rgba(34,197,94,.09);--glow:rgba(34,197,94,.3);--icoGlow:rgba(34,197,94,.5)}
-    .wm-door.dr-saving{--wash:rgba(245,158,11,.15);--edge:rgba(245,158,11,.44);--edgeHi:rgba(245,158,11,.78);--edgeIn:rgba(245,158,11,.09);--glow:rgba(245,158,11,.3);--icoGlow:rgba(245,158,11,.5)}
-    .wm-door.dr-prep{--wash:rgba(167,139,250,.16);--edge:rgba(167,139,250,.44);--edgeHi:rgba(167,139,250,.78);--edgeIn:rgba(167,139,250,.10);--glow:rgba(167,139,250,.32);--icoGlow:rgba(167,139,250,.5)}
-    /* PID-deur houdt z'n eigen SVG-icoon + pulse */
-    .wm-door.dr-live .wm-door-ic{color:#00d4ff;display:flex;align-items:center;justify-content:flex-start}
-    .dr-live-ic{filter:drop-shadow(0 0 6px rgba(0,212,255,.55));animation:drLivePulse 2.4s ease-in-out infinite}
-    @keyframes drLivePulse{0%,100%{opacity:.85}50%{opacity:1}}
-
-    /* ── ⭐ Sterknop rechtsboven op elke functiekaart (gutter houdt de tijd vrij) ── */
-    .choice-card.has-fav{position:relative}
-    .choice-card.has-fav .choice-head{padding-right:34px}
-    .fav-star{position:absolute;top:6px;right:7px;z-index:6;width:30px;height:30px;
-      display:flex;align-items:center;justify-content:center;border:none;border-radius:50%;
-      background:rgba(0,0,0,.34);color:#8b95a3;font-size:17px;line-height:1;cursor:pointer;
-      -webkit-tap-highlight-color:transparent;transition:color .15s,transform .1s,background .15s}
-    .fav-star:hover{background:rgba(0,0,0,.5)}
-    .fav-star:active{transform:scale(.85)}
-    .fav-star.on{color:#ffc400;text-shadow:0 0 8px rgba(255,196,0,.6)}
-
-    /* ── ⭐ Favorieten-knop in de welkom-header + uitklap-paneel ──
-       2026-07-22: het oude #favBar (fixed, bottom:0, z-index:9450) lag ónder
-       #welcomeScreen (z-index:9500, ondoorzichtige achtergrond) en werd alleen
-       getoond zolang dat startscherm zichtbaar was — dus hij was per definitie
-       altijd afgedekt en onklikbaar. Nu een knopje ín de header, met een paneel
-       dat binnen #welcomeScreen hangt: geen stapelconflict meer mogelijk. */
-    .fav-wrap{position:relative;flex:0 0 auto;display:none}
-    .fav-wrap.show{display:block}
-    .fav-btn{display:inline-flex;align-items:center;gap:7px;
-      padding:7px 13px;border-radius:20px;border:1px solid rgba(255,196,0,.4);
-      background:var(--sur2,#1a212b);color:#ffc400;font-family:var(--f);
-      font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;
-      -webkit-tap-highlight-color:transparent;transition:border-color .15s,transform .1s}
-    .fav-btn:hover{border-color:rgba(255,196,0,.85)}
-    .fav-btn:active{transform:scale(.95)}
-    .fav-btn .fb-n{display:inline-flex;align-items:center;justify-content:center;
-      min-width:18px;height:18px;padding:0 5px;border-radius:9px;
-      background:rgba(255,196,0,.18);color:#ffc400;font-size:11px;font-weight:800}
-    .fav-ov{position:fixed;inset:0;z-index:9700;display:none;
-      align-items:center;justify-content:center;padding:18px;
-      background:rgba(4,8,14,.62);
-      -webkit-backdrop-filter:blur(7px) saturate(.9);backdrop-filter:blur(7px) saturate(.9)}
-    .fav-ov.open{display:flex}
-    .fav-sheet{width:100%;max-width:380px;max-height:min(76vh,560px);
-      display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;
-      border:1px solid rgba(255,196,0,.32);background:var(--sur,#151b24);
-      box-shadow:0 22px 64px rgba(0,0,0,.62)}
-    .fav-sheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px;
-      font-size:12.5px;font-weight:800;color:#ffc400;letter-spacing:.4px;text-transform:uppercase}
-    .fav-sheet-x{width:30px;height:30px;flex:0 0 auto;border-radius:8px;border:1px solid var(--bd,#26303b);
-      background:var(--sur2,#1a212b);color:var(--tx2,#aeb6c4);font-family:var(--f);font-size:14px;cursor:pointer;
-      -webkit-tap-highlight-color:transparent}
-    .fav-sheet-x:active{transform:scale(.92)}
-    .fav-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;-webkit-overflow-scrolling:touch}
-    .favchip{display:flex;align-items:center;gap:8px;width:100%;text-align:left;
-      padding:9px 12px;border-radius:10px;border:1px solid rgba(255,196,0,.3);
-      background:var(--sur2,#1a212b);color:var(--tx,#e6e9ef);font-family:var(--f);
-      font-size:13px;font-weight:700;cursor:pointer;
-      -webkit-tap-highlight-color:transparent;transition:border-color .15s,transform .1s,background .15s}
-    .favchip:hover{border-color:rgba(255,196,0,.75);background:var(--sur,#151b24)}
-    .favchip:active{transform:scale(.97)}
-    .favchip .fc-ic{font-size:15px;line-height:1;flex:0 0 auto}
-    .favchip .fc-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  </style>
-
-  <!-- ── Ambient background: OBD-hartslag, toerenteller, CAN-bus ── -->
-  <div id="plAmbient" aria-hidden="true"></div>
-
   <div class="welcome-header">
     <div class="welcome-header-row">
       <img class="welcome-auto" id="welcomeAuto" alt="" hidden>
@@ -568,8 +485,8 @@ function closeConnOv(){
   <div class="fav-ov" id="favOv" role="dialog" aria-modal="true" aria-label="Favorieten">
     <div class="fav-sheet" id="favSheet">
       <div class="fav-sheet-h">
-        <span>⭐ Snel starten</span>
-        <button class="fav-sheet-x" id="favCloseBtn" type="button" aria-label="Sluiten">✕</button>
+        <span><i data-ic="ster"></i>Snel starten</span>
+        <button class="fav-sheet-x" id="favCloseBtn" type="button" aria-label="Sluiten"><i data-ic="kruis"></i></button>
       </div>
       <div id="favPopList" class="fav-list"></div>
     </div>
@@ -604,15 +521,15 @@ function closeConnOv(){
     <!-- ═══ DEUR: LIVE PID-DATA (bekijken · delen · ontvangen) ═══ -->
     <div class="wm-door-panel" id="dp-live" style="display:none">
       <button class="wm-back" onclick="backToDoors()">← Terug naar Home</button>
-      <div class="wm-door-h">📡 Live data</div>
+      <div class="wm-door-h"><i data-ic="pols"></i>Live data</div>
       <div class="welcome-choices" style="margin-top:4px">
 
         <div class="choice-card hl full" id="wc-live">
-          <div class="choice-head"><span class="choice-icon">📊</span><span class="choice-time w">direct</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="pols"></i></span><span class="choice-time w">direct</span></div>
           <div class="choice-title w">Live weergave openen</div>
           <div class="choice-desc w">Open de live view: alle sensoren realtime, met grafiek en zelf te kiezen PID's.</div>
           <div class="choice-out w"><b>Je krijgt:</b> ruwe sensorwaarden live in beeld — voor de specialist.</div>
-          <span class="choice-tag">⭐ Aanbevolen</span>
+          <span class="choice-tag"><i data-ic="ster"></i>Aanbevolen</span>
         </div>
 
         <!-- 24-09-2026 (#286) — de waakronde en de twee bulk-knoppen stonden in
@@ -620,35 +537,35 @@ function closeConnOv(){
              stond bij de diagnose, maar is een opnamegereedschap zoals de rest
              hier; de analyse die erna kan volgen blijft bij de AI-monteur. -->
         <div class="choice-card full" id="wc-waak">
-          <div class="choice-head"><span class="choice-icon">◉</span><span class="choice-time">op de achtergrond</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="radar"></i></span><span class="choice-time">op de achtergrond</span></div>
           <div class="choice-title">Waakronde</div>
           <div class="choice-desc">Houdt de sensoren die je níét op het scherm hebt in de gaten, met een ronde op de achtergrond. Handig om te zien wat er gebeurt zonder alles tegelijk te volgen.</div>
           <div class="choice-out"><b>Je krijgt:</b> per sensor het bereik en de laatste waarde, en een overzicht om te kopiëren.</div>
         </div>
 
         <div class="choice-card full" id="wc-pidrec">
-          <div class="choice-head"><span class="choice-icon">📼</span><span class="choice-time">handmatig</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="opname"></i></span><span class="choice-time">handmatig</span></div>
           <div class="choice-title">PID-recorder</div>
           <div class="choice-desc">Kies zelf sensoren, neem op tijdens het rijden en reproduceer je probleem. Daarna bekijken, delen, downloaden of naar de AI-Monteur.</div>
           <div class="choice-out"><b>Je krijgt:</b> opname-dataset + optionele AI-analyse die de oorzaak vindt of uitsluit.</div>
         </div>
 
         <div class="choice-card full" id="wc-bulkrec">
-          <div class="choice-head"><span class="choice-icon">⏺</span><span class="choice-time">beheer</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="punt"></i></span><span class="choice-time">beheer</span></div>
           <div class="choice-title">Bulk-recorder</div>
           <div class="choice-desc">Neemt alle sensoren op, in ruwe vorm, voor latere analyse.</div>
           <div class="choice-out"><b>Je krijgt:</b> een opname op het toestel; de analyse open je met <b>📈 Analyse</b> in het recordervenster.</div>
         </div>
 
         <div class="choice-card full" id="wc-liveshare">
-          <div class="choice-head"><span class="choice-icon">📡</span><span class="choice-time">op afstand</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="zender"></i></span><span class="choice-time">op afstand</span></div>
           <div class="choice-title">Deel mijn live data</div>
           <div class="choice-desc">Stuur je live sensordata naar iemand op afstand — die kijkt realtime mee via een koppelcode of QR.</div>
           <div class="choice-out"><b>Je krijgt:</b> een koppelcode/QR die je deelt; de ander ziet jouw data live.</div>
         </div>
 
         <div class="choice-card full" id="wc-liveexpert">
-          <div class="choice-head"><span class="choice-icon">🔭</span><span class="choice-time">op afstand</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="kijker"></i></span><span class="choice-time">op afstand</span></div>
           <div class="choice-title">Ontvang data op afstand</div>
           <div class="choice-desc">Kijk mee met de sessie van iemand anders — vul hun koppelcode in of scan de QR.</div>
           <div class="choice-out"><b>Je krijgt:</b> hun live data in jouw app, mét deuren, analyses en AI-rapport.</div>
@@ -661,25 +578,25 @@ function closeConnOv(){
     <!-- ═══ DEUR: DIAGNOSE ═══ -->
     <div class="wm-door-panel" id="dp-diag" style="display:none">
       <button class="wm-back" onclick="backToDoors()">← Terug naar Home</button>
-      <div class="wm-door-h">🔧 Er is iets mis</div>
+      <div class="wm-door-h"><i data-ic="sleutel"></i>Er is iets mis</div>
       <div class="welcome-choices" style="margin-top:4px">
 
         <div class="choice-card hl full" id="wc-diag">
-          <div class="choice-head"><span class="choice-icon">🔧</span><span class="choice-time w">⏱ ±2 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="sleutel"></i></span><span class="choice-time w"><i data-ic="klok"></i>±2 min</span></div>
           <div class="choice-title w">AI-monteur</div>
           <div class="choice-desc w">Beschrijf de klacht — AI zoekt de oorzaak en bewijst die met live sensordata.</div>
           <div class="choice-out w"><b>Je krijgt:</b> meest waarschijnlijke oorzaak + reparatie-advies.</div>
-          <span class="choice-tag">⭐ Aanbevolen</span>
+          <span class="choice-tag"><i data-ic="ster"></i>Aanbevolen</span>
         </div>
 
         <div class="choice-card full" id="wc-onderdeel">
-          <div class="choice-head"><span class="choice-icon">🔩</span><span class="choice-time">direct</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="moer"></i></span><span class="choice-time">direct</span></div>
           <div class="choice-title">Welk onderdeel is kapot?</div>
           <div class="choice-desc">Kijkt naar twee dingen: de foutcodes en de meetwaarden van dit moment. Meer niet. Als er een onderdeel aan te wijzen is, staat het er — met de meting waar dat op rust.</div>
           <div class="choice-out"><b>Je krijgt:</b> een korte lijst verdachte onderdelen op volgorde van zekerheid, plus eerlijk wat er via OBD niet te zien is.</div>
         </div>
         <div class="choice-card full" id="wc-deepdiag">
-          <div class="choice-head"><span class="choice-icon">🔬</span><span class="choice-time">⏱ ±5-10 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="microscoop"></i></span><span class="choice-time"><i data-ic="klok"></i>±5-10 min</span></div>
           <div class="choice-title">Diepe storingsanalyse</div>
           <div class="choice-desc">Hardnekkig of onduidelijk probleem? Uitgebreide intake + reproduceer met datalog → diepe AI-evaluatie.</div>
           <div class="choice-out"><b>Je krijgt:</b> mogelijke oorzaak, probleem-PID-overzicht, data-oordeel + advies.</div>
@@ -687,21 +604,21 @@ function closeConnOv(){
 
 
         <div class="choice-card" id="wc-check">
-          <div class="choice-head"><span class="choice-icon">🚦</span><span class="choice-time">⏱ ±1 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="stoplicht"></i></span><span class="choice-time"><i data-ic="klok"></i>±1 min</span></div>
           <div class="choice-title">Brede controle</div>
           <div class="choice-desc">Foutcodes + sensoren in één conditiefoto — groen/oranje/rood per systeem.</div>
           <div class="choice-out"><b>Je krijgt:</b> per systeem een oordeel, met de meetwaarde waarop dat oordeel rust.</div>
         </div>
 
         <div class="choice-card" id="wc-basiccheck">
-          <div class="choice-head"><span class="choice-icon">📈</span><span class="choice-time">⏱ zo lang je wilt</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="grafiek"></i></span><span class="choice-time"><i data-ic="klok"></i>zo lang je wilt</span></div>
           <div class="choice-title">Sensoren controleren</div>
           <div class="choice-desc">Een checklist van live tests die zichzelf afvinkt: elke test meet zodra de situatie zich voordoet — stilstaand, rijdend of met de motor uit.</div>
           <div class="choice-out"><b>Je krijgt:</b> per systeem een grafiek + geslaagd/twijfel-oordeel. Sensoren worden automatisch gekozen.</div>
         </div>
 
         <div class="choice-card" id="wc-dtc">
-          <div class="choice-head"><span class="choice-icon">🔴</span><span class="choice-time">⏱ ±30 sec</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="lampje"></i></span><span class="choice-time"><i data-ic="klok"></i>±30 sec</span></div>
           <div class="choice-title">Foutcodes uitlezen</div>
           <div class="choice-desc">Lees actieve foutcodes (DTC's) uit met uitleg per code. Wissen kan ook.</div>
           <div class="choice-out"><b>Je krijgt:</b> codelijst met ernst en betekenis.</div>
@@ -719,7 +636,7 @@ function closeConnOv(){
     <!-- ═══ DEUR: VERBRUIK & BESPAREN ═══ -->
     <div class="wm-door-panel" id="dp-saving" style="display:none">
       <button class="wm-back" onclick="backToDoors()">← Terug naar Home</button>
-      <div class="wm-door-h">🛣️ Rit starten</div>
+      <div class="wm-door-h"><i data-ic="route"></i>Rit starten</div>
       <div class="welcome-choices" style="margin-top:4px">
         <!-- 24-09-2026 — deze deur heette "Verbruik & besparen" en had twee
              kaarten, waarvan de caravan-rit er vooral stond omdat hij
@@ -732,19 +649,19 @@ function closeConnOv(){
              kaart daar. Wat hem onderscheidt is het moment: hij loopt de hele
              rit mee en waarschuwt, net als de caravan-coach. -->
         <div class="choice-card full" id="wc-monitor">
-          <div class="choice-head"><span class="choice-icon">🛡️</span><span class="choice-time">⏱ hele rit</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="schild"></i></span><span class="choice-time"><i data-ic="klok"></i>hele rit</span></div>
           <div class="choice-title">Rit-monitor</div>
           <div class="choice-desc">Waakt live mee tijdens het rijden. Gebruikt bijna geen data en waarschuwt vóórdat een sluimerend probleem echt een storing wordt. Staat standaard uit — je zet hem zelf aan op het dashboard.</div>
           <div class="choice-out"><b>Je krijgt:</b> een live dashboard (snelheid, toeren, temperatuur) + directe waarschuwingen mét onderbouwing en automatische verificatie.</div>
         </div>
         <div class="choice-card full" id="wc-caravan">
-          <div class="choice-head"><span class="choice-icon">🚐</span><span class="choice-time">⏱ live, tijdens de rit</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="caravan"></i></span><span class="choice-time"><i data-ic="klok"></i>live, tijdens de rit</span></div>
           <div class="choice-title">Rit met caravan of aanhanger</div>
           <div class="choice-desc">Lange, zware rit door de bergen — de coach kijkt live mee en geeft brandstoftips: terugschakelen, cruise op ~95, zuiniger rijden.</div>
           <div class="choice-out"><b>Je krijgt:</b> live verbruik &amp; vermogen, tips onderweg en een eindrapport (brandstof + techniek + rijgedrag).</div>
         </div>
         <div class="choice-card full" id="wc-fuel">
-          <div class="choice-head"><span class="choice-icon">⛽</span><span class="choice-time">⏱ ±2 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="brandstof"></i></span><span class="choice-time"><i data-ic="klok"></i>±2 min</span></div>
           <div class="choice-title">Verbruik analyseren</div>
           <div class="choice-desc">Waar gaat brandstof verloren — en hoeveel kost dat?</div>
           <div class="choice-out"><b>Je krijgt:</b> bespaartips in €/jaar.</div>
@@ -755,18 +672,18 @@ function closeConnOv(){
     <!-- ═══ DEUR: KOPEN OF VERKOPEN ═══ -->
     <div class="wm-door-panel" id="dp-deal" style="display:none">
       <button class="wm-back" onclick="backToDoors()">← Terug naar Home</button>
-      <div class="wm-door-h">🚗 Kopen of verkopen</div>
+      <div class="wm-door-h"><i data-ic="label"></i>Kopen of verkopen</div>
       <div class="welcome-choices" style="margin-top:4px">
 
-        <div class="choice-card full" id="wc-koop" style="border-color:#a78bfa;background:linear-gradient(135deg,var(--pus),var(--sur))">
-          <div class="choice-head"><span class="choice-icon">🔍</span><span class="choice-time">⏱ ±3 min</span></div>
-          <div class="choice-title" style="color:var(--pu)">Koop / Verkoop-check</div>
+        <div class="choice-card full" id="wc-koop">
+          <div class="choice-head"><span class="choice-icon"><i data-ic="loep"></i></span><span class="choice-time"><i data-ic="klok"></i>±3 min</span></div>
+          <div class="choice-title">Koop / Verkoop-check</div>
           <div class="choice-desc">Kopen, verkopen, inruil of inkoop — kies je rol. Historie, staat en waarde.</div>
           <div class="choice-out"><b>Je krijgt:</b> RDW-historie, recall-check, waardeschatting en koopadvies.</div>
         </div>
 
         <div class="choice-card" id="wc-proefrit">
-          <div class="choice-head"><span class="choice-icon">🚗</span><span class="choice-time">⏱ 2 of 10 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="auto"></i></span><span class="choice-time"><i data-ic="klok"></i>2 of 10 min</span></div>
           <div class="choice-title">Rijtest onder belasting</div>
           <div class="choice-desc">Rijd zelf een rondje terwijl de app meeleest onder belasting — juist de dingen die bij stilstand niet opvallen. Je kiest 2 of 10 minuten.</div>
           <div class="choice-out"><b>Je krijgt:</b> technisch rapport, keuze 2 of 10 min.</div>
@@ -784,11 +701,11 @@ function closeConnOv(){
     <!-- ═══ DEUR: VOORBEREIDEN OP… ═══ -->
     <div class="wm-door-panel" id="dp-prep" style="display:none">
       <button class="wm-back" onclick="backToDoors()">← Terug naar Home</button>
-      <div class="wm-door-h">📅 Voorbereiden</div>
+      <div class="wm-door-h"><i data-ic="kalender"></i>Voorbereiden</div>
       <div class="welcome-choices" style="margin-top:4px">
 
         <div class="choice-card full" id="wc-langerit">
-          <div class="choice-head"><span class="choice-icon">🧳</span><span class="choice-time">⏱ ±3 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="koffer"></i></span><span class="choice-time"><i data-ic="klok"></i>±3 min</span></div>
           <div class="choice-title">Lange rit voorbereiden</div>
           <div class="choice-desc">Is hij klaar voor 1.000 km? Techniek + meeneem-checklist vóór vertrek.</div>
           <div class="choice-out"><b>Je krijgt:</b> technische go/no-go én een paklijst (veiligheid + buitenland).</div>
@@ -798,14 +715,14 @@ function closeConnOv(){
              begint bij de accu. Ook via het accu-lampje in Slim visueel en
              🔋 Accutest in Mijn voertuigen. -->
         <div class="choice-card full" id="wc-accu">
-          <div class="choice-head"><span class="choice-icon">🔋</span><span class="choice-time">⏱ ±3 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="accu"></i></span><span class="choice-time"><i data-ic="klok"></i>±3 min</span></div>
           <div class="choice-title">Accu en laadsysteem</div>
           <div class="choice-desc">Live laaddata, een begeleide accutest, de trend per start en een wintervoorspelling.</div>
           <div class="choice-out"><b>Je krijgt:</b> oordeel over accu en dynamo, en een PDF-rapport.</div>
         </div>
 
         <div class="choice-card full" id="wc-seizoen">
-          <div class="choice-head"><span class="choice-icon">🌡️</span><span class="choice-time">⏱ ±2-5 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="koelwater"></i></span><span class="choice-time"><i data-ic="klok"></i>±2-5 min</span></div>
           <div class="choice-title">Wintercheck</div>
           <div class="choice-desc">Warmt de motor op zoals hij hoort? Opwarming, thermostaat, accu en laadspanning.</div>
           <div class="choice-out"><b>Je krijgt:</b> een winteroordeel per onderdeel.</div>
@@ -814,7 +731,7 @@ function closeConnOv(){
 
 
         <div class="choice-card" id="wc-ev">
-          <div class="choice-head"><span class="choice-icon">🔋</span><span class="choice-time">⏱ ±3 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="hybride"></i></span><span class="choice-time"><i data-ic="klok"></i>±3 min</span></div>
           <div class="choice-title">EV- of hybridecheck</div>
           <div class="choice-desc">Verkorte analyse stilstaand + 2 min, focus op accu en systemen.</div>
           <div class="choice-out"><b>Je krijgt:</b> accuconditie, laadgedrag en oordeel elektrisch systeem.</div>
@@ -823,7 +740,7 @@ function closeConnOv(){
         <!-- 29-09-2026 — stond bij de diagnose; onderhoud plannen is voorbereiden,
              en in de wizard stond hij al onder "Ergens klaar voor maken". -->
         <div class="choice-card" id="wc-onderhoud">
-          <div class="choice-head"><span class="choice-icon">🛠️</span><span class="choice-time">⏱ ±2 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="sleutel"></i></span><span class="choice-time"><i data-ic="klok"></i>±2 min</span></div>
           <div class="choice-title">Onderhoud plannen</div>
           <div class="choice-desc">Is onderhoud écht nodig? Schema + sensordata, optioneel met rit.</div>
           <div class="choice-out"><b>Je krijgt:</b> wat nu nodig is, wat kan wachten, en gevonden gebreken.</div>

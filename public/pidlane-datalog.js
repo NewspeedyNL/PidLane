@@ -482,7 +482,7 @@ function injectFavStars(){
 function _favMeta(id){
   const c=document.getElementById(id); if(!c) return null;
   const t=(c.querySelector('.choice-title')?.textContent||'').trim();
-  const ic=(c.querySelector('.choice-icon')?.textContent||'⭐').trim();
+  const ic=c.querySelector('.choice-icon')?.innerHTML||'';   // de lijntekening uit onze eigen index.html
   return {t,ic};
 }
 // ── ⭐ Favorieten-knop in de welkom-header + eigen overlay-venster ──
@@ -513,7 +513,7 @@ function favPopRender(){
     const chip=document.createElement('button');
     chip.className='favchip'; chip.type='button'; chip.setAttribute('role','menuitem');
     chip.innerHTML='<span class="fc-ic"></span><span class="fc-t"></span>';
-    chip.querySelector('.fc-ic').textContent=m.ic;
+    chip.querySelector('.fc-ic').innerHTML=m.ic;
     chip.querySelector('.fc-t').textContent=m.t;
     chip.title=m.t;
     chip.addEventListener('click',ev=>{

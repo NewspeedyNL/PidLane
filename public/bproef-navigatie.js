@@ -60,13 +60,22 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
     // Het startscherm hertekende zich bij elk beeldje (01-10-2026, #302): de
     // achtergrond had drie oneindige animaties. Nu een vast plaatje; een
     // animatie die toch weer in het startscherm loopt, is hier rood.
-    // Sinds 25-12-2026 heeft Home een eigen grond en hoort #plAmbient alleen nog
-    // bij Alle functies: daar meten, want op display:none loopt geen animatie.
+    // Dat plaatje is op 25-12-2026 vervangen door een effen grond; de vraag blijft,
+    // op Home en bij Alle functies.
     await app.ev(`openDoor('alle'); 'ok'`);
-    toets('Alle functies heeft de achtergrond in beeld', await app.ev(`document.getElementById('plAmbient').getClientRects().length > 0`));
+    toets('Alle functies heeft elke regel met een lijnicoon', await app.ev(`(function(){ var k=[].slice.call(document.querySelectorAll('.wm-door-panel .choice-card')); return k.length>20 && k.every(function(e){ return e.querySelector('.choice-icon svg.g-ic').childElementCount>0; }); })()`));
+    await app.venster(360, 740);
+    const past = await app.ev(`(function(){
+      var l=[].slice.call(document.querySelectorAll('.wm-door-panel *')).filter(function(e){ return !e.closest('svg') && e.getClientRects().length; }).map(function(e){ return [e, parseFloat(getComputedStyle(e).fontSize), e.style.fontSize]; });
+      l.forEach(function(x){ x[0].style.fontSize=x[1]*1.25+'px'; });
+      var uit=[].slice.call(document.querySelectorAll('.wm-door-panel .choice-card')).filter(function(k){ var r=k.getBoundingClientRect(), t=k.querySelector('.choice-title').getBoundingClientRect(), s=k.querySelector('.fav-star').getBoundingClientRect(); return k.scrollWidth>k.clientWidth || t.right>s.left+1 || s.width<40 || s.height<40; }).map(function(k){ return k.id; });
+      l.forEach(function(x){ x[0].style.fontSize=x[2]; }); return uit; })()`);
+    toets('elke functie past met grote letters, en de ster ligt niet over de naam', !past.length, past.join(', '));
+    await app.venster(412, 915);
     const bewegend = await app.ev(`document.getAnimations().filter(function(a){ var t=a.effect&&a.effect.target; return a.playState==='running' && a.effect.getTiming().iterations===Infinity && t && document.getElementById('welcomeScreen').contains(t); }).map(function(a){ return a.animationName; })`);
     toets('het startscherm heeft geen eindeloos bewegende achtergrond', bewegend.length === 0, bewegend.join(', '));
-    toets('de achtergrond is een vast plaatje', /pidlane-start-achtergrond/.test(await app.ev(`getComputedStyle(document.getElementById('plAmbient')).backgroundImage`)));
+    const fav = await app.ev(`(function(){ var was=localStorage.getItem('pl_favorites'); favSet(['wc-koop']); favPopOpen(); var c=document.querySelector('#favPopList .favchip'); var u=!!c && !!c.querySelector('.fc-ic svg path') && /Koop/.test(c.textContent); favPopClose(); if(was===null) localStorage.removeItem('pl_favorites'); else localStorage.setItem('pl_favorites',was); return u; })()`);
+    toets('een favoriet heeft zijn icoon en naam', fav);
     await app.ev(`backToDoors(); 'ok'`);
     toets('Admin staat niet in Meer voor de demo', !(await app.ev(toon('admGroupBtn'))));
 
