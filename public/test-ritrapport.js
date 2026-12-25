@@ -75,7 +75,7 @@ const ctx = {
   pidHist: {}, activePIDs: new Set(), supportedPIDs: new Set(),
   connected: true, demoMode: false,
   getVehicle: () => ({ merk: 'Mazda', model: 'CX-5', year: 2018, vin: '' }),
-  plIcoon: () => '', PLCheck: { ic: () => '', keuzes: () => '', venster() {}, tip: (t) => t },
+  plIcoon: () => '', PLCheck: { ic: () => '', keuzes: () => '', regels: (l) => JSON.stringify(l), uitslag: () => '', venster() {}, tip: (t) => t },
   ensurePIDListActive() {}, pickOnderdelen: async () => [], preAnalysisCheck: async () => true,
   getPidDef: () => null, isReportableSensor: () => true, showToast() {},
   download: (naam, tekst) => bestanden.push({ naam, tekst }),

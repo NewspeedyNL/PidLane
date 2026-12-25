@@ -55,6 +55,7 @@ const wacht = () => new Promise((r) => setImmediate(r));
     s.buildFallbackReport = () => { s.nood++; return 'nood'; };
     s.plVerifyAugment = () => {};
     vm.createContext(s);
+    s.window = s.window || s; vm.runInContext(fs.readFileSync(__dirname + '/pidlane-checkopmaak.js', 'utf8'), s, { filename: 'pidlane-checkopmaak.js' }); s.PLCheck = s.PLCheck || s.window.PLCheck;
     vm.runInContext(fs.readFileSync('pidlane-rapport.js', 'utf8'), s, { filename: 'pidlane-rapport.js' });
     vm.runInContext(CALLAI, s);
     return s;

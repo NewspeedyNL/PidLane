@@ -91,10 +91,11 @@ async function findCauses(force){
   await ensurePIDsActive('emissie');
 
   document.getElementById('dstep2').style.display='block';
-  document.getElementById('dsn1').className='dsn done'; document.getElementById('dsn1').textContent='✓';
+  document.getElementById('dsn1').className='dsn done'; document.getElementById('dsn1').innerHTML=plIcoon('vink');
+  PLCheck.zetRing('diagRing', {ic:'sleutel', soort:'bezig'});
   document.getElementById('dsn2').className='dsn active';
   document.getElementById('btnFindCauses').disabled=true;
-  document.getElementById('causesBox').innerHTML='<div class="ai-ld"><div class="spin"></div> AI zoekt meest voorkomende oorzaken...</div>';
+  document.getElementById('causesBox').innerHTML=PLCheck.stand('bezig', 'AI zoekt meest voorkomende oorzaken...');
   document.getElementById('dstep3').style.display='none';
 
   const v=getVehicle();
@@ -124,18 +125,10 @@ async function findCauses(force){
   const reliability=Math.round((available.length/KEY_DIAG_PIDS.length)*100);
 
   // Toon PID beschikbaarheid boven de oorzaken
-  const pidInfoHtml=`
-    <div style="background:var(--sur2);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px">
-      <div style="font-weight:700;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between">
-        <span>🔌 Diagnose PIDs</span>
-        <span style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:${reliability>=75?'var(--gns)':reliability>=50?'var(--ors)':'var(--rds)'};color:${reliability>=75?'var(--gn)':reliability>=50?'var(--or)':'var(--rd)'}">${reliability}% betrouwbaar</span>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:${missing.length||withAlt.length?'6px':'0'}">
-        ${available.map(p=>`<span style="font-size:11px;padding:1px 6px;border-radius:4px;background:var(--gns);color:var(--gn);font-weight:600">✅ ${p.name}</span>`).join('')}
-      </div>
-      ${withAlt.length?`<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px">${withAlt.map(p=>`<span style="font-size:11px;padding:1px 6px;border-radius:4px;background:var(--ors);color:var(--or);font-weight:600">⚠ ${p.name} → alternatief: ${KEY_DIAG_PIDS.find(x=>x.pid===p.alt)?.name||p.alt}</span>`).join('')}</div>`:''}
-      ${missing.length?`<div style="display:flex;flex-wrap:wrap;gap:4px">${missing.map(p=>`<span style="font-size:11px;padding:1px 6px;border-radius:4px;background:var(--rds);color:var(--rd);font-weight:600">❌ ${p.name} ontbreekt</span>`).join('')}</div>`:''}
-    </div>`;
+  const pidRegels=available.map(p=>[plIcoon('vink'), p.name, '', 'groen'])
+    .concat(withAlt.map(p=>[plIcoon('wissel'), p.name, 'alternatief: '+(KEY_DIAG_PIDS.find(x=>x.pid===p.alt)?.name||p.alt), 'oranje']))
+    .concat(missing.map(p=>[plIcoon('kruis'), p.name, 'ontbreekt', 'rood']));
+  const pidInfoHtml=`<details class="fc-plan"><summary><span>Diagnose PIDs</span> <b class="tc-lbl ${reliability>=75?'groen':reliability>=50?'oranje':'rood'}">${reliability}% betrouwbaar</b></summary>${PLCheck.regels(pidRegels)}</details>`;
   const prompt=`Je bent expert automonteur met 20 jaar ervaring. Geef de 4 meest VOORKOMENDE oorzaken voor dit probleem, gesorteerd op hoe vaak je ze ziet.
 
 Voertuig: ${v.merk||'?'} ${v.model||''} ${v.year||''} ${v.motor||''} ${v.brandstof?'('+v.brandstof+')':''}
@@ -175,13 +168,15 @@ Formaat (exact deze sleutels):
       diagHistoryAdd(v, desc, causes);
     }
     diagCauses=causes;
-    document.getElementById('causesBox').innerHTML=pidInfoHtml + (fromCache?'<div style="font-size:11px;color:var(--tx3);padding:5px 2px">⚡ Uit geheugen (zelfde voertuig + symptomen) — <a href="#" onclick="findCauses(true);return false" style="color:var(--bl);font-weight:700">opnieuw analyseren</a></div>':'');
+    document.getElementById('causesBox').innerHTML=pidInfoHtml + (fromCache?'<div class="fc-uitleg">Uit geheugen (zelfde voertuig + symptomen) — <a href="#" onclick="findCauses(true);return false">opnieuw analyseren</a></div>':'');
     const causesEl=document.createElement('div');
     document.getElementById('causesBox').appendChild(causesEl);
     renderCauses(causes,causesEl);
+    PLCheck.zetRing('diagRing', {getal:causes.length, eenheid:causes.length===1?'oorzaak':'oorzaken'});
     log(`${causes.length} oorzaken ${fromCache?'(uit geheugen)':'gevonden'} (${reliability}% PID dekking)`,'ok');
   }catch(e){
-    document.getElementById('causesBox').innerHTML=pidInfoHtml+`<div style="padding:10px;background:var(--rds);border-radius:8px;font-size:13px;color:var(--rd)">Fout: ${foutTekst(e)}</div>`;
+    document.getElementById('causesBox').innerHTML=pidInfoHtml+PLCheck.stand('err', 'Fout: '+foutTekst(e));
+    PLCheck.zetRing('diagRing', {ic:'lampje', soort:'rood'});
   }
   document.getElementById('btnFindCauses').disabled=false;
 }
@@ -230,19 +225,20 @@ function fillCausePids(causes, availCodes){
 }
 function renderCauses(causes, container){
   const box=container||document.getElementById('causesBox'); box.innerHTML='';
-  if(!causes.length){box.innerHTML='<p style="color:var(--tx3);font-size:13px;padding:8px">Geen oorzaken gevonden. Probeer uitgebreider te beschrijven.</p>';return;}
-  const grid=document.createElement('div'); grid.className='causes-grid'; box.appendChild(grid);
+  if(!causes.length){box.innerHTML=PLCheck.tip('Geen oorzaken gevonden. Probeer uitgebreider te beschrijven.');return;}
+  const E=PLCheck.esc, grid=document.createElement('div'); grid.className='fc-rijen'; box.appendChild(grid);
   causes.forEach((c,i)=>{
-    const card=document.createElement('div'); card.className='cause-card'; card.id='cc-'+i;
-    const pcls=c.kans==='hoog'?'ph':c.kans==='med'?'pm':'pl';
+    const card=document.createElement('button'); card.type='button'; card.className='fc-rij cause-card'; card.id='cc-'+i;
+    const kl=c.kans==='hoog'?'rood':c.kans==='med'?'oranje':'groen';
     const ptxt=c.kans==='hoog'?'HOOG':c.kans==='med'?'MED':'LAAG';
-    card.innerHTML=`<div class="cause-prob ${pcls}">${ptxt}</div><div style="flex:1"><div class="cause-ttl">${i+1}. ${c.naam}</div>${c.frequentie?`<div class="cause-freq">📊 ${c.frequentie}</div>`:''}<div class="cause-body">${c.uitleg}</div><div class="cause-pids">${(c.check_pids||[]).map(p=>{const d=PIDS.find(x=>x.pid===p);return`<span class="pid-hint">${d?d.name:p}</span>`;}).join('')}</div></div>`;
+    const pids=(c.check_pids||[]).map(p=>{const d=PIDS.find(x=>x.pid===p);return d?d.name:p;}).join(' · ');
+    card.innerHTML=`<div class="fc-s ${kl}">${i+1}</div><span>${E(c.naam)}<small><b class="tc-lbl ${kl}">${ptxt}</b>${c.frequentie?' · '+E(c.frequentie):''}</small><small>${E(c.uitleg)}</small>${pids?`<small class="cause-pids">${E(pids)}</small>`:''}</span>${plIcoon('verder')}`;
     card.onclick=()=>verifyCause(i,c);
     grid.appendChild(card);
   });
   const hint=document.createElement('div');
-  hint.style.cssText='font-size:12px;color:var(--tx3);padding:7px 10px;background:var(--bls);border-radius:7px;margin-top:6px';
-  hint.textContent='👆 Klik op een oorzaak om live PID-data te meten en de diagnose te bewijzen of uit te sluiten';
+  hint.className='fc-uitleg';
+  hint.textContent='Klik op een oorzaak om live PID-data te meten en de diagnose te bewijzen of uit te sluiten';
   box.appendChild(hint);
 }
 
@@ -252,7 +248,7 @@ async function verifyCause(idx,cause){
   selectedCause=cause;
   document.getElementById('dstep3').style.display='block';
   document.getElementById('dsn3').className='dsn active';
-  document.getElementById('pidCheckBox').innerHTML='<div class="ai-ld"><div class="spin"></div> PIDs meten voor verificatie...</div>';
+  document.getElementById('pidCheckBox').innerHTML=PLCheck.stand('bezig', 'PIDs meten voor verificatie...');
   document.getElementById('verdictBox').innerHTML='';
   document.getElementById('nextCauseBox').innerHTML='';
 
@@ -269,15 +265,15 @@ async function verifyCause(idx,cause){
     let color='unknown',verdict='';
     if(val!==null&&val!==undefined){
       if(exp){
-        if(val>=exp.min&&val<=exp.max){color='bad';verdict=`⚠️ ${fv(val)} ${def.unit} — bevestigt diagnose (${exp.min}–${exp.max})`;}
-        else{color='ok';verdict=`✅ ${fv(val)} ${def.unit} — normaal`;}
+        if(val>=exp.min&&val<=exp.max){color='bad';verdict=`${fv(val)} ${def.unit} — bevestigt diagnose (${exp.min}–${exp.max})`;}
+        else{color='ok';verdict=`${fv(val)} ${def.unit} — normaal`;}
       } else {
         const d2=getPidDef(pid);
         if(d2){
-          if((d2.dH&&val>=d2.dH)||(d2.dL&&val<=d2.dL)){color='bad';verdict=`🔴 ${fv(val)} ${def.unit} — kritiek`;}
-          else if((d2.wH&&val>=d2.wH)||(d2.wL&&val<=d2.wL)){color='warn';verdict=`⚠️ ${fv(val)} ${def.unit} — afwijkend`;}
-          else{color='ok';verdict=`✅ ${fv(val)} ${def.unit} — normaal`;}
-        } else {color='ok';verdict=`📊 ${fv(val)} ${def.unit}`;}
+          if((d2.dH&&val>=d2.dH)||(d2.dL&&val<=d2.dL)){color='bad';verdict=`${fv(val)} ${def.unit} — kritiek`;}
+          else if((d2.wH&&val>=d2.wH)||(d2.wL&&val<=d2.wL)){color='warn';verdict=`${fv(val)} ${def.unit} — afwijkend`;}
+          else{color='ok';verdict=`${fv(val)} ${def.unit} — normaal`;}
+        } else {color='ok';verdict=`${fv(val)} ${def.unit}`;}
       }
     } else {verdict='Geen data';}
     results.push({pid,name:def.name,unit:def.unit,val,verdict,color,exp});
@@ -288,20 +284,11 @@ async function verifyCause(idx,cause){
 
 function renderPIDCheck(results,cause){
   const box=document.getElementById('pidCheckBox'); box.innerHTML='';
-  if(cause.bewijs_logica){
-    const l=document.createElement('div');
-    l.style.cssText='font-size:12px;color:var(--tx2);padding:8px;background:var(--bls);border-radius:7px;margin-bottom:8px;line-height:1.5';
-    l.innerHTML=`<strong>Bewijs logica:</strong> ${cause.bewijs_logica}`;
-    box.appendChild(l);
-  }
-  if(!results.length){box.innerHTML='<div style="font-size:12px;color:var(--tx3);padding:8px">Geen specifieke PIDs voor deze oorzaak.</div>';return;}
-  results.forEach(r=>{
-    const el=document.createElement('div'); el.className='pcr-item';
-    el.style.borderLeft=`3px solid ${r.color==='ok'?'var(--gn)':r.color==='bad'?'var(--rd)':r.color==='warn'?'var(--or)':'var(--bd)'}`;
-    const icon=r.color==='ok'?'✅':r.color==='bad'?'🔴':r.color==='warn'?'⚠️':'❓';
-    el.innerHTML=`<div class="pcr-icon">${icon}</div><div style="flex:1"><div class="pcr-nm">${r.name}</div>${r.exp?`<div class="pcr-expected">Afwijkend bereik: ${r.exp.min}–${r.exp.max} ${r.unit}</div>`:''}<div class="pcr-val ${r.color}">${r.verdict}</div></div>`;
-    box.appendChild(el);
-  });
+  const E=PLCheck.esc, KL={ok:'groen', bad:'rood', warn:'oranje'};
+  if(!results.length){ box.innerHTML=PLCheck.tip('Geen specifieke PIDs voor deze oorzaak.'); return; }
+  box.innerHTML=(cause.bewijs_logica?`<div class="fc-uitleg"><strong>Bewijs logica:</strong> ${E(cause.bewijs_logica)}</div>`:'')+
+    PLCheck.regels(results.map(r=>[plIcoon(r.color==='ok'?'vink':r.color==='unknown'?'info':'lampje'), r.name,
+      r.verdict+(r.exp?` · Afwijkend bereik: ${r.exp.min}–${r.exp.max} ${r.unit}`:''), KL[r.color]||'']));
 }
 
 function generateVerdict(results,cause,idx){
@@ -312,10 +299,15 @@ function generateVerdict(results,cause,idx){
   const ok=results.filter(r=>r.color==='ok').length;
   const total=measured.length;
   let cls,title,body;
-  if(bad>=Math.ceil(total*.6)){cls='confirmed';title='🔴 Diagnose bevestigd';body=`PID-data wijst sterk op <strong>${cause.naam}</strong>. ${bad}/${total} sensoren tonen afwijkingen.`;}
-  else if(ok>=Math.ceil(total*.7)){cls='cleared';title='✅ Oorzaak uitgesloten';body=`Geen bewijs voor <strong>${cause.naam}</strong> in de live data. Probeer de volgende oorzaak.`;}
-  else{cls='likely';title='⚠️ Gemengd bewijs';body=`Niet eenduidig voor <strong>${cause.naam}</strong>. Meer meting aanbevolen.`;}
-  vbox.innerHTML=`<div class="verdict-box ${cls}"><div class="verdict-title">${title}</div><div class="verdict-body">${body}</div><div style="margin-top:10px"><button class="btn pri" onclick="runDiagAI('${cause.naam.replace(/'/g,'')}')">🤖 Volledige AI analyse →</button></div></div>`;
+  if(bad>=Math.ceil(total*.6)){cls='rood';title='Diagnose bevestigd';body=`PID-data wijst sterk op <strong>${PLCheck.esc(cause.naam)}</strong>. ${bad}/${total} sensoren tonen afwijkingen.`;}
+  else if(ok>=Math.ceil(total*.7)){cls='groen';title='Oorzaak uitgesloten';body=`Geen bewijs voor <strong>${PLCheck.esc(cause.naam)}</strong> in de live data. Probeer de volgende oorzaak.`;}
+  else{cls='oranje';title='Gemengd bewijs';body=`Niet eenduidig voor <strong>${PLCheck.esc(cause.naam)}</strong>. Meer meting aanbevolen.`;}
+  // De uitslag is de ring: hoeveel van de gemeten sensoren afwijken.
+  vbox.innerHTML=PLCheck.uitslag({getal:bad, eenheid:'van '+total, deel:bad/total*100, soort:cls, titel:title, tekst:body});
+  const ai=document.createElement('button'); ai.type='button'; ai.className='fc-k accent'; ai.textContent='Volledige AI analyse';
+  ai.onclick=()=>runDiagAI(cause.naam.replace(/'/g,''));
+  vbox.appendChild(ai);
+  PLCheck.zetRing('diagRing', {ic:cls==='groen'?'vink':'lampje', soort:cls});
   log(`Verdict: ${title}`,'info');
   renderNextCause(idx);
 }
@@ -323,8 +315,8 @@ function renderNextCause(idx){
   const nb=document.getElementById('nextCauseBox'); nb.innerHTML='';
   const next=diagCauses[idx+1];
   if(!next) return;
-  const btn=document.createElement('button'); btn.className='next-cause-btn';
-  btn.textContent=`→ Volgende: ${idx+2}. ${next.naam}`;
+  const btn=document.createElement('button'); btn.type='button'; btn.className='fc-k';
+  btn.textContent=`Volgende: ${idx+2}. ${next.naam}`;
   btn.onclick=()=>verifyCause(idx+1,next);
   nb.appendChild(btn);
 }

@@ -50,6 +50,7 @@ function laad() {
   // De adapter: een belofte die de toets zelf inlost of laat mislukken.
   s.realScanDTC = () => new Promise((ok, nee) => { s._los = ok; s._faal = nee; });
   vm.createContext(s);
+  s.window = s.window || s; vm.runInContext(fs.readFileSync(__dirname + '/pidlane-checkopmaak.js', 'utf8'), s, { filename: 'pidlane-checkopmaak.js' }); s.PLCheck = s.PLCheck || s.window.PLCheck; s.PLCheck.zetRing = () => {};
   vm.runInContext(code + '\nthis.scanDTC = scanDTC;', s);
   return s;
 }

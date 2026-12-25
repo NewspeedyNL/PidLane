@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 16: AI-Monteur, Foutcodes, Brandstof en de AI-uitslag
+ ═════════════════════════════════════════════════════
+   • AI-Monteur: drie stappen onder elkaar; de uitslag is een ring die telt hoeveel sensoren afwijken
+   • Foutcodes en Brandstof: de ring telt de codes en de sensoren binnen hun referentie
+   • De AI-uitslag: het oordeel als ring, met één knop naar het rapport
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 15: Brede controle en Sensoren controleren
  ═════════════════════════════════════════════════════
    • Brede controle: de ring telt hoeveel systemen goed zijn, in de kleur van het ergste; per systeem een regel die open kan

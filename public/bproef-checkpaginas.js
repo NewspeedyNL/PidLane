@@ -86,6 +86,28 @@ function toets(naam, waar, uitleg) {
     await app.ev(`(function(){ var l = _bscState.list; ['ok', 'ok', 'twijfel'].forEach(function (st, i) { _bscState.stand[l[i].id].st = st; _bscState.stand[l[i].id].v = 1; }); bscStop(false); })(); 'ok'`);
     toets('na afloop: 2 van 3 groen, met twijfel oranje', await app.ev(`document.querySelector('#bscRing b').textContent === '2' && /van 3 groen/.test(document.getElementById('bscRing').textContent) && /oranje/.test(document.getElementById('bscRing').className)`), await app.ev(`document.getElementById('bscRing').outerHTML`));
     await past('pane-basiccheck'); await app.ev(`demoMode = false; 'ok'`);
+    console.log('\n6. AI-Monteur, Foutcodes, Brandstof en de AI-uitslag');
+    await app.ev(`demoMode = true; openAnalysis('diag'); ensurePIDsActive = async function () {}; document.getElementById('diagDesc').value = 'x';
+      demo = function () { return 5; }; pidVals['0106'] = 5; pidVals['0107'] = 5;
+      apiFetch = async function () { return JSON.stringify([{ naam: 'Valse "lucht"', kans: 'hoog', uitleg: 'u', check_pids: ['0106', '0107'], check_waarden: { '0106': { min: -100, max: 100 }, '0107': { min: 90, max: 100 } } }]); };
+      findCauses(true); 'ok'`);
+    await new Promise((r) => setTimeout(r, 700));
+    toets('de ring telt de oorzaken', await app.ev(`document.querySelector('#diagRing b').textContent === '1'`));
+    await app.ev(`document.querySelector('.cause-card').click(); 'ok'`); await new Promise((r) => setTimeout(r, 700));
+    const vd = JSON.parse(await app.ev(`JSON.stringify({ r: document.querySelector('#verdictBox .fc-ring').className, t: document.querySelector('#verdictBox .fc-ring').textContent })`));
+    toets('één sensor wijkt af: de uitslag is een oranje ring die er 1 telt', /oranje/.test(vd.r) && /^1van [23]$/.test(vd.t), JSON.stringify(vd));
+    await past('pane-diag');
+    await app.ev(`openAnalysis('dtc'); dtcCodes = []; renderDTC(); 'ok'`);
+    toets('geen codes: groene ring', await app.ev(`/groen/.test(document.getElementById('dtcRing').className)`));
+    await app.ev(`dtcCodes = ['P0171', 'P0420']; renderDTC(); 'ok'`);
+    toets('twee codes: de ring telt ze en is niet groen', await app.ev(`document.querySelector('#dtcRing b').textContent === '2' && !/groen/.test(document.getElementById('dtcRing').className)`));
+    await past('pane-dtc');
+    await app.ev(`dtcCodes = []; openAnalysis('fuel'); renderFuelGauges([{ name: 'a', unit: '%', desc: '', ok: [0, 5], val: 9, status: 'bad' }, { name: 'b', unit: '%', desc: '', ok: [0, 5], val: 2, status: 'ok' }, { name: 'c', unit: '%', desc: '', ok: null, val: 2, status: 'ok' }]); 'ok'`);
+    toets('een sensor zonder referentie telt niet als goed', await app.ev(`document.getElementById('fuelRing').textContent === '1van 2 goed'`), await app.ev(`document.getElementById('fuelRing').textContent`));
+    await past('pane-fuel');
+    await app.ev(`activateAIPane(); renderAIText('SAMENVATTING\\nLet op: laat dit binnenkort nakijken.', document.getElementById('aiContent')); 'ok'`);
+    toets('de AI-uitslag: oranje ring en één knop naar het rapport', await app.ev(`/oranje/.test(document.querySelector('#aiContent .fc-ring').className) && document.querySelectorAll('#aiContent button').length === 1`), await app.ev(`document.getElementById('aiContent').innerHTML.slice(0, 300)`));
+    await past('pane-ai'); await app.ev(`demoMode = false; 'ok'`);
     toets('geen JS-fouten', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
   } finally { await app.stop(); }
   console.log('\nbproef-checkpaginas: ' + (fouten ? fouten + ' FOUT' : 'goed'));

@@ -100,7 +100,7 @@ function toets(naam, waar, uitleg) {
     toets('en met de klacht uit de wizard', /Klacht van de gebruiker: Temperatuurmeter loopt op/.test(p));
     toets('de AI krijgt de samenhang vóór de getallen (#446)', /SAMENHANG[\s\S]*GEMETEN OVER HET MEETVENSTER/.test(p), p.slice(0, 300));
     // Het paneel toont het oordeel en een knop naar het volledige rapport.
-    toets('het rapport staat in het AI-paneel', await wacht(`!!document.querySelector('#aiContent .ai-verdict') && !!document.querySelector('#aiContent [onclick*="openAIReportSheet"]')`, 5000),
+    toets('het rapport staat in het AI-paneel', await wacht(`!!document.querySelector('#aiContent .fc-ring + .cv-t') && !!document.querySelector('#aiContent [onclick*="openAIReportSheet"]')`, 5000),
       await app.ev(`(document.getElementById('aiContent')||{}).textContent.slice(0, 120)`));
 
     console.log('\n── 6. een tweede analyse op dezelfde set: één meting ──');

@@ -316,10 +316,6 @@ body:has(#welcomeScreen:not(.hidden)) .cc { visibility:hidden; }
 
 /* ══ AI-OUTPUT: verdict + acties + rapport-sheet ══ */
 .ai-verdict { display:flex; align-items:center; gap:10px; padding:12px 13px; border-radius:var(--r); margin-bottom:12px; }
-.ai-acts { display:flex; gap:8px; flex-wrap:wrap; }
-.ai-act { flex:1; min-width:96px; padding:11px; border-radius:9px; border:1px solid var(--bd); background:var(--sur2); color:var(--tx2); font-family:var(--f); font-size:13px; font-weight:700; cursor:pointer; transition:transform .12s; }
-.ai-act.pri { border:none; color:#fff; background:linear-gradient(135deg,#6366f1,#8b5cf6); }
-.ai-act:active { transform:scale(.97); }
 .ai-sheet-ov { position:fixed; inset:0; background:rgba(10,14,23,.6); backdrop-filter:blur(6px); z-index:9900; display:none; align-items:flex-end; justify-content:center; }
 .ai-sheet { background:var(--sur); width:100%; max-width:620px; max-height:92vh; border-radius:18px 18px 0 0; display:flex; flex-direction:column; box-shadow:var(--sl); animation:sheetUp .25s ease; }
 @keyframes sheetUp { from{transform:translateY(40px);opacity:.6} to{transform:none;opacity:1} }
@@ -2681,59 +2677,8 @@ body.pl-visueel:has(#pane-live.active) #blkChipFab { display:none !important; }
 /* ── Basic system check ── */
 /* Systeemtest als checklist (26-09-2026): elke test meet zodra zijn situatie er is. */
 
-/* ══ DTC ══ */
-.dtc-list { display:flex; flex-direction:column; gap:8px; }
-.dtc-card { background:var(--sur); border:1px solid var(--bd); border-radius:var(--r); padding:12px; box-shadow:var(--ss); display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:start; border-left:4px solid var(--rd); animation:fadeUp .25s ease; }
-.dtc-card.med { border-left-color:var(--or); }
-.dtc-card.low { border-left-color:var(--yw); }
 @keyframes fadeUp { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:none} }
-.dtcc { font-family:var(--m); font-size:16px; font-weight:500; color:var(--rd); }
-.dtc-card.med .dtcc { color:var(--or); }
-.dtcc-desc { font-size:13px; font-weight:600; margin-bottom:3px; }
-.dtcc-body { font-size:12px; color:var(--tx2); line-height:1.5; }
-.dtcbdg { font-size:11px; font-weight:700; padding:2px 7px; border-radius:5px; white-space:nowrap; }
-.bh{background:var(--rds);color:var(--rd);} .bm{background:var(--ors);color:var(--or);} .bl2{background:var(--yws);color:var(--yw);}
-
-/* ══ DIAGNOSE ══ */
-.diag-pad { display:flex; flex-direction:column; gap:12px; }
-.diag-step { background:var(--sur); border:1px solid var(--bd); border-radius:var(--r); padding:16px; box-shadow:var(--ss); }
-.diag-step-h { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
-.dsn { width:26px; height:26px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:#fff; flex-shrink:0; }
-.dsn.wait{background:var(--bd2);} .dsn.active{background:var(--or);animation:pulse 1.5s infinite;} .dsn.done{background:var(--gn);}
 @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(247,127,0,.4)} 50%{box-shadow:0 0 0 6px rgba(247,127,0,0)} }
-.dsh-title { font-size:14px; font-weight:700; }
-.dsh-sub { font-size:12px; color:var(--tx3); margin-top:1px; }
-.diag-ta { width:100%; font-family:var(--f); font-size:14px; background:var(--sur2); border:1px solid var(--bd); border-radius:8px; padding:10px 12px; color:var(--tx); min-height:75px; outline:none; resize:vertical; line-height:1.6; transition:border-color .15s; }
-.diag-ta:focus { border-color:var(--bl); }
-.chip { padding:4px 10px; border-radius:999px; border:1px solid var(--bd); font-size:12px; font-weight:500; cursor:pointer; background:var(--sur2); color:var(--tx2); transition:all .12s; user-select:none; }
-.chip:hover { border-color:var(--bl); color:var(--bl); background:var(--bls); }
-.chip.on { background:var(--bl); border-color:var(--bl); color:#fff; }
-.chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-.causes-grid { display:flex; flex-direction:column; gap:7px; margin-top:8px; }
-.cause-card { border:1.5px solid var(--bd); border-radius:9px; padding:12px; background:var(--sur2); display:flex; gap:10px; cursor:pointer; transition:all .15s; }
-.cause-card:hover { border-color:var(--bl); background:var(--bls); }
-.cause-card.sel { border-color:var(--bl); background:var(--bls); box-shadow:0 0 0 2px rgba(26,111,255,.12); }
-.cause-prob { font-size:11px; font-weight:700; padding:2px 7px; border-radius:5px; flex-shrink:0; margin-top:2px; height:fit-content; }
-.ph{background:var(--rds);color:var(--rd);} .pm{background:var(--ors);color:var(--or);} .pl{background:var(--gns);color:var(--gn);}
-.cause-ttl { font-size:13px; font-weight:700; margin-bottom:2px; }
-.cause-body { font-size:12px; color:var(--tx2); line-height:1.4; }
-.cause-pids { display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
-.pid-hint { font-size:11px; background:var(--bls); color:var(--bl); padding:1px 6px; border-radius:4px; font-weight:600; }
-.cause-freq { font-size:11px; color:var(--tx3); margin-top:3px; }
-.pcr-item { background:var(--sur); border:1px solid var(--bd); border-radius:8px; padding:10px 12px; display:flex; align-items:center; gap:10px; margin-bottom:6px; }
-.pcr-icon { font-size:18px; flex-shrink:0; }
-.pcr-nm { font-size:12px; font-weight:600; margin-bottom:1px; }
-.pcr-expected { font-size:11px; color:var(--tx3); margin-bottom:2px; }
-.pcr-val { font-family:var(--m); font-size:14px; font-weight:500; }
-.pcr-val.ok{color:var(--gn);} .pcr-val.warn{color:var(--or);} .pcr-val.bad{color:var(--rd);} .pcr-val.unknown{color:var(--tx3);}
-.verdict-box { border-radius:var(--r); padding:14px; margin-top:10px; border:2px solid; }
-.verdict-box.confirmed{background:var(--rds);border-color:var(--rd);}
-.verdict-box.likely{background:var(--ors);border-color:var(--or);}
-.verdict-box.cleared{background:var(--gns);border-color:var(--gn);}
-.verdict-title { font-size:14px; font-weight:700; margin-bottom:5px; }
-.verdict-body { font-size:13px; line-height:1.55; color:var(--tx2); }
-.next-cause-btn { margin-top:8px; background:var(--sur2); border:1px solid var(--bd); color:var(--tx2); font-family:var(--f); font-size:12px; font-weight:600; padding:7px 12px; border-radius:7px; cursor:pointer; transition:all .15s; }
-.next-cause-btn:hover { border-color:var(--bl); color:var(--bl); }
 
 /* ══ GRAPH ══ */
 /* Grafiek (herbouwd 26-09-2026): één baan per sensor, op één tijdas. */
@@ -2751,10 +2696,6 @@ body.pl-visueel:has(#pane-live.active) #blkChipFab { display:none !important; }
 #pane-graph .gr-doek { display:block; width:100%; height:96px; margin-top:4px; }
 #pane-graph .gr-zin { font-size:11px; color:var(--tx3); margin-top:2px; }
 .fsel { font-family:var(--f); font-size:13px; background:var(--sur); border:1px solid var(--bd); border-radius:7px; padding:6px 10px; color:var(--tx); outline:none; cursor:pointer; min-width:180px; }
-
-/* ══ FUEL ══ */
-.fuel-gauge-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:8px; margin-bottom:12px; }
-.fuel-inp { width:70px; padding:5px 7px; background:var(--sur2); border:1px solid var(--bd); border-radius:6px; font-family:var(--m); font-size:13px; color:var(--tx); outline:none; text-align:center; }
 
 /* ══ RIGHT SIDEBAR ══ */
 .sr { background:var(--sur); border-left:1px solid var(--bd); display:flex; flex-direction:column; overflow:hidden; position:relative; }
@@ -2774,14 +2715,8 @@ body.pl-visueel:has(#pane-live.active) #blkChipFab { display:none !important; }
 .ai-launch-btn.active { box-shadow:0 0 0 2px var(--bl) inset; }
 .ai-note { padding:5px 12px 0; font-size:11px; color:var(--tx3); line-height:1.4; }
 /* ══ AI SCROLL FIX ══ */
-.ai-scr { flex:1; overflow-y:auto; padding:10px 12px 60px; min-height:0; }
 .sr-inner { display:flex; flex-direction:column; flex:1; overflow:hidden; min-height:0; }
 .ai-res { display:flex; flex-direction:column; gap:8px; padding-bottom:20px; }
-.ai-scr::-webkit-scrollbar { width:3px; }
-.ai-scr::-webkit-scrollbar-thumb { background:var(--bd2); }
-.ai-ph { text-align:center; padding:20px 8px; color:var(--tx3); }
-.ai-ph .pi { font-size:28px; margin-bottom:8px; }
-.ai-ph p { font-size:12px; line-height:1.6; }
 .ai-ld { display:flex; align-items:center; gap:8px; color:#8b8ef5; font-size:12px; padding:14px 0; }
 .spin { width:14px; height:14px; border:2px solid #e0e7ff; border-top-color:#6366f1; border-radius:50%; animation:spin .7s linear infinite; flex-shrink:0; }
 @keyframes spin { to{transform:rotate(360deg)} }

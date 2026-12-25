@@ -248,7 +248,8 @@ function isPIDOk(pid){
 // ════════════════════════════════════════
 async function scanDTC(){
   document.getElementById('bscan').disabled=true;
-  document.getElementById('dtcList').innerHTML='<div class="ai-ld"><div class="spin"></div> Foutcodes ophalen...</div>';
+  PLCheck.zetRing('dtcRing', {ic:'lampje', soort:'bezig'});
+  document.getElementById('dtcList').innerHTML=PLCheck.stand('bezig', 'Foutcodes ophalen...');
   await delay(demoMode?1500:2000);
   if(demoMode){
     // Scenario-override: gebruik handmatig gezette DTC's als die er zijn.
@@ -260,7 +261,8 @@ async function scanDTC(){
     catch(e){
       // Niet gelezen: oude lijst laten staan, _didDTCScan niet zetten (#218).
       const msg=String((e&&e.message)||e);
-      document.getElementById('dtcList').innerHTML='<div class="emp"><div class="ei">⚠️</div><h3>Niet gelezen</h3><p>Foutcodes konden niet worden uitgelezen: '+msg.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p></div>';
+      PLCheck.zetRing('dtcRing', {ic:'lampje', soort:'oranje'});
+      document.getElementById('dtcList').innerHTML=PLCheck.tip('<b>Niet gelezen</b><br>Foutcodes konden niet worden uitgelezen: '+PLCheck.esc(msg), 'let');
       document.getElementById('bscan').disabled=false;
       log('Scan mislukt: '+msg,'warn');
       return;
@@ -317,18 +319,19 @@ async function realScanDTC(){
 function renderDTC(){
   const el=document.getElementById('dtcList');el.innerHTML='';
   window._dtcFound=dtcCodes.length;
-  if(!dtcCodes.length){el.innerHTML=`<div class="emp"><div class="ei">✅</div><h3>Geen foutcodes</h3><p>Alle systemen OK</p></div>`;return;}
-  dtcCodes.forEach(code=>{
+  const uit=document.getElementById('dtcUitleg'); if(uit) uit.style.display='none';
+  if(!dtcCodes.length){ PLCheck.zetRing('dtcRing', {ic:'vink', soort:'groen'}); el.innerHTML=PLCheck.regels([[plIcoon('vink'),'Geen foutcodes','Alle systemen OK','groen']]); return; }
+  const KL={high:'rood', med:'oranje'};
+  // De ring telt de codes, in de kleur van de ergste.
+  const ernst=dtcCodes.map(c=>(dtcInfo(c)||{sev:'med'}).sev);
+  PLCheck.zetRing('dtcRing', {getal:dtcCodes.length, eenheid:dtcCodes.length===1?'code':'codes', soort:ernst.includes('high')?'rood':ernst.includes('med')?'oranje':''});
+  el.innerHTML='<div class="fc-rijen">'+dtcCodes.map(code=>{
     const info=dtcInfo(code)||{desc:'Onbekende code',body:'Raadpleeg fabrikantdocumentatie.',sev:'med'};
-    const card=document.createElement('div');
-    card.className=`dtc-card ${info.sev==='med'?'med':info.sev==='low'?'low':''}`;
-    const bTxt=info.sev==='high'?'Kritiek':info.sev==='med'?'Matig':'Laag';
-    const bCls=info.sev==='high'?'bh':info.sev==='med'?'bm':'bl2';
+    const kl=KL[info.sev]||'', bTxt=info.sev==='high'?'Kritiek':info.sev==='med'?'Matig':'Laag';
     const vBtn=(info.sev==='high'&&window.PLVerify&&connected&&!demoMode)
-      ?`<button class="btn" style="margin-top:7px;padding:6px 11px;font-size:12px" onclick="plRunVerify(this,{sig:'DTC:${code}',titel:'DTC ${code}',pids:dtcVerifyPids('${code}')})">🔍 Verifieer met focusmeting</button>`:'';
-    card.innerHTML=`<div class="dtcc">${code}</div><div><div class="dtcc-desc">${info.desc}</div><div class="dtcc-body">${info.body}</div>${vBtn}</div><div class="dtcbdg ${bCls}">${bTxt}</div>`;
-    el.appendChild(card);
-  });
+      ?`<button type="button" class="fc-k" onclick="plRunVerify(this,{sig:'DTC:${code}',titel:'DTC ${code}',pids:dtcVerifyPids('${code}')})">Verifieer met focusmeting</button>`:'';
+    return `<div class="fc-rij plc-los dtc-rij"><div class="fc-s ${kl}">${plIcoon('lampje')}</div><span><b class="tc-lbl ${kl}">${code} · ${bTxt}</b>${info.desc}<small>${info.body}</small>${vBtn}</span></div>`;
+  }).join('')+'</div>';
 }
 async function clearDTC(){
   if(!confirm('Wis alle DTC-codes?')) return;

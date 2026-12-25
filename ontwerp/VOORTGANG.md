@@ -30,6 +30,7 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Rit-analyse (`pidlane-rit.js`), fasekeuze, keuzevensters proefrit/koop/bandentest (`PLCheck.keuzes`, `.venster`) | om |
 | Koopcheck (`#pane-koop`) met RDW-regels, tellercontrole, terugroepacties, aankooprapport. Een paneel in de schil = `.plc-ov .g-vol .kl-vol .g-in` | om |
 | Brede controle (`#pane-check`) en Sensoren controleren (`#pane-basiccheck`) | om |
+| AI-Monteur, Foutcodes, Brandstof, AI-uitslag (`#pane-diag/-dtc/-fuel/-ai`) | om |
 | Overige vensters | nog niet |
 | Grafiek | nog niet, als laatste |
 | Overzicht, Slim, Visueel, Hyperlane, sensorpaneel, weergaverij, pip, rijmodus | **gaat niet mee** |

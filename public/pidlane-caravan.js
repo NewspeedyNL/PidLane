@@ -647,21 +647,17 @@ Sluit af met exact deze zin op een nieuwe regel: ${RAPPORT_DISCLAIMER}${PLRappor
     const host=document.getElementById('aiContent');
     if(host){
       host.innerHTML='';
-      const header=document.createElement('div');
-      header.style.cssText='background:linear-gradient(135deg,rgba(14,159,110,.12),rgba(26,111,255,.12));border:1px solid rgba(14,159,110,.25);border-radius:8px;padding:10px 12px;margin-bottom:10px';
-      const ht=document.createElement('div'); ht.style.cssText='font-size:13px;font-weight:700;margin-bottom:3px'; ht.textContent='🚐 Caravan-rit — brandstof & techniek';
-      const hs=document.createElement('div'); hs.style.cssText='font-size:12px;color:var(--tx3)';
-      hs.textContent=`${caravanKm.toFixed(1)} km · ${mins}:${secs.toString().padStart(2,'0')} · ${avg!==null?avg.toFixed(1)+' L/100km':'—'} · € ${(caravanLiters*price).toFixed(2)}`;
-      header.appendChild(ht); header.appendChild(hs); host.appendChild(header);
-
       const aiDiv=document.createElement('div');
       renderAIText(ai,aiDiv);
       host.appendChild(aiDiv);
+      const kop=document.createElement('div');
+      kop.innerHTML=PLCheck.regels([[plIcoon('caravan'), 'Caravan-rit — brandstof & techniek', `${caravanKm.toFixed(1)} km · ${mins}:${secs.toString().padStart(2,'0')} · ${avg!==null?avg.toFixed(1)+' L/100km':'—'} · € ${(caravanLiters*price).toFixed(2)}`]]);
+      host.appendChild(kop);
 
-      const row=document.createElement('div'); row.style.cssText='display:flex;gap:6px;margin-top:8px';
-      const dl=document.createElement('button'); dl.className='btn'; dl.style.cssText='flex:1;justify-content:center'; dl.textContent='💾 Tekst';
+      const row=document.createElement('div'); row.className='fc-knoppen';
+      const dl=document.createElement('button'); dl.className='fc-k'; dl.innerHTML=plIcoon('bewaar')+'Tekst';
       dl.onclick=()=>{ try{ download(`caravan-rit-${plDatumLokaal()}.txt`,lines.join('\n')); }catch(e){ console.warn('download mislukt:', e); } };
-      const pdf=document.createElement('button'); pdf.className='btn'; pdf.style.cssText='flex:1;justify-content:center'; pdf.textContent='📄 PDF';
+      const pdf=document.createElement('button'); pdf.className='fc-k'; pdf.innerHTML=plIcoon('rapport')+'PDF';
       pdf.onclick=function(){ try{ exportAIReportPDF(this); }catch(e){ console.warn('exportAIReportPDF mislukt:', e); } };
       row.appendChild(dl); row.appendChild(pdf); host.appendChild(row);
     }

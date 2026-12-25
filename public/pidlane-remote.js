@@ -1504,7 +1504,7 @@ window.PLRemote=(function(){
         try{return await _sd.apply(this,arguments);}
         catch(e){
           const msg='Foutcodes niet opgehaald van de telefoon: '+String((e&&e.message)||e);
-          try{const el=$('dtcList');if(el)el.innerHTML='<div class="emp"><div class="ei">⚠️</div><h3>Niet gelezen</h3><p>'+esc(msg)+'</p></div>';}catch(_){ console.warn('Foutmelding DTC niet getoond', _); }
+          try{const el=$('dtcList');if(el)el.innerHTML=PLCheck.tip('<b>Niet gelezen</b><br>'+esc(msg),'let');}catch(_){ console.warn('Foutmelding DTC niet getoond', _); }
           try{$('bscan').disabled=false;}catch(_){ /* stil: element kan al weg zijn */ }
           logA('🔭 '+msg,'warn');
         }

@@ -26,15 +26,28 @@ function ov(el){
    getal + eenheid. soort = groen/oranje/rood/bezig; deel = 0–100 vult de rand.
    tekst mag HTML zijn (eigen invoer gaat er dus ge-escaped in bij de aanroeper). */
 function kop(o){
-  const meter=typeof o.deel==='number';
   return '<div class="fc-land laag g-weg" aria-hidden="true"></div>'+
     '<div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div>'+
       (o.terug ? '<button type="button" class="fc-x" onclick="'+esc(o.terug)+'" aria-label="Terug">'+ic('terug')+'</button>' : '')+
       (o.sluit ? '<button type="button" class="fc-x" onclick="'+esc(o.sluit)+'" aria-label="Sluiten">'+ic('kruis')+'</button>' : '')+'</div>'+
-    '<div class="cv-kop"><div class="fc-ring klein'+(o.soort ? ' '+esc(o.soort) : '')+(meter ? ' plc-meter' : '')+'"'+
+    uitslag(o);
+}
+/* Alleen de ring met titel en uitleg: de uitslag ín een pagina. o als bij kop(). */
+function uitslag(o){
+  const meter=typeof o.deel==='number';
+  return '<div class="cv-kop">'+ring(o, meter)+
+    (o.titel ? '<h2 class="cv-t">'+esc(o.titel)+'</h2>' : '')+(o.tekst ? '<div class="cv-sub">'+o.tekst+'</div>' : '')+'</div>';
+}
+function ring(o, meter){
+  return '<div class="fc-ring klein'+(o.soort ? ' '+esc(o.soort) : '')+(meter ? ' plc-meter' : '')+'"'+
       (meter ? ' style="--g-deel:'+Math.max(0, Math.min(100, Math.round(o.deel)))+'%"' : '')+(o.getal===undefined ? ' aria-hidden="true"' : '')+'>'+
-      (o.getal===undefined ? ic(o.ic) : '<b>'+esc(o.getal)+'</b><small>'+esc(o.eenheid)+'</small>')+'</div>'+
-    '<h2 class="cv-t">'+esc(o.titel)+'</h2>'+(o.tekst ? '<div class="cv-sub">'+o.tekst+'</div>' : '')+'</div>';
+      (o.getal===undefined ? ic(o.ic) : '<b>'+esc(o.getal)+'</b><small>'+esc(o.eenheid)+'</small>')+'</div>';
+}
+/* Een ring die al op de pagina staat een nieuwe stand geven (o als bij kop). */
+function zetRing(id, o){
+  const el=document.getElementById(id); if(!el) return;
+  const nieuw=document.createElement('div'); nieuw.innerHTML=ring(o, typeof o.deel==='number');
+  nieuw.firstChild.id=id; el.replaceWith(nieuw.firstChild);
 }
 function kaart(html, extra){ return '<div class="fc-blok'+(extra ? ' '+esc(extra) : '')+'">'+html+'</div>'; }
 /* Uitleg is een rustige regel; alleen 'let' krijgt een vlak met een icoon. */
@@ -109,5 +122,5 @@ function venster(id, html){
 }
 function pagina(binnen){ return '<div class="fc-doos">'+binnen+'</div>'; }
 
-window.PLCheck = { esc:esc, ic:ic, ov:ov, kop:kop, kaart:kaart, tip:tip, knop:knop, stappen:stappen, regels:regels, veld:veld, keus:keus, zetKeus:zetKeus, stand:stand, antwoord:antwoord, keuzes:keuzes, venster:venster, pagina:pagina };
+window.PLCheck = { esc:esc, ic:ic, ov:ov, kop:kop, uitslag:uitslag, zetRing:zetRing, kaart:kaart, tip:tip, knop:knop, stappen:stappen, regels:regels, veld:veld, keus:keus, zetKeus:zetKeus, stand:stand, antwoord:antwoord, keuzes:keuzes, venster:venster, pagina:pagina };
 })();

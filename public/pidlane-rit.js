@@ -761,39 +761,26 @@ Geef: SAMENVATTING, TECHNISCHE BEVINDINGEN, RIJGEDRAG, PRIORITEIT ACTIES (🔴/�
     const aiContent=document.getElementById('aiContent');
     aiContent.innerHTML='';
 
-    // Header kaart
-    const header=document.createElement('div');
-    header.style.cssText='background:linear-gradient(135deg,rgba(0,245,255,.1),rgba(167,139,250,.1));border:1px solid rgba(0,245,255,.2);border-radius:8px;padding:10px 12px;margin-bottom:10px;';
-    const ht=document.createElement('div'); ht.style.cssText='font-size:13px;font-weight:700;margin-bottom:3px;'; ht.textContent=`🚗 Rit Evaluatie — ${focusLabel}`;
-    const hs=document.createElement('div'); hs.style.cssText='font-size:12px;color:var(--tx3);'; hs.textContent=`${ritLogs.length} fases — ${mins}:${secs.toString().padStart(2,'0')} minuten`;
-    header.appendChild(ht); header.appendChild(hs); aiContent.appendChild(header);
-
-    // Fase samenvatting chips
-    const chips=document.createElement('div'); chips.style.cssText='display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;';
-    ritLogs.forEach(l=>{
-      const hasProbleem=Object.values(l.stats||{}).some(s=>!s.ok);
-      const chip=document.createElement('div');
-      chip.style.cssText=`font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;background:${hasProbleem?'var(--rds)':'var(--gns)'};color:${hasProbleem?'var(--rd)':'var(--gn)'}`;
-      chip.textContent=`${l.fase} ${hasProbleem?'⚠':'✅'}`;
-      chips.appendChild(chip);
-    });
-    aiContent.appendChild(chips);
-
     // AI totaalanalyse
     const aiDiv=document.createElement('div');
     renderAIText(totalAnalysis,aiDiv);
     aiContent.appendChild(aiDiv);
+    // Eronder: welke rit dit was, en per fase of er iets buiten bereik lag.
+    const ritUit=document.createElement('div');
+    ritUit.innerHTML=PLCheck.regels([[plIcoon('auto'), `Rit Evaluatie — ${focusLabel}`, `${ritLogs.length} fases — ${mins}:${secs.toString().padStart(2,'0')} minuten`]]
+      .concat(ritLogs.map(l=>{ const mis=Object.values(l.stats||{}).some(x=>!x.ok); return [plIcoon(mis?'lampje':'vink'), l.fase, '', mis?'rood':'groen']; })));
+    aiContent.appendChild(ritUit);
 
     // Download + PDF knoppen
     const btnRow=document.createElement('div');
-    btnRow.style.cssText='display:flex;gap:6px;margin-top:8px;';
+    btnRow.className='fc-knoppen';
     const dlBtn=document.createElement('button');
-    dlBtn.className='btn'; dlBtn.style.cssText='flex:1;justify-content:center;';
-    dlBtn.textContent='💾 Tekst';
+    dlBtn.className='fc-k';
+    dlBtn.innerHTML=plIcoon('bewaar')+'Tekst';
     dlBtn.onclick=()=>download(`rit-analyse-${plDatumLokaal()}.txt`,lines.join('\n'));
     const pdfBtn=document.createElement('button');
-    pdfBtn.className='btn'; pdfBtn.style.cssText='flex:1;justify-content:center;';
-    pdfBtn.textContent='📄 PDF';
+    pdfBtn.className='fc-k';
+    pdfBtn.innerHTML=plIcoon('rapport')+'PDF';
     pdfBtn.onclick=function(){exportAIReportPDF(this);};
     btnRow.appendChild(dlBtn); btnRow.appendChild(pdfBtn);
     aiContent.appendChild(btnRow);

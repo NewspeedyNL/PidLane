@@ -152,7 +152,7 @@ function checkStability(pid,val){
           : `✅ Data stabiel (${stabielN}/${act.length} PIDs) — AI analyse beschikbaar`,'ok');
         logToSheets('info','Data stabiel',{pidCount:activePIDs.size,stabiel:stabielN,timeout:timedOut});
         const c=document.getElementById('aiContent');
-        if(c&&c.querySelector('.ai-ph')) c.innerHTML=`<div class="ai-ph"><div class="pi">✅</div><p>Data stabiel en gevalideerd.<br><br>Druk op <strong>📊 AI Datalog</strong> voor een diepgaande analyse op basis van 20 seconden meting.<br>Of gebruik <strong>Snelle AI analyse</strong> voor directe momentopname.</p></div>`;
+        if(c&&c.querySelector('.ai-ph')) c.innerHTML='<div class="ai-ph">'+PLCheck.uitslag({ic:'vink', soort:'groen', tekst:'Data stabiel en gevalideerd.<br><br>Druk op <strong>AI Datalog</strong> voor een diepgaande analyse op basis van 20 seconden meting.<br>Of gebruik <strong>Snelle AI analyse</strong> voor directe momentopname.'})+'</div>';
       }
     }
   }

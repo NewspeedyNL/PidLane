@@ -1169,72 +1169,75 @@ function closeConnOv(){
       </div>
 
       <!-- DIAGNOSE -->
-      <div class="pane" id="pane-diag">
-        <div class="diag-pad" style="position:relative">
-          <button onclick="goHome()" title="Sluiten" aria-label="Sluiten" style="position:absolute;top:8px;right:10px;width:32px;height:32px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-size:15px;cursor:pointer;z-index:5">✕</button>
-          <div class="diag-step" id="dstep1">
-            <div class="diag-step-h"><div class="dsn active" id="dsn1">1</div><div><div class="dsh-title">Beschrijf het probleem</div><div class="dsh-sub">Wat is er precies mis?</div></div></div>
-            <textarea class="diag-ta" id="diagDesc" placeholder="Bijv: Motor stottert bij koud opstarten, tikkend geluid bij lage toerentallen..."></textarea>
-            <div class="chips" id="diagChips">
-              <div class="chip" onclick="tc(this)">Motor stottert</div>
-              <div class="chip" onclick="tc(this)">Ruw stationair</div>
-              <div class="chip" onclick="tc(this)">Moeilijk starten</div>
-              <div class="chip" onclick="tc(this)">Meer brandstof</div>
-              <div class="chip" onclick="tc(this)">Minder vermogen</div>
-              <div class="chip" onclick="tc(this)">Rook uitlaat</div>
-              <div class="chip" onclick="tc(this)">Olie verlies</div>
-              <div class="chip" onclick="tc(this)">Oververhitting</div>
-              <div class="chip" onclick="tc(this)">Trillingen</div>
-              <div class="chip" onclick="tc(this)">Tik geluid</div>
-              <div class="chip" onclick="tc(this)">Klik geluid</div>
-              <div class="chip" onclick="tc(this)">Motor lamp aan</div>
-              <div class="chip" onclick="tc(this)">ABS lamp aan</div>
-              <div class="chip" onclick="tc(this)">Inhouden / aarzelt</div>
-              <div class="chip" onclick="tc(this)">Slaat af</div>
-              <div class="chip" onclick="tc(this)">Start niet</div>
-              <div class="chip" onclick="tc(this)">Schakelt schokkerig</div>
-              <div class="chip" onclick="tc(this)">Slipt</div>
-              <div class="chip" onclick="tc(this)">Piepend geluid</div>
-              <div class="chip" onclick="tc(this)">Fluitend geluid</div>
-              <div class="chip" onclick="tc(this)">Stuur zwaar</div>
-              <div class="chip" onclick="tc(this)">Rem zacht / spons</div>
-              <div class="chip" onclick="tc(this)">Airco koelt niet</div>
-              <div class="chip" onclick="tc(this)">Benzinelucht</div>
-              <div class="chip" onclick="tc(this)">Koelvloeistof verlies</div>
-              <div class="chip" onclick="tc(this)">Zwarte rook</div>
-              <div class="chip" onclick="tc(this)">Blauwe rook</div>
-              <div class="chip" onclick="tc(this)">Witte rook</div>
-            </div>
-            <div style="margin-top:8px;font-size:11px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.5px">Wanneer?</div>
-            <div class="chips" id="diagWhen" style="margin-top:5px">
-              <div class="chip" onclick="tc(this)">Bij koud starten</div>
-              <div class="chip" onclick="tc(this)">Direct na start</div>
-              <div class="chip" onclick="tc(this)">Na opwarming</div>
-              <div class="chip" onclick="tc(this)">Bij stationair</div>
-              <div class="chip" onclick="tc(this)">Bij versnellen</div>
-              <div class="chip" onclick="tc(this)">Onder belasting</div>
-              <div class="chip" onclick="tc(this)">Bij remmen</div>
-              <div class="chip" onclick="tc(this)">Bij sturen</div>
-              <div class="chip" onclick="tc(this)">Na lang rijden</div>
-              <div class="chip" onclick="tc(this)">Altijd</div>
-              <div class="chip" onclick="tc(this)">Soms</div>
-            </div>
-            <div id="rdyMonteur" class="rdy-card off" style="margin-top:10px"><i data-ic="zender"></i><span>Verbind adapter om sensorstatus te laden</span></div>
-            <div style="margin-top:12px"><button class="btn pri" id="btnFindCauses" onclick="findCauses()">🔍 Zoek meest voorkomende oorzaken →</button></div>
+      <div class="pane" id="pane-diag"><div class="plc-ov g-vol kl-vol g-in"><div class="fc-doos">
+        <div class="fc-land laag g-weg" aria-hidden="true"></div>
+        <div class="cv-kop">
+          <div class="fc-ring klein" id="diagRing"><i data-ic="sleutel"></i></div>
+          <h2 class="cv-t">AI-Monteur</h2>
+          <div class="cv-sub">Beschrijft de klacht, vindt de oorzaak en bewijst dit via live PIDs.</div>
+        </div>
+        <div class="fc-blok" id="dstep1">
+          <div class="fc-bh"><div class="dsn active" id="dsn1">1</div><span>Beschrijf het probleem<small>Wat is er precies mis?</small></span></div>
+          <textarea class="diag-ta" id="diagDesc" aria-label="Beschrijf het probleem" placeholder="Bijv: Motor stottert bij koud opstarten, tikkend geluid bij lage toerentallen..."></textarea>
+          <div class="chips" id="diagChips">
+            <button type="button" class="chip" onclick="tc(this)">Motor stottert</button>
+            <button type="button" class="chip" onclick="tc(this)">Ruw stationair</button>
+            <button type="button" class="chip" onclick="tc(this)">Moeilijk starten</button>
+            <button type="button" class="chip" onclick="tc(this)">Meer brandstof</button>
+            <button type="button" class="chip" onclick="tc(this)">Minder vermogen</button>
+            <button type="button" class="chip" onclick="tc(this)">Rook uitlaat</button>
+            <button type="button" class="chip" onclick="tc(this)">Olie verlies</button>
+            <button type="button" class="chip" onclick="tc(this)">Oververhitting</button>
+            <button type="button" class="chip" onclick="tc(this)">Trillingen</button>
+            <button type="button" class="chip" onclick="tc(this)">Tik geluid</button>
+            <button type="button" class="chip" onclick="tc(this)">Klik geluid</button>
+            <button type="button" class="chip" onclick="tc(this)">Motor lamp aan</button>
+            <button type="button" class="chip" onclick="tc(this)">ABS lamp aan</button>
+            <button type="button" class="chip" onclick="tc(this)">Inhouden / aarzelt</button>
+            <button type="button" class="chip" onclick="tc(this)">Slaat af</button>
+            <button type="button" class="chip" onclick="tc(this)">Start niet</button>
+            <button type="button" class="chip" onclick="tc(this)">Schakelt schokkerig</button>
+            <button type="button" class="chip" onclick="tc(this)">Slipt</button>
+            <button type="button" class="chip" onclick="tc(this)">Piepend geluid</button>
+            <button type="button" class="chip" onclick="tc(this)">Fluitend geluid</button>
+            <button type="button" class="chip" onclick="tc(this)">Stuur zwaar</button>
+            <button type="button" class="chip" onclick="tc(this)">Rem zacht / spons</button>
+            <button type="button" class="chip" onclick="tc(this)">Airco koelt niet</button>
+            <button type="button" class="chip" onclick="tc(this)">Benzinelucht</button>
+            <button type="button" class="chip" onclick="tc(this)">Koelvloeistof verlies</button>
+            <button type="button" class="chip" onclick="tc(this)">Zwarte rook</button>
+            <button type="button" class="chip" onclick="tc(this)">Blauwe rook</button>
+            <button type="button" class="chip" onclick="tc(this)">Witte rook</button>
           </div>
-          <div class="diag-step" id="dstep2" style="display:none">
-            <div class="diag-step-h"><div class="dsn wait" id="dsn2">2</div><div><div class="dsh-title">Meest voorkomende oorzaken</div><div class="dsh-sub">Klik op een oorzaak om te verifiëren via live PIDs</div></div></div>
-            <div id="causesBox"></div>
-          </div>
-          <div class="diag-step" id="dstep3" style="display:none">
-            <div class="diag-step-h"><div class="dsn wait" id="dsn3">3</div><div><div class="dsh-title">PID Verificatie</div><div class="dsh-sub">Live sensorwaarden bewijzen of sluiten de oorzaak uit</div></div></div>
-            <div id="pidCheckBox"></div>
-            <div id="verdictBox"></div>
-            <div id="aiContentDiag" class="ai-scr"></div>
-            <div id="nextCauseBox"></div>
+          <div class="plc-keus-t">Wanneer?</div>
+          <div class="chips" id="diagWhen">
+            <button type="button" class="chip" onclick="tc(this)">Bij koud starten</button>
+            <button type="button" class="chip" onclick="tc(this)">Direct na start</button>
+            <button type="button" class="chip" onclick="tc(this)">Na opwarming</button>
+            <button type="button" class="chip" onclick="tc(this)">Bij stationair</button>
+            <button type="button" class="chip" onclick="tc(this)">Bij versnellen</button>
+            <button type="button" class="chip" onclick="tc(this)">Onder belasting</button>
+            <button type="button" class="chip" onclick="tc(this)">Bij remmen</button>
+            <button type="button" class="chip" onclick="tc(this)">Bij sturen</button>
+            <button type="button" class="chip" onclick="tc(this)">Na lang rijden</button>
+            <button type="button" class="chip" onclick="tc(this)">Altijd</button>
+            <button type="button" class="chip" onclick="tc(this)">Soms</button>
           </div>
         </div>
-      </div>
+        <div id="rdyMonteur" class="rdy-card off"><i data-ic="zender"></i><span>Verbind adapter om sensorstatus te laden</span></div>
+        <button type="button" class="fc-k hoofd" id="btnFindCauses" onclick="findCauses()">Zoek meest voorkomende oorzaken</button>
+        <div class="fc-blok" id="dstep2" style="display:none">
+          <div class="fc-bh"><div class="dsn wait" id="dsn2">2</div><span>Meest voorkomende oorzaken<small>Klik op een oorzaak om te verifiëren via live PIDs</small></span></div>
+          <div id="causesBox"></div>
+        </div>
+        <div class="fc-blok" id="dstep3" style="display:none">
+          <div class="fc-bh"><div class="dsn wait" id="dsn3">3</div><span>PID Verificatie<small>Live sensorwaarden bewijzen of sluiten de oorzaak uit</small></span></div>
+          <div id="verdictBox"></div>
+          <div id="pidCheckBox"></div>
+          <div id="aiContentDiag"></div>
+          <div id="nextCauseBox"></div>
+        </div>
+      </div></div></div>
 
       <!-- GRAPH -->
       <div class="pane" id="pane-graph">
@@ -1254,45 +1257,48 @@ function closeConnOv(){
       </div>
 
       <!-- DTC -->
-      <div class="pane" id="pane-dtc">
+      <div class="pane" id="pane-dtc"><div class="plc-ov g-vol kl-vol g-in"><div class="fc-doos">
+        <div class="fc-land laag g-weg" aria-hidden="true"></div>
+        <div class="cv-kop">
+          <div class="fc-ring klein" id="dtcRing"><i data-ic="lampje"></i></div>
+          <h2 class="cv-t">Foutcodes</h2>
+          <div class="cv-sub" id="dtcUitleg">Klik "Scan foutcodes en systemen" om te beginnen</div>
+        </div>
         <div id="rdyDtc" class="rdy-card off"><i data-ic="zender"></i><span>Verbind adapter om sensorstatus te laden</span></div>
-        <div class="toolbar">
           <!-- 15-10-2026, uit het gebruik: deze knop las alleen mode 03. Nu
                dezelfde check als "Check mijn auto" (PLFoutcodes): ook 07
                (in opbouw), 0A (permanent) en de keuringsstatus per systeem.
                Wissen loopt daar ook, met de poorten (motor uit, stilstand)
                en het antwoord van de ECU gelezen. scanDTC() blijft voor
                pidlane-onderdeel.js. -->
-          <button class="btn pri" onclick="PLFoutcodes.open();PLFoutcodes.scan()" id="bscan">🔍 Scan foutcodes en systemen</button>
-          <button class="btn danger" onclick="PLFoutcodes.open()" id="bclr" title="Wissen gaat via de volledige check: eerst uitlezen, dan pas wissen">🗑 Wis codes</button>
-          <button class="btn" onclick="exportReport()">💾 Exporteer</button>
+        <button type="button" class="fc-k hoofd" onclick="PLFoutcodes.open();PLFoutcodes.scan()" id="bscan">Scan foutcodes en systemen</button>
+        <div id="dtcList"></div>
+        <div class="fc-knoppen">
+          <button type="button" class="fc-k" onclick="exportReport()"><i data-ic="bewaar"></i>Exporteer</button>
+          <button type="button" class="fc-k gevaar" onclick="PLFoutcodes.open()" id="bclr" title="Wissen gaat via de volledige check: eerst uitlezen, dan pas wissen"><i data-ic="bak"></i>Wis codes</button>
         </div>
-        <div class="dtc-list" id="dtcList">
-          <div class="emp"><div class="ei">🔎</div><h3>Nog geen scan</h3><p>Klik "Scan foutcodes en systemen" om te beginnen</p></div>
-        </div>
-      </div>
+      </div></div></div>
 
-      <!-- FUEL -->
-      <div class="pane" id="pane-fuel">
-        <div style="background:linear-gradient(135deg,#fff7ed,#fff3e0);border:1px solid #fed7aa;border-radius:var(--r);padding:12px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start">
-          <div style="font-size:24px;flex-shrink:0">⛽</div>
-          <div><div style="font-size:13px;font-weight:700;color:var(--or);margin-bottom:2px">Brandstofbesparing Analyse</div>
-          <div style="font-size:12px;color:var(--tx2);line-height:1.5">Meet live of de motor optimaal rijdt. Goed onderhoud kan 5–20% besparen.</div></div>
+      <!-- FUEL: runFuelAnalysis() en renderFuelGauges() vullen de ring, de metingen en het advies -->
+      <div class="pane" id="pane-fuel"><div class="plc-ov g-vol kl-vol g-in"><div class="fc-doos">
+        <div class="fc-land laag g-weg" aria-hidden="true"></div>
+        <div class="cv-kop">
+          <div class="fc-ring klein" id="fuelRing"><i data-ic="brandstof"></i></div>
+          <h2 class="cv-t">Brandstofbesparing Analyse</h2>
+          <div class="cv-sub">Meet live of de motor optimaal rijdt. Goed onderhoud kan 5–20% besparen.</div>
         </div>
-        <div style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:10px;margin-bottom:10px;box-shadow:var(--ss)">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx3);margin-bottom:7px">Brandstofprijs & gebruik</div>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <div style="display:flex;align-items:center;gap:4px"><span style="font-size:12px;color:var(--tx2)">€</span><input id="fuelPrice" class="fuel-inp" type="number" step="0.01" value="2.05" min="0.5" max="5"><span style="font-size:12px;color:var(--tx2)">/liter</span></div>
-            <div style="display:flex;align-items:center;gap:4px"><input id="yearKm" class="fuel-inp" style="width:80px" type="number" step="1000" value="15000" min="1000" max="100000"><span style="font-size:12px;color:var(--tx2)">km/jaar</span></div>
+        <div class="fc-blok">
+          <div class="fc-bh"><div class="fc-s"><i data-ic="munt"></i></div>Brandstofprijs &amp; gebruik</div>
+          <div class="plc-twee">
+            <label class="kl-veld"><span>€ /liter</span><input id="fuelPrice" type="number" step="0.01" value="2.05" min="0.5" max="5"></label>
+            <label class="kl-veld"><span>km/jaar</span><input id="yearKm" type="number" step="1000" value="15000" min="1000" max="100000"></label>
           </div>
         </div>
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx3);margin-bottom:7px">Live brandstof-gerelateerde metingen</div>
-        <div class="fuel-gauge-grid" id="fuelGauges">
-          <div class="emp" style="grid-column:1/-1;padding:16px"><div class="ei" style="font-size:24px">📡</div><p style="font-size:12px">Verbind OBD2 voor live metingen</p></div>
-        </div>
-        <button class="btn pri" style="width:100%;padding:11px;margin-bottom:12px;font-size:13px" onclick="runFuelAnalysis()" id="btnFuel">⛽ Analyseer brandstofbesparing</button>
+        <button type="button" class="fc-k hoofd" onclick="runFuelAnalysis()" id="btnFuel">Analyseer brandstofbesparing</button>
+        <h3 class="fc-nu">Live brandstof-gerelateerde metingen</h3>
+        <div id="fuelGauges"><p class="kl-noot">Verbind OBD2 voor live metingen</p></div>
         <div id="fuelResults"></div>
-      </div>
+      </div></div></div>
 
       <!-- ══ KOOPCHECK PANE ══ (stijl Glas; koppen en knop vult setKoopMode()) -->
       <div class="pane" id="pane-koop"><div class="plc-ov g-vol kl-vol g-in"><div class="fc-doos">
@@ -1413,11 +1419,13 @@ function closeConnOv(){
       </div></div></div><!-- pane-koop -->
 
       <!-- AI RESULTAAT (midden) — AI-Monteur / Snelle AI renderen hier -->
-      <div class="pane" id="pane-ai">
-        <div class="ai-scr" id="aiContent">
-          <div class="ai-ph"><div class="pi">🔬</div><p>Verbind de OBD2 adapter en kies een analyse.<br><br><strong>🔧 AI-Monteur</strong> beschrijft de klacht, vindt de oorzaak en bewijst dit via live PIDs.</p></div>
-        </div>
-      </div>
+      <div class="pane" id="pane-ai"><div class="plc-ov g-vol kl-vol g-in"><div class="fc-doos">
+        <div class="fc-land laag g-weg" aria-hidden="true"></div>
+        <div id="aiContent"><div class="ai-ph"><div class="cv-kop">
+          <div class="fc-ring klein" aria-hidden="true"><i data-ic="loep"></i></div>
+          <div class="cv-sub">Verbind de OBD2 adapter en kies een analyse.<br><br><strong>AI-Monteur</strong> beschrijft de klacht, vindt de oorzaak en bewijst dit via live PIDs.</div>
+        </div></div></div>
+      </div></div></div>
 
     </div><!-- tb -->
     <div class="logbar" id="logbar"></div>
