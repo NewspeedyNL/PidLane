@@ -187,34 +187,22 @@ window.PLTotaal = (function () {
 // → CHK_CAT_ORDER verplaatst naar pidlane-data.js
 function pickOnderdelen(title, options){
   return new Promise(resolve=>{
-    const ov=document.createElement('div');
-    ov.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px';
-    const rows=options.map(o=>`
-      <label style="display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--bd);border-radius:9px;margin-bottom:6px;cursor:pointer">
-        <input type="checkbox" data-k="${o.key}" checked style="width:18px;height:18px;accent-color:var(--bl)">
-        <span style="font-size:18px;width:22px;text-align:center">${o.icon||'•'}</span>
-        <span style="flex:1;font-size:14px;font-weight:600">${o.label}</span>
-        ${o.sub?`<span style="font-size:12px;color:var(--tx3)">${o.sub}</span>`:''}
-      </label>`).join('');
-    ov.innerHTML=`<div style="background:var(--sur);border:1px solid var(--bd);border-radius:14px;padding:18px;max-width:360px;width:100%;max-height:86vh;overflow:auto">
-      <div style="font-weight:800;font-size:15px;margin-bottom:4px">${title}</div>
-      <div style="font-size:12px;color:var(--tx3);margin-bottom:12px">Laat alles aan voor een complete analyse, of kies zelf de onderdelen.</div>
-      <div style="display:flex;gap:8px;margin-bottom:10px">
-        <button id="poAll" class="mbtn s" style="flex:1;font-size:12px;padding:6px">Alles aan</button>
-        <button id="poNone" class="mbtn s" style="flex:1;font-size:12px;padding:6px">Alles uit</button>
-      </div>
-      <div id="poList">${rows}</div>
-      <div style="display:flex;gap:8px;margin-top:12px">
-        <button id="poCancel" class="mbtn s" style="flex:1">Annuleren</button>
-        <button id="poRun" class="mbtn p" style="flex:2">▶ Uitvoeren</button>
-      </div>
-    </div>`;
+    // De ring telt mee wat aanstaat; de rand is het deel van het geheel.
+    const C=PLCheck, ov=C.ov(document.createElement('div')); ov.classList.add('plc-boven');
+    ov.innerHTML=C.pagina(
+      C.kop({ getal:options.length, eenheid:'van '+options.length, deel:100, titel:title, tekst:'Laat alles aan voor een complete analyse, of kies zelf de onderdelen.' })+
+      '<div id="poList" class="fc-blok kl-vinken">'+options.map(o=>'<label class="fc-vink"><input type="checkbox" data-k="'+C.esc(o.key)+'" checked><span>'+C.esc(o.label)+(o.sub?'<small>'+C.esc(o.sub)+'</small>':'')+'</span></label>').join('')+'</div>'+
+      '<div class="fc-knoppen"><button type="button" class="fc-k" id="poAll">Alles aan</button><button type="button" class="fc-k" id="poNone">Alles uit</button></div>'+
+      '<button type="button" class="fc-k hoofd" id="poRun">Uitvoeren</button>'+
+      '<button type="button" class="fc-k" id="poCancel">Annuleren</button>');
+    ov.style.display='flex';
     document.body.appendChild(ov);
     const boxes=()=>[...ov.querySelectorAll('input[type=checkbox]')];
     const runBtn=ov.querySelector('#poRun');
     const sync=()=>{ const n=boxes().filter(b=>b.checked).length;
       runBtn.disabled=(n===0);
-      runBtn.textContent = n===0?'Kies minstens 1' : (n===options.length?'▶ Compleet uitvoeren':`▶ Uitvoeren (${n})`);
+      runBtn.textContent = n===0?'Kies minstens 1' : (n===options.length?'Compleet uitvoeren':`Uitvoeren (${n})`);
+      const ring=ov.querySelector('.fc-ring'); ring.querySelector('b').textContent=n; ring.style.setProperty('--g-deel', Math.round(n/options.length*100)+'%');
     };
     boxes().forEach(b=>b.onchange=sync);
     ov.querySelector('#poAll').onclick=()=>{boxes().forEach(b=>b.checked=true);sync();};
@@ -222,7 +210,6 @@ function pickOnderdelen(title, options){
     const close=v=>{ ov.remove(); resolve(v); };
     ov.querySelector('#poCancel').onclick=()=>close(null);
     runBtn.onclick=()=>close(boxes().filter(b=>b.checked).map(b=>b.dataset.k));
-    ov.onclick=e=>{ if(e.target===ov) close(null); };
     sync();
   });
 }

@@ -534,7 +534,7 @@ function renderReadinessCard(elId, profile){
   // Niet verbonden
   if(!connected && !demoMode){
     el.className = 'rdy-card off';
-    el.innerHTML = '📡 Verbind adapter om sensorstatus te laden';
+    el.innerHTML = plIcoon('zender') + '<span>Verbind adapter om sensorstatus te laden</span>';
     return;
   }
 
@@ -562,22 +562,16 @@ function renderReadinessCard(elId, profile){
   // Motortype badge
   const bf = (vehicleInfo?.brandstof || '').toLowerCase();
   let motorBadge = '';
-  if(bf.includes('hybr')) motorBadge = ' 🔋 hybride';
-  else if(bf.includes('elektr')) motorBadge = ' ⚡ elektrisch';
-  else if(bf.includes('diesel')) motorBadge = ' 🛢 diesel';
+  if(bf.includes('hybr')) motorBadge = ' · hybride';
+  else if(bf.includes('elektr')) motorBadge = ' · elektrisch';
+  else if(bf.includes('diesel')) motorBadge = ' · diesel';
 
   const cls = demoMode ? 'ok' : pct >= 80 ? 'ok' : pct >= 50 ? 'warn' : 'bad';
-  const barColor = cls === 'ok' ? 'var(--gn)' : cls === 'warn' ? 'var(--or)' : 'var(--rd)';
-  const icon = cls === 'ok' ? '✅' : cls === 'warn' ? '⚠️' : '🔴';
-
   el.className = 'rdy-card ' + cls;
   el.innerHTML = `
-    <div class="rdy-row">
-      <span style="font-weight:700">${icon} ${demoMode ? 'Demo' : beschikbaar + ' van ' + pidList.length} PIDs beschikbaar${motorBadge}</span>
-      <span class="rdy-badge">${pct}%</span>
-    </div>
-    <div class="rdy-bar"><div class="rdy-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
-    ${ontbreekt > 0 && !demoMode ? `<div style="font-size:12px;color:var(--tx2)">⚠ ${ontbreekt} sensor(en) niet gevonden op dit voertuig</div>` : ''}`;
+    <div class="rdy-row"><b>${demoMode ? 'Demo' : beschikbaar + ' van ' + pidList.length} PIDs beschikbaar${motorBadge}</b><span class="rdy-badge">${pct}%</span></div>
+    <div class="rdy-bar"><div class="rdy-bar-fill" style="width:${pct}%"></div></div>
+    ${ontbreekt > 0 && !demoMode ? `<small>${ontbreekt} sensor(en) niet gevonden op dit voertuig</small>` : ''}`;
 }
 
 // Roep readiness bij tab-wissel aan
@@ -592,10 +586,10 @@ function refreshAllReadiness(){
 // Basic system check: toon hoeveel tests er voor deze auto beschikbaar zijn.
 function renderBasicReadiness(){
   const el=document.getElementById('rdyBasic'); if(!el) return;
-  if(!connected && !demoMode){ el.className='rdy-card off'; el.innerHTML='📡 Verbind adapter om te starten'; return; }
+  if(!connected && !demoMode){ el.className='rdy-card off'; el.innerHTML=plIcoon('zender')+'<span>Verbind adapter om te starten</span>'; return; }
   let list=[]; try{ list=bscBuildList(); }catch(e){ console.warn('bscBuildList mislukt:', e); }
   const et=(typeof detectEngineType==='function')?detectEngineType():'benzine';
-  if(!list.length){ el.className='rdy-card warn'; el.innerHTML='⚠ Geen geschikte sensoren gevonden — voer eerst een PID-scan uit'; return; }
+  if(!list.length){ el.className='rdy-card warn'; el.innerHTML=plIcoon('lampje')+'<span>Geen geschikte sensoren gevonden — voer eerst een PID-scan uit</span>'; return; }
   el.className='rdy-card ok';
-  el.innerHTML=`✅ ${list.length} tests klaar voor <b>${et}</b> — sensoren worden automatisch gekozen`;
+  el.innerHTML=plIcoon('vink')+`<span>${list.length} tests klaar voor <b>${et}</b> — sensoren worden automatisch gekozen</span>`;
 }

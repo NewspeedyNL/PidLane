@@ -675,21 +675,11 @@ function setKoopMode(mode){
 
 // Losse Proefrit-mode (vanaf welkomstscherm): vraag 2 of 10 min, dan rijden
 function openProefritKeuze(){
-  let m=document.getElementById('proefritKeuzeModal');
-  if(!m){
-    m=document.createElement('div'); m.id='proefritKeuzeModal';
-    m.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:24px';
-    m.onclick=(e)=>{ if(e.target.id==='proefritKeuzeModal'){ m.style.display='none'; try{ goHome(); }catch(err){ /* stil: element kan al weg zijn */ } } };
-    m.innerHTML='<div style="background:var(--sur);border:1px solid var(--bd);border-radius:14px;padding:20px;max-width:320px;width:100%">'+
-      '<div style="font-weight:800;font-size:15px;margin-bottom:4px;text-align:center">Proefrit Analyse</div>'+
-      '<div style="font-size:12px;color:var(--tx3);margin-bottom:14px;text-align:center">Hoe lang wil je rijden? Beide meten puur de techniek onder belasting — geen rijgedrag.</div>'+
-      '<div style="display:flex;flex-direction:column;gap:8px">'+
-      '<button onclick="proefritKeuzeStart(\'2min\')" style="padding:12px;border-radius:9px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;text-align:left">⚡ 2 minuten<div style="font-size:12px;color:var(--tx3);font-weight:400;margin-top:2px">Snelle technische indruk</div></button>'+
-      '<button onclick="proefritKeuzeStart(\'10min\')" style="padding:12px;border-radius:9px;border:none;background:#00b4cc;color:#fff;font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;text-align:left">🚗 10 minuten<div style="font-size:12px;color:rgba(255,255,255,.75);font-weight:400;margin-top:2px">Volledig beeld onder echte belasting</div></button>'+
-      '</div></div>';
-    document.body.appendChild(m);
-  }
-  m.style.display='flex';
+  const C=PLCheck;
+  C.venster('proefritKeuzeModal', C.keuzes({ ic:'route', titel:'Proefrit Analyse', sluit:"closeExtraDash('proefritKeuzeModal')", tekst:'Hoe lang wil je rijden? Beide meten puur de techniek onder belasting — geen rijgedrag.' }, [
+    [C.ic('klok'), '2 minuten', 'Snelle technische indruk', "proefritKeuzeStart('2min')"],
+    [C.ic('auto'), '10 minuten', 'Volledig beeld onder echte belasting', "proefritKeuzeStart('10min')"],
+  ]));
 }
 function proefritKeuzeStart(d){
   document.getElementById('proefritKeuzeModal').style.display='none';
@@ -697,24 +687,14 @@ function proefritKeuzeStart(d){
   openRitAnalyse(d);
 }
 function openKoopKeuze(){
-  let m=document.getElementById('koopKeuzeModal');
-  if(!m){
-    m=document.createElement('div'); m.id='koopKeuzeModal';
-    m.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:24px';
-    m.onclick=(e)=>{ if(e.target.id==='koopKeuzeModal') m.style.display='none'; };
-    m.innerHTML='<div style="background:var(--sur);border:1px solid var(--bd);border-radius:14px;padding:20px;max-width:340px;width:100%">'+
-      '<div style="font-weight:800;font-size:15px;margin-bottom:4px;text-align:center">Koop / Verkoop-check</div>'+
-      '<div style="font-size:12px;color:var(--tx3);margin-bottom:14px;text-align:center">Kies je rol — dezelfde check, juiste invalshoek (waarde, staat en historie).</div>'+
-      '<div style="display:flex;flex-direction:column;gap:8px">'+
-      '<button onclick="koopKeuzeStart(\'koop\')" style="padding:11px;border-radius:9px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;text-align:left">🛒 Auto kopen<div style="font-size:12px;color:var(--tx3);font-weight:400;margin-top:2px">Historie + staat + koopadvies</div></button>'+
-      '<button onclick="koopKeuzeStart(\'verkoop\')" style="padding:11px;border-radius:9px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;text-align:left">🏷️ Verkopen / inruil<div style="font-size:12px;color:var(--tx3);font-weight:400;margin-top:2px">Wat is hij waard — deelbaar rapport</div></button>'+
-      '<button onclick="koopKeuzeStart(\'inkoop\')" style="padding:11px;border-radius:9px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;text-align:left">🏢 Inkoop (handelaar)<div style="font-size:12px;color:var(--tx3);font-weight:400;margin-top:2px">Opknapkosten + veilige inkoopprijs</div></button>'+
-      '<button onclick="koopKeuzeStart(\'lease\')" style="padding:11px;border-radius:9px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;text-align:left">🚘 Lease-teruggave<div style="font-size:12px;color:var(--tx3);font-weight:400;margin-top:2px">Voorkom naheffingen bij inlevering</div></button>'+
-      '<button onclick="koopKeuzeStart(\'occasion\')" style="padding:11px;border-radius:9px;border:none;background:#00b4cc;color:#fff;font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;text-align:left">📄 Occasion-rapport<div style="font-size:12px;color:rgba(255,255,255,.75);font-weight:400;margin-top:2px">Professioneel inspectierapport, deelbaar</div></button>'+
-      '</div></div>';
-    document.body.appendChild(m);
-  }
-  m.style.display='flex';
+  const C=PLCheck;
+  C.venster('koopKeuzeModal', C.keuzes({ ic:'label', titel:'Koop / Verkoop-check', sluit:"document.getElementById('koopKeuzeModal').style.display='none'", tekst:'Kies je rol — dezelfde check, juiste invalshoek (waarde, staat en historie).' }, [
+    [C.ic('auto'), 'Auto kopen', 'Historie + staat + koopadvies', "koopKeuzeStart('koop')"],
+    [C.ic('label'), 'Verkopen / inruil', 'Wat is hij waard — deelbaar rapport', "koopKeuzeStart('verkoop')"],
+    [C.ic('munt'), 'Inkoop (handelaar)', 'Opknapkosten + veilige inkoopprijs', "koopKeuzeStart('inkoop')"],
+    [C.ic('sleuteltje'), 'Lease-teruggave', 'Voorkom naheffingen bij inlevering', "koopKeuzeStart('lease')"],
+    [C.ic('rapport'), 'Occasion-rapport', 'Professioneel inspectierapport, deelbaar', "koopKeuzeStart('occasion')"],
+  ]));
 }
 function koopKeuzeStart(mode){ const m=document.getElementById('koopKeuzeModal'); if(m) m.style.display='none'; startChoice(mode); }
 /* De seizoenscheck is sinds 23-11-2026 alleen de wintercheck: de aircocheck
@@ -1144,24 +1124,16 @@ function koopProefritKlaar(samenvatting){
   if(el) el.style.display='block';
 }
 function showBandenInfo(){
-  let m=document.getElementById('bandenInfoModal');
-  if(!m){
-    m=document.createElement('div'); m.id='bandenInfoModal';
-    m.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:18px';
-    m.onclick=(e)=>{ if(e.target.id==='bandenInfoModal') m.style.display='none'; };
-    m.innerHTML='<div style="background:var(--sur);border:1px solid var(--bd);border-radius:14px;max-width:380px;width:100%;overflow:hidden">'+
-      '<div style="padding:14px 16px 10px"><div style="font-weight:800;font-size:15px;margin-bottom:3px">🛞 De 1-euro bandentest</div>'+
-      '<div style="font-size:12px;color:var(--tx2);line-height:1.5">Steek een euromunt rechtop in de groef van de band. De gouden rand is ongeveer 3&nbsp;mm — de wettelijke minimum profieldiepte is 1,6&nbsp;mm, maar onder 3&nbsp;mm neemt de grip op nat wegdek snel af.</div></div>'+
-      '<img src="banden-euromunt.webp" loading="lazy" width="900" height="600" style="width:100%;height:auto;display:block" alt="1-euro bandentest">'+
-      '<div style="padding:12px 16px 14px;font-size:12px;color:var(--tx2);line-height:1.6">'+
-      '<div><b style="color:var(--rd)">Gouden gedeelte zichtbaar</b> → profiel te laag, banden vervangen.</div>'+
-      '<div style="margin-top:4px"><b style="color:var(--gn)">Gouden rand verdwijnt in de groef</b> → profiel nog voldoende.</div>'+
-      '<button id="bandenInfoClose" style="width:100%;margin-top:12px;padding:10px;border-radius:8px;border:none;background:var(--bl);color:#fff;font-family:var(--f);font-size:13px;font-weight:700;cursor:pointer">Begrepen</button>'+
-      '</div></div>';
-    document.body.appendChild(m);
-    document.getElementById('bandenInfoClose').addEventListener('click',()=>{ m.style.display='none'; });
-  }
-  m.style.display='flex';
+  const C=PLCheck, dicht="document.getElementById('bandenInfoModal').style.display='none'";
+  C.venster('bandenInfoModal', C.pagina(
+    C.kop({ ic:'band', titel:'De 1-euro bandentest', sluit:dicht, tekst:'Steek een euromunt rechtop in de groef van de band.' })+
+    '<img class="plc-foto" src="banden-euromunt.webp" loading="lazy" width="900" height="600" alt="1-euro bandentest">'+
+    C.regels([
+      [C.ic('lampje'), 'Gouden gedeelte zichtbaar', 'profiel te laag, banden vervangen.', 'rood'],
+      [C.ic('vink'), 'Gouden rand verdwijnt in de groef', 'profiel nog voldoende.', 'groen'],
+    ])+
+    C.tip('De gouden rand is ongeveer 3&nbsp;mm — de wettelijke minimum profieldiepte is 1,6&nbsp;mm, maar onder 3&nbsp;mm neemt de grip op nat wegdek snel af.')+
+    C.knop('Begrepen', dicht)));
 }
 
 // ═══ ONDERHOUD / EV / LANGE RIT MODES ═══

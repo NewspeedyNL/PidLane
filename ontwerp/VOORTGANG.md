@@ -27,6 +27,7 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Aanmelden, akkoord, wachtwoord vergeten/nieuw, e-mail bevestigen (`_scherm()` in `pidlane-klant.js`) | om, goedgekeurd |
 | Mijn tokens, kopen, trakteren, resetten, verwijderen, kosten (`pidlane-credits.js`), vriend (`pidlane-vriend.js`) | om |
 | Checkpagina's via `PLCheck` (`pidlane-checkopmaak.js`): Onderhoud, Accu, Klaar voor vertrek, Wintercheck, Diensten | om |
+| Rit-analyse (`pidlane-rit.js`), fasekeuze, keuzevensters proefrit/koop/bandentest (`PLCheck.keuzes`, `.venster`) | om |
 | Overige vensters | nog niet |
 | Grafiek | nog niet, als laatste |
 | Overzicht, Slim, Visueel, Hyperlane, sensorpaneel, weergaverij, pip, rijmodus | **gaat niet mee** |

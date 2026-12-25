@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 13: de rit-analyse en de keuzevensters
+ ═════════════════════════════════════════════════════
+   • Rit-analyse: de tijd in een grote ring op de weg, één boog per fase, groen of oranje na de analyse
+   • Keuze van fases, proefrit, koop/verkoop, ritrapport en de 1-euro bandentest in dezelfde stijl
+   • De kaart met beschikbare sensoren volgt mee, overal waar hij staat
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 12: het verbinden zelf
  ═════════════════════════════════════════════════════
    • Tijdens het verbinden: de ring op de weg loopt per stap vol, in plaats van een leeg scherm

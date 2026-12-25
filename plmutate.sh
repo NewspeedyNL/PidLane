@@ -3105,6 +3105,8 @@ MUTATIES=(
 "public/pidlane-rit.js@@              staat:status[i] ? status[i] : (actief && i===idx ? 'bezig' : 'wacht') };@@              staat:status[i] ? status[i] : (i<=idx ? 'ok' : 'wacht') };@@test-ritring.js@@de rit-analyse toont een fase als in orde voordat ze geanalyseerd is"
 "public/pidlane-rit.js@@  const t=Math.max(0, Math.min(tot, sec||0));@@  const t=Math.max(0, sec||0);@@test-ritring.js@@de klok van de rit-analyse loopt na afloop door voorbij het totaal"
 "public/pidlane-checkopmaak.js@@  el.className='plc-ov g-vol kl-vol';@@  el.className='pl-check';@@test-checkopmaak.js@@de checkpagina's krijgen de klasse van de knop Check mijn auto en worden een knop"
+"public/pidlane-rit.js@@let:['oranje','afwijking']@@let:['groen','in orde']@@test-ritring.js@@een fase met een afwijking staat als in orde in de rit-analyse"
+"public/pidlane-totalcheck.js@@ring.querySelector('b').textContent=n;@@@@bproef-checkpaginas.js@@de ring van de fasekeuze telt niet mee met de vinkjes"
 "public/pidlane-stijl.css@@.topbar { visibility:hidden; }@@.topbar { visibility:visible; }@@bproef-checkpaginas.js@@de bovenbalk van Live ligt weer over het kruisje van een checkpagina"
 "public/pidlane-stijl.css@@.plc-ov:has([data-go=\"nee\"]) .fc-ring@@.plc-ov:has([data-go=\"no\"]) .fc-ring@@bproef-checkpaginas.js@@een no-go voor een lange rit kleurt de ring niet rood"
 "public/pidlane-checkopmaak.js@@/^no/i.test(go[1]) ? 'nee' : 'ja'@@'ja'@@test-checkopmaak.js@@de AI zegt NO-GO voor een lange rit en de ring wordt groen"

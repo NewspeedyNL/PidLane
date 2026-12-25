@@ -93,7 +93,21 @@ function antwoord(tekst){
     return '<section'+(go ? ' data-go="'+(/^no/i.test(go[1]) ? 'nee' : 'ja')+'"' : '')+'>'+(x.kop ? '<h3>'+esc(x.kop)+'</h3>' : '')+'<p>'+esc(t)+'</p></section>';
   }).join('')+'</div>';
 }
+/* Een keuzevenster: ring, titel, uitleg en één regel per keuze.
+   keuzes = [[icoon, titel, uitleg, onclick], …]. */
+function keuzes(o, lijst){
+  return pagina(kop(o)+'<div class="fc-rijen">'+lijst.map(function(k){
+    return '<button type="button" class="fc-rij" onclick="'+esc(k[3])+'"><div class="fc-s">'+k[0]+'</div><span>'+esc(k[1])+'<small>'+esc(k[2])+'</small></span>'+ic('verder')+'</button>';
+  }).join('')+'</div>');
+}
+/* Een los venster boven de rest (de modal-band); één keer gemaakt, daarna hergebruikt. */
+function venster(id, html){
+  let m=document.getElementById(id);
+  if(!m){ m=ov(document.createElement('div')); m.classList.add('plc-boven'); m.id=id; document.body.appendChild(m); m.innerHTML=html; }
+  m.style.display='flex'; m.scrollTop=0;
+  return m;
+}
 function pagina(binnen){ return '<div class="fc-doos">'+binnen+'</div>'; }
 
-window.PLCheck = { esc:esc, ic:ic, ov:ov, kop:kop, kaart:kaart, tip:tip, knop:knop, stappen:stappen, regels:regels, veld:veld, keus:keus, zetKeus:zetKeus, stand:stand, antwoord:antwoord, pagina:pagina };
+window.PLCheck = { esc:esc, ic:ic, ov:ov, kop:kop, kaart:kaart, tip:tip, knop:knop, stappen:stappen, regels:regels, veld:veld, keus:keus, zetKeus:zetKeus, stand:stand, antwoord:antwoord, keuzes:keuzes, venster:venster, pagina:pagina };
 })();

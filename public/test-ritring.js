@@ -17,7 +17,7 @@ const src = fs.readFileSync(path.join(__dirname, 'pidlane-rit.js'), 'utf8');
 function knip(kop){ const a = src.indexOf(kop); if (a < 0) { console.log('  FOUT  "' + kop + '" niet gevonden — deze test toetst niets meer'); process.exit(1); } return src.slice(a, src.indexOf('\n}\n', a) + 3); }
 const c = { Math, String, Object, Array };
 vm.createContext(c);
-vm.runInContext(knip('function ritRingModel(') + knip('function ritRingHtml('), c);
+vm.runInContext(knip('function ritRingModel(') + knip('function ritRingHtml(') + knip('function ritFasenHtml('), c);
 const F = [{ naam: 'Motor', icon: '⚡', duur: 120 }, { naam: 'Brandstof', icon: '⛽', duur: 120 }, { naam: 'Temp', icon: '🌡️', duur: 60 }];
 
 let m = c.ritRingModel(F, 0, 0, {}, false);
@@ -28,8 +28,10 @@ ok(m.seg[0].staat === 'ok' && m.seg[1].staat === 'bezig' && m.seg[2].staat === '
 ok(c.ritRingModel(F, 150, 1, {}, true).seg[0].staat === 'wacht', 'een fase die nog niet geanalyseerd is telt niet als in orde');
 m = c.ritRingModel(F, 999, 2, { 0: 'ok', 1: 'let', 2: 'ok' }, false);
 ok(m.frac === 1 && m.tijd === '5:00' && m.klaar === 3 && m.seg[1].staat === 'let', 'na afloop: begrensd op het totaal, afwijking blijft zichtbaar', m);
-const h = c.ritRingHtml(c.ritRingModel(F.concat([{ naam: '<img onerror=x>', icon: '!', duur: 10 }]), 60, 0, {}, true));
+const mm = c.ritRingModel(F.concat([{ naam: '<img onerror=x>', ic: 'auto', duur: 10 }]), 60, 0, {}, true), h = c.ritRingHtml(mm);
 ok((h.match(/class="rit-seg /g) || []).length === 4 && /rit-voortgang/.test(h) && />1:00</.test(h), 'één segment per fase, de voortgang erover, de tijd in het midden');
-ok(!/<img/.test(h), 'namen worden ontsnapt');
+const fh = c.ritFasenHtml(mm);
+ok(!/<img/.test(fh) && (fh.match(/data-staat=/g) || []).length === 4, 'één regel per fase, namen worden ontsnapt');
+ok(/groen/.test(c.ritFasenHtml(m)) && /oranje/.test(c.ritFasenHtml(m)) && /afwijking/.test(c.ritFasenHtml(m)), 'een afwijking staat er oranje en in woorden');
 console.log('\n' + (fouten ? fouten + ' van ' + n + ' FOUT' : 'Alle ' + n + ' goed'));
 process.exit(fouten ? 1 : 0);

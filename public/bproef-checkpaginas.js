@@ -51,6 +51,20 @@ function toets(naam, waar, uitleg) {
     await app.ev(`climateRenderResult({ eindCoolant: 70, tijd88: null, voltKoud: 11.7, accu: 'zwak', oordeel: 'Thermostaat blijft open', kleur: 'rood' }, ''); 'ok'`);
     toets('wintercheck, thermostaat fout: rood', (await kleur('climateDash')) === 'rood');
     await past('climateDash');
+    await uit('climateDash');
+
+    console.log('\n3. Rit-analyse, fasekeuze en keuzevensters (25-12-2026)');
+    await app.ev(`openRitAnalyse('10min'); ritFaseStatus = { 0: 'ok', 1: 'let' }; ritRingBij(); 'ok'`);
+    toets('rit-analyse: het kruisje is vrij', await raak('ritDash'));
+    toets('elke fase een regel, de afwijking in woorden', await app.ev(`(function(){ var r = document.querySelectorAll('#ritFasen .rit-fase'); return r.length === RIT_FASEN.length && /afwijking/.test(r[1].textContent) && !/afwijking/.test(r[0].textContent); })()`));
+    await past('ritDash'); await uit('ritDash');
+    const keuze = await app.ev(`(async function(){ var p = pickOnderdelen('Welke fases?', [{ key: 'a', label: 'A' }, { key: 'b', label: 'B', sub: '2 min' }, { key: 'c', label: 'C' }, { key: 'd', label: 'D' }]);
+      var ov = document.querySelector('#poList').closest('.plc-ov'); ov.querySelector('[data-k="b"]').click(); var r = ov.querySelector('.fc-ring');
+      var stand = r.querySelector('b').textContent + ' ' + r.style.getPropertyValue('--g-deel'); ov.querySelector('#poRun').click(); return stand + ' ' + (await p).join(''); })()`, { await: true });
+    toets('fasekeuze: de ring telt mee en alleen het gekozene gaat door', keuze === '3 75% acd', keuze);
+    for (const [open, id] of [['openProefritKeuze()', 'proefritKeuzeModal'], ['openKoopKeuze()', 'koopKeuzeModal'], ['showBandenInfo()', 'bandenInfoModal'], ['showRitFocusModal()', 'ritFocusModal']]) {
+      await app.ev(open + "; 'ok'"); if (id !== 'ritFocusModal') toets(id + ': het kruisje is vrij', await raak(id)); await past(id); await uit(id);
+    }
     toets('geen JS-fouten', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
   } finally { await app.stop(); }
   console.log('\nbproef-checkpaginas: ' + (fouten ? fouten + ' FOUT' : 'goed'));

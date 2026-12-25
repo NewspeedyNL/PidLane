@@ -507,6 +507,30 @@ html.dark .kl-vol { color-scheme:dark; }
 .kl-vol:has(> .fc-doos > .kl-meld[data-s="bezig"]) .fc-ring { --g-k:var(--g-schijfink); --g-kv:var(--g-schijfv); } .kl-vol:has(> .fc-doos > .kl-meld[data-s="bezig"]) .fc-ring::after { border-color:var(--g-streep) transparent transparent; animation:plFcDraai 1.6s linear infinite; }
 @media (prefers-reduced-motion:reduce) { .kl-vol .fc-ring::after { animation:none!important; } }
 
+.plc-ov.plc-boven { z-index:var(--z-modal); } .plc-ov .plc-foto { display:block; width:100%; height:auto; margin-bottom:var(--g-a3); border-radius:var(--g-h3); } .plc-ov .fc-vink small { display:block; margin-top:2px; color:var(--g-ink2); font-size:var(--g-t2); } .plc-ov .fc-knoppen { margin-bottom:var(--g-a1); }
+
+/* Zijn de sensoren er voor deze analyse? (renderReadinessCard, pidlane-uihelpers.js) */
+.rdy-card { --g-k:var(--g-goed); display:flex; flex-wrap:wrap; align-items:center; gap:6px var(--g-a3); margin-bottom:var(--g-a3); padding:var(--g-a3) 14px; border-radius:var(--g-h3); background:var(--g-glas); color:var(--g-ink); font:500 var(--g-t2)/1.35 var(--g-letter); }
+.rdy-card.warn { --g-k:var(--g-let); } .rdy-card.bad { --g-k:var(--g-fout); } .rdy-card.off { --g-k:var(--g-ink2); color:var(--g-ink2); }
+.rdy-card > span { flex:1; min-width:0; } .rdy-card .g-ic { width:22px; height:22px; color:var(--g-k); } .rdy-card small { color:var(--g-ink2); font-size:var(--g-t2); }
+.rdy-row { display:flex; flex:1 1 100%; align-items:center; justify-content:space-between; gap:var(--g-a2); } .rdy-badge { color:var(--g-k); font-weight:700; } .rdy-bar { flex:1 1 100%; height:6px; border-radius:3px; background:var(--g-lijn); overflow:hidden; } .rdy-bar-fill { height:100%; border-radius:3px; background:var(--g-k); transition:width .4s; }
+
+/* ══ RIT-ANALYSE (#ritDash, pidlane-rit.js) ══
+   De ring heeft één boog per fase; de tijd in het midden is de rit zelf. */
+.rit-ov .fc-land { --g-hor:calc(var(--pl-sat) + 300px); } .rit-ov .cv-t { margin-block-end:0; }
+.rit-min { min-height:var(--g-raak); margin-left:auto; padding:0 var(--g-a4); border:0; border-radius:var(--g-hvol); background:var(--g-beeldstil); color:var(--g-beeldink); font:600 var(--g-t2) var(--g-letter); cursor:pointer; }
+.rit-ring-svg { display:block; width:min(66vw,250px); height:auto; margin:0 auto 10px; border-radius:50%; background:radial-gradient(closest-side,var(--g-beeldstil) 86%,transparent 87%); }
+.rit-seg, .rit-voortgang { fill:none; stroke-linecap:round; } .rit-seg { stroke:var(--g-streep); stroke-width:12; } .rit-seg-ok { stroke:var(--g-beeldgoed); } .rit-seg-let { stroke:var(--g-beeldlet); } .rit-seg-bezig { stroke:var(--g-schijfink); animation:rit-adem 1.6s ease-in-out infinite; } .rit-voortgang { stroke:var(--g-beeldink); stroke-width:4; }
+@keyframes rit-adem { 50% { opacity:.55; } }
+.rit-tijd { fill:var(--g-beeldink); font:700 48px var(--g-letter); font-variant-numeric:tabular-nums; } .rit-tot { fill:var(--g-beeldink2); font:600 15px var(--g-letter); }
+.rit-ov .rit-nu { gap:2px; } .rit-nu b { font-size:var(--g-t4); font-weight:700; line-height:1.2; } .rit-nu span { color:var(--g-ink2); font-size:var(--g-t2); line-height:1.4; } .rit-ov .rit-nu > small { margin:0; color:var(--g-schijfink); font-size:var(--g-t1); font-weight:700; }
+.rit-ov .fc-k.gevaar { min-height:60px; margin-bottom:var(--g-a3); font-size:18px; }
+.rit-ov .rit-fase { min-height:56px; cursor:default; } .rit-ov .rit-fase .fc-s { width:40px; height:40px; } .rit-ov .rit-fase .g-ic, .rit-kaart .g-ic { width:22px; height:22px; } .rit-fase > b { color:var(--g-k,var(--g-ink2)); font-size:var(--g-t2); font-weight:600; } .rit-fase[data-staat="bezig"] .fc-s { background:var(--g-schijf); color:var(--g-beeldink); } .rit-fase[data-staat="wacht"] > span { color:var(--g-ink2); }
+.rit-ov .rit-kaart { gap:var(--g-a2); } .rit-ov .rit-kaart-oordeel { color:var(--g-goed); font-size:var(--g-t2); font-weight:700; } .rit-ov .rit-kaart.let .rit-kaart-oordeel { color:var(--g-let); }
+.rit-waarde { display:flex; align-items:baseline; justify-content:space-between; gap:var(--g-a3); padding:7px 0; border-top:1px solid var(--g-rand); font-size:var(--g-t2); line-height:1.3; } .rit-waarde span { min-width:0; color:var(--g-ink2); } .rit-waarde b { flex:none; font-weight:600; font-variant-numeric:tabular-nums; } .rit-waarde.let b { color:var(--g-let); } .rit-duiding { color:var(--g-ink); font-size:var(--g-t2); line-height:1.45; }
+.rit-zweef { position:fixed; left:50%; bottom:calc(48px + var(--pl-sab,0px) + var(--pl-nav-h,0px)); z-index:var(--z-zwevend,9400); display:flex; align-items:center; gap:var(--g-a2); box-sizing:border-box; width:max-content; max-width:calc(100vw - 24px); min-height:44px; padding:6px 14px; border-radius:var(--g-hvol); transform:translateX(-50%); background:var(--g-accent); color:var(--g-opaccent); font:600 var(--g-t2)/1.2 var(--g-letter); box-shadow:var(--g-schaduw); cursor:pointer; } .rit-zweef b { font-variant-numeric:tabular-nums; }
+@media (prefers-reduced-motion:reduce) { .rit-seg-bezig { animation:none; } }
+
 /* ══ VERBINDSTROOK (.pl-strook, pidlane-strook.js) ══
    Smal en bovenin; de app blijft eronder bruikbaar. Loopt het verbinden, dan
    ligt het doek erachter: de weg, met de ring die per stap volloopt (.vol). */

@@ -101,8 +101,9 @@ console.log('\n2. Een venster in index.html (rittracker; de HUD is weg sinds 19-
   const iRit = html.indexOf('id="ritDash"');
   toets('ritDash gevonden', iRit >= 0);
   if (iRit >= 0) {
-    // Sinds 19-11-2026 staat de opmaak in pidlane.css (.rit-paneel), niet inline.
-    const css = wortel('public/pidlane.css'), i = css.indexOf('.rit-paneel {');
+    // Sinds 25-12-2026 is het een heel scherm (.g-vol) uit pidlane-stijl.css.
+    toets('ritDash is een heel scherm', /id="ritDash" class="g-vol/.test(html));
+    const css = wortel('public/pidlane-stijl.css'), i = css.indexOf('.g-vol .fc-doos {');
     const stuk = i >= 0 ? css.slice(i, i + 400) : html.slice(iRit, iRit + 500);
     toets('ritDash gebruikt --pl-sat en --pl-sab', /var\(--pl-sat/.test(stuk) && /var\(--pl-sab/.test(stuk));
   }
