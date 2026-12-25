@@ -38,32 +38,14 @@
     return d;
   }
 
-  var CSS =
-    '#plMkOv{position:fixed;inset:0;z-index:var(--z-modal,9600);background:rgba(8,11,17,.92);display:flex;align-items:flex-start;justify-content:center;padding:16px 16px calc(16px + var(--pl-sab,0px));overflow-y:auto}' +
-    '#plMkOv .mk-doos{background:var(--sur2);border:1px solid var(--bd);border-radius:14px;padding:14px;max-width:620px;width:100%;margin-top:calc(8px + var(--pl-sat,0px));font-family:var(--f);color:var(--tx)}' +
-    '#plMkOv .mk-kop{display:flex;align-items:center;gap:9px}#plMkOv .mk-t{font:800 16px var(--f);flex:1}' +
-    '#plMkOv .mk-x{width:40px;height:40px;border-radius:10px;border:1px solid var(--bd);background:var(--sur);color:var(--tx);font-size:18px}' +
-    '#plMkOv .mk-sub,#plMkOv .mk-klein{font-size:13px;color:var(--tx2);line-height:1.45;margin:6px 0}' +
-    '#plMkOv .mk-rij{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}' +
-    '#plMkOv input{flex:1;min-width:0;padding:11px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--sur);color:var(--tx);font:600 15px var(--f)}' +
-    '#plMkOv input.mk-code{font:800 20px ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase}' +
-    '#plMkOv .mk-k{padding:10px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--sur);color:var(--tx);font:700 14px var(--f);min-height:44px}' +
-    '#plMkOv .mk-k.hoofd{background:var(--bl);border-color:var(--bl);color:#fff}' +
-    '#plMkOv .mk-v{border:1px solid var(--bd);border-radius:12px;padding:11px 12px;margin:10px 0;background:var(--sur)}' +
-    '#plMkOv .mk-naam{font:800 15px var(--f)}#plMkOv .mk-bh{font:800 12px var(--f);letter-spacing:.05em;text-transform:uppercase;color:var(--tx2);margin:10px 0 4px}' +
-    '#plMkOv ul{margin:0;padding-left:18px;font-size:13px;line-height:1.5}' +
-    '#plMkOv .mk-melding{border:1px solid rgba(239,68,68,.45);background:rgba(239,68,68,.1);border-radius:10px;padding:9px 11px;font-size:13px;margin:8px 0}';
-
   function open() {
     if (!(typeof isAdmin === 'function' && isAdmin())) { melding('Meekijken is er voor beheerders'); return; }
-    if (!document.getElementById('plMkCss')) { var s = document.createElement('style'); s.id = 'plMkCss'; s.textContent = CSS; document.head.appendChild(s); }
     var ov = document.getElementById('plMkOv');
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'plMkOv';
-      ov.innerHTML = '<div class="mk-doos"><div class="mk-kop"><div class="mk-t">🔑 Voertuigen van een klant</div>' +
-        '<button class="mk-x" aria-label="Sluiten" onclick="PLMeekijk.sluit()">✕</button></div><div id="plMkBody"></div></div>';
+      PLCheck.ov(ov).classList.add('plc-boven');
+      ov.innerHTML = PLCheck.pagina(PLCheck.kop({ ic: 'sleuteltje', titel: 'Voertuigen van een klant', sluit: 'PLMeekijk.sluit()' }) + '<div id="plMkBody"></div>');
       document.body.appendChild(ov);
-      ov.addEventListener('click', function (e) { if (e.target === ov) sluit(); });
     }
     ov.style.display = 'flex';
     teken();
@@ -77,28 +59,28 @@
   function waarde(v, k) { return v[k] === null || v[k] === undefined || v[k] === '' ? '' : v[k]; }
   function tekenVoertuig(v, issues) {
     var tech = [waarde(v, 'merk'), waarde(v, 'model'), waarde(v, 'bouwjaar'), waarde(v, 'motor'), waarde(v, 'brandstof'), waarde(v, 'transmissie')].filter(Boolean).join(' · ');
-    var h = '<div class="mk-v" data-vid="' + esc(v.id) + '"><div class="mk-naam">' + esc(v.naam || v.merk || 'Voertuig') +
-      (v.status === 'archief' ? ' <span class="mk-klein">(archief)</span>' : '') + '</div>' +
-      '<div class="mk-klein">' + (v.kenteken ? esc(v.kenteken) + ' · ' : '') + esc(tech || '—') + '</div>' +
-      '<div class="mk-klein">' + (v.kmstand ? esc(v.kmstand) + ' km' : 'km onbekend') + (v.apk_tot ? ' · APK tot ' + esc(v.apk_tot) : '') + '</div>';
+    var h = '<div class="fc-blok mk-v" data-vid="' + esc(v.id) + '"><div class="fc-bh mk-naam">' + esc(v.naam || v.merk || 'Voertuig') +
+      (v.status === 'archief' ? ' <span class="fc-nvt">(archief)</span>' : '') + '</div>' +
+      '<div class="fc-uitleg mk-klein">' + (v.kenteken ? esc(v.kenteken) + ' · ' : '') + esc(tech || '—') + '</div>' +
+      '<div class="fc-uitleg mk-klein">' + (v.kmstand ? esc(v.kmstand) + ' km' : 'km onbekend') + (v.apk_tot ? ' · APK tot ' + esc(v.apk_tot) : '') + '</div>';
     var eigen = v.eigen_pids || [];
     h += '<div class="mk-bh">Eigen sensoren (' + eigen.length + ')</div>' + (eigen.length ? '<ul>' + eigen.map(function (e) {
       return '<li><b>' + esc(e.code) + '</b>' + (e.ecu ? ' @ ' + esc(e.ecu) : '') + ' — ' + esc(e.naam) + ' = ' + esc(e.formule) + (e.eenheid ? ' ' + esc(e.eenheid) : '') + '</li>';
-    }).join('') + '</ul>' : '<div class="mk-klein">Nog geen.</div>');
+    }).join('') + '</ul>' : '<div class="fc-uitleg mk-klein">Nog geen.</div>');
     var mijn = issues.filter(function (i) { return i.voertuig_id === v.id; });
     h += '<div class="mk-bh">Open punten (' + mijn.length + ')</div>' + (mijn.length ? '<ul>' + mijn.map(function (i) {
-      return '<li>' + esc(i.titel || i.sleutel) + (i.aantal > 1 ? ' <span class="mk-klein">(' + esc(i.aantal) + '×)</span>' : '') + '</li>';
-    }).join('') + '</ul>' : '<div class="mk-klein">Geen.</div>');
+      return '<li>' + esc(i.titel || i.sleutel) + (i.aantal > 1 ? ' <span class="fc-nvt">(' + esc(i.aantal) + '×)</span>' : '') + '</li>';
+    }).join('') + '</ul>' : '<div class="fc-uitleg mk-klein">Geen.</div>');
     if (_st.form === v.id) {
       h += '<div class="mk-bh">Sensor toevoegen</div>' +
-        '<div class="mk-rij"><input id="mkPidCode" placeholder="Code, bv. 222A06" autocomplete="off"><input id="mkPidEcu" placeholder="ECU, bv. 720 (mag leeg)" autocomplete="off"></div>' +
-        '<div class="mk-rij"><input id="mkPidNaam" placeholder="Naam, bv. Band rechtsvoor" autocomplete="off"></div>' +
-        '<div class="mk-rij"><input id="mkPidFormule" placeholder="Formule, bv. A*4" autocomplete="off"><input id="mkPidEenheid" placeholder="Eenheid, bv. kPa" autocomplete="off"></div>' +
-        '<div class="mk-klein">Alleen leescodes 21xx of 22xxxx. Een sensor die er al staat blijft zoals hij is — wijzigen doet de klant.</div>' +
-        '<div class="mk-rij"><button class="mk-k hoofd" onclick="PLMeekijk._bewaar(\'' + esc(v.id) + '\')"' + (_st.bezig ? ' disabled' : '') + '>Toevoegen</button>' +
-        '<button class="mk-k" onclick="PLMeekijk._form(null)">Annuleren</button></div>';
+        '<div class="mc-form"><input class="mc-veld" id="mkPidCode" placeholder="Code, bv. 222A06" autocomplete="off"><input class="mc-veld" id="mkPidEcu" placeholder="ECU, bv. 720 (mag leeg)" autocomplete="off"></div>' +
+        '<div class="mc-form"><input class="mc-veld" id="mkPidNaam" placeholder="Naam, bv. Band rechtsvoor" autocomplete="off"></div>' +
+        '<div class="mc-form"><input class="mc-veld" id="mkPidFormule" placeholder="Formule, bv. A*4" autocomplete="off"><input class="mc-veld" id="mkPidEenheid" placeholder="Eenheid, bv. kPa" autocomplete="off"></div>' +
+        '<div class="fc-uitleg mk-klein">Alleen leescodes 21xx of 22xxxx. Een sensor die er al staat blijft zoals hij is — wijzigen doet de klant.</div>' +
+        '<div class="mc-form"><button class="fc-k hoofd" onclick="PLMeekijk._bewaar(\'' + esc(v.id) + '\')"' + (_st.bezig ? ' disabled' : '') + '>Toevoegen</button>' +
+        '<button class="fc-k" onclick="PLMeekijk._form(null)">Annuleren</button></div>';
     } else {
-      h += '<div class="mk-rij"><button class="mk-k" onclick="PLMeekijk._form(\'' + esc(v.id) + '\')">➕ Sensor toevoegen</button></div>';
+      h += '<div class="mc-form"><button class="fc-k" onclick="PLMeekijk._form(\'' + esc(v.id) + '\')">Sensor toevoegen</button></div>';
     }
     return h + '</div>';
   }
@@ -107,20 +89,20 @@
     var b = document.getElementById('plMkBody');
     if (!b) return;
     var h = '';
-    if (_st.fout) h += '<div class="mk-melding">' + esc(_st.fout) + '</div>';
+    if (_st.fout) h += '<div class="fc-uitleg fc-rood mk-melding">' + esc(_st.fout) + '</div>';
     if (!_st.data) {
-      h += '<div class="mk-sub">Vraag de klant om de meekijkcode uit Mijn voertuigen. Met die code zie je zijn voertuigen en kun je eigen sensoren toevoegen; wijzigen of verwijderen kan niet. De klant ziet dat er is meegekeken.</div>' +
-        '<div class="mk-rij"><input id="mkCode" class="mk-code" maxlength="6" placeholder="ABC234" autocomplete="off" value="' + esc(_st.code) + '"' +
+      h += '<div class="fc-uitleg mk-sub">Vraag de klant om de meekijkcode uit Mijn voertuigen. Met die code zie je zijn voertuigen en kun je eigen sensoren toevoegen; wijzigen of verwijderen kan niet. De klant ziet dat er is meegekeken.</div>' +
+        '<div class="fc-blok"><input id="mkCode" class="mc-veld mk-code" maxlength="6" placeholder="ABC234" autocomplete="off" value="' + esc(_st.code) + '"' +
         ' onkeydown="if(event.key===\'Enter\')PLMeekijk._open()">' +
-        '<button class="mk-k hoofd" onclick="PLMeekijk._open()"' + (_st.bezig ? ' disabled' : '') + '>' + (_st.bezig ? '⏳' : 'Openen') + '</button></div>';
+        '<button class="fc-k hoofd" onclick="PLMeekijk._open()"' + (_st.bezig ? ' disabled' : '') + '>' + (_st.bezig ? 'Bezig…' : 'Openen') + '</button></div>';
       b.innerHTML = h;
       return;
     }
     var d = _st.data;
-    h += '<div class="mk-sub">Code <b>' + esc(_st.code) + '</b> · geldig tot ' + esc(new Date(d.verloopt).toLocaleString('nl')) + ' · ' + d.voertuigen.length + ' voertuig(en)</div>';
-    if (!d.voertuigen.length) h += '<div class="mk-klein">Deze klant heeft nog geen voertuigen.</div>';
+    h += '<div class="fc-uitleg mk-sub">Code <b>' + esc(_st.code) + '</b> · geldig tot ' + esc(new Date(d.verloopt).toLocaleString('nl')) + ' · ' + d.voertuigen.length + ' voertuig(en)</div>';
+    if (!d.voertuigen.length) h += '<div class="fc-uitleg mk-klein">Deze klant heeft nog geen voertuigen.</div>';
     d.voertuigen.forEach(function (v) { h += tekenVoertuig(v, d.issues || []); });
-    h += '<div class="mk-rij"><button class="mk-k" onclick="PLMeekijk._ander()">Andere code</button></div>';
+    h += '<div class="mc-form"><button class="fc-k" onclick="PLMeekijk._ander()">Andere code</button></div>';
     b.innerHTML = h;
   }
 

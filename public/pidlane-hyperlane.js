@@ -1426,7 +1426,7 @@ function zetTabletSim(aan){
 function simKlasse(aan){ if(typeof document!=='undefined' && document.body) document.body.classList.toggle('pl-hl-tabsim', aan); }
 function simKnopTekst(){
   const k=typeof document!=='undefined' && document.getElementById('kbTabSim');
-  if(k) k.textContent='📱 Simuleer tablet-modus: '+(tabletSim() ? 'aan' : 'uit');
+  if(k) k.innerHTML='<i>'+plIcoon('tablet')+'</i>Simuleer tablet-modus: '+(tabletSim() ? 'aan' : 'uit');
 }
 /* De knop in het Admin-menu, zoals bronBtn in pidlane-bron.js: hier
    aangemaakt, zodat index.html (en de Android-build) niet meeverandert. */

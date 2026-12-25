@@ -457,14 +457,14 @@
     })();
 
     const blokken = [
-      { id: 'instructie', icoon: '🧭', naam: 'AI-instructies (rol + regels)', tekens: d.basis.length, kleur: '#8b5cf6', vast: true },
-      { id: 'dossier', icoon: '📋', naam: 'Voertuigdossier', tekens: d.dossier.length, kleur: '#0ea5e9' },
-      { id: 'situatie', icoon: '🛣️', naam: 'Rijsituatie', tekens: d.situatie.length, kleur: '#14b8a6' },
-      { id: 'rapporten', icoon: '📄', naam: 'Eerdere rapporten (context)', tekens: d.rapporten.length, kleur: '#f59e0b' },
-      { id: 'meet', icoon: '📡', naam: 'Meetwaarden' + (r.nMeet ? ' (' + r.nMeet + ' regels)' : ''), tekens: r.meetT, kleur: '#22c55e' },
-      { id: 'dtc', icoon: '⚠️', naam: 'Foutcodes' + (r.nDtc ? ' (' + r.nDtc + ')' : ''), tekens: r.dtcT, kleur: '#ef4444' },
-      { id: 'monitor', icoon: '🔬', naam: 'Monitortests (mode 06)' + (_m06.n ? ' (' + _m06.n + ')' : ''), tekens: _m06.tekens, kleur: '#a855f7' },
-      { id: 'vraag', icoon: '❓', naam: 'Vraag + opmaakinstructies', tekens: Math.max(0, r.restT - _m06.tekens), kleur: '#64748b' }
+      { id: 'instructie', icoon: 'kompas', naam: 'AI-instructies (rol + regels)', tekens: d.basis.length, kleur: 'var(--g-d1)', vast: true },
+      { id: 'dossier', icoon: 'lijst', naam: 'Voertuigdossier', tekens: d.dossier.length, kleur: 'var(--g-d2)' },
+      { id: 'situatie', icoon: 'route', naam: 'Rijsituatie', tekens: d.situatie.length, kleur: 'var(--g-d3)' },
+      { id: 'rapporten', icoon: 'rapport', naam: 'Eerdere rapporten (context)', tekens: d.rapporten.length, kleur: 'var(--g-d4)' },
+      { id: 'meet', icoon: 'zender', naam: 'Meetwaarden' + (r.nMeet ? ' (' + r.nMeet + ' regels)' : ''), tekens: r.meetT, kleur: 'var(--g-d5)' },
+      { id: 'dtc', icoon: 'lampje', naam: 'Foutcodes' + (r.nDtc ? ' (' + r.nDtc + ')' : ''), tekens: r.dtcT, kleur: 'var(--g-d6)' },
+      { id: 'monitor', icoon: 'microscoop', naam: 'Monitortests (mode 06)' + (_m06.n ? ' (' + _m06.n + ')' : ''), tekens: _m06.tekens, kleur: 'var(--g-d7)' },
+      { id: 'vraag', icoon: 'info', naam: 'Vraag + opmaakinstructies', tekens: Math.max(0, r.restT - _m06.tekens), kleur: 'var(--g-d8)' }
     ].filter((b) => b.tekens > 0);
 
     const totTekens = P.length + S.length;
@@ -501,15 +501,15 @@
     const rap = vind('rapporten');
     if (rap && rap.pct > 22) {
       v.push({
-        soort: 'let', icoon: '📄',
+        soort: 'let', icoon: 'rapport',
         tekst: 'Eerdere rapporten zijn ' + Math.round(rap.pct) + '% van deze verzending.',
-        tip: 'Niet nodig voor een losse vraag? Zet contextgebruik uit via 📄 Rapporten.'
+        tip: 'Niet nodig voor een losse vraag? Zet contextgebruik uit via Rapporten.'
       });
     }
 
     if (r.nMeet >= 6 && r.nNul / r.nMeet > 0.30) {
       v.push({
-        soort: 'let', icoon: '⭕',
+        soort: 'let', icoon: 'punt',
         tekst: Math.round((r.nNul / r.nMeet) * 100) + '% van de meetregels staat op nul.',
         tip: 'Nulwaarden kosten evenveel als echte data. Meet met draaiende motor of bij belasting.'
       });
@@ -517,7 +517,7 @@
 
     if (r.nMeet > 0 && r.nMeet < 5) {
       v.push({
-        soort: 'let', icoon: '📊',
+        soort: 'let', icoon: 'grafiek',
         tekst: 'Weinig meetdata (' + r.nMeet + ' regels) — de AI heeft weinig om op te bouwen.',
         tip: 'Een korte PID-opname geeft een veel scherper rapport voor nauwelijks meer tokens.'
       });
@@ -525,7 +525,7 @@
 
     if (r.nDup >= 4) {
       v.push({
-        soort: 'let', icoon: '🔁',
+        soort: 'let', icoon: 'wissel',
         tekst: r.nDup + ' identieke regels in de verzending.',
         tip: 'Herhaling levert geen extra inzicht op, maar wordt wel volledig meegerekend.'
       });
@@ -533,7 +533,7 @@
 
     if (inTok > 12000) {
       v.push({
-        soort: 'let', icoon: '📦',
+        soort: 'let', icoon: 'koffer',
         tekst: 'Grote verzending (' + _nl(inTok) + ' tokens invoer).',
         tip: 'Een gerichtere vraag over één klacht is meestal goedkoper én scherper.'
       });
@@ -541,7 +541,7 @@
 
     if (!v.length) {
       v.push({
-        soort: 'ok', icoon: '✅',
+        soort: 'ok', icoon: 'vink',
         tekst: 'Verzending ziet er efficiënt uit.',
         tip: 'Goede verhouding tussen meetdata en instructies.'
       });
@@ -594,12 +594,22 @@
     if (!ov) {
       ov = document.createElement('div');
       ov.id = id;
-      ov.className = 'ai-sheet-ov';
+      ov.className = 'g-vol kl-vol';
       ov.style.zIndex = '9930';
       document.body.appendChild(ov);
     }
     return ov;
   }
+
+  const _ic = (naam) => (typeof plIcoon === 'function' ? plIcoon(naam) : '');
+  /* Heel scherm in stijl Glas: merk, kruis en de ring op de weg met een getal erin. */
+  function _kopstuk(kruis, ring, titel, sub) {
+    return '<div class="fc-doos"><div class="fc-land laag g-weg" aria-hidden="true"></div>' +
+      '<div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div>' +
+        '<button class="fc-x" id="' + kruis + '" aria-label="Sluiten">' + _ic('kruis') + '</button></div>' +
+      '<div class="cv-kop">' + ring + '<div class="cv-t">' + titel + '</div><div class="cv-sub">' + sub + '</div></div>';
+  }
+  const _getal = (n) => '<b' + (_nl(n).length > 3 ? ' class="lang"' : _nl(n).length > 2 ? ' class="mid"' : '') + '>' + _nl(n) + '</b><small>tokens</small>';
 
   // ── Preview-sheet ────────────────────────────────────────────────────
   let _sheetBezig = null;
@@ -621,100 +631,50 @@
       // een verzoek en geen controle.
       const genoeg = !bekend || s >= a.credits;
 
-      const staafjes = a.blokken.map((b) =>
-        '<div style="width:' + Math.max(1.5, b.pct).toFixed(1) + '%;background:' + b.kleur + '"></div>').join('');
+      // De ring is de rekening: het getal is de prijs, de rand laat zien waar die in zit.
+      let vanaf = 0;
+      const som = a.blokken.reduce((t, b) => t + Math.max(1.5, b.pct), 0) || 1;
+      const taart = a.blokken.map((b) => { const van = vanaf; vanaf += Math.max(1.5, b.pct) / som * 100;
+        return b.kleur + ' ' + van.toFixed(1) + '% ' + vanaf.toFixed(1) + '%'; }).join(',');
 
       const rijen = a.blokken.map((b) =>
-        '<div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--bd)">' +
-          '<span style="width:9px;height:9px;border-radius:2px;background:' + b.kleur + ';flex:none"></span>' +
-          '<span style="flex:none;font-size:14px">' + b.icoon + '</span>' +
-          '<div style="flex:1;min-width:0">' +
-            '<div style="font-size:12px;color:var(--tx,#e2e8f0);font-weight:600">' + _esc(b.naam) + '</div>' +
-            '<div style="font-size:11px;color:var(--tx3,#94a3b8)">' + _nl(b.tokens) + ' tokens \u00b7 ' + Math.round(b.pct) + '%' +
-              (b.vast ? ' \u00b7 vast' : '') + '</div>' +
-          '</div>' +
-        '</div>').join('');
+        '<div class="kl-post" style="--g-kl:' + b.kleur + '"><i></i>' + _ic(b.icoon) + '<span>' + _esc(b.naam) + '</span>' +
+          '<small>' + _nl(b.tokens) + ' tokens \u00b7 ' + Math.round(b.pct) + '%' + (b.vast ? ' \u00b7 vast' : '') + '</small></div>').join('');
 
-      const vlaggen = a.vlaggen.map((f) => {
-        const ok = f.soort === 'ok';
-        return '<div style="display:flex;gap:8px;padding:8px 10px;margin-top:6px;border-radius:7px;' +
-          'background:' + (ok ? 'var(--gns,rgba(34,197,94,.12))' : 'var(--ors,rgba(245,158,11,.12))') + ';' +
-          'border-left:3px solid ' + (ok ? 'var(--gn,#22c55e)' : 'var(--or,#f59e0b)') + '">' +
-          '<span style="flex:none">' + f.icoon + '</span>' +
-          '<div style="min-width:0">' +
-            '<div style="font-size:11.5px;font-weight:600;color:var(--tx,#e2e8f0)">' + _esc(f.tekst) + '</div>' +
-            '<div style="font-size:10.5px;color:var(--tx3,#94a3b8);margin-top:2px">' + _esc(f.tip) + '</div>' +
-          '</div></div>';
-      }).join('');
+      const vlaggen = a.vlaggen.map((f) =>
+        '<div class="fc-melding ' + (f.soort === 'ok' ? 'groen' : 'oranje') + '">' + _ic(f.icoon) +
+          '<span><b>' + _esc(f.tekst) + '</b><small>' + _esc(f.tip) + '</small></span></div>').join('');
 
       ov.innerHTML =
-        '<div class="ai-sheet" style="max-width:470px">' +
-          '<div class="ai-sheet-h"><b>\u26A1 Wat kost deze analyse?</b>' +
-            '<button class="ai-sheet-x" id="plCredX">\u2715</button></div>' +
-          '<div class="ai-sheet-b">' +
+        _kopstuk('plCredX', '<div class="fc-ring klein kl-taart' + (genoeg ? '' : ' rood') + '" style="--g-taart:conic-gradient(' + taart + ')">' + _getal(a.credits) + '</div>',
+          'Wat kost deze analyse?', '<b>' + a.credits + '</b> tokens voor deze analyse<br>' +
+            (o.vrij
+              ? 'betaald door <b>de beheerder</b>'
+              : bekend
+              ? 'saldo nu <b>' + _nl(s) + '</b> \u00b7 ' +
+                (genoeg ? 'daarna <b>' + _nl(s - a.credits) + '</b>' : '<b class="kl-tekort">' + _nl(a.credits - s) + ' tekort</b>')
+              : 'saldo nog <b>onbekend</b>, wordt op de server geteld')) +
 
-            // Kostenbanner
-            '<div style="display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:10px;' +
-              'background:var(--sur2,#1a1f2e);border:1px solid ' + (genoeg ? 'var(--bl,#6366f1)' : 'var(--rd,#ef4444)') + '">' +
-              '<div style="font-size:30px;line-height:1">\u26A1</div>' +
-              '<div style="flex:1">' +
-                '<div style="font-size:27px;font-weight:800;line-height:1;color:' + (genoeg ? 'var(--bl,#6366f1)' : 'var(--rd,#ef4444)') + '">' + a.credits + '</div>' +
-                '<div style="font-size:10.5px;color:var(--tx3,#94a3b8);margin-top:3px">tokens voor deze analyse</div>' +
-              '</div>' +
-              '<div style="text-align:right;font-size:10.5px;color:var(--tx3,#94a3b8);line-height:1.5">' +
-                (o.vrij
-                  ? 'betaald door<br><b style="color:var(--tx2,#cbd5e1)">de beheerder</b>'
-                  : bekend
-                  ? 'saldo nu <b style="color:var(--tx2,#cbd5e1)">' + _nl(s) + '</b><br>' +
-                    (genoeg
-                      ? 'daarna <b style="color:var(--tx2,#cbd5e1)">' + _nl(s - a.credits) + '</b>'
-                      : '<b style="color:var(--rd,#ef4444)">' + _nl(a.credits - s) + ' tekort</b>')
-                  : 'saldo nog <b style="color:var(--tx2,#cbd5e1)">onbekend</b><br>wordt op de server geteld') +
-              '</div>' +
-            '</div>' +
+          // Grote call: overtypen in plaats van "niet meer vragen". Eén tik
+          // op een knop die er altijd zit is geen besluit (#524).
+          (o.groot
+            ? '<div class="fc-blok"><div class="fc-bh oranje">' + _ic('info') + 'Grote analyse: meer dan ' + CFG.bevestigDrempel + ' tokens</div>' +
+                '<label class="kl-veld" for="plCredTyp"><span>Typ <b>' + a.credits + '</b> om te bevestigen.</span>' +
+                '<input id="plCredTyp" type="text" inputmode="numeric" autocomplete="off"></label></div>'
+            : '') +
+          (genoeg
+            ? '<button class="fc-k hoofd" id="plCredJa">Analyseer (' + a.credits + ')</button>'
+            : '<button class="fc-k hoofd" id="plCredKoop">Tokens toevoegen</button>') +
+          '<button class="fc-k" id="plCredNee">Annuleren</button>' +
+          (o.groot ? ''
+            : '<label class="fc-vink kl-stil"><input type="checkbox" id="plCredStil"><span>' +
+                'Niet meer vragen deze sessie (tokens worden wel gewoon afgeboekt)</span></label>') +
 
-            // Verdeelstaaf
-            '<div style="display:flex;height:7px;border-radius:4px;overflow:hidden;margin:14px 0 3px;background:var(--bd,#2a3142)">' +
-              staafjes + '</div>' +
-            '<div style="font-size:10.5px;color:var(--tx3,#94a3b8);margin-bottom:8px">' +
-              'Verzending: ' + _nl(a.totTekens) + ' tekens \u2248 ' + _nl(a.inTok) + ' tokens invoer' +
-              ' + ~' + _nl(a.uitTok) + ' tokens antwoord</div>' +
-
-            // Blokken
-            '<div style="font-size:11px;font-weight:700;color:var(--tx2,#cbd5e1);margin:12px 0 2px">' +
-              '\ud83d\udce6 Dit stuur ik mee</div>' +
-            '<div>' + rijen + '</div>' +
-
-            // Signalen
-            '<div style="font-size:11px;font-weight:700;color:var(--tx2,#cbd5e1);margin:14px 0 2px">' +
-              '\ud83d\udca1 Wat dit betekent</div>' +
-            vlaggen +
-
-            // Grote call: overtypen in plaats van "niet meer vragen". Eén tik
-            // op een knop die er altijd zit is geen besluit (#524).
-            (o.groot
-              ? '<div style="margin-top:14px;padding:10px 12px;border-radius:8px;' +
-                  'background:var(--ors,rgba(245,158,11,.12));border-left:3px solid var(--or,#f59e0b)">' +
-                  '<div style="font-size:11.5px;font-weight:700;color:var(--tx,#e2e8f0)">' +
-                    '\u26A0\uFE0F Grote analyse: meer dan ' + CFG.bevestigDrempel + ' tokens</div>' +
-                  '<label for="plCredTyp" style="display:block;font-size:10.5px;color:var(--tx3,#94a3b8);margin:4px 0 6px">' +
-                    'Typ <b>' + a.credits + '</b> om te bevestigen.</label>' +
-                  '<input id="plCredTyp" type="text" inputmode="numeric" autocomplete="off" ' +
-                    'style="width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;' +
-                    'border:1px solid var(--bd,#2a3142);background:var(--sur,#111827);color:var(--tx,#e2e8f0)">' +
-                '</div>'
-              : '<label style="display:flex;align-items:center;gap:7px;margin-top:14px;font-size:10.5px;' +
-                  'color:var(--tx3,#94a3b8);cursor:pointer">' +
-                  '<input type="checkbox" id="plCredStil" style="accent-color:var(--bl,#6366f1)"> ' +
-                  'Niet meer vragen deze sessie (tokens worden wel gewoon afgeboekt)</label>') +
-
-          '</div>' +
-          '<div class="ai-sheet-f">' +
-            '<button class="ai-act" id="plCredNee">Annuleren</button>' +
-            (genoeg
-              ? '<button class="ai-act pri" id="plCredJa">Analyseer (' + a.credits + ')</button>'
-              : '<button class="ai-act pri" id="plCredKoop">Tokens toevoegen</button>') +
-          '</div>' +
+          '<div class="fc-nu">Dit stuur ik mee</div>' +
+          '<div class="fc-blok kl-posten">' + rijen + '</div>' +
+          '<p class="kl-noot">Verzending: ' + _nl(a.totTekens) + ' tekens \u2248 ' + _nl(a.inTok) + ' tokens invoer' +
+            ' + ~' + _nl(a.uitTok) + ' tokens antwoord</p>' +
+          (vlaggen ? '<div class="fc-nu">Wat dit betekent</div>' + vlaggen : '') +
         '</div>';
 
       const klaar = (v) => {
@@ -741,8 +701,7 @@
       ov.querySelector('#plCredX').onclick = () => klaar(false);
 
       window._plCredDismiss = () => klaar(false);
-      ov.onclick = (e) => { if (e.target === ov) klaar(false); };
-      ov.style.display = 'flex';
+      ov.style.display = 'flex'; ov.scrollTop = 0;
     });
     return _sheetBezig;
   }
@@ -763,50 +722,35 @@
   function openVerzilver() {
     const ov = _overlay('plCredKoopSheet');
     ov.innerHTML =
-      '<div class="ai-sheet" style="max-width:420px">' +
-        '<div class="ai-sheet-h"><b>\u26A1 Tokens toevoegen</b>' +
-          '<button class="ai-sheet-x" id="plKoopX">\u2715</button></div>' +
-        '<div class="ai-sheet-b">' +
-          '<div style="font-size:12px;color:var(--tx2,#cbd5e1);line-height:1.55">' +
-            'Huidig saldo: <b>' + (saldoBekend() ? _nl(saldo()) + ' tokens' : 'nog onbekend') + '</b>.<br>' +
-            'Heb je een activatiecode? Vul die hieronder in.</div>' +
-          '<input id="plKoopCode" maxlength="20" placeholder="PIDL-XXXX-XXXXXX" ' +
-            'style="width:100%;box-sizing:border-box;margin-top:12px;padding:11px;border-radius:9px;' +
-            'border:1px solid var(--bd,#2a3142);background:var(--sur2,#1a1f2e);color:var(--tx,#e2e8f0);' +
-            'font:700 15px/1 var(--f,sans-serif);letter-spacing:1.5px;text-transform:uppercase">' +
-          '<div id="plKoopMsg" style="font-size:11.5px;margin-top:9px;min-height:16px"></div>' +
-          '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd,#2a3142);' +
-            'font-size:11px;color:var(--tx3,#94a3b8);line-height:1.6">' +
-            'Nog geen code? Vraag er een aan via ' +
-            '<a href="' + _esc(_aanvraagMail()) + '" ' +
-            'style="color:var(--bl,#6366f1)">support@pidlane.nl</a>. ' +
-            'Codes worden met de hand verstuurd, meestal binnen een dag. ' +
-            'Een code is eenmalig te gebruiken en wordt bijgeschreven op je ' +
-            'account \u2014 log dus eerst in.</div>' +
-        '</div>' +
-        '<div class="ai-sheet-f">' +
-          '<button class="ai-act" id="plKoopSluit">Sluiten</button>' +
-          '<button class="ai-act pri" id="plKoopOk">Activeer</button>' +
-        '</div>' +
+      _kopstuk('plKoopX', '<div class="fc-ring klein" aria-hidden="true">' + (saldoBekend() ? _getal(saldo()) : _ic('munt')) + '</div>',
+        'Tokens toevoegen', 'Huidig saldo: <b>' + (saldoBekend() ? _nl(saldo()) + ' tokens' : 'nog onbekend') + '</b>.') +
+        '<div class="fc-blok"><label class="kl-veld"><span>Heb je een activatiecode? Vul die hieronder in.</span>' +
+          '<input id="plKoopCode" class="kl-hoofdletters" maxlength="20" autocomplete="off" placeholder="PIDL-XXXX-XXXXXX"></label></div>' +
+        '<div class="kl-meld" id="plKoopMsg" role="status"></div>' +
+        '<button class="fc-k hoofd" id="plKoopOk">Activeer</button>' +
+        '<p class="kl-noot">Nog geen code? Vraag er een aan via ' +
+          '<a href="' + _esc(_aanvraagMail()) + '">support@pidlane.nl</a>. ' +
+          'Codes worden met de hand verstuurd, meestal binnen een dag. ' +
+          'Een code is eenmalig te gebruiken en wordt bijgeschreven op je ' +
+          'account \u2014 log dus eerst in.</p>' +
       '</div>';
 
     const msg = ov.querySelector('#plKoopMsg');
     const sluit = () => { ov.style.display = 'none'; };
     ov.querySelector('#plKoopX').onclick = sluit;
-    ov.querySelector('#plKoopSluit').onclick = sluit;
-    ov.onclick = (e) => { if (e.target === ov) sluit(); };
+    const zeg = (soort, tekst) => { msg.dataset.s = soort; msg.textContent = tekst; };
 
     ov.querySelector('#plKoopOk').onclick = async () => {
       const code = (ov.querySelector('#plKoopCode').value || '').trim().toUpperCase();
-      if (!code) { msg.innerHTML = '<span style="color:var(--or,#f59e0b)">Vul eerst een code in.</span>'; return; }
-      msg.innerHTML = '<span style="color:var(--tx3,#94a3b8)">Bezig met controleren\u2026</span>';
+      if (!code) { zeg('warn', 'Vul eerst een code in.'); return; }
+      zeg('bezig', 'Bezig met controleren\u2026');
       const r = await verzilver(code);
       if (r.ok) {
-        msg.innerHTML = '<span style="color:var(--gn,#22c55e)">\u2705 ' + _esc(r.bericht) + '</span>';
+        zeg('ok', r.bericht);
         ov.querySelector('#plKoopCode').value = '';
         setTimeout(sluit, 1800);
       } else {
-        msg.innerHTML = '<span style="color:var(--rd,#ef4444)">' + _esc(r.bericht) + '</span>';
+        zeg('err', r.bericht);
       }
     };
     ov.style.display = 'flex';

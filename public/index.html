@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f141a">
 <title>PidLane</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Figtree:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <!-- Capacitor — actief in APK, genegeerd in browser -->
 <script src="capacitor.js" onerror="void 0"></script>
 <!-- Config — credentials, login, Airtable, versie -->
@@ -65,6 +65,7 @@
   }catch(e){ /* stil: draait vóór log(); onleesbare bewaarde config = de vaste terugval hierboven */ }
 </script>
 <link rel="stylesheet" href="pidlane.css"><!-- hoofd-CSS → pidlane.css -->
+<link rel="stylesheet" href="pidlane-stijl.css"><!-- stijl Glas: tokens en onderdelen, per scherm ingevoerd -->
 </head>
 <body>
 <!-- ══ OPSTART-INTRO (24-09-2026) — zie pidlane-intro.js voor het waarom ══
@@ -73,13 +74,8 @@
      meteen of het mag blijven; zo niet, dan is het weg vóór de eerste frame.
      De tijdlijn staat in pidlane.css bij #plIntro. -->
 <div id="plIntro" aria-hidden="true">
-  <div class="pli-bg"></div>
-  <canvas class="pli-tunnel"></canvas>
+  <div class="pli-bg"><div class="pli-rit"><div class="g-donker"></div><div class="g-weg pli-licht"></div></div></div>
   <div class="pli-gloed"></div>
-  <div class="pli-baan">
-    <i class="pli-d" style="animation-delay:0s"></i><i class="pli-d" style="animation-delay:.125s"></i><i class="pli-d" style="animation-delay:.25s"></i><i class="pli-d" style="animation-delay:.375s"></i><i class="pli-d" style="animation-delay:.5s"></i><i class="pli-d" style="animation-delay:.625s"></i>
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="pliBaanGr" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#00FF88"/><stop offset="1" stop-color="#00D4FF"/></linearGradient></defs><path d="M 4 100 L 47.6 0" stroke="url(#pliBaanGr)" stroke-width="2.4" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M 96 100 L 52.4 0" stroke="url(#pliBaanGr)" stroke-width="2.4" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
-  </div>
   <div class="pli-logo"><div class="pli-zoom"><svg viewBox="0 0 512 512" focusable="false"><defs><linearGradient id="pliBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#11161F"/><stop offset="1" stop-color="#0A0E14"/></linearGradient><linearGradient id="pliGr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00FF88"/><stop offset="1" stop-color="#00D4FF"/></linearGradient><linearGradient id="pliSp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9D8CFF"/><stop offset="0.5" stop-color="#7B61FF"/><stop offset="1" stop-color="#00D4FF"/></linearGradient><filter id="pliGl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="pliSg" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect class="pli-tegel" width="512" height="512" rx="112" fill="url(#pliBg)"/><g class="pli-wegdek" stroke="#2C3A4E" stroke-linecap="round" fill="none"><path pathLength="1" d="M 198 314 L 84 480" stroke-width="13"/><path pathLength="1" d="M 314 314 L 428 480" stroke-width="13"/><path pathLength="1" d="M 256 310 L 256 321" stroke-width="7"/><path pathLength="1" d="M 256 332 L 256 347" stroke-width="8.5"/><path pathLength="1" d="M 256 360 L 256 380" stroke-width="10"/><path pathLength="1" d="M 256 396 L 256 422" stroke-width="11.5"/><path pathLength="1" d="M 256 442 L 256 474" stroke-width="13"/></g><path class="pli-ballon" pathLength="1" d="M 256 294 C 256 294 220 294 170 294 C 126 294 100 268 100 226 L 100 154 C 100 112 126 86 170 86 L 342 86 C 386 86 412 112 412 154 L 412 226 C 412 268 386 294 342 294 L 296 294 Z" fill="none" stroke="url(#pliGr)" stroke-width="17" stroke-linejoin="round" filter="url(#pliGl)"/><path class="pli-puls" pathLength="1" d="M 138 190 L 192 190 L 212 148 L 244 236 L 272 164 L 290 190 L 372 190" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><g class="pli-vonk"><circle cx="404" cy="96" r="52" fill="#0E1320"/><g filter="url(#pliSg)"><path d="M 404 52 C 409 79 417 88 446 96 C 417 104 409 113 404 140 C 399 113 391 104 362 96 C 391 88 399 79 404 52 Z" fill="url(#pliSp)"/><path d="M 452 132 C 454 143 458 148 470 151 C 458 154 454 159 452 170 C 450 159 446 154 434 151 C 446 148 450 143 452 132 Z" fill="#00D4FF"/></g></g></svg></div></div>
   <div class="pli-naam">Pid<span>Lane</span></div>
   <div class="pli-tip">tik om over te slaan</div>
@@ -109,11 +105,12 @@ else { var _pli=document.getElementById('plIntro'); if(_pli) _pli.hidden=true; c
 
 <!-- ══ LOGIN SCHERM ══ -->
 <div class="ov" id="loginOv">
+  <div class="lg-land g-weg" aria-hidden="true"></div>
   <div class="modal">
     <div class="modal-scroll">
       <div class="mh">
-        <div class="mlogo lg-logo" style="background:transparent;box-shadow:0 10px 30px rgba(0,255,136,.32)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="width:100%;height:100%"><defs><linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#11161F"/><stop offset="1" stop-color="#0A0E14"/></linearGradient><linearGradient id="grA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00FF88"/><stop offset="1" stop-color="#00D4FF"/></linearGradient><linearGradient id="spA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9D8CFF"/><stop offset="0.5" stop-color="#7B61FF"/><stop offset="1" stop-color="#00D4FF"/></linearGradient><filter id="glA" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="sgA" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="512" height="512" rx="112" fill="url(#bgA)"/><path d="M 84 480 L 198 314" stroke="#222D3B" stroke-width="13" stroke-linecap="round"/><path d="M 428 480 L 314 314" stroke="#222D3B" stroke-width="13" stroke-linecap="round"/><g stroke="#222D3B" stroke-linecap="round"><line x1="256" y1="474" x2="256" y2="442" stroke-width="13"/><line x1="256" y1="422" x2="256" y2="396" stroke-width="11.5"/><line x1="256" y1="380" x2="256" y2="360" stroke-width="10"/><line x1="256" y1="347" x2="256" y2="332" stroke-width="8.5"/><line x1="256" y1="321" x2="256" y2="310" stroke-width="7"/></g><path d="M 256 294 C 256 294 220 294 170 294 C 126 294 100 268 100 226 L 100 154 C 100 112 126 86 170 86 L 342 86 C 386 86 412 112 412 154 L 412 226 C 412 268 386 294 342 294 L 296 294 Z" fill="none" stroke="url(#grA)" stroke-width="17" stroke-linejoin="round" filter="url(#glA)"/><path d="M 138 190 L 192 190 L 212 148 L 244 236 L 272 164 L 290 190 L 372 190" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="404" cy="96" r="52" fill="#0E1320"/><g filter="url(#sgA)"><path d="M 404 52 C 409 79 417 88 446 96 C 417 104 409 113 404 140 C 399 113 391 104 362 96 C 391 88 399 79 404 52 Z" fill="url(#spA)"/><path d="M 452 132 C 454 143 458 148 470 151 C 458 154 454 159 452 170 C 450 159 446 154 434 151 C 446 148 450 143 452 132 Z" fill="#00D4FF"/></g></svg></div>
-        <div class="mttl">Pid<span style="color:var(--bl)">Lane</span></div>
+        <div class="mlogo lg-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="width:100%;height:100%"><defs><linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#11161F"/><stop offset="1" stop-color="#0A0E14"/></linearGradient><linearGradient id="grA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00FF88"/><stop offset="1" stop-color="#00D4FF"/></linearGradient><linearGradient id="spA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9D8CFF"/><stop offset="0.5" stop-color="#7B61FF"/><stop offset="1" stop-color="#00D4FF"/></linearGradient><filter id="glA" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="sgA" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="512" height="512" rx="112" fill="url(#bgA)"/><path d="M 84 480 L 198 314" stroke="#222D3B" stroke-width="13" stroke-linecap="round"/><path d="M 428 480 L 314 314" stroke="#222D3B" stroke-width="13" stroke-linecap="round"/><g stroke="#222D3B" stroke-linecap="round"><line x1="256" y1="474" x2="256" y2="442" stroke-width="13"/><line x1="256" y1="422" x2="256" y2="396" stroke-width="11.5"/><line x1="256" y1="380" x2="256" y2="360" stroke-width="10"/><line x1="256" y1="347" x2="256" y2="332" stroke-width="8.5"/><line x1="256" y1="321" x2="256" y2="310" stroke-width="7"/></g><path d="M 256 294 C 256 294 220 294 170 294 C 126 294 100 268 100 226 L 100 154 C 100 112 126 86 170 86 L 342 86 C 386 86 412 112 412 154 L 412 226 C 412 268 386 294 342 294 L 296 294 Z" fill="none" stroke="url(#grA)" stroke-width="17" stroke-linejoin="round" filter="url(#glA)"/><path d="M 138 190 L 192 190 L 212 148 L 244 236 L 272 164 L 290 190 L 372 190" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="404" cy="96" r="52" fill="#0E1320"/><g filter="url(#sgA)"><path d="M 404 52 C 409 79 417 88 446 96 C 417 104 409 113 404 140 C 399 113 391 104 362 96 C 391 88 399 79 404 52 Z" fill="url(#spA)"/><path d="M 452 132 C 454 143 458 148 470 151 C 458 154 454 159 452 170 C 450 159 446 154 434 151 C 446 148 450 143 452 132 Z" fill="#00D4FF"/></g></svg></div>
+        <div class="mttl">Pid<span>Lane</span></div>
         <div class="msub">Your car talks. We translate.</div>
       </div>
       <div class="lg-form">
@@ -152,7 +149,7 @@ else { var _pli=document.getElementById('plIntro'); if(_pli) _pli.hidden=true; c
           <a href="#" class="lg-meer" id="lgMeer" aria-expanded="false" onclick="event.preventDefault();plLoginMeer()">Geavanceerd ▾</a>
           <a href="#" class="lg-vergeten" onclick="event.preventDefault();PLKlant.openHerstelAanvraag()">Wachtwoord vergeten?</a>
         </div>
-        <div id="loginErr" style="font-size:12px;color:var(--rd);min-height:16px;text-align:center"></div>
+        <div id="loginErr" role="alert"></div>
         <!-- Tweede deur: bezoekers kunnen zichzelf gratis registreren en
              krijgen proeftegoed. Zakelijke logins gebruiken gewoon het
              formulier hierboven. -->
@@ -160,7 +157,7 @@ else { var _pli=document.getElementById('plIntro'); if(_pli) _pli.hidden=true; c
       </div>
     </div>
     <div class="mact">
-      <button class="mbtn p" onclick="doLogin()">Inloggen</button>
+      <button class="mbtn p g-knop hoofd" onclick="doLogin()">Inloggen</button>
       <!-- Demo VÓÓR de login, toegevoegd 21-08-2026 voor Play-blokkade 3.
            De reviewnotitie belooft letterlijk "Op het startscherm staat de knop
            Try demo — no adapter needed". Die knop stond tot vandaag in het
@@ -172,8 +169,8 @@ else { var _pli=document.getElementById('plIntro'); if(_pli) _pli.hidden=true; c
            login, dus die keuze bestaat hier niet en elke extra klik is een plek
            om af te haken. -->
       <div class="lg-of" aria-hidden="true"><span>of</span></div>
-      <button class="mbtn s" id="btnDemoLogin" onclick="plDemoZonderLogin()">▷ Try demo — no adapter needed</button>
-      <a href="#" class="lg-nieuw" onclick="event.preventDefault();PLKlant.openRegistratie()">Nog geen account? <b>Gratis aanmaken</b></a>
+      <button class="mbtn s g-knop" id="btnDemoLogin" onclick="plDemoZonderLogin()"><svg class="g-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Try demo — no adapter needed</button>
+      <a href="#" class="lg-nieuw g-knop" onclick="event.preventDefault();PLKlant.openRegistratie()">Nog geen account? <b>Gratis aanmaken</b></a>
     </div>
   </div>
   <!-- Versie en "Nieuwste versie laden" altijd in beeld (24-11-2026): wie de
@@ -182,16 +179,16 @@ else { var _pli=document.getElementById('plIntro'); if(_pli) _pli.hidden=true; c
        oplichten zodra er een nieuwere deploy live staat. -->
   <div class="lg-versie" id="lgVersie">
     <span id="loginVer">v…</span>
-    <button id="plFrisBtn" class="lg-fris" onclick="plHardReload(this)">🔄 Nieuwste versie laden</button>
+    <button id="plFrisBtn" class="lg-fris g-knop" onclick="plHardReload(this)"><svg class="g-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.3L3 9M3 4v5h5M4 13a8 8 0 0 0 14.5 4.3L21 15M21 20v-5h-5"/></svg><span id="plFrisTxt">Nieuwste versie laden</span></button>
   </div>
   <div class="lg-foot lg-geav">
     PidLane — AI Car Diagnostics<br>
     <!-- Tweede, gedempte regel: wat er nodig is om te zien of deze build vers
          is. Bewust NIET op de productregel erboven: die is wat een Play-reviewer
          leest en die hoort v3.0.0 te tonen, niet "testrun 4.9". -->
-    <span id="loginBuild" style="font-size:10px;opacity:.55;letter-spacing:.3px"></span><br>
-    <a href="https://www.pidlane.nl" target="_blank" rel="noopener" class="lg-site">🌐 www.pidlane.nl</a>
-    · <a href="#" class="lg-site" id="lgHandleiding" onclick="event.preventDefault();PLHelp.open()">📘 Handleiding</a>
+    <span id="loginBuild"></span><br>
+    <a href="https://www.pidlane.nl" target="_blank" rel="noopener" class="lg-site">www.pidlane.nl</a>
+    · <a href="#" class="lg-site" id="lgHandleiding" onclick="event.preventDefault();PLHelp.open()">Handleiding</a>
   </div>
     <!-- Versie op het loginscherm. De terugval was tot 21-08 '2.1', met de
          letterlijke tekst "v2.1" in de HTML eronder. Dat is precies de plek
@@ -320,24 +317,27 @@ function closeConnOv(){
   try{ document.getElementById('lgWaveBg').classList.add('off'); }catch(e){ /* stil: element kan al weg zijn */ }
 }
 </script>
-<!-- ══ VERBINDSCHERM — zelfde vormtaal als het inlogscherm ══ -->
-<div class="ov hidden" id="connOv">
-  <div class="modal" style="position:relative">
-    <button onclick="closeConnOv()" title="Sluiten (verbinding blijft actief)" style="position:absolute;top:12px;right:12px;z-index:10;width:32px;height:32px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--tx2);font-size:14px;font-weight:700;cursor:pointer;line-height:1">✕</button>
-    <div class="modal-scroll">
+<!-- ══ VERBINDSCHERM — stijl Glas (pidlane-stijl.css); de ring op de weg is de stand van het verbinden ══ -->
+<div class="ov g-vol hidden" id="connOv">
+  <div class="fc-doos">
+    <div class="fc-land laag g-weg" aria-hidden="true"></div>
+    <div class="fc-kop">
+      <div class="fc-t cv-merk">Pid<span>Lane</span></div>
+      <button class="fc-x" onclick="closeConnOv()" title="Sluiten (verbinding blijft actief)" aria-label="Sluiten"><i data-ic="kruis"></i></button>
+    </div>
+    <div class="cv-stappen">
 
       <!-- Snel verbinden (19-10-2026): bekende adapter en auto, alleen deze regel -->
-      <div id="snelStatus"><div class="ai-ld" style="justify-content:center"><div class="spin"></div> 🚗 Verbinden met voertuig…</div></div>
+      <div id="snelStatus"><div class="cv-kop"><div class="fc-ring klein bezig"><i data-ic="auto"></i></div><div class="cv-t">Verbinden met voertuig…</div></div></div>
 
       <!-- STAP 1: Start -->
       <div id="step1">
-        <div class="mh">
-          <div class="mlogo lg-logo" style="background:transparent;box-shadow:0 10px 30px rgba(0,255,136,.32)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="width:100%;height:100%"><defs><linearGradient id="bgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#11161F"/><stop offset="1" stop-color="#0A0E14"/></linearGradient><linearGradient id="grB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00FF88"/><stop offset="1" stop-color="#00D4FF"/></linearGradient><linearGradient id="spB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9D8CFF"/><stop offset="0.5" stop-color="#7B61FF"/><stop offset="1" stop-color="#00D4FF"/></linearGradient><filter id="glB" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="sgB" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="512" height="512" rx="112" fill="url(#bgB)"/><path d="M 84 480 L 198 314" stroke="#222D3B" stroke-width="13" stroke-linecap="round"/><path d="M 428 480 L 314 314" stroke="#222D3B" stroke-width="13" stroke-linecap="round"/><g stroke="#222D3B" stroke-linecap="round"><line x1="256" y1="474" x2="256" y2="442" stroke-width="13"/><line x1="256" y1="422" x2="256" y2="396" stroke-width="11.5"/><line x1="256" y1="380" x2="256" y2="360" stroke-width="10"/><line x1="256" y1="347" x2="256" y2="332" stroke-width="8.5"/><line x1="256" y1="321" x2="256" y2="310" stroke-width="7"/></g><path d="M 256 294 C 256 294 220 294 170 294 C 126 294 100 268 100 226 L 100 154 C 100 112 126 86 170 86 L 342 86 C 386 86 412 112 412 154 L 412 226 C 412 268 386 294 342 294 L 296 294 Z" fill="none" stroke="url(#grB)" stroke-width="17" stroke-linejoin="round" filter="url(#glB)"/><path d="M 138 190 L 192 190 L 212 148 L 244 236 L 272 164 L 290 190 L 372 190" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="404" cy="96" r="52" fill="#0E1320"/><g filter="url(#sgB)"><path d="M 404 52 C 409 79 417 88 446 96 C 417 104 409 113 404 140 C 399 113 391 104 362 96 C 391 88 399 79 404 52 Z" fill="url(#spB)"/><path d="M 452 132 C 454 143 458 148 470 151 C 458 154 454 159 452 170 C 450 159 446 154 434 151 C 446 148 450 143 452 132 Z" fill="#00D4FF"/></g></svg></div>
-          <div class="mttl">Pid<span style="color:var(--bl)">Lane</span></div>
-          <div class="msub">Your car talks. We translate.</div>
+        <div class="cv-kop">
+          <div class="fc-ring klein"><i data-ic="stekker"></i></div>
+          <div class="cv-sub">Your car talks. We translate.</div>
         </div>
-        <div style="padding:0 20px 10px;display:none" id="connApiRow">
-          <div class="api-lbl">🤖 API Key <a href="mailto:nico@pidlane.nl?subject=PidLane%20API-key%20aanvraag">Aanvragen bij admin →</a></div>
+        <div class="fc-blok" style="display:none" id="connApiRow">
+          <div class="api-lbl">API Key <a href="mailto:nico@pidlane.nl?subject=PidLane%20API-key%20aanvraag">Aanvragen bij admin →</a></div>
           <input class="api-inp" id="startApiKey" type="password" placeholder="sk-ant-api03-... (handmatig invoeren)" autocomplete="off">
         </div>
         <!-- 20-08-2026 — pidlane-start.js VERVANGT deze div zodra hij laadt, en
@@ -354,30 +354,24 @@ function closeConnOv(){
           <div class="mstep"><div class="sn">5</div><span>Klik daarna op Verbinden; PidLane doet de rest</span></div>
         </div>
 
-        <div style="padding:0 16px 10px">
-          <button id="connDetailsBtn" onclick="toggleConnDetails()" style="width:100%;padding:9px;font-size:12px;font-weight:700;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);cursor:pointer">📡 Verbindingsdetails tonen</button>
-        </div>
+        <button id="connDetailsBtn" class="cv-link" onclick="toggleConnDetails()">Verbindingsdetails tonen</button>
         <!-- BT DIAGNOSTIEK LOG -->
-        <div id="btDiagBox" style="display:none;margin:0 16px 10px">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
-            <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--tx3)">📡 Bluetooth Diagnostiek</div>
-            <div style="display:flex;gap:2px">
-              <button onclick="copyBtLog(this)" style="font-size:11px;color:#00D4FF;background:none;border:none;cursor:pointer;padding:2px 6px;font-weight:600">📋 Kopieer</button>
-              <button onclick="exportAllLogs()" style="font-size:11px;color:#00FF88;background:none;border:none;cursor:pointer;padding:2px 6px;font-weight:600">📦 Exporteer alle logs</button>
-              <button onclick="liveLogShare()" style="font-size:11px;color:#00D4FF;background:none;border:none;cursor:pointer;padding:2px 6px;font-weight:600">📤 Deel live-log</button>
-              <button onclick="clearBtLog()" style="font-size:11px;color:var(--tx3);background:none;border:none;cursor:pointer;padding:2px 6px">wis</button>
-            </div>
-          </div>
+        <div id="btDiagBox" class="fc-blok" style="display:none">
+          <div class="fc-bh"><i data-ic="stekker"></i>Bluetooth Diagnostiek</div>
           <!-- Status badges -->
-          <div id="btStatusRow" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px"></div>
+          <div id="btStatusRow"></div>
           <!-- Gevonden apparaten -->
-          <div id="btDeviceList" style="display:none;margin-bottom:6px">
-            <div style="font-size:11px;font-weight:700;color:var(--tx3);margin-bottom:3px">GEVONDEN APPARATEN</div>
-            <div id="btDevices" style="display:flex;flex-direction:column;gap:2px"></div>
+          <div id="btDeviceList" style="display:none">
+            <div class="cv-kopje">Gevonden apparaten</div>
+            <div id="btDevices"></div>
           </div>
           <!-- Log regels -->
-          <div id="btLog" style="background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:6px 8px;max-height:140px;overflow-y:auto;font-family:var(--m);font-size:12px;line-height:1.6;color:var(--tx3)">
-            <span style="color:var(--tx3);font-style:italic">Klik Verbinden om te starten...</span>
+          <div id="btLog"><span class="cv-leeg">Klik Verbinden om te starten...</span></div>
+          <div class="fc-knoppen">
+            <button class="fc-klein" onclick="copyBtLog(this)">Kopieer</button>
+            <button class="fc-klein" onclick="exportAllLogs()">Exporteer alle logs</button>
+            <button class="fc-klein" onclick="liveLogShare()">Deel live-log</button>
+            <button class="fc-klein" onclick="clearBtLog()">wis</button>
           </div>
         </div>
       </div>
@@ -392,22 +386,21 @@ function closeConnOv(){
            Het invoerveld heet BEWUST kentWizInput en niet kentInput: dat tweede
            staat op de voertuigkaart en moet uniek blijven. -->
       <div id="stepKent" style="display:none">
-        <div class="mh">
-          <div class="mlogo">🇳🇱</div>
-          <div class="mttl">Welk voertuig is dit?</div>
-          <div class="msub">Kenteken bepaalt merk, model, bouwjaar en brandstof</div>
+        <div class="cv-kop">
+          <div class="fc-ring klein"><i data-ic="auto"></i></div>
+          <div class="cv-t">Welk voertuig is dit?</div>
+          <div class="cv-sub">Kenteken bepaalt merk, model, bouwjaar en brandstof</div>
         </div>
-        <div style="padding:0 20px 14px">
-          <input id="kentWizInput" placeholder="12-ABC-3" maxlength="8" autocomplete="off"
-            autocapitalize="characters" spellcheck="false"
-            style="width:100%;box-sizing:border-box;padding:13px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-size:20px;font-weight:700;letter-spacing:2px;text-align:center;text-transform:uppercase">
-          <div id="kentWizStatus" style="font-size:12px;color:var(--tx3);margin-top:8px;min-height:16px;text-align:center"></div>
-          <div style="font-size:11px;color:var(--tx3);margin-top:10px;line-height:1.5">
+        <div class="fc-blok">
+          <div class="cv-plaat"><input id="kentWizInput" placeholder="12-ABC-3" maxlength="8" autocomplete="off"
+            autocapitalize="characters" spellcheck="false"></div>
+          <div id="kentWizStatus" role="status"></div>
+          <div class="cv-uitleg">
             Zonder kenteken werkt de diagnose gewoon, maar mist de app merk, model,
             bouwjaar en brandstof. Merkspecifieke foutcodes en de brandstoffilters
             vallen dan terug op algemene teksten.
           </div>
-          <div id="kentWizBuiten" style="font-size:11px;color:var(--tx3);margin-top:8px;line-height:1.5">
+          <div id="kentWizBuiten" class="cv-uitleg">
             Buitenlands kenteken of geen internet? Kies <strong>Overslaan</strong> —
             de VIN wordt straks alsnog uitgelezen.
           </div>
@@ -416,136 +409,49 @@ function closeConnOv(){
 
       <!-- STAP 2: Netwerk scan resultaten -->
       <div id="step2" style="display:none">
-        <div class="mh">
-          <div class="mlogo">📡</div>
-          <div class="mttl" id="step2Title">Netwerken gevonden</div>
-          <div class="msub" id="step2Sub">Scanning your car's nervous system...</div>
+        <div class="cv-kop">
+          <div class="fc-ring klein"><i data-ic="radar"></i></div>
+          <div class="cv-t" id="step2Title">Netwerken gevonden</div>
+          <div class="cv-sub" id="step2Sub">Scanning your car's nervous system...</div>
         </div>
-        <div style="padding:0 20px 14px">
-          <div id="networkList" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </div>
+        <div id="networkList" class="fc-blok"></div>
       </div>
 
       <!-- STAP 3: PID discovery -->
       <div id="step3" style="display:none">
-        <div class="mh">
-          <div class="mlogo">🔍</div>
-          <div class="mttl">PIDs ophalen...</div>
-          <div class="msub" id="step3Sub">Reading every sensor your car has to offer...</div>
+        <div class="cv-kop">
+          <div class="fc-ring klein"><i data-ic="pols"></i></div>
+          <div class="cv-t">PIDs ophalen...</div>
+          <div class="cv-sub" id="step3Sub">Reading every sensor your car has to offer...</div>
         </div>
-        <div style="padding:0 20px 14px">
-          <div class="ai-ld" style="justify-content:center"><div class="spin"></div> <span id="step3Msg">Verbonden — data ophalen...</span></div>
-          <div id="step3Progress" style="margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--tx3);"></div>
-        </div>
+        <div class="cv-t2" id="step3Msg">Verbonden — data ophalen...</div>
+        <div id="step3Progress" class="fc-blok"></div>
       </div>
 
     </div>
-    <div class="mact" id="connActions">
-      <button class="mbtn p" id="btnConnect" onclick="connectSerial()">⚡ Plug in. Let's go.</button>
+    <div id="connActions">
+      <button class="mbtn p" id="btnConnect" onclick="connectSerial()"><i data-ic="stekker"></i>Plug in. Let's go.</button>
       <!-- 29-09-2026: de demo heet hier wat hij doet. Het loginscherm houdt
            "Try demo — no adapter needed": dat is de tekst die de Play-
            reviewnotitie letterlijk belooft (test-demo-toegang.js). De knop
            zonder id eronder bestaat ook in de template van resetToStep1();
            zonder id kan hij daar geen dubbel id worden (test-dubbele-ids.js). -->
-      <button class="mbtn s" id="btnDemo" onclick="startDemo()">▷ Simuleer verbinding</button>
-      <button class="mbtn s" data-pl="zonder" onclick="PLZonder.verder()">🚗 Zonder adapter</button>
+      <button class="mbtn s" id="btnDemo" onclick="startDemo()"><i data-ic="start"></i>Simuleer verbinding</button>
+      <button class="mbtn s" data-pl="zonder" onclick="PLZonder.verder()"><i data-ic="auto"></i>Zonder adapter</button>
       <!-- Expert op afstand (06-11-2026, van Home hierheen): meekijken hoort bij verbinden. -->
-      <button class="mbtn s" id="btnExpertDeel" onclick="PLNav.expert('deel')">📡 Laat iemand meekijken</button>
-      <button class="mbtn s" id="btnExpertJoin" onclick="PLRemote.openExpert()">🔭 Meekijken met een sessie (voor de expert)</button>
+      <button class="mbtn s" id="btnExpertDeel" data-pl="expertdeel" onclick="PLNav.expert('deel')"><i data-ic="zender"></i>Laat iemand meekijken</button>
+      <button class="mbtn s" id="btnExpertJoin" data-pl="expertjoin" onclick="PLRemote.openExpert()"><i data-ic="kijker"></i>Meekijken met een sessie (voor de expert)</button>
     </div>
-  </div>
-  <div class="lg-foot">
+    <div class="cv-voet">
     Niet in de auto? Kenteken, APK en foutcodes werken ook zonder adapter.<br>
-    <a href="https://www.pidlane.nl" target="_blank" rel="noopener" class="lg-site">🌐 www.pidlane.nl</a>
-    · <a href="#" class="lg-site" onclick="event.preventDefault();PLHelp.open('verbinden')">📘 Hulp bij verbinden</a>
+    <a href="https://www.pidlane.nl" target="_blank" rel="noopener" class="cv-link">www.pidlane.nl</a>
+    · <a href="#" class="cv-link" onclick="event.preventDefault();PLHelp.open('verbinden')">Hulp bij verbinden</a>
+    </div>
   </div>
 </div>
 
 <!-- ══ WELCOME SCREEN ══ -->
 <div id="welcomeScreen" class="hidden">
-
-  <style>
-    /* ── Deur-accent: de nette look van de PID-deur, nu op ALLE deuren.
-       Alleen accent (rand/gloed/wash + icoon-glow), geen layout — de basis
-       .wm-door komt uit pidlane.css. Elke deur zet z'n eigen kleur via vars. */
-    .wm-door{position:relative;overflow:hidden;transition:border-color .15s,box-shadow .15s}
-    .wm-door::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-      background:radial-gradient(120% 90% at 85% 0%,var(--wash,transparent),transparent 62%)}
-    .wm-door{border-color:var(--edge,var(--bd)) !important;
-      box-shadow:0 0 0 1px var(--edgeIn,transparent) inset,0 8px 22px -8px var(--glow,transparent)}
-    .wm-door:hover{border-color:var(--edgeHi,var(--bd)) !important;
-      box-shadow:0 0 0 1px var(--edgeIn,transparent) inset,0 10px 26px -8px var(--glow,transparent)}
-    .wm-door .wm-door-t,.wm-door .wm-door-d{position:relative}
-    .wm-door .wm-door-ic{filter:drop-shadow(0 0 6px var(--icoGlow,transparent))}
-    /* Per-deur kleurset */
-    .wm-door.dr-live{--wash:rgba(0,212,255,.16);--edge:rgba(0,212,255,.46);--edgeHi:rgba(0,212,255,.8);--edgeIn:rgba(0,212,255,.10);--glow:rgba(0,212,255,.36);--icoGlow:rgba(0,212,255,.55)}
-    .wm-door.dr-diag{--wash:rgba(59,130,246,.15);--edge:rgba(59,130,246,.42);--edgeHi:rgba(59,130,246,.74);--edgeIn:rgba(59,130,246,.09);--glow:rgba(59,130,246,.32);--icoGlow:rgba(59,130,246,.5)}
-    .wm-door.dr-deal{--wash:rgba(34,197,94,.15);--edge:rgba(34,197,94,.42);--edgeHi:rgba(34,197,94,.74);--edgeIn:rgba(34,197,94,.09);--glow:rgba(34,197,94,.3);--icoGlow:rgba(34,197,94,.5)}
-    .wm-door.dr-saving{--wash:rgba(245,158,11,.15);--edge:rgba(245,158,11,.44);--edgeHi:rgba(245,158,11,.78);--edgeIn:rgba(245,158,11,.09);--glow:rgba(245,158,11,.3);--icoGlow:rgba(245,158,11,.5)}
-    .wm-door.dr-prep{--wash:rgba(167,139,250,.16);--edge:rgba(167,139,250,.44);--edgeHi:rgba(167,139,250,.78);--edgeIn:rgba(167,139,250,.10);--glow:rgba(167,139,250,.32);--icoGlow:rgba(167,139,250,.5)}
-    /* PID-deur houdt z'n eigen SVG-icoon + pulse */
-    .wm-door.dr-live .wm-door-ic{color:#00d4ff;display:flex;align-items:center;justify-content:flex-start}
-    .dr-live-ic{filter:drop-shadow(0 0 6px rgba(0,212,255,.55));animation:drLivePulse 2.4s ease-in-out infinite}
-    @keyframes drLivePulse{0%,100%{opacity:.85}50%{opacity:1}}
-
-    /* ── ⭐ Sterknop rechtsboven op elke functiekaart (gutter houdt de tijd vrij) ── */
-    .choice-card.has-fav{position:relative}
-    .choice-card.has-fav .choice-head{padding-right:34px}
-    .fav-star{position:absolute;top:6px;right:7px;z-index:6;width:30px;height:30px;
-      display:flex;align-items:center;justify-content:center;border:none;border-radius:50%;
-      background:rgba(0,0,0,.34);color:#8b95a3;font-size:17px;line-height:1;cursor:pointer;
-      -webkit-tap-highlight-color:transparent;transition:color .15s,transform .1s,background .15s}
-    .fav-star:hover{background:rgba(0,0,0,.5)}
-    .fav-star:active{transform:scale(.85)}
-    .fav-star.on{color:#ffc400;text-shadow:0 0 8px rgba(255,196,0,.6)}
-
-    /* ── ⭐ Favorieten-knop in de welkom-header + uitklap-paneel ──
-       2026-07-22: het oude #favBar (fixed, bottom:0, z-index:9450) lag ónder
-       #welcomeScreen (z-index:9500, ondoorzichtige achtergrond) en werd alleen
-       getoond zolang dat startscherm zichtbaar was — dus hij was per definitie
-       altijd afgedekt en onklikbaar. Nu een knopje ín de header, met een paneel
-       dat binnen #welcomeScreen hangt: geen stapelconflict meer mogelijk. */
-    .fav-wrap{position:relative;flex:0 0 auto;display:none}
-    .fav-wrap.show{display:block}
-    .fav-btn{display:inline-flex;align-items:center;gap:7px;
-      padding:7px 13px;border-radius:20px;border:1px solid rgba(255,196,0,.4);
-      background:var(--sur2,#1a212b);color:#ffc400;font-family:var(--f);
-      font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;
-      -webkit-tap-highlight-color:transparent;transition:border-color .15s,transform .1s}
-    .fav-btn:hover{border-color:rgba(255,196,0,.85)}
-    .fav-btn:active{transform:scale(.95)}
-    .fav-btn .fb-n{display:inline-flex;align-items:center;justify-content:center;
-      min-width:18px;height:18px;padding:0 5px;border-radius:9px;
-      background:rgba(255,196,0,.18);color:#ffc400;font-size:11px;font-weight:800}
-    .fav-ov{position:fixed;inset:0;z-index:9700;display:none;
-      align-items:center;justify-content:center;padding:18px;
-      background:rgba(4,8,14,.62);
-      -webkit-backdrop-filter:blur(7px) saturate(.9);backdrop-filter:blur(7px) saturate(.9)}
-    .fav-ov.open{display:flex}
-    .fav-sheet{width:100%;max-width:380px;max-height:min(76vh,560px);
-      display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;
-      border:1px solid rgba(255,196,0,.32);background:var(--sur,#151b24);
-      box-shadow:0 22px 64px rgba(0,0,0,.62)}
-    .fav-sheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px;
-      font-size:12.5px;font-weight:800;color:#ffc400;letter-spacing:.4px;text-transform:uppercase}
-    .fav-sheet-x{width:30px;height:30px;flex:0 0 auto;border-radius:8px;border:1px solid var(--bd,#26303b);
-      background:var(--sur2,#1a212b);color:var(--tx2,#aeb6c4);font-family:var(--f);font-size:14px;cursor:pointer;
-      -webkit-tap-highlight-color:transparent}
-    .fav-sheet-x:active{transform:scale(.92)}
-    .fav-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;-webkit-overflow-scrolling:touch}
-    .favchip{display:flex;align-items:center;gap:8px;width:100%;text-align:left;
-      padding:9px 12px;border-radius:10px;border:1px solid rgba(255,196,0,.3);
-      background:var(--sur2,#1a212b);color:var(--tx,#e6e9ef);font-family:var(--f);
-      font-size:13px;font-weight:700;cursor:pointer;
-      -webkit-tap-highlight-color:transparent;transition:border-color .15s,transform .1s,background .15s}
-    .favchip:hover{border-color:rgba(255,196,0,.75);background:var(--sur,#151b24)}
-    .favchip:active{transform:scale(.97)}
-    .favchip .fc-ic{font-size:15px;line-height:1;flex:0 0 auto}
-    .favchip .fc-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  </style>
-
-  <!-- ── Ambient background: OBD-hartslag, toerenteller, CAN-bus ── -->
-  <div id="plAmbient" aria-hidden="true"></div>
 
   <div class="welcome-header">
     <div class="welcome-header-row">
@@ -571,8 +477,8 @@ function closeConnOv(){
   <div class="fav-ov" id="favOv" role="dialog" aria-modal="true" aria-label="Favorieten">
     <div class="fav-sheet" id="favSheet">
       <div class="fav-sheet-h">
-        <span>⭐ Snel starten</span>
-        <button class="fav-sheet-x" id="favCloseBtn" type="button" aria-label="Sluiten">✕</button>
+        <span><i data-ic="ster"></i>Snel starten</span>
+        <button class="fav-sheet-x" id="favCloseBtn" type="button" aria-label="Sluiten"><i data-ic="kruis"></i></button>
       </div>
       <div id="favPopList" class="fav-list"></div>
     </div>
@@ -607,15 +513,15 @@ function closeConnOv(){
     <!-- ═══ DEUR: LIVE PID-DATA (bekijken · delen · ontvangen) ═══ -->
     <div class="wm-door-panel" id="dp-live" style="display:none">
       <button class="wm-back" onclick="backToDoors()">← Terug naar Home</button>
-      <div class="wm-door-h">📡 Live data</div>
+      <div class="wm-door-h"><i data-ic="pols"></i>Live data</div>
       <div class="welcome-choices" style="margin-top:4px">
 
         <div class="choice-card hl full" id="wc-live">
-          <div class="choice-head"><span class="choice-icon">📊</span><span class="choice-time w">direct</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="pols"></i></span><span class="choice-time w">direct</span></div>
           <div class="choice-title w">Live weergave openen</div>
           <div class="choice-desc w">Open de live view: alle sensoren realtime, met grafiek en zelf te kiezen PID's.</div>
           <div class="choice-out w"><b>Je krijgt:</b> ruwe sensorwaarden live in beeld — voor de specialist.</div>
-          <span class="choice-tag">⭐ Aanbevolen</span>
+          <span class="choice-tag"><i data-ic="ster"></i>Aanbevolen</span>
         </div>
 
         <!-- 24-09-2026 (#286) — de waakronde en de twee bulk-knoppen stonden in
@@ -623,35 +529,35 @@ function closeConnOv(){
              stond bij de diagnose, maar is een opnamegereedschap zoals de rest
              hier; de analyse die erna kan volgen blijft bij de AI-monteur. -->
         <div class="choice-card full" id="wc-waak">
-          <div class="choice-head"><span class="choice-icon">◉</span><span class="choice-time">op de achtergrond</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="radar"></i></span><span class="choice-time">op de achtergrond</span></div>
           <div class="choice-title">Waakronde</div>
           <div class="choice-desc">Houdt de sensoren die je níét op het scherm hebt in de gaten, met een ronde op de achtergrond. Handig om te zien wat er gebeurt zonder alles tegelijk te volgen.</div>
           <div class="choice-out"><b>Je krijgt:</b> per sensor het bereik en de laatste waarde, en een overzicht om te kopiëren.</div>
         </div>
 
         <div class="choice-card full" id="wc-pidrec">
-          <div class="choice-head"><span class="choice-icon">📼</span><span class="choice-time">handmatig</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="opname"></i></span><span class="choice-time">handmatig</span></div>
           <div class="choice-title">PID-recorder</div>
           <div class="choice-desc">Kies zelf sensoren, neem op tijdens het rijden en reproduceer je probleem. Daarna bekijken, delen, downloaden of naar de AI-Monteur.</div>
           <div class="choice-out"><b>Je krijgt:</b> opname-dataset + optionele AI-analyse die de oorzaak vindt of uitsluit.</div>
         </div>
 
         <div class="choice-card full" id="wc-bulkrec">
-          <div class="choice-head"><span class="choice-icon">⏺</span><span class="choice-time">beheer</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="punt"></i></span><span class="choice-time">beheer</span></div>
           <div class="choice-title">Bulk-recorder</div>
           <div class="choice-desc">Neemt alle sensoren op, in ruwe vorm, voor latere analyse.</div>
           <div class="choice-out"><b>Je krijgt:</b> een opname op het toestel; de analyse open je met <b>📈 Analyse</b> in het recordervenster.</div>
         </div>
 
         <div class="choice-card full" id="wc-liveshare">
-          <div class="choice-head"><span class="choice-icon">📡</span><span class="choice-time">op afstand</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="zender"></i></span><span class="choice-time">op afstand</span></div>
           <div class="choice-title">Deel mijn live data</div>
           <div class="choice-desc">Stuur je live sensordata naar iemand op afstand — die kijkt realtime mee via een koppelcode of QR.</div>
           <div class="choice-out"><b>Je krijgt:</b> een koppelcode/QR die je deelt; de ander ziet jouw data live.</div>
         </div>
 
         <div class="choice-card full" id="wc-liveexpert">
-          <div class="choice-head"><span class="choice-icon">🔭</span><span class="choice-time">op afstand</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="kijker"></i></span><span class="choice-time">op afstand</span></div>
           <div class="choice-title">Ontvang data op afstand</div>
           <div class="choice-desc">Kijk mee met de sessie van iemand anders — vul hun koppelcode in of scan de QR.</div>
           <div class="choice-out"><b>Je krijgt:</b> hun live data in jouw app, mét deuren, analyses en AI-rapport.</div>
@@ -664,25 +570,25 @@ function closeConnOv(){
     <!-- ═══ DEUR: DIAGNOSE ═══ -->
     <div class="wm-door-panel" id="dp-diag" style="display:none">
       <button class="wm-back" onclick="backToDoors()">← Terug naar Home</button>
-      <div class="wm-door-h">🔧 Er is iets mis</div>
+      <div class="wm-door-h"><i data-ic="sleutel"></i>Er is iets mis</div>
       <div class="welcome-choices" style="margin-top:4px">
 
         <div class="choice-card hl full" id="wc-diag">
-          <div class="choice-head"><span class="choice-icon">🔧</span><span class="choice-time w">⏱ ±2 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="sleutel"></i></span><span class="choice-time w"><i data-ic="klok"></i>±2 min</span></div>
           <div class="choice-title w">AI-monteur</div>
           <div class="choice-desc w">Beschrijf de klacht — AI zoekt de oorzaak en bewijst die met live sensordata.</div>
           <div class="choice-out w"><b>Je krijgt:</b> meest waarschijnlijke oorzaak + reparatie-advies.</div>
-          <span class="choice-tag">⭐ Aanbevolen</span>
+          <span class="choice-tag"><i data-ic="ster"></i>Aanbevolen</span>
         </div>
 
         <div class="choice-card full" id="wc-onderdeel">
-          <div class="choice-head"><span class="choice-icon">🔩</span><span class="choice-time">direct</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="moer"></i></span><span class="choice-time">direct</span></div>
           <div class="choice-title">Welk onderdeel is kapot?</div>
           <div class="choice-desc">Kijkt naar twee dingen: de foutcodes en de meetwaarden van dit moment. Meer niet. Als er een onderdeel aan te wijzen is, staat het er — met de meting waar dat op rust.</div>
           <div class="choice-out"><b>Je krijgt:</b> een korte lijst verdachte onderdelen op volgorde van zekerheid, plus eerlijk wat er via OBD niet te zien is.</div>
         </div>
         <div class="choice-card full" id="wc-deepdiag">
-          <div class="choice-head"><span class="choice-icon">🔬</span><span class="choice-time">⏱ ±5-10 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="microscoop"></i></span><span class="choice-time"><i data-ic="klok"></i>±5-10 min</span></div>
           <div class="choice-title">Diepe storingsanalyse</div>
           <div class="choice-desc">Hardnekkig of onduidelijk probleem? Uitgebreide intake + reproduceer met datalog → diepe AI-evaluatie.</div>
           <div class="choice-out"><b>Je krijgt:</b> mogelijke oorzaak, probleem-PID-overzicht, data-oordeel + advies.</div>
@@ -690,21 +596,21 @@ function closeConnOv(){
 
 
         <div class="choice-card" id="wc-check">
-          <div class="choice-head"><span class="choice-icon">🚦</span><span class="choice-time">⏱ ±1 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="stoplicht"></i></span><span class="choice-time"><i data-ic="klok"></i>±1 min</span></div>
           <div class="choice-title">Brede controle</div>
           <div class="choice-desc">Foutcodes + sensoren in één conditiefoto — groen/oranje/rood per systeem.</div>
           <div class="choice-out"><b>Je krijgt:</b> per systeem een oordeel, met de meetwaarde waarop dat oordeel rust.</div>
         </div>
 
         <div class="choice-card" id="wc-basiccheck">
-          <div class="choice-head"><span class="choice-icon">📈</span><span class="choice-time">⏱ zo lang je wilt</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="grafiek"></i></span><span class="choice-time"><i data-ic="klok"></i>zo lang je wilt</span></div>
           <div class="choice-title">Sensoren controleren</div>
           <div class="choice-desc">Een checklist van live tests die zichzelf afvinkt: elke test meet zodra de situatie zich voordoet — stilstaand, rijdend of met de motor uit.</div>
           <div class="choice-out"><b>Je krijgt:</b> per systeem een grafiek + geslaagd/twijfel-oordeel. Sensoren worden automatisch gekozen.</div>
         </div>
 
         <div class="choice-card" id="wc-dtc">
-          <div class="choice-head"><span class="choice-icon">🔴</span><span class="choice-time">⏱ ±30 sec</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="lampje"></i></span><span class="choice-time"><i data-ic="klok"></i>±30 sec</span></div>
           <div class="choice-title">Foutcodes uitlezen</div>
           <div class="choice-desc">Lees actieve foutcodes (DTC's) uit met uitleg per code. Wissen kan ook.</div>
           <div class="choice-out"><b>Je krijgt:</b> codelijst met ernst en betekenis.</div>
@@ -722,7 +628,7 @@ function closeConnOv(){
     <!-- ═══ DEUR: VERBRUIK & BESPAREN ═══ -->
     <div class="wm-door-panel" id="dp-saving" style="display:none">
       <button class="wm-back" onclick="backToDoors()">← Terug naar Home</button>
-      <div class="wm-door-h">🛣️ Rit starten</div>
+      <div class="wm-door-h"><i data-ic="route"></i>Rit starten</div>
       <div class="welcome-choices" style="margin-top:4px">
         <!-- 24-09-2026 — deze deur heette "Verbruik & besparen" en had twee
              kaarten, waarvan de caravan-rit er vooral stond omdat hij
@@ -735,19 +641,19 @@ function closeConnOv(){
              kaart daar. Wat hem onderscheidt is het moment: hij loopt de hele
              rit mee en waarschuwt, net als de caravan-coach. -->
         <div class="choice-card full" id="wc-monitor">
-          <div class="choice-head"><span class="choice-icon">🛡️</span><span class="choice-time">⏱ hele rit</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="schild"></i></span><span class="choice-time"><i data-ic="klok"></i>hele rit</span></div>
           <div class="choice-title">Rit-monitor</div>
           <div class="choice-desc">Waakt live mee tijdens het rijden. Gebruikt bijna geen data en waarschuwt vóórdat een sluimerend probleem echt een storing wordt. Staat standaard uit — je zet hem zelf aan op het dashboard.</div>
           <div class="choice-out"><b>Je krijgt:</b> een live dashboard (snelheid, toeren, temperatuur) + directe waarschuwingen mét onderbouwing en automatische verificatie.</div>
         </div>
         <div class="choice-card full" id="wc-caravan">
-          <div class="choice-head"><span class="choice-icon">🚐</span><span class="choice-time">⏱ live, tijdens de rit</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="caravan"></i></span><span class="choice-time"><i data-ic="klok"></i>live, tijdens de rit</span></div>
           <div class="choice-title">Rit met caravan of aanhanger</div>
           <div class="choice-desc">Lange, zware rit door de bergen — de coach kijkt live mee en geeft brandstoftips: terugschakelen, cruise op ~95, zuiniger rijden.</div>
           <div class="choice-out"><b>Je krijgt:</b> live verbruik &amp; vermogen, tips onderweg en een eindrapport (brandstof + techniek + rijgedrag).</div>
         </div>
         <div class="choice-card full" id="wc-fuel">
-          <div class="choice-head"><span class="choice-icon">⛽</span><span class="choice-time">⏱ ±2 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="brandstof"></i></span><span class="choice-time"><i data-ic="klok"></i>±2 min</span></div>
           <div class="choice-title">Verbruik analyseren</div>
           <div class="choice-desc">Waar gaat brandstof verloren — en hoeveel kost dat?</div>
           <div class="choice-out"><b>Je krijgt:</b> bespaartips in €/jaar.</div>
@@ -758,18 +664,18 @@ function closeConnOv(){
     <!-- ═══ DEUR: KOPEN OF VERKOPEN ═══ -->
     <div class="wm-door-panel" id="dp-deal" style="display:none">
       <button class="wm-back" onclick="backToDoors()">← Terug naar Home</button>
-      <div class="wm-door-h">🚗 Kopen of verkopen</div>
+      <div class="wm-door-h"><i data-ic="label"></i>Kopen of verkopen</div>
       <div class="welcome-choices" style="margin-top:4px">
 
-        <div class="choice-card full" id="wc-koop" style="border-color:#a78bfa;background:linear-gradient(135deg,var(--pus),var(--sur))">
-          <div class="choice-head"><span class="choice-icon">🔍</span><span class="choice-time">⏱ ±3 min</span></div>
-          <div class="choice-title" style="color:var(--pu)">Koop / Verkoop-check</div>
+        <div class="choice-card full" id="wc-koop">
+          <div class="choice-head"><span class="choice-icon"><i data-ic="loep"></i></span><span class="choice-time"><i data-ic="klok"></i>±3 min</span></div>
+          <div class="choice-title">Koop / Verkoop-check</div>
           <div class="choice-desc">Kopen, verkopen, inruil of inkoop — kies je rol. Historie, staat en waarde.</div>
           <div class="choice-out"><b>Je krijgt:</b> RDW-historie, recall-check, waardeschatting en koopadvies.</div>
         </div>
 
         <div class="choice-card" id="wc-proefrit">
-          <div class="choice-head"><span class="choice-icon">🚗</span><span class="choice-time">⏱ 2 of 10 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="auto"></i></span><span class="choice-time"><i data-ic="klok"></i>2 of 10 min</span></div>
           <div class="choice-title">Rijtest onder belasting</div>
           <div class="choice-desc">Rijd zelf een rondje terwijl de app meeleest onder belasting — juist de dingen die bij stilstand niet opvallen. Je kiest 2 of 10 minuten.</div>
           <div class="choice-out"><b>Je krijgt:</b> technisch rapport, keuze 2 of 10 min.</div>
@@ -787,11 +693,11 @@ function closeConnOv(){
     <!-- ═══ DEUR: VOORBEREIDEN OP… ═══ -->
     <div class="wm-door-panel" id="dp-prep" style="display:none">
       <button class="wm-back" onclick="backToDoors()">← Terug naar Home</button>
-      <div class="wm-door-h">📅 Voorbereiden</div>
+      <div class="wm-door-h"><i data-ic="kalender"></i>Voorbereiden</div>
       <div class="welcome-choices" style="margin-top:4px">
 
         <div class="choice-card full" id="wc-langerit">
-          <div class="choice-head"><span class="choice-icon">🧳</span><span class="choice-time">⏱ ±3 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="koffer"></i></span><span class="choice-time"><i data-ic="klok"></i>±3 min</span></div>
           <div class="choice-title">Lange rit voorbereiden</div>
           <div class="choice-desc">Is hij klaar voor 1.000 km? Techniek + meeneem-checklist vóór vertrek.</div>
           <div class="choice-out"><b>Je krijgt:</b> technische go/no-go én een paklijst (veiligheid + buitenland).</div>
@@ -801,14 +707,14 @@ function closeConnOv(){
              begint bij de accu. Ook via het accu-lampje in Slim visueel en
              🔋 Accutest in Mijn voertuigen. -->
         <div class="choice-card full" id="wc-accu">
-          <div class="choice-head"><span class="choice-icon">🔋</span><span class="choice-time">⏱ ±3 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="accu"></i></span><span class="choice-time"><i data-ic="klok"></i>±3 min</span></div>
           <div class="choice-title">Accu en laadsysteem</div>
           <div class="choice-desc">Live laaddata, een begeleide accutest, de trend per start en een wintervoorspelling.</div>
           <div class="choice-out"><b>Je krijgt:</b> oordeel over accu en dynamo, en een PDF-rapport.</div>
         </div>
 
         <div class="choice-card full" id="wc-seizoen">
-          <div class="choice-head"><span class="choice-icon">🌡️</span><span class="choice-time">⏱ ±2-5 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="koelwater"></i></span><span class="choice-time"><i data-ic="klok"></i>±2-5 min</span></div>
           <div class="choice-title">Wintercheck</div>
           <div class="choice-desc">Warmt de motor op zoals hij hoort? Opwarming, thermostaat, accu en laadspanning.</div>
           <div class="choice-out"><b>Je krijgt:</b> een winteroordeel per onderdeel.</div>
@@ -817,7 +723,7 @@ function closeConnOv(){
 
 
         <div class="choice-card" id="wc-ev">
-          <div class="choice-head"><span class="choice-icon">🔋</span><span class="choice-time">⏱ ±3 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="hybride"></i></span><span class="choice-time"><i data-ic="klok"></i>±3 min</span></div>
           <div class="choice-title">EV- of hybridecheck</div>
           <div class="choice-desc">Verkorte analyse stilstaand + 2 min, focus op accu en systemen.</div>
           <div class="choice-out"><b>Je krijgt:</b> accuconditie, laadgedrag en oordeel elektrisch systeem.</div>
@@ -826,7 +732,7 @@ function closeConnOv(){
         <!-- 29-09-2026 — stond bij de diagnose; onderhoud plannen is voorbereiden,
              en in de wizard stond hij al onder "Ergens klaar voor maken". -->
         <div class="choice-card" id="wc-onderhoud">
-          <div class="choice-head"><span class="choice-icon">🛠️</span><span class="choice-time">⏱ ±2 min</span></div>
+          <div class="choice-head"><span class="choice-icon"><i data-ic="sleutel"></i></span><span class="choice-time"><i data-ic="klok"></i>±2 min</span></div>
           <div class="choice-title">Onderhoud plannen</div>
           <div class="choice-desc">Is onderhoud écht nodig? Schema + sensordata, optioneel met rit.</div>
           <div class="choice-out"><b>Je krijgt:</b> wat nu nodig is, wat kan wachten, en gevonden gebreken.</div>
@@ -841,27 +747,19 @@ function closeConnOv(){
 </div><!-- /welcomeScreen -->
 
 <!-- ══ API KEY DIALOG ══ -->
-<div class="api-dialog-ov" id="apiDialog" onclick="closeApiDialog()">
-  <div class="modal" style="max-width:380px" onclick="event.stopPropagation()">
-    <div class="modal-scroll">
-      <div class="mh">
-        <div class="mlogo" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">🤖</div>
-        <div class="mttl">Anthropic API Key</div>
-        <div class="msub">Optioneel — voor onbeperkt AI gebruik</div>
-      </div>
-      <div style="padding:0 20px 14px">
-        <input type="password" id="apiKeyInput" placeholder="sk-ant-api03-..."
-          style="width:100%;padding:10px 12px;background:var(--sur2);border:1.5px solid var(--bd2);border-radius:8px;font-family:var(--m);font-size:13px;color:var(--tx);outline:none;margin-bottom:8px;"
-          onkeydown="if(event.key==='Enter')saveApiKey()">
-        <div style="font-size:12px;color:var(--tx3);margin-bottom:8px;line-height:1.5">Via <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color:var(--bl)">console.anthropic.com</a> ($5 gratis). Alleen lokaal opgeslagen.</div>
-        <div id="apiStatus" style="font-size:12px;min-height:16px;"></div>
-      </div>
+<div class="plc-ov g-vol kl-vol plc-boven" id="apiDialog">
+  <div class="fc-doos">
+    <div class="fc-land laag g-weg" aria-hidden="true"></div>
+    <div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div><button type="button" class="fc-x" onclick="closeApiDialog()" aria-label="Sluiten"><i data-ic="kruis"></i></button></div>
+    <div class="cv-kop"><div class="fc-ring klein" aria-hidden="true"><i data-ic="sleuteltje"></i></div><h2 class="cv-t">Anthropic API Key</h2><div class="cv-sub">Optioneel — voor onbeperkt AI gebruik</div></div>
+    <div class="fc-blok">
+      <label class="kl-veld"><span>API Key</span><input type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." onkeydown="if(event.key==='Enter')saveApiKey()"></label>
+      <div class="fc-uitleg">Via <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a> ($5 gratis). Alleen lokaal opgeslagen.</div>
+      <div id="apiStatus" class="fc-uitleg"></div>
     </div>
-    <div class="mact">
-      <button class="mbtn p" onclick="saveApiKey()">✓ Opslaan</button>
-      <button class="mbtn s" onclick="clearApiKey()" style="color:var(--rd)">🗑 Verwijderen</button>
-      <button class="mbtn s" onclick="closeApiDialog()">Annuleren</button>
-    </div>
+    <button type="button" class="fc-k hoofd" onclick="saveApiKey()">Opslaan</button>
+    <button type="button" class="fc-k gevaar" onclick="clearApiKey()">Verwijderen</button>
+    <button type="button" class="fc-k" onclick="closeApiDialog()">Annuleren</button>
   </div>
 </div>
 
@@ -877,66 +775,74 @@ function closeConnOv(){
   <div style="display:flex;align-items:center;gap:6px">
     <div class="kebab-wrap" id="kebabWrap">
       <div class="kebab-menu pl-meer" id="kebabMenu" role="dialog" aria-label="Meer">
+        <div class="kb-groep">
         <div class="kebab-kop">Account</div>
-        <button class="kebab-item" id="kbAccount" style="display:none" onclick="closeKebab();PLKlant.openMijnTokens()">👤 Mijn account en tegoed</button>
-        <button class="kebab-item" id="kbGarage" style="display:none" onclick="closeKebab();PLGarage.open()">🚗 Mijn voertuigen</button>
-        <button class="kebab-item" id="kbVriend" style="display:none" onclick="closeKebab();PLVriend.open()">🎁 Nodig een vriend uit</button>
+        <button class="kebab-item" id="kbAccount" style="display:none" onclick="closeKebab();PLKlant.openMijnTokens()"><i data-ic="persoon"></i>Mijn account en tegoed</button>
+        <button class="kebab-item" id="kbGarage" style="display:none" onclick="closeKebab();PLGarage.open()"><i data-ic="auto"></i>Mijn voertuigen</button>
+        <button class="kebab-item" id="kbVriend" style="display:none" onclick="closeKebab();PLVriend.open()"><i data-ic="cadeau"></i>Nodig een vriend uit</button>
+        </div>
+        <div class="kb-groep">
         <div class="kebab-kop">Expert op afstand</div>
-        <button class="kebab-item" id="plExpertDeel" onclick="closeKebab();PLNav.expert('deel')">📡 Laat iemand meekijken</button>
-        <button class="kebab-item" id="plExpertOntvang" onclick="closeKebab();PLNav.expert('ontvang')">🔭 Ik ben de expert</button>
+        <button class="kebab-item" id="plExpertDeel" onclick="closeKebab();PLNav.expert('deel')"><i data-ic="zender"></i>Laat iemand meekijken</button>
+        <button class="kebab-item" id="plExpertOntvang" onclick="closeKebab();PLNav.expert('ontvang')"><i data-ic="kijker"></i>Ik ben de expert</button>
+        </div>
+        <div class="kb-groep licht">
         <div class="kebab-kop">Instellingen</div>
-        <button class="kebab-item" id="kbVoorkeur" onclick="closeKebab();PLVoorkeur.open()">⚙️ Mijn voorkeuren</button>
-        <button class="kebab-item" id="kbThuis" onclick="PLThuis.aanpassen()">🏠 Startscherm aanpassen</button>
-        <button class="kebab-item" id="kbInrichten" onclick="closeKebab();PLInrichten.open()">🧭 Setup-wizard</button>
+        <button class="kebab-item" id="kbVoorkeur" onclick="closeKebab();PLVoorkeur.open()"><i data-ic="tandwiel"></i>Mijn voorkeuren</button>
+        <button class="kebab-item" id="kbThuis" onclick="PLThuis.aanpassen()"><i data-ic="home"></i>Startscherm aanpassen</button>
+        <button class="kebab-item" id="kbInrichten" onclick="closeKebab();PLInrichten.open()"><i data-ic="kompas"></i>Setup-wizard</button>
+        </div>
         <!-- 10-10-2026: Garagemodus, Check na verbinden, Uitleg bij knoppen,
              Tekstgrootte en Privacy staan in Mijn voorkeuren, blok "Op dit
              toestel" (#vkToestel hieronder; PLVoorkeur zet het in zijn venster).
              De Versnellingsindicator staat in Mijn voertuigen. De ids blijven
              gelijk: PLNav, PLHelp en de handleiding vinden ze daaraan. -->
-        <div id="vkToestel" class="vk-toestel" hidden>
-          <div class="vk-bh">Op dit toestel — werkt meteen</div>
-          <button class="kebab-item kebab-schakel" id="kbGarageModus" role="switch" aria-checked="false" onclick="PLNav.wisselGarage()">🔧 Garagemodus<span class="kb-sw" aria-hidden="true"></span></button>
-          <button class="kebab-item kebab-schakel" id="kbAutoCheck" role="switch" aria-checked="false" onclick="PLNav.wisselAutoCheck()">🩺 Check na verbinden<span class="kb-sw" aria-hidden="true"></span></button>
-          <button class="kebab-item" id="kbWekker" onclick="PLOpstart.wekker()">🚗 Open als de auto start</button>
-          <button class="kebab-item kebab-schakel" id="kbHelpTips" role="switch" aria-checked="false" onclick="PLHelp.wisselTips()">ⓘ Uitleg bij knoppen<span class="kb-sw" aria-hidden="true"></span></button>
-          <button class="kebab-item" id="kbRondgang" onclick="PLRond.instellingen()">🔁 Rondgang in Slim</button>
-          <button class="kebab-item" id="kbInrichtenVk" onclick="PLVoorkeur.sluit();PLInrichten.open()">🧭 Setup-wizard opnieuw doorlopen</button>
-          <button class="kebab-item kebab-schakel" id="kbRijmodus" role="switch" aria-checked="false" onclick="PLRijmodus.wissel()">🚗 Rijmodus<span class="kb-sw" aria-hidden="true"></span></button>
-          <button class="kebab-item kebab-schakel" id="kbSchakelAdvies" role="switch" aria-checked="true" onclick="PLVisueel.wisselSchakel()">⏫ Schakeladvies op de meter<span class="kb-sw" aria-hidden="true"></span></button>
-          <div class="kebab-item" style="display:flex;align-items:center;gap:6px;cursor:default">📖 Tekstgrootte<span style="margin-left:auto;display:flex;gap:4px"><button class="uiscale-btn" id="uiS" onclick="setUiScale('s')">S</button><button class="uiscale-btn" id="uiM" onclick="setUiScale('m')">M</button><button class="uiscale-btn" id="uiL" onclick="setUiScale('l')">L</button></span></div>
-          <button class="kebab-item" id="vkPrivacy" onclick="PLVoorkeur.sluit();openPrivacy()">🔒 Privacy</button>
+        <div id="vkToestel" class="fc-blok vk-toestel" hidden>
+          <h3 class="fc-bh">Op dit toestel — werkt meteen</h3>
+          <button class="kebab-item kebab-schakel" id="kbGarageModus" role="switch" aria-checked="false" onclick="PLNav.wisselGarage()"><i data-ic="sleutel"></i>Garagemodus<span class="kb-sw" aria-hidden="true"></span></button>
+          <button class="kebab-item kebab-schakel" id="kbAutoCheck" role="switch" aria-checked="false" onclick="PLNav.wisselAutoCheck()"><i data-ic="loep"></i>Check na verbinden<span class="kb-sw" aria-hidden="true"></span></button>
+          <button class="kebab-item" id="kbWekker" onclick="PLOpstart.wekker()"><i data-ic="auto"></i>Open als de auto start</button>
+          <button class="kebab-item kebab-schakel" id="kbHelpTips" role="switch" aria-checked="false" onclick="PLHelp.wisselTips()"><i data-ic="info"></i>Uitleg bij knoppen<span class="kb-sw" aria-hidden="true"></span></button>
+          <button class="kebab-item" id="kbRondgang" onclick="PLRond.instellingen()"><i data-ic="ververs"></i>Rondgang in Slim</button>
+          <button class="kebab-item" id="kbInrichtenVk" onclick="PLVoorkeur.sluit();PLInrichten.open()"><i data-ic="kompas"></i>Setup-wizard opnieuw doorlopen</button>
+          <button class="kebab-item kebab-schakel" id="kbRijmodus" role="switch" aria-checked="false" onclick="PLRijmodus.wissel()"><i data-ic="pedaal"></i>Rijmodus<span class="kb-sw" aria-hidden="true"></span></button>
+          <button class="kebab-item kebab-schakel" id="kbSchakelAdvies" role="switch" aria-checked="true" onclick="PLVisueel.wisselSchakel()"><i data-ic="omhoog"></i>Schakeladvies op de meter<span class="kb-sw" aria-hidden="true"></span></button>
+          <div class="kebab-item vk-tekst"><i data-ic="boek"></i>Tekstgrootte<span class="plc-keus"><button class="plc-keus-knop uiscale-btn" id="uiS" onclick="setUiScale('s')">S</button><button class="plc-keus-knop uiscale-btn" id="uiM" onclick="setUiScale('m')">M</button><button class="plc-keus-knop uiscale-btn" id="uiL" onclick="setUiScale('l')">L</button></span></div>
+          <button class="kebab-item" id="vkPrivacy" onclick="PLVoorkeur.sluit();openPrivacy()"><i data-ic="slot"></i>Privacy</button>
         </div>
         <!-- De schakelaar voor de bevindingenbalk (issue #60) stond hier tot
              08-09-2026 en zit nu in het Run-venster rechtsboven (#123). -->
+        <div class="kb-groep licht">
         <div class="kebab-kop">Hulp</div>
         <!-- Handleiding (30-09-2026): pidlane-help.js, tekst in pidlane-help-inhoud.js. -->
-        <button class="kebab-item" id="kbHandleiding" onclick="closeKebab();PLHelp.open()">📘 Handleiding</button>
-        <button class="kebab-item" onclick="closeKebab();openBugReport()">🐞 Meld een bug</button>
-        <button class="kebab-item" onclick="closeKebab();openLogboek()">📜 Logboek</button>
+        <button class="kebab-item" id="kbHandleiding" onclick="closeKebab();PLHelp.open()"><i data-ic="boek"></i>Handleiding</button>
+        <button class="kebab-item" onclick="closeKebab();openBugReport()"><i data-ic="kever"></i>Meld een bug</button>
+        <button class="kebab-item" onclick="closeKebab();openLogboek()"><i data-ic="lijst"></i>Logboek</button>
         <!-- Versie en verversen (24-11-2026): hetzelfde als op het inlogscherm. -->
-        <button class="kebab-item kb-versie" id="kbVersie" onclick="plHardReload(this)">🔄 Nieuwste versie laden<span class="kb-versie-nr" id="kbVersieNr"></span></button>
+        <button class="kebab-item kb-versie" id="kbVersie" onclick="plHardReload(this)"><i data-ic="ververs"></i>Nieuwste versie laden<span class="kb-versie-nr" id="kbVersieNr"></span></button>
+        </div>
         <div class="kebab-sep"></div>
         <!-- 🛠️ ADMIN — één uitklapbare regel (2026-07-26). "Live view" stond
              hier los voor beheer; dat is sinds 29-09 de tab Live. -->
-        <button class="kebab-item kebab-group" id="admGroupBtn" style="display:none" onclick="toggleAdmGroup(event)" aria-expanded="false" aria-controls="admGroup">🛠️ Admin<span class="kb-caret" id="admCaret">▸</span></button>
+        <button class="kebab-item kebab-group" id="admGroupBtn" style="display:none" onclick="toggleAdmGroup(event)" aria-expanded="false" aria-controls="admGroup"><i data-ic="schuif"></i>Admin<span class="kb-caret" id="admCaret">▸</span></button>
         <div class="kebab-sub" id="admGroup">
-          <button class="kebab-item" id="kbMeekijk" onclick="closeKebab();PLMeekijk.open()">🔑 Voertuigen van een klant</button>
-          <button class="kebab-item" id="scenarioBtn" onclick="closeKebab();openScenarioModal()">🧪 Test-scenario</button>
-          <button class="kebab-item" id="testrunBtn" onclick="closeKebab();openTestrun()">🔬 Testrun</button>
-          <button class="kebab-item" id="kbLogImport" onclick="closeKebab();PLLogImport.open()">📂 Log inlezen</button>
-          <button class="kebab-item" id="kbSessie" onclick="closeKebab();showTokenDetail()">🪙 AI-kosten deze sessie</button>
-          <button class="kebab-item" id="kbMeeluister" onclick="closeKebab();PLMeeluister.knop()">📻 Meeluisteren op CAN</button>
-          <button class="kebab-item" id="kbModuleCmd" onclick="closeKebab();PLModuleCmd.open()">🧰 Modulecommando's</button>
-          <button class="kebab-item adminOnly" id="surveyBtn" onclick="closeKebab();vlFullSurvey()">🧪 Full function test</button>
+          <button class="kebab-item" id="kbMeekijk" onclick="closeKebab();PLMeekijk.open()"><i data-ic="sleuteltje"></i>Voertuigen van een klant</button>
+          <button class="kebab-item" id="scenarioBtn" onclick="closeKebab();openScenarioModal()"><i data-ic="kolf"></i>Test-scenario</button>
+          <button class="kebab-item" id="testrunBtn" onclick="closeKebab();openTestrun()"><i data-ic="loep"></i>Testrun</button>
+          <button class="kebab-item" id="kbLogImport" onclick="closeKebab();PLLogImport.open()"><i data-ic="map"></i>Log inlezen</button>
+          <button class="kebab-item" id="kbSessie" onclick="closeKebab();showTokenDetail()"><i data-ic="munt"></i>AI-kosten deze sessie</button>
+          <button class="kebab-item" id="kbMeeluister" onclick="closeKebab();PLMeeluister.knop()"><i data-ic="zender"></i>Meeluisteren op CAN</button>
+          <button class="kebab-item" id="kbModuleCmd" onclick="closeKebab();PLModuleCmd.open()"><i data-ic="koffer"></i>Modulecommando's</button>
+          <button class="kebab-item adminOnly" id="surveyBtn" onclick="closeKebab();vlFullSurvey()"><i data-ic="kolf"></i>Full function test</button>
         </div>
         <!-- Nieuwe auto, schone start (29-10-2026): buiten de inklapgroep, zodat hij
              direct in beeld staat. Zichtbaar als het ontwikkelmenu dat is (pasMenuAan). -->
-        <button class="kebab-item" id="kbSchoon" style="display:none" onclick="closeKebab();PLSchoon.start()">🧽 Nieuwe auto — schone start</button>
+        <button class="kebab-item" id="kbSchoon" style="display:none" onclick="closeKebab();PLSchoon.start()"><i data-ic="schoon"></i>Nieuwe auto — schone start</button>
         <div class="kebab-sep"></div>
         <!-- Rit beëindigen (29-09-2026) vervangt "Uitloggen" en "Sluit de app": één
              venster dat de rit afrondt en vraagt wat er daarna gebeurt, met
              uitloggen en afsluiten als keuze. Zie pidlane-afsluiten.js. -->
-        <button class="kebab-item" id="kbAfsluiten" onclick="closeKebab();PLAfsluiten.open()">⏏ Afsluiten</button>
+        <button class="kebab-item" id="kbAfsluiten" onclick="closeKebab();PLAfsluiten.open()"><i data-ic="uit"></i>Afsluiten</button>
       </div>
     </div>
   </div>
@@ -1021,19 +927,14 @@ function closeConnOv(){
      stap is dit: de stappenbalk (12 divs) en stap 1 t/m 5 (42 divs) zijn er op
      21-08 uit. Wat overblijft is de samenvatting, die echt werk doet
      (selectStandardSet). Zie pidlane-motortype.js. -->
-<div id="wizardOv" class="wiz-ov hidden">
-  <div class="wiz-panel">
-    <div class="wiz-body" id="wizBody">
-
-      <div id="wizS6" class="wiz-s hidden">
-        <div class="wiz-icon" style="font-size:48px">🚀</div>
-        <div class="wiz-title">Klaar voor gebruik!</div>
-        <div class="wiz-summary" id="wizSummary"></div>
-        <button class="wiz-btn-pri" style="width:100%;margin-top:16px;font-size:14px;padding:13px" onclick="wizFinish();try{PLNav.naVerbinding()}catch(e){console.warn('Automatische check niet gestart:',e)}">Verder →</button>
-      </div>
-
-    </div>
-  </div>
+<div id="wizardOv" class="plc-ov g-vol kl-vol plc-boven hidden">
+  <div class="fc-doos" id="wizBody"><div id="wizS6" class="hidden">
+    <div class="fc-land laag g-weg" aria-hidden="true"></div>
+    <div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div></div>
+    <div class="cv-kop"><div class="fc-ring klein groen" aria-hidden="true"><i data-ic="vink"></i></div><h2 class="cv-t">Klaar voor gebruik!</h2></div>
+    <div class="fc-blok"><div id="wizSummary"></div></div>
+    <button type="button" class="fc-k hoofd" onclick="wizFinish();try{PLNav.naVerbinding()}catch(e){console.warn('Automatische check niet gestart:',e)}">Verder →</button>
+  </div></div>
 </div>
 
 <!-- ══ APP ══ -->
@@ -1182,415 +1083,320 @@ function closeConnOv(){
         <!-- (Correlatie-weergave verwijderd op verzoek; de correlatie-ENGINE voor AI-bevindingen blijft bestaan) -->
       </div>
 
-      <!-- CHECK -->
-      <div class="pane" id="pane-check">
-        <div class="chk-intro"><h3>🚦 Brede controle van de hele auto</h3><p>Twee metingen, elk in zijn eigen toestand: eerst stilstaand (met foutcodes en zelftests), dan gewoon rijden. Waar iets afwijkt gaat de check dieper; wat klopt blijft dicht.</p></div>
-        <div id="tcStappen" class="tc-stappen"></div>
-        <div class="toolbar">
-          <div id="rdyTotaal" class="rdy-card off">📡 Verbind adapter om sensorstatus te laden</div>
-          <button class="btn" onclick="runCheckAI()" id="btnChkAI" disabled>🤖 AI-rapport</button>
-          <button class="btn" onclick="exportCheckReport()">💾 Exporteer</button>
+      <!-- CHECK: tcTeken() vult de kop, de stappen en de uitslag -->
+      <div class="pane" id="pane-check"><div class="plc-ov g-vol kl-vol g-in"><div class="fc-doos">
+        <div class="fc-land laag g-weg" aria-hidden="true"></div>
+        <div class="cv-kop">
+          <div class="fc-ring klein" id="tcRing"><i data-ic="auto"></i></div>
+          <h2 class="cv-t">Brede controle van de hele auto</h2>
+          <div class="cv-sub" id="tcUitleg">Twee metingen, elk in zijn eigen toestand: eerst stilstaand (met foutcodes en zelftests), dan gewoon rijden. Waar iets afwijkt gaat de check dieper; wat klopt blijft dicht.</div>
+          <div id="chkSummary" class="tc-tel" style="display:none">
+            <div class="groen"><b id="csOk">0</b>Goed</div><div class="oranje"><b id="csWarn">0</b>Let op</div><div class="rood"><b id="csBad">0</b>Probleem</div>
+          </div>
         </div>
-        <div id="chkSummary" style="display:none" class="chk-summary">
-          <div class="chk-sum"><div class="chk-sum-num ok" id="csOk">0</div><div class="chk-sum-lbl">✅ Goed</div></div>
-          <div class="chk-sum"><div class="chk-sum-num warn" id="csWarn">0</div><div class="chk-sum-lbl">⚠️ Let op</div></div>
-          <div class="chk-sum"><div class="chk-sum-num bad" id="csBad">0</div><div class="chk-sum-lbl">🔴 Probleem</div></div>
+        <div id="tcStappen"></div>
+        <div id="rdyTotaal" class="rdy-card off"><i data-ic="zender"></i><span>Verbind adapter om sensorstatus te laden</span></div>
+        <div id="chkResults"></div>
+        <div class="fc-knoppen">
+          <button type="button" class="fc-k" onclick="runCheckAI()" id="btnChkAI" disabled><i data-ic="rapport"></i>AI-rapport</button>
+          <button type="button" class="fc-k" onclick="exportCheckReport()"><i data-ic="bewaar"></i>Exporteer</button>
         </div>
-        <div class="chk-results" id="chkResults"></div>
-      </div>
+      </div></div></div>
 
-      <!-- BASIC SYSTEM CHECK -->
-      <div class="pane" id="pane-basiccheck">
-        <div class="chk-intro"><h3>📈 Sensoren controleren</h3><p>Alle tests staan tegelijk klaar. Elke test meet zodra zijn situatie zich voordoet — stilstaand, rijdend, motor uit — en vinkt zich af als de waarde binnen de verwachte band blijft. Stop wanneer je wilt: wat niet voorkwam telt als niet getest, niet als fout.</p></div>
-        <div class="toolbar">
-          <div id="rdyBasic" class="rdy-card off">📡 Verbind adapter om te starten</div>
-          <button class="btn pri" onclick="startBasicCheck()" id="btnBasic">▶ Sensoren controleren</button>
+      <!-- BASIC SYSTEM CHECK: bscTekenLijst(), bscWerkLijstBij() en bscFinish() vullen hem -->
+      <div class="pane" id="pane-basiccheck"><div class="plc-ov g-vol kl-vol g-in"><div class="fc-doos">
+        <div class="fc-land laag g-weg" aria-hidden="true"></div>
+        <div class="cv-kop">
+          <div class="fc-ring klein" id="bscRing"><i data-ic="pols"></i></div>
+          <h2 class="cv-t">Sensoren controleren</h2>
+          <div class="cv-sub" id="bscUitleg">Alle tests staan tegelijk klaar. Elke test meet zodra zijn situatie zich voordoet — stilstaand, rijdend, motor uit — en vinkt zich af als de waarde binnen de verwachte band blijft. Stop wanneer je wilt: wat niet voorkwam telt als niet getest, niet als fout.</div>
         </div>
-        <div id="bscBody" class="bsc-body"><div class="bsc-empty">Klik “Sensoren controleren”. De tests worden gekozen op basis van je motortype en wat de auto ondersteunt; daarna vinken ze zichzelf af zodra hun situatie zich voordoet.</div></div>
-      </div>
+        <button type="button" class="fc-k hoofd" onclick="startBasicCheck()" id="btnBasic">Sensoren controleren</button>
+        <div id="rdyBasic" class="rdy-card off"><i data-ic="zender"></i><span>Verbind adapter om te starten</span></div>
+        <div id="bscBody"><p class="kl-noot">Klik “Sensoren controleren”. De tests worden gekozen op basis van je motortype en wat de auto ondersteunt; daarna vinken ze zichzelf af zodra hun situatie zich voordoet.</p></div>
+      </div></div></div>
 
-      <!-- ════ 🛡️ RIT-MONITOR — de waarschuwingen in het venster ════ -->
-      <style>
-        .mon-warnkop{font-size:13px;font-weight:800;margin:4px 0 8px;display:flex;justify-content:space-between;
-          align-items:center;gap:8px}
-        /* De kop stond als flexkind op min-width:auto: een flexkind mag dan niet
-           krimpen onder zijn eigen langste woord. Naast de Rapport-knop bleef er
-           op een telefoon te weinig over, en wat er niet paste liep het scherm
-           uit in plaats van af te breken. min-width:0 haalt die bodem weg.
-           Bewust géén flex-wrap erbij: de knop naast de kop is de bedoelde
-           opmaak en die verandert hier niet, alleen het afbreken. */
-        .mon-warnkop > span{min-width:0;overflow-wrap:anywhere}
-        .mon-ev{border-left:3px solid #f2820c;border-radius:10px;background:rgba(242,130,12,.07);padding:10px 12px;margin-bottom:8px}
-        .mon-ev.ernstig{border-left-color:#ef4444;background:rgba(239,68,68,.08)}
-        .mon-ev-kop{font-weight:800;font-size:13.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-        .mon-ev-body{font-size:12.5px;opacity:.85;margin-top:4px;line-height:1.45}
-        .mon-ev-meta{font-size:11px;opacity:.6;margin-top:4px}
-        .mon-verif{font-size:11px;font-weight:800;padding:2px 8px;border-radius:12px}
-        .mon-verif.bev{background:rgba(239,68,68,.18);color:#ff8a8a}
-        .mon-verif.niet{background:rgba(0,224,138,.15);color:#6fe0aa}
-        .mon-verif.meet{background:rgba(242,130,12,.16);color:#ffc07a}
-        .mon-leeg{text-align:center;padding:22px 12px;opacity:.75;font-size:13px;line-height:1.6}
-        /* 2026-07-22: de per-pane override op .chk-intro is hier weggehaald.
-           De oorzaak zat in pidlane.css (.chk-intro liep naar #f0f7ff) en is
-           daar opgelost, dus geldt de fix nu voor álle intro-kaarten. */
-      </style>
       <!-- Het rit-monitorvenster (19-11-2026): vervangt pane-monitor. De
            ring, de schakelaar en de waarschuwingen; de meettegels en de
            zuinig-rijdentips staan in Slim visueel. Zie pidlane-totalcheck.js. -->
-      <div id="monVenster" class="mv-ov" role="dialog" aria-modal="true" aria-label="Rit-monitor" onclick="if(event.target===this)monVensterSluit()">
-        <div class="mv-sheet">
-          <div class="mv-kop"><h3>🛡️ Rit-monitor</h3><button type="button" class="mv-x" onclick="monVensterSluit()" aria-label="Sluiten" title="Sluiten">✕</button></div>
+      <div id="monVenster" class="mv-ov plc-ov plc-boven g-vol kl-vol" role="dialog" aria-modal="true" aria-label="Rit-monitor">
+        <div class="fc-doos mv-sheet">
+          <div class="fc-land laag g-weg" aria-hidden="true"></div>
+          <div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div><button type="button" class="fc-x mv-x" onclick="monVensterSluit()" aria-label="Sluiten" title="Sluiten"><i data-ic="kruis"></i></button></div>
+          <div class="cv-kop">
+            <div class="fc-ring klein" id="monTel"><i data-ic="schild"></i></div>
+            <h2 class="cv-t">Rit-monitor</h2>
+            <div class="cv-sub">Waakt de hele rit mee: leest de eigen foutbuffers van de ECU, let op sensoruitval, bevroren waarden en onmogelijke sprongen, en toetst elke controle alleen als de rijsituatie dat toelaat.</div>
+          </div>
+          <button type="button" class="fc-k hoofd" id="monPaneToggle" onclick="try{ritMonitorKnop()}catch(e){console.warn('Rit-monitor niet omgezet',e)}">Rit-monitor aanzetten</button>
           <div id="monRing" class="mv-ring"></div>
-          <button id="monPaneToggle" onclick="try{ritMonitorKnop()}catch(e){console.warn('Rit-monitor niet omgezet',e)}" style="margin-top:10px;display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:10px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-family:var(--f);font-size:13px;font-weight:800;cursor:pointer">🔕 Rit-monitor aanzetten</button>
-          <p class="mv-uitleg">Waakt de hele rit mee: leest de eigen foutbuffers van de ECU, let op sensoruitval, bevroren waarden en onmogelijke sprongen, en toetst elke controle alleen als de rijsituatie dat toelaat.</p>
-          <div class="mon-warnkop"><span>⚠️ Waarschuwingen &amp; onderbouwing</span><button class="btn" style="padding:5px 11px;font-size:12px" onclick="try{PLMon.report();showToast?.('Monitorrapport opgeslagen in 📄 Rapporten')}catch(e){console.warn('Monitorrapport niet opgeslagen',e)}">📄 Rapport nu</button></div>
-          <div id="monWarnLijst"><div class="mon-leeg">✅ Nog geen afwijkingen.<br>De monitor let op: verborgen (pending) foutcodes, sensor-uitval, bevroren waarden, onmogelijke sprongen, scheve brandstoftrim, oververhitting en laadspanning — elk alleen getoetst wanneer de rij-situatie dat toelaat.</div></div>
+          <h3 class="fc-nu">Waarschuwingen &amp; onderbouwing</h3>
+          <div id="monWarnLijst"><p class="kl-noot"><b>Nog geen afwijkingen.</b><br>De monitor let op: verborgen (pending) foutcodes, sensor-uitval, bevroren waarden, onmogelijke sprongen, scheve brandstoftrim, oververhitting en laadspanning — elk alleen getoetst wanneer de rij-situatie dat toelaat.</p></div>
+          <button type="button" class="fc-k" onclick="try{PLMon.report();showToast?.('Monitorrapport opgeslagen in Rapporten')}catch(e){console.warn('Monitorrapport niet opgeslagen',e)}"><i data-ic="rapport"></i>Rapport nu</button>
         </div>
       </div>
 
       <!-- DIAGNOSE -->
-      <div class="pane" id="pane-diag">
-        <div class="diag-pad" style="position:relative">
-          <button onclick="goHome()" title="Sluiten" aria-label="Sluiten" style="position:absolute;top:8px;right:10px;width:32px;height:32px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-size:15px;cursor:pointer;z-index:5">✕</button>
-          <div class="diag-step" id="dstep1">
-            <div class="diag-step-h"><div class="dsn active" id="dsn1">1</div><div><div class="dsh-title">Beschrijf het probleem</div><div class="dsh-sub">Wat is er precies mis?</div></div></div>
-            <textarea class="diag-ta" id="diagDesc" placeholder="Bijv: Motor stottert bij koud opstarten, tikkend geluid bij lage toerentallen..."></textarea>
-            <div class="chips" id="diagChips">
-              <div class="chip" onclick="tc(this)">Motor stottert</div>
-              <div class="chip" onclick="tc(this)">Ruw stationair</div>
-              <div class="chip" onclick="tc(this)">Moeilijk starten</div>
-              <div class="chip" onclick="tc(this)">Meer brandstof</div>
-              <div class="chip" onclick="tc(this)">Minder vermogen</div>
-              <div class="chip" onclick="tc(this)">Rook uitlaat</div>
-              <div class="chip" onclick="tc(this)">Olie verlies</div>
-              <div class="chip" onclick="tc(this)">Oververhitting</div>
-              <div class="chip" onclick="tc(this)">Trillingen</div>
-              <div class="chip" onclick="tc(this)">Tik geluid</div>
-              <div class="chip" onclick="tc(this)">Klik geluid</div>
-              <div class="chip" onclick="tc(this)">Motor lamp aan</div>
-              <div class="chip" onclick="tc(this)">ABS lamp aan</div>
-              <div class="chip" onclick="tc(this)">Inhouden / aarzelt</div>
-              <div class="chip" onclick="tc(this)">Slaat af</div>
-              <div class="chip" onclick="tc(this)">Start niet</div>
-              <div class="chip" onclick="tc(this)">Schakelt schokkerig</div>
-              <div class="chip" onclick="tc(this)">Slipt</div>
-              <div class="chip" onclick="tc(this)">Piepend geluid</div>
-              <div class="chip" onclick="tc(this)">Fluitend geluid</div>
-              <div class="chip" onclick="tc(this)">Stuur zwaar</div>
-              <div class="chip" onclick="tc(this)">Rem zacht / spons</div>
-              <div class="chip" onclick="tc(this)">Airco koelt niet</div>
-              <div class="chip" onclick="tc(this)">Benzinelucht</div>
-              <div class="chip" onclick="tc(this)">Koelvloeistof verlies</div>
-              <div class="chip" onclick="tc(this)">Zwarte rook</div>
-              <div class="chip" onclick="tc(this)">Blauwe rook</div>
-              <div class="chip" onclick="tc(this)">Witte rook</div>
-            </div>
-            <div style="margin-top:8px;font-size:11px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.5px">Wanneer?</div>
-            <div class="chips" id="diagWhen" style="margin-top:5px">
-              <div class="chip" onclick="tc(this)">Bij koud starten</div>
-              <div class="chip" onclick="tc(this)">Direct na start</div>
-              <div class="chip" onclick="tc(this)">Na opwarming</div>
-              <div class="chip" onclick="tc(this)">Bij stationair</div>
-              <div class="chip" onclick="tc(this)">Bij versnellen</div>
-              <div class="chip" onclick="tc(this)">Onder belasting</div>
-              <div class="chip" onclick="tc(this)">Bij remmen</div>
-              <div class="chip" onclick="tc(this)">Bij sturen</div>
-              <div class="chip" onclick="tc(this)">Na lang rijden</div>
-              <div class="chip" onclick="tc(this)">Altijd</div>
-              <div class="chip" onclick="tc(this)">Soms</div>
-            </div>
-            <div id="rdyMonteur" class="rdy-card off" style="margin-top:10px">📡 Verbind adapter om sensorstatus te laden</div>
-            <div style="margin-top:12px"><button class="btn pri" id="btnFindCauses" onclick="findCauses()">🔍 Zoek meest voorkomende oorzaken →</button></div>
+      <div class="pane" id="pane-diag"><div class="plc-ov g-vol kl-vol g-in"><div class="fc-doos">
+        <div class="fc-land laag g-weg" aria-hidden="true"></div>
+        <div class="cv-kop">
+          <div class="fc-ring klein" id="diagRing"><i data-ic="sleutel"></i></div>
+          <h2 class="cv-t">AI-Monteur</h2>
+          <div class="cv-sub">Beschrijft de klacht, vindt de oorzaak en bewijst dit via live PIDs.</div>
+        </div>
+        <div class="fc-blok" id="dstep1">
+          <div class="fc-bh"><div class="dsn active" id="dsn1">1</div><span>Beschrijf het probleem<small>Wat is er precies mis?</small></span></div>
+          <textarea class="diag-ta" id="diagDesc" aria-label="Beschrijf het probleem" placeholder="Bijv: Motor stottert bij koud opstarten, tikkend geluid bij lage toerentallen..."></textarea>
+          <div class="chips" id="diagChips">
+            <button type="button" class="chip" onclick="tc(this)">Motor stottert</button>
+            <button type="button" class="chip" onclick="tc(this)">Ruw stationair</button>
+            <button type="button" class="chip" onclick="tc(this)">Moeilijk starten</button>
+            <button type="button" class="chip" onclick="tc(this)">Meer brandstof</button>
+            <button type="button" class="chip" onclick="tc(this)">Minder vermogen</button>
+            <button type="button" class="chip" onclick="tc(this)">Rook uitlaat</button>
+            <button type="button" class="chip" onclick="tc(this)">Olie verlies</button>
+            <button type="button" class="chip" onclick="tc(this)">Oververhitting</button>
+            <button type="button" class="chip" onclick="tc(this)">Trillingen</button>
+            <button type="button" class="chip" onclick="tc(this)">Tik geluid</button>
+            <button type="button" class="chip" onclick="tc(this)">Klik geluid</button>
+            <button type="button" class="chip" onclick="tc(this)">Motor lamp aan</button>
+            <button type="button" class="chip" onclick="tc(this)">ABS lamp aan</button>
+            <button type="button" class="chip" onclick="tc(this)">Inhouden / aarzelt</button>
+            <button type="button" class="chip" onclick="tc(this)">Slaat af</button>
+            <button type="button" class="chip" onclick="tc(this)">Start niet</button>
+            <button type="button" class="chip" onclick="tc(this)">Schakelt schokkerig</button>
+            <button type="button" class="chip" onclick="tc(this)">Slipt</button>
+            <button type="button" class="chip" onclick="tc(this)">Piepend geluid</button>
+            <button type="button" class="chip" onclick="tc(this)">Fluitend geluid</button>
+            <button type="button" class="chip" onclick="tc(this)">Stuur zwaar</button>
+            <button type="button" class="chip" onclick="tc(this)">Rem zacht / spons</button>
+            <button type="button" class="chip" onclick="tc(this)">Airco koelt niet</button>
+            <button type="button" class="chip" onclick="tc(this)">Benzinelucht</button>
+            <button type="button" class="chip" onclick="tc(this)">Koelvloeistof verlies</button>
+            <button type="button" class="chip" onclick="tc(this)">Zwarte rook</button>
+            <button type="button" class="chip" onclick="tc(this)">Blauwe rook</button>
+            <button type="button" class="chip" onclick="tc(this)">Witte rook</button>
           </div>
-          <div class="diag-step" id="dstep2" style="display:none">
-            <div class="diag-step-h"><div class="dsn wait" id="dsn2">2</div><div><div class="dsh-title">Meest voorkomende oorzaken</div><div class="dsh-sub">Klik op een oorzaak om te verifiëren via live PIDs</div></div></div>
-            <div id="causesBox"></div>
-          </div>
-          <div class="diag-step" id="dstep3" style="display:none">
-            <div class="diag-step-h"><div class="dsn wait" id="dsn3">3</div><div><div class="dsh-title">PID Verificatie</div><div class="dsh-sub">Live sensorwaarden bewijzen of sluiten de oorzaak uit</div></div></div>
-            <div id="pidCheckBox"></div>
-            <div id="verdictBox"></div>
-            <div id="aiContentDiag" class="ai-scr"></div>
-            <div id="nextCauseBox"></div>
+          <div class="plc-keus-t">Wanneer?</div>
+          <div class="chips" id="diagWhen">
+            <button type="button" class="chip" onclick="tc(this)">Bij koud starten</button>
+            <button type="button" class="chip" onclick="tc(this)">Direct na start</button>
+            <button type="button" class="chip" onclick="tc(this)">Na opwarming</button>
+            <button type="button" class="chip" onclick="tc(this)">Bij stationair</button>
+            <button type="button" class="chip" onclick="tc(this)">Bij versnellen</button>
+            <button type="button" class="chip" onclick="tc(this)">Onder belasting</button>
+            <button type="button" class="chip" onclick="tc(this)">Bij remmen</button>
+            <button type="button" class="chip" onclick="tc(this)">Bij sturen</button>
+            <button type="button" class="chip" onclick="tc(this)">Na lang rijden</button>
+            <button type="button" class="chip" onclick="tc(this)">Altijd</button>
+            <button type="button" class="chip" onclick="tc(this)">Soms</button>
           </div>
         </div>
-      </div>
+        <div id="rdyMonteur" class="rdy-card off"><i data-ic="zender"></i><span>Verbind adapter om sensorstatus te laden</span></div>
+        <button type="button" class="fc-k hoofd" id="btnFindCauses" onclick="findCauses()">Zoek meest voorkomende oorzaken</button>
+        <div class="fc-blok" id="dstep2" style="display:none">
+          <div class="fc-bh"><div class="dsn wait" id="dsn2">2</div><span>Meest voorkomende oorzaken<small>Klik op een oorzaak om te verifiëren via live PIDs</small></span></div>
+          <div id="causesBox"></div>
+        </div>
+        <div class="fc-blok" id="dstep3" style="display:none">
+          <div class="fc-bh"><div class="dsn wait" id="dsn3">3</div><span>PID Verificatie<small>Live sensorwaarden bewijzen of sluiten de oorzaak uit</small></span></div>
+          <div id="verdictBox"></div>
+          <div id="pidCheckBox"></div>
+          <div id="aiContentDiag"></div>
+          <div id="nextCauseBox"></div>
+        </div>
+      </div></div></div>
 
       <!-- GRAPH -->
       <div class="pane" id="pane-graph">
         <!-- Grafiek: hoogstens drie sensoren, elk een eigen baan (pidlane-graph.js) -->
+        <div class="plc-ov g-vol kl-vol g-in"><div class="fc-doos">
+        <div class="fc-land laag g-weg" aria-hidden="true"></div>
+        <div id="grLeeg" class="cv-kop"><div class="fc-ring klein" aria-hidden="true"><i data-ic="grafiek"></i></div><h2 class="cv-t">Kies wat je wilt volgen</h2><div class="cv-sub">Een groep of hoogstens drie sensoren. Elke sensor krijgt een eigen baan met zijn eigen schaal; de groene band is het normale bereik.</div></div>
         <div class="gr-kop">
-          <button type="button" class="gr-groep" data-groep="fuel" onclick="grKiesGroep('fuel')">⛽ Brandstof</button>
-          <button type="button" class="gr-groep" data-groep="power" onclick="grKiesGroep('power')">⚡ Vermogen</button>
-          <button type="button" class="gr-groep" data-groep="accu" onclick="grKiesGroep('accu')">🔋 Accu</button>
-          <button type="button" class="gr-groep" data-groep="temp" onclick="grKiesGroep('temp')">🌡️ Temperatuur</button>
-        </div>
-        <div class="gr-kop">
-          <select class="fsel" id="gsel" onchange="grVoegToe(this.value)"><option value="">＋ Sensor toevoegen…</option></select>
-          <span class="gr-tel" id="grTel">0/3</span>
+          <button type="button" class="gr-groep" data-groep="fuel" onclick="grKiesGroep('fuel')"><i data-ic="brandstof"></i>Brandstof</button>
+          <button type="button" class="gr-groep" data-groep="power" onclick="grKiesGroep('power')"><i data-ic="motor"></i>Vermogen</button>
+          <button type="button" class="gr-groep" data-groep="accu" onclick="grKiesGroep('accu')"><i data-ic="accu"></i>Accu</button>
+          <button type="button" class="gr-groep" data-groep="temp" onclick="grKiesGroep('temp')"><i data-ic="koelwater"></i>Temperatuur</button>
         </div>
         <div id="grBanen"></div>
-        <div id="grLeeg" class="emp"><div class="ei">📈</div><h3>Kies wat je wilt volgen</h3><p>Een groep of hoogstens drie sensoren. Elke sensor krijgt een eigen baan met zijn eigen schaal; de groene band is het normale bereik.</p></div>
+        <div class="gr-kies">
+          <select id="gsel" aria-label="Sensor toevoegen" onchange="grVoegToe(this.value)"><option value="">＋ Sensor toevoegen…</option></select>
+          <span class="gr-tel" id="grTel">0/3</span>
+        </div>
+        </div></div>
       </div>
 
       <!-- DTC -->
-      <div class="pane" id="pane-dtc">
-        <div id="rdyDtc" class="rdy-card off">📡 Verbind adapter om sensorstatus te laden</div>
-        <div class="toolbar">
+      <div class="pane" id="pane-dtc"><div class="plc-ov g-vol kl-vol g-in"><div class="fc-doos">
+        <div class="fc-land laag g-weg" aria-hidden="true"></div>
+        <div class="cv-kop">
+          <div class="fc-ring klein" id="dtcRing"><i data-ic="lampje"></i></div>
+          <h2 class="cv-t">Foutcodes</h2>
+          <div class="cv-sub" id="dtcUitleg">Klik "Scan foutcodes en systemen" om te beginnen</div>
+        </div>
+        <div id="rdyDtc" class="rdy-card off"><i data-ic="zender"></i><span>Verbind adapter om sensorstatus te laden</span></div>
           <!-- 15-10-2026, uit het gebruik: deze knop las alleen mode 03. Nu
                dezelfde check als "Check mijn auto" (PLFoutcodes): ook 07
                (in opbouw), 0A (permanent) en de keuringsstatus per systeem.
                Wissen loopt daar ook, met de poorten (motor uit, stilstand)
                en het antwoord van de ECU gelezen. scanDTC() blijft voor
                pidlane-onderdeel.js. -->
-          <button class="btn pri" onclick="PLFoutcodes.open();PLFoutcodes.scan()" id="bscan">🔍 Scan foutcodes en systemen</button>
-          <button class="btn danger" onclick="PLFoutcodes.open()" id="bclr" title="Wissen gaat via de volledige check: eerst uitlezen, dan pas wissen">🗑 Wis codes</button>
-          <button class="btn" onclick="exportReport()">💾 Exporteer</button>
+        <button type="button" class="fc-k hoofd" onclick="PLFoutcodes.open();PLFoutcodes.scan()" id="bscan">Scan foutcodes en systemen</button>
+        <div id="dtcList"></div>
+        <div class="fc-knoppen">
+          <button type="button" class="fc-k" onclick="exportReport()"><i data-ic="bewaar"></i>Exporteer</button>
+          <button type="button" class="fc-k gevaar" onclick="PLFoutcodes.open()" id="bclr" title="Wissen gaat via de volledige check: eerst uitlezen, dan pas wissen"><i data-ic="bak"></i>Wis codes</button>
         </div>
-        <div class="dtc-list" id="dtcList">
-          <div class="emp"><div class="ei">🔎</div><h3>Nog geen scan</h3><p>Klik "Scan foutcodes en systemen" om te beginnen</p></div>
-        </div>
-      </div>
+      </div></div></div>
 
-      <!-- FUEL -->
-      <div class="pane" id="pane-fuel">
-        <div style="background:linear-gradient(135deg,#fff7ed,#fff3e0);border:1px solid #fed7aa;border-radius:var(--r);padding:12px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start">
-          <div style="font-size:24px;flex-shrink:0">⛽</div>
-          <div><div style="font-size:13px;font-weight:700;color:var(--or);margin-bottom:2px">Brandstofbesparing Analyse</div>
-          <div style="font-size:12px;color:var(--tx2);line-height:1.5">Meet live of de motor optimaal rijdt. Goed onderhoud kan 5–20% besparen.</div></div>
+      <!-- FUEL: runFuelAnalysis() en renderFuelGauges() vullen de ring, de metingen en het advies -->
+      <div class="pane" id="pane-fuel"><div class="plc-ov g-vol kl-vol g-in"><div class="fc-doos">
+        <div class="fc-land laag g-weg" aria-hidden="true"></div>
+        <div class="cv-kop">
+          <div class="fc-ring klein" id="fuelRing"><i data-ic="brandstof"></i></div>
+          <h2 class="cv-t">Brandstofbesparing Analyse</h2>
+          <div class="cv-sub">Meet live of de motor optimaal rijdt. Goed onderhoud kan 5–20% besparen.</div>
         </div>
-        <div style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:10px;margin-bottom:10px;box-shadow:var(--ss)">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx3);margin-bottom:7px">Brandstofprijs & gebruik</div>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <div style="display:flex;align-items:center;gap:4px"><span style="font-size:12px;color:var(--tx2)">€</span><input id="fuelPrice" class="fuel-inp" type="number" step="0.01" value="2.05" min="0.5" max="5"><span style="font-size:12px;color:var(--tx2)">/liter</span></div>
-            <div style="display:flex;align-items:center;gap:4px"><input id="yearKm" class="fuel-inp" style="width:80px" type="number" step="1000" value="15000" min="1000" max="100000"><span style="font-size:12px;color:var(--tx2)">km/jaar</span></div>
+        <div class="fc-blok">
+          <div class="fc-bh"><div class="fc-s"><i data-ic="munt"></i></div>Brandstofprijs &amp; gebruik</div>
+          <div class="plc-twee">
+            <label class="kl-veld"><span>€ /liter</span><input id="fuelPrice" type="number" step="0.01" value="2.05" min="0.5" max="5"></label>
+            <label class="kl-veld"><span>km/jaar</span><input id="yearKm" type="number" step="1000" value="15000" min="1000" max="100000"></label>
           </div>
         </div>
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx3);margin-bottom:7px">Live brandstof-gerelateerde metingen</div>
-        <div class="fuel-gauge-grid" id="fuelGauges">
-          <div class="emp" style="grid-column:1/-1;padding:16px"><div class="ei" style="font-size:24px">📡</div><p style="font-size:12px">Verbind OBD2 voor live metingen</p></div>
-        </div>
-        <button class="btn pri" style="width:100%;padding:11px;margin-bottom:12px;font-size:13px" onclick="runFuelAnalysis()" id="btnFuel">⛽ Analyseer brandstofbesparing</button>
+        <button type="button" class="fc-k hoofd" onclick="runFuelAnalysis()" id="btnFuel">Analyseer brandstofbesparing</button>
+        <h3 class="fc-nu">Live brandstof-gerelateerde metingen</h3>
+        <div id="fuelGauges"><p class="kl-noot">Verbind OBD2 voor live metingen</p></div>
         <div id="fuelResults"></div>
-      </div>
+      </div></div></div>
 
-      <!-- ══ KOOPCHECK PANE ══ -->
-      <div class="pane" id="pane-koop">
-
-        <!-- Header -->
-        <div style="background:linear-gradient(135deg,#1a0a2e,#0f1729);border:1px solid #7c3aed44;border-radius:var(--r);padding:12px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start" id="koopHeader">
-          <div style="font-size:24px;flex-shrink:0" id="koopHeaderIcon">🔍</div>
-          <div>
-            <div style="font-size:13px;font-weight:700;color:#a78bfa;margin-bottom:2px" id="koopHeaderTitle">Aankoopcheck</div>
-            <div style="font-size:12px;color:var(--tx2);line-height:1.5" id="koopHeaderDesc">Verbind OBD2, voer kenteken in na verbinding. PidLane analyseert voertuighistorie, onderhoudsachterstand en schat de marktwaarde.</div>
-          </div>
+      <!-- ══ KOOPCHECK PANE ══ (stijl Glas; koppen en knop vult setKoopMode()) -->
+      <div class="pane" id="pane-koop"><div class="plc-ov g-vol kl-vol g-in"><div class="fc-doos">
+        <div class="fc-land laag g-weg" aria-hidden="true"></div>
+        <div class="cv-kop" id="koopHeader">
+          <div class="fc-ring klein" id="koopHeaderIcon" aria-hidden="true"><i data-ic="loep"></i></div>
+          <h2 class="cv-t" id="koopHeaderTitle">Aankoopcheck</h2>
+          <div class="cv-sub" id="koopHeaderDesc">Verbind OBD2, voer kenteken in na verbinding. PidLane analyseert voertuighistorie, onderhoudsachterstand en schat de marktwaarde.</div>
         </div>
 
         <!-- Inkoop: zakelijke gegevens (alleen in handelaar-modus) -->
-        <div id="koopInkoopBlok" style="display:none;background:linear-gradient(135deg,rgba(8,145,178,.08),var(--sur));border:1px solid #0891b2;border-radius:var(--r);padding:11px;margin-bottom:10px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#0891b2;margin-bottom:7px">Inkoop — zakelijke gegevens</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <label style="font-size:12px;color:var(--tx2)">Geboden inkoopprijs (€)
-              <input id="inkInkoopprijs" class="api-inp" type="number" placeholder="bijv. 9000" style="margin-top:3px;font-size:12px">
-            </label>
-            <label style="font-size:12px;color:var(--tx2)">Gewenste verkoopprijs (€)
-              <input id="inkVerkoopprijs" class="api-inp" type="number" placeholder="bijv. 12500" style="margin-top:3px;font-size:12px">
-            </label>
+        <div id="koopInkoopBlok" class="fc-blok" style="display:none">
+          <div class="fc-bh"><div class="fc-s"><i data-ic="munt"></i></div>Inkoop — zakelijke gegevens</div>
+          <div class="plc-twee">
+            <label class="kl-veld"><span>Geboden inkoopprijs (€)</span><input id="inkInkoopprijs" type="number" placeholder="bijv. 9000"></label>
+            <label class="kl-veld"><span>Gewenste verkoopprijs (€)</span><input id="inkVerkoopprijs" type="number" placeholder="bijv. 12500"></label>
+            <label class="kl-veld"><span>Verkoopkanaal</span><select id="inkKanaal"><option value="showroom">Showroom / particulier</option><option value="handel">Handel / collega</option><option value="export">Export</option><option value="veiling">Veiling</option><option value="sloop">Sloop / onderdelen</option></select></label>
+            <label class="kl-veld"><span>BTW of marge-auto</span><select id="inkBtw"><option value="marge">Marge-auto</option><option value="btw">BTW-auto</option><option value="onbekend">Onbekend</option></select></label>
+            <label class="kl-veld"><span>Import</span><select id="inkImport"><option value="nee">Nederlandse auto</option><option value="ja">Geïmporteerd</option><option value="onbekend">Onbekend</option></select></label>
+            <label class="kl-veld"><span>Verwachte opknapkosten (€)</span><input id="inkOpknap" type="number" placeholder="bijv. 750"></label>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-            <label style="font-size:12px;color:var(--tx2)">Verkoopkanaal
-              <select id="inkKanaal" class="api-inp" style="margin-top:3px;font-size:12px">
-                <option value="showroom">Showroom / particulier</option>
-                <option value="handel">Handel / collega</option>
-                <option value="export">Export</option>
-                <option value="veiling">Veiling</option>
-                <option value="sloop">Sloop / onderdelen</option>
-              </select>
-            </label>
-            <label style="font-size:12px;color:var(--tx2)">BTW of marge-auto
-              <select id="inkBtw" class="api-inp" style="margin-top:3px;font-size:12px">
-                <option value="marge">Marge-auto</option>
-                <option value="btw">BTW-auto</option>
-                <option value="onbekend">Onbekend</option>
-              </select>
-            </label>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-            <label style="font-size:12px;color:var(--tx2)">Import
-              <select id="inkImport" class="api-inp" style="margin-top:3px;font-size:12px">
-                <option value="nee">Nederlandse auto</option>
-                <option value="ja">Geïmporteerd</option>
-                <option value="onbekend">Onbekend</option>
-              </select>
-            </label>
-            <label style="font-size:12px;color:var(--tx2)">Verwachte opknapkosten (€)
-              <input id="inkOpknap" class="api-inp" type="number" placeholder="bijv. 750" style="margin-top:3px;font-size:12px">
-            </label>
-          </div>
-          <div style="font-size:11px;color:var(--tx3);margin-top:6px;line-height:1.4">Laat opknapkosten leeg om PidLane dit te laten schatten op basis van de technische staat.</div>
+          <div class="fc-uitleg">Laat opknapkosten leeg om PidLane dit te laten schatten op basis van de technische staat.</div>
         </div>
 
         <!-- Lease: contractgegevens (alleen lease-modus) -->
-        <div id="koopLeaseBlok" style="display:none;background:linear-gradient(135deg,rgba(234,88,12,.08),var(--sur));border:1px solid #ea580c;border-radius:var(--r);padding:11px;margin-bottom:10px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#ea580c;margin-bottom:7px">Lease — contractgegevens</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <label style="font-size:12px;color:var(--tx2)">Toegestane km (contract)
-              <input id="leaseKmMax" class="api-inp" type="number" placeholder="bijv. 100000" style="margin-top:3px;font-size:12px">
-            </label>
-            <label style="font-size:12px;color:var(--tx2)">Naheffing per extra km (€)
-              <input id="leaseKmPrijs" class="api-inp" type="number" step="0.01" placeholder="bijv. 0.08" style="margin-top:3px;font-size:12px">
-            </label>
+        <div id="koopLeaseBlok" class="fc-blok" style="display:none">
+          <div class="fc-bh"><div class="fc-s"><i data-ic="sleuteltje"></i></div>Lease — contractgegevens</div>
+          <div class="plc-twee">
+            <label class="kl-veld"><span>Toegestane km (contract)</span><input id="leaseKmMax" type="number" placeholder="bijv. 100000"></label>
+            <label class="kl-veld"><span>Naheffing per extra km (€)</span><input id="leaseKmPrijs" type="number" step="0.01" placeholder="bijv. 0.08"></label>
+            <label class="kl-veld"><span>Type lease</span><select id="leaseType"><option value="private">Private lease</option><option value="zakelijk">Zakelijke lease</option></select></label>
+            <label class="kl-veld"><span>Inleverdatum</span><input id="leaseDatum" type="date"></label>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-            <label style="font-size:12px;color:var(--tx2)">Type lease
-              <select id="leaseType" class="api-inp" style="margin-top:3px;font-size:12px">
-                <option value="private">Private lease</option>
-                <option value="zakelijk">Zakelijke lease</option>
-              </select>
-            </label>
-            <label style="font-size:12px;color:var(--tx2)">Inleverdatum
-              <input id="leaseDatum" class="api-inp" type="date" style="margin-top:3px;font-size:12px">
-            </label>
-          </div>
-          <div style="font-size:11px;color:var(--tx3);margin-top:6px;line-height:1.4">PidLane checkt de km-stand t.o.v. je contract en let op schade-aandachtspunten uit het innameprotocol (lak, ruiten, banden, interieur, accessoires).</div>
+          <div class="fc-uitleg">PidLane checkt de km-stand t.o.v. je contract en let op schade-aandachtspunten uit het innameprotocol (lak, ruiten, banden, interieur, accessoires).</div>
         </div>
 
         <!-- Stap 1: Kenteken -->
-        <div style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:11px;margin-bottom:10px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx3);margin-bottom:7px">Stap 1 — Kenteken & RDW data</div>
-          <div style="display:flex;gap:6px;align-items:center;margin-bottom:7px">
-            <input id="koopKentInput" class="api-inp" type="text" placeholder="bijv. 01GNR6" maxlength="8"
-              style="flex:1;text-transform:uppercase;letter-spacing:2px;font-weight:700;font-size:14px"
-              oninput="this.value=this.value.replace(/[^a-zA-Z0-9]/g,'').toUpperCase()"
-              onkeydown="if(event.key==='Enter')koopRdwLookup()">
-            <button class="btn pri" onclick="koopRdwLookup()" id="koopRdwBtn" style="padding:7px 12px;font-size:12px;white-space:nowrap">🔍 RDW opzoeken</button>
-          </div>
-          <div id="koopRdwStatus" style="font-size:12px;color:var(--tx3);min-height:14px"></div>
-          <!-- RDW data kaarten -->
-          <div id="koopRdwCards" style="display:none;margin-top:10px">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px" id="koopRdwGrid"></div>
-            <div id="koopRecallBanner" style="display:none;background:linear-gradient(135deg,#450a0a,#7f1d1d);border:1px solid #ef4444;border-radius:6px;padding:8px 10px;margin-top:8px;font-size:12px;color:#fca5a5;font-weight:700">⚠️ RECALL ACTIEF — Terugroepactie van fabrikant geregistreerd bij RDW</div>
-          </div>
+        <div class="fc-blok">
+          <div class="fc-bh"><div class="plc-nr" role="img" aria-label="Stap 1">1</div>Kenteken &amp; RDW data</div>
+          <label class="kl-veld"><span>Kenteken</span><input class="kl-hoofdletters" id="koopKentInput" type="text" placeholder="bijv. 01GNR6" maxlength="8" autocapitalize="characters"
+            oninput="this.value=this.value.replace(/[^a-zA-Z0-9]/g,'').toUpperCase()"
+            onkeydown="if(event.key==='Enter')koopRdwLookup()"></label>
+          <button type="button" class="fc-k" onclick="koopRdwLookup()" id="koopRdwBtn"><i data-ic="loep"></i>RDW opzoeken</button>
+          <div id="koopRdwStatus" class="kl-meld" role="status"></div>
+        </div>
+        <div id="koopRdwCards" style="display:none">
+          <div id="koopRecallBanner" style="display:none"><div class="fc-melding rood"><i data-ic="lampje"></i><span><b>RECALL ACTIEF</b> — Terugroepactie van fabrikant geregistreerd bij RDW</span></div></div>
+          <div id="koopRdwGrid"></div>
         </div>
 
         <!-- Stap 2: Km-stand -->
-        <div style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:11px;margin-bottom:10px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx3);margin-bottom:7px">Stap 2 — Kilometerstand</div>
-          <div style="display:flex;gap:6px;align-items:center">
-            <input id="koopKmInput" class="api-inp" type="number" placeholder="bijv. 87500" min="0" max="999999" style="flex:1;font-size:14px;font-weight:700">
-            <span style="font-size:12px;color:var(--tx2);white-space:nowrap">km</span>
-          </div>
-          <div style="font-size:11px;color:var(--tx3);margin-top:4px" id="koopKmHint">Voer de kilometerstand van de teller in zoals die op het dashboard staat</div>
-          <button id="koopKmCheckBtn" class="btn-sec" style="width:100%;margin-top:8px;font-size:12px;font-weight:700" onclick="PLKm.draaiUI(this)">🧭 Tellerstand narekenen bij de stuurapparaten</button>
+        <div class="fc-blok">
+          <div class="fc-bh"><div class="plc-nr" role="img" aria-label="Stap 2">2</div>Kilometerstand</div>
+          <label class="kl-veld"><span>km</span><input id="koopKmInput" type="number" min="0" max="999999" placeholder="bijv. 87500"></label>
+          <div class="fc-uitleg" id="koopKmHint">Voer de kilometerstand van de teller in zoals die op het dashboard staat</div>
+          <button type="button" id="koopKmCheckBtn" class="fc-k" onclick="PLKm.draaiUI(this)">Tellerstand narekenen bij de stuurapparaten</button>
           <div id="koopKmCheckUit"></div>
         </div>
 
         <!-- Stap 3: Servicehistorie -->
-        <div style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:11px;margin-bottom:10px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx3);margin-bottom:7px">Stap 3 — Servicehistorie (optioneel)</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <label style="font-size:12px;color:var(--tx2)">
-              Serviceboekje aanwezig?
-              <select id="koopBoekje" class="api-inp" style="margin-top:3px;font-size:12px">
-                <option value="onbekend">Onbekend</option>
-                <option value="compleet">Ja — volledig bijgehouden</option>
-                <option value="deels">Ja — deels bijgehouden</option>
-                <option value="nee">Nee</option>
-              </select>
-            </label>
-            <label style="font-size:12px;color:var(--tx2)">
-              Laatste beurt bij km
-              <input id="koopLaatsteBeurt" class="api-inp" type="number" placeholder="bijv. 80000" style="margin-top:3px;font-size:12px">
-            </label>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-            <label style="font-size:12px;color:var(--tx2)">
-              Aantal sleutels
-              <select id="koopSleutels" class="api-inp" style="margin-top:3px;font-size:12px">
-                <option value="2">2 (normaal)</option>
-                <option value="1">1</option>
-                <option value="3">3+</option>
-              </select>
-            </label>
-            <label style="font-size:12px;color:var(--tx2)">
-              Vraagprijs dealer (€)
-              <input id="koopVraagprijs" class="api-inp" type="number" placeholder="bijv. 14500" style="margin-top:3px;font-size:12px">
-            </label>
+        <div class="fc-blok">
+          <div class="fc-bh"><div class="plc-nr" role="img" aria-label="Stap 3">3</div>Servicehistorie (optioneel)</div>
+          <div class="plc-twee">
+            <label class="kl-veld"><span>Serviceboekje aanwezig?</span><select id="koopBoekje"><option value="onbekend">Onbekend</option><option value="compleet">Ja — volledig bijgehouden</option><option value="deels">Ja — deels bijgehouden</option><option value="nee">Nee</option></select></label>
+            <label class="kl-veld"><span>Laatste beurt bij km</span><input id="koopLaatsteBeurt" type="number" placeholder="bijv. 80000"></label>
+            <label class="kl-veld"><span>Aantal sleutels</span><select id="koopSleutels"><option value="2">2 (normaal)</option><option value="1">1</option><option value="3">3+</option></select></label>
+            <label class="kl-veld"><span>Vraagprijs dealer (€)</span><input id="koopVraagprijs" type="number" placeholder="bijv. 14500"></label>
           </div>
         </div>
 
         <!-- Stap 4: Banden -->
-        <div style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:11px;margin-bottom:10px">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx3)">Stap 4 — Banden</div>
-            <button onclick="showBandenInfo()" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--bd);background:var(--sur2);color:var(--bl);cursor:pointer">ⓘ Hoe check ik dit?</button>
-          </div>
-          <div style="font-size:12px;color:var(--tx2);line-height:1.5;margin-bottom:7px">Doe de 1-euro-test op de banden (zie ⓘ). Wat zie je?</div>
-          <select id="koopBanden" class="api-inp" style="font-size:12px">
-            <option value="onbekend">Niet gecontroleerd</option>
-            <option value="goed">✅ Gouden rand niet zichtbaar — profiel OK</option>
-            <option value="twijfel">🟡 Gouden rand net zichtbaar — twijfelachtig</option>
-            <option value="slecht">🔴 Gouden gedeelte zichtbaar — vervangen</option>
-          </select>
+        <div class="fc-blok">
+          <div class="fc-bh"><div class="plc-nr" role="img" aria-label="Stap 4">4</div>Banden</div>
+          <div class="fc-uitleg">Doe de 1-euro-test op de banden. Wat zie je?</div>
+          <label class="kl-veld"><span>Banden</span><select id="koopBanden"><option value="onbekend">Niet gecontroleerd</option><option value="goed">Gouden rand niet zichtbaar — profiel OK</option><option value="twijfel">Gouden rand net zichtbaar — twijfelachtig</option><option value="slecht">Gouden gedeelte zichtbaar — vervangen</option></select></label>
+          <button type="button" class="fc-k" onclick="showBandenInfo()"><i data-ic="info"></i>Hoe check ik dit?</button>
         </div>
 
         <!-- Stap 5: Proefrit -->
-        <div style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:11px;margin-bottom:10px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx3);margin-bottom:7px">Stap 5 — Proefrit</div>
-          <div style="font-size:12px;color:var(--tx2);line-height:1.5;margin-bottom:8px">Kun je een proefrit maken? Dat geeft een veel sterker oordeel — de auto wordt onder belasting gemeten.</div>
-          <div style="display:flex;gap:6px">
-            <button class="koopRitOpt" data-rit="nee" onclick="setKoopRit('nee')" style="flex:1;padding:9px;border-radius:8px;border:1.5px solid var(--bl);background:var(--bls);color:var(--bl);font-family:var(--f);font-size:13px;font-weight:700;cursor:pointer">Nee, alleen stationair</button>
-            <button class="koopRitOpt" data-rit="ja" onclick="setKoopRit('ja')" style="flex:1;padding:9px;border-radius:8px;border:1.5px solid var(--bd);background:var(--sur2);color:var(--tx2);font-family:var(--f);font-size:13px;font-weight:700;cursor:pointer">Ja, proefrit maken</button>
+        <div class="fc-blok">
+          <div class="fc-bh"><div class="plc-nr" role="img" aria-label="Stap 5">5</div>Proefrit</div>
+          <div class="fc-uitleg">Kun je een proefrit maken? Dat geeft een veel sterker oordeel — de auto wordt onder belasting gemeten.</div>
+          <div class="plc-keus" role="radiogroup">
+            <button type="button" class="plc-keus-knop aan" data-keus="koopRit" data-r="nee" role="radio" aria-checked="true" onclick="setKoopRit('nee')">Nee, alleen stationair</button>
+            <button type="button" class="plc-keus-knop" data-keus="koopRit" data-r="ja" role="radio" aria-checked="false" onclick="setKoopRit('ja')">Ja, proefrit maken</button>
           </div>
-          <div id="koopRitDuur" style="display:none;margin-top:8px">
-            <div style="font-size:12px;color:var(--tx2);margin-bottom:6px">Hoe lang wil je rijden? (technische meting, geen rijgedrag)</div>
-            <div style="display:flex;gap:6px">
-              <button class="koopRitDuurOpt" data-d="2min" onclick="setKoopRitDuur('2min')" style="flex:1;padding:8px;border-radius:7px;border:1.5px solid var(--bd);background:var(--sur2);color:var(--tx2);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer">⚡ 2 min</button>
-              <button class="koopRitDuurOpt" data-d="10min" onclick="setKoopRitDuur('10min')" style="flex:1;padding:8px;border-radius:7px;border:1.5px solid var(--bd);background:var(--sur2);color:var(--tx2);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer">🚗 10 min</button>
+          <div id="koopRitDuur" style="display:none">
+            <div class="plc-keus-t">Hoe lang wil je rijden? (technische meting, geen rijgedrag)</div>
+            <div class="plc-keus" role="radiogroup">
+              <button type="button" class="plc-keus-knop" data-keus="koopRitDuur" data-r="2min" role="radio" aria-checked="false" onclick="setKoopRitDuur('2min')">2 min</button>
+              <button type="button" class="plc-keus-knop" data-keus="koopRitDuur" data-r="10min" role="radio" aria-checked="false" onclick="setKoopRitDuur('10min')">10 min</button>
             </div>
-            <button class="btn" onclick="startKoopProefrit()" style="width:100%;margin-top:8px;padding:10px;font-size:13px;font-weight:700;background:linear-gradient(135deg,#00b4cc,#0891b2);color:#fff;border:none">▶ Start proefrit</button>
-            <div id="koopRitKlaar" style="display:none;margin-top:7px;font-size:12px;font-weight:700;color:var(--gn)">✅ Proefrit-data opgenomen — wordt meegenomen in het oordeel.</div>
+            <button type="button" class="fc-k accent" onclick="startKoopProefrit()">Start proefrit</button>
+            <div id="koopRitKlaar" class="kl-meld" data-s="ok" style="display:none">Proefrit-data opgenomen — wordt meegenomen in het oordeel.</div>
           </div>
         </div>
 
-        <!-- Momentopname-waarschuwing -->
-        <div style="background:linear-gradient(135deg,var(--yws),var(--sur));border:1px solid var(--yw);border-radius:var(--r);padding:10px 11px;margin-bottom:10px;display:flex;gap:8px;align-items:flex-start">
-          <span style="font-size:16px;flex-shrink:0">📸</span>
-          <div style="font-size:12px;color:var(--tx2);line-height:1.5"><b style="color:var(--yw)">Dit is een momentopname.</b> PidLane meet wat de auto op dít moment aangeeft. Een verborgen gebrek dat nu geen sensorafwijking geeft, blijft onzichtbaar. Vervangt geen volledige aankoopkeuring.</div>
-        </div>
+        <p class="kl-noot"><b>Dit is een momentopname.</b> PidLane meet wat de auto op dít moment aangeeft. Een verborgen gebrek dat nu geen sensorafwijking geeft, blijft onzichtbaar. Vervangt geen volledige aankoopkeuring.</p>
 
         <!-- Analyseer knop -->
-        <div id="rdyKoop" class="rdy-card off">📡 Verbind adapter om sensorstatus te laden</div>
-        <button class="btn pri" onclick="runKoopcheck()" id="koopBtn"
-          style="width:100%;padding:13px;font-size:14px;font-weight:700;margin-bottom:12px;background:linear-gradient(135deg,#7c3aed,#4f46e5);border:none">
-          🔍 Voer Aankoopcheck uit
-        </button>
+        <div id="rdyKoop" class="rdy-card off"><i data-ic="zender"></i><span>Verbind adapter om sensorstatus te laden</span></div>
+        <button type="button" class="fc-k hoofd" onclick="runKoopcheck()" id="koopBtn">Voer Aankoopcheck uit</button>
 
         <!-- Resultaten -->
-        <div id="koopResults"></div>
+        <div id="koopResults" class="plc-resultaat"></div>
 
         <!-- Aankooprapport (PLAankoop, pidlane-aankooprapport.js) -->
-        <div id="koopAankoopBlok" style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:11px;margin-bottom:12px">
-          <div style="font-size:13px;font-weight:700;margin-bottom:4px">📄 Aankooprapport</div>
-          <div style="font-size:12px;color:var(--tx2);line-height:1.5;margin-bottom:8px">Foutcodes, zelftests, vers gewiste codes, kilometerstand en RDW in één PDF, met datum en tijd. Met de vragen die je de verkoper stelt. Geen keuring — wel een goede eerste stap.</div>
-          <input id="koopAankoopPlaats" class="api-inp" type="text" maxlength="80" placeholder="Plaats van de bezichtiging (optioneel), bijv. Utrecht" style="width:100%;font-size:12px;margin-bottom:8px">
-          <button class="btn-sec" id="koopAankoopBtn" style="width:100%;font-size:12px;font-weight:700" onclick="PLAankoop.draaiUI(this)">📄 Aankooprapport maken</button>
+        <div id="koopAankoopBlok" class="fc-blok">
+          <div class="fc-bh"><div class="fc-s"><i data-ic="rapport"></i></div>Aankooprapport</div>
+          <div class="fc-uitleg">Foutcodes, zelftests, vers gewiste codes, kilometerstand en RDW in één PDF, met datum en tijd. Met de vragen die je de verkoper stelt. Geen keuring — wel een goede eerste stap.</div>
+          <label class="kl-veld"><span>Plaats van de bezichtiging (optioneel)</span><input id="koopAankoopPlaats" type="text" maxlength="80" placeholder="bijv. Utrecht"></label>
+          <button type="button" class="fc-k" id="koopAankoopBtn" onclick="PLAankoop.draaiUI(this)">Aankooprapport maken</button>
           <div id="koopAankoopUit"></div>
         </div>
 
         <!-- Scan log download -->
-        <div style="display:flex;justify-content:flex-end;margin-top:8px">
-          <button onclick="downloadScanLog()" style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;border:1px solid var(--bd);background:transparent;color:var(--tx3);cursor:pointer">💾 Scan log downloaden</button>
-        </div>
-
-      </div><!-- pane-koop -->
+        <button type="button" class="fc-k" onclick="downloadScanLog()"><i data-ic="bewaar"></i>Scan log downloaden</button>
+      </div></div></div><!-- pane-koop -->
 
       <!-- AI RESULTAAT (midden) — AI-Monteur / Snelle AI renderen hier -->
-      <div class="pane" id="pane-ai">
-        <div class="ai-scr" id="aiContent">
-          <div class="ai-ph"><div class="pi">🔬</div><p>Verbind de OBD2 adapter en kies een analyse.<br><br><strong>🔧 AI-Monteur</strong> beschrijft de klacht, vindt de oorzaak en bewijst dit via live PIDs.</p></div>
-        </div>
-      </div>
+      <div class="pane" id="pane-ai"><div class="plc-ov g-vol kl-vol g-in"><div class="fc-doos">
+        <div class="fc-land laag g-weg" aria-hidden="true"></div>
+        <div id="aiContent"><div class="ai-ph"><div class="cv-kop">
+          <div class="fc-ring klein" aria-hidden="true"><i data-ic="loep"></i></div>
+          <div class="cv-sub">Verbind de OBD2 adapter en kies een analyse.<br><br><strong>AI-Monteur</strong> beschrijft de klacht, vindt de oorzaak en bewijst dit via live PIDs.</div>
+        </div></div></div>
+      </div></div></div>
 
     </div><!-- tb -->
     <div class="logbar" id="logbar"></div>
@@ -1654,32 +1460,32 @@ function closeConnOv(){
 <!-- ══ NEON DASHBOARD OVERLAY ══ -->
 
 <!-- ══ RIT ANALYSE OVERLAY ══ -->
-<div id="ritDash" class="rit-ov" style="display:none">
-  <div class="rit-paneel">
-    <div class="rit-kop">
-      <div><b>🚗 Rit-analyse</b><small id="ritStatus">Start rijden — minimaal 10 minuten</small></div>
-      <div class="rit-kop-knoppen">
-        <button type="button" onclick="minimizeRitAnalyse()" id="ritMinBtn" class="rit-knop">Minimaliseer</button>
-        <button type="button" onclick="closeRitAnalyse()" class="rit-knop" aria-label="Sluiten">✕</button>
-      </div>
+<div id="ritDash" class="g-vol kl-vol rit-ov" style="display:none">
+  <div class="fc-doos">
+    <div class="fc-land g-weg" aria-hidden="true"></div>
+    <div class="fc-kop">
+      <div class="fc-t cv-merk">Pid<span>Lane</span></div>
+      <button type="button" onclick="minimizeRitAnalyse()" id="ritMinBtn" class="rit-min">Minimaliseer</button>
+      <button type="button" onclick="closeRitAnalyse()" class="fc-x" aria-label="Sluiten"><i data-ic="kruis"></i></button>
     </div>
     <span id="ritTimer" hidden>0:00</span>
-    <div id="ritRing" class="rit-ring" aria-label="Voortgang van de rit-analyse per fase"></div>
-    <div id="ritCurrentPhase" class="rit-nu">
+    <div class="cv-kop">
+      <div id="ritRing" class="rit-ring" aria-label="Voortgang van de rit-analyse per fase"></div>
+      <h2 class="cv-t">Rit-analyse</h2>
+      <div class="cv-sub" id="ritStatus">Start rijden — minimaal 10 minuten</div>
+    </div>
+    <button id="ritStartBtn" type="button" onclick="startRitAnalyse()" class="fc-k hoofd">Start Rit Analyse</button>
+    <div id="ritCurrentPhase" class="fc-blok rit-nu">
       <small>NU</small>
       <b id="ritPhaseName">Wachten op start...</b>
       <span id="ritPhaseDesc"></span>
     </div>
-    <div class="rit-resultaten" id="ritResults">
-      <small class="rit-sectie">Per fase</small>
-      <div id="ritPhaseResults" class="rit-lijst"></div>
-    </div>
-    <div class="rit-voet">
-      <div id="rdyRit" class="rdy-card off">📡 Verbind adapter om sensorstatus te laden</div>
-      <div class="rit-voet-knoppen">
-      <button id="ritStartBtn" onclick="startRitAnalyse()" class="rit-start">🚗 Start Rit Analyse</button>
-      <button id="ritStopBtn" onclick="stopRitAnalyse()" class="rit-stop" style="display:none">⏹ Stop & Analyseer</button>
-      </div>
+    <button id="ritStopBtn" type="button" onclick="stopRitAnalyse()" class="fc-k gevaar" style="display:none">Stop &amp; Analyseer</button>
+    <div id="rdyRit" class="rdy-card off"><i data-ic="zender"></i><span>Verbind adapter om sensorstatus te laden</span></div>
+    <div id="ritResults">
+      <div class="fc-nu">Per fase</div>
+      <div id="ritPhaseResults"></div>
+      <div id="ritFasen" class="fc-rijen"></div>
     </div>
   </div>
 </div>
@@ -1776,48 +1582,6 @@ function closeConnOv(){
 <style>
 #remPill{display:none;flex:none;align-items:center;gap:4px;background:var(--bls,rgba(77,130,255,.16));border:1px solid var(--bl,#4d82ff);color:var(--tx,#e6e9ef);border-radius:999px;padding:4px 10px;font-family:var(--f);font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
 @media (max-width:370px){#remPill .rem-pill-tx{display:none}}
-.rem-kies{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px}
-.rem-kies-k{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;border-radius:10px;border:1px solid var(--bd,#2a3344);background:var(--sur2,#1b2333);color:var(--tx2,#c3cee2);font:700 12px var(--f);cursor:pointer;font-size:18px}
-.rem-kies-k span{font-size:12px}
-.rem-kies-k.aan{border-color:var(--bl,#4d82ff);background:var(--bls,rgba(77,130,255,.16));color:var(--tx,#fff)}
-.rem-deel{display:none}
-.rem-deel.aan{display:block}
-.rem-ov{position:fixed;inset:0;z-index:9700;background:rgba(5,8,12,.72);display:none;align-items:flex-end;justify-content:center}
-.rem-ov.open{display:flex}
-/* De veilige marge onderin (08-09-2026). .rem-ov staat op align-items:flex-end,
-   dus dit vel ligt tégen de onderrand en er blijft geen backdrop onder staan.
-   Gemeten met een navigatiebalk van 48px: 29px onder "Toon koppel-QR" in het
-   expertvel. Deze twee vellen staan in index.html en droegen daarom geen enkele
-   klasse uit de #58-ronde. */
-.rem-card{background:var(--sur,#151b24);border:1px solid var(--bd,#26303b);border-radius:16px 16px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:16px 16px calc(22px + var(--pl-sab));color:var(--tx,#e6e9ef)}
-.rem-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-/* Meekijkscherm van de klant (24-10-2026) */
-.rem-klant-st{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid;border-radius:10px;font-size:13px;line-height:1.4}
-.rem-klant-dot{flex:none;width:10px;height:10px;border-radius:50%}
-.rem-klant-w{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--bd,#26303b);font-size:13px}
-.rem-klant-w b{font-family:ui-monospace,monospace;white-space:nowrap}
-.rem-klant-l{font-size:13px;padding:4px 0;line-height:1.4}
-.rem-klant-l span{color:var(--tx3,#9aa4b2);font-family:ui-monospace,monospace;margin-right:4px}
-.rem-h h3{margin:0;font-size:16px;flex:1}
-.rem-x{background:none;border:none;color:inherit;font-size:20px;cursor:pointer;padding:2px 8px}
-.rem-row{margin:8px 0}
-.rem-lbl{font-size:11px;opacity:.65;margin-bottom:3px}
-.rem-code{font-family:ui-monospace,monospace;font-size:22px;letter-spacing:2px;font-weight:800}
-.rem-in{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:8px;border:1px solid var(--bd,#26303b);background:rgba(0,0,0,.25);color:inherit;font:inherit;font-size:13px}
-.rem-flex{display:flex;gap:8px}
-.rem-flex .rem-in{flex:1;min-width:0}
-.rem-btn{padding:9px 14px;border-radius:8px;border:1px solid var(--bd,#26303b);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
-.rem-btn.pri{background:var(--bl,#00d4ff);border-color:var(--bl,#00d4ff);color:#04121a}
-.rem-btn.danger{border-color:#e5484d;color:#ff8f92}
-.rem-btn:disabled{opacity:.4;cursor:not-allowed}
-.rem-stat{font-size:12px;opacity:.85;margin:6px 0}
-.rem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin:10px 0}
-.rem-tile{border:1px solid var(--bd,#26303b);border-radius:10px;padding:8px}
-.rem-tile .tn{font-size:11px;opacity:.65;line-height:1.2;min-height:24px}
-.rem-tile .tv{font-size:17px;font-weight:800;margin-top:2px}
-.rem-log{background:rgba(0,0,0,.3);border:1px solid var(--bd,#26303b);border-radius:10px;max-height:160px;overflow:auto;font-family:ui-monospace,monospace;font-size:11px}
-.rem-log div{padding:5px 9px;border-bottom:1px solid rgba(255,255,255,.05)}
-.rem-note{font-size:11px;opacity:.6;margin-top:8px}
 </style>
 
 
@@ -1833,14 +1597,16 @@ function closeConnOv(){
   <div id="remDrivePill" onclick="PLRemote.openExpert()" style="display:none;align-items:center;gap:6px;background:var(--sur,#151b24);border:1px solid #9d8cff;color:var(--tx,#e6e9ef);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer">🔭 remote</div>
 </div>
 
-<div class="rem-ov" id="remKlantOv"><div class="rem-card" id="remKlantCard" role="dialog" aria-label="Meekijkscherm"></div></div>
-<div class="rem-ov" id="remShareOv">
- <div class="rem-card">
-  <div class="rem-h"><h3>📡 Diagnose delen</h3><button class="rem-x" onclick="PLRemote.closeShare()">✕</button></div>
+<div class="plc-ov g-vol kl-vol pl-brug rem-ov" id="remKlantOv"><div class="fc-doos rem-card" id="remKlantCard" role="dialog" aria-label="Meekijkscherm"></div></div>
+<div class="plc-ov g-vol kl-vol pl-brug rem-ov" id="remShareOv">
+ <div class="fc-doos rem-card">
+  <div class="fc-land laag g-weg" aria-hidden="true"></div>
+  <div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div><button type="button" class="fc-x" onclick="PLRemote.closeShare()" aria-label="Sluiten"><i data-ic="kruis"></i></button></div>
+  <div class="cv-kop"><div class="fc-ring klein" aria-hidden="true"><i data-ic="zender"></i></div><h2 class="cv-t">Diagnose delen</h2></div>
   <div id="remShareOff">
-    <p style="font-size:13px;opacity:.85;margin:4px 0 12px">Laat een expert live meekijken met je diagnose. De expert ziet je sensordata en kan zelf PID-waarden en foutcodes opvragen — <b>alleen lezen</b>; er kan op afstand niets aan het voertuig veranderd worden.</p>
-    <button class="rem-btn pri" style="width:100%" onclick="PLRemote.shareStart()">Start delen</button>
-    <button class="rem-btn" style="width:100%;margin-top:8px" onclick="PLRemote.scanForPair()">📷 Scan koppel-QR van de expert</button>
+    <p class="rem-intro">Laat een expert live meekijken met je diagnose. De expert ziet je sensordata en kan zelf PID-waarden en foutcodes opvragen — <b>alleen lezen</b>; er kan op afstand niets aan het voertuig veranderd worden.</p>
+    <button class="fc-k hoofd" onclick="PLRemote.shareStart()">Start delen</button>
+    <button class="rem-btn" onclick="PLRemote.scanForPair()"><i data-ic="foto"></i>Scan koppel-QR van de expert</button>
     <div class="rem-stat" id="remShareErr"></div>
   </div>
   <div id="remShareOn" style="display:none">
@@ -1848,22 +1614,22 @@ function closeConnOv(){
     <!-- Eén manier tegelijk (02-10-2026, uit het gebruik: "niet allemaal in
          één keer in beeld"). De knoppen kiezen; PLRemote.deelMethode() toont
          alleen het blok dat erbij hoort en onthoudt de keuze. -->
-    <div class="rem-lbl" style="margin-top:6px">Hoe geef je de expert toegang?</div>
+    <div class="rem-lbl">Hoe geef je de expert toegang?</div>
     <div class="rem-kies" role="tablist">
-      <button type="button" class="rem-kies-k" data-deel="code" onclick="PLRemote.deelMethode('code')">🔑<span>Code</span></button>
-      <button type="button" class="rem-kies-k" data-deel="qr" onclick="PLRemote.deelMethode('qr')">📷<span>QR</span></button>
-      <button type="button" class="rem-kies-k" data-deel="link" onclick="PLRemote.deelMethode('link')">🔗<span>Link</span></button>
-      <button type="button" class="rem-kies-k" data-deel="los" onclick="PLRemote.deelMethode('los')">📋<span>Plakcode</span></button>
+      <button type="button" class="rem-kies-k" data-deel="code" onclick="PLRemote.deelMethode('code')"><i data-ic="sleuteltje"></i><span>Code</span></button>
+      <button type="button" class="rem-kies-k" data-deel="qr" onclick="PLRemote.deelMethode('qr')"><i data-ic="foto"></i><span>QR</span></button>
+      <button type="button" class="rem-kies-k" data-deel="link" onclick="PLRemote.deelMethode('link')"><i data-ic="ketting"></i><span>Link</span></button>
+      <button type="button" class="rem-kies-k" data-deel="los" onclick="PLRemote.deelMethode('los')"><i data-ic="lijst"></i><span>Plakcode</span></button>
     </div>
     <div class="rem-deel" data-deel="code">
-      <div class="rem-row" id="remShortRow"><div class="rem-lbl">🔑 Meekijk-code — lees voor of app door aan de expert</div>
-        <div class="rem-flex"><input class="rem-in" id="remShort" readonly style="font-size:22px;letter-spacing:3px;text-align:center;font-weight:800" placeholder="··· ··· ····"><button class="rem-btn" onclick="PLRemote.copy('remShort')">Kopieer</button></div>
+      <div class="rem-row" id="remShortRow"><div class="rem-lbl">Meekijk-code — lees voor of app door aan de expert</div>
+        <div class="rem-flex"><input class="rem-in groot" id="remShort" readonly placeholder="··· ··· ····"><button class="rem-btn" onclick="PLRemote.copy('remShort')">Kopieer</button></div>
         <div class="rem-stat" id="remShortStat">De expert kiest “Meekijken” en typt deze code.</div></div>
     </div>
     <div class="rem-deel" data-deel="qr">
-      <div class="rem-row" id="remQrRow" style="text-align:center">
+      <div class="rem-row" id="remQrRow">
         <div class="rem-lbl">Scan met de camera van het expert-toestel</div>
-        <div id="remQr" style="display:inline-block;background:#fff;padding:10px;border-radius:10px;margin-top:6px;min-width:180px;min-height:180px"></div>
+        <div id="remQr" class="rem-qr"></div>
         <div class="rem-stat" id="remQrStat"></div>
       </div>
     </div>
@@ -1876,59 +1642,61 @@ function closeConnOv(){
         <div class="rem-flex"><input class="rem-in" id="remCode" readonly><button class="rem-btn" onclick="PLRemote.copy('remCode')">Kopieer</button></div></div>
       <div class="rem-row"><div class="rem-lbl">Sessie-ID</div><div class="rem-code" id="remSid">—</div></div>
     </div>
-    <div class="rem-stat">👁 <span id="remExpN">0</span> expert(s) kijkt mee</div>
-    <button class="rem-btn danger" style="width:100%;margin-top:8px" onclick="PLRemote.shareStop()">Stop delen</button>
+    <div class="rem-stat"><span id="remExpN">0</span> expert(s) kijkt mee</div>
+    <button class="rem-btn danger" onclick="PLRemote.shareStop()">Stop delen</button>
   </div>
   <div class="rem-note">Data loopt via de beveiligde PidLane-server. De link verloopt automatisch met de sessie.</div>
  </div>
 </div>
 
-<div id="remScanOv" style="display:none;position:fixed;inset:0;z-index:9800;background:rgba(4,6,12,.96);flex-direction:column;align-items:center;justify-content:center;gap:12px">
+<div id="remScanOv" class="g-vol rem-scan">
   <div class="rem-lbl" id="remScanHint">Richt de camera op de QR-code</div>
-  <video id="remScanVid" playsinline muted style="width:min(90vw,420px);aspect-ratio:1;object-fit:cover;border-radius:14px;border:2px solid #2c86ff"></video>
+  <video id="remScanVid" playsinline muted></video>
   <button class="rem-btn" onclick="PLRemote.stopQrScan()">Annuleren</button>
 </div>
 
-<div class="rem-ov" id="remExpertOv">
- <div class="rem-card">
-  <div class="rem-h"><h3>🔭 Meekijken met sessie</h3><button class="rem-btn rem-werk-knop" id="remWerkKnop" onclick="PLExpertWerk.wissel()" title="Tik om te wisselen: automatisch (meet of dit een laptop is), aan, uit">Expertweergave</button><button class="rem-x" onclick="PLRemote.expertClose()">✕</button></div>
+<div class="plc-ov g-vol kl-vol pl-brug rem-ov" id="remExpertOv">
+ <div class="fc-doos rem-card">
+  <div class="fc-land laag g-weg" aria-hidden="true"></div>
+  <div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div><button type="button" class="fc-x" onclick="PLRemote.expertClose()" aria-label="Sluiten"><i data-ic="kruis"></i></button></div>
+  <div class="cv-kop"><div class="fc-ring klein" aria-hidden="true"><i data-ic="kijker"></i></div><h2 class="cv-t">Meekijken met sessie</h2><button class="rem-btn rem-werk-knop" id="remWerkKnop" onclick="PLExpertWerk.wissel()" title="Tik om te wisselen: automatisch (meet of dit een laptop is), aan, uit">Expertweergave</button></div>
   <div id="remWerkplek"></div>
   <div id="remExpConn">
     <div class="rem-lbl">Typ de meekijk-code, of plak de link/code die je ontving</div>
-    <div class="rem-flex"><input class="rem-in" id="remJoinIn" inputmode="numeric" placeholder="123 456 7890  ·  of  https://…#remote=…" autocomplete="off"><button class="rem-btn pri" onclick="PLRemote.expertConnect()">Verbind</button></div>
-    <div class="rem-lbl" style="margin-top:10px">Of via QR — kies welk toestel de camera gebruikt</div>
+    <div class="rem-flex"><input class="rem-in" id="remJoinIn" inputmode="numeric" placeholder="123 456 7890  ·  of  https://…#remote=…" autocomplete="off"><button class="rem-btn wit" onclick="PLRemote.expertConnect()">Verbind</button></div>
+    <div class="rem-lbl">Of via QR — kies welk toestel de camera gebruikt</div>
     <div class="rem-flex">
-      <button class="rem-btn" style="flex:1" id="remPairBtn" onclick="PLRemote.pairStart()">📱 Toon koppel-QR</button>
-      <button class="rem-btn" style="flex:1" onclick="PLRemote.scanForJoin()">📷 Scan QR</button>
+      <button class="rem-btn" id="remPairBtn" onclick="PLRemote.pairStart()">Toon koppel-QR</button>
+      <button class="rem-btn" onclick="PLRemote.scanForJoin()"><i data-ic="foto"></i>Scan QR</button>
     </div>
-    <div id="remPairRow" style="display:none;text-align:center;margin-top:8px">
-      <div id="remPairQr" style="display:inline-block;background:#fff;padding:10px;border-radius:10px;min-width:180px;min-height:180px"></div>
+    <div id="remPairRow" style="display:none">
+      <div id="remPairQr" class="rem-qr"></div>
       <div class="rem-stat" id="remPairStat">—</div>
     </div>
     <div class="rem-stat" id="remExpErr"></div>
-    <div class="rem-lbl" style="margin-top:12px">Lever je zelf de adapter en het account? Koppel de klant één keer</div>
-    <button class="rem-btn" style="width:100%" onclick="PLRemote.maakKoppelcode()">🔗 Koppelcode voor een klant</button>
+    <div class="rem-lbl">Lever je zelf de adapter en het account? Koppel de klant één keer</div>
+    <button class="rem-btn" onclick="PLRemote.maakKoppelcode()"><i data-ic="ketting"></i>Koppelcode voor een klant</button>
     <div class="rem-stat" id="remKoppelcode"></div>
   </div>
   <div id="remExpLive" style="display:none">
     <div class="rem-stat" id="remExpStat">—</div>
-    <button class="rem-btn pri" style="width:100%;margin:4px 0 8px" onclick="PLRemote.enterDrive()">🚗 Open in app — deuren, analyses &amp; AI-rapport</button>
+    <button class="rem-btn pri" onclick="PLRemote.enterDrive()"><i data-ic="auto"></i>Open in app — deuren, analyses &amp; AI-rapport</button>
     <div class="rem-grid" id="remTiles"></div>
     <div id="remToegang"></div>
     <div id="remVoorkennis"></div>
     <div class="rem-lbl">PID's opvragen (bv. 0C 05 0D)</div>
     <div class="rem-flex"><input class="rem-in" id="remReqPids" value="0C 05 0D"><button class="rem-btn pri" onclick="PLRemote.reqPids()">Vraag op</button><button class="rem-btn" onclick="PLRemote.reqDtc()">DTC’s</button></div>
-    <div class="rem-lbl" style="margin-top:12px">Opname op de local — volle busfrequentie, verwerking daar</div>
+    <div class="rem-lbl">Opname op de local — volle busfrequentie, verwerking daar</div>
     <div class="rem-flex">
-      <button class="rem-btn pri" id="remRecStartBtn" onclick="PLRemote.remRecStart()">● Start opname</button>
-      <button class="rem-btn" id="remRecStopBtn" onclick="PLRemote.remRecStop()" disabled>⏹ Stop</button>
-      <button class="rem-btn" id="remRecCsvBtn" onclick="PLRemote.remRecCsv()" disabled>⬇ CSV</button>
+      <button class="rem-btn pri" id="remRecStartBtn" onclick="PLRemote.remRecStart()"><i data-ic="opname"></i>Start opname</button>
+      <button class="rem-btn" id="remRecStopBtn" onclick="PLRemote.remRecStop()" disabled>Stop</button>
+      <button class="rem-btn" id="remRecCsvBtn" onclick="PLRemote.remRecCsv()" disabled>CSV</button>
     </div>
     <div class="rem-stat" id="remRecStat">Gebruikt de PID-codes hierboven; leeg = actieve set van de local</div>
-    <div class="rem-flex" style="margin-top:6px"><input class="rem-in" id="remAnaProb" placeholder="Klacht voor AI-analyse (bv. trilt bij optrekken 2000-3000 tpm)"><button class="rem-btn pri" id="remAnaBtn" onclick="PLRemote.remAnalyze()" disabled>🤖 Analyse</button></div>
-    <div id="remRecOut" style="margin-top:8px"></div>
-    <div class="rem-log" id="remExpLog" style="margin-top:10px"></div>
-    <button class="rem-btn" style="width:100%;margin-top:10px" onclick="PLRemote.expertDisconnect()">Verbreek</button>
+    <div class="rem-flex"><input class="rem-in" id="remAnaProb" placeholder="Klacht voor AI-analyse (bv. trilt bij optrekken 2000-3000 tpm)"><button class="rem-btn pri" id="remAnaBtn" onclick="PLRemote.remAnalyze()" disabled>Analyse</button></div>
+    <div id="remRecOut"></div>
+    <div class="rem-log" id="remExpLog"></div>
+    <button class="rem-btn" onclick="PLRemote.expertDisconnect()">Verbreek</button>
   </div>
  </div>
 </div>

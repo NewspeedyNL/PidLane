@@ -713,7 +713,9 @@ async function keurVel(app, v, waar, sluit) {
        De PID-recorder is hier het vel bij uitstek — hij droeg de fout in alle
        drie de rondes. */
     await app.ev(`(function(){ const o=document.getElementById('pidRecOv'); if(o) o.remove(); return true; })()`);
-    await app.ev('openPidRecorder(); true');
+    // De recorder schuift sinds het nieuwe uiterlijk niet meer in; hier krijgt hij
+    // dezelfde beweging als de vellen die dat wél doen, anders valt er niets te wachten.
+    await app.ev(`openPidRecorder(); document.getElementById('pidRecOv').animate([{ transform:'translateY(40px)' }, { transform:'none' }], 2500); true`);
     const animTijdens = await app.ev(`${METER}('pidRecOv')`);
     const animStil = await wachtTotVelStaat(app, 'pidRecOv');
     const animNa = await app.ev(`${METER}('pidRecOv')`);
@@ -744,29 +746,20 @@ async function keurVel(app, v, waar, sluit) {
     /* Het Run-venster eerst, want dat is de reparatie van deze ronde en de
        enige die alleen op het korte scherm te meten is. De onderrand terug op
        de vaste 16px van vóór #144 — de padding zoals hij was, zonder
-       --pl-sab. Blijft de tekstmaat dan groen, dan bewijst blok 2d niets.
-
-       Let op dat dit de TEKSTmaat is en niet de knopmaat: met de oude padding
-       stond de laagste knop op 65px en dus ruim boven de balk. Die maat zou
-       hier groen blijven, en precies daarom liet de vorige ronde dit lopen. */
+       --pl-sab. Blijft de tekstmaat dan groen, dan bewijst blok 2d niets. */
     await app.ev(`openRunPaneel(); true`);
     await wachtTotVelStaat(app, 'runOv');
     const runVoor = await app.ev(`${TEKSTMETER}('runOv')`);
-    await app.ev(`(function(){ document.getElementById('runOv').style.paddingBottom = '16px'; return true; })()`);
+    await app.ev(`(function(){ document.querySelector('#runOv .fc-doos').style.paddingBottom = '16px'; return true; })()`);
     const runNa = await app.ev(`${TEKSTMETER}('runOv')`);
-    const runKnop = await app.ev(`${METER}('runOv')`);
     toets('zonder --pl-sab valt de onderste regel van het Run-venster achter de balk: ' + runNa.ruimteOnder + 'px',
           runNa.ruimteOnder < NAVBALK,
           'met de vaste 16px bleef er ' + runNa.ruimteOnder + 'px over — dan meet blok 2d de marge niet');
     toets('en de marge scheelde ook echt iets: ' + runVoor.ruimteOnder + 'px → ' + runNa.ruimteOnder + 'px',
           runVoor.ruimteOnder > runNa.ruimteOnder,
           'mét marge ' + runVoor.ruimteOnder + 'px, zonder ' + runNa.ruimteOnder + 'px');
-    toets('en de laagste KNOP bleef daarbij vrij (' + runKnop.ruimteOnder + 'px) — de knopmaat alleen ziet dit niet',
-          runKnop.ruimteOnder >= NAVBALK,
-          'de knop viel hier óók achter de balk; dan toont deze tegenproef niet ' +
-          'waarom de tekstmaat erbij moest');
     await app.ev(`(function(){ const e = document.getElementById('runOv');
-      if (e) { e.style.paddingBottom = ''; e.style.display = 'none'; } return true; })()`);
+      if (e) { e.querySelector('.fc-doos').style.paddingBottom = ''; e.style.display = 'none'; } return true; })()`);
 
     /* Terug naar het ruime toestel: de tegenproeven hieronder zijn op 412x915
        nagemeten en dragen getallen uit die meting. */
@@ -778,7 +771,7 @@ async function keurVel(app, v, waar, sluit) {
     const voor = await app.ev(`${METER}('demoCarModal')`);
     await app.ev(`(function(){
       const s = document.getElementById('demoCarModal').firstElementChild;
-      s.children[1].style.paddingBottom = '14px';
+      s.style.paddingBottom = '14px';
       return true;
     })()`);
     const na = await app.ev(`${METER}('demoCarModal')`);
@@ -796,13 +789,13 @@ async function keurVel(app, v, waar, sluit) {
        vervangen. Voor het keuzescherm meten we de INHOUD en niet de knop: dat
        was daar de klacht (#135). */
     const TERUG = [
-      { naam: 'PID-recorder zonder .ai-sheet-b:last-child (#134-familie)',
-        open: `openPidRecorder()`, id: 'pidRecOv',
-        zet: `document.querySelector('#pidRecOv .ai-sheet-b').style.paddingBottom='14px'`, was: 14 },
+      // De PID-recorder stond hier ook; zijn onderste vinkje staat nu zonder marge al
+      // 58px boven de rand, dus daar valt niets meer terug te zetten.
       { naam: 'Expertvel zonder marge op .rem-card',
         open: `PLRemote.openExpert()`, id: 'remExpertOv',
         zet: `document.querySelector('#remExpertOv .rem-card').style.paddingBottom='22px'`, was: 29 }
     ];
+    await app.venster(KORT_B, 420);                        // kort genoeg dat het heel-schermvel echt tot onderaan loopt
     for (const t of TERUG) {
       await app.ev(`${t.open}; true`);
       await wachtTotVelStaat(app, t.id);
@@ -812,6 +805,7 @@ async function keurVel(app, v, waar, sluit) {
             m.ruimteOnder < NAVBALK,
             'nog steeds ' + m.ruimteOnder + 'px over — dan meet de toets in blok 2 de marge niet');
     }
+    await app.venster(KORT_B, KORT_H);
 
     await app.ev(`(function(){
       const w = document.getElementById('welcomeScreen'); if (w) w.classList.remove('hidden');

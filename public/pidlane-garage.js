@@ -1341,128 +1341,14 @@
     return k.replace(/([A-Z]+)(\d)/g, '$1-$2').replace(/(\d)([A-Z])/g, '$1-$2');
   }
 
-  var CSS =
-    '#plGarOv{position:fixed;inset:0;z-index:var(--z-modal,9600);background:rgba(8,11,17,.92);display:flex;align-items:flex-start;justify-content:center;padding:16px 16px calc(16px + var(--pl-sab,0px));overflow-y:auto}' +
-    '#plGarOv .gr-doos{background:var(--sur2);border:1px solid var(--bd);border-radius:14px;padding:14px;max-width:560px;width:100%;margin-top:calc(8px + var(--pl-sat,0px));font-family:var(--f)}' +
-    '#plGarOv .gr-kop{display:flex;align-items:center;gap:9px;margin-bottom:8px}' +
-    '#plGarOv .gr-t{font:800 16px var(--f);color:var(--tx)}' +
-    '#plGarOv .gr-x{margin-left:auto;background:var(--sur);color:var(--tx2);border:1px solid var(--bd);border-radius:8px;width:34px;height:34px;font:700 15px var(--f);cursor:pointer}' +
-    '#plGarOv .gr-sub{font-size:12px;color:var(--tx3);margin:2px 0 12px}' +
-    '#plGarOv .gr-blok{background:var(--sur);border:1px solid var(--bd);border-radius:11px;padding:11px 12px;margin-bottom:10px}' +
-    '#plGarOv .gr-bh{display:flex;align-items:center;gap:8px;font:800 13px var(--f);color:var(--tx);margin-bottom:6px}' +
-    '#plGarOv .gr-bh .gr-r{margin-left:auto;font:600 11px var(--f);color:var(--tx3)}' +
-    '#plGarOv .gr-auto{display:flex;gap:11px;align-items:center;cursor:pointer}' +
-    /* Grote tekst (L plus de lettergrootte van Android): een flexkind krimpt
-       standaard niet onder zijn langste woord, en dan duwde de tekstkolom
-       ACTIEF en het hele venster over de schermrand (09-11-2026). */
-    '#plGarOv .gr-doos{min-width:0} #plGarOv .gr-auto > div{min-width:0;overflow-wrap:anywhere} #plGarOv .gr-auto > .gr-klein{flex:0 0 auto}' +
-    '#plGarOv .gr-dot{width:12px;height:12px;border-radius:50%;flex:0 0 12px}' +
-    '#plGarOv .gr-foto{width:64px;height:40px;object-fit:contain;flex:0 0 64px} #plGarOv .gr-foto.groot{width:120px;height:72px;flex-basis:120px}' +
-    '.gr-dot.groen{background:#22c55e}.gr-dot.oranje{background:#f59e0b}.gr-dot.rood{background:#ef4444}' +
-    '#plGarOv .gr-naam{font:800 14px var(--f);color:var(--tx)} #plGarOv .gr-klein{font-size:12px;color:var(--tx3)}' +
-    '#plGarOv .gr-kent{display:inline-block;background:#f5c518;color:#111;font:800 12px ui-monospace,monospace;padding:2px 7px;border-radius:4px;border-left:6px solid #1d4ed8;letter-spacing:.5px}' +
-    '#plGarOv .gr-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}' +
-    '#plGarOv .gr-tab{flex:0 0 auto;padding:7px 11px;border-radius:8px;border:1px solid var(--bd);background:var(--sur);color:var(--tx2);font:700 12px var(--f);cursor:pointer}' +
-    '#plGarOv .gr-tab.aan{background:var(--bl,#3b82f6);border-color:var(--bl,#3b82f6);color:#fff}' +
-    '#plGarOv .gr-punt{font-size:12px;color:var(--tx2);padding:3px 0}' +
-    '#plGarOv .gr-punt.rood{color:#ef4444}#plGarOv .gr-punt.oranje{color:#f59e0b}' +
-    '#plGarOv .gr-rij{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:12px;color:var(--tx2)}' +
-    '#plGarOv .gr-item{padding:8px 0;border-top:1px solid var(--bd);font-size:12px;color:var(--tx2);cursor:default}' +
-    '#plGarOv .gr-item:first-of-type{border-top:0}' +
-    '#plGarOv .gr-item.klik{cursor:pointer}' +
-    '#plGarOv .gr-knoppen{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}' +
-    '#plGarOv .gr-k{flex:1 1 130px;padding:10px 12px;border-radius:9px;border:1px solid var(--bd);background:var(--sur);color:var(--tx);font:700 13px var(--f);cursor:pointer}' +
-    '#plGarOv .gr-k.hoofd{background:var(--bl,#3b82f6);border-color:var(--bl,#3b82f6);color:#fff}' +
-    // max-width + normale regelafbreking: met flex:0 0 auto nam een lange
-    // knoptekst ("Dieper zoeken (9 werkende codes als aanwijzing)") zijn eigen
-    // breedte en liep hij de kaart uit (30-09-2026). Nu breekt hij af.
-    '#plGarOv .gr-k.klein{flex:0 1 auto;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:6px 10px;font-size:12px}' +
-    '#plGarOv .gr-k.gevaar{color:#ef4444;border-color:rgba(239,68,68,.5)}' +
-    '#plGarOv .gr-k:disabled{opacity:.45;cursor:not-allowed}' +
-    '#plGarOv label.gr-veld{display:block;font-size:11px;color:var(--tx3);margin:8px 0 3px}' +
-    '#plGarOv .gr-veld input,#plGarOv .gr-veld select,#plGarOv .gr-veld textarea{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font:500 14px var(--f)}' +
-    '#plGarOv .gr-2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}' +
-    /* RR-formulier (09-11-2026): het vinkje, de naam en de eenheid stonden
-       los door elkaar met een witte systeemkeuzelijst. Eén regel per sensor:
-       vinkje + naam links (breekt af), eenheid rechts in vaste breedte. */
-    '#plGarOv .gr-chk{display:flex;gap:8px;align-items:center;min-width:0;font:600 13px var(--f);color:var(--tx);cursor:pointer;overflow-wrap:anywhere}' +
-    '#plGarOv .gr-chk input{flex:0 0 auto;width:18px;height:18px;margin:0;accent-color:var(--bl)}' +
-    '#plGarOv .rr-sens{grid-template-columns:minmax(0,1fr) 96px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd)}' +
-    '#plGarOv .rr-sens > .gr-klein{text-align:center}' +
-    '#plGarOv .gr-2 > select,#plGarOv .gr-2 > span > select,#plGarOv .gr-2 > span > input{width:100%;min-width:0;box-sizing:border-box;padding:7px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font:500 13px var(--f)}' +
-    '#plGarOv .gr-melding{font-size:12px;padding:9px 11px;border-radius:9px;margin-bottom:10px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.4);color:var(--tx2)}' +
-    '#plGarOv .gr-melding.rood{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.45)}' +
-    '#plGarOv .gr-meekijkcode{font:800 28px ui-monospace,monospace;letter-spacing:.18em;color:var(--tx);text-align:center;padding:8px 0 4px;user-select:all}' +
-    '#plGarOv .gr-melding.blauw{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.45)}' +
-    '#plGarOv pre.gr-tekst{white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace;color:var(--tx2);margin:0}' +
-    '#plGarOv ul{margin:4px 0 0 18px;padding:0;font-size:12px;color:var(--tx2)} #plGarOv li{margin:4px 0}' +
-    '#plGarOv .gr-rapport{display:flex;align-items:center;gap:8px}' +
-    '#plGarOv .gr-rapport .klik{cursor:pointer}' +
-    '#plGarOv .gr-tegels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}' +
-    '#plGarOv .gr-tegel{background:var(--sur2);border:1px solid var(--bd);border-radius:10px;padding:9px;text-align:center}' +
-    '#plGarOv .gr-tegel b{display:block;font:800 20px var(--f);color:var(--tx)} #plGarOv .gr-tegel span{font-size:11px;color:var(--tx3)}' +
-    '#plGarOv .gr-tegel.let b{color:#f59e0b} #plGarOv .gr-tegel.ok b{color:#22c55e}' +
-    '#plGarOv .gr-sec{font:800 11px var(--f);letter-spacing:.04em;text-transform:uppercase;color:var(--tx3);margin:12px 0 6px}' +
-    '#plGarOv .gr-vind{border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.08);border-radius:9px;padding:8px 10px;margin-bottom:6px;font-size:13px;color:var(--tx)}' +
-    '#plGarOv .gr-vind .gr-waarde{float:right}' +
-    '#plGarOv .gr-wrij{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--bd);font-size:13px;color:var(--tx)}' +
-    '#plGarOv .gr-wrij .nm{flex:1;min-width:0} #plGarOv .gr-waarde{font:800 14px var(--f);font-variant-numeric:tabular-nums}' +
-    '#plGarOv .gr-wbereik{flex:0 0 auto;text-align:right;min-width:92px}' +
-    '#plGarOv .gr-stip{width:8px;height:8px;border-radius:50%;flex:0 0 8px} #plGarOv .gr-stip.ok{background:#22c55e}' +
-    '#plGarOv .gr-labels{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}' +
-    '#plGarOv .gr-lab{padding:6px 10px;border-radius:999px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font:700 12px var(--f);cursor:pointer}' +
-    '#plGarOv .gr-lab.aan{background:var(--bl,#3b82f6);border-color:var(--bl,#3b82f6);color:#fff}' +
-    '#plGarOv .gr-lab small{font-weight:600;opacity:.8}' +
-    '#plGarOv .gr-lab.klein{padding:2px 8px;font-size:11px;cursor:default}' +
-    '#plGarOv .gr-labin{margin-top:6px}' +
-    '#plGarOv .gr-sens{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--bd);font-size:13px;color:var(--tx);cursor:pointer}' +
-    '#plGarOv .gr-sens input{width:20px;height:20px;flex:0 0 20px;margin-top:1px;accent-color:var(--bl,#3b82f6)}' +
-    '#plGarOv .gr-sens small{color:var(--tx3);font-size:11px}' +
-    '#plGarOv .gr-meer{border-top:1px solid var(--bd)}#plGarOv .gr-meer>summary{padding:9px 0;font-size:13px;font-weight:600;color:var(--bl,#3b82f6);cursor:pointer}' +
-    // gr-sgroep, niet gr-groep: die naam is van de groepsknoppen van de grafiek
-    // (pidlane.css, white-space:nowrap), en liet hier elke regel uit het venster lopen.
-    '#plGarOv .gr-item,#plGarOv .gr-sens>span{min-width:0;overflow-wrap:anywhere}' +
-    '#plGarOv .gr-btab{width:100%;border-collapse:collapse;margin:6px 0;font-size:12px;table-layout:fixed}' +
-    '#plGarOv .gr-btab th,#plGarOv .gr-btab td{padding:5px 4px;border-top:1px solid var(--bd);text-align:left;vertical-align:top;overflow-wrap:anywhere}' +
-    '#plGarOv .gr-btab th{color:var(--tx2);font-weight:600}#plGarOv .gr-btab small{color:var(--tx3);font-size:11px}#plGarOv .gr-bleeg{color:var(--tx3)}' +
-    // Sensoren in subtabbladen (01-11-2026)
-    '#plGarOv .gr-subtabs{display:flex;gap:4px;margin:0 0 10px;padding:3px;border-radius:10px;background:var(--sur2,var(--sur));border:1px solid var(--bd)}' +
-    '#plGarOv .gr-subtab{flex:1 1 0;min-width:0;padding:8px 4px;border:0;border-radius:8px;background:transparent;color:var(--tx2);font:700 12px var(--f);cursor:pointer;overflow-wrap:anywhere}' +
-    '#plGarOv .gr-subtab small{font-weight:600;opacity:.75}#plGarOv .gr-subtab.aan{background:var(--bl,#3b82f6);color:#fff}' +
-    '#plGarOv .gr-srij{border-top:1px solid var(--bd)}#plGarOv .gr-srij>summary{display:flex;align-items:center;gap:10px;padding:9px 0;list-style:none;cursor:pointer;font-size:13px;color:var(--tx)}' +
-    '#plGarOv .gr-srij>summary::-webkit-details-marker{display:none}#plGarOv .gr-srij>summary::after{content:"›";margin-left:auto;color:var(--tx3);font-size:18px;line-height:1;transition:transform .15s}' +
-    '#plGarOv .gr-srij[open]>summary::after{transform:rotate(90deg)}#plGarOv .gr-snaam{flex:1;min-width:0;overflow-wrap:anywhere}#plGarOv .gr-snaam small,#plGarOv .gr-sdet small{color:var(--tx3);font-size:11px}' +
-    '#plGarOv .gr-sstat{flex:none;font:700 11px var(--f);color:var(--tx3)}#plGarOv .gr-sdet{padding:0 0 10px 30px;font-size:12px;color:var(--tx2);overflow-wrap:anywhere}' +
-    '#plGarOv .gr-set{margin-top:0}#plGarOv .gr-zelf{margin-top:8px}#plGarOv .gr-kort .gr-knoppen{margin-top:4px}' +
-    /* De balk plakt tegen de onderrand van het venster en loopt door tot de
-       schermrand: Chrome laat een sticky element op de padding van #plGarOv
-       stoppen (16px + --pl-sab), en daaronder scrolde de lijst zichtbaar door.
-       Dicht, en --pl-sab in plaats van env(): die kent de tekstzoom niet en
-       telde de veilige zone dubbel (09-11-2026). */
-    '#plGarOv .gr-bewaarbalk{position:sticky;bottom:calc(-16px - var(--pl-sab,0px));z-index:2;margin:10px 0 -14px;padding:8px 0 calc(24px + var(--pl-sab,0px));background:var(--sur2);border-top:1px solid var(--bd)}' +
-    '#plGarOv .gr-bewaarbalk .gr-k{width:100%}' +
-    '#plGarOv .gr-bewaarbalk .gr-k:disabled{opacity:1;background:var(--sur);border-color:var(--bd);color:var(--tx3)}' +
-    '#plGarOv .gr-uitleg{margin:4px 0}#plGarOv .gr-uitleg>summary{font-size:12px;color:var(--bl,#3b82f6);cursor:pointer;padding:4px 0}' +
-    '#plGarOv .gr-sgroep{margin-top:8px}#plGarOv .gr-gk{font:700 13px var(--f);color:var(--tx);padding:6px 0 2px}#plGarOv .gr-soort{color:var(--tx3);font-style:italic}' +
-    '#plGarOv .gr-bib small{color:var(--tx3);font-size:11px}#plGarOv .gr-bib a{color:var(--bl,#3b82f6)}' +
-    '#plGarOv .gr-tempo{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:12px}#plGarOv .gr-tempo select{width:auto;padding:5px 8px;font-size:13px}' +
-    '#plGarOv .gr-kies{width:20px;height:20px;flex:0 0 20px;accent-color:var(--bl,#3b82f6)}' +
-    '#plGarOv .gr-vgl{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;padding:6px 0;border-top:1px solid var(--bd);font-size:12px;color:var(--tx2)}' +
-    '#plGarOv .gr-vgl-kop{border-top:0;font-weight:800;color:var(--tx3)} #plGarOv .gr-vgl.anders{color:var(--tx)}' +
-    '#plGarOv .gr-vgl .w{font-weight:700} #plGarOv .gr-vgl .w.let{color:#f59e0b} #plGarOv .gr-vgl .w.stil{color:var(--tx3);font-weight:500}' +
-    '#plGarOv .gr-vgl2{display:grid;grid-template-columns:1fr;gap:0}' +
-    '@media (min-width:900px){#plGarOv .gr-doos{max-width:980px}#plGarOv .gr-vgl2{grid-template-columns:1fr 1fr;gap:10px}}' +
-    '#plGarageKaart{margin:0 0 12px}' +
-    '#plGarageKaart .gk{display:flex;align-items:center;gap:12px;background:#11151f;border:1px solid #232c40;border-radius:14px;padding:13px 14px;cursor:pointer;color:#fff}' +
-    '#plGarageKaart .gk-t{font:800 14px var(--f)} #plGarageKaart .gk-d{font-size:12px;opacity:.8;margin-top:2px}' +
-    '#plGarageKaart .gk-pijl{margin-left:auto;opacity:.6}' +
-    '#plGarageKaart .gk-foto{width:56px;height:34px;object-fit:contain;flex:0 0 56px}';
-
+  // Een lijnicoon uit PL_ICOON; zonder pidlane-data.js (een losse test) niets.
+  function gi(n) { return window.plIcoon ? window.plIcoon(n) : ''; }
   function zorgCss() {
     if (document.getElementById('plGarCss')) return;
     var s = document.createElement('style'); s.id = 'plGarCss';
-    // De conditiekaart brengt zijn eigen vorm mee (PLConditie.CSS).
-    s.textContent = CSS + ((window.PLConditie && PLConditie.CSS) || '');
+    // De vorm van het venster staat in pidlane-stijl.css; de conditiekaart
+    // brengt zijn eigen vorm mee (PLConditie.CSS).
+    s.textContent = (window.PLConditie && PLConditie.CSS) || '';
     document.head.appendChild(s);
   }
 
@@ -1473,8 +1359,9 @@
     if (!ov) {
       ov = document.createElement('div');
       ov.id = 'plGarOv';
-      ov.innerHTML = '<div class="gr-doos"><div class="gr-kop"><div class="gr-t" id="plGarTitel">🚗 Mijn voertuigen</div>' +
-        '<button class="gr-x" aria-label="Sluiten" onclick="PLGarage.sluit()">✕</button></div><div id="plGarBody"></div></div>';
+      ov.className = 'g-vol';
+      ov.innerHTML = '<div class="gr-doos fc-doos"><div class="fc-land laag g-weg" aria-hidden="true"></div><div class="gr-kop fc-kop"><div class="gr-t fc-t" id="plGarTitel">Mijn voertuigen</div>' +
+        '<button type="button" class="gr-x fc-x" aria-label="Sluiten" onclick="PLGarage.sluit()">' + gi('kruis') + '</button></div><div id="plGarBody"></div></div>';
       document.body.appendChild(ov);
       ov.addEventListener('click', function (e) { if (e.target === ov) sluit(); });
     }
@@ -1508,18 +1395,20 @@
     var h = '';
     if (_st.fout && !st) h += '<div class="gr-melding rood">Kon je voertuigen niet ophalen: ' + esc(_st.fout) + '</div>';
     else if (_st.fout) h += '<div class="gr-melding">Offline — je ziet de laatst bewaarde stand. (' + esc(_st.fout) + ')</div>';
-    if (!st) { body.innerHTML = h + '<div class="gr-klein">⏳ Ophalen…</div>'; return; }
+    if (!st) { body.innerHTML = h + '<div class="gr-klein"><span class="gr-wacht" role="img" aria-label="Laden"></span> Ophalen…</div>'; return; }
     if (!st.akkoord) { body.innerHTML = h + tekenAkkoord(st); return; }
     var titel = document.getElementById('plGarTitel');
-    if (_st.view === 'voertuig' && voertuig(_st.vid)) { if (titel) titel.textContent = '🚗 ' + (voertuig(_st.vid).naam || 'Voertuig'); body.innerHTML = h + tekenVoertuig(voertuig(_st.vid)); }
-    else if (_st.view === 'formulier') { if (titel) titel.textContent = _st.vid ? '✏️ Profiel' : '➕ Nieuw voertuig'; body.innerHTML = h + tekenFormulier(_st.vid ? voertuig(_st.vid) : (_st.voorinvul || {})); }
-    else if (_st.view === 'rapport') { if (titel) titel.textContent = '📄 Rapport'; body.innerHTML = h + tekenRapport(); }
-    else if (_st.view === 'vergelijk') { if (titel) titel.textContent = '⇄ Vergelijken'; body.innerHTML = h + tekenVergelijk(); }
-    else { if (titel) titel.textContent = '🚗 Mijn voertuigen'; body.innerHTML = h + tekenLijst(); }
+    // De weg hoort bij een auto: een formulier of rapport staat op de kale nacht.
+    body.parentNode.setAttribute('data-view', _st.view || 'lijst');
+    if (_st.view === 'voertuig' && voertuig(_st.vid)) { if (titel) titel.textContent = voertuig(_st.vid).naam || 'Voertuig'; body.innerHTML = h + tekenVoertuig(voertuig(_st.vid)); }
+    else if (_st.view === 'formulier') { if (titel) titel.textContent = _st.vid ? 'Profiel' : 'Nieuw voertuig'; body.innerHTML = h + tekenFormulier(_st.vid ? voertuig(_st.vid) : (_st.voorinvul || {})); }
+    else if (_st.view === 'rapport') { if (titel) titel.textContent = 'Rapport'; body.innerHTML = h + tekenRapport(); }
+    else if (_st.view === 'vergelijk') { if (titel) titel.textContent = 'Vergelijken'; body.innerHTML = h + tekenVergelijk(); }
+    else { if (titel) titel.textContent = 'Mijn voertuigen'; body.innerHTML = h + tekenLijst(); }
   }
 
   function tekenAkkoord(st) {
-    return '<div class="gr-sub">Bewaar je auto’s, rapporten en ritten in je account — op elk toestel en in de browser.</div>' +
+    return ring('') + '<div class="gr-sub">Bewaar je auto’s, rapporten en ritten in je account — op elk toestel en in de browser.</div>' +
       '<div class="gr-blok"><div class="gr-bh">Wat we bewaren</div><ul>' +
       '<li><b>Per voertuig</b> het profiel dat je invult: naam, kenteken, merk, model, motor, brandstof, rijprofiel, verbruik, tankinhoud, literprijs, handbak of automaat, kilometerstand, APK en onderhoud.</li>' +
       '<li><b>Je kenteken versleuteld.</b> Het chassisnummer (VIN) alleen als een uit dat nummer berekende code, zoals elders in de app. Dat is pseudonimisering: wie je VIN kent, kan die code narekenen.</li>' +
@@ -1540,37 +1429,50 @@
       '<div class="gr-knoppen"><button class="gr-k" onclick="PLGarage._nuNiet()">Nu niet</button></div>';
   }
 
+  /* Het beeld bovenaan: de auto op de weg. Zonder foto de ring met de status
+     als kleur; een eigen foto is een plaatje en staat niet op de weg. */
+  function ring(kleur) { return '<div class="fc-ring klein gr-ring ' + kleur + '" aria-hidden="true">' + gi('auto') + '</div>'; }
+  function held(v, kleur, klik) {
+    var s = fotoVoor(v), los = /^auto\//.test(s || '');
+    if (!s) return ring(kleur);
+    return '<div class="gr-held' + (los ? '' : ' eigen') + '"' + (klik ? ' onclick="PLGarage._open(\'' + esc(v.id) + '\')"' : '') + '>' +
+      (los ? '<div class="gr-land" aria-hidden="true"></div>' : '') + fotoHtml(v, 'gr-heldfoto') + '</div>';
+  }
+  function plaatEnType(v) {
+    return (v.kenteken ? '<span class="gr-kent">' + esc(kentekenNl(v.kenteken)) + '</span> ' : '') + esc([v.merk, v.model, v.bouwjaar].filter(Boolean).join(' '));
+  }
   function tekenKentekenEnNaam(v) {
     return '<div class="gr-naam">' + esc(v.naam || [v.merk, v.model].filter(Boolean).join(' ') || 'Voertuig') + '</div>' +
-      '<div class="gr-klein">' + (v.kenteken ? '<span class="gr-kent">' + esc(kentekenNl(v.kenteken)) + '</span> ' : '') +
-      esc([v.merk, v.model, v.bouwjaar].filter(Boolean).join(' ')) + '</div>';
+      '<div class="gr-klein">' + plaatEnType(v) + '</div>';
   }
 
   function tekenLijst() {
     var st = _st.stand, act = voertuigen(true), arch = voertuigen().filter(function (v) { return v.status === 'archief'; });
-    var h = '<div class="gr-sub">Hoogstens ' + (st.maxActief || 3) + ' voertuigen. Het actieve voertuig krijgt de rapporten en ritten van nu.</div>';
+    var nu = act.filter(function (v) { return v.id === _st.actiefId; })[0];
+    var h = '<div class="gr-sub">Hoogstens ' + (st.maxActief || 3) + ' voertuigen. Het actieve voertuig krijgt de rapporten en ritten van nu.</div>' +
+      (nu ? held(nu, status(nu).kleur, true) : ring(''));
     if (_st.onbekend) {
       h += '<div class="gr-melding blauw"><b>Verbonden auto hoort nog bij geen voertuig</b>' +
         (_st.onbekend.profiel.merk ? ' (' + esc([_st.onbekend.profiel.merk, _st.onbekend.profiel.model, _st.onbekend.profiel.bouwjaar].filter(Boolean).join(' ')) + ')' : '') +
         '<div class="gr-knoppen">' + act.filter(function (v) { return !v.vin_pseudo; }).map(function (v) {
           return '<button class="gr-k klein" onclick="PLGarage._koppel(\'' + esc(v.id) + '\')">Is mijn ' + esc(v.naam || v.merk || 'voertuig') + '</button>';
-        }).join('') + (act.length < (st.maxActief || 3) ? '<button class="gr-k klein hoofd" onclick="PLGarage._nieuw(true)">➕ Nieuw voertuig</button>' : '') + '</div></div>';
+        }).join('') + (act.length < (st.maxActief || 3) ? '<button class="gr-k klein hoofd" onclick="PLGarage._nieuw(true)">' + gi('plus') + 'Nieuw voertuig</button>' : '') + '</div></div>';
     }
     if (!act.length) h += '<div class="gr-blok"><div class="gr-klein">Nog geen voertuigen. Voeg je auto toe — met het kenteken vult de app de rest in.</div></div>';
     act.forEach(function (v) {
       var s = status(v);
       var rit = v.laatsteRit;
       h += '<div class="gr-blok"><div class="gr-auto" onclick="PLGarage._open(\'' + esc(v.id) + '\')">' +
-        '<span class="gr-dot ' + s.kleur + '"></span>' + fotoHtml(v, 'gr-foto') + '<div style="flex:1">' + tekenKentekenEnNaam(v) +
-        '<div class="gr-klein" style="margin-top:3px">' + esc(s.punten.length ? s.punten[0].tekst : 'Niets bekend dat aandacht vraagt') + '</div>' +
+        '<span class="fc-s gr-staat ' + s.kleur + '">' + (v !== nu && fotoVoor(v) ? fotoHtml(v, 'gr-foto') : gi('auto')) + '</span><div class="gr-wie">' + tekenKentekenEnNaam(v) +
+        '<div class="gr-klein gr-oordeel ' + s.kleur + '">' + esc(s.punten.length ? s.punten[0].tekst : 'Niets bekend dat aandacht vraagt') + '</div>' +
         '<div class="gr-klein">' + (v.aantal ? v.aantal.rapporten + ' rapporten · ' + v.aantal.ritten + ' ritten' : '') + (rit ? ' · laatste rit ' + datumNl(rit.start) : '') + '</div></div>' +
-        (v.id === _st.actiefId ? '<span class="gr-klein" style="color:#22c55e;font-weight:800">ACTIEF</span>' : '') + '</div>' +
+        (v.id === _st.actiefId ? '<span class="gr-klein gr-actief">ACTIEF</span>' : '') + '</div>' +
         (v.id !== _st.actiefId ? '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._actief(\'' + esc(v.id) + '\')">Maak actief</button></div>' : '') + '</div>';
     });
-    h += '<div class="gr-knoppen"><button class="gr-k hoofd" ' + (act.length >= (st.maxActief || 3) ? 'disabled' : '') + ' onclick="PLGarage._nieuw()">➕ Voertuig toevoegen</button></div>';
-    if (act.length >= (st.maxActief || 3)) h += '<div class="gr-klein" style="margin-top:6px">Je hebt er ' + act.length + '. Archiveer er een om ruimte te maken — de rapporten blijven bewaard.</div>';
+    h += '<div class="gr-knoppen"><button class="gr-k hoofd" ' + (act.length >= (st.maxActief || 3) ? 'disabled' : '') + ' onclick="PLGarage._nieuw()">' + gi('plus') + 'Voertuig toevoegen</button></div>';
+    if (act.length >= (st.maxActief || 3)) h += '<div class="gr-klein">Je hebt er ' + act.length + '. Archiveer er een om ruimte te maken — de rapporten blijven bewaard.</div>';
     if (arch.length) {
-      h += '<div class="gr-blok" style="margin-top:12px"><div class="gr-bh">Archief<span class="gr-r">' + arch.length + '</span></div>';
+      h += '<div class="gr-blok"><div class="gr-bh">Archief<span class="gr-r">' + arch.length + '</span></div>';
       arch.forEach(function (v) {
         h += '<div class="gr-item">' + tekenKentekenEnNaam(v) + '<div class="gr-knoppen">' +
           '<button class="gr-k klein" onclick="PLGarage._open(\'' + esc(v.id) + '\')">Bekijken</button>' +
@@ -1582,7 +1484,7 @@
     if (st.kentekenBewaarbaar === false) h += '<div class="gr-melding">Kentekens kunnen op dit moment niet versleuteld bewaard worden en worden daarom niet opgeslagen.</div>';
     h += tekenMeekijk();
     h += tekenExpert();
-    h += '<div class="gr-knoppen" style="margin-top:14px"><button class="gr-k klein gevaar" onclick="PLGarage._allesWissen()">Alles wissen</button></div>';
+    h += '<div class="gr-knoppen"><button class="gr-k klein gevaar" onclick="PLGarage._allesWissen()">Alles wissen</button></div>';
     return h;
   }
 
@@ -1594,7 +1496,7 @@
   function tekenMeekijk() {
     var m = _st.meekijk;
     if (m === undefined) { laadMeekijk(); return ''; }
-    var h = '<div class="gr-blok" id="grMeekijk" style="margin-top:12px"><div class="gr-bh">🔭 Meekijken door PidLane</div>';
+    var h = '<div class="gr-blok" id="grMeekijk"><div class="gr-bh">' + gi('kijker') + 'Meekijken door PidLane</div>';
     if (!m) return h + '<div class="gr-klein">Hulp nodig? Met een meekijkcode kan PidLane zeven dagen je voertuigen, open punten en eigen sensoren inzien, en sensoren (PIDs) voor je auto toevoegen. Wijzigen of verwijderen kan PidLane niet, en je trekt de code in wanneer je wilt.</div>' +
       '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._meekijkAan()">Laat PidLane meekijken</button></div></div>';
     return h + '<div class="gr-meekijkcode" aria-label="Meekijkcode">' + esc(m.code) + '</div>' +
@@ -1611,14 +1513,14 @@
     var x = _st.experts;
     if (x === undefined) { laadExperts(); return ''; }
     if (!x) return '';
-    var h = '<div class="gr-blok" id="grExpert" style="margin-top:12px"><div class="gr-bh">🔗 Vaste expert</div>';
+    var h = '<div class="gr-blok" id="grExpert"><div class="gr-bh">' + gi('ketting') + 'Vaste expert</div>';
     h += (x.lijst || []).map(function (e) {
       return '<div class="gr-rij"><span>' + esc(e.naam) + ' <span class="gr-klein">sinds ' + datumNl(e.sinds, true) + '</span></span>' +
         '<button class="gr-k klein gevaar" onclick="PLGarage._expertUit(\'' + esc(e.id) + '\')">Intrekken</button></div>';
     }).join('');
     h += '<div class="gr-klein">Levert je verkoper of garage de adapter, dan krijg je een koppelcode van acht tekens.</div>' +
       '<div class="gr-veld"><input id="grExpertCode" maxlength="9" autocomplete="off" placeholder="Koppelcode, bv. AB3D EF7H"></div>' +
-      '<label class="gr-klein" style="display:block;margin-top:6px"><input type="checkbox" id="grExpertAkkoord"> ' + esc(x.tekst || '') + '</label>' +
+      '<label class="gr-chk"><input type="checkbox" id="grExpertAkkoord"> ' + esc(x.tekst || '') + '</label>' +
       '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._expertKoppel()">Koppel</button></div></div>';
     return h;
   }
@@ -1685,11 +1587,10 @@
     catch (e) { console.warn('PLGarage: APK-geschiedenis niet opgehaald', e); }
   }
   function tekenKenteken(c) {
-    if (c.rdwFout) return '<div class="gr-melding">⚠️ ' + esc(c.rdwFout) + '</div><div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._rdwOpnieuw()">Opnieuw</button></div>';
-    if (!c.rdw) return '<div class="gr-klein">⏳ RDW opzoeken…</div>';
-    try { PLZonder.zorgCss(); } catch (e) { console.warn('PLGarage: opmaak van de kenteken-check', e); }
+    if (c.rdwFout) return '<div class="gr-melding">' + gi('lampje') + esc(c.rdwFout) + '</div><div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._rdwOpnieuw()">Opnieuw</button></div>';
+    if (!c.rdw) return '<div class="gr-klein"><span class="gr-wacht" role="img" aria-label="Laden"></span> RDW opzoeken…</div>';
     var o = c.rdw.overzicht;
-    return '<div class="gr-blok plz-los"><div class="gr-klein">' + (o.aandacht ? '⚠️ ' + o.aandacht + ' punt' + (o.aandacht === 1 ? '' : 'en') + ' die aandacht vragen' : '✅ Niets gevonden dat aandacht vraagt') + '</div>' +
+    return '<div class="gr-blok plz-los"><div class="gr-klein">' + (o.aandacht ? gi('lampje') + o.aandacht + ' punt' + (o.aandacht === 1 ? '' : 'en') + ' die aandacht vragen' : gi('vink') + 'Niets gevonden dat aandacht vraagt') + '</div>' +
       PLZonder.checkHtml(c.rdw, 'grRecall').replace('<div id="grRecall"></div>', '<div id="grRecall">' + (c.rdwRecall || '') + '</div>') + (PLZonder.evHtml ? PLZonder.evHtml(c.rdw) : '') + PLZonder.BRON + '</div>';
   }
 
@@ -1707,20 +1608,20 @@
     var M = window.PLModuleCmd, rs = _st.rec || (_st.rec = { idents: '', vraag: '', bezig: false, fout: '', ai: null, weg: [] });
     var eigen = M.leesRecepten().filter(function (r) { return receptVanVoertuig(r, v); });
     var regel = function (r, i, ai) {
-      var stand = r.bewezen ? '✅ bewezen ' + datumNl(r.bewezen.datum, true) : (r.ai ? '🤖 AI-voorstel, niet bewezen' : '⚪ niet bewezen');
+      var stand = r.bewezen ? gi('vink') + 'bewezen ' + datumNl(r.bewezen.datum, true) : (r.ai ? gi('schoon') + 'AI-voorstel, niet bewezen' : gi('punt') + 'niet bewezen');
       if (r.laatst && r.laatst.staat !== 'ok') stand += ' · laatst ' + esc(r.laatst.staat) + ': ' + esc(r.laatst.tekst);
-      return '<div class="gr-item" style="display:block"><b>' + esc(r.naam) + '</b> <span class="gr-klein">' + esc(r.module || '') + '</span>' +
-        '<div style="font-family:monospace;font-size:12px">' + esc(r.hdr) + ': ' + esc(r.stappen.map(function (b) { return b.replace(/(..)/g, '$1 ').trim(); }).join(' | ')) + '</div>' +
+      return '<div class="gr-item"><b>' + esc(r.naam) + '</b> <span class="gr-klein">' + esc(r.module || '') + '</span>' +
+        '<div class="gr-code">' + esc(r.hdr) + ': ' + esc(r.stappen.map(function (b) { return b.replace(/(..)/g, '$1 ').trim(); }).join(' | ')) + '</div>' +
         '<div class="gr-klein">' + stand + (r.notitie ? '<br>' + esc(r.notitie) : '') + '</div>' +
         (ai ? '<button class="gr-k klein" onclick="PLGarage._recBewaar(' + i + ')">Bewaar als recept</button>'
           : '<button class="gr-k klein" onclick="PLGarage.sluit();PLModuleCmd.open()">Openen in Modulecommando\'s</button>') + '</div>';
     };
-    var h = '<div class="gr-blok"><div class="gr-bh">🔎 Zoeken met AI</div>' +
+    var h = '<div class="gr-blok"><div class="gr-bh">' + gi('loep') + 'Zoeken met AI</div>' +
       '<div class="gr-klein">De AI zoekt met merk, model, bouwjaar en motor uit het profiel, plus wat je hieronder invult. Kenteken en VIN gaan niet mee. ' +
       'Een voorstel is pas bewezen als het op een auto positief beantwoord is.</div>' +
-      '<div class="gr-veld" style="display:grid;gap:6px;margin:6px 0"><input id="grRecIdents" placeholder="idents van de module (optioneel), bv. PB 95910-1J400" value="' + esc(rs.idents) + '">' +
+      '<div class="gr-veld gr-stapel"><input id="grRecIdents" placeholder="idents van de module (optioneel), bv. PB 95910-1J400" value="' + esc(rs.idents) + '">' +
       '<input id="grRecVraag" placeholder="wat zoek je, bv. airbag foutcodes wissen" value="' + esc(rs.vraag) + '"></div>' +
-      '<button class="gr-k" ' + (rs.bezig ? 'disabled ' : '') + 'onclick="PLGarage._recZoek()">' + (rs.bezig ? '⏳ Zoeken…' : '🔎 Zoek recepten') + '</button>' +
+      '<button class="gr-k" ' + (rs.bezig ? 'disabled ' : '') + 'onclick="PLGarage._recZoek()">' + (rs.bezig ? '<span class="gr-wacht" role="img" aria-label="Laden"></span> Zoeken…' : gi('loep') + 'Zoek recepten') + '</button>' +
       (rs.fout ? '<div class="gr-melding rood">' + esc(rs.fout) + '</div>' : '') + '</div>';
     if (rs.ai) {
       h += '<div class="gr-blok"><div class="gr-bh">Voorstellen</div>' + (rs.ai.length ? rs.ai.map(function (r, i) { return regel(r, i, true); }).join('') : '<div class="gr-klein">De AI kent geen recept met een bron voor dit voertuig.</div>') +
@@ -1739,10 +1640,10 @@
     if (_st.tab === 'recepten' && !receptenAan()) _st.tab = 'overzicht';
     if (_st.tab === 'tanken' && !tankenAan(v)) _st.tab = 'overzicht';
     if (_st.tab === 'conditie' && !scoreAan(v)) _st.tab = 'overzicht';
-    var h = '<div class="gr-knoppen" style="margin:0 0 10px"><button class="gr-k klein" onclick="PLGarage._terug()">← Alle voertuigen</button>' +
+    var h = '<div class="gr-sub">' + plaatEnType(v) + '</div><div class="gr-knoppen gr-boven"><button class="gr-k klein" onclick="PLGarage._terug()">' + gi('terug') + 'Alle voertuigen</button>' +
       (v.status === 'actief' && v.id !== _st.actiefId ? '<button class="gr-k klein" onclick="PLGarage._actief(\'' + esc(v.id) + '\')">Maak actief</button>' : '') +
-      (v.status === 'actief' && window.PLInrichten ? '<button class="gr-k klein" id="grInrichten" onclick="PLGarage.sluit();PLInrichten.open({ opnieuw: true })">🧭 Opnieuw inrichten</button>' : '') + '</div>';
-    h += '<div class="gr-blok gr-auto">' + fotoHtml(v, 'gr-foto groot') + '<div>' + tekenKentekenEnNaam(v) + '</div></div>';
+      (v.status === 'actief' && window.PLInrichten ? '<button class="gr-k klein" id="grInrichten" onclick="PLGarage.sluit();PLInrichten.open({ opnieuw: true })">' + gi('kompas') + 'Opnieuw inrichten</button>' : '') + '</div>';
+    h += held(v, status(v).kleur);
     h += '<div class="gr-tabs">' + tabs.map(function (t) {
       return '<button class="gr-tab' + (_st.tab === t[0] ? ' aan' : '') + '" onclick="PLGarage._tab(\'' + t[0] + '\')">' + t[1] + '</button>';
     }).join('') + '</div>';
@@ -1761,14 +1662,14 @@
         '<div>Hoogste koelwater laatste rit</div><div><b>' + (g.maxKoelwater != null ? Math.round(g.maxKoelwater) + ' °C' : '—') + '</b></div>' +
         '<div>Brandstoftrim lang</div><div><b>' + (g.trimLang != null ? g.trimLang.toLocaleString('nl') + ' %' : '—') + '</b></div>' +
         '<div>Zelftests niet klaar</div><div><b>' + (Array.isArray(g.readinessNietKlaar) ? g.readinessNietKlaar.length : '—') + '</b></div>' +
-        '</div><div class="gr-klein" style="margin-top:6px">Bijgewerkt na elke rit en elke foutcode-uitlezing met dit voertuig actief.</div></div>';
+        '</div><div class="gr-klein">Bijgewerkt na elke rit en elke foutcode-uitlezing met dit voertuig actief.</div></div>';
       var adv = advies(v, c.ritten || []);
-      h += '<div class="gr-blok"><div class="gr-bh">💡 Advies</div>' + (adv.length ? adv.map(function (a) {
-        return '<div class="gr-item"><b>' + esc(a.titel) + '</b><div class="gr-klein" style="margin-top:2px">' + esc(a.tekst) + '</div>' +
-          (a.bron ? '<div class="gr-klein" style="margin-top:3px">Op basis van ' + esc(a.bron) + '</div>' : '') + '</div>';
-      }).join('') : '<div class="gr-klein">' + (c.ritten ? 'Nog geen advies. Rij een paar ritten met dit voertuig actief en vul je profiel aan.' : '⏳') + '</div>') + '</div>';
+      h += '<div class="gr-blok"><div class="gr-bh">' + gi('zon') + 'Advies</div>' + (adv.length ? adv.map(function (a) {
+        return '<div class="gr-item"><b>' + esc(a.titel) + '</b><div class="gr-klein">' + esc(a.tekst) + '</div>' +
+          (a.bron ? '<div class="gr-klein">Op basis van ' + esc(a.bron) + '</div>' : '') + '</div>';
+      }).join('') : '<div class="gr-klein">' + (c.ritten ? 'Nog geen advies. Rij een paar ritten met dit voertuig actief en vul je profiel aan.' : '<span class="gr-wacht" role="img" aria-label="Laden"></span>') + '</div>') + '</div>';
       h += tekenVersnellingen(v);
-      h += '<div class="gr-knoppen"><button class="gr-k" onclick="PLGarage.sluit();try{PLFoutcodes.open()}catch(e){console.warn(e)}">🩺 Foutcodes uitlezen</button></div>';
+      h += '<div class="gr-knoppen"><button class="gr-k" onclick="PLGarage.sluit();try{PLFoutcodes.open()}catch(e){console.warn(e)}">' + gi('pols') + 'Foutcodes uitlezen</button></div>';
     } else if (_st.tab === 'issues') {
       if (!c.issues) laad(v.id, 'issues');
       var is = c.issues || [];
@@ -1777,7 +1678,7 @@
         (c.issues ? (open.length ? open.map(function (i) {
           return '<div class="gr-item"><b class="' + (i.ernst === 'hoog' ? 'gr-punt rood' : '') + '">' + esc(i.titel) + '</b><div class="gr-klein">Eerst ' + datumNl(i.eerst_gezien) + ' · laatst ' + datumNl(i.laatst_gezien) + ' · ' + i.aantal + '× gezien</div>' +
             '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._issue(\'' + esc(i.sleutel) + '\',\'opgelost\')">✓ Opgelost</button><button class="gr-k klein" onclick="PLGarage._issue(\'' + esc(i.sleutel) + '\',\'genegeerd\')">Negeren</button></div></div>';
-        }).join('') : '<div class="gr-klein">Geen open punten.</div>') : '<div class="gr-klein">⏳</div>') + '</div>';
+        }).join('') : '<div class="gr-klein">Geen open punten.</div>') : '<div class="gr-klein"><span class="gr-wacht" role="img" aria-label="Laden"></span></div>') + '</div>';
       if (dicht.length) h += '<div class="gr-blok"><div class="gr-bh">Gesloten<span class="gr-r">' + dicht.length + '</span></div>' + dicht.map(function (i) {
         return '<div class="gr-item">' + esc(i.titel) + '<div class="gr-klein">' + (i.status === 'opgelost' ? 'Opgelost' : 'Genegeerd') + ' ' + datumNl(i.gesloten_op) + '</div>' +
           '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._issue(\'' + esc(i.sleutel) + '\',\'heropend\')">Heropenen</button></div></div>';
@@ -1793,30 +1694,30 @@
         '<div>Opgegeven</div><div><b>' + (v.verbruik_opgegeven ? verbruikNl(v.verbruik_opgegeven) : '—') + '</b></div></div></div>';
       var pr = literprijs(v);
       var som = labelSom(rs, pr.prijs);
-      if (som.length) h += '<div class="gr-blok"><div class="gr-bh">🏷 Per label</div><div class="gr-labels">' +
+      if (som.length) h += '<div class="gr-blok"><div class="gr-bh">' + gi('label') + 'Per label</div><div class="gr-labels">' +
         '<button class="gr-lab' + (!_st.labelFilter ? ' aan' : '') + '" onclick="PLGarage._labelFilter(\'\')">Alle</button>' +
         som.map(function (x) {
           return '<button class="gr-lab' + (_st.labelFilter === x.label ? ' aan' : '') + '" onclick="PLGarage._labelFilter(' + esc(JSON.stringify(x.label)) + ')">' +
             esc(x.label) + ' <small>' + x.ritten + '× · ' + Math.round(x.km).toLocaleString('nl') + ' km</small></button>';
         }).join('') + '</div>' +
-        (som.length >= 1 ? '<div class="gr-rij" style="margin-top:8px">' + som.map(function (x) {
+        (som.length >= 1 ? '<div class="gr-rij">' + som.map(function (x) {
           return '<div>' + esc(x.label) + '</div><div><b>' + (x.verbruik != null ? verbruikNl(x.verbruik) : '—') + (x.kosten != null ? ' · € ' + x.kosten.toLocaleString('nl', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '') + '</b></div>';
-        }).join('') + '</div><div class="gr-klein" style="margin-top:4px">Verbruik alleen als het over minstens 20 km gemeten is.' + (pr.standaard ? ' Kosten met een standaardprijs van € ' + String(pr.prijs).replace('.', ',') + ' per liter' + (window.PLPompprijs && PLPompprijs.bronTekst() ? ' (' + PLPompprijs.bronTekst() + ')' : '') + ' — vul je eigen prijs in bij Profiel.' : '') + '</div>' : '') +
+        }).join('') + '</div><div class="gr-klein">Verbruik alleen als het over minstens 20 km gemeten is.' + (pr.standaard ? ' Kosten met een standaardprijs van € ' + String(pr.prijs).replace('.', ',') + ' per liter' + (window.PLPompprijs && PLPompprijs.bronTekst() ? ' (' + PLPompprijs.bronTekst() + ')' : '') + ' — vul je eigen prijs in bij Profiel.' : '') + '</div>' : '') +
         '</div>';
-      if (rs.length) h += '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._ritExport(\'csv\')">⤓ CSV' + (_st.labelFilter ? ' (' + esc(_st.labelFilter) + ')' : '') + '</button>' +
-        '<button class="gr-k klein" onclick="PLGarage._ritExport(\'pdf\')">📕 PDF' + (_st.labelFilter ? ' (' + esc(_st.labelFilter) + ')' : '') + '</button></div>';
+      if (rs.length) h += '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._ritExport(\'csv\')">' + gi('laden') + 'CSV' + (_st.labelFilter ? ' (' + esc(_st.labelFilter) + ')' : '') + '</button>' +
+        '<button class="gr-k klein" onclick="PLGarage._ritExport(\'pdf\')">' + gi('rapport') + 'PDF' + (_st.labelFilter ? ' (' + esc(_st.labelFilter) + ')' : '') + '</button></div>';
       var zicht = _st.labelFilter ? rs.filter(function (r) { return r.label === _st.labelFilter; }) : rs;
       h += '<div class="gr-blok">' + (c.ritten ? (zicht.length ? zicht.map(function (r) {
         return '<div class="gr-item"><b>' + datumNl(r.start, true) + '</b> · ' + (r.km != null ? r.km.toLocaleString('nl') + ' km' : '') + (r.duur_s ? ' · ' + Math.round(r.duur_s / 60) + ' min' : '') +
-          (r.label ? ' <span class="gr-lab klein">🏷 ' + esc(r.label) + '</span>' : '') +
+          (r.label ? ' <span class="gr-lab klein">' + gi('label') + esc(r.label) + '</span>' : '') +
           '<div class="gr-klein">' + [r.verbruik_l100 != null ? verbruikNl(r.verbruik_l100) : null,
             (typeof r.liters === 'number' && pr.prijs) ? '€ ' + (r.liters * pr.prijs).toLocaleString('nl', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : null,
             ritBinnen('kmh', r.max_kmh) ? 'max ' + r.max_kmh + ' km/u' : null,
             ritBinnen('koel', r.max_koelwater) ? 'koelwater ' + Math.round(r.max_koelwater) + ' °C' : null, ritBinnen('accu', r.min_accu) ? 'accu ≥ ' + nl1(r.min_accu) + ' V' : null,
             (r.codes && r.codes.length) ? 'codes: ' + r.codes.join(', ') : null].filter(Boolean).map(esc).join(' · ') + '</div>' +
           (_st.labelRit === r.id ? tekenLabelInvoer(r, rs) :
-            '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._labelOpen(\'' + esc(r.id) + '\')">🏷 ' + (r.label ? 'Label wijzigen' : 'Label geven') + '</button></div>') + '</div>';
-      }).join('') : '<div class="gr-klein">' + (rs.length ? 'Geen ritten met dit label.' : 'Nog geen ritten. Een rit wordt vanzelf vastgelegd zodra je rijdt met dit voertuig actief en de adapter verbonden.') + '</div>') : '<div class="gr-klein">⏳</div>') + '</div>';
+            '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._labelOpen(\'' + esc(r.id) + '\')">' + gi('label') + (r.label ? 'Label wijzigen' : 'Label geven') + '</button></div>') + '</div>';
+      }).join('') : '<div class="gr-klein">' + (rs.length ? 'Geen ritten met dit label.' : 'Nog geen ritten. Een rit wordt vanzelf vastgelegd zodra je rijdt met dit voertuig actief en de adapter verbonden.') + '</div>') : '<div class="gr-klein"><span class="gr-wacht" role="img" aria-label="Laden"></span></div>') + '</div>';
     } else if (_st.tab === 'conditie') {
       // De conditiescore (#475): de rekensom en het scherm staan in PLConditie.
       // Meer ritten dan het tabblad Ritten: de nulmeting kan ver terug liggen.
@@ -1842,22 +1743,22 @@
       if (!c.rapporten) laad(v.id, 'rapporten');
       var rp = c.rapporten || [];
       var kies = _st.kies || {}, nKies = Object.keys(kies).length;
-      if (rp.length > 1) h += '<div class="gr-knoppen" style="margin:0 0 8px">' + (_st.kiesModus
-        ? '<button class="gr-k klein hoofd" ' + (nKies === 2 ? '' : 'disabled') + ' onclick="PLGarage._vergelijk()">⇄ Vergelijk (' + nKies + '/2)</button>' +
-          '<button class="gr-k klein gevaar" ' + (nKies ? '' : 'disabled') + ' onclick="PLGarage._rapportWegKeuze()">🗑 Wis (' + nKies + ')</button>' +
+      if (rp.length > 1) h += '<div class="gr-knoppen">' + (_st.kiesModus
+        ? '<button class="gr-k klein hoofd" ' + (nKies === 2 ? '' : 'disabled') + ' onclick="PLGarage._vergelijk()">' + gi('wissel') + 'Vergelijk (' + nKies + '/2)</button>' +
+          '<button class="gr-k klein gevaar" ' + (nKies ? '' : 'disabled') + ' onclick="PLGarage._rapportWegKeuze()">' + gi('bak') + 'Wis (' + nKies + ')</button>' +
           '<button class="gr-k klein" onclick="PLGarage._kiesModus(false)">Klaar</button>'
-        : '<button class="gr-k klein" onclick="PLGarage._kiesModus(true)">☑ Selecteren — vergelijken of meerdere wissen</button>') + '</div>';
+        : '<button class="gr-k klein" onclick="PLGarage._kiesModus(true)">' + gi('vink') + 'Selecteren — vergelijken of meerdere wissen</button>') + '</div>';
       h += '<div class="gr-blok">' + (c.rapporten ? (rp.length ? rp.map(function (r) {
-        return '<div class="gr-item gr-rapport">' + (_st.kiesModus ? '<input type="checkbox" class="gr-kies" aria-label="Kies dit rapport" ' + (kies[r.id] ? 'checked ' : '') + 'onchange="PLGarage._kies(\'' + esc(r.id) + '\',this.checked)">' : '') +
-          '<div class="klik" style="flex:1;min-width:0" onclick="' + (_st.kiesModus ? 'PLGarage._kies(\'' + esc(r.id) + '\')' : 'PLGarage._rapport(\'' + esc(r.id) + '\')') + '"><b>' + (r.soort === 'ai' ? '🔬 ' : r.soort === 'dtc' ? '🔴 ' : r.soort === 'waak' ? '👁 ' : r.soort === 'rr' ? '🎯 ' : '📄 ') + esc(r.titel || r.soort) + '</b><div class="gr-klein">' + datumNl(r.aangemaakt, true) + '</div></div>' +
-          '<button class="gr-k klein gevaar" aria-label="Rapport wissen" title="Rapport wissen" onclick="PLGarage._rapportWegId(\'' + esc(r.id) + '\')">🗑</button></div>';
-      }).join('') : '<div class="gr-klein">Nog geen rapporten. Elk AI-rapport, elke foutcode-uitlezing en elke waakronde met dit voertuig actief komt hier vanzelf terecht.</div>') : '<div class="gr-klein">⏳</div>') + '</div>';
+        return '<div class="gr-item gr-rapport"><span class="fc-s">' + gi(RAPPORT_IC[r.soort] || 'rapport') + '</span>' + (_st.kiesModus ? '<input type="checkbox" class="gr-kies" aria-label="Kies dit rapport" ' + (kies[r.id] ? 'checked ' : '') + 'onchange="PLGarage._kies(\'' + esc(r.id) + '\',this.checked)">' : '') +
+          '<div class="klik gr-wie" onclick="' + (_st.kiesModus ? 'PLGarage._kies(\'' + esc(r.id) + '\')' : 'PLGarage._rapport(\'' + esc(r.id) + '\')') + '"><b>' + esc(r.titel || r.soort) + '</b><div class="gr-klein">' + datumNl(r.aangemaakt, true) + '</div></div>' +
+          '<button class="gr-k klein gevaar" aria-label="Rapport wissen" title="Rapport wissen" onclick="PLGarage._rapportWegId(\'' + esc(r.id) + '\')">' + gi('bak') + '</button></div>';
+      }).join('') : '<div class="gr-klein">Nog geen rapporten. Elk AI-rapport, elke foutcode-uitlezing en elke waakronde met dit voertuig actief komt hier vanzelf terecht.</div>') : '<div class="gr-klein"><span class="gr-wacht" role="img" aria-label="Laden"></span></div>') + '</div>';
     } else if (_st.tab === 'sensoren') {
       h += tekenSensoren(v);
     } else if (_st.tab === 'recepten') {
       h += tekenRecepten(v);
     } else if (_st.tab === 'profiel') {
-      h += fotoBlok(v);
+      h += fotoBlok(v, true);
       var rijProf = function (l, w) { return '<div>' + l + '</div><div><b>' + (w == null || w === '' ? '—' : esc(w)) + '</b></div>'; };
       h += '<div class="gr-blok"><div class="gr-rij">' +
         rijProf('Kenteken', v.kenteken ? kentekenNl(v.kenteken) : (v.kentekenLeesbaar === false ? 'onleesbaar' : null)) +
@@ -1876,10 +1777,10 @@
         rijProf('Banden', v.banden ? v.banden + (v.banden_alpine && v.banden_alpine !== 'weet niet' ? ' · ' + (v.banden_alpine === 'ja' ? 'bergsymbool' : 'alleen M+S') : '') : null) +
         rijProf('Ruitensproeiervloeistof', v.sproeier ? v.sproeier + (v.sproeier === 'winter' && v.sproeier_tot != null ? ' tot ' + v.sproeier_tot + ' °C' : '') : null) +
         rijProf('Plaats voor het weer', v.plaats && window.PLWeer ? PLWeer.naam(v.plaats) : null) +
-        '</div>' + (v.notities ? '<div class="gr-klein" style="margin-top:8px">' + esc(v.notities) + '</div>' : '') + '</div>' +
-        '<div class="gr-knoppen"><button class="gr-k hoofd" onclick="PLGarage._bewerk(\'' + esc(v.id) + '\')">✏️ Profiel aanpassen</button>' +
-        (window.PLWinter && v.id === _st.actiefId ? '<button class="gr-k" onclick="PLGarage.sluit();PLWinter.open()">❄️ Winterprofiel</button>' : '') +
-        (window.PLAccu && v.id === _st.actiefId ? '<button class="gr-k" onclick="PLGarage.sluit();PLAccu.open()">🔋 Accutest</button>' : '') + '</div>' +
+        '</div>' + (v.notities ? '<div class="gr-klein">' + esc(v.notities) + '</div>' : '') + '</div>' +
+        '<div class="gr-knoppen"><button class="gr-k hoofd" onclick="PLGarage._bewerk(\'' + esc(v.id) + '\')">' + gi('potlood') + 'Profiel aanpassen</button>' +
+        (window.PLWinter && v.id === _st.actiefId ? '<button class="gr-k" onclick="PLGarage.sluit();PLWinter.open()">' + gi('sneeuw') + 'Winterprofiel</button>' : '') +
+        (window.PLAccu && v.id === _st.actiefId ? '<button class="gr-k" onclick="PLGarage.sluit();PLAccu.open()">' + gi('accu') + 'Accutest</button>' : '') + '</div>' +
         (v.status === 'actief' ? '<div class="gr-knoppen"><button class="gr-k" onclick="PLGarage._archiveer(\'' + esc(v.id) + '\')">Archiveren (verkocht of weg)</button></div>' : '');
     }
     return h;
@@ -1920,7 +1821,7 @@
     return '<div class="gr-sub">Vul in wat je weet. Met het kenteken haalt de app merk, model, bouwjaar, motor, brandstof en APK bij het RDW.</div>' + fotoBlok(v) +
       '<div class="gr-blok">' + inv('naam', 'Naam (zoals jij hem noemt)', v.naam, 'text', 'maxlength="40" placeholder="bijv. Blauwe Mazda"') +
       '<div class="gr-2">' + inv('kenteken', 'Kenteken', v.kenteken ? kentekenNl(v.kenteken) : '', 'text', 'maxlength="10" autocapitalize="characters"') +
-      '<label class="gr-veld">&nbsp;<button class="gr-k" style="width:100%" onclick="PLGarage._rdw()">🔎 Haal op bij RDW</button></label></div>' +
+      '<label class="gr-veld">&nbsp;<button class="gr-k" onclick="PLGarage._rdw()">' + gi('loep') + 'Haal op bij RDW</button></label></div>' +
       '<div id="grfRdw" class="gr-klein"></div>' +
       '<div class="gr-2">' + inv('merk', 'Merk', v.merk) + inv('model', 'Model', v.model) + '</div>' +
       '<div class="gr-2">' + inv('bouwjaar', 'Bouwjaar', v.bouwjaar, 'number', 'min="1950" max="2100"') + inv('motor', 'Motor', v.motor, 'text', 'placeholder="bijv. 2,0 liter, 121 kW"') + '</div>' +
@@ -1952,20 +1853,21 @@
       '</div><div id="grfFout"></div><div class="gr-knoppen"><button class="gr-k hoofd" onclick="PLGarage._bewaar()">Bewaren</button><button class="gr-k" onclick="PLGarage._terug()">Annuleren</button></div>';
   }
 
+  var RAPPORT_IC = { ai: 'microscoop', dtc: 'sleutel', waak: 'kijker', rr: 'punt' };
   function tekenRapport() {
     var r = _st.rapport;
-    if (!r) return '<div class="gr-klein">⏳</div>';
-    return '<div class="gr-knoppen" style="margin:0 0 10px"><button class="gr-k klein" onclick="PLGarage._terugNaar(\'rapporten\')">← Rapporten</button>' +
-      '<button class="gr-k klein" onclick="PLGarage._rapportPdf()">📕 PDF</button>' +
-      '<button class="gr-k klein" onclick="PLGarage._rapportBewaar()">💾 Opslaan</button><button class="gr-k klein gevaar" onclick="PLGarage._rapportWeg()">Verwijderen</button></div>' +
+    if (!r) return '<div class="gr-klein"><span class="gr-wacht" role="img" aria-label="Laden"></span></div>';
+    return '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._terugNaar(\'rapporten\')">' + gi('terug') + 'Rapporten</button>' +
+      '<button class="gr-k klein" onclick="PLGarage._rapportPdf()">' + gi('rapport') + 'PDF</button>' +
+      '<button class="gr-k klein" onclick="PLGarage._rapportBewaar()">' + gi('bewaar') + 'Opslaan</button><button class="gr-k klein gevaar" onclick="PLGarage._rapportWeg()">Verwijderen</button></div>' +
       '<div class="gr-blok"><div class="gr-bh">' + esc(r.titel || r.soort) + '<span class="gr-r">' + datumNl(r.aangemaakt, true) + '</span></div>' + rapportInhoud(r) + '</div>';
   }
 
   function tekenVergelijk() {
     var p = _st.vergelijk;
-    if (!p) return '<div class="gr-klein">⏳</div>';
+    if (!p) return '<div class="gr-klein"><span class="gr-wacht" role="img" aria-label="Laden"></span></div>';
     var a = p[0], b = p[1];
-    var kop = '<div class="gr-knoppen" style="margin:0 0 10px"><button class="gr-k klein" onclick="PLGarage._terugNaar(\'rapporten\')">← Rapporten</button></div>';
+    var kop = '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._terugNaar(\'rapporten\')">' + gi('terug') + 'Rapporten</button></div>';
     var wa = a.soort === 'waak' ? waakDelen(a.tekst) : null, wb = b.soort === 'waak' ? waakDelen(b.tekst) : null;
     if (wa && wb) {
       var tel = function (x) { return x ? (x.staat === 'stil' ? 'geen antwoord' : esc(x.waarde) + ' ' + esc(x.eenheid || '')) : '—'; };
@@ -1974,7 +1876,7 @@
       return kop + '<div class="gr-blok"><div class="gr-vgl gr-vgl-kop"><span>Sensor</span><span>' + datumNl(a.aangemaakt, true) + '</span><span>' + datumNl(b.aangemaakt, true) + '</span></div>' +
         rijen.map(function (r) {
           return '<div class="gr-vgl' + (r.veranderd ? ' anders' : '') + '"><span>' + esc(r.naam) + '</span><span class="w' + kl(r.a) + '">' + tel(r.a) + '</span><span class="w' + kl(r.b) + '">' + tel(r.b) + '</span></div>';
-        }).join('') + '<div class="gr-klein" style="margin-top:8px">Bovenaan wat er veranderde: een sensor die normaal was en nu een bevinding is, of andersom.</div></div>';
+        }).join('') + '<div class="gr-klein">Bovenaan wat er veranderde: een sensor die normaal was en nu een bevinding is, of andersom.</div></div>';
     }
     return kop + '<div class="gr-vgl2">' + [a, b].map(function (r) {
       return '<div class="gr-blok"><div class="gr-bh">' + esc(r.titel || r.soort) + '<span class="gr-r">' + datumNl(r.aangemaakt, true) + '</span></div>' + rapportInhoud(r) + '</div>';
@@ -1993,7 +1895,7 @@
   }
   function tekenWaak(w) {
     var tegel = function (n, l, k) { return '<div class="gr-tegel' + (k ? ' ' + k : '') + '"><b>' + n + '</b><span>' + l + '</span></div>'; };
-    var h = '<div class="gr-klein" style="margin-bottom:8px">' + esc(w.kop) + '</div>' +
+    var h = '<div class="gr-klein">' + esc(w.kop) + '</div>' +
       '<div class="gr-tegels">' + tegel(w.bevindingen.length, 'bevinding' + (w.bevindingen.length === 1 ? '' : 'en'), w.bevindingen.length ? 'let' : '') +
       tegel(w.normaal.length, 'normaal', 'ok') + tegel(w.stil.length, 'zonder antwoord', 'stil') + '</div>';
     h += '<div class="gr-sec">Bevindingen</div>' + (w.bevindingen.length ? w.bevindingen.map(function (b) {
@@ -2005,8 +1907,8 @@
         '<span class="gr-klein gr-wbereik">' + esc(x.min) + '–' + esc(x.max) + ' · ' + x.n + '×</span></div>';
     }).join('');
     if (w.stil.length) h += '<div class="gr-sec">Zonder antwoord</div><div class="gr-klein">' + w.stil.map(esc).join(', ') +
-      '</div><div class="gr-klein" style="margin-top:4px">Deze sensoren gaven geen antwoord. Dat is meestal een sensor die deze auto niet heeft, geen defect.</div>';
-    if (w.overig.length) h += '<pre class="gr-tekst" style="margin-top:8px">' + esc(w.overig.join('\n')) + '</pre>';
+      '</div><div class="gr-klein">Deze sensoren gaven geen antwoord. Dat is meestal een sensor die deze auto niet heeft, geen defect.</div>';
+    if (w.overig.length) h += '<pre class="gr-tekst">' + esc(w.overig.join('\n')) + '</pre>';
     return h;
   }
 
@@ -2056,7 +1958,7 @@
   function tekenSensAan(v, S, B, berAan, bibDeel, nu) {
     var F = function (k) { var x = S.form && S.form[k]; return x ? ' value="' + esc(x) + '"' : ''; };
     var h = '<div class="gr-sub">Wat hier aan staat, zet de app aan zodra deze auto verbonden en herkend is. Tik op een sensor voor code, tempo, testen en weghalen.</div>';
-    h += '<div class="gr-blok"><div class="gr-bh">🔧 Eigen sensoren<span class="gr-r">' + S.eigen.length + '</span></div>' + eigenVeelMelding(S.eigen.length);
+    h += '<div class="gr-blok"><div class="gr-bh">' + gi('sleutel') + 'Eigen sensoren<span class="gr-r">' + S.eigen.length + '</span></div>' + eigenVeelMelding(S.eigen.length);
     if (S.eigen.length) {
       var ge = sensGroepen(S.eigen, sensHeeft(S, nu), false), rij = function (r) { return eigenRij(S, r.b, r.i, r.s, bibDeel, nu); };
       h += setBlok(S, 'banden', ge.banden, bibDeel, nu) + setBlok(S, 'wielen', ge.wielen, bibDeel, nu) +
@@ -2064,7 +1966,7 @@
     } else h += '<div class="gr-klein">Nog geen eigen sensoren. Kijk bij <a href="#" onclick="PLGarage._sensSub(\'zoeken\');return false">Erbij zoeken</a> wat deze auto geeft.</div>';
     // Zelf een code: ingeklapt, open zolang er iets in staat
     var formOpen = !!(S.test.nieuw || (S.form && Object.keys(S.form).some(function (k) { return S.form[k]; })));
-    h += '<details class="gr-meer gr-zelf"' + (formOpen ? ' open' : '') + '><summary>➕ Zelf een code toevoegen</summary>' +
+    h += '<details class="gr-meer gr-zelf"' + (formOpen ? ' open' : '') + '><summary>' + gi('plus') + 'Zelf een code toevoegen</summary>' +
       '<div class="gr-2"><label class="gr-veld">Naam<input id="grsNaam" maxlength="40" placeholder="bijv. Temperatuur automaat"' + F('naam') + '></label>' +
       '<label class="gr-veld">Code<input id="grsCode" maxlength="6" autocapitalize="characters" placeholder="bijv. 221E1C"' + F('code') + '></label></div>' +
       '<div class="gr-2"><label class="gr-veld">Formule<input id="grsFormule" maxlength="80" placeholder="A-40  of  (A*256+B)/10"' + F('formule') + '></label>' +
@@ -2072,16 +1974,16 @@
       '<div class="gr-2"><label class="gr-veld">Minimum (mag leeg)<input id="grsMin" type="number"' + F('min') + '></label><label class="gr-veld">Maximum (mag leeg)<input id="grsMax" type="number"' + F('max') + '></label></div>' +
       '<div class="gr-2"><label class="gr-veld">ECU-adres (mag leeg)<input id="grsEcu" maxlength="8" autocapitalize="characters" placeholder="bijv. 7E1"' + F('ecu') + '></label>' +
       '<label class="gr-veld">Hoe vaak' + tempoKeuze('id="grsTempo"', S.form && S.form.tempo) + '</label></div>' +
-      '<div class="gr-klein" style="margin-top:4px">Alleen leescodes: 21xx of 22xxxx. A is het eerste antwoordbyte, B het tweede, enzovoort; voorbij H schrijf je [8], [9], …. Codes die iets aansturen of wissen weigert de app. ' +
+      '<div class="gr-klein">Alleen leescodes: 21xx of 22xxxx. A is het eerste antwoordbyte, B het tweede, enzovoort; voorbij H schrijf je [8], [9], …. Codes die iets aansturen of wissen weigert de app. ' +
       'Het ECU-adres is nodig als de code bij één regeleenheid hoort (7E1 is meestal de automaat); leeg = alle regeleenheden. Komt het antwoord van een ander adres, schrijf dan zend&gt;ontvang, bijv. 70E&gt;778 (VW) of 6A2&gt;682 (Peugeot).</div>' +
-      '<div class="gr-knoppen">' + (nu ? '<button class="gr-k klein" onclick="PLGarage._sensTest(-1)">▶ Test op de auto</button>' : '<span class="gr-klein">Testen kan als deze auto verbonden is.</span>') +
-      '<button class="gr-k klein hoofd" onclick="PLGarage._sensErbij()">➕ Toevoegen</button></div>' +
-      (S.test.nieuw ? '<div class="gr-klein" style="margin-top:4px">' + esc(S.test.nieuw) + '</div>' : '') + '</details></div>';
+      '<div class="gr-knoppen">' + (nu ? '<button class="gr-k klein" onclick="PLGarage._sensTest(-1)">' + gi('start') + 'Test op de auto</button>' : '<span class="gr-klein">Testen kan als deze auto verbonden is.</span>') +
+      '<button class="gr-k klein hoofd" onclick="PLGarage._sensErbij()">' + gi('plus') + 'Toevoegen</button></div>' +
+      (S.test.nieuw ? '<div class="gr-klein">' + esc(S.test.nieuw) + '</div>' : '') + '</details></div>';
     // De rest in één regel per soort
     var standaard = S.sel.filter(function (p) { return !(B[p]) && !S.eigen.some(function (e) { return e.code === p; }); });
-    h += '<div class="gr-blok gr-kort"><div class="gr-bh">🧮 Berekend<span class="gr-r">' + berAan.length + ' aan</span></div>' +
+    h += '<div class="gr-blok gr-kort"><div class="gr-bh">' + gi('lijst') + 'Berekend<span class="gr-r">' + berAan.length + ' aan</span></div>' +
       '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._sensSub(\'berekend\')">Berekende sensoren kiezen</button></div></div>';
-    h += '<div class="gr-blok gr-kort"><div class="gr-bh">🎛️ Vaste selectie<span class="gr-r">' + standaard.length + ' sensoren van de auto</span></div>' +
+    h += '<div class="gr-blok gr-kort"><div class="gr-bh">' + gi('schuif') + 'Vaste selectie<span class="gr-r">' + standaard.length + ' sensoren van de auto</span></div>' +
       '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._sensLive()">Neem de huidige live-selectie over</button></div></div>';
     return h;
   }
@@ -2092,11 +1994,11 @@
         '<span><b>' + esc(String(B[pid].name).replace(' (berekend)', '')) + '</b> <small>' + esc(B[pid].unit) + '</small><br><small>' + esc(B[pid].uitleg || '') + '</small></span></label>';
     };
     var berUit = ber.filter(function (p) { return berAan.indexOf(p) < 0; });
-    return '<div class="gr-blok"><div class="gr-bh">🧮 Berekende sensoren<span class="gr-r">' + berAan.length + ' van ' + ber.length + ' aan</span></div>' +
+    return '<div class="gr-blok"><div class="gr-bh">' + gi('lijst') + 'Berekende sensoren<span class="gr-r">' + berAan.length + ' van ' + ber.length + ' aan</span></div>' +
       (berAan.length ? berAan.map(berRij).join('') : '<div class="gr-klein">Nog geen enkele aan.</div>') +
       (berUit.length ? '<details class="gr-meer"' + (S.berOpen ? ' open' : '') + ' ontoggle="PLGarage._sensBerOpen(this.open)"><summary>Meer berekende sensoren (' + berUit.length + ')</summary>' +
         berUit.map(berRij).join('') + '</details>' : '') +
-      '<div class="gr-klein" style="margin-top:6px">De app rekent ze uit. Een berekende sensor verschijnt alleen als de auto de bronnen ervoor geeft.</div></div>';
+      '<div class="gr-klein">De app rekent ze uit. Een berekende sensor verschijnt alleen als de auto de bronnen ervoor geeft.</div></div>';
   }
   /* Eén eigen sensor: een regel met vinkje, naam en eenheid; de rest achter
      een tik (details). Open blijft open na een herteken (S.open). */
@@ -2110,11 +2012,11 @@
       (t ? '<span class="gr-sstat">' + (/^✓/.test(t) ? '✓' : /^✗|^⚠/.test(t) ? '✗' : '…') + '</span>' : '') + '</summary>' +
       '<div class="gr-sdet"><small>' + sensRegel(e) + '</small>' +
       (s.reden ? '<br><small class="gr-soort">' + esc(s.reden) + (s.groep === 'dubbel' ? ' — weghalen maakt een plek vrij' : '') + '</small>' : '') +
-      (b ? '<br><small>📚 ' + esc(bibStand(b)) + '</small>' : '') +
-      (t ? '<div class="gr-klein" style="margin-top:4px">' + esc(t) + '</div>' : '') +
+      (b ? '<br><small>' + gi('boek') + esc(bibStand(b)) + '</small>' : '') +
+      (t ? '<div class="gr-klein">' + esc(t) + '</div>' : '') +
       '<label class="gr-veld gr-tempo">Hoe vaak' + tempoKeuze('onchange="PLGarage._sensTempo(' + i + ',this.value)"', e.tempo) + '</label>' +
-      '<div class="gr-knoppen">' + (nu ? '<button class="gr-k klein" onclick="' + (b ? 'PLGarage._bibTest(\'' + esc(b.id) + '\')' : 'PLGarage._sensTest(' + i + ')') + '">▶ Test</button>' : '') +
-      (S.ok[e.code] ? '<button class="gr-k klein" onclick="PLGarage._sensDeel(' + i + ')">📤 Deel met rijders van dit model</button>' : '') +
+      '<div class="gr-knoppen">' + (nu ? '<button class="gr-k klein" onclick="' + (b ? 'PLGarage._bibTest(\'' + esc(b.id) + '\')' : 'PLGarage._sensTest(' + i + ')') + '">' + gi('start') + 'Test</button>' : '') +
+      (S.ok[e.code] ? '<button class="gr-k klein" onclick="PLGarage._sensDeel(' + i + ')">' + gi('deel') + 'Deel met rijders van dit model</button>' : '') +
       '<button class="gr-k klein gevaar" onclick="PLGarage._sensWeg(' + i + ')">Weghalen</button></div></div></details>';
   }
   function sensNieuw() {
@@ -2147,7 +2049,7 @@
       if (!hier.length) return '<td class="gr-bleeg">—</td>';
       return '<td>' + hier.map(function (x) {
         var e = x.b, b = bibDeel.al[e.code], t = b ? S.test['bib:' + b.id] || S.test[e.code] : S.test[e.code];
-        return '<small>' + esc(e.code) + (e.ecu ? ' @ ' + esc(e.ecu) : '') + '</small>' + (b ? '<br><small>📚 ' + esc(bibStand(b)) + '</small>' : '') +
+        return '<small>' + esc(e.code) + (e.ecu ? ' @ ' + esc(e.ecu) : '') + '</small>' + (b ? '<br><small>' + gi('boek') + esc(bibStand(b)) + '</small>' : '') +
           (t ? '<br><small>' + esc(t) + '</small>' : '');
       }).join('<br>') + (hier.length > 1 ? '<br><small class="gr-soort">' + hier.length + '× op deze plek — één is genoeg</small>' : '') + '</td>';
     };
@@ -2163,8 +2065,8 @@
       '<table class="gr-btab"><tr><th></th>' + soorten.map(function (c) {
         return '<th>' + c[1] + (eenheid(c[0]) ? ' <small>' + esc(eenheid(c[0])) + '</small>' : '') + '</th>'; }).join('') + '</tr>' +
       BAND_POS.map(function (p) { return '<tr><th>' + p[1] + '</th>' + soorten.map(function (c) { return cel(p[0], c[0]); }).join('') + '</tr>'; }).join('') + '</table>' + tempo +
-      '<div class="gr-knoppen">' + (nu ? '<button class="gr-k klein" onclick="PLGarage._sensTestSet(\'' + k + '\')">▶ ' + Z.test + '</button>' : '') +
-      (k === 'banden' && window.PLBanden ? '<button class="gr-k klein" onclick="PLBanden.open()">🛞 Banden bekijken</button>' : '') +
+      '<div class="gr-knoppen">' + (nu ? '<button class="gr-k klein" onclick="PLGarage._sensTestSet(\'' + k + '\')">' + gi('start') + Z.test + '</button>' : '') +
+      (k === 'banden' && window.PLBanden ? '<button class="gr-k klein" onclick="PLBanden.open()">' + gi('band') + 'Banden bekijken</button>' : '') +
       '<button class="gr-k klein gevaar" onclick="PLGarage._sensWegSet(\'' + k + '\')">' + Z.weg + '</button></div></div></details>';
   }
   // '' = de app kiest: elke 2 s (PLEigen). Een band heeft geen keuze: die
@@ -2262,12 +2164,12 @@
     };
   }
   var SENS_GROEP = {
-    weergave: { kop: '📊 Voor weergave', uitleg: 'Op toegevoegde waarde, de sterkste bovenaan.' },
-    analyse: { kop: '🔬 Voor analyse', uitleg: 'Nuttig in een ritlog of grafiek, niet om steeds naar te kijken.' },
-    banden: { kop: '🛞 Banden', uitleg: 'Spanning en temperatuur per wiel. Het bandenvenster vraagt ze samen op; een eigen tempo hebben ze niet.' },
-    wielen: { kop: '⚙️ Wielsnelheid', uitleg: 'Snelheid per wiel uit de ABS-module: vergelijken tussen de wielen laat slip en bandomtrek zien. Eén vinkje voor alle vier.' },
-    dubbel: { kop: '♻️ Dubbel', uitleg: 'De auto geeft dit al als standaard-PID. Weghalen maakt een plek vrij.' },
-    weigert: { kop: '✗ Werkt niet op deze auto', uitleg: 'Getest en geweigerd, of bij anderen met dit model nooit gelukt.' }
+    weergave: { ic: 'grafiek', kop: 'Voor weergave', uitleg: 'Op toegevoegde waarde, de sterkste bovenaan.' },
+    analyse: { ic: 'microscoop', kop: 'Voor analyse', uitleg: 'Nuttig in een ritlog of grafiek, niet om steeds naar te kijken.' },
+    banden: { ic: 'band', kop: 'Banden', uitleg: 'Spanning en temperatuur per wiel. Het bandenvenster vraagt ze samen op; een eigen tempo hebben ze niet.' },
+    wielen: { ic: 'tandwiel', kop: 'Wielsnelheid', uitleg: 'Snelheid per wiel uit de ABS-module: vergelijken tussen de wielen laat slip en bandomtrek zien. Eén vinkje voor alle vier.' },
+    dubbel: { ic: 'ververs', kop: 'Dubbel', uitleg: 'De auto geeft dit al als standaard-PID. Weghalen maakt een plek vrij.' },
+    weigert: { ic: 'kruis', kop: 'Werkt niet op deze auto', uitleg: 'Getest en geweigerd, of bij anderen met dit model nooit gelukt.' }
   };
   // Verdeelt in groepen; binnen een groep: waarde, dan wat het vaakst werkt.
   function sensGroepen(lijst, heeft, metWeigert) {
@@ -2292,7 +2194,7 @@
   // Een groep als kop + items; dubbel en weigert ingeklapt.
   function sensGroepHtml(k, rijen, html, open) {
     if (!rijen.length) return '';
-    var G = SENS_GROEP[k], kop = esc(G.kop) + ' (' + rijen.length + ')';
+    var G = SENS_GROEP[k], kop = gi(G.ic) + esc(G.kop) + ' (' + rijen.length + ')';
     var binnen = '<div class="gr-klein">' + esc(G.uitleg) + '</div>' + rijen.map(html).join('');
     if (k === 'dubbel' || k === 'weigert') return '<details class="gr-meer gr-sgroep"' + (open ? ' open' : '') + '><summary>' + kop + '</summary>' + binnen + '</details>';
     return '<div class="gr-sgroep"><div class="gr-gk">' + kop + '</div>' + binnen + '</div>';
@@ -2308,9 +2210,9 @@
     var mdl = String(v.model || '').trim(), mk = String(v.merk || '').trim();
     if (mk && mdl.toLowerCase().indexOf(mk.toLowerCase() + ' ') === 0) mdl = mdl.slice(mk.length).trim();
     var titel = [v.merk, mdl.split(/\s+/)[0]].filter(Boolean).join(' ') || 'dit model';
-    var h = '<div class="gr-blok"><div class="gr-bh">📚 Codes voor ' + esc(titel) + '<span class="gr-r">nog niet bij je sensoren</span></div>';
+    var h = '<div class="gr-blok"><div class="gr-bh">' + gi('boek') + 'Codes voor ' + esc(titel) + '<span class="gr-r">nog niet bij je sensoren</span></div>';
     if (!v.merk || !v.model) return h + '<div class="gr-klein">Vul merk en model in bij het profiel; dan zie je hier wat anderen met dezelfde auto gevonden hebben.</div></div>';
-    if (S.bib === 'laden') h += '<div class="gr-klein">⏳ Laden…</div>';
+    if (S.bib === 'laden') h += '<div class="gr-klein"><span class="gr-wacht" role="img" aria-label="Laden"></span> Laden…</div>';
     else if (S.bib && S.bib.fout) h += '<div class="gr-melding rood">' + esc(S.bib.fout) + '</div>';
     else if (S.bib && S.bib.lijst) {
       var nAl = Object.keys(deel.al).length;
@@ -2321,17 +2223,17 @@
         return '<div class="gr-item gr-bib"><b>' + esc(b.naam) + '</b> <small>' + esc(b.eenheid || '') + '</small><br><small>' + sensRegel(b) + '</small>' +
           (r.s.reden ? '<div class="gr-klein gr-soort">' + esc(r.s.reden) + '</div>' : '') +
           '<div class="gr-klein">' + esc(stand) + (b.url ? ' · <a href="' + esc(b.url) + '" target="_blank" rel="noopener noreferrer">bron</a>' : '') + '</div>' +
-          (t ? '<div class="gr-klein" style="margin-top:4px">' + esc(t) + '</div>' : '') +
-          '<div class="gr-knoppen">' + (nu ? '<button class="gr-k klein" onclick="PLGarage._bibTest(\'' + esc(b.id) + '\')">▶ Test</button>' : '') +
-          '<button class="gr-k klein" onclick="PLGarage._bibErbij(\'' + esc(b.id) + '\')">➕ Toevoegen</button></div></div>';
+          (t ? '<div class="gr-klein">' + esc(t) + '</div>' : '') +
+          '<div class="gr-knoppen">' + (nu ? '<button class="gr-k klein" onclick="PLGarage._bibTest(\'' + esc(b.id) + '\')">' + gi('start') + 'Test</button>' : '') +
+          '<button class="gr-k klein" onclick="PLGarage._bibErbij(\'' + esc(b.id) + '\')">' + gi('plus') + 'Toevoegen</button></div></div>';
       };
       var gb = sensGroepen(deel.nieuw, sensHeeft(S, nu), true);
       h += ['banden', 'wielen', 'weergave', 'analyse', 'dubbel', 'weigert'].map(function (k) { return sensGroepHtml(k, gb[k], bibRij); }).join('');
-      if (nAl && deel.nieuw.length) h += '<div class="gr-klein" style="margin-top:4px">' + (nAl === 1 ? '1 code uit deze lijst staat' : nAl + ' codes uit deze lijst staan') + ' bij je sensoren (Mijn sensoren).</div>';
+      if (nAl && deel.nieuw.length) h += '<div class="gr-klein">' + (nAl === 1 ? '1 code uit deze lijst staat' : nAl + ' codes uit deze lijst staan') + ' bij je sensoren (Mijn sensoren).</div>';
     }
     var bew = bewezen(S);
     h += '<div class="gr-knoppen"><button class="gr-k klein" ' + (S.zoek === 'bezig' ? 'disabled' : '') + ' onclick="PLGarage._bibZoek()">' +
-      (S.zoek === 'bezig' ? '⏳ Zoeken…' : '🔎 Zoek codes voor dit model in OBDb') + '</button></div>' +
+      (S.zoek === 'bezig' ? '<span class="gr-wacht" role="img" aria-label="Laden"></span> Zoeken…' : gi('loep') + 'Zoek codes voor dit model in OBDb') + '</button></div>' +
       (S.zoek && S.zoek !== 'bezig' ? '<div class="gr-klein">' + esc(S.zoek) + '</div>' : '') +
       '<details class="gr-uitleg"><summary>Waar komen deze codes vandaan?</summary><div class="gr-klein">De codes komen uit OBDb, een open database (obdb.community, CC BY-SA 4.0); zoeken kost geen tegoed. Wat gevonden wordt komt in deze lijst, voor iedereen met dit model, met de bron erbij. ' +
       'Een test op je auto telt mee als "werkt" of "werkt niet" — zonder naam, kenteken of VIN, alleen merk en model.</div></details>' +
@@ -2346,7 +2248,7 @@
      (31-10-2026). De klant kiest zelf hoeveel; de prijs is verversingstempo. */
   function eigenVeel() { return (window.PLEigen && PLEigen.VEEL) || 20; }
   function eigenVeelMelding(n) {
-    return n > eigenVeel() ? '<div class="gr-melding">⚠️ ' + n + ' eigen sensoren — meer dan ' + eigenVeel() + '. Dat mag, maar de pollus vraagt er hoogstens twee per ronde: elke eigen sensor ververst dan trager.</div>' : '';
+    return n > eigenVeel() ? '<div class="gr-melding">' + gi('lampje') + n + ' eigen sensoren — meer dan ' + eigenVeel() + '. Dat mag, maar de pollus vraagt er hoogstens twee per ronde: elke eigen sensor ververst dan trager.</div>' : '';
   }
   /* Hoeveel de zoekronde vooraf aanvinkt: tot aan de waarschuwingsgrens. Meer
      aanvinken kan de klant zelf. */
@@ -2358,15 +2260,15 @@
   function tekenPidZoek(S, nu) {
     if (!window.PLPidZoek || !window.PLEigen) return '';
     var pz = S.pz || {};
-    var h = '<div class="gr-blok gr-pz"><div class="gr-bh">🚀 Alle sensoren zoeken<span class="gr-r">' + (nu ? 'verbonden' : 'niet verbonden') + '</span></div>';
+    var h = '<div class="gr-blok gr-pz"><div class="gr-bh">' + gi('radar') + 'Alle sensoren zoeken<span class="gr-r">' + (nu ? 'verbonden' : 'niet verbonden') + '</span></div>';
     if (pz.bezig) {
-      return h + '<div class="gr-klein">⏳ ' + esc(pz.stap || '') + (pz.totaal ? ' ' + pz.gedaan + ' / ' + pz.totaal + ' getest · ' + pz.n + ' met een plausibele waarde' : '') + '</div>' +
-        '<div class="gr-knoppen"><button class="gr-k klein gevaar" onclick="PLGarage._pzStop()">■ Stop</button></div></div>';
+      return h + '<div class="gr-klein"><span class="gr-wacht" role="img" aria-label="Laden"></span> ' + esc(pz.stap || '') + (pz.totaal ? ' ' + pz.gedaan + ' / ' + pz.totaal + ' getest · ' + pz.n + ' met een plausibele waarde' : '') + '</div>' +
+        '<div class="gr-knoppen"><button class="gr-k klein gevaar" onclick="PLGarage._pzStop()">' + gi('stop') + 'Stop</button></div></div>';
     }
     if (!pz.res) {
       h += '<details class="gr-uitleg"><summary>Hoe werkt dit?</summary><div class="gr-klein">Vraagt elke bekende code voor dit model één keer aan de auto (OBDb en wat anderen met dit model deelden), keurt het antwoord op een plausibele waarde, en zet wat klopt in een overzicht. Daar kies je wat je opneemt. Alleen lezen; de meting loopt ertussendoor.</div></details>' +
         (pz.fout ? '<div class="gr-melding rood">' + esc(pz.fout) + '</div>' : '') + (pz.tekst ? '<div class="gr-klein">' + esc(pz.tekst) + '</div>' : '') +
-        '<div class="gr-knoppen">' + (nu ? '<button class="gr-k hoofd" onclick="PLGarage._pzStart()">🚀 Zoek alle sensoren</button>'
+        '<div class="gr-knoppen">' + (nu ? '<button class="gr-k hoofd" onclick="PLGarage._pzStart()">' + gi('radar') + 'Zoek alle sensoren</button>'
           : '<span class="gr-klein">Verbind eerst met deze auto.</span>') + '</div>';
       return h + '</div>';
     }
@@ -2384,11 +2286,11 @@
     };
     var lijst = ['banden', 'wielen', 'weergave', 'analyse', 'dubbel'].map(function (k) { return sensGroepHtml(k, g[k], rij, false); }).join('');
     h += lijst || '<div class="gr-klein">Niets nieuws met een plausibele waarde.</div>';
-    if (r.vreemd.length) h += '<details class="gr-meer gr-sgroep"><summary>⚠️ Vreemde waarde (' + r.vreemd.length + ')</summary><div class="gr-klein">Antwoordt wel, maar het getal klopt niet — vaak een verkeerde formule. Niet voorgesteld.</div>' +
+    if (r.vreemd.length) h += '<details class="gr-meer gr-sgroep"><summary>' + gi('lampje') + 'Vreemde waarde (' + r.vreemd.length + ')</summary><div class="gr-klein">Antwoordt wel, maar het getal klopt niet — vaak een verkeerde formule. Niet voorgesteld.</div>' +
       r.vreemd.map(function (v) { return '<div class="gr-item"><b>' + esc(v.c.naam) + '</b> <small>' + esc(v.c.code) + '</small><br><small>' + esc(v.reden) + '</small></div>'; }).join('') + '</details>';
-    if (lijst) h += '<div class="gr-klein" style="margin-top:6px">' + aantal + ' gekozen</div>' + eigenVeelMelding(S.eigen.length + aantal);
-    h += '<div class="gr-knoppen">' + (lijst ? '<button class="gr-k hoofd" ' + (aantal ? '' : 'disabled ') + 'onclick="PLGarage._pzOpnemen()">➕ Neem ' + aantal + ' op in mijn sensoren</button>' : '') +
-      (nu ? '<button class="gr-k klein" onclick="PLGarage._pzStart()">↻ Opnieuw zoeken</button>' : '') + '</div>';
+    if (lijst) h += '<div class="gr-klein">' + aantal + ' gekozen</div>' + eigenVeelMelding(S.eigen.length + aantal);
+    h += '<div class="gr-knoppen">' + (lijst ? '<button class="gr-k hoofd" ' + (aantal ? '' : 'disabled ') + 'onclick="PLGarage._pzOpnemen()">' + gi('plus') + 'Neem ' + aantal + ' op in mijn sensoren</button>' : '') +
+      (nu ? '<button class="gr-k klein" onclick="PLGarage._pzStart()">' + gi('ververs') + 'Opnieuw zoeken</button>' : '') + '</div>';
     if (pz.tekst) h += '<div class="gr-klein">' + esc(pz.tekst) + '</div>';
     return h + '</div>';
   }
@@ -2406,10 +2308,10 @@
     if (!window.PLEigen || !PLEigen.scanBlokken) return '';
     var blokken = PLEigen.scanBlokken(bew), sc = S.scan || {};
     if (!blokken.length && !sc.gevonden) return '';
-    var h = '<div class="gr-blok"><div class="gr-bh">📡 Buurscan op de auto<span class="gr-r">rond codes die werken</span></div>' +
+    var h = '<div class="gr-blok"><div class="gr-bh">' + gi('zender') + 'Buurscan op de auto<span class="gr-r">rond codes die werken</span></div>' +
       '<details class="gr-uitleg"><summary>Hoe werkt dit?</summary><div class="gr-klein">Rond een werkende code liggen vaak meer (222A05 is voor-links, 222A06–08 de andere banden). De scan vraagt elke code in het blok één keer op — alleen lezen, ongeveer een halve minuut per blok. De meting loopt ertussendoor.</div></details>';
-    if (sc.bezig) h += '<div class="gr-klein" style="margin-top:6px">⏳ ' + esc(sc.blok) + ': ' + sc.gedaan + ' / 256 · ' + sc.n + ' antwoorden</div>' +
-      '<div class="gr-knoppen"><button class="gr-k klein gevaar" onclick="PLGarage._scanStop()">■ Stop</button></div>';
+    if (sc.bezig) h += '<div class="gr-klein"><span class="gr-wacht" role="img" aria-label="Laden"></span> ' + esc(sc.blok) + ': ' + sc.gedaan + ' / 256 · ' + sc.n + ' antwoorden</div>' +
+      '<div class="gr-knoppen"><button class="gr-k klein gevaar" onclick="PLGarage._scanStop()">' + gi('stop') + 'Stop</button></div>';
     else h += '<div class="gr-knoppen">' + blokken.map(function (b, i) {
       return '<button class="gr-k klein" ' + (nu ? '' : 'disabled ') + 'onclick="PLGarage._scan(' + i + ')">Scan ' + esc(b.prefix) + 'xx' + (b.ecu ? ' @ ' + esc(b.ecu) : '') + '</button>'; }).join('') +
       (nu ? '' : '<span class="gr-klein">Scannen kan als deze auto verbonden is.</span>') + '</div>';
@@ -2417,11 +2319,11 @@
     if (sc.gevonden) {
       var al = function (c) { return S.eigen.some(function (e) { return e.code === c; }) || bew.some(function (b) { return b.code === c; }); };
       var nieuw = sc.gevonden.filter(function (g) { return !al(g.code); });
-      h += '<div class="gr-klein" style="margin-top:6px">' + esc(sc.blok) + ': ' + sc.gevonden.length + ' codes antwoorden, ' + nieuw.length + ' daarvan nieuw' + (sc.gestopt ? ' (gestopt)' : '') + '.</div>';
+      h += '<div class="gr-klein">' + esc(sc.blok) + ': ' + sc.gevonden.length + ' codes antwoorden, ' + nieuw.length + ' daarvan nieuw' + (sc.gestopt ? ' (gestopt)' : '') + '.</div>';
       nieuw.slice(0, 60).forEach(function (g) {
         h += '<div class="gr-item gr-bib"><b>' + esc(g.code) + '</b>' + (g.ecu ? ' <small>@ ' + esc(g.ecu) + '</small>' : '') +
           '<br><small>' + g.bytes.length + ' byte(s): ' + esc(g.bytes.map(function (x) { return (x < 16 ? '0' : '') + x.toString(16).toUpperCase(); }).join(' ')) + ' — betekenis onbekend</small>' +
-          '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._scanErbij(\'' + esc(g.code) + '\')">➕ In het formulier</button></div></div>';
+          '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._scanErbij(\'' + esc(g.code) + '\')">' + gi('plus') + 'In het formulier</button></div></div>';
       });
       if (nieuw.length) h += '<div class="gr-klein">Tip: kijk wat er verandert als je iets doet (gas geven, stuur draaien, een deur open). Geef hem daarna in het formulier een naam en een formule.</div>';
     }
@@ -2471,18 +2373,18 @@
     var geleerd = st ? st.versnellingen.length : gears.length;
     var metingen = st ? st.metingen : (m && m.totaal) || 0;
     var n = v.versnellingen;
-    var h = '<div class="gr-blok"><div class="gr-bh">⚙️ Versnellingen<span class="gr-r">' + (v.transmissie ? esc(v.transmissie) : 'transmissie onbekend') + '</span></div><div class="gr-rij">' +
+    var h = '<div class="gr-blok"><div class="gr-bh">' + gi('tandwiel') + 'Versnellingen<span class="gr-r">' + (v.transmissie ? esc(v.transmissie) : 'transmissie onbekend') + '</span></div><div class="gr-rij">' +
       '<div>Aantal (profiel)</div><div><b>' + (n ? n : '—') + '</b></div>' +
       '<div>Geleerd</div><div><b>' + geleerd + (n ? ' van ' + n : '') + '</b></div>' +
       '<div>Metingen</div><div><b>' + metingen.toLocaleString('nl') + '</b></div>' +
       '<div>Correcties</div><div><b>' + ((st ? st.ankers : (m && m.ankers ? m.ankers.length : 0)) || 0) + '</b></div></div>' +
-      '<div class="gr-klein" style="margin-top:6px">' + (nu ? 'De indicator leert nu voor dit voertuig en bewaart het hier, ook voor een ander toestel.'
+      '<div class="gr-klein">' + (nu ? 'De indicator leert nu voor dit voertuig en bewaart het hier, ook voor een ander toestel.'
         : 'Leert zodra je met dit voertuig verbonden rijdt. Wat hij leert blijft bij dit voertuig bewaard.') +
       (!n || !v.transmissie ? ' Vul bij Profiel in of het een handbak of automaat is en hoeveel versnellingen hij heeft.' : '') + '</div>' +
       tekenRijstijl(nu, m) +
-      '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._versnelling()">⚙️ Versnellingsindicator</button>' +
-      (!n || !v.transmissie ? '<button class="gr-k klein" onclick="PLGarage._bewerk(\'' + esc(v.id) + '\')">✏️ Handbak/automaat invullen</button>' : '') +
-      (nu ? '<button class="gr-k klein" onclick="PLGarage._versnellingUitRitten(\'' + esc(v.id) + '\')">↻ Opnieuw opbouwen uit ritten</button>' : '') +
+      '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._versnelling()">' + gi('tandwiel') + 'Versnellingsindicator</button>' +
+      (!n || !v.transmissie ? '<button class="gr-k klein" onclick="PLGarage._bewerk(\'' + esc(v.id) + '\')">' + gi('potlood') + 'Handbak/automaat invullen</button>' : '') +
+      (nu ? '<button class="gr-k klein" onclick="PLGarage._versnellingUitRitten(\'' + esc(v.id) + '\')">' + gi('ververs') + 'Opnieuw opbouwen uit ritten</button>' : '') +
       ((m || nu) ? '<button class="gr-k klein gevaar" onclick="PLGarage._versnellingWis(\'' + esc(v.id) + '\')">Opnieuw laten leren</button>' : '') + '</div></div>';
     return h;
   }
@@ -2495,9 +2397,9 @@
       if (window.PLGear) rs = nu ? PLGear.rijstijl() : (m && m.tijd ? PLGear._rijstijl(m.tijd, 'benzine') : null);
     } catch (e) { console.warn('PLGarage: rijstijl', e); }
     if (!rs || !rs.verdeling.length) return '';
-    return '<div class="gr-klein" style="margin-top:8px">Tijd per versnelling (' + Math.round(rs.totaalS / 60) + ' min): ' +
+    return '<div class="gr-klein">Tijd per versnelling (' + Math.round(rs.totaalS / 60) + ' min): ' +
       rs.verdeling.map(function (x) { return x.k + 'e ' + x.pct + '%'; }).join(' · ') + '</div>' +
-      rs.advies.map(function (a) { return '<div class="gr-klein" style="margin-top:4px">💡 ' + esc(a) + '</div>'; }).join('');
+      rs.advies.map(function (a) { return '<div class="gr-klein">' + gi('zon') + esc(a) + '</div>'; }).join('');
   }
 
   // De labels om uit te kiezen: eerst wat de klant zelf al gebruikte, dan de vaste voorstellen.
@@ -2508,7 +2410,7 @@
   function tekenLabelInvoer(r, rs) {
     var voorstel = r.label ? null : labelSuggestie(r, rs);
     return '<div class="gr-labin"><label class="gr-veld">Label voor deze rit<input id="grLabel" maxlength="40" value="' + esc(r.label || voorstel || '') + '" placeholder="bijv. Woon-werk"></label>' +
-      (voorstel ? '<div class="gr-klein">💡 Voorstel: <b>' + esc(voorstel) + '</b> — eerdere ritten op dit tijdstip met deze afstand hadden dit label.</div>' : '') +
+      (voorstel ? '<div class="gr-klein">' + gi('zon') + 'Voorstel: <b>' + esc(voorstel) + '</b> — eerdere ritten op dit tijdstip met deze afstand hadden dit label.</div>' : '') +
       '<div class="gr-labels">' + labelKeuzes(rs).map(function (l) {
         return '<button class="gr-lab" onclick="document.getElementById(\'grLabel\').value=' + esc(JSON.stringify(l)) + '">' + esc(l) + '</button>';
       }).join('') + '</div>' +
@@ -2529,7 +2431,7 @@
     else if (!v) { t = '🚗 Mijn voertuigen'; d = 'Voeg je eerste voertuig toe.'; }
     else { var s = status(v); kleur = s.kleur; t = v.naam || [v.merk, v.model].filter(Boolean).join(' ') || 'Mijn voertuig'; d = s.punten.length ? s.punten[0].tekst : 'Niets bekend dat aandacht vraagt'; }
     el.innerHTML = '<div class="gk" onclick="PLGarage.open(' + (v ? '\'' + esc(v.id) + '\'' : '') + ')">' +
-      (kleur ? '<span class="gr-dot ' + kleur + '" style="width:12px;height:12px;border-radius:50%;flex:0 0 12px"></span>' : '') +
+      (kleur ? '<span class="gr-dot ' + kleur + '"></span>' : '') +
       fotoHtml(v, 'gk-foto') + '<div><div class="gk-t">' + esc(t) + '</div><div class="gk-d">' + esc(d) + '</div></div><span class="gk-pijl">→</span></div>';
     welkomFoto();
   }
@@ -2572,13 +2474,14 @@
     var s = fotoVoor(v);
     return s ? '<img class="' + klas + '" src="' + esc(s) + '" alt="">' : '';
   }
-  function fotoBlok(v) {
+  // `kaal`: het tabblad Profiel, waar de auto al groot bovenaan staat.
+  function fotoBlok(v, kaal) {
     if (!v || !v.id || !v.kenteken) return '';
     var std = fotoStandaard(v), id = esc(v.id), heeft = !!foto(v.kenteken);
     return '<div class="gr-blok"><div class="gr-bh">Foto</div>' +
-      (fotoVoor(v) ? fotoHtml(v, 'gr-foto groot') : '<div class="gr-klein">Nog geen foto bij dit kenteken.</div>') +
+      (fotoVoor(v) ? (kaal ? '' : fotoHtml(v, 'gr-foto groot')) : '<div class="gr-klein">Nog geen foto bij dit kenteken.</div>') +
       '<div class="gr-klein">' + (heeft ? 'Eigen foto bij dit kenteken, alleen op dit toestel.' : std ? 'Standaardfoto van de ' + esc(std.naam) + '. Kies een eigen foto voor dit kenteken.' : 'Hoort bij het kenteken en blijft op dit toestel.') + '</div>' +
-      '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._fotoKies(\'' + id + '\')">📷 Kies foto</button>' +
+      '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._fotoKies(\'' + id + '\')">' + gi('foto') + 'Kies foto</button>' +
       (std && foto(v.kenteken) !== std.src ? '<button class="gr-k klein" onclick="PLGarage._fotoStandaard(\'' + id + '\')">Gebruik ' + esc(std.naam) + '</button>' : '') +
       (heeft ? '<button class="gr-k klein" onclick="PLGarage._fotoWeg(\'' + id + '\')">Verwijder foto</button>' : '') + '</div></div>';
   }
@@ -3475,21 +3378,21 @@
     if (!window.PLRR) return '<div class="gr-melding">RR niet geladen (pidlane-rr.js).</div>';
     if (_st.rrForm) return PLRR.formHtml(_st.rrForm.id ? _st.rrForm : null, _st.rrKeuzes || []);
     var l = rrLijst(v), loopt = PLRR.loopt();
-    var h = '<div class="gr-blok"><div class="gr-bh">🎯 RR — eigen meetopdrachten<span class="gr-r">' + l.length + '/' + PLRR.CFG.max + '</span></div>' +
+    var h = '<div class="gr-blok"><div class="gr-bh">' + gi('punt') + 'RR — eigen meetopdrachten<span class="gr-r">' + l.length + '/' + PLRR.CFG.max + '</span></div>' +
       '<div class="gr-klein">Geen bulkopname maar alleen wat jij wilt: welke sensoren, in welke eenheid, hoe vaak, wanneer, en als spreadsheet of JSON.</div>';
     h += l.map(function (rr) {
       var st = PLRR.stand(rr.id), u = _rrUitslag[rr.id], aan = loopt.indexOf(rr.id) >= 0;
       var regel = aan ? (st && st.open ? '● meet — ' : '◌ wacht — ') + (st ? st.n : 0) + ' metingen' + (st && !st.open && st.reden ? ' · ' + st.reden : '')
         : u ? 'laatste meting: ' + u.st.n + ' metingen' : PLRR.vensterTekst(rr);
-      return '<div class="gr-item"><div style="flex:1;min-width:0"><b>' + esc(rr.naam) + '</b><div class="gr-klein">' + esc(rr.sensoren.length + ' sensor' + (rr.sensoren.length === 1 ? '' : 'en') + ' · elke ' + rr.tempo + ' s · ' + regel) + '</div>' +
+      return '<div class="gr-item"><div><b>' + esc(rr.naam) + '</b><div class="gr-klein">' + esc(rr.sensoren.length + ' sensor' + (rr.sensoren.length === 1 ? '' : 'en') + ' · elke ' + rr.tempo + ' s · ' + regel) + '</div>' +
         (rr.doel ? '<div class="gr-klein">' + esc(rr.doel) + '</div>' : '') + '</div><div class="gr-knoppen">' +
-        (aan ? '<button class="gr-k klein hoofd" onclick="PLGarage._rrStop(\'' + esc(rr.id) + '\')">■ Stop</button>'
-          : '<button class="gr-k klein hoofd" onclick="PLGarage._rrStart(\'' + esc(rr.id) + '\')">▶ Start</button>') +
-        (u && u.st.n ? '<button class="gr-k klein" onclick="PLGarage._rrExport(\'' + esc(rr.id) + '\')">⤓ Export</button>' : '') +
-        (aan ? '' : '<button class="gr-k klein" aria-label="RR bewerken" onclick="PLGarage._rrBewerk(\'' + esc(rr.id) + '\')">✎</button><button class="gr-k klein gevaar" aria-label="RR wissen" onclick="PLGarage._rrWeg(\'' + esc(rr.id) + '\')">🗑</button>') +
+        (aan ? '<button class="gr-k klein hoofd" onclick="PLGarage._rrStop(\'' + esc(rr.id) + '\')">' + gi('stop') + 'Stop</button>'
+          : '<button class="gr-k klein hoofd" onclick="PLGarage._rrStart(\'' + esc(rr.id) + '\')">' + gi('start') + 'Start</button>') +
+        (u && u.st.n ? '<button class="gr-k klein" onclick="PLGarage._rrExport(\'' + esc(rr.id) + '\')">' + gi('laden') + 'Export</button>' : '') +
+        (aan ? '' : '<button class="gr-k klein" aria-label="RR bewerken" onclick="PLGarage._rrBewerk(\'' + esc(rr.id) + '\')">' + gi('potlood') + '</button><button class="gr-k klein gevaar" aria-label="RR wissen" onclick="PLGarage._rrWeg(\'' + esc(rr.id) + '\')">' + gi('bak') + '</button>') +
         '</div></div>';
     }).join('');
-    if (l.length < PLRR.CFG.max) h += '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._rrNieuw()">➕ Nieuwe RR</button></div>';
+    if (l.length < PLRR.CFG.max) h += '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._rrNieuw()">' + gi('plus') + 'Nieuwe RR</button></div>';
     return h + '</div>';
   }
 

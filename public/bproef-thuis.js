@@ -194,6 +194,8 @@ function toets(naam, waar, uitleg) {
     const punt = await app.ev(`(function(){ const b = document.getElementById('plCheckBtn'); if (!b || b.hidden) return null; const q = b.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; })()`);
     toets('Check mijn auto is de hoofdknop in de demo', !!punt, JSON.stringify(punt));
     if (punt) {
+    // De previewbalk (PLBron) staat alleen op een testadres en ligt met opzet over alles heen.
+    await app.ev(`(function(){ const bb = document.getElementById('bronBanner'); if (bb) bb.style.display = 'none'; return 1; })()`);
       await app.tik(punt.x, punt.y);
       await new Promise(r => setTimeout(r, 1200));
       const fc = await app.ev(`(function(){ const o = document.getElementById('plFcOv'); if (!o) return { open: false };
@@ -216,6 +218,14 @@ function toets(naam, waar, uitleg) {
       toets('ligt er iets over het checkvenster, dan komt het erboven', bedekt.bovenop, JSON.stringify(bedekt));
       await app.ev(`PLFoutcodes.sluit(); PLZonder.stopDemo(); 'ok'`);
     }
+    // Liggend staan er twee kolommen (25-12-2026): de schermbrede weg dekte de tegels rechts af.
+    await app.venster(915, 412);
+    const lig = await app.ev(`(function(){ goHome(); PLThuis.teken(); const h = document.querySelector('.th-held'), t = document.querySelector('#plThuisTegels .th-tegel'); t.scrollIntoView({ block: 'center' });
+      const r = t.getBoundingClientRect(), p = document.elementFromPoint(r.left + 20, r.top + r.height / 2); return { naast: r.left >= h.getBoundingClientRect().right, knipt: getComputedStyle(h).overflowX, tegel: !!(p && p.closest('.th-tegel')) }; })()`);
+    toets('liggend blijft de weg binnen de linkerkaart', lig.naast && lig.knipt === 'hidden' && lig.tegel, JSON.stringify(lig));
+    await app.venster(412, 915);
+    const breed = await app.ev(`(function(){ const s = document.querySelector('.welcome-scroll'); return [s.scrollWidth - s.clientWidth, Math.round(document.getElementById('plThuisLand').getBoundingClientRect().width)]; })()`);
+    toets('staand vult de weg de breedte zonder dat Home opzij schuift', breed[0] === 0 && breed[1] >= 400, JSON.stringify(breed));
     toets('de app draait nog zonder fouten', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
   } finally {
     await app.stop();

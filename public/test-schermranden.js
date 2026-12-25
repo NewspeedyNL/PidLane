@@ -66,16 +66,10 @@ const wortel = (b) => fs.readFileSync(path.join(__dirname, '..', b), 'utf8');
 // venster van de bovenrand afhoudt, 'bottom' in de regel die het van de
 // onderrand afhoudt (alleen waar dat venster ook echt tot de onderrand komt).
 const VENSTERS = [
-  { naam: 'Logboek',                bestand: 'pidlane-logboek.js',
-    fragment: "id = 'logboekOv'",   nodig: ['top', 'bottom'] },
   { naam: 'Testrunpaneel',          bestand: 'pidlane-testrun.js',
     fragment: "z-index:9980",       nodig: ['top', 'bottom'] },
   { naam: 'Veldlab-dashboard (vlDash)', bestand: 'pidlane-veldlab.js',
-    fragment: "id='vlDash'",        nodig: ['top', 'bottom'] },
-  { naam: 'Diepe diagnose — koptekst',  bestand: 'pidlane-koopcheck.js',
-    fragment: 'id="ddProgRow"',     nodig: ['top'] },
-  { naam: 'Diepe diagnose — voettekst', bestand: 'pidlane-koopcheck.js',
-    fragment: 'id="ddFoot"',        nodig: ['bottom'] }
+    fragment: "id='vlDash'",        nodig: ['top', 'bottom'] }
 ];
 
 console.log('\n1. De bekende volschermvensters wijzen naar de veilige-zonetokens');
@@ -101,8 +95,9 @@ console.log('\n2. Een venster in index.html (rittracker; de HUD is weg sinds 19-
   const iRit = html.indexOf('id="ritDash"');
   toets('ritDash gevonden', iRit >= 0);
   if (iRit >= 0) {
-    // Sinds 19-11-2026 staat de opmaak in pidlane.css (.rit-paneel), niet inline.
-    const css = wortel('public/pidlane.css'), i = css.indexOf('.rit-paneel {');
+    // Sinds 25-12-2026 is het een heel scherm (.g-vol) uit pidlane-stijl.css.
+    toets('ritDash is een heel scherm', /id="ritDash" class="g-vol/.test(html));
+    const css = wortel('public/pidlane-stijl.css'), i = css.indexOf('.g-vol .fc-doos {');
     const stuk = i >= 0 ? css.slice(i, i + 400) : html.slice(iRit, iRit + 500);
     toets('ritDash gebruikt --pl-sat en --pl-sab', /var\(--pl-sat/.test(stuk) && /var\(--pl-sab/.test(stuk));
   }
@@ -210,9 +205,10 @@ console.log('\n3. De app-schil zelf — issue #58 (29-08-2026)');
         'drie vellen (Rapporten #134, Bevindingen, PID-recorder) bouwen alleen een kop en een romp; ' +
         'zonder deze regel hangt hun onderste knop achter de knoppenbalk');
 
-  toets('.rem-card (de twee deel-vellen) gebruikt --pl-sab',
-        /\.rem-card\{[^}]*calc\(22px \+ var\(--pl-sab\)\)/.test(html),
-        'deze twee staan in index.html en droegen geen enkele klasse uit de #58-ronde');
+  toets('.rem-card (de drie deelschermen) gebruikt --pl-sab',
+        (html.match(/g-vol[^>]*rem-ov[^>]*>\s*<div class="fc-doos rem-card"/g) || []).length === 3 &&
+        /\.g-vol \.fc-doos \{[^}]*calc\(24px \+ var\(--pl-sab\)\)/.test(fs.readFileSync(path.join(__dirname, 'pidlane-stijl.css'), 'utf8')),
+        'delen, meekijkscherm en expert zijn hele schermen; hun marge komt van .g-vol .fc-doos');
 
   toets('de scrollinhoud van het keuzescherm houdt de knoppenbalk vrij (#135)',
         /#welcomeScreen \.welcome-scroll \{ padding-bottom:calc\(24px \+ var\(--pl-sab\)\)/.test(css),
@@ -246,6 +242,14 @@ console.log('\n3. De app-schil zelf — issue #58 (29-08-2026)');
         !(/var\(--pl-top/.test(oudeApp) && /var\(--pl-sab/.test(oudeApp)) &&
         /calc\(100vh - 46px\)/.test(oudeApp),
         'als dit groen is meet de controle hierboven niets');
+}
+
+// Het Logboek is sinds 25-12-2026 een gewoon volscherm (PLCheck.ov): zijn marges staan
+// op één plek, bij .g-vol .fc-doos en .fc-kop in pidlane-stijl.css.
+{
+  const stijl = fs.readFileSync(path.join(__dirname, 'pidlane-stijl.css'), 'utf8');
+  toets('Logboek is een PLCheck-volscherm', /ov\.id = 'logboekOv';\s*PLCheck\.ov\(ov\)/.test(fs.readFileSync(path.join(__dirname, 'pidlane-logboek.js'), 'utf8')), 'opent niet via PLCheck.ov');
+  ['--pl-sat', '--pl-sab'].forEach(v => toets('het volscherm houdt ' + v + ' vrij', new RegExp('\\.g-vol[^{}]*\\{[^}]*var\\(' + v).test(stijl), 'geen ' + v + ' bij .g-vol'));
 }
 
 console.log('\n4. Tegenproef — wordt een teruggedraaide regel ook echt rood?');

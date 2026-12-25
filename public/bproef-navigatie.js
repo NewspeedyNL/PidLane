@@ -60,9 +60,23 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
     // Het startscherm hertekende zich bij elk beeldje (01-10-2026, #302): de
     // achtergrond had drie oneindige animaties. Nu een vast plaatje; een
     // animatie die toch weer in het startscherm loopt, is hier rood.
+    // Dat plaatje is op 25-12-2026 vervangen door een effen grond; de vraag blijft,
+    // op Home en bij Alle functies.
+    await app.ev(`openDoor('alle'); 'ok'`);
+    toets('Alle functies heeft elke regel met een lijnicoon', await app.ev(`(function(){ var k=[].slice.call(document.querySelectorAll('.wm-door-panel .choice-card')); return k.length>20 && k.every(function(e){ return e.querySelector('.choice-icon svg.g-ic').childElementCount>0; }); })()`));
+    await app.venster(360, 740);
+    const past = await app.ev(`(function(){
+      var l=[].slice.call(document.querySelectorAll('.wm-door-panel *')).filter(function(e){ return !e.closest('svg') && e.getClientRects().length; }).map(function(e){ return [e, parseFloat(getComputedStyle(e).fontSize), e.style.fontSize]; });
+      l.forEach(function(x){ x[0].style.fontSize=x[1]*1.25+'px'; });
+      var uit=[].slice.call(document.querySelectorAll('.wm-door-panel .choice-card')).filter(function(k){ var r=k.getBoundingClientRect(), t=k.querySelector('.choice-title').getBoundingClientRect(), s=k.querySelector('.fav-star').getBoundingClientRect(); return k.scrollWidth>k.clientWidth || t.right>s.left+1 || s.width<40 || s.height<40; }).map(function(k){ return k.id; });
+      l.forEach(function(x){ x[0].style.fontSize=x[2]; }); return uit; })()`);
+    toets('elke functie past met grote letters, en de ster ligt niet over de naam', !past.length, past.join(', '));
+    await app.venster(412, 915);
     const bewegend = await app.ev(`document.getAnimations().filter(function(a){ var t=a.effect&&a.effect.target; return a.playState==='running' && a.effect.getTiming().iterations===Infinity && t && document.getElementById('welcomeScreen').contains(t); }).map(function(a){ return a.animationName; })`);
     toets('het startscherm heeft geen eindeloos bewegende achtergrond', bewegend.length === 0, bewegend.join(', '));
-    toets('de achtergrond is een vast plaatje', /pidlane-start-achtergrond/.test(await app.ev(`getComputedStyle(document.getElementById('plAmbient')).backgroundImage`)));
+    const fav = await app.ev(`(function(){ var was=localStorage.getItem('pl_favorites'); favSet(['wc-koop']); favPopOpen(); var c=document.querySelector('#favPopList .favchip'); var u=!!c && !!c.querySelector('.fc-ic svg path') && /Koop/.test(c.textContent); favPopClose(); if(was===null) localStorage.removeItem('pl_favorites'); else localStorage.setItem('pl_favorites',was); return u; })()`);
+    toets('een favoriet heeft zijn icoon en naam', fav);
+    await app.ev(`backToDoors(); 'ok'`);
     toets('Admin staat niet in Meer voor de demo', !(await app.ev(toon('admGroupBtn'))));
 
     console.log('\n3. De tabs gaan waar ze zeggen');
@@ -97,9 +111,33 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
     await app.ev(`document.querySelector('.pl-nav-tab[data-tab="meer"]').click(); 'ok'`);
     toets('Meer staat open', await app.ev(`document.getElementById('kebabMenu').classList.contains('open')`));
     toets('Meer licht op', (await app.ev(tab)) === 'meer', await app.ev(tab));
+    // 25-12-2026: ronde knoppen. Smalste telefoon met 25% grotere letters: elk woord past en elke knop heeft zijn icoon.
+    await app.venster(360, 740);
+    const meer = await app.ev(`(function(){
+      var alle=[].slice.call(document.querySelectorAll('#kebabMenu .kebab-item')).filter(function(e){ return !e.closest('#vkToestel'); });
+      var was=alle.map(function(e){ return [e, e.style.display]; }); alle.forEach(function(e){ e.style.display=''; }); document.getElementById('admGroup').classList.add('open');
+      alle.forEach(function(e){ e.style.fontSize=(14*1.25)+'px'; });
+      var breed=alle.filter(function(e){ return e.scrollWidth>e.clientWidth; }).map(function(e){ return e.id||e.textContent; });
+      var kaal=alle.filter(function(e){ return !e.querySelector('i > svg.g-ic path, i > svg.g-ic circle'); }).map(function(e){ return e.id||e.textContent; });
+      was.forEach(function(w){ w[0].style.display=w[1]; w[0].style.fontSize=''; }); document.getElementById('admGroup').classList.remove('open');
+      return { n:alle.length, breed:breed, kaal:kaal }; })()`);
+    toets('elke knop in Meer past, ook met grote letters', meer.n > 20 && !meer.breed.length, JSON.stringify(meer));
+    const leeg = await app.ev(`(function(){ var g=document.getElementById('plExpertDeel').closest('.kb-groep'), k=[].slice.call(g.querySelectorAll('.kebab-item')), vol=g.offsetHeight; k.forEach(function(e){ e.style.display='none'; }); var weg=g.offsetHeight; k.forEach(function(e){ e.style.display=''; }); return [vol, weg]; })()`);
+    toets('een groep zonder knoppen is weg, geen leeg vlak', leeg[0] > 60 && leeg[1] === 0, leeg.join('/'));
+    toets('elke knop in Meer heeft een lijnicoon', !meer.kaal.length, meer.kaal.join(', '));
+    await app.venster(412, 915);
     await app.ev(`document.querySelector('.pl-nav-tab[data-tab="live"]').click(); 'ok'`);
     toets('een andere tab sluit Meer', !(await app.ev(`document.getElementById('kebabMenu').classList.contains('open')`)));
     toets('en gaat naar Live', (await app.ev(tab)) === 'live', await app.ev(tab));
+
+    // 25-12-2026: de zwevende balk. Alles wat vast onderaan staat rekent met
+    // --pl-nav-h; is de balk hoger dan dat, dan ligt er iets onder.
+    for (const [b, h] of [[360, 740], [915, 412]]) {
+      await app.venster(b, h);
+      const m = await app.ev(`(function(){ var s=getComputedStyle(document.body), r=document.getElementById('plNav').getBoundingClientRect(); return { ruimte:parseFloat(s.getPropertyValue('--pl-nav-h')), in:innerHeight-r.top, uit:r.bottom-innerHeight, tik:Math.min.apply(null,[].map.call(document.querySelectorAll('.pl-nav-tab'),function(t){ return Math.min(t.offsetHeight,t.offsetWidth); })) }; })()`);
+      toets('de balk past in zijn ruimte en is goed te raken (' + b + '×' + h + ')', m.in <= m.ruimte && m.uit <= 0 && m.tik >= 46, JSON.stringify(m));
+    }
+    await app.venster(412, 915);
 
     // 06-11-2026: Expert op afstand staat niet meer op Home (1 % van de tikken),
     // maar in Meer en in het verbindscherm; de ids gingen mee naar Meer.

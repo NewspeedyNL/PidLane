@@ -228,31 +228,25 @@
     render(res) {
       if (!res) return '';
       const s = res.samenvatting || PLRecall.samenvat(res);
-      const klasse = 'pl-rc-' + s.niveau;
-      const icoon = s.niveau === 'kritiek' ? '⚠️' : s.niveau === 'let-op' ? '❓' : '✅';
+      const soort = s.niveau === 'kritiek' ? 'rood' : s.niveau === 'let-op' ? 'oranje' : 'groen';
+      const ic = n => typeof plIcoon === 'function' ? plIcoon(n) : '';
+      const kopje = (naam, tekst) => tekst ? `<small><b>${naam}:</b> ${esc(tekst)}</small>` : '';
 
-      let h = `<div class="pl-rc ${klasse}">`;
-      h += `<div class="pl-rc-kop">${icoon} Terugroepacties — ${esc(s.tekst)}</div>`;
-
+      let h = `<div class="pl-rc pl-rc-${s.niveau}"><div class="fc-melding ${soort}">${ic(soort === 'groen' ? 'vink' : 'lampje')}<span><b>Terugroepacties</b> — ${esc(s.tekst)}</span></div>`;
       if (res.acties && res.acties.length) {
-        h += '<ul class="pl-rc-lijst">';
+        h += '<div class="fc-rijen">';
         for (const a of res.acties) {
-          h += `<li class="pl-rc-item${a.open ? ' open' : ''}">`;
-          h += `<span class="pl-rc-code">${esc(a.referentiecode)}</span>`;
-          h += `<span class="pl-rc-status">${esc(a.status)}</span>`;
-          if (a.datum) h += `<span class="pl-rc-datum">${esc(a.datum)}</span>`;
-          if (a.omschrijving) h += `<div class="pl-rc-oms">${esc(a.omschrijving)}</div>`;
-          if (a.risico) h += `<div class="pl-rc-risico"><b>Risico:</b> ${esc(a.risico)}</div>`;
-          if (a.gevolg) h += `<div class="pl-rc-risico"><b>Gevolg:</b> ${esc(a.gevolg)}</div>`;
-          if (a.herstel) h += `<div class="pl-rc-oms"><b>Herstel:</b> ${esc(a.herstel)}</div>`;
+          h += `<div class="fc-rij plc-los pl-rc-item${a.open ? ' open' : ''}"><div class="fc-s ${a.open ? 'rood' : ''}">${ic(a.open ? 'lampje' : 'vink')}</div><span>${esc(a.omschrijving || a.referentiecode)}`;
+          h += `<small>${[a.referentiecode, a.status, a.datum].filter(Boolean).map(esc).join(' · ')}</small>`;
+          h += kopje('Risico', a.risico) + kopje('Gevolg', a.gevolg) + kopje('Herstel', a.herstel);
           if (a.extra && a.extra.length) {
-            h += '<details class="pl-rc-extra"><summary>Overige RDW-velden</summary><ul>';
+            h += '<details class="fc-plan"><summary>Overige RDW-velden</summary><ul>';
             for (const e of a.extra) h += `<li>${esc(e.veld)}: ${esc(e.waarde)}</li>`;
             h += '</ul></details>';
           }
-          h += '</li>';
+          h += '</span></div>';
         }
-        h += '</ul>';
+        h += '</div>';
       }
       return h + '</div>';
     },

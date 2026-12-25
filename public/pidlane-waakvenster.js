@@ -68,7 +68,7 @@
     ok:   { kleur: '#4f9c5a', naam: 'binnen bereik',  teken: '✓' },
     let:  { kleur: '#e0972f', naam: 'buiten bereik',  teken: '!' },
     stil: { kleur: '#6c7787', naam: 'geen antwoord',  teken: '·' },
-    leeg: { kleur: '#2b3442', naam: 'nog niet gelezen', teken: '–' }
+    leeg: { kleur: 'var(--g-veld)', naam: 'nog niet gelezen', teken: '–' }
   };
 
   /* ═══════════════════ HULP ═══════════════════ */
@@ -136,62 +136,51 @@
     var st = document.createElement('style');
     st.id = 'wkvStijl';
     st.textContent = [
-      '#wkvOv{display:none;position:fixed;inset:0;z-index:var(--z-modal-hoog,9800);',
-        'background:rgba(4,8,14,.88);align-items:flex-start;justify-content:center;',
-        'padding:14px;overflow:auto;font-family:var(--f,system-ui,sans-serif)}',
-      '.wkv-paneel{width:100%;max-width:680px;background:var(--sur,#151b24);',
-        'border:1.5px solid var(--bd,#26303b);border-radius:16px;padding:18px;',
-        'color:var(--tx,#e6e9ef);margin:auto}',
-      '.wkv-kop{display:flex;align-items:center;gap:9px;margin-bottom:3px}',
-      '.wkv-kop b{font-size:16px}',
-      '.wkv-x{background:none;border:0;color:var(--tx,#e6e9ef);font-size:22px;cursor:pointer;line-height:1}',
-      '.wkv-pil{font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;letter-spacing:.02em}',
-      '.wkv-pil.aan{background:rgba(79,156,90,.18);color:#6cc47c}',
-      '.wkv-pil.uit{background:rgba(255,255,255,.08);color:var(--tx3,#8b95a6)}',
-      '.wkv-uitleg{font-size:12.5px;line-height:1.6;opacity:.8;margin:8px 0 14px}',
-      '.wkv-sec{margin:18px 0 0}',
-      '.wkv-sectitel{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;',
-        'color:var(--tx3,#8b95a6);margin-bottom:8px}',
+      '.wkv-pil{font-size:12.5px;font-weight:800;padding:2px 9px;border-radius:20px;letter-spacing:.02em}',
+      '.wkv-pil.aan{background:var(--g-goedv);color:var(--g-goed)}',
+      '.wkv-pil.uit{background:rgba(255,255,255,.08);color:var(--tx3)}',
+      '.wkv-uitleg{font-size:14px;line-height:1.6;opacity:.8;margin:8px 0 14px}',
+      '.wkv-sec{margin:0 0 12px;padding:16px 14px;border-radius:var(--g-h3);background:var(--g-glas)}',
+      '.wkv-sectitel{font-size:18px;font-weight:700;',
+        'color:var(--tx);margin-bottom:8px}',
       '.wkv-knoprij{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}',
-      '.wkv-btn{flex:1;min-width:132px;padding:11px;border-radius:10px;border:1px solid var(--bd,#26303b);',
-        'background:var(--sur2,#0e1420);color:var(--tx,#e6e9ef);font-weight:700;font-size:13px;',
+      '.wkv-btn{flex:1;min-width:132px;min-height:52px;padding:11px;border-radius:var(--g-h2);border:0;',
+        'background:var(--sur2);color:var(--tx);font-weight:700;font-size:14px;',
         'cursor:pointer;font-family:inherit}',
-      '.wkv-btn:hover{border-color:#4f9c5a}',
-      '.wkv-btn.pri{border:0;background:linear-gradient(135deg,#0e9f6e,#1a6fff);color:#fff;font-weight:800}',
-      '.wkv-btn.stop{border:0;background:linear-gradient(135deg,#b4433a,#7c2f2a);color:#fff;font-weight:800}',
+      '.wkv-btn.pri{border:0;background:var(--g-hoofd);color:var(--g-ophoofd);flex-basis:100%}',
+      '.wkv-btn.stop{border:0;background:var(--g-foutv);color:var(--g-fout);flex-basis:100%}',
       '.wkv-cijfers{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}',
-      '.wkv-tegel{background:var(--sur2,#0e1420);border:1px solid var(--bd,#26303b);border-radius:11px;padding:10px 12px}',
+      '.wkv-tegel{padding:4px 0}',
       '.wkv-tegel-n{font-size:21px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}',
-      '.wkv-tegel-l{font-size:10.5px;opacity:.66;margin-top:2px;line-height:1.35}',
-      '.wkv-balk{display:flex;height:13px;border-radius:7px;overflow:hidden;background:#2b3442;margin-bottom:7px}',
+      '.wkv-tegel-l{font-size:12.5px;opacity:.66;margin-top:2px;line-height:1.35}',
+      '.wkv-balk{display:flex;height:13px;border-radius:7px;overflow:hidden;background:var(--g-veld);margin-bottom:7px}',
       '.wkv-balk span{display:block;height:100%}',
-      '.wkv-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;opacity:.8}',
+      '.wkv-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;opacity:.8}',
       '.wkv-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}',
-      '.wkv-vind{background:rgba(224,151,47,.09);border:1px solid rgba(224,151,47,.34);border-radius:11px;',
-        'padding:9px 11px;margin-bottom:7px}',
-      '.wkv-vind b{font-size:13px;color:#e8ab52}',
-      '.wkv-vind-r{font-size:11.5px;opacity:.82;margin-top:2px;line-height:1.5}',
+      '.wkv-vind{padding:10px 0;border-top:1px solid var(--bd)}',
+      '.wkv-vind b{font-size:14px;color:var(--g-let)}',
+      '.wkv-vind-r{font-size:12.5px;opacity:.82;margin-top:2px;line-height:1.5}',
       '.wkv-rij{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;',
         'padding:8px 0;border-bottom:1px solid rgba(255,255,255,.055)}',
       '.wkv-rij:last-child{border-bottom:0}',
-      '.wkv-rij-n{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:7px;min-width:0}',
+      '.wkv-rij-n{font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px;min-width:0}',
       '.wkv-rij-n span.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.wkv-stip{width:9px;height:9px;border-radius:50%;flex:0 0 auto}',
-      '.wkv-rij-v{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}',
-      '.wkv-rij-m{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:10.5px;opacity:.62}',
+      '.wkv-rij-v{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}',
+      '.wkv-rij-m{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12.5px;opacity:.62}',
       '.wkv-meter{position:relative;flex:1;height:5px;min-width:54px}',
       '.wkv-meter-baan{position:absolute;inset:0;background:rgba(255,255,255,.1);border-radius:3px}',
       '.wkv-meter-punt{position:absolute;top:-2px;width:3px;height:9px;border-radius:2px;transform:translateX(-1.5px)}',
       '.wkv-meter-rand{font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.8}',
       '.wkv-geenmeter{flex:1;opacity:.5}',
       '.wkv-sorteer{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}',
-      '.wkv-sbtn{font-size:11px;font-weight:700;padding:4px 10px;border-radius:7px;cursor:pointer;',
-        'border:1px solid var(--bd,#26303b);background:var(--sur2,#0e1420);color:var(--tx2,#aab4c2);font-family:inherit}',
-      '.wkv-sbtn.op{border-color:#4f9c5a;color:#6cc47c}',
-      '.wkv-leeg{font-size:12px;opacity:.6;padding:14px 2px;line-height:1.6}',
-      '.wkv-hoe{font-size:12px;line-height:1.75;opacity:.82}',
-      '.wkv-hoe b{color:var(--tx,#e6e9ef)}',
-      '@media(max-width:420px){.wkv-paneel{padding:14px}}'
+      '.wkv-sbtn{font-size:12.5px;font-weight:700;padding:10px 14px;min-height:44px;border-radius:99px;cursor:pointer;',
+        'border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-family:inherit}',
+      '.wkv-sbtn.op{background:var(--g-accent);border-color:transparent;color:var(--g-opaccent)}',
+      '.wkv-leeg{font-size:14px;opacity:.6;padding:14px 2px;line-height:1.6}',
+      '.wkv-hoe{font-size:14px;line-height:1.75;opacity:.82}',
+      '.wkv-hoe b{color:var(--tx)}',
+      ''
     ].join('');
     document.head.appendChild(st);
   }
@@ -200,15 +189,10 @@
     stijl();
     var o = document.createElement('div');
     o.id = 'wkvOv';
+    PLCheck.ov(o).classList.add('plc-boven', 'pl-brug');
     o.innerHTML =
-      '<div class="wkv-paneel">' +
-        '<div class="wkv-kop">' +
-          '<span style="font-size:19px">◉</span>' +
-          '<b>Waakronde</b>' +
-          '<span id="wkvPil" class="wkv-pil uit">uit</span>' +
-          '<span style="flex:1"></span>' +
-          '<button class="wkv-x" id="wkvX" aria-label="Sluiten">×</button>' +
-        '</div>' +
+      PLCheck.pagina(PLCheck.kop({ ic: 'kijker', titel: 'Waakronde', tekst: '<span id="wkvPil" class="wkv-pil uit">uit</span>', sluit: 'PLWaakUI.sluit()' }) +
+        '<div class="fc-blok">' +
         '<div class="wkv-uitleg">' +
           'Een trage ronde langs de sensoren die je <b>niet</b> hebt aangevinkt — drie tegelijk, ' +
           'elk groepje twaalf seconden uit elkaar. Hij claimt het busslot even, leest, en geeft het terug; ' +
@@ -218,8 +202,8 @@
         '</div>' +
         '<div class="wkv-knoprij">' +
           '<button class="wkv-btn pri" id="wkvSchakel"></button>' +
-          '<button class="wkv-btn" id="wkvHerstel">↺ Genegeerde terug</button>' +
-        '</div>' +
+          '<button class="wkv-btn" id="wkvHerstel">Genegeerde terug</button>' +
+        '</div></div>' +
         '<div class="wkv-sec"><div class="wkv-sectitel">Deze sessie</div>' +
           '<div class="wkv-cijfers" id="wkvCijfers"></div></div>' +
         '<div class="wkv-sec"><div class="wkv-sectitel">Verdeling over alles wat gemeten is</div>' +
@@ -243,26 +227,23 @@
             'anders dan een eerste.<br>' +
             '<b>Een bevinding negeren.</b> Ingedrukt houden. Een accu die op 11,8 V blijft hangen meldt zich ' +
             'anders elke ronde opnieuw; genegeerde sensoren zwijgen de rest van de sessie en staan hierboven ' +
-            'met ↺ weer terug te halen.<br>' +
+            'met Genegeerde terug weer terug te halen.<br>' +
             '<b>Wat hij niet doet.</b> Bevroren waardes en sensoruitval zijn het werk van de rit-monitor: ' +
             'die kijken naar historie. De waakronde kijkt juist naar sensoren die helemaal geen historie ' +
             'hebben omdat niemand ze pollt.' +
           '</div></div>' +
         '<div class="wkv-sec"><div class="wkv-sectitel">Meenemen</div>' +
           '<div class="wkv-knoprij">' +
-            '<button class="wkv-btn" id="wkvJson">⤓ JSON-bestand</button>' +
-            '<button class="wkv-btn" id="wkvCsv">⤓ CSV-bestand</button>' +
-            '<button class="wkv-btn" id="wkvKlem">⧉ Naar klembord</button>' +
+            '<button class="wkv-btn" id="wkvJson">JSON-bestand</button>' +
+            '<button class="wkv-btn" id="wkvCsv">CSV-bestand</button>' +
+            '<button class="wkv-btn" id="wkvKlem">Naar klembord</button>' +
           '</div>' +
           '<div class="wkv-uitleg" style="margin:8px 0 0">De export draagt de hele sessiehistorie: ' +
             'per sensor het aantal metingen, het laatste oordeel met reden, en het bereik waarbinnen ' +
             'de waardes vielen.</div>' +
-        '</div>' +
-      '</div>';
+        '</div>');
     document.body.appendChild(o);
 
-    el('wkvX').addEventListener('click', sluit);
-    o.addEventListener('click', function (e) { if (e.target === o) sluit(); });
     el('wkvSchakel').addEventListener('click', function () {
       var w = waak();
       if (!w) { melding('Waakronde is niet geladen'); return; }
@@ -317,7 +298,7 @@
     pil.textContent = aan ? 'aan' : 'uit';
     pil.className = 'wkv-pil ' + (aan ? 'aan' : 'uit');
     var sch = el('wkvSchakel');
-    sch.textContent = aan ? '■ Waakronde uitzetten' : '◉ Waakronde aanzetten';
+    sch.textContent = aan ? 'Waakronde uitzetten' : 'Waakronde aanzetten';
     sch.className = 'wkv-btn ' + (aan ? 'stop' : 'pri');
     el('wkvHerstel').style.display = genegeerd.length ? '' : 'none';
     el('wkvHerstel').textContent = '↺ ' + genegeerd.length + ' genegeerd terug';
@@ -406,7 +387,7 @@
             '<span class="nm">' + esc(naam(h.pid)) + (genSet[h.pid] ? ' 🔕' : '') + '</span>' +
           '</div>' +
           '<div class="wkv-rij-v">' + esc(toonWaarde(h.waarde, h.pid)) +
-            ' <span style="font-size:10px;opacity:.6;font-weight:600">' + esc(eenheid(h.pid)) + '</span></div>' +
+            ' <span style="font-size:12.5px;opacity:.6;font-weight:600">' + esc(eenheid(h.pid)) + '</span></div>' +
           '<div class="wkv-rij-m">' +
             bereikMeter(h.pid, h.waarde, h.staat) +
             '<span>' + h.n + '×</span>' +

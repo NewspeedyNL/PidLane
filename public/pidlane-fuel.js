@@ -24,10 +24,7 @@ async function runFuelAnalysis(){
   // over benzineverbruik zou praten.
   if(vehicleFuelType()==='elektrisch'){
     document.getElementById('fuelResults').innerHTML=
-      `<div style="background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.35);border-radius:9px;padding:14px;font-size:13px;color:var(--tx);line-height:1.6">
-        ⚡ <b>Elektrisch voertuig</b> — brandstofefficiëntie-analyse is niet van toepassing.<br>
-        <span style="font-size:12px;color:var(--tx3)">Een EV verbruikt geen brandstof, dus er is geen brandstoftrim, lambda of verbruik in liters te analyseren. Energieverbruik (kWh/100km) en accugezondheid vereisen merk-specifieke data die nog niet in PidLane zit.</span>
-      </div>`;
+      PLCheck.tip('<b>Elektrisch voertuig</b> — brandstofefficiëntie-analyse is niet van toepassing.<br>Een EV verbruikt geen brandstof, dus er is geen brandstoftrim, lambda of verbruik in liters te analyseren. Energieverbruik (kWh/100km) en accugezondheid vereisen merk-specifieke data die nog niet in PidLane zit.');
     return;
   }
   await ensurePIDsActive('brandstof');
@@ -72,25 +69,21 @@ async function runFuelAnalysis(){
     const secs=[{k:'HUIDIGE SITUATIE',i:'📊',c:'blue'},{k:'GEVONDEN INEFFICIËNTIES',i:'🔍',c:'orange'},{k:'BESPAARTIPS',i:'💡',c:'green'},{k:'TOTALE BESPARING',i:'💶',c:'purple'},{k:'RIJSTIJL TIPS',i:'🚗',c:'blue'}];
     let html='<div class="ai-res">';
     html+=_aiSectieHtml(text, secs, _aiSecties(text, secs).some(d=>d.s)?'':'💡 Analyse');
-    html+=`<div style="margin-top:8px"><button class="btn" onclick="exportFuelReport()" style="width:100%;justify-content:center">💾 Exporteer rapport</button></div></div>`;
+    html+=`<button type="button" class="fc-k" onclick="exportFuelReport()">${plIcoon('bewaar')}Exporteer rapport</button></div>`;
     document.getElementById('fuelResults').innerHTML=html;
     renderAIText(ruw,document.getElementById('aiContent'));
-  }catch(e){document.getElementById('fuelResults').innerHTML=`<div class="ai-sec"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">${foutTekst(e)}</div></div>`;}
+  }catch(e){document.getElementById('fuelResults').innerHTML=PLCheck.stand('err', foutTekst(e));}
   btn.disabled=false;
 }
 function renderFuelGauges(measurements){
-  const grid=document.getElementById('fuelGauges'); grid.innerHTML='';
-  measurements.forEach(m=>{
-    const hasVal=m.val!==null&&m.val!==undefined;
-    const color=m.status==='ok'?'var(--gn)':m.status==='bad'?'var(--rd)':'var(--tx3)';
-    const bg=m.status==='ok'?'var(--gns)':m.status==='bad'?'var(--rds)':'var(--sur2)';
-    const icon=m.status==='ok'?'✅':m.status==='bad'?'🔴':'❓';
-    const c=document.createElement('div');
-    c.style.cssText=`background:${bg};border:1px solid var(--bd);border-radius:var(--r);padding:9px 11px;border-left:3px solid ${color}`;
-    c.title=m.desc;
-    c.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">${m.name}</div><div style="font-family:var(--m);font-size:18px;font-weight:500;color:${color};line-height:1">${hasVal?fv(m.val):'—'} <span style="font-size:11px;color:var(--tx3)">${m.unit}</span></div><div style="font-size:11px;margin-top:3px">${icon} ${m.status==='ok'?'Normaal':m.status==='bad'?'Afwijking':'Geen data'}</div>`;
-    grid.appendChild(c);
-  });
+  const KL={ok:'groen', bad:'rood'};
+  // De ring telt alleen sensoren met een brandstofreferentie: zonder referentie is er niets te beoordelen.
+  const metRef=measurements.filter(m=>m.ok&&m.val!==null&&m.val!==undefined), goed=metRef.filter(m=>m.status==='ok').length;
+  if(metRef.length) PLCheck.zetRing('fuelRing', {getal:goed, eenheid:'van '+metRef.length+' goed', deel:goed/metRef.length*100, soort:goed===metRef.length?'groen':'oranje'});
+  document.getElementById('fuelGauges').innerHTML='<div class="fc-rijen">'+measurements.map(m=>{
+    const heeft=m.val!==null&&m.val!==undefined, k=KL[m.status]||'';
+    return `<div class="tc-pid" title="${PLCheck.esc(m.desc)}"><i class="tc-stip ${k}"></i><span>${m.name}<small>${m.status==='ok'?'Normaal':m.status==='bad'?'Afwijking':'Geen data'}</small></span><b class="g-num">${heeft?fv(m.val):'—'} ${m.unit}</b></div>`;
+  }).join('')+'</div>';
 }
 function exportFuelReport(){
   const v=getVehicle();
@@ -115,10 +108,9 @@ function aiBusyBegin(){
   if(!bar){
     bar=document.createElement('div');
     bar.id='aiBusyBar';
-    bar.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:9700;display:flex;align-items:center;gap:11px;padding:10px 14px calc(10px + var(--pl-sab));background:linear-gradient(135deg,#161b2b,#0c111c);border-top:1px solid rgba(167,139,250,.45);color:#cbd5e1;font-family:var(--f);font-size:13px;box-shadow:0 -4px 20px rgba(0,0,0,.4)';
-    bar.innerHTML='<div class="spin" style="flex-shrink:0"></div>'
-      +'<div style="flex:1;min-width:0"><b style="color:#a78bfa">AI analyseert…</b> <span id="aiBusyTime" style="color:var(--tx3)"></span>'
-      +'<div style="font-size:12px;color:var(--tx3);line-height:1.4">Even geduld — dit proces loopt door, ook terwijl je live-data of logs bekijkt.</div></div>';
+    bar.className='g-bezigbalk';
+    bar.innerHTML='<i class="g-draai" aria-hidden="true"></i><div><b>AI analyseert… <span id="aiBusyTime"></span></b>'
+      +'<small>Even geduld — dit proces loopt door, ook terwijl je live-data of logs bekijkt.</small></div>';
     document.body.appendChild(bar);
   }
   bar.style.display='flex';
@@ -320,11 +312,11 @@ function applyConfigToUI(){
     if(show){
       if(!b){
         b=document.createElement('div'); b.id='cfgBanner';
-        b.style.cssText='position:relative;z-index:9560;margin:0 12px 10px;padding:9px 12px;border-radius:10px;background:rgba(242,130,12,.12);border:1px solid rgba(242,130,12,.5);color:#ffd0a0;font-size:12.5px;font-weight:600;line-height:1.4';
+        b.className='g-omroep';
         const host=document.getElementById('wmDoors');
         if(host&&host.parentNode) host.parentNode.insertBefore(b,host);
       }
-      b.textContent='📢 '+c.banner_text;
+      b.textContent=c.banner_text;
       b.style.display='';
     } else if(b){ b.style.display='none'; }
   }catch(e){ console.warn('Configbanner niet getekend', e); }
@@ -772,7 +764,7 @@ function _aiReportHtml(text){
   const secs=[{k:'VOERTUIGGEGEVENS',i:'',c:'blue'},{k:'SYSTEEMSTATUS',i:'',c:'blue'},{k:'FOUTCODES',i:'',c:'orange'},{k:'SENSORANALYSE',i:'',c:'blue'},{k:'WAARSCHIJNLIJKE OORZAAK',i:'',c:'red'},{k:'KOSTENINDICATIE',i:'',c:'purple'},{k:'AANBEVOLEN VERVOLGONDERZOEK',i:'',c:'green'},{k:'SAMENVATTING',i:'📋',c:'blue'},{k:'BEVINDINGEN',i:'🔍',c:'orange'},{k:'PRIORITEIT ACTIES',i:'⚡',c:'red'},{k:'REPARATIE STAPPEN',i:'🔧',c:'orange'},{k:'KAN IK HET ZELF?',i:'🛠️',c:'green'},{k:'KOSTEN SCHATTING',i:'💶',c:'purple'},{k:'GESCHATTE KOSTEN',i:'💶',c:'purple'},{k:'URGENTIE',i:'🚨',c:'red'},{k:'HUIDIGE SITUATIE',i:'📊',c:'blue'},{k:'ONDERHOUDSADVIES',i:'🔧',c:'green'},{k:'MOGELIJKE OORZAAK',i:'🎯',c:'red'},{k:'DATA-OORDEEL',i:'📊',c:'blue'},{k:'ADVIES',i:'💡',c:'green'},{k:'REPRODUCEER',i:'🔁',c:'orange'}];
   const v=aiVerdict(text);
   let html='<div class="ai-res">';html+=_scoreHeader(text)+_systemBars(text);
-  html+=`<div class="ai-verdict" style="background:${v.bg};border:1px solid ${v.clr}55"><b style="color:${v.clr};font-size:14px">${v.vt}</b></div>`;
+  html+=`<div class="ai-verdict" data-s="${v.vc}" style="background:${v.bg};border:1px solid ${v.clr}55"><b style="color:${v.clr};font-size:14px">${v.vt}</b></div>`;
   html+=_aiSectieHtml(text, secs, _aiSecties(text, secs).some(d=>d.s)?'':'📋 Analyse');
   html+='</div>';
   return html;
@@ -785,36 +777,43 @@ function renderAIText(text,contentEl){
   // De meting van het verzamelscherm en het stoplicht gaan mee naar de PDF.
   window._lastAIReport={ text, html:fullHtml, ts:new Date(), meting:PLRapport.versMeting(Date.now()), oordeel:v.vc };
   contentEl.innerHTML=`<div class="ai-res">
-    <div class="ai-verdict" style="background:${v.bg};border:1px solid ${v.clr}55"><span style="font-size:20px;line-height:1">${v.vi}</span><b style="color:${v.clr};font-size:14px">${v.vt}</b></div>
-    <div class="ai-acts">
-      <button class="ai-act pri" onclick="openAIReportSheet()">📄 Open rapport — bekijk, deel &amp; download</button>
-    </div>
+    ${PLCheck.uitslag({ic:v.vc==='green'?'vink':'lampje', soort:{green:'groen',amber:'oranje',red:'rood'}[v.vc], titel:v.vt})}
+    <button type="button" class="fc-k hoofd" onclick="openAIReportSheet()">Open rapport — bekijk, deel &amp; download</button>
   </div>`;
 }
 function openAIReportSheet(){
   const r=window._lastAIReport; if(!r||!r.html){ showToast?.('Nog geen rapport beschikbaar'); return; }
   try{ resetDataStream(true); }catch(e){ console.warn('Datastroom niet gereset na analyse', e); }   // analyse klaar → datastroom vers
   let ov=document.getElementById('aiReportSheet');
-  if(!ov){ ov=document.createElement('div'); ov.id='aiReportSheet'; ov.className='ai-sheet-ov'; document.body.appendChild(ov); }
-  ov.innerHTML=`<div class="ai-sheet">
-    <div class="ai-sheet-h"><b>🔬 AI-rapport</b><button class="ai-sheet-x" onclick="closeAIReportSheet()">✕</button></div>
-    <div class="ai-sheet-b">${r.html}${_aiReplyBox()}</div>
-    <div class="ai-sheet-f"><button class="ai-act" onclick="shareAIReport()">↗ Deel</button><button class="ai-act pri" onclick="exportAIReportPDF(this)">⬇ Download PDF</button></div>
-  </div>`;
+  if(!ov){ ov=document.createElement('div'); ov.id='aiReportSheet'; ov.className='g-vol'; document.body.appendChild(ov); }
+  ov.innerHTML='<div class="fc-doos"><div class="fc-land laag g-weg" aria-hidden="true"></div>'+srKop('AI-rapport','closeAIReportSheet()')+
+    '<div class="fc-lijf">'+r.html+_aiReplyBox()+'</div>'+
+    '<div class="fc-voet"><button class="fc-k" onclick="shareAIReport()">'+srIcoon('deel')+'Deel</button><button class="fc-k accent" onclick="exportAIReportPDF(this)">'+srIcoon('laden')+'Download PDF</button></div></div>';
+  // Het oordeel uit het rapport wordt de ring op de weg. Verplaatst, niet opnieuw
+  // bepaald: aiVerdict() legt elke keer een oordeel vast.
+  const vd=ov.querySelector('.ai-verdict');
+  if(vd){
+    const kleur={green:'groen',amber:'oranje',red:'rood'}[vd.dataset.s]||'', k=document.createElement('div');
+    k.className='fc-oordeel '+kleur;
+    k.innerHTML='<div class="fc-ring klein" aria-hidden="true">'+srIcoon(kleur==='groen'?'vink':'lampje')+'</div><div class="fc-ok-kop"></div>';
+    k.lastChild.textContent=vd.textContent.trim();
+    vd.remove(); ov.querySelector('.fc-lijf').prepend(k);
+  }
+  ov.scrollTop=0;
   ov.style.display='flex';
 }
 function closeAIReportSheet(){ const o=document.getElementById('aiReportSheet'); if(o) o.style.display='none'; }
 function _aiReplyBox(){
-  return '<div id="aiReplyWrap" style="margin-top:14px;border-top:1px solid var(--bd);padding-top:12px">'+
-    '<div style="font-size:11px;font-weight:800;color:var(--tx2);margin-bottom:4px">💬 Reageer op dit rapport</div>'+
-    '<div style="font-size:11px;color:var(--tx3);margin-bottom:6px">Geef extra context of een correctie (bijv. \'motor was al op temperatuur\'). De AI herziet het rapport.</div>'+
-    '<textarea id="aiReplyTxt" rows="2" style="width:100%;box-sizing:border-box;background:var(--sur2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:var(--f);font-size:12px;padding:8px 10px;resize:vertical" placeholder="Typ je aanvulling of correctie"></textarea>'+
-    '<div style="display:flex;gap:6px;margin-top:8px">'+
-      '<button type="button" id="aiMdlFast" onclick="setAiReplyModel(\'fast\')" style="flex:1;padding:7px;border-radius:8px;border:1px solid var(--bl);background:rgba(26,111,255,.12);color:var(--bl);font-size:11px;font-weight:800;cursor:pointer">⚡ Snel</button>'+
-      '<button type="button" id="aiMdlDeep" onclick="setAiReplyModel(\'deep\')" style="flex:1;padding:7px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx3);font-size:11px;font-weight:800;cursor:pointer">🔬 Diep (grondiger)</button>'+
+  return '<div id="aiReplyWrap" class="fc-blok">'+
+    '<b>Reageer op dit rapport</b>'+
+    '<small>Geef extra context of een correctie (bijv. \'motor was al op temperatuur\'). De AI herziet het rapport.</small>'+
+    '<textarea id="aiReplyTxt" rows="2" placeholder="Typ je aanvulling of correctie"></textarea>'+
+    '<div class="fc-keuze">'+
+      '<button type="button" id="aiMdlFast" class="aan" onclick="setAiReplyModel(\'fast\')">Snel</button>'+
+      '<button type="button" id="aiMdlDeep" onclick="setAiReplyModel(\'deep\')">Diep (grondiger)</button>'+
     '</div>'+
-    '<div style="font-size:11px;color:var(--tx3);margin:4px 0 0">Snel = direct antwoord. Diep = grondiger model, iets trager.</div>'+
-    '<button id="aiReplyBtn" class="ai-act pri" style="margin-top:8px;width:100%" onclick="aiReplyRevise()">🔄 Herzie rapport</button>'+
+    '<small>Snel = direct antwoord. Diep = grondiger model, iets trager.</small>'+
+    '<button id="aiReplyBtn" class="fc-k" onclick="aiReplyRevise()">'+srIcoon('ververs')+'Herzie rapport</button>'+
   '</div>';
 }
 window._aiReplyModel='fast';
@@ -823,25 +822,23 @@ function toggleConnDetails(){
   var b=document.getElementById('btDiagBox'), btn=document.getElementById('connDetailsBtn');
   window._connDetails=!window._connDetails;
   if(b) b.style.display=window._connDetails?'block':'none';
-  if(btn) btn.textContent=window._connDetails?'📡 Verbindingsdetails verbergen':'📡 Verbindingsdetails tonen';
+  if(btn) btn.textContent=window._connDetails?'Verbindingsdetails verbergen':'Verbindingsdetails tonen';
 }
 function setAiReplyModel(m){
   window._aiReplyModel=(m==='deep')?'deep':'fast';
   var f=document.getElementById('aiMdlFast'), d=document.getElementById('aiMdlDeep');
   if(f&&d){
-    var on='flex:1;padding:7px;border-radius:8px;border:1px solid var(--bl);background:rgba(26,111,255,.12);color:var(--bl);font-size:11px;font-weight:800;cursor:pointer';
-    var off='flex:1;padding:7px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx3);font-size:11px;font-weight:800;cursor:pointer';
-    f.style.cssText=(window._aiReplyModel==='fast')?on:off;
-    d.style.cssText=(window._aiReplyModel==='deep')?on:off;
+    f.classList.toggle('aan',window._aiReplyModel==='fast');
+    d.classList.toggle('aan',window._aiReplyModel==='deep');
   }
 }
 async function aiReplyRevise(){
   var r=window._lastAIReport; if(!r||!r.text){ showToast?.('Geen rapport'); return; }
   var reply=(document.getElementById('aiReplyTxt')||{}).value||'';
   if(!reply.trim()){ showToast?.('Typ eerst je aanvulling'); return; }
-  var btn=document.getElementById('aiReplyBtn'); if(btn){ btn.disabled=true; btn.textContent='⏳ Herzien'; }
+  var btn=document.getElementById('aiReplyBtn'); if(btn){ btn.disabled=true; btn.textContent='Herzien'; }
   var p='Hieronder staat een eerder AI-rapport over een voertuig. De gebruiker geeft aanvullende informatie of een correctie. Herzie het rapport en houd rekening met deze nieuwe input. Behoud dezelfde sectiekoppen en stijl als het origineel, ook het <rapport>-blok aan het eind; pas alleen de inhoud aan waar de nieuwe info dat rechtvaardigt.\n\nEERDER RAPPORT:\n'+r.text+'\n\nAANVULLING/CORRECTIE VAN GEBRUIKER:\n'+reply+'\n\nGeef het volledige herziene rapport.';
-  var body=document.querySelector('#aiReportSheet .ai-sheet-b');
+  var body=document.querySelector('#aiReportSheet .fc-lijf');
   if(body) body.innerHTML='<div class="ai-ld"><span class="spin"></span> Rapport wordt herzien op basis van je input</div>';
   try{
     // Snel = Haiku 4.5 (vlot/goedkoop), Diep = standaardmodel (Sonnet 5).
@@ -856,7 +853,7 @@ async function aiReplyRevise(){
     showToast?.('Rapport herzien');
   }catch(e){
     if(body) body.innerHTML='<div class="ai-sec red"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">'+foutTekst(e)+'</div></div>';
-    if(btn){ btn.disabled=false; btn.textContent='🔄 Herzie rapport'; }
+    if(btn){ btn.disabled=false; btn.textContent='Herzie rapport'; }
   }
 }
 async function shareAIReport(){
@@ -1051,16 +1048,16 @@ function dtcVerifyPids(code){
 async function plRunVerify(btn, opts){
   if(!window.PLVerify){ showToast?.('Verificatiemodule niet geladen'); return; }
   if(!connected||demoMode){ showToast?.('Verbind eerst met de auto voor een focusmeting'); return; }
-  const oud=btn.textContent; btn.disabled=true; btn.textContent='🔍 meet… (±12s)';
+  const oud=btn.innerHTML; btn.disabled=true; btn.textContent='meet… (±12s)';
   try{
     const res=await window.PLVerify.start(opts);
-    if(!res){ btn.textContent=oud; btn.disabled=false; return; }
-    btn.textContent=(res.status==='bevestigd'?'❗ Bevestigd':res.status==='meetprobleem'?'⚠️ Meetprobleem':'✅ Niet gereproduceerd');
+    if(!res){ btn.innerHTML=oud; btn.disabled=false; return; }
+    btn.textContent=(res.status==='bevestigd'?'Bevestigd':res.status==='meetprobleem'?'Meetprobleem':'Niet gereproduceerd');
     const d=document.createElement('div');
-    d.style.cssText='font-size:12px;opacity:.78;margin-top:4px;line-height:1.4';
+    d.className='pl-verify-uit';
     d.textContent=res.tekst;
     btn.insertAdjacentElement('afterend', d);
-  }catch(e){ btn.textContent=oud; btn.disabled=false; }
+  }catch(e){ btn.innerHTML=oud; btn.disabled=false; }
 }
 function plVerifyBscRow(id,pid,btn){ plRunVerify(btn,{sig:'TEST:'+id, titel:'Basic check '+id, pids:[pid,'010C']}); }
 // Scan een gerenderd AI-rapport op "Direct aandacht"-regels en hang er knoppen onder.
@@ -1081,13 +1078,13 @@ function plVerifyAugment(el){
     });
     if(!punten.length) return;
     const blok=document.createElement('div');
-    blok.className='ai-sec pl-verify-blok';
-    blok.innerHTML=`<div class="ai-sh orange">🔍 Verifiëren</div>
-      <div class="ai-sb">Deze punten kregen "Direct aandacht". Een focusmeting (±12s, alleen deze sensoren) bevestigt of de meting klopt.</div>`;
+    blok.className='fc-blok pl-verify-blok';
+    blok.innerHTML=`<div class="fc-bh"><div class="fc-s oranje">${plIcoon('loep')}</div>Verifiëren</div>
+      <div class="fc-uitleg">Deze punten kregen "Direct aandacht". Een focusmeting (±12s, alleen deze sensoren) bevestigt of de meting klopt.</div>`;
     for(const p of punten){
       const b=document.createElement('button');
-      b.className='btn'; b.style.cssText='margin:6px 6px 0 0;padding:7px 12px;font-size:13px';
-      b.textContent='🔍 '+p.naam;
+      b.type='button'; b.className='fc-k';
+      b.textContent=p.naam;
       b.onclick=()=>plRunVerify(b,{sig:'RAPPORT:'+p.pids[0], titel:p.naam, pids:[...p.pids,'010C']});
       blok.appendChild(b);
     }
@@ -1101,10 +1098,10 @@ function plVerifyAugment(el){
 // tweede beslissing over wat er wel of niet in mag, want dan weet de aanroeper
 // niet meer wat hij verstuurt.
 async function callAI(prompt,contentEl,aanlevering){
-  contentEl.innerHTML='<div class="ai-ld"><div class="spin"></div> AI analyseert...</div>';
+  contentEl.innerHTML=PLCheck.uitslag({ic:'loep', soort:'bezig', tekst:'AI analyseert...'});
   try{
     if(!dataStable&&connected&&!demoMode&&activePIDs.size>0){
-      contentEl.innerHTML=`<div class="ai-sec"><div class="ai-sh orange">⏳ Data stabiliseert</div><div class="ai-sb">Even geduld — app valideert sensorwaarden voor betrouwbare analyse.</div></div>`;
+      contentEl.innerHTML=PLCheck.uitslag({ic:'klok', soort:'oranje', titel:'Data stabiliseert', tekst:'Even geduld — app valideert sensorwaarden voor betrouwbare analyse.'});
       return;
     }
     const text=await apiFetch(prompt+PLRapport.instructie(),4000,null,null,aanlevering);
@@ -1116,7 +1113,7 @@ async function callAI(prompt,contentEl,aanlevering){
     // analyse hieronder in de noodroute terecht en stond er alsnog een
     // "rapport" — zonder dat iemand erom gevraagd had.
     if(e && e.plAfgebroken){
-      contentEl.innerHTML='<div class="ai-sec"><div class="ai-sh">Analyse geannuleerd</div><div class="ai-sb">Er is niets verstuurd en niets afgeschreven.</div></div>';
+      contentEl.innerHTML=PLCheck.uitslag({ic:'kruis', titel:'Analyse geannuleerd', tekst:'Er is niets verstuurd en niets afgeschreven.'});
       log('AI-analyse geannuleerd door de gebruiker','info');
       return;
     }
@@ -1127,7 +1124,7 @@ async function callAI(prompt,contentEl,aanlevering){
       log('AI niet beschikbaar — regelgebaseerde fallback getoond ('+e.message+')','warn');
       return;
     }catch(_){ /* stil: valt door naar de kale foutmelding hieronder */ }
-    contentEl.innerHTML=`<div class="ai-sec"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">${foutTekst(e)}</div></div>`;
+    contentEl.innerHTML=PLCheck.uitslag({ic:'lampje', soort:'rood', titel:'Fout', tekst:foutTekst(e)});
     log('AI fout: '+e.message,'err');
   }
 }

@@ -167,6 +167,14 @@ const zichtbaar = (sel) => `(function(){ const e=document.querySelector(${JSON.s
     toets('Annuleren: er wordt niet verbonden', !(await app.ev(`!!window._plAftelGing`)));
     if (login) await app.ev(`document.getElementById('loginOv').classList.remove('hidden'); 'ok'`);
 
+    console.log('\n5. Stijl Glas (25-12-2026): bezig = de ring op de weg, klaar = een smalle strook');
+    const beeld = () => app.ev(`(function(){ var r = document.querySelector('#plStrook .pl-strook-ring'), d = document.getElementById('plStrookDoek'); return { deel: r ? r.style.getPropertyValue('--g-deel') : null, doek: !!d && !d.hidden && !!d.querySelector('.g-weg') }; })()`);
+    await app.ev(`document.getElementById('loginOv').classList.add('hidden'); PLStrook.start(); PLStrook.stap('adapter', 'ok', 'vLinker'); PLStrook.stap('protocol', 'ok', 'CAN'); PLStrook.stap('auto', 'bezig', ''); 'ok'`);
+    let b = await beeld(); toets('twee van de vijf stappen klaar: de ring op 40%', b.deel === '40%' && b.doek, JSON.stringify(b));
+    toets('een lange uitleg loopt door en wordt niet afgekapt', await app.ev(`(function(){ PLStrook.stap('auto', 'ok', 'Volvo V60'); PLStrook.stap('klaar', 'ok', ''); PLStrook.stap('codes', 'let', '2 foutcodes gevonden, waarvan één bevestigd — tik voor uitleg en advies'); var t = document.querySelector('[data-stap="codes"] .pl-strook-t'); return t.scrollWidth <= t.clientWidth + 1 && getComputedStyle(t).whiteSpace === 'normal'; })()`));
+    b = await beeld(); toets('niets loopt meer: geen ring, de app is weer te zien', b.deel === null && !b.doek, JSON.stringify(b));
+    await app.ev(`PLStrook.sluit(); 'ok'`);
+
     toets('de hele rit zonder JS-fouten', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
   } finally {
     await app.stop();

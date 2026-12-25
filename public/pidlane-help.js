@@ -4,7 +4,7 @@
    Twee dingen:
    1. Een venster met de handleiding: inhoudsopgave, zoeken, onderwerpen en
       veelgestelde vragen. Openen met PLHelp.open() of PLHelp.open('check').
-      Menu: Meer → 📘 Handleiding; ook een link op het inlog- en verbindscherm.
+      Menu: Meer → Handleiding; ook een link op het inlog- en verbindscherm.
    2. Kleine glazen rondjes met een i op knoppen (tot 30-09-2026 een oranje !). Tik erop voor een korte uitleg;
       de knop zelf wordt niet ingedrukt. Uit te zetten in Meer.
 
@@ -80,20 +80,22 @@
      Een onderwerp mag naast `tekst` ook beeld dragen. Wat er is, komt
      bovenaan; de lange `tekst` schuift dan onder "Meer uitleg" (eerst het
      nodige, de rest op verzoek). Zonder beeld blijft `tekst` gewoon open.
-       icoon   — één emoji, in de kop en op de tegel van de inhoud
+       icoon   — één naam uit PL_ICOON, in de kop en op de tegel van de inhoud
        kort    — één zin: wat dit onderwerp je oplevert
        stappen — [{i, t, u?}] genummerde kaarten; t en u mogen HTML
        schema  — {soort, delen}: 'stroom' (pijlen), 'tegels' (raster),
                  'balk' (de onderbalk, met de echte iconen) of 'legenda'
        tip / let — één kader: tip is een handigheid, let een waarschuwing */
-  var KLEUR = { groen: 'var(--gn)', oranje: 'var(--or)', rood: 'var(--rd)' };
+  var KLEUR = { groen: 'var(--g-goed)', oranje: 'var(--g-let)', rood: 'var(--g-fout)' };
+
+  function ic(naam) { return typeof window.plIcoon === 'function' ? window.plIcoon(naam) : ''; }
 
   function heeftBeeld(o) { return !!(o.stappen || o.schema || o.tip || o.let); }
 
   function stappenHtml(st) {
     return '<ol class="plh-stappen">' + st.map(function (s, i) {
       return '<li class="plh-stap"><span class="plh-stap-n" aria-hidden="true">' + (i + 1) + '</span>' +
-        '<span class="plh-stap-i" aria-hidden="true">' + esc(s.i || '') + '</span>' +
+        '<span class="plh-stap-i" aria-hidden="true">' + ic(s.i) + '</span>' +
         '<span class="plh-stap-t">' + s.t + (s.u ? '<small>' + s.u + '</small>' : '') + '</span></li>';
     }).join('') + '</ol>';
   }
@@ -112,12 +114,12 @@
     if (sc.soort === 'stroom') {
       return '<div class="plh-stroom" role="img" aria-label="' + esc(d.map(function (x) { return x.t; }).join(' → ')) + '">' +
         d.map(function (x) {
-          return '<div class="plh-stroom-d"><span class="plh-stroom-i">' + esc(x.i) + '</span><span>' + esc(x.t) + '</span></div>';
+          return '<div class="plh-stroom-d"><span class="plh-stroom-i">' + ic(x.i) + '</span><span>' + esc(x.t) + '</span></div>';
         }).join('<span class="plh-stroom-p" aria-hidden="true">→</span>') + '</div>';
     }
     if (sc.soort === 'tegels') {
       return '<div class="plh-tegels">' + d.map(function (x) {
-        return '<div class="plh-tegel"><span class="plh-tegel-i" aria-hidden="true">' + esc(x.i) + '</span>' +
+        return '<div class="plh-tegel"><span class="plh-tegel-i" aria-hidden="true">' + ic(x.i) + '</span>' +
           '<b>' + esc(x.t) + '</b>' + (x.u ? '<small>' + x.u + '</small>' : '') + '</div>';
       }).join('') + '</div>';
     }
@@ -140,18 +142,18 @@
   }
 
   function kaderHtml(soort, html) {
-    var kop = soort === 'let' ? '⚠️ Let op' : '💡 Tip';
+    var kop = soort === 'let' ? ic('lampje') + 'Let op' : ic('info') + 'Tip';
     return '<aside class="plh-kader plh-kader-' + soort + '"><b>' + kop + '</b><div>' + html + '</div></aside>';
   }
 
   function onderwerpHtml(o) {
     var zie = (o.zie || []).map(function (id) {
       var z = onderwerp(id);
-      return z ? '<a data-hulp="' + esc(id) + '">' + (z.icoon ? esc(z.icoon) + ' ' : '') + esc(z.titel) + '</a>' : '';
+      return z ? '<a data-hulp="' + esc(id) + '">' + esc(z.titel) + '</a>' : '';
     }).filter(Boolean);
     var beeld = heeftBeeld(o);
     return '<section class="plh-ond" id="plh-o-' + esc(o.id) + '" data-plh-ond="' + esc(o.id) + '">' +
-      '<h3>' + (o.icoon ? '<span class="plh-ond-i" aria-hidden="true">' + esc(o.icoon) + '</span>' : '') + esc(o.titel) + '</h3>' +
+      '<h3>' + (o.icoon ? '<span class="plh-ond-i" aria-hidden="true">' + ic(o.icoon) + '</span>' : '') + esc(o.titel) + '</h3>' +
       (o.kort ? '<p class="plh-kort">' + esc(o.kort) + '</p>' : '') +
       (o.schema ? schemaHtml(o.schema) : '') +
       (o.stappen ? stappenHtml(o.stappen) : '') +
@@ -159,7 +161,7 @@
       (o.let ? kaderHtml('let', o.let) : '') +
       (beeld ? '<details class="plh-meer"><summary>Meer uitleg</summary>' + o.tekst + '</details>' : o.tekst) +
       (o.media || []).map(mediaHtml).join('') +
-      (zie.length ? '<p class="plh-zie">Zie ook: ' + zie.join(' · ') + '</p>' : '') +
+      (zie.length ? '<p class="plh-zie"><span>Zie ook</span>' + zie.join('') + '</p>' : '') +
       '</section>';
   }
 
@@ -168,7 +170,7 @@
     return h.groepen.map(function (g) {
       var items = h.onderwerpen.filter(function (o) { return o.groep === g.id; }).map(function (o) {
         return '<li><a class="plh-toc-tegel" data-hulp="' + esc(o.id) + '">' +
-          '<span class="plh-toc-i" aria-hidden="true">' + esc(o.icoon || '📄') + '</span>' +
+          '<span class="plh-toc-i" aria-hidden="true">' + ic(o.icoon || 'rapport') + '</span>' +
           '<span class="plh-toc-t">' + esc(o.titel) + (o.kort ? '<small>' + esc(o.kort) + '</small>' : '') + '</span></a></li>';
       }).join('');
       return '<div class="plh-toc-g"><div class="plh-toc-k">' + esc(g.titel) + '</div><ul>' + items + '</ul></div>';
@@ -202,22 +204,18 @@
 
     var ov = document.createElement('div');
     ov.id = 'plHelpOv';
-    ov.className = 'plh-ov';
+    PLCheck.ov(ov).classList.add('plh-ov', 'plc-boven');
     ov.setAttribute('role', 'dialog');
     ov.setAttribute('aria-modal', 'true');
-    ov.setAttribute('aria-labelledby', 'plhTitel');
-    ov.innerHTML =
-      '<div class="plh-kop">' +
-        '<button type="button" class="plh-x" data-plh-sluit aria-label="Sluiten">✕</button>' +
-        '<h1 id="plhTitel">📘 Handleiding</h1>' +
-      '</div>' +
+    ov.setAttribute('aria-label', 'Handleiding');
+    ov.innerHTML = PLCheck.pagina(PLCheck.kop({ ic: 'boek', titel: 'Handleiding', sluit: 'PLHelp.sluit()' }) +
       '<div class="plh-zoekrij"><input type="search" id="plhZoek" class="plh-zoek" placeholder="Zoek, bijvoorbeeld: wissen, bluetooth, tokens" aria-label="Zoeken in de handleiding" autocomplete="off"></div>' +
       '<div class="plh-body" id="plhBody">' +
         '<nav class="plh-toc" aria-label="Inhoud">' + toc +
-          '<div class="plh-toc-g"><div class="plh-toc-k">Vragen</div><ul><li><a class="plh-toc-tegel" data-hulp="faq"><span class="plh-toc-i" aria-hidden="true">❓</span><span class="plh-toc-t">Veelgestelde vragen</span></a></li></ul></div></nav>' +
+          '<div class="plh-toc-g"><div class="plh-toc-k">Vragen</div><ul><li><a class="plh-toc-tegel" data-hulp="faq"><span class="plh-toc-i" aria-hidden="true">' + ic('info') + '</span><span class="plh-toc-t">Veelgestelde vragen</span></a></li></ul></div></nav>' +
         '<p class="plh-geen" id="plhGeen" hidden>Niets gevonden. Probeer een ander woord, of <a data-hulp="contact">neem contact op</a>.</p>' +
         body + faq + voet +
-      '</div>';
+      '</div>');
 
     ov.addEventListener('click', klikInVenster);
     ov.addEventListener('input', function (e) { if (e.target && e.target.id === 'plhZoek') zoek(e.target.value); });
@@ -229,7 +227,6 @@
   function klikInVenster(e) {
     var t = e.target && e.target.closest ? e.target : null;
     if (!t) return;
-    if (t.closest('[data-plh-sluit]')) { sluit(); return; }
     var doe = t.closest('[data-hulp-doe]');
     if (doe) {
       var f = DOE[doe.getAttribute('data-hulp-doe')];
@@ -281,9 +278,9 @@
     if (!_ov) return;
     _vorigeFocus = document.activeElement;
     _ov.classList.add('plh-aan');
-    var b = document.getElementById('plhBody'); if (b) b.scrollTop = 0;
+    _ov.scrollTop = 0;
     if (id) naar(id);
-    var x = _ov.querySelector('[data-plh-sluit]'); if (x) x.focus();
+    var x = _ov.querySelector('.fc-x'); if (x) x.focus();
   }
 
   function sluit() {
@@ -366,7 +363,7 @@
     t.setAttribute('role', 'dialog');
     t.setAttribute('aria-label', 'Uitleg');
     t.innerHTML =
-      '<button type="button" class="plh-tip-x" data-plh-tip-sluit aria-label="Sluiten">✕</button>' +
+      '<button type="button" class="plh-tip-x" data-plh-tip-sluit aria-label="Sluiten">' + ic('kruis') + '</button>' +
       '<p>' + esc(tip.tekst) + '</p>' +
       (z ? '<button type="button" class="plh-tip-meer" data-plh-tip-meer="' + esc(z.id) + '">Meer in de handleiding →</button>' : '');
     document.body.appendChild(t);

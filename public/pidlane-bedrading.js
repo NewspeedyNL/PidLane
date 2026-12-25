@@ -35,6 +35,7 @@
 // Namen die modules van elkaar verwachten. Afgeleid uit élke plek waar de code
 // `typeof X === 'function'` doet: dat zijn precies de aanroepen die stil falen.
 var KRITIEK = [
+  'plIcoon',
   '_niceReportName','aiBusyBegin','aiBusyEnd','_srUpdateBadge','_noteMap','_recStats',
   'appBack','btDiag','btLogAfkappen','btLogDomAfkappen','sppOudeSluiten','isObdNaam','plSnelBekend','_kentNaVerbinden','plVerbindOpen','_pollWacht','buildDiscoveredPIDList',
   'clearDTC','clearSLAutoHide','closeKebab','closeLades','closeRitAnalyse',

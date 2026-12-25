@@ -87,12 +87,12 @@ function _grBaan(pid){
   const id='grBaan-'+pid;
   let b=document.getElementById(id);
   if(b) return b;
-  b=document.createElement('div'); b.id=id; b.className='gr-baan'; b.dataset.pid=pid;
+  b=document.createElement('div'); b.id=id; b.className='gr-baan fc-blok'; b.dataset.pid=pid;
   b.innerHTML=
     '<div class="gr-baan-kop">'+
       '<span class="gr-naam"></span>'+
       '<span class="gr-waarde"></span>'+
-      '<button type="button" class="gr-weg" aria-label="Sensor uit de grafiek halen" onclick="grWeg(\''+pid+'\')">✕</button>'+
+      '<button type="button" class="gr-weg" aria-label="Sensor uit de grafiek halen" onclick="grWeg(\''+pid+'\')">'+plIcoon('kruis')+'</button>'+
     '</div>'+
     '<canvas class="gr-doek"></canvas>'+
     '<div class="gr-zin"></div>';
@@ -112,16 +112,16 @@ function _grTekenBaan(b, pid, nu){
   const z=b.querySelector('.gr-zin'); z.textContent=s.tekst; z.classList.toggle('buiten', s.buiten>0);
 
   const c=b.querySelector('canvas'), dpr=window.devicePixelRatio||1;
-  const W=c.clientWidth||300, H=c.clientHeight||96;
+  const W=c.clientWidth||300, H=c.clientHeight||140;
   c.width=Math.round(W*dpr); c.height=Math.round(H*dpr);
   const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
-  const pad={l:40,r:8,t:6,b:16}, gw=W-pad.l-pad.r, gh=H-pad.t-pad.b;
-  const tx=_grKleur('--tx3','#8a97a8'), rand=_grKleur('--bd','#2a3347');
-  const lijn=_grKleur('--bl','#1a6fff'), rood=_grKleur('--rd','#e53e3e'), groen=_grKleur('--gn','#16a34a');
+  const pad={l:46,r:8,t:8,b:22}, gw=W-pad.l-pad.r, gh=H-pad.t-pad.b;
+  const tx=_grKleur('--g-ink2','gray'), rand=_grKleur('--g-lijn','gray');
+  const lijn=_grKleur('--g-schijfink','gray'), rood=_grKleur('--g-fout','gray'), groen=_grKleur('--g-goed','gray');
   // Tijdas: -2 min, -1 min, nu
-  g.font='9px DM Mono, monospace'; g.fillStyle=tx; g.textAlign='center';
+  g.font='12px '+_grKleur('--g-letter','sans-serif'); g.fillStyle=tx; g.textAlign='center';
   [[0,'-2 min'],[0.5,'-1 min'],[1,'nu']].forEach(([f,l])=>{
-    const x=pad.l+f*gw; g.fillText(l, Math.min(Math.max(x,pad.l+14), W-pad.r-8), H-3);
+    const x=pad.l+f*gw; g.fillText(l, Math.min(Math.max(x,pad.l+18), W-pad.r-8), H-5);
     g.strokeStyle=rand; g.lineWidth=1; g.beginPath(); g.moveTo(x,pad.t); g.lineTo(x,pad.t+gh); g.stroke();
   });
   if(data.length<2){
@@ -149,16 +149,16 @@ function _grTekenBaan(b, pid, nu){
   }
   // Y-labels: boven en onder
   g.fillStyle=tx; g.textAlign='right';
-  g.fillText(fv(hi-marge), pad.l-4, pad.t+8); g.fillText(fv(lo+marge), pad.l-4, pad.t+gh);
+  g.fillText(fv(hi-marge), pad.l-6, pad.t+10); g.fillText(fv(lo+marge), pad.l-6, pad.t+gh);
   // De lijn, per stuk gekleurd: rood waar hij buiten normaal ligt
-  g.lineWidth=2; g.lineJoin='round';
+  g.lineWidth=3; g.lineCap='round'; g.lineJoin='round';
   for(let i=1;i<data.length;i++){
     const a=data[i-1], z=data[i];
     g.strokeStyle=(_grBinnen(n,a.v)&&_grBinnen(n,z.v))?lijn:rood;
     g.beginPath(); g.moveTo(X(a.t),Y(a.v)); g.lineTo(X(z.t),Y(z.v)); g.stroke();
   }
   const e=data[data.length-1];
-  g.fillStyle=ok?lijn:rood; g.beginPath(); g.arc(X(e.t),Y(e.v),3,0,Math.PI*2); g.fill();
+  g.fillStyle=ok?lijn:rood; g.beginPath(); g.arc(X(e.t),Y(e.v),5,0,Math.PI*2); g.fill();
 }
 
 function drawGraph(){
@@ -248,7 +248,8 @@ function isPIDOk(pid){
 // ════════════════════════════════════════
 async function scanDTC(){
   document.getElementById('bscan').disabled=true;
-  document.getElementById('dtcList').innerHTML='<div class="ai-ld"><div class="spin"></div> Foutcodes ophalen...</div>';
+  PLCheck.zetRing('dtcRing', {ic:'lampje', soort:'bezig'});
+  document.getElementById('dtcList').innerHTML=PLCheck.stand('bezig', 'Foutcodes ophalen...');
   await delay(demoMode?1500:2000);
   if(demoMode){
     // Scenario-override: gebruik handmatig gezette DTC's als die er zijn.
@@ -260,7 +261,8 @@ async function scanDTC(){
     catch(e){
       // Niet gelezen: oude lijst laten staan, _didDTCScan niet zetten (#218).
       const msg=String((e&&e.message)||e);
-      document.getElementById('dtcList').innerHTML='<div class="emp"><div class="ei">⚠️</div><h3>Niet gelezen</h3><p>Foutcodes konden niet worden uitgelezen: '+msg.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p></div>';
+      PLCheck.zetRing('dtcRing', {ic:'lampje', soort:'oranje'});
+      document.getElementById('dtcList').innerHTML=PLCheck.tip('<b>Niet gelezen</b><br>Foutcodes konden niet worden uitgelezen: '+PLCheck.esc(msg), 'let');
       document.getElementById('bscan').disabled=false;
       log('Scan mislukt: '+msg,'warn');
       return;
@@ -317,18 +319,19 @@ async function realScanDTC(){
 function renderDTC(){
   const el=document.getElementById('dtcList');el.innerHTML='';
   window._dtcFound=dtcCodes.length;
-  if(!dtcCodes.length){el.innerHTML=`<div class="emp"><div class="ei">✅</div><h3>Geen foutcodes</h3><p>Alle systemen OK</p></div>`;return;}
-  dtcCodes.forEach(code=>{
+  const uit=document.getElementById('dtcUitleg'); if(uit) uit.style.display='none';
+  if(!dtcCodes.length){ PLCheck.zetRing('dtcRing', {ic:'vink', soort:'groen'}); el.innerHTML=PLCheck.regels([[plIcoon('vink'),'Geen foutcodes','Alle systemen OK','groen']]); return; }
+  const KL={high:'rood', med:'oranje'};
+  // De ring telt de codes, in de kleur van de ergste.
+  const ernst=dtcCodes.map(c=>(dtcInfo(c)||{sev:'med'}).sev);
+  PLCheck.zetRing('dtcRing', {getal:dtcCodes.length, eenheid:dtcCodes.length===1?'code':'codes', soort:ernst.includes('high')?'rood':ernst.includes('med')?'oranje':''});
+  el.innerHTML='<div class="fc-rijen">'+dtcCodes.map(code=>{
     const info=dtcInfo(code)||{desc:'Onbekende code',body:'Raadpleeg fabrikantdocumentatie.',sev:'med'};
-    const card=document.createElement('div');
-    card.className=`dtc-card ${info.sev==='med'?'med':info.sev==='low'?'low':''}`;
-    const bTxt=info.sev==='high'?'Kritiek':info.sev==='med'?'Matig':'Laag';
-    const bCls=info.sev==='high'?'bh':info.sev==='med'?'bm':'bl2';
+    const kl=KL[info.sev]||'', bTxt=info.sev==='high'?'Kritiek':info.sev==='med'?'Matig':'Laag';
     const vBtn=(info.sev==='high'&&window.PLVerify&&connected&&!demoMode)
-      ?`<button class="btn" style="margin-top:7px;padding:6px 11px;font-size:12px" onclick="plRunVerify(this,{sig:'DTC:${code}',titel:'DTC ${code}',pids:dtcVerifyPids('${code}')})">🔍 Verifieer met focusmeting</button>`:'';
-    card.innerHTML=`<div class="dtcc">${code}</div><div><div class="dtcc-desc">${info.desc}</div><div class="dtcc-body">${info.body}</div>${vBtn}</div><div class="dtcbdg ${bCls}">${bTxt}</div>`;
-    el.appendChild(card);
-  });
+      ?`<button type="button" class="fc-k" onclick="plRunVerify(this,{sig:'DTC:${code}',titel:'DTC ${code}',pids:dtcVerifyPids('${code}')})">Verifieer met focusmeting</button>`:'';
+    return `<div class="fc-rij plc-los dtc-rij"><div class="fc-s ${kl}">${plIcoon('lampje')}</div><span><b class="tc-lbl ${kl}">${code} · ${bTxt}</b>${info.desc}<small>${info.body}</small>${vBtn}</span></div>`;
+  }).join('')+'</div>';
 }
 async function clearDTC(){
   if(!confirm('Wis alle DTC-codes?')) return;

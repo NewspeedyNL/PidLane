@@ -128,10 +128,10 @@
   // wanneer gecontroleerd, en wat de klant ervan merkt. Een toast was te kort
   // om te lezen wat er nog wel werkt.
   const DIENSTEN = [
-    ['net', '📶', 'Internet', 'Kenteken, AI-uitleg en opslaan gaan via internet. De meting via de adapter niet.'],
-    ['server', '☁️', 'PidLane-server', 'Inloggen, tegoed, AI-uitleg, opslaan en het doorgeven van RDW-vragen.'],
-    ['rdw', '🚗', 'RDW (kentekenregister)', 'Merk, model, bouwjaar, APK en terugroepacties bij een kenteken.'],
-    ['ai', '🤖', 'AI (Anthropic)', 'De uitleg, rapporten en analyses. Metingen en foutcodes werken zonder.']];
+    ['net', { ic: 'zender' }, 'Internet', 'Kenteken, AI-uitleg en opslaan gaan via internet. De meting via de adapter niet.'],
+    ['server', { ic: 'chip' }, 'PidLane-server', 'Inloggen, tegoed, AI-uitleg, opslaan en het doorgeven van RDW-vragen.'],
+    ['rdw', { ic: 'auto' }, 'RDW (kentekenregister)', 'Merk, model, bouwjaar, APK en terugroepacties bij een kenteken.'],
+    ['ai', { ic: 'ster' }, 'AI (Anthropic)', 'De uitleg, rapporten en analyses. Metingen en foutcodes werken zonder.']];
   const WOORD = { goed: 'in orde', traag: 'traag', verstoord: 'verstoord', storing: 'storing', onbereikbaar: 'niet bereikbaar', offline: 'geen verbinding', onbekend: 'onbekend' };
   function regel(k) {
     if (k === 'net') return online() ? { status: 'goed', detail: '' } : { status: 'offline', detail: '' };
@@ -140,23 +140,22 @@
   function venster() {
     const C = root.PLCheck, doc = root.document;
     if (!C || !doc) return '';
-    const kleur = (st) => ({ goed: 'var(--gn,#22c55e)', traag: '#f59e0b', verstoord: '#f59e0b', storing: '#ef4444', onbereikbaar: '#ef4444', offline: '#ef4444' }[st] || '#94a3b8');
+    const kleur = (st) => ({ goed: 'groen', traag: 'oranje', verstoord: 'oranje', storing: 'rood', onbereikbaar: 'rood', offline: 'rood' }[st] || '');
     const tijd = (t) => { try { return t ? new Date(t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) : ''; } catch (e) { console.warn('PLDienst: tijd', e); return ''; } };
     const m = meldingen(_stand, online());
-    const kaarten = DIENSTEN.map((d) => {
+    const kaarten = C.regels(DIENSTEN.map((d) => {
       const r = regel(d[0]), st = r ? r.status : null;
-      return C.kaart('<div style="display:flex;gap:10px;align-items:flex-start">' +
-        '<span style="flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px;background:' + kleur(st) + '"></span>' +
-        '<div style="flex:1"><b>' + d[1] + ' ' + C.esc(d[2]) + '</b> — ' + C.esc(st ? (WOORD[st] || st) : 'nog niet gecontroleerd') +
-        (r && r.detail ? ' <span style="color:var(--tx3)">(' + C.esc(r.detail) + ')</span>' : '') +
-        '<div style="font-size:12px;color:var(--tx3);margin-top:3px">' + C.esc(d[3]) + (r && r.t ? ' · gecontroleerd ' + tijd(r.t) : '') + '</div></div></div>');
-    }).join('');
+      return [C.ic(d[1].ic), d[2] + ' \u2014 ' + (st ? (WOORD[st] || st) : 'nog niet gecontroleerd') + (r && r.detail ? ' (' + r.detail + ')' : ''),
+        d[3] + (r && r.t ? ' \u00b7 gecontroleerd ' + tijd(r.t) : ''), kleur(st)];
+    }));
+    const ergst = m.reduce((x, y) => Math.max(x, y.ernst), 0);
     return C.pagina(
-      C.kop({ icoon: '🌐', titel: 'Diensten', sluit: 'PLDienst.sluit()', tekst: 'Waar PidLane op leunt, en of het nu werkt. Een storing hier ligt niet aan de app of aan je auto.' }) +
-      (m.length ? m.map((x) => C.tip(C.esc(x.tekst), 'let')).join('') : C.tip('Alles in orde. De app kijkt elke vijf minuten opnieuw zolang hij in beeld is.')) +
+      C.kop({ ic: m.length ? 'lampje' : 'vink', soort: ergst >= 2 ? 'rood' : ergst ? 'oranje' : 'groen', titel: 'Diensten', sluit: 'PLDienst.sluit()', tekst: 'Waar PidLane op leunt, en of het nu werkt. Een storing hier ligt niet aan de app of aan je auto.' }) +
+      m.map((x) => C.tip(C.esc(x.tekst), 'let')).join('') +
+      C.knop('Nu controleren', 'PLDienst.ververs()') +
       kaarten +
-      C.tip('De meting via de adapter, de foutcodes en de sensoren werken altijd, ook zonder internet.') +
-      C.knop('🔄 Nu controleren', 'PLDienst.ververs()') + C.knop('Sluiten', 'PLDienst.sluit()', 'sec'));
+      C.tip((m.length ? '' : 'Alles in orde. De app kijkt elke vijf minuten opnieuw zolang hij in beeld is. ') + 'De meting via de adapter, de foutcodes en de sensoren werken altijd, ook zonder internet.') +
+      C.knop('Sluiten', 'PLDienst.sluit()', 'sec'));
   }
   function teken2() {
     const el = root.document && root.document.getElementById('dienstVenster');

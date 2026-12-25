@@ -112,11 +112,11 @@
   // De volgorde hier is de volgorde in het paneel: eerst wat je tijdens
   // een gewone rit aanzet, dan de twee die een meting starten.
   const ITEMS = [
-    { id: 'monitor', icoon: '🔔', naam: 'Rit-monitor',   uitleg: 'let tijdens het rijden op afwijkingen',      lees: _monitor,  schakel: _schakelMonitor },
-    { id: 'bulk',    icoon: '⏺',  naam: 'Bulk-recorder', uitleg: 'neemt elke seconde alle sensoren op',        lees: _bulk,     schakel: _schakelBulk },
-    { id: 'waak',    icoon: '👁', naam: 'Waakronde',      uitleg: 'loopt stille sensoren langs op storingen',   lees: _waak,     schakel: _schakelWaak },
-    { id: 'caravan', icoon: '🚐', naam: 'Caravan-modus',  uitleg: 'meet trekgewicht en vermogen — hele rit',    lees: _caravan,  schakel: _schakelCaravan },
-    { id: 'rit',     icoon: '🎒', naam: 'Rit-analyse',    uitleg: 'fasenmeting van ongeveer tien minuten',      lees: _rit,      schakel: _schakelRit }
+    { id: 'monitor', icoon: 'radar', naam: 'Rit-monitor',   uitleg: 'let tijdens het rijden op afwijkingen',      lees: _monitor,  schakel: _schakelMonitor },
+    { id: 'bulk',    icoon: 'opname',  naam: 'Bulk-recorder', uitleg: 'neemt elke seconde alle sensoren op',        lees: _bulk,     schakel: _schakelBulk },
+    { id: 'waak',    icoon: 'kijker', naam: 'Waakronde',      uitleg: 'loopt stille sensoren langs op storingen',   lees: _waak,     schakel: _schakelWaak },
+    { id: 'caravan', icoon: 'caravan', naam: 'Caravan-modus',  uitleg: 'meet trekgewicht en vermogen — hele rit',    lees: _caravan,  schakel: _schakelCaravan },
+    { id: 'rit',     icoon: 'route', naam: 'Rit-analyse',    uitleg: 'fasenmeting van ongeveer tien minuten',      lees: _rit,      schakel: _schakelRit }
   ];
 
   // ── schakelen ─────────────────────────────────────────────────────
@@ -217,27 +217,13 @@
     const ontbreekt = !s;
     const aan = !!(s && s.aan);
     const geblokkeerd = !!(s && s.sessie && !aan && !_verbonden());
-    const kleur = aan ? 'var(--gn)' : 'var(--bd)';
     const knopTekst = ontbreekt ? 'n.v.t.' : (aan ? 'AAN' : 'UIT');
-    const knopStijl = ontbreekt
-      ? 'background:var(--sur2);color:var(--tx3);border:1px solid var(--bd);cursor:default'
-      : (aan ? 'background:var(--gn);color:#fff;border:0;cursor:pointer'
-             : 'background:var(--sur2);color:var(--tx2);border:1px solid var(--bd);cursor:pointer');
     const detail = ontbreekt ? 'module niet geladen'
       : (geblokkeerd ? 'verbind eerst een adapter' : (s.detail || ''));
 
-    return '<div style="display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--sur);' +
-             'border:1px solid ' + kleur + ';border-radius:10px;opacity:' + (ontbreekt || geblokkeerd ? '.55' : '1') + '">' +
-             '<span style="font-size:17px;flex-shrink:0">' + it.icoon + '</span>' +
-             '<div style="flex:1;min-width:0">' +
-               '<div style="font:700 13px var(--f);color:var(--tx)">' + it.naam + '</div>' +
-               '<div style="font:400 11px var(--f);color:var(--tx3);margin-top:1px">' + it.uitleg + '</div>' +
-               '<div style="font:600 11px var(--f);color:' + (aan ? 'var(--gn)' : 'var(--tx3)') + ';margin-top:3px">' + detail + '</div>' +
-             '</div>' +
-             '<button ' + (ontbreekt || geblokkeerd ? 'disabled ' : 'onclick="PLRun.schakel(\'' + it.id + '\')" ') +
-               'style="' + knopStijl + ';border-radius:8px;padding:8px 13px;font:800 11px var(--f);flex-shrink:0;min-width:52px">' +
-               knopTekst + '</button>' +
-           '</div>';
+    return '<div class="fc-rij plc-los"><span class="fc-s">' + PLCheck.ic(it.icoon) + '</span>' +
+             '<span>' + it.naam + '<small>' + it.uitleg + '</small><small class="' + (aan ? 'fc-ok' : 'fc-nvt') + '">' + detail + '</small></span>' +
+             '<button type="button" class="chip' + (aan ? ' on' : '') + '" ' + (ontbreekt || geblokkeerd ? 'disabled' : 'onclick="PLRun.schakel(\'' + it.id + '\')"') + '>' + knopTekst + '</button></div>';
   }
 
   /* ── Weergave-schakelaars (#123) ──────────────────────────────────
@@ -257,32 +243,21 @@
     try { if (typeof bevindingenAan === 'function') aan = !!bevindingenAan(); }
     catch (e) { console.warn('bevindingenAan() mislukt:', e); }
     if (typeof bevindingenZet !== 'function') return '';
-    return '<div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:11px">' +
-             '<div style="font:800 11px var(--f);color:var(--tx3);letter-spacing:.4px;margin-bottom:7px">IN BEELD</div>' +
-             '<div style="display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--sur);' +
-               'border:1px solid ' + (aan ? 'var(--gn)' : 'var(--bd)') + ';border-radius:10px">' +
-               '<span style="font-size:17px;flex-shrink:0">🔗</span>' +
-               '<div style="flex:1;min-width:0">' +
-                 '<div style="font:700 13px var(--f);color:var(--tx)">Bevindingenbalk</div>' +
-                 '<div style="font:400 11px var(--f);color:var(--tx3);margin-top:1px">samenhang tussen sensoren, in de live view</div>' +
-                 '<div style="font:600 11px var(--f);color:var(--tx3);margin-top:3px">staat de balk uit, dan krijgt de AI ze nog steeds mee</div>' +
-               '</div>' +
-               '<span style="display:flex;gap:4px;flex-shrink:0">' +
-                 // PLRun.teken() erachteraan: bevindingenZet() zet de knopklasse,
-                 // maar de rand van dit blok kleurt mee met de stand en die wordt
-                 // hier getekend. Zonder deze tik blijft die tot de volgende
-                 // tikkerronde (4 s) op de oude kleur staan.
-                 '<button class="kb-seg" id="bevAanBtn" onclick="bevindingenZet(true);PLRun.teken()">Aan</button>' +
-                 '<button class="kb-seg" id="bevUitBtn" onclick="bevindingenZet(false);PLRun.teken()">Uit</button>' +
-               '</span>' +
-             '</div>' +
-           '</div>';
+    // PLRun.teken() erachteraan: bevindingenZet() zet de knopklasse, en dit blok
+    // hoort meteen mee te kleuren in plaats van bij de volgende tikkerronde (4 s).
+    return '<h3 class="fc-nu">In beeld</h3><div class="fc-rijen"><div class="fc-rij plc-los"><span class="fc-s">' + PLCheck.ic('ketting') + '</span>' +
+               '<span>Bevindingenbalk<small>samenhang tussen sensoren, in de live view</small>' +
+                 '<small>staat de balk uit, dan krijgt de AI ze nog steeds mee</small></span></div></div>' +
+               '<div class="plc-keus"><button type="button" class="plc-keus-knop' + (aan ? ' aan' : '') + '" id="bevAanBtn" onclick="bevindingenZet(true);PLRun.teken()">Aan</button>' +
+                 '<button type="button" class="plc-keus-knop' + (aan ? '' : ' aan') + '" id="bevUitBtn" onclick="bevindingenZet(false);PLRun.teken()">Uit</button></div>';
   }
 
   function teken() {
     const box = document.getElementById('runLijst');
     if (!box) return;
     box.innerHTML = ITEMS.map(_regel).join('');
+    const n = box.querySelectorAll('.chip.on').length;
+    PLCheck.zetRing('runRing', { getal: String(n), eenheid: 'actief', soort: n ? 'groen' : '' });
     const weer = document.getElementById('runWeergave');
     if (weer) {
       weer.innerHTML = _weergaveBlok();
@@ -298,25 +273,12 @@
     if (!ov) {
       ov = document.createElement('div');
       ov.id = 'runOv';
-      /* De onderrand telt de knoppenbalk mee (#144). Dit paneel groeit met
-         wat er draait, en sinds #123 hangt de bevindingenschakelaar met zijn
-         uitleg onderaan. Op een kort scherm gaat de bak scrollen en eindigde
-         de laatste regel 16px boven de rand — precies de padding, dus achter
-         de drie Android-knoppen. De laagste KNOP had daar nog 65px en zag er
-         dus goed uit; het was de tekst eronder die wegviel. */
-      ov.style.cssText = 'position:fixed;inset:0;z-index:9976;background:rgba(8,11,17,.92);display:flex;align-items:flex-start;justify-content:center;padding:16px 16px calc(16px + var(--pl-sab,0px));overflow-y:auto';
-      ov.innerHTML =
-        '<div style="background:var(--sur2);border:1px solid var(--bd);border-radius:14px;padding:14px;max-width:420px;width:100%;margin-top:44px">' +
-          '<div style="display:flex;align-items:center;gap:9px;margin-bottom:4px">' +
-            '<div style="font:800 15px var(--f);color:var(--tx)">▶ Wat draait er nu</div>' +
-            '<button onclick="PLRun.sluit()" style="margin-left:auto;background:var(--sur);color:var(--tx2);border:1px solid var(--bd);border-radius:8px;padding:6px 13px;font:600 12px var(--f);cursor:pointer">Sluiten</button>' +
-          '</div>' +
-          '<div style="font:400 11px var(--f);color:var(--tx3);margin-bottom:11px">Alles hieronder loopt op de achtergrond en kost buscapaciteit. Wat uit staat, meet niet mee.</div>' +
-          '<div id="runLijst" style="display:flex;flex-direction:column;gap:8px"></div>' +
-          '<div id="runWeergave"></div>' +
-        '</div>';
+      PLCheck.ov(ov); ov.style.zIndex = '9976';
+      ov.innerHTML = PLCheck.pagina(PLCheck.kop({ getal: '0', eenheid: 'actief', titel: 'Wat draait er nu', sluit: 'PLRun.sluit()',
+        tekst: 'Alles hieronder loopt op de achtergrond en kost buscapaciteit. Wat uit staat, meet niet mee.' }) +
+        '<div class="fc-rijen" id="runLijst"></div><div id="runWeergave"></div>');
+      ov.querySelector('.fc-ring').id = 'runRing';
       document.body.appendChild(ov);
-      ov.addEventListener('click', function (e) { if (e.target === ov) sluit(); });
     }
     ov.style.display = 'flex';
     _open = true;

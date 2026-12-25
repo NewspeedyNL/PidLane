@@ -184,7 +184,9 @@
     return w;
   }
 
-  var TEKEN = { wacht: '·', bezig: '◌', ok: '✓', let: '!', fout: '✕', over: '–' };
+  function ic(naam) { return typeof plIcoon === 'function' ? plIcoon(naam) : ''; }
+  // wacht, bezig en over tekent de stijl zelf (een punt, een draaiende boog, een streep).
+  function stapTeken(st) { return st === 'ok' ? ic('vink') : st === 'let' ? ic('lampje') : st === 'fout' ? ic('kruis') : ''; }
 
   function doek(aan) {
     var d = el('plStrookDoek');
@@ -193,6 +195,7 @@
       d = document.createElement('div');
       d.id = 'plStrookDoek';
       d.className = 'pl-strook-doek';
+      d.innerHTML = '<div class="pl-strook-land g-weg"></div>';
       d.setAttribute('aria-hidden', 'true');
       document.body.appendChild(d);
     }
@@ -201,12 +204,13 @@
 
   function teken() {
     var w = wortel();
-    doek(!!(_open && !_aftel && afdekken(_st, !magKentekenVragen(snelheid()))));
+    var vol = !!(_open && !_aftel && afdekken(_st, !magKentekenVragen(snelheid())));
+    doek(vol);
     // Een herteken (een stap die klaar is) mag getypte invoer niet wissen.
     var inv = el('plStrookKent'), getypt = inv ? inv.value : null, focus = !!inv && document.activeElement === inv;
     if (!_open) { w.hidden = true; return; }
     w.hidden = false;
-    w.classList.toggle('in', _ingeklapt);
+    w.classList.toggle('in', _ingeklapt); w.classList.toggle('vol', vol && !_ingeklapt);
     var h = '';
     if (_aftel && _aftel.start !== null) {
       var d = aftelDeel(_aftel.start, Date.now(), _aftel.ms);
@@ -223,14 +227,19 @@
     if (!_st) { w.hidden = true; return; }
     var lopend = _st.stappen.filter(function (s) { return s.status === 'bezig'; })[0];
     var kop = _st.fout ? 'Verbinden lukte niet' : (inklappen(_st) ? 'Verbonden' : (_st.vraag === 'kenteken' ? 'Kenteken van deze auto' : (lopend ? lopend.naam + '…' : 'Verbinden')));
+    // Is de app afgedekt, dan is de ring het beeld: hij loopt per stap vol.
+    if (vol && !_ingeklapt) {
+      var klaar = _st.stappen.filter(function (s) { return s.status !== 'wacht' && s.status !== 'bezig'; }).length;
+      h += '<div class="pl-strook-merk">Pid<span>Lane</span></div><div class="pl-strook-ring" aria-hidden="true" style="--g-deel:' + Math.round(klaar / _st.stappen.length * 100) + '%">' + ic('auto') + '</div>';
+    }
     h += '<button type="button" class="pl-strook-kop" id="plStrookKop" onclick="PLStrook._wissel()" aria-expanded="' + (!_ingeklapt) + '">' +
-      '<b>' + esc(kop) + '</b><span>' + (_ingeklapt ? '▾' : '▴') + '</span></button>';
+      '<b>' + esc(kop) + '</b>' + ic('verder') + '</button>';
     if (!_ingeklapt) {
       h += '<div class="pl-strook-lijst">';
       _st.stappen.forEach(function (s) {
         var tik = (s.id === 'codes' && (s.status === 'let' || s.status === 'fout' || s.status === 'ok')) ? ' onclick="PLStrook._codes()" role="button" tabindex="0"' : '';
         h += '<div class="pl-strook-r s-' + s.status + '" data-stap="' + s.id + '"' + tik + '>' +
-          '<span class="pl-strook-i" aria-hidden="true">' + TEKEN[s.status] + '</span>' +
+          '<span class="pl-strook-i" aria-hidden="true">' + stapTeken(s.status) + '</span>' +
           '<span class="pl-strook-n">' + esc(s.naam) + '</span>' +
           '<span class="pl-strook-t">' + esc(s.tekst) + '</span></div>';
         if (s.id === 'auto' && _st.vraag === 'kenteken') h += kentekenVeld();

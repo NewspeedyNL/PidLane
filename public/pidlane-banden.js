@@ -250,29 +250,29 @@
     const ov = document.getElementById('plBandenOv'); if (!ov) return;
     const n = nu();
     let body;
-    if (!n.ind) body = '<p class="plb-uitleg">Deze auto heeft geen sensoren voor de banden. Voeg ze toe in Mijn voertuigen → Sensoren, bijvoorbeeld uit "Codes voor dit model".</p>';
+    if (!n.ind) body = '<p class="plb-uitleg plb-leeg">Deze auto heeft geen sensoren voor de banden. Voeg ze toe in Mijn voertuigen → Sensoren, bijvoorbeeld uit "Codes voor dit model".</p>';
     else {
       const w = n.st.wielen, mist = ontbreekt(n.ind), keurTekst = window.PLAdapterkeur ? PLAdapterkeur.bandenTekst() : '';
       const gat = mist.druk.map(p => 'de druk ' + POS_NAAM[p].toLowerCase()).concat(mist.temp.map(p => 'de temperatuur ' + POS_NAAM[p].toLowerCase()));
       body = '<div class="plb-rooster">' + tegel('VL', w.VL, n.ind.VL, mist) + auto(n.st) + tegel('VR', w.VR, n.ind.VR, mist) +
         tegel('AL', w.AL, n.ind.AL, mist) + tegel('AR', w.AR, n.ind.AR, mist) + '</div>' +
         '<p class="plb-oordeel ' + n.st.ernst + '">' + esc(n.st.uitleg) + '</p>' +
-        (keurTekst ? '<p class="plb-uitleg plb-adapter">⚠ ' + esc(keurTekst) + '</p>' : '') +
+        (keurTekst ? '<p class="plb-uitleg plb-adapter">' + esc(keurTekst) + '</p>' : '') +
         (gat.length ? '<p class="plb-uitleg plb-gat">Voor ' + esc(gat.join(' en ')) + ' staat geen sensor bij deze auto. Voeg hem toe in Mijn voertuigen → Sensoren, bijvoorbeeld uit "Codes voor dit model".</p>' : '') +
         '<p class="plb-uitleg">De app vergelijkt de vier banden met elkaar: 10% lager dan de rest is oranje, 20% rood. Of ze samen op de voorgeschreven druk staan, ' +
         'zie je op de sticker in de deurstijl — die kent de app niet. Gevraagd bij het openen van dit venster en van Slim visueel' +
-        (_aan ? ', en elke vijf minuten' : '') + '; tik op ↻ om opnieuw te vragen. Een meting ouder dan ' + (_aan ? 'een kwartier' : 'een half uur') + ' is dof.</p>';
+        (_aan ? ', en elke vijf minuten' : '') + '; tik op ' + plIcoon('ververs') + ' om opnieuw te vragen. Een meting ouder dan ' + (_aan ? 'een kwartier' : 'een half uur') + ' is dof.</p>';
     }
-    ov.innerHTML = '<div class="plb-vel"><div class="plb-kop"><h2 id="plBandenTtl">🛞 Banden</h2>' +
-      (n.ind ? '<button type="button" class="plb-ververs" aria-label="Opnieuw vragen"' + (_bezig ? ' disabled' : '') + ' onclick="PLBanden.ververs()">↻</button>' : '') +
-      '<button type="button" class="plb-sluit" aria-label="Sluiten" onclick="PLBanden.sluit()">✕</button></div>' + body + '</div>';
+    // De auto met zijn vier banden is het beeld van dit scherm; een ring erbij zou hem overstemmen.
+    ov.innerHTML = '<div class="fc-doos plb-vel"><div class="fc-land laag g-weg" aria-hidden="true"></div><div class="fc-kop"><h2 class="fc-t" id="plBandenTtl">Banden</h2>' +
+      (n.ind ? '<button type="button" class="fc-x plb-ververs" aria-label="Opnieuw vragen"' + (_bezig ? ' disabled' : '') + ' onclick="PLBanden.ververs()">' + plIcoon('ververs') + '</button>' : '') +
+      '<button type="button" class="fc-x" aria-label="Sluiten" onclick="PLBanden.sluit()">' + plIcoon('kruis') + '</button></div>' + body + '</div>';
   }
   function open() {
     let ov = document.getElementById('plBandenOv');
     if (!ov) {
-      ov = document.createElement('div'); ov.id = 'plBandenOv';
+      ov = PLCheck.ov(document.createElement('div')); ov.id = 'plBandenOv';
       ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'plBandenTtl');
-      ov.addEventListener('click', e => { if (e.target === ov) sluit(); });
       document.body.appendChild(ov);
     }
     teken();

@@ -60,6 +60,7 @@ const ctx = {
   pidHist: {}, activePIDs: new Set(), supportedPIDs: new Set(),
   connected: true, demoMode: false,
   getVehicle: () => ({ merk: 'Mazda' }),
+  plIcoon: () => '', PLCheck: { ic: () => '', keuzes: () => '', venster() {}, tip: (t) => t },
   ensurePIDListActive() {}, pickOnderdelen: async () => [], preAnalysisCheck: async () => true,
   getPidDef: () => null, isReportableSensor: () => true, download() {}, showToast() {},
   PID_DEFS: {}, sendCmd: async () => '', fv: v => v, KERN_PIDS: [],

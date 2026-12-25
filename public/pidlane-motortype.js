@@ -369,11 +369,11 @@ function _wizStep6(){
   const ok=pids.filter(p=>_pidHealth[p]==='ok').length;
   const strat=typeof _connStrategy!=='undefined'&&_connStrategy?STRATEGIE_INFO[_connStrategy]:null;
   document.getElementById('wizSummary').innerHTML=
-    `🚗 <b>${v.merk&&v.merk!=='Onbekend'?v.merk+' '+v.model+(v.year?' '+v.year:''):'Voertuig onbekend'}</b>${v.brandstof?' · '+cap(v.brandstof):''}<br>`+
-    (v.motor?`🔧 Motor: <b>${v.motor}</b><br>`:'')+
-    `📡 <b>${ok}</b> sensoren actief · <b>${n||activePIDs.size}</b> geselecteerd<br>`+
-    (strat?`⚡ Poll-strategie: <b>${strat.emoji} ${strat.label}</b><br>`:'')+
-    `✅ Standaard set geladen — pas aan via de PID-lijst`;
+    `<b class="fc-bh">${v.merk&&v.merk!=='Onbekend'?v.merk+' '+v.model+(v.year?' '+v.year:''):'Voertuig onbekend'}</b>${v.brandstof?cap(v.brandstof)+'<br>':''}`+
+    (v.motor?`Motor: <b>${v.motor}</b><br>`:'')+
+    `<b>${ok}</b> sensoren actief · <b>${n||activePIDs.size}</b> geselecteerd<br>`+
+    (strat?`Poll-strategie: <b>${strat.label}</b><br>`:'')+
+    `Standaard set geladen — pas aan via de PID-lijst`;
 }
 
 function openAnalysis(name){

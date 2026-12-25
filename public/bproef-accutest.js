@@ -83,7 +83,7 @@ const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
     for (const tab of ['live', 'trend', 'winter', 'uitleg', 'test']) {
       const o = JSON.parse(await app.ev(`(function(){
         PLAccu.open('${tab}');
-        var body = document.querySelector('#plAccuTest .pa-body'), inn = document.getElementById('plAccuTab');
+        var body = document.getElementById('plAccuTest'), inn = document.getElementById('plAccuTab');
         body.scrollTop = body.scrollHeight;
         var laatste = inn.lastElementChild, r = laatste ? laatste.getBoundingClientRect() : null, H = innerHeight;
         var x = r ? Math.min(innerWidth - 2, r.left + 10) : 0, y = r ? Math.min(H - 2, r.bottom - 6) : 0, e = r ? document.elementFromPoint(x, y) : null;
@@ -98,7 +98,7 @@ const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
     const t = JSON.parse(await app.ev(`(function(){
       PLAccu.open('live');
       var inn = document.getElementById('plAccuTab');
-      return JSON.stringify({ groot: (inn.querySelector('.pa-groot') || {}).textContent || '', tegels: inn.querySelectorAll('.pa-tegel').length, svg: inn.querySelectorAll('svg.pa-svg').length, tekst: inn.textContent,
+      return JSON.stringify({ groot: (document.querySelector('#plAccuRing b') || {}).textContent || '', tegels: inn.querySelectorAll('.pa-tegel').length, svg: inn.querySelectorAll('svg.pa-svg').length, tekst: inn.textContent,
         tabs: document.querySelectorAll('#plAccuTest .pa-tabs button').length });
     })()`));
     toets('Live: de sensortegels (gevraagde laadspanning, laadtoestand, stroom, temperatuur, leeftijd + 2)', t.tegels >= 7, JSON.stringify({ tegels: t.tegels }));
@@ -110,7 +110,7 @@ const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
     const tp = JSON.parse(await app.ev(`JSON.stringify({ open: pidPollInterval('0142'), rpm: pidPollInterval('010C') })`));
     toets('met de pagina open: 0142 en 010C elke seconde', tp.open === 1000 && tp.rpm === 1000, JSON.stringify(tp));
     const leeg = [];
-    for (let i = 0; i < 8; i++) { await wacht(2000); const g = await app.ev(`(document.querySelector('#plAccuTab .pa-groot') || {}).textContent || ''`); if (!/\d+,\d\d/.test(g)) leeg.push(i + ':' + g); }
+    for (let i = 0; i < 8; i++) { await wacht(2000); const g = await app.ev(`(document.querySelector('#plAccuRing b') || {}).textContent || ''`); if (!/\d+,\d\d/.test(g)) leeg.push(i + ':' + g); }
     toets('16 s lang staat er steeds een spanning (nooit "—")', !leeg.length, leeg.join(' | '));
     const kn = await app.ev(`!!document.querySelector('#plAccuTab [data-actie="rapport"]')`);
     toets('onderaan: de knop "Rapport genereren (PDF)"', kn === true, String(kn));

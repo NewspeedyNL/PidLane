@@ -128,6 +128,8 @@ function _snelMag(){
     return false;
   }
 }
+// Lijnicoon uit pidlane-data.js; zonder dat bestand (de losse tests) alleen de tekst.
+function _btIc(naam){ return typeof plIcoon==='function' ? plIcoon(naam) : ''; }
 function _snelScherm(aan){
   const ov=document.getElementById('connOv');
   const stil=!!(window._plHervat && window._plHervat.stil);
@@ -1937,9 +1939,9 @@ function showConnError(msg){
   document.getElementById('step2').style.display='none';
   document.getElementById('step3').style.display='none';
   document.getElementById('connActions').innerHTML=`
-    <div style="font-size:12px;color:var(--rd);padding:4px 0 8px;text-align:center">⚠ ${msg}</div>
-    <button class="mbtn p" id="btnConnect">📡 Opnieuw proberen</button>
-    <button class="mbtn s" id="btnDemo">▷ Demo modus</button>`;
+    <div class="cv-fout">${_btIc('info')}<span>${msg}</span></div>
+    <button class="mbtn p" id="btnConnect">${_btIc('ververs')}Opnieuw proberen</button>
+    <button class="mbtn s" id="btnDemo">${_btIc('start')}Demo modus</button>`;
   // Scoped bedraden: er bestaat óók een #btnConnect/#btnDemo op de hub
   // (dubbele id) — getElementById pakt de eerste en liet deze knoppen dood.
   const _ca=document.getElementById('connActions');
@@ -2702,7 +2704,7 @@ function toonKentekenStap(){
   }
   const acts=document.getElementById('connActions');
   if(acts) acts.innerHTML=
-    '<button class="mbtn p" id="kentOkBtn" onclick="kentekenBevestig()">🇳🇱 Opzoeken en doorgaan</button>'+
+    '<button class="mbtn p" id="kentOkBtn" onclick="kentekenBevestig()">'+_btIc('loep')+'Opzoeken en doorgaan</button>'+
     '<button class="mbtn s" onclick="kentekenOverslaan()">Overslaan — geen kenteken</button>';
   btDiag('Kentekenstap — wacht op invoer vóór de protocolscan','info');
 }
@@ -2724,7 +2726,7 @@ async function kentekenBevestig(){
     if(stat) stat.textContent='Opzoeken mislukt: '+(e.message||e);
     btDiag('RDW-opzoeking in de kentekenstap mislukte: '+(e.message||e),'warn');
   }
-  if(btn){ btn.disabled=false; btn.textContent='🇳🇱 Opzoeken en doorgaan'; }
+  if(btn){ btn.disabled=false; btn.innerHTML=_btIc('loep')+'Opzoeken en doorgaan'; }
   if(!r||!r.ok){
     // rdwLookup heeft de reden al in stat gezet (niet gevonden, RDW down,
     // typefout). Niet doorstappen: de gebruiker kan corrigeren of overslaan.
@@ -2759,8 +2761,8 @@ async function scanNetworks(){
   document.getElementById('step3').style.display='none';
   document.getElementById('step2Title').textContent='Protocol detecteren...';
   document.getElementById('step2Sub').textContent='Zet contact aan — even geduld (max 15 sec)';
-  document.getElementById('networkList').innerHTML='<div class="ai-ld" style="justify-content:center"><div class="spin"></div> Protocol zoeken...</div>';
-  document.getElementById('connActions').innerHTML=`<button class="mbtn s" onclick="resetToStep1()">↺ Opnieuw beginnen</button>`;
+  document.getElementById('networkList').innerHTML='<div class="cv-bezig">Protocol zoeken...</div>';
+  document.getElementById('connActions').innerHTML=`<button class="mbtn s" onclick="resetToStep1()">${_btIc('ververs')}Opnieuw beginnen</button>`;
   discoveredNetworks=[];
   _gedetecteerdProtocol=null;
   _protoHandmatigOpen=false;
@@ -2860,9 +2862,9 @@ function toonAdapterStil(){
   document.getElementById('step2Sub').textContent='Zet de adapter aan of op pair, en verbind opnieuw. Een protocol kiezen helpt hier niet.';
   document.getElementById('networkList').innerHTML='';
   document.getElementById('connActions').innerHTML=
-    `<button class="mbtn p" id="btnAdapterOpnieuw" onclick="adapterOpnieuw()">🔌 Opnieuw verbinden</button>`+
+    `<button class="mbtn p" id="btnAdapterOpnieuw" onclick="adapterOpnieuw()">${_btIc('stekker')}Opnieuw verbinden</button>`+
     `<button class="mbtn s" onclick="adapterTochKiezen()">Toch zelf een protocol kiezen</button>`+
-    `<button class="mbtn s" onclick="resetToStep1()">↺ Terug</button>`;
+    `<button class="mbtn s" onclick="resetToStep1()">${_btIc('terug')}Terug</button>`;
 }
 function adapterTochKiezen(){
   discoveredNetworks = (typeof plProtocolLijst==='function') ? plProtocolLijst(null) : [];
@@ -2954,13 +2956,13 @@ function renderNetworkCards(){
 
   if(discoveredNetworks.length===0){
     list.innerHTML=`
-      <div style="text-align:center;padding:14px;font-size:13px;color:var(--rd)">
-        ⚠ Geen protocol gevonden.<br>
-        <small style="color:var(--tx3)">Controleer of contact aan staat en adapter goed zit.</small>
+      <div class="cv-geen">
+        Geen protocol gevonden.<br>
+        <small>Controleer of contact aan staat en adapter goed zit.</small>
       </div>`;
     document.getElementById('connActions').innerHTML=`
-      <button class="mbtn p" onclick="scanNetworks()">🔄 Opnieuw scannen</button>
-      <button class="mbtn s" onclick="resetToStep1()">↺ Terug</button>`;
+      <button class="mbtn p" onclick="scanNetworks()">${_btIc('ververs')}Opnieuw scannen</button>
+      <button class="mbtn s" onclick="resetToStep1()">${_btIc('terug')}Terug</button>`;
     return;
   }
 
@@ -2971,7 +2973,7 @@ function renderNetworkCards(){
     const hint=document.createElement('div');
     hint.id='protoContactHint';
     hint.className='proto-hint';
-    hint.innerHTML='<b>🔑 Waarschijnlijk staat het contact uit</b>'+
+    hint.innerHTML='<b>'+_btIc('sleuteltje')+'Waarschijnlijk staat het contact uit</b>'+
       '<span>Draai de sleutel op AAN (of druk op start zonder rem) — de motor hoeft niet te draaien. Tik daarna op Opnieuw scannen.</span>'+
       '<small>Lukt het dan nog niet, kies hieronder zelf een protocol.</small>';
     list.appendChild(hint);
@@ -2988,10 +2990,10 @@ function renderNetworkCards(){
     card.id='ncard-'+discoveredNetworks.indexOf(net);
     const badge=net.auto
       ? '<div class="network-badge nb-ok">Herkend</div>'
-      : '<div class="network-badge" style="background:var(--sur);color:var(--tx3)">Handmatig</div>';
+      : '<div class="network-badge">Handmatig</div>';
     card.innerHTML=`
-      <div class="network-icon">${net.icon}</div>
-      <div style="flex:1;min-width:0">
+      <span class="cv-rond"></span>
+      <div class="cv-kol">
         <div class="network-name">${net.name}</div>
         <div class="network-desc">${net.desc}</div>
       </div>
@@ -3016,7 +3018,7 @@ function renderNetworkCards(){
     // als één ononderscheiden rij kaarten lezen.
     if(net.handmatig && (i===0 || !zichtbaar[i-1].handmatig)){
       const kop=document.createElement('div');
-      kop.style.cssText='font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--tx3);margin:10px 0 2px';
+      kop.className='cv-kopje';
       kop.textContent=heeftAuto?'Of kies handmatig':'Beschikbare protocollen';
       list.appendChild(kop);
     }
@@ -3029,11 +3031,10 @@ function renderNetworkCards(){
     const kn=document.createElement('button');
     kn.type='button';
     kn.id='protoHandmatigBtn';
-    kn.className='mbtn s';
-    kn.style.cssText='width:100%;margin-top:9px';
+    kn.className='fc-klein cv-meer';
     kn.textContent=lijstOpen
-      ? '▲ Verberg de handmatige lijst'
-      : '⚙ Handmatig kiezen (' + handmatig.length + ' protocollen)';
+      ? 'Verberg de handmatige lijst'
+      : 'Handmatig kiezen (' + handmatig.length + ' protocollen)';
     kn.onclick=protoHandmatigToggle;
     list.appendChild(kn);
   }
@@ -3054,8 +3055,8 @@ function renderNetworkCards(){
 
 function updateNetworkBtn(net){
   const handmatig=net&&net.handmatig;
-  const kiesKnop=`<button class="mbtn ${_gedetecteerdProtocol?'p':'s'}" onclick="startDiscovery()">${handmatig?'⚙ Forceer':'✓ Gebruik'}: ${String(net.name||'').slice(0,28)}</button>`;
-  const scanKnop=`<button class="mbtn ${_gedetecteerdProtocol?'s':'p'}" onclick="scanNetworks()">🔄 Opnieuw scannen</button>`;
+  const kiesKnop=`<button class="mbtn ${_gedetecteerdProtocol?'p':'s'}" onclick="startDiscovery()">${_btIc(handmatig?'tandwiel':'vink')}${handmatig?'Forceer':'Gebruik'}: ${String(net.name||'').slice(0,28)}</button>`;
+  const scanKnop=`<button class="mbtn ${_gedetecteerdProtocol?'s':'p'}" onclick="scanNetworks()">${_btIc('ververs')}Opnieuw scannen</button>`;
   // Herkende de adapter niets, dan is opnieuw scannen (na het contact aanzetten)
   // vrijwel altijd het juiste vervolg en handmatig forceren de uitzondering.
   // Dan staat die knop dus vooraan, en niet andersom.
@@ -3072,11 +3073,11 @@ function resetToStep1(){
   document.getElementById('step2').style.display='none';
   document.getElementById('step3').style.display='none';
   document.getElementById('connActions').innerHTML=`
-    <button class="mbtn p" id="btnConnect">📡 Verbinden via Bluetooth</button>
-    <button class="mbtn s" id="btnDemo">▷ Simuleer verbinding</button>
-    <button class="mbtn s" data-pl="zonder" onclick="PLZonder.verder()">🚗 Zonder adapter</button>
-    <button class="mbtn s" data-pl="expertdeel" onclick="PLNav.expert('deel')">📡 Laat iemand meekijken</button>
-    <button class="mbtn s" data-pl="expertjoin" onclick="PLRemote.openExpert()">🔭 Meekijken met een sessie (voor de expert)</button>`;
+    <button class="mbtn p" id="btnConnect">${_btIc('stekker')}Verbinden via Bluetooth</button>
+    <button class="mbtn s" id="btnDemo">${_btIc('start')}Simuleer verbinding</button>
+    <button class="mbtn s" data-pl="zonder" onclick="PLZonder.verder()">${_btIc('auto')}Zonder adapter</button>
+    <button class="mbtn s" data-pl="expertdeel" onclick="PLNav.expert('deel')">${_btIc('zender')}Laat iemand meekijken</button>
+    <button class="mbtn s" data-pl="expertjoin" onclick="PLRemote.openExpert()">${_btIc('kijker')}Meekijken met een sessie (voor de expert)</button>`;
   // Scoped bedraden: er bestaat óók een #btnConnect/#btnDemo op de hub
   // (dubbele id) — getElementById pakt de eerste en liet deze knoppen dood.
   const _ca=document.getElementById('connActions');
@@ -3126,7 +3127,8 @@ async function startDiscovery(){
   const addProg=(icon,msg)=>{
     const el=document.createElement('div');
     el.className='step-prog';
-    el.innerHTML=`<span class="sp-icon">${icon}</span><span>${msg}</span>`;
+    el.dataset.s=icon==='vink'?'goed':icon==='info'?'let':'';
+    el.innerHTML=`<span class="sp-icon">${_btIc(icon)}</span><span>${msg}</span>`;
     prog.appendChild(el);
     prog.scrollTop=prog.scrollHeight;
   };
@@ -3136,27 +3138,27 @@ async function startDiscovery(){
   await sendCmd('ATSP'+protoId);
   await delay(200);
   _onthoudProtocol(protoId);   // herverbindpad kan hier straks op terugvallen
-  addProg('✅',`Protocol ingesteld: ${net.name}`);
+  addProg('vink',`Protocol ingesteld: ${net.name}`);
 
   // Koude poort (#388): meten wat deze auto en adapter aankunnen vóórdat er
   // ander verkeer de bus op gaat — ook vóór het VIN, dat zelf al een zwaar
   // verzoek is. Zie PLVerbind hierboven en PIDLANE-VERBINDPROFIEL.md.
   if(!demoMode){
-    addProg('📏','Verbinding inmeten...');
+    addProg('klok','Verbinding inmeten...');
     const _vp=await PLVerbind.koudePoort(protoId==='0' ? (_bekendProtocolId()||'0') : protoId);   // AUTO gekozen: het gevonden protocol
-    if(_vp) addProg('✅',`Ingemeten: ATST ${_vp.st.ms?_vp.st.ms+' ms':'standaard'}${_vp.groep?', groep '+_vp.groep.start:''}`);
+    if(_vp) addProg('vink',`Ingemeten: ATST ${_vp.st.ms?_vp.st.ms+' ms':'standaard'}${_vp.groep?', groep '+_vp.groep.start:''}`);
     // Eén keer per adapter: wat kan hij echt (#786)? Alleen als de auto net
     // antwoordde, anders keur je een slapende ECU. Mislukken houdt niets op.
     if(_vp && _vp.bron==='gemeten' && window.PLAdapterkeur){
-      addProg('🔎','Adapter keuren...');
+      addProg('loep','Adapter keuren...');
       const _ak=await PLAdapterkeur.bijVerbinden(_vp.protocol.bits);
-      if(_ak) addProg('✅',PLAdapterkeur.NIVEAU_TEKST[PLAdapterkeur.niveau(_ak)]);
+      if(_ak) addProg('vink',PLAdapterkeur.NIVEAU_TEKST[PLAdapterkeur.niveau(_ak)]);
     }
   }
 
   // VIN uitlezen
   _strook(function(S){ S.stap('protocol','ok'); S.stap('auto','bezig','VIN lezen'); });
-  addProg('🔍','VIN uitlezen...');
+  addProg('loep','VIN uitlezen...');
   const vinInfo=await tryReadVIN();
   if(vinInfo?.vin){
     try{ await PLVerbind.naVin(vinInfo.vin); }
@@ -3173,10 +3175,10 @@ async function startDiscovery(){
     catch(e){ btDiag('Kenteken '+_kentVin+' niet opgezocht bij de RDW: '+(e.message||e),'warn'); }
   }
   if(vinInfo?.vin){
-    addProg('✅',`VIN: ${vinInfo.vin}`);
-    if(vinInfo.merk) addProg('🚗',`${vinInfo.merk}${vinInfo.year?' '+vinInfo.year:''}`);
+    addProg('vink',`VIN: ${vinInfo.vin}`);
+    if(vinInfo.merk) addProg('auto',`${vinInfo.merk}${vinInfo.year?' '+vinInfo.year:''}`);
   } else {
-    addProg('⚠️','VIN niet beschikbaar (wordt overgeslagen)');
+    addProg('info','VIN niet beschikbaar (wordt overgeslagen)');
   }
 
   // ── PID DISCOVERY met fallback strategie ──
@@ -3191,7 +3193,7 @@ async function startDiscovery(){
   const knownVin = vinInfo?.vin && /^[A-HJ-NPR-Z0-9]{17}$/.test(vinInfo.vin);
   let usedProfile=false;
   if(knownVin && applyVinProfileIfKnown(vinInfo.vin)){
-    addProg('⚡',`Bekend voertuig — ${supportedPIDs.size} PIDs uit profiel (snelle start)`);
+    addProg('start',`Bekend voertuig — ${supportedPIDs.size} PIDs uit profiel (snelle start)`);
     usedProfile=true;
     // Het profiel wordt hier NIET blind vertrouwd. Zie profielTegenSteunbits()
     // in pidlane-rijsituatie.js: op 18-08 bleken 7 van de 62 PIDs in dit
@@ -3199,35 +3201,35 @@ async function startDiscovery(){
     // Vier verzoeken, dus de snelle start blijft snel.
     try{
       const weg=await profielTegenSteunbits();
-      if(weg) addProg('🧹',`${weg} sensoren verwijderd die deze auto niet ondersteunt`);
-      if(profielTegenSteunbits.erbij) addProg('➕',`${profielTegenSteunbits.erbij} sensoren aangevuld die het profiel miste`);
+      if(weg) addProg('schoon',`${weg} sensoren verwijderd die deze auto niet ondersteunt`);
+      if(profielTegenSteunbits.erbij) addProg('plus',`${profielTegenSteunbits.erbij} sensoren aangevuld die het profiel miste`);
     }catch(e){ btDiag('Steunbitcontrole overgeslagen: '+(e.message||e),'warn'); }
   } else {
-    addProg('🔍','PIDs ophalen (0100, 0120, 0140...)');
+    addProg('loep','PIDs ophalen (0100, 0120, 0140...)');
     // Stap 1: probeer discovery via bitmap methode. Een onleesbare bitmap
     // wordt herhaald en zo nodig per PID dichtgemeten (zie plLeesSteunbitmap).
     const _ds = await discoverPIDsBitmap();
     if(_ds && _ds.onleesbaar && _ds.onleesbaar.length)
-      addProg('🔁',`${_ds.onleesbaar.length} bitmap(s) onleesbaar — per sensor nagemeten, +${_ds.gemeten} PIDs`);
+      addProg('ververs',`${_ds.onleesbaar.length} bitmap(s) onleesbaar — per sensor nagemeten, +${_ds.gemeten} PIDs`);
 
     // Stap 2: als geen PIDs gevonden → probeer directe PID polling (fallback)
     if(supportedPIDs.size===0){
-      addProg('⚠️','Bitmap methode gaf 0 PIDs — directe poll fallback');
+      addProg('info','Bitmap methode gaf 0 PIDs — directe poll fallback');
       btDiag('PID bitmap leeg — directe poll proberen','warn');
       await discoverPIDsDirect();
     }
 
     // Stap 3: als nog steeds leeg → gebruik ingebouwde standaard set
     if(supportedPIDs.size===0){
-      addProg('⚠️','Geen PIDs via polling — standaard set laden');
+      addProg('info','Geen PIDs via polling — standaard set laden');
       btDiag('Geen PIDs gevonden — standaard set gebruiken','warn');
       loadDefaultPIDs();
     }
   }
 
-  addProg('✅',`${supportedPIDs.size} PIDs gevonden`);
+  addProg('vink',`${supportedPIDs.size} PIDs gevonden`);
   buildDiscoveredPIDList();
-  addProg('✅',`${discoveredPIDDefs.length} sensoren beschikbaar`);
+  addProg('vink',`${discoveredPIDDefs.length} sensoren beschikbaar`);
 
   // Voertuiggegevens (merk/model/brandstof/motor uit VIN+NHTSA) nu al vastleggen,
   // zódat de gezondheidsscan hieronder het brandstoftype kent en diesel/SCR- of
@@ -3245,8 +3247,8 @@ async function startDiscovery(){
   try{
     if(typeof brandstofPoort === 'function'){
       const bp = await brandstofPoort();
-      if(bp && bp.type && bp.type !== 'onbekend') addProg('⛽', `Brandstof: ${bp.type} (${bp.bron})`);
-      else addProg('⚠️', 'Brandstoftype onbekend — sommige sensoren zijn niet te filteren');
+      if(bp && bp.type && bp.type !== 'onbekend') addProg('brandstof', `Brandstof: ${bp.type} (${bp.bron})`);
+      else addProg('info', 'Brandstoftype onbekend — sommige sensoren zijn niet te filteren');
     }
   }catch(e){ btDiag('Brandstofpoort overgeslagen: '+(e.message||e), 'warn'); }
 
@@ -3297,11 +3299,11 @@ async function startDiscovery(){
   }
 
   if(_slaScanOver && typeof healthUitProfiel==='function' && healthUitProfiel(_ph)){
-    addProg('⚡','Gezondheidscheck overgeslagen — oordeel uit profiel');
+    addProg('start','Gezondheidscheck overgeslagen — oordeel uit profiel');
     // Wat het profiel afkeurde krijgt één herkansing: licht, alleen die PIDs.
     try{
       const _hk = (typeof plHerkansNodata==='function') ? await plHerkansNodata() : 0;
-      if(_hk){ _herkanst=_hk; addProg('🔁',`${_hk} sensoren antwoordden alsnog — weer kiesbaar`); }
+      if(_hk){ _herkanst=_hk; addProg('ververs',`${_hk} sensoren antwoordden alsnog — weer kiesbaar`); }
     }catch(e){ btDiag('Herkansing van afgekeurde sensoren overgeslagen: '+(e.message||e),'warn'); }
   } else {
     // ✕ in de pill breekt de scan af; de flow loopt daarna gewoon door.

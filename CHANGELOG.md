@@ -10,6 +10,215 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 32: Meer en Alle functies met het grote beeld
+ ═════════════════════════════════════════════════════
+   • Meer: de groep Account ligt op de avondweg
+   • Alle functies en de losse rubrieken: het wegbeeld bovenaan met de titel erop
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 31: oude stijlcode opgeruimd
+ ═════════════════════════════════════════════════════
+   • Ruim honderd ongebruikte stijlregels weg uit pidlane.css
+   • Zes tegenproeven wijzen weer naar de nieuwe code
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 30: de grafiek en de kaartjes onderin
+ ═════════════════════════════════════════════════════
+   • Grafiek: hoogstens drie grote banen, de waarde groot erboven
+   • De kaartjes voor een nieuwe versie en een beoordeling
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 29: banden, versnelling en scenario
+ ═════════════════════════════════════════════════════
+   • Banden met de auto als beeld, de versnellingsindicator met de versnelling in de ring, het testscenario voor de beheerder
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 28: op afstand meekijken
+ ═════════════════════════════════════════════════════
+   • Diagnose delen, het meekijkscherm van de klant, meekijken met een sessie en de expertwerkplek op een laptop
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 27: kosten, onderdeel en bevestigen
+ ═════════════════════════════════════════════════════
+   • Wat kost dit?, Welk onderdeel?, de kentekenvraag, de wekker en elk bevestigingsvenster
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 26: de beheervensters
+ ═════════════════════════════════════════════════════
+   • Wat draait er nu, logboek, adapter, waakronde, bulk-recorder en -analyse, mode 06, modulecommando's, meekijken met een klant
+   • Op een preview-adres begint een volscherm onder de oranje balk: kruisje en terugknop werken daar weer
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 25: zonder adapter, lampjes, inrichten en afsluiten
+ ═════════════════════════════════════════════════════
+   • Kenteken-check, foutcode, klachtenwijzer, winterprofiel en de andere vellen zonder adapter in één nieuw vel
+   • Lampjesgids: het lampje zelf staat groot in de ring, in zijn eigen kleur
+   • Setup-wizard: de ring toont de stap; Afsluiten: de ring toont de gereden kilometers
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 24: privacy, voertuigoverzicht en de kleine vensters
+ ═════════════════════════════════════════════════════
+   • Privacy, rijsituatie, voertuigoverzicht, simuleren, bugmelding, opslaan, brandstofvraag en meldingen onderaan
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 23: handleiding en uitleg bij knoppen
+ ═════════════════════════════════════════════════════
+   • Inhoud als rustige lijst met lijniconen, het zoekveld blijft bovenaan staan, stappen als een lijn met cijfers
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 22: Mijn voorkeuren
+ ═════════════════════════════════════════════════════
+   • "Op dit toestel" als rustige regels met schakelaars, de standaarden voor je account als keuzebalken
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 21: volledig onderzoek
+ ═════════════════════════════════════════════════════
+   • De ring telt de stappen, loopt vol tijdens een meting en draagt aan het eind de conclusie
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 20: accu en laadsysteem
+ ═════════════════════════════════════════════════════
+   • De ring toont op elke tab de accuspanning van nu, in de kleur van het oordeel
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 19: vragen vooraf, automatische bevindingen en AI-uitleg
+ ═════════════════════════════════════════════════════
+   • Drie vellen onderaan zijn volle schermen met de ring; antwoorden breken af naar een nieuwe regel bij grote letters
+   • Voor de analyse heeft nu een zichtbaar kruisje (annuleren), voorheen kon dat alleen naast het vel tikken
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 18: het verzamelscherm vóór elke AI-analyse
+ ═════════════════════════════════════════════════════
+   • De ring loopt vol tijdens het meten en telt daarna de waarden die opvallen
+   • Knoppen staan bovenaan, de sensoren met hun lijntje eronder
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 17: Rit-monitorvenster, diepe storingsanalyse en PID-recorder
+ ═════════════════════════════════════════════════════
+   • Rit-monitor: de ring telt de meldingen, in de kleur van de ergste
+   • Diepe analyse: de ring wijst aan bij welke vraag je bent; daarna het oordeel met één knop naar het rapport
+   • PID-recorder: opnemen bovenaan, de sensorlijst eronder
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 16: AI-Monteur, Foutcodes, Brandstof en de AI-uitslag
+ ═════════════════════════════════════════════════════
+   • AI-Monteur: drie stappen onder elkaar; de uitslag is een ring die telt hoeveel sensoren afwijken
+   • Foutcodes en Brandstof: de ring telt de codes en de sensoren binnen hun referentie
+   • De AI-uitslag: het oordeel als ring, met één knop naar het rapport
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 15: Brede controle en Sensoren controleren
+ ═════════════════════════════════════════════════════
+   • Brede controle: de ring telt hoeveel systemen goed zijn, in de kleur van het ergste; per systeem een regel die open kan
+   • Sensoren controleren: de ring telt mee tijdens de rit en toont na afloop wat groen is
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 14: de koop- en verkoopcheck
+ ═════════════════════════════════════════════════════
+   • Vijf genummerde stappen onder de ring op de weg; aankoop, inkoop, verkoop, lease en occasion delen dezelfde opmaak
+   • RDW-gegevens als leesbare regels, met kleur alleen waar het iets betekent: APK, tellerstand, terugroepactie
+   • Tellercontrole, terugroepacties, uitslag en aankooprapport in dezelfde stijl
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 13: de rit-analyse en de keuzevensters
+ ═════════════════════════════════════════════════════
+   • Rit-analyse: de tijd in een grote ring op de weg, één boog per fase, groen of oranje na de analyse
+   • Keuze van fases, proefrit, koop/verkoop, ritrapport en de 1-euro bandentest in dezelfde stijl
+   • De kaart met beschikbare sensoren volgt mee, overal waar hij staat
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 12: het verbinden zelf
+ ═════════════════════════════════════════════════════
+   • Tijdens het verbinden: de ring op de weg loopt per stap vol, in plaats van een leeg scherm
+   • Daarna een smalle strook in dezelfde stijl; het kenteken in een geel veld
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 11: de checkpagina's en Diensten
+ ═════════════════════════════════════════════════════
+   • Onderhoud, Accu, Klaar voor vertrek, Wintercheck en Diensten: één heel scherm met de uitslag in de ring
+   • Wintercheck: de ring loopt vol met de temperatuur van het koelwater tot de motor warm is
+   • De bovenbalk van Live lag over het kruisje van deze pagina's; hij wijkt nu
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 10: Mijn tokens en de accountvensters
+ ═════════════════════════════════════════════════════
+   • Mijn tokens: je saldo staat in de ring op de weg, oranje als het bijna op is en rood als het op is
+   • Wat kost deze analyse: de prijs in de ring, met in de rand waar die kosten in zitten
+   • Activatiecode, kopen, trakteren, resetten, verwijderen en Nodig een vriend uit volgen dezelfde stijl
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 9: aanmelden en wachtwoord vergeten
+ ═════════════════════════════════════════════════════
+   • Gratis account, het akkoord, wachtwoord vergeten, nieuw wachtwoord en e-mail bevestigen zijn hele schermen met de ring op de weg
+   • De ring toont de stand: draaien tijdens het versturen, groen als het gelukt is, oranje of rood bij een melding
+   • De naam van een veld blijft staan terwijl je typt; de teksten en de vinkjes zijn gelijk gebleven
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 8: het verbindscherm
+ ═════════════════════════════════════════════════════
+   • Een heel scherm met een ring op de weg die de stand toont: draaien tijdens het zoeken, groen bij een vondst, oranje als jij iets moet doen
+   • De adapterkeuze zijn vier rustige regels; het kentekenveld is een gele plaat; protocollen kies je met een rondje
+   • Verbindingsdetails, foutmelding en uitleg per adapter volgen dezelfde stijl, met lijniconen
+   • De volgorde van de stappen en het verbinden zelf zijn gelijk gebleven
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 7: Mijn voertuigen
+ ═════════════════════════════════════════════════════
+   • Een heel scherm met je auto op de weg; zonder foto een ring in de kleur van de status
+   • De tabbladen staan in drie gelijke kolommen, bij grote letters in twee; niets schuift meer zijwaarts
+   • Conditie, tankbeurten, sensoren, RR en het profiel volgen dezelfde stijl, met lijniconen in plaats van emoji
+   • Alle teksten, metingen en bewaarde gegevens zijn gelijk gebleven
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 6: Rapporten
+ ═════════════════════════════════════════════════════
+   • Rapporten is een heel scherm met het aantal in de ring; aanvragen is de grote knop, elk rapport een rustige regel
+   • Een AI-rapport opent met het oordeel als ring in kleur; delen en downloaden blijven onderaan in beeld
+   • Alle stuurapparaten heeft hetzelfde scherm: de ring draait tijdens het lezen
+   • Een keuze maken of een rapport wissen zet de lijst niet meer terug naar boven
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 5: Check mijn auto
+ ═════════════════════════════════════════════════════
+   • Een heel scherm met het oordeel als ring op de weg: groen met vink, oranje of rood met waarschuwing; tijdens het uitlezen draait hij
+   • Eén volle knop voor de volgende stap, de rest als regels; details voor de monteur zijn één rustig vlak
+   • Teksten, volgorde van de codes, wispoort en aftellen zijn gelijk gebleven
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 4: onderbalk, menu Meer en Alle functies
+ ═════════════════════════════════════════════════════
+   • De onderbalk zweeft nu op elk scherm, ook in Live. Liggend is hij even hoog als eerst, met het woord naast het icoon
+   • Meer: per groep een vlak met ronde knoppen en lijniconen, in plaats van een lange lijst; dezelfde regels, namen en volgorde. Past met grote letters op één scherm. Is er een nieuwe versie, dan wordt die regel groen
+   • Alle functies: vijf groepen met regels en ronde lijniconen; wat aanbevolen is heeft een helder blauwe knop. Teksten, sterren en volgorde zijn gelijk. Het venster Favorieten is mee om
+   • De opmaak en foto's van de oude deuren, tegels en kaarten zijn weg: pidlane.css is 55 kB kleiner
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 3: een echte weg achter intro, inloggen en Home
+ ═════════════════════════════════════════════════════
+   • Het getekende landschap (bergen en zon) is weg; ervoor in de plaats een snelweg in de avond met lichtsporen, berekend met ontwerp/scene.py (drie beelden, samen 136 kB)
+   • Home: de auto staat groot op het asfalt met een schaduw eronder; zonder foto zie je de weg zelf in plaats van een getekende auto. De tegels staan op een rustig donker vlak
+   • Meldingen zijn gewone tegels; alleen het icoon en het cijfer krijgen kleur, geen bruin of rood vlak meer
+   • Intro: een donkere weg waar de lichtsporen naar de horizon schieten, met het logo erboven. Even lang als eerst
+   • De witte studiovloer is uit de autofoto van de CX-5 gehaald
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 2: intro en inloggen in de stijl Glas
+ ═════════════════════════════════════════════════════
+   • Intro: hetzelfde landschap als Home, je rijdt de weg op naar het logo. Even lang als eerst (3 seconden), één tik slaat hem nog steeds over, en geen WebGL meer nodig
+   • Inloggen: groter, rustiger en leesbaar met 25% grotere tekst; dezelfde knoppen, teksten en volgorde
+   • Een foutmelding bij het inloggen staat nu op een rood vlak in plaats van als kleine rode tekst
+   • De oude opmaak van intro en inloggen is uit pidlane.css; het verbindscherm houdt de neontunnel tot het aan de beurt is
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 1: het startscherm in de stijl Glas
+ ═════════════════════════════════════════════════════
+   • Home: je auto groot in een landschap, koelwater en spanning in één oogopslag, kleur alleen als er iets is, lijniconen in plaats van emoji
+   • Zonder foto staat er een getekende auto; een eigen foto vult het hele beeld
+   • De onderbalk zweeft op Home; op de andere schermen is hij nog de oude
+   • Nieuw bestand pidlane-stijl.css: de enige plek voor kleuren, maten en onderdelen. test-stijl.js keurt een losse kleur in een omgezet scherm af
+   • Teksten, metingen en werking zijn gelijk gebleven
+
+ ═════════════════════════════════════════════════════
  24-12-2026 — Drie plekken die op een niet-bestaande naam klapten
  ═════════════════════════════════════════════════════
    • Meekijken: de kop zegt weer om welke auto het gaat (merk en model) in plaats van altijd "voertuig onbekend"

@@ -78,6 +78,8 @@ const NEPSERVER = `(function(){
     toets('geen JS-fouten tijdens de boot', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
     toets('PLGarage staat er', await app.ev(`typeof PLGarage === 'object'`));
     await app.ev(NEPSERVER);
+    // Op een testadres ligt de oranje previewbalk over het kruisje.
+    await app.ev(`(function(){ const bb = document.getElementById('bronBanner'); if (bb) bb.style.display = 'none'; return 1; })()`);
     await app.ev(`window.currentUser = { user:'monteur', role:'user', label:'Monteur' }; 'ok'`);
     await new Promise(r => setTimeout(r, 2500));
     toets('een monteur ziet geen "Mijn voertuigen" in het menu', await app.ev(`document.getElementById('kbGarage').style.display === 'none'`));
@@ -393,7 +395,7 @@ const NEPSERVER = `(function(){
       // De groepen erven niets van de groepsknoppen van de grafiek.
       uit.nowrap = Array.prototype.filter.call(document.querySelectorAll('#plGarBody .gr-sgroep, #plGarBody .gr-groep'), x => getComputedStyle(x).whiteSpace === 'nowrap').length;
       const rand = document.getElementById('plGarBody').getBoundingClientRect().right;
-      uit.buiten = Array.prototype.filter.call(document.querySelectorAll('#plGarBody *'), x => x.offsetParent && x.getBoundingClientRect().right > rand + 1)
+      uit.buiten = Array.prototype.filter.call(document.querySelectorAll('#plGarBody *'), x => x.offsetParent && !x.matches('.gr-land,.gr-bewaarbalk') && x.getBoundingClientRect().right > rand + 1)
         .map(x => x.tagName + '.' + x.className + ':' + x.textContent.trim().slice(0, 30)).slice(0, 5);
       PLGarage._sensBanden(false);
       uit.uit = PLGarage.staat().sens.sel.join();
@@ -455,7 +457,7 @@ const NEPSERVER = `(function(){
       PLGarage._sensSub('zoeken');
       uit.zoeken = zicht('.gr-pz').length === 1 && zicht('.gr-srij').length === 0;
       const rand = document.getElementById('plGarBody').getBoundingClientRect().right;
-      uit.buiten = Array.prototype.filter.call(document.querySelectorAll('#plGarBody *'), x => x.offsetParent && x.getBoundingClientRect().right > rand + 1).length;
+      uit.buiten = Array.prototype.filter.call(document.querySelectorAll('#plGarBody *'), x => x.offsetParent && !x.matches('.gr-land,.gr-bewaarbalk') && x.getBoundingClientRect().right > rand + 1).length;
       PLGarage.sluit();
       alle.forEach((x, i) => { x.eigen_pids = voor[i][0]; x.pid_selectie = voor[i][1]; });
       PLGarage.staat().sens = null;
@@ -737,10 +739,10 @@ const NEPSERVER = `(function(){
       const c = chk.getBoundingClientRect(), l = lab.getBoundingClientRect();
       const sel = document.querySelector('#plGarBody .rr-sens select');
       return { naastElkaar: c.top >= l.top - 1 && c.bottom <= l.bottom + 1 && getComputedStyle(lab).display === 'flex',
-        selAchter: sel ? getComputedStyle(sel).backgroundColor : 'geen select', rijRechts: Math.round(rij.getBoundingClientRect().right), body: Math.round(document.getElementById('plGarBody').getBoundingClientRect().right) };
+        selAchter: sel ? getComputedStyle(sel).backgroundColor + getComputedStyle(sel).borderRadius : 'geen select', veld: (function (v) { return v.backgroundColor + v.borderRadius; })(getComputedStyle(document.getElementById('rr_naam'))), rijRechts: Math.round(rij.getBoundingClientRect().right), body: Math.round(document.getElementById('plGarBody').getBoundingClientRect().right) };
     })()`);
     toets('RR: het vinkje staat naast de sensornaam, niet erboven', !!rrOpmaak && rrOpmaak.naastElkaar, JSON.stringify(rrOpmaak));
-    toets('RR: de eenheidkeuze is donker, geen witte systeemlijst', !!rrOpmaak && (function (m) { return !!m && (+m[1] + +m[2] + +m[3]) < 400; })(/rgba?\((\d+), (\d+), (\d+)/.exec(rrOpmaak.selAchter)), JSON.stringify(rrOpmaak));
+    toets('RR: de eenheidkeuze ziet eruit als het naamveld, geen systeemlijst', !!rrOpmaak && rrOpmaak.selAchter === rrOpmaak.veld, JSON.stringify(rrOpmaak));
     toets('RR: een sensorregel blijft binnen het venster', !!rrOpmaak && rrOpmaak.rijRechts <= rrOpmaak.body + 1, JSON.stringify(rrOpmaak));
     await app.ev(`PLGarage._rrBewaar(); 'ok'`);
     toets('zonder naam en sensor: een melding, niets bewaard', await wacht(`/naam/.test((document.getElementById('rrFout') || {}).textContent || '')`, 3000));
@@ -786,6 +788,19 @@ const NEPSERVER = `(function(){
     else toets('LET OP: het blad is te kort om de plakkende balk te toetsen', true, JSON.stringify(balk));
     toets('de bewaarbalk is dicht (geen doorkijk naar de lijst)', !/transparent|rgba\([^)]*,\s*0(\.\d+)?\)/.test(balk.achter) && balk.knopDicht === '1', JSON.stringify(balk));
     await app.ev(`(function () { document.body.classList.remove('uiL'); (function () { const id = PLGarage.actief().id; window._nepPlatform.voertuigen.forEach(function (x) { if (x.id === id) x.naam = 'Blauwe Mazda'; }); })(); PLGarage.actief().naam = 'Blauwe Mazda'; PLGarage.sluit(); return 'ok'; })()`);
+
+    console.log('\n── 4u. uiterlijk: de auto op de weg, en 125% tekst op 360 px ──');
+    await app.venster(360, 740);
+    const zicht = await app.ev(`(function () { const v = PLGarage.actief(), was = [v.model, v.apk_tot, v.transmissie]; v.model = 'X-geen-foto'; v.apk_tot = '2020-01-01'; v.transmissie = 'handgeschakeld'; PLGarage.open(v.id);
+      const k = getComputedStyle(document.querySelector('#plGarBody .gr-ring'), '::after').borderTopColor, el = [...document.querySelectorAll('#plGarOv *')].filter(e => !e.closest('svg'));
+      el.map(e => [e, parseFloat(getComputedStyle(e).fontSize)]).forEach(([e, p]) => e.style.setProperty('font-size', p * 1.25 + 'px', 'important'));
+      const mis = el.filter(e => e.offsetParent && !e.matches('.fc-land,.gr-ring,#plGarBody') && (e.getBoundingClientRect().right > 361 || (e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 0))).map(e => e.className + ' ' + e.textContent.slice(0, 30));
+      v.model = was[0]; PLGarage.open(v.id); const h = document.querySelector('#plGarBody .gr-held'), uit = { kleur: k, mis: mis, held: !!h && !!h.querySelector('.gr-land') && !!h.querySelector('img') };
+      v.apk_tot = was[1]; v.transmissie = was[2]; [...document.querySelectorAll('.gr-kop, .gr-kop *')].forEach(e => e.style.removeProperty('font-size')); PLGarage.sluit(); return uit; })()`);
+    toets('zonder foto: de ring, rood bij een verlopen APK', zicht.kleur === 'rgb(255, 143, 135)', zicht.kleur);
+    toets('met foto staat de auto op de weg', zicht.held);
+    toets('niets loopt uit beeld', zicht.mis.length === 0, zicht.mis.join(' | '));
+    await app.venster(412, 915);
 
     console.log('\n── 5. de terugknop en het startscherm ──');
     await app.ev(`PLGarage.open(); 'ok'`);

@@ -84,7 +84,7 @@
     'motor-uit': '#39424f',
     'pauze'    : '#8a6f3d',
     'hervat'   : '#8a6f3d',
-    'onbekend' : '#2b3442'
+    'onbekend' : 'var(--g-veld)'
   };
   var SEGNAAM = {
     'rijden': 'rijden', 'klim': 'klim / zwaar trekken', 'stil': 'stilstand',
@@ -397,61 +397,48 @@
     var st = document.createElement('style');
     st.id = 'blvStijl';
     st.textContent = [
-      '#blvOv{display:none;position:fixed;inset:0;z-index:var(--z-modal-hoog,9800);',
-        'background:rgba(4,8,14,.88);align-items:flex-start;justify-content:center;',
-        'padding:14px;overflow:auto;font-family:var(--f,system-ui,sans-serif)}',
-      '.blv-paneel{width:100%;max-width:720px;background:var(--sur,#151b24);',
-        'border:1.5px solid var(--bd,#26303b);border-radius:16px;padding:18px;',
-        'color:var(--tx,#e6e9ef);margin:auto}',
-      '.blv-kop{display:flex;align-items:center;gap:9px;margin-bottom:3px}',
-      '.blv-kop b{font-size:16px}',
-      '.blv-x{background:none;border:0;color:var(--tx,#e6e9ef);font-size:22px;cursor:pointer;line-height:1}',
-      '.blv-uitleg{font-size:12.5px;line-height:1.6;opacity:.8;margin:8px 0 14px}',
-      '.blv-sec{margin:18px 0 0}',
-      '.blv-sectitel{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;',
-        'color:var(--tx3,#8b95a6);margin-bottom:8px}',
+      '.blv-uitleg{font-size:14px;line-height:1.6;opacity:.8;margin:8px 0 14px}',
+      '.blv-sec{margin:0 0 12px;padding:16px 14px;border-radius:var(--g-h3);background:var(--g-glas)}',
+      '.blv-sectitel{font-size:18px;font-weight:700;',
+        'color:var(--tx);margin-bottom:8px}',
       '.blv-knoprij{display:flex;gap:8px;flex-wrap:wrap}',
-      '.blv-btn{flex:1;min-width:128px;padding:11px;border-radius:10px;border:1px solid var(--bd,#26303b);',
-        'background:var(--sur2,#0e1420);color:var(--tx,#e6e9ef);font-weight:700;font-size:13px;',
+      '.blv-btn{flex:1;min-width:128px;min-height:52px;padding:11px;border-radius:var(--g-h2);border:0;',
+        'background:var(--sur2);color:var(--tx);font-weight:700;font-size:14px;',
         'cursor:pointer;font-family:inherit}',
-      '.blv-btn:hover{border-color:#3d9be9}',
-      '.blv-btn.pri{border:0;background:linear-gradient(135deg,#0e9f6e,#1a6fff);color:#fff;font-weight:800}',
+      '.blv-btn.pri{border:0;background:var(--g-hoofd);color:var(--g-ophoofd);flex-basis:100%}',
       '.blv-sesrij{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}',
-      '.blv-ses{font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:8px;cursor:pointer;',
-        'border:1px solid var(--bd,#26303b);background:var(--sur2,#0e1420);color:var(--tx2,#aab4c2);font-family:inherit}',
-      '.blv-ses.op{border-color:#3d9be9;color:#7cc0f5}',
+      '.blv-ses{font-size:12.5px;font-weight:700;padding:10px 14px;min-height:44px;border-radius:99px;cursor:pointer;',
+        'border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-family:inherit}',
+      '.blv-ses.op{background:var(--g-accent);border-color:transparent;color:var(--g-opaccent)}',
       '.blv-cijfers{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}',
-      '.blv-tegel{background:var(--sur2,#0e1420);border:1px solid var(--bd,#26303b);border-radius:11px;padding:10px 12px}',
+      '.blv-tegel{padding:4px 0}',
       '.blv-tegel-n{font-size:20px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}',
-      '.blv-tegel-l{font-size:10.5px;opacity:.66;margin-top:2px;line-height:1.35}',
-      '.blv-tijdbalk{display:flex;height:16px;border-radius:8px;overflow:hidden;background:#2b3442;margin-bottom:7px}',
+      '.blv-tegel-l{font-size:12.5px;opacity:.66;margin-top:2px;line-height:1.35}',
+      '.blv-tijdbalk{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--g-veld);margin-bottom:7px}',
       '.blv-tijdbalk span{display:block;height:100%}',
-      '.blv-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;opacity:.82}',
+      '.blv-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;opacity:.82}',
       '.blv-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}',
-      '.blv-bev{border-radius:11px;padding:9px 12px;margin-bottom:7px;border:1px solid}',
-      '.blv-bev.ok{background:rgba(79,156,90,.08);border-color:rgba(79,156,90,.3)}',
-      '.blv-bev.let{background:rgba(224,151,47,.09);border-color:rgba(224,151,47,.34)}',
-      '.blv-bev.info{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.1)}',
-      '.blv-bev b{font-size:12.5px;display:block;margin-bottom:2px}',
-      '.blv-bev.ok b{color:#6cc47c}.blv-bev.let b{color:#e8ab52}.blv-bev.info b{color:var(--tx,#e6e9ef)}',
-      '.blv-bev-t{font-size:12px;line-height:1.6;opacity:.86}',
-      '.blv-graf{background:var(--sur2,#0e1420);border:1px solid var(--bd,#26303b);border-radius:11px;',
-        'padding:10px 12px;margin-bottom:8px}',
-      '.blv-graf-k{display:flex;align-items:baseline;gap:8px;font-size:12px;margin-bottom:4px}',
-      '.blv-graf-k b{font-size:12.5px}',
-      '.blv-graf-k span{opacity:.62;font-size:11px;font-variant-numeric:tabular-nums;margin-left:auto}',
+      '.blv-bev{padding:10px 0;border-top:1px solid var(--bd)}',
+      '.blv-bev b{font-size:14px;display:block;margin-bottom:2px}',
+      '.blv-bev.ok b{color:var(--g-goed)}.blv-bev.let b{color:var(--g-let)}.blv-bev.info b{color:var(--tx)}',
+      '.blv-bev-t{font-size:14px;line-height:1.6;opacity:.86}',
+      '.blv-graf{',
+        'padding:10px 0;border-top:1px solid var(--bd)}',
+      '.blv-graf-k{display:flex;align-items:baseline;gap:8px;font-size:14px;margin-bottom:4px}',
+      '.blv-graf-k b{font-size:14px}',
+      '.blv-graf-k span{opacity:.62;font-size:12.5px;font-variant-numeric:tabular-nums;margin-left:auto}',
       '.blv-spark{width:100%;height:62px;display:block}',
-      '.blv-geen{font-size:11px;opacity:.55;padding:14px 0}',
+      '.blv-geen{font-size:12.5px;opacity:.55;padding:14px 0}',
       '.blv-prij{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;',
-        'border-bottom:1px solid rgba(255,255,255,.055);font-size:12px}',
+        'border-bottom:1px solid rgba(255,255,255,.055);font-size:14px}',
       '.blv-prij:last-child{border-bottom:0}',
       '.blv-prij b{font-weight:700}',
       '.blv-prij-v{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-weight:700}',
-      '.blv-prij-m{grid-column:1/-1;font-size:10.5px;opacity:.6;font-variant-numeric:tabular-nums}',
+      '.blv-prij-m{grid-column:1/-1;font-size:12.5px;opacity:.6;font-variant-numeric:tabular-nums}',
       '.blv-dek{height:3px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:3px;overflow:hidden}',
-      '.blv-dek span{display:block;height:100%;background:#3d9be9}',
-      '.blv-leeg{font-size:12px;opacity:.6;padding:16px 2px;line-height:1.65}',
-      '@media(max-width:420px){.blv-paneel{padding:14px}}'
+      '.blv-dek span{display:block;height:100%;background:var(--g-schijfink)}',
+      '.blv-leeg{font-size:14px;opacity:.6;padding:16px 2px;line-height:1.65}',
+      ''
     ].join('');
     document.head.appendChild(st);
   }
@@ -460,14 +447,10 @@
     stijl();
     var o = document.createElement('div');
     o.id = 'blvOv';
+    PLCheck.ov(o).classList.add('plc-boven', 'pl-brug');
     o.innerHTML =
-      '<div class="blv-paneel">' +
-        '<div class="blv-kop">' +
-          '<span style="font-size:19px">📈</span>' +
-          '<b>Bulk-analyse</b>' +
-          '<span style="flex:1"></span>' +
-          '<button class="blv-x" id="blvX" aria-label="Sluiten">×</button>' +
-        '</div>' +
+      PLCheck.pagina(PLCheck.kop({ ic: 'grafiek', titel: 'Bulk-analyse', sluit: 'PLBulkUI.sluit()' }) +
+        '<div class="fc-blok">' +
         '<div class="blv-uitleg">' +
           'De bulk-recorder legt tijdens het rijden elke seconde een momentopname weg — passief, ' +
           'zonder de OBD-bus aan te raken. Dit scherm leest die opname terug en vertelt wat erin staat: ' +
@@ -475,16 +458,13 @@
           'gemeten; bedienen doe je in het recorder-venster.' +
         '</div>' +
         '<div class="blv-knoprij" style="margin-bottom:4px">' +
-          '<button class="blv-btn pri" id="blvVerv">↻ Opnieuw inlezen</button>' +
-          '<button class="blv-btn" id="blvRec">⏺ Recorder bedienen</button>' +
-          '<button class="blv-btn" id="blvExp">⤓ Exporteer NDJSON</button>' +
-        '</div>' +
-        '<div id="blvBody"><div class="blv-leeg">Inlezen…</div></div>' +
-      '</div>';
+          '<button class="blv-btn pri" id="blvVerv">Opnieuw inlezen</button>' +
+          '<button class="blv-btn" id="blvRec">Recorder bedienen</button>' +
+          '<button class="blv-btn" id="blvExp">Exporteer NDJSON</button>' +
+        '</div></div>' +
+        '<div id="blvBody"><div class="blv-leeg">Inlezen…</div></div>');
     document.body.appendChild(o);
 
-    el('blvX').addEventListener('click', sluit);
-    o.addEventListener('click', function (e) { if (e.target === o) sluit(); });
     el('blvVerv').addEventListener('click', function () { laad(true); });
     el('blvRec').addEventListener('click', function () {
       try { if (window.PLBulk && PLBulk.open) { sluit(); PLBulk.open(); } }
@@ -615,7 +595,7 @@
         var dek = Math.min(100, p.n / a.regels * 100);
         return '<div class="blv-prij">' +
           '<div><b>' + esc(naam(pid)) + '</b></div>' +
-          '<div class="blv-prij-v">' + esc(n1(p.som / p.n)) + ' <span style="font-size:10px;opacity:.6">' +
+          '<div class="blv-prij-v">' + esc(n1(p.som / p.n)) + ' <span style="font-size:12.5px;opacity:.6">' +
             esc(eenheid(pid)) + '</span></div>' +
           '<div class="blv-prij-m">' + esc(n1(p.min)) + ' – ' + esc(n1(p.max)) +
             ' · ' + p.n.toLocaleString('nl-NL') + ' metingen · ' + Math.round(dek) + '% dekking' +

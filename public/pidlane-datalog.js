@@ -152,7 +152,7 @@ function checkStability(pid,val){
           : `✅ Data stabiel (${stabielN}/${act.length} PIDs) — AI analyse beschikbaar`,'ok');
         logToSheets('info','Data stabiel',{pidCount:activePIDs.size,stabiel:stabielN,timeout:timedOut});
         const c=document.getElementById('aiContent');
-        if(c&&c.querySelector('.ai-ph')) c.innerHTML=`<div class="ai-ph"><div class="pi">✅</div><p>Data stabiel en gevalideerd.<br><br>Druk op <strong>📊 AI Datalog</strong> voor een diepgaande analyse op basis van 20 seconden meting.<br>Of gebruik <strong>Snelle AI analyse</strong> voor directe momentopname.</p></div>`;
+        if(c&&c.querySelector('.ai-ph')) c.innerHTML='<div class="ai-ph">'+PLCheck.uitslag({ic:'vink', soort:'groen', tekst:'Data stabiel en gevalideerd.<br><br>Druk op <strong>AI Datalog</strong> voor een diepgaande analyse op basis van 20 seconden meting.<br>Of gebruik <strong>Snelle AI analyse</strong> voor directe momentopname.'})+'</div>';
       }
     }
   }
@@ -318,7 +318,7 @@ function saveApiKey(){
   let val=document.getElementById('apiKeyInput').value.trim();
   if(val==='••••••••••••••••') val=window.anthropicKey;
   if(val&&!val.startsWith('sk-ant-')){
-    document.getElementById('apiStatus').innerHTML='<span style="color:var(--rd)">⚠ Moet beginnen met sk-ant-</span>';
+    document.getElementById('apiStatus').innerHTML='<span class="fc-rood">Moet beginnen met sk-ant-</span>';
     return;
   }
   window.anthropicKey=val;
@@ -342,7 +342,7 @@ function openApiDialog(){
   }
   const hasKey=window.anthropicKey?.startsWith('sk-ant-');
   document.getElementById('apiKeyInput').value=hasKey?'••••••••••••••••':'';
-  document.getElementById('apiStatus').innerHTML=hasKey?'<span style="color:var(--gn)">✅ Key actief</span>':'<span style="color:var(--or)">Geen key</span>';
+  document.getElementById('apiStatus').innerHTML=hasKey?'<span class="fc-ok">Key actief</span>':'<span class="fc-let">Geen key</span>';
   document.getElementById('apiDialog').classList.add('open');
 }
 function closeApiDialog(){document.getElementById('apiDialog').classList.remove('open');}
@@ -355,18 +355,18 @@ function closeApiDialog(){document.getElementById('apiDialog').classList.remove(
 function aiUitlegHtml(st){
   const saldo = st.saldo===null ? 'Je saldo is nog niet bekend; het komt mee met je eerste AI-vraag.'
     : 'Je saldo nu: <b>'+String(st.saldo).replace(/[^0-9.,-]/g,'')+' tokens</b>.';
-  return '<div class="ai-sheet" style="max-width:520px">'+
-    '<div class="ai-sheet-h"><b>🤖 AI-uitleg</b><button class="ai-sheet-x" id="plAiUitlegX" aria-label="Sluiten">✕</button></div>'+
-    '<div class="ai-sheet-b pl-aiu">'+
-      '<p class="pl-aiu-stand"><span class="tdot '+(st.ok?'g':'r')+'"></span>'+(st.ok?'De AI is bereikbaar.':'De AI is nu niet bereikbaar. Probeer het later opnieuw.')+'</p>'+
-      '<h4>Wat de AI doet</h4>'+
+  return PLCheck.pagina(
+    PLCheck.kop({ ic:'chip', soort:st.ok?'groen':'rood', titel:'AI-uitleg', sluit:'plAiUitlegDicht()',
+      tekst:(st.ok?'De AI is bereikbaar.':'De AI is nu niet bereikbaar. Probeer het later opnieuw.')+' '+saldo })+
+    '<button type="button" class="fc-k hoofd" id="plAiUitlegTokens">Tokens aanvragen</button>'+
+    '<div class="pl-aiu">'+
+      '<h3 class="fc-nu">Wat de AI doet</h3>'+
       '<p>De AI legt in gewone taal uit wat de app gemeten heeft: foutcodes, live waarden, een rit of een opname. Hij meet zelf niets en kijkt niet in je auto — hij ziet alleen wat de app hem meestuurt. Wat er niet in de meting zit, kan hij ook niet beoordelen.</p>'+
-      '<h4>Tokens zijn beperkt</h4>'+
+      '<h3 class="fc-nu">Tokens zijn beperkt</h3>'+
       '<p>Elke AI-analyse kost tokens; hoeveel hangt af van hoeveel data er meegaat. Vóór je verstuurt zie je een schatting, en je betaalt wat er werkelijk gebruikt is. Een fout aan de kant van de AI kost niets. Bij een nieuw account krijg je eenmalig een proeftegoed. Is je saldo op, dan werkt de AI-uitleg niet tot je bijvult; meten, foutcodes lezen en de rest van de app werken gewoon door.</p>'+
-      '<p>'+saldo+'</p>'+
-      '<h4>Tokens aanvragen</h4>'+
-      '<p>Tik op <b>Tokens aanvragen</b>. Je krijgt een mail die al is ingevuld met je account; je ontvangt een activatiecode terug, meestal binnen een dag. Die code vul je in bij <b>⚡ Tokens</b> en hij wordt op je account bijgeschreven. Log daarvoor eerst in, anders raakt de code niet aan je account.</p>'+
-      '<h4>Verspil geen tokens aan onvolledige data</h4>'+
+      '<h3 class="fc-nu">Tokens aanvragen</h3>'+
+      '<p>Tik op <b>Tokens aanvragen</b>. Je krijgt een mail die al is ingevuld met je account; je ontvangt een activatiecode terug, meestal binnen een dag. Die code vul je in bij <b>Tokens</b> en hij wordt op je account bijgeschreven. Log daarvoor eerst in, anders raakt de code niet aan je account.</p>'+
+      '<h3 class="fc-nu">Verspil geen tokens aan onvolledige data</h3>'+
       '<ul>'+
         '<li><b>Wacht tot de auto herkend is</b> en het auto-dossier gevuld is. Zonder merk, model en brandstof gokt de AI.</li>'+
         '<li><b>Lees eerst de foutcodes</b> met Check mijn auto. Dat kost geen tokens, en vaak is het antwoord er dan al.</li>'+
@@ -375,11 +375,10 @@ function aiUitlegHtml(st){
         '<li><b>Niet bij een haperende verbinding.</b> Valt de adapter weg of is hij traag (oranje of rode stip bij Adapter), dan zijn de metingen onvolledig. Verbind eerst opnieuw.</li>'+
         '<li><b>Lees de waarschuwingen in het kostenvenster.</b> Staat er "weinig meetdata" of "op nul", stop dan en meet eerst. Eén gerichte vraag over één klacht is goedkoper én scherper dan alles tegelijk.</li>'+
       '</ul>'+
-      '<h4>Disclaimer</h4>'+
+      '<h3 class="fc-nu">Disclaimer</h3>'+
       '<p class="pl-aiu-disc">De AI-uitleg is een hulpmiddel, geen diagnose. Hij kan zich vergissen, iets over het hoofd zien of een oorzaak noemen die bij jouw auto niet speelt. Laat reparaties en alles wat met veiligheid te maken heeft (remmen, sturen, banden, waarschuwingslampjes) beoordelen door een erkende garage. Brandt er een rood lampje, stop dan op een veilige plek — wacht niet op een uitleg. PidLane is niet aansprakelijk voor beslissingen op grond van deze uitleg.</p>'+
     '</div>'+
-    '<div class="ai-sheet-f"><button class="ai-act" id="plAiUitlegSluit">Sluiten</button><button class="ai-act pri" id="plAiUitlegTokens">⚡ Tokens aanvragen</button></div>'+
-  '</div>';
+    '<button type="button" class="fc-k" id="plAiUitlegSluit">Sluiten</button>');
 }
 function aiUitlegStand(){
   let ok=false, saldo=null;
@@ -387,14 +386,14 @@ function aiUitlegStand(){
   try{ if(window.PLCredits && PLCredits.saldoBekend()) saldo=PLCredits.saldo(); }catch(e){ console.warn('AI-uitleg: saldo onbekend', e); }
   return { ok:ok, saldo:saldo };
 }
+function plAiUitlegDicht(){ const ov=document.getElementById('plAiUitlegOv'); if(ov) ov.style.display='none'; }
 function openAiUitleg(){
   let ov=document.getElementById('plAiUitlegOv');
-  if(!ov){ ov=document.createElement('div'); ov.id='plAiUitlegOv'; ov.className='ai-sheet-ov'; ov.style.zIndex='9930'; document.body.appendChild(ov); }
+  if(!ov){ ov=document.createElement('div'); ov.id='plAiUitlegOv'; document.body.appendChild(ov); }
+  PLCheck.ov(ov).classList.add('plc-boven');
   ov.innerHTML=aiUitlegHtml(aiUitlegStand());
-  const sluit=function(){ ov.style.display='none'; };
-  ov.querySelector('#plAiUitlegX').onclick=sluit;
+  const sluit=plAiUitlegDicht;
   ov.querySelector('#plAiUitlegSluit').onclick=sluit;
-  ov.onclick=function(e){ if(e.target===ov) sluit(); };
   // Een klant heeft het tokenscherm met de ingevulde aanvraagmail; zonder
   // klantaccount het codevenster, met de aanvraaglink erin.
   ov.querySelector('#plAiUitlegTokens').onclick=function(){
@@ -482,7 +481,7 @@ function injectFavStars(){
 function _favMeta(id){
   const c=document.getElementById(id); if(!c) return null;
   const t=(c.querySelector('.choice-title')?.textContent||'').trim();
-  const ic=(c.querySelector('.choice-icon')?.textContent||'⭐').trim();
+  const ic=c.querySelector('.choice-icon')?.innerHTML||'';   // de lijntekening uit onze eigen index.html
   return {t,ic};
 }
 // ── ⭐ Favorieten-knop in de welkom-header + eigen overlay-venster ──
@@ -513,7 +512,7 @@ function favPopRender(){
     const chip=document.createElement('button');
     chip.className='favchip'; chip.type='button'; chip.setAttribute('role','menuitem');
     chip.innerHTML='<span class="fc-ic"></span><span class="fc-t"></span>';
-    chip.querySelector('.fc-ic').textContent=m.ic;
+    chip.querySelector('.fc-ic').innerHTML=m.ic;
     chip.querySelector('.fc-t').textContent=m.t;
     chip.title=m.t;
     chip.addEventListener('click',ev=>{

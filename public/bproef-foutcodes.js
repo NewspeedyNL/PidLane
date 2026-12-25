@@ -57,6 +57,8 @@ const ECU = {
     toets('"Check mijn auto" is een hoofdknop van de held, vóór de tegels',
       await app.ev(`(function(){ const c=document.getElementById('plCheckBtn'), t=document.getElementById('plThuisTegels'); return !!c && !!c.closest('#plThuisHeld') && c.classList.contains('th-cta') && !!t && !!(c.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING); })()`));
 
+    // De previewbalk (PLBron) staat alleen op een testadres en ligt met opzet over alles heen.
+    await app.ev(`(function(){ const bb = document.getElementById('bronBanner'); if (bb) bb.style.display = 'none'; return 1; })()`);
     console.log('\n── 2. de knop opent het venster en leest uit via de echte keten ──');
     toets('nep-adapter staat aan', await app.nepAdapter(ECU) > 0);
     // De app leest een BARE binding (let connected in auth.js), niet
@@ -67,6 +69,17 @@ const ECU = {
     const klaar = await wacht(`!!(PLFoutcodes.staat().scan && !PLFoutcodes.staat().bezig)`, 15000);
     toets('de uitlezing is afgerond', klaar);
     const tekst = await app.ev(`document.getElementById('plFcBody').textContent`);
+    // De ring op de weg zegt hetzelfde als de tekst, en alles past op een smalle telefoon met 125% tekst.
+    await app.venster(360, 740);
+    const beeld = await app.ev(`(function(){ const o=document.getElementById('plFcOv'), k=o.querySelector('.fc-oordeel'), r=k.querySelector('.fc-ring'), d=o.querySelector('.fc-det');
+      const open=d.open; d.open=true;
+      const el=[...o.querySelectorAll('#plFcBody *, .fc-kop *')].filter(e=>!e.closest('svg'));
+      el.map(e=>[e,parseFloat(getComputedStyle(e).fontSize)]).forEach(([e,p])=>e.style.setProperty('font-size',p*1.25+'px','important'));
+      const breed=el.filter(e=>e.offsetParent && (e.getBoundingClientRect().right>361 || (!e.matches('.fc-ring') && e.scrollWidth>e.clientWidth+2 && e.clientWidth>0))).map(e=>(e.className||e.tagName)+' '+Math.round(e.getBoundingClientRect().right)+' '+e.scrollWidth+'>'+e.clientWidth+' '+e.textContent.slice(0,40));
+      const uit={ breed, kleur:getComputedStyle(r).color, goed:getComputedStyle(o).getPropertyValue('--g-beeldfout').trim(), icoon:!!r.querySelector('svg'), draait:getComputedStyle(r,'::after').animationName, rood:k.classList.contains('rood') };
+      el.forEach(e=>e.style.removeProperty('font-size')); d.open=open; return uit; })()`);
+    toets('125% tekst op 360 px: niets loopt uit zijn vak of uit beeld', beeld.breed.length === 0, beeld.breed.join(' | '));
+    toets('de ring is rood met een teken erin en staat stil na het uitlezen', beeld.rood && beeld.icoon && beeld.draait === 'none' && beeld.kleur === 'rgb(255, 143, 135)', JSON.stringify(beeld));
     toets('bevestigd, multiframe: P0300 (de derde code) staat in beeld', /P0300/.test(tekst));
     toets('pending P0133 en permanent P0420 staan in beeld', /P0133/.test(tekst) && /P0420/.test(tekst));
     toets('het freeze frame hoort bij P0171', /Opgeslagen bij P0171/.test(tekst));

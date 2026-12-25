@@ -915,17 +915,17 @@ function software(){
   }catch(e){ console.warn('Onderdeelcheck: softwareOorzaken gaf een fout (#426)', e); return []; }
 }
 function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g, function(x){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]; }); }
+function ic(naam){ return typeof plIcoon==='function' ? plIcoon(naam) : ''; }
 function softwareHtml(adv){
   if(!adv || !adv.length) return '';
-  var h='<div class="od-grens" style="border-left-color:#8b5cf6;background:rgba(139,92,246,.07)">'+
-    '<b>🧩 Mogelijk software, geen kapot onderdeel</b><br>'+
-    'Wat de auto meldt past bij een onderdeel dat niet (goed) bij de motorcomputer is ingeleerd of gecodeerd. '+
-    'PidLane past daar niets aan; dat doet een garage of de software voor dit merk.';
+  var h='<div class="fc-blok"><div class="fc-bh"><div class="fc-s">'+ic('chip')+'</div><span>Mogelijk software, geen kapot onderdeel</span></div>'+
+    '<p>Wat de auto meldt past bij een onderdeel dat niet (goed) bij de motorcomputer is ingeleerd of gecodeerd. '+
+    'PidLane past daar niets aan; dat doet een garage of de software voor dit merk.</p>';
   adv.forEach(function(a){
-    h+='<div style="margin-top:8px"><b>'+esc(a.naam)+'</b>'+(a.sterkte==='zwak'?' <i>· zwakke aanwijzing</i>':'')+'<br>'+
+    h+='<p><b>'+esc(a.naam)+'</b>'+(a.sterkte==='zwak'?' <i>· zwakke aanwijzing</i>':'')+'<br>'+
       'Waarom: '+esc(a.bewijs.join('; '))+'.<br>'+esc(a.inleren)+
       (a.tools && a.tools.length ? '<br>Software voor dit merk: '+esc(a.tools.join(', '))+'.' : '')+
-      (a.waarschuwing ? '<br><i>'+esc(a.waarschuwing)+'</i>' : '')+'</div>';
+      (a.waarschuwing ? '<br><i>'+esc(a.waarschuwing)+'</i>' : '')+'</p>';
   });
   return h+'</div>';
 }
@@ -941,8 +941,8 @@ function kostenHtml(r){
   var s=PLKosten.schat(r.id);
   if(!s) return '';
   _kostBewijs[r.id]=r.voor.slice();
-  return '<button class="od-kost" onclick="PLOnderdeel.kosten(\''+r.id+'\')">💶 '+esc(PLKosten.euro(s.totaal))+
-         ' <span>· Wat betekent dit en wat kost het?</span></button>';
+  return '<div class="fc-rijen od-kost"><button type="button" class="fc-rij" onclick="PLOnderdeel.kosten(\''+r.id+'\')"><div class="fc-s">'+ic('munt')+'</div><span>'+esc(PLKosten.euro(s.totaal))+
+         '<small>Wat betekent dit en wat kost het?</small></span>'+ic('verder')+'</button></div>';
 }
 var _kostBewijs={};
 function kosten(id){
@@ -951,9 +951,9 @@ function kosten(id){
 }
 function zekerheid(r){
   var p = r.max? Math.max(0, Math.round(r.score/r.max*100)) : 0;
-  if(p>=65) return {t:'sterke aanwijzing', k:'#ef4444'};
-  if(p>=35) return {t:'aanwijzing',        k:'#f59e0b'};
-  return          {t:'zwakke aanwijzing',  k:'#94a3b8'};
+  if(p>=65) return {t:'sterke aanwijzing', k:'rood'};
+  if(p>=35) return {t:'aanwijzing',        k:'oranje'};
+  return          {t:'zwakke aanwijzing',  k:''};
 }
 function pidNaam(pid){
   var d=null;
@@ -984,11 +984,11 @@ function render(){
   var deelStil=beeld.stil.length/Math.max(1,totaalStil);
   var uitvalKaart = beeld.register && bus.ok && beeld.stil.length>0 && deelStil<=0.30;
 
-  h+='<div class="od-bron">Gekeken naar <b>'+
+  h+='<p class="kl-noot">Gekeken naar <b>'+
      (!bron.gescand ? 'nog geen foutcodes'
                     : (bron.codes.length ? bron.codes.length+' foutcode'+(bron.codes.length===1?'':'s')
                                          : 'geen foutcodes'))+
-     '</b> en de live meetwaarden van dit moment.</div>';
+     '</b> en de live meetwaarden van dit moment.</p>';
 
   // Zonder DTC-scan mist de helft van het bewijs, en dat hoort bovenaan te
   // staan in plaats van dat het paneel stilletjes minder vindt.
@@ -998,31 +998,31 @@ function render(){
        zin zelf. Zonder verbinding is er niets uit te lezen, en dan zegt het
        blok dat in plaats van een knop te tonen die niets doet. */
     var kan=scanMogelijk();
-    h+='<div class="od-grens"><b>De foutcodes zijn nog niet uitgelezen</b><br>'+
+    h+='<div class="fc-blok"><div class="fc-bh">De foutcodes zijn nog niet uitgelezen</div><p>'+
        'Dit oordeel rust nu alleen op de live meetwaarden. Lees eerst de foutcodes uit — '+
-       'de helft van wat hier staat, staat daarin.'+
-       (kan ? '<br><button class="od-btn" id="odScan" onclick="PLOnderdeel.scan(this)">'+(_scanMislukt?'Uitlezen mislukt — probeer opnieuw':'🔍 Foutcodes uitlezen')+'</button>'
-            : '<br><i>Verbind eerst de adapter — zonder verbinding valt er niets uit te lezen.</i>')+
+       'de helft van wat hier staat, staat daarin.</p>'+
+       (kan ? '<button type="button" class="fc-k hoofd" id="odScan" onclick="PLOnderdeel.scan(this)">'+(_scanMislukt?'Uitlezen mislukt — probeer opnieuw':'Foutcodes uitlezen')+'</button>'
+            : '<p><i>Verbind eerst de adapter — zonder verbinding valt er niets uit te lezen.</i></p>')+
        '</div>';
   }
 
   if(!R.length && !rails.length && !uitvalKaart){
-    h+='<div class="od-leeg"><b>Geen enkel onderdeel aan te wijzen.</b><br>'+
+    h+='<div class="fc-blok"><div class="fc-bh">Geen enkel onderdeel aan te wijzen.</div><p>'+
        'Er is niets in de foutcodes of de meetwaarden dat naar een specifiek onderdeel wijst. '+
        'Dat is op zich goed nieuws voor de elektronica, maar het betekent ook dat een geluid of trilling '+
-       'waarschijnlijk mechanisch is.</div>';
+       'waarschijnlijk mechanisch is.</p></div>';
   } else {
     R.forEach(function(r){
       var z=zekerheid(r);
-      h+='<div class="od-kaart" style="border-left-color:'+z.k+'">'+
-           '<div class="od-kop"><b>'+r.naam+'</b><span style="color:'+z.k+'">'+z.t+'</span></div>'+
-           '<div class="od-hint">'+r.hint+'</div>'+
-           '<div class="od-bew">Waarop dit rust:</div><ul class="od-lijst">';
+      h+='<div class="fc-blok od-kaart">'+
+           '<div class="fc-bh"><div class="fc-s '+z.k+'">'+ic('moer')+'</div><span>'+r.naam+'<small class="'+(z.k==='rood'?'fc-rood':z.k==='oranje'?'fc-let':'')+'">'+z.t+'</small></span></div>'+
+           '<p>'+r.hint+'</p>'+
+           '<p><b>Waarop dit rust:</b></p><ul>';
       r.voor.forEach(function(t){ h+='<li class="ja">'+t+'</li>'; });
       r.tegen.forEach(function(t){ h+='<li class="nee">'+t+' — dit spreekt het juist tegen</li>'; });
       h+='</ul>';
-      if(r.onbekend) h+='<div class="od-mis">'+r.onbekend+' controle'+(r.onbekend===1?'':'s')+
-        ' kon ik niet doen: daar heb ik nu geen meetwaarde voor.</div>';
+      if(r.onbekend) h+='<p>'+r.onbekend+' controle'+(r.onbekend===1?'':'s')+
+        ' kon ik niet doen: daar heb ik nu geen meetwaarde voor.</p>';
       h+=kostenHtml(r);
       h+='</div>';
     });
@@ -1030,44 +1030,44 @@ function render(){
 
   // ── Sensoruitval, mét de uitleesfout-poort ervoor ──
   if(rails.length){
-    h+='<div class="od-kaart" style="border-left-color:#ef4444">'+
-       '<div class="od-kop"><b>Sensor leest een onmogelijke waarde</b><span style="color:#ef4444">sterke aanwijzing</span></div>'+
-       '<div class="od-hint">De meting staat exact tegen de elektrische eindwaarde aan en blijft daar. '+
-       'Dat is geen temperatuur of druk meer, dat is de bedrading.</div>'+
-       '<ul class="od-lijst">';
+    h+='<div class="fc-blok od-kaart">'+
+       '<div class="fc-bh"><div class="fc-s rood">'+ic('stekker')+'</div><span>Sensor leest een onmogelijke waarde<small class="fc-rood">sterke aanwijzing</small></span></div>'+
+       '<p>De meting staat exact tegen de elektrische eindwaarde aan en blijft daar. '+
+       'Dat is geen temperatuur of druk meer, dat is de bedrading.</p>'+
+       '<ul>';
     rails.forEach(function(r){
       h+='<li class="ja">'+pidNaam(r.pid)+' staat op '+r.waarde+pidEenheid(r.pid)+
-         ' — '+r.reden+' <span style="opacity:.6">('+r.n+' metingen achter elkaar)</span></li>';
+         ' — '+r.reden+' <span>('+r.n+' metingen achter elkaar)</span></li>';
     });
     h+='</ul></div>';
   }
   if(!beeld.register){
-    h+='<div class="od-grens" style="border-left-color:#94a3b8;background:rgba(148,163,184,.07)">'+
-       '<b>Over ontbrekende sensoren zeg ik nu niets</b><br>'+
+    h+='<div class="fc-blok">'+
+       '<div class="fc-bh">Over ontbrekende sensoren zeg ik nu niets</div><p>'+
        'Het cadansregister (PLSched) is er niet, en zonder dat is "nog niet aan de beurt" niet te '+
-       'onderscheiden van "gevraagd en niets terug". Dat onderscheid is precies waar deze uitspraak op rust.</div>';
+       'onderscheiden van "gevraagd en niets terug". Dat onderscheid is precies waar deze uitspraak op rust.</p></div>';
   } else if(!bus.ok){
-    h+='<div class="od-grens" style="border-left-color:#94a3b8;background:rgba(148,163,184,.07)">'+
-       '<b>Over ontbrekende sensoren zeg ik nu niets</b><br>'+
+    h+='<div class="fc-blok">'+
+       '<div class="fc-bh">Over ontbrekende sensoren zeg ik nu niets</div><p>'+
        'Het meetkanaal zelf is op dit moment niet betrouwbaar genoeg ('+bus.reden+'). '+
        'Een sensor die stil lijkt te vallen kan dan net zo goed een gemist antwoord zijn. '+
-       'Rijd even door of verbind opnieuw, dan kijk ik er wél naar.</div>';
+       'Rijd even door of verbind opnieuw, dan kijk ik er wél naar.</p></div>';
   } else if(beeld.stil.length){
     if(!uitvalKaart){
-      h+='<div class="od-grens" style="border-left-color:#94a3b8;background:rgba(148,163,184,.07)">'+
-         '<b>Meerdere sensoren tegelijk stil — dit is geen defect</b><br>'+
+      h+='<div class="fc-blok">'+
+         '<div class="fc-bh">Meerdere sensoren tegelijk stil — dit is geen defect</div><p>'+
          beeld.stil.length+' van de '+totaalStil+' opgevraagde sensoren zwijgt tegelijk. '+
-         'Eén kapotte sensor doet dat niet; dit wijst op de verbinding, de adapter of een overbelaste bus.</div>';
+         'Eén kapotte sensor doet dat niet; dit wijst op de verbinding, de adapter of een overbelaste bus.</p></div>';
     } else {
-      h+='<div class="od-kaart" style="border-left-color:#ef4444">'+
-         '<div class="od-kop"><b>Sensor levert niets meer</b><span style="color:#ef4444">sterke aanwijzing</span></div>'+
-         '<div class="od-hint">Deze sensoren zijn gevraagd en gaven geen antwoord, langer dan hun eigen '+
+      h+='<div class="fc-blok od-kaart">'+
+       '<div class="fc-bh"><div class="fc-s rood">'+ic('stekker')+'</div><span>Sensor levert niets meer<small class="fc-rood">sterke aanwijzing</small></span></div>'+
+       '<p>Deze sensoren zijn gevraagd en gaven geen antwoord, langer dan hun eigen '+
          'meettempo toelaat, terwijl '+beeld.levend.length+' andere sensoren gewoon doorlopen. '+
          'Dat sluit twee dingen uit: een uitleesfout (bij een busprobleem valt alles tegelijk weg) en '+
-         'een sensor die simpelweg nog niet aan de beurt was.</div>'+
-         '<ul class="od-lijst">';
+         'een sensor die simpelweg nog niet aan de beurt was.</p>'+
+         '<ul>';
       beeld.stil.forEach(function(s){
-        h+='<li class="ja">'+pidNaam(s.pid)+' <span style="opacity:.6">('+s.pid+')</span> — '+
+        h+='<li class="ja">'+pidNaam(s.pid)+' <span>('+s.pid+')</span> — '+
            (s.gesnoeid ? 'meermaals gevraagd, geen enkel antwoord' :
                          seconden(s.stilMs)+' stil terwijl hij elke '+seconden(s.interval)+' aan de beurt is')+
            ' — draadbreuk, stekker of sensor</li>';
@@ -1076,22 +1076,25 @@ function render(){
     }
   }
   if(beeld.register && beeld.tellers.length){
-    h+='<div class="od-grens" style="border-left-color:#94a3b8;background:rgba(148,163,184,.07)">'+
-       '<b>'+beeld.tellers.length+' teller'+(beeld.tellers.length===1?'':'s')+' zonder antwoord, en dat is geen onderdeel</b><br>'+
+    h+='<div class="fc-blok">'+
+       '<div class="fc-bh">'+beeld.tellers.length+' teller'+(beeld.tellers.length===1?'':'s')+' zonder antwoord, en dat is geen onderdeel</div><p>'+
        beeld.tellers.map(pidNaam).join(', ')+' zijn waarden die het stuurapparaat zelf bijhoudt. '+
        'Daar zit geen draad en geen sensor aan, dus als ze uitblijven is dat een kwestie van uitlezen — '+
-       'niet iets dat je kunt vervangen.</div>';
+       'niet iets dat je kunt vervangen.</p></div>';
   }
 
   h+=softwareHtml(software());
 
   // Wat OBD principieel niet kan zien — altijd tonen, juist bij ratelen.
-  h+='<div class="od-grens"><b>Wat ik hiermee niet kan zien</b><br>'+
+  h+='<div class="fc-blok"><div class="fc-bh">Wat ik hiermee niet kan zien</div><p>'+
      'Motorsteunen, hitteschilden, uitlaatbeugels, ophanging, aandrijfassen, remmen en '+
      'wielophanging hebben geen sensor. Ratelt het daar, dan komt er via de OBD-poort '+
      'niets binnen — hoe lang je ook meet. Blijft deze lijst leeg terwijl je duidelijk iets hoort, '+
-     'dan is dat zelf een uitkomst: zoek het mechanisch.</div>';
+     'dan is dat zelf een uitkomst: zoek het mechanisch.</p></div>';
 
+  // De ring is de uitslag: hoeveel onderdelen er aangewezen worden, in de kleur van de sterkste.
+  var n=R.length+(rails.length?1:0)+(uitvalKaart?1:0), ernst=R.map(function(x){ return zekerheid(x).k; });
+  if(window.PLCheck) PLCheck.zetRing('odRing', n ? {getal:n, eenheid:n===1?'onderdeel':'onderdelen', soort:rails.length||uitvalKaart||ernst.indexOf('rood')>=0?'rood':ernst.indexOf('oranje')>=0?'oranje':''} : {ic:bron.gescand?'vink':'moer', soort:bron.gescand?'groen':''});
   host.innerHTML=h;
 }
 
@@ -1129,16 +1132,11 @@ window.openOnderdeelCheck = function(){
   var ov=document.getElementById('onderdeelOv');
   if(!ov){
     ov=document.createElement('div');
-    ov.id='onderdeelOv'; ov.className='od-ov';
-    ov.innerHTML=
-      '<div class="od-top">'+
-        '<div class="od-titel">🔩 Welk onderdeel?</div>'+
-        '<button class="od-x" onclick="document.getElementById(\'onderdeelOv\').style.display=\'none\'">✕</button>'+
-      '</div>'+
-      '<div class="od-body" id="odBody"></div>'+
-      '<div class="od-foot">'+
-        '<button class="od-btn" onclick="openOnderdeelCheck()">🔄 Opnieuw kijken</button>'+
-      '</div>';
+    ov.id='onderdeelOv'; PLCheck.ov(ov);
+    ov.innerHTML=PLCheck.pagina(PLCheck.kop({ic:'moer', titel:'Welk onderdeel?', sluit:"document.getElementById('onderdeelOv').style.display='none'"})+
+      '<div id="odBody"></div>'+
+      '<button type="button" class="fc-k" onclick="openOnderdeelCheck()">'+ic('ververs')+'Opnieuw kijken</button>');
+    ov.querySelector('.fc-ring').id='odRing';
     document.body.appendChild(ov);
   }
   ov.style.display='flex';

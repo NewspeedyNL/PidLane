@@ -100,25 +100,19 @@ function situatieWis(){
 function renderSituatie(hostId){
   const host=document.getElementById(hostId); if(!host) return;
   const defs=_sitDefs();
-  if(!defs.length){ host.innerHTML='<div style="font-size:11px;color:var(--rd)">Situatielijst niet geladen — controleer pidlane-data.js.</div>'; return; }
+  if(!defs.length){ host.innerHTML='<div class="fc-uitleg fc-rood">Situatielijst niet geladen — controleer pidlane-data.js.</div>'; return; }
   const u=userVehicleData||{};
   const aan=function(id){ return Array.isArray(u.sit)&&u.sit.indexOf(id)>=0; };
   const esc=function(s){ return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); };
 
   const chips=defs.map(function(s){
     const a=aan(s.id);
-    const st=a
-      ? 'background:rgba(94,124,255,.18);border:1px solid var(--bl);color:var(--tx);box-shadow:0 0 0 1px rgba(94,124,255,.25) inset'
-      : 'background:var(--sur2);border:1px solid var(--bd);color:var(--tx2)';
-    return '<button type="button" onclick="toggleSituatie(\''+s.id+'\')" style="'+st+';border-radius:999px;padding:7px 11px;font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;line-height:1.2">'+
-           (a?'✓ ':'')+s.icon+' '+esc(s.label)+'</button>';
+    return '<button type="button" class="chip'+(a?' on':'')+'" aria-pressed="'+a+'" onclick="toggleSituatie(\''+s.id+'\')">'+esc(s.label)+'</button>';
   }).join('');
 
   // Extra invoervelden alleen tonen bij de situaties die ze nodig hebben.
   const velden=defs.filter(function(s){ return s.veld && aan(s.id); }).map(function(s){
-    return '<div style="margin-top:8px"><div style="font-size:11px;font-weight:700;color:var(--tx3);margin-bottom:3px">'+s.icon+' '+esc(s.veld.lbl)+'</div>'+
-      '<input value="'+esc(u[s.veld.key])+'" placeholder="'+esc(s.veld.ph)+'" oninput="sitSetVeld(\''+s.veld.key+'\',this.value)" '+
-      'style="width:100%;box-sizing:border-box;background:var(--sur2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:var(--f);font-size:13px;padding:8px 10px"></div>';
+    return PLCheck.veld(s.veld.lbl,'<input value="'+esc(u[s.veld.key])+'" placeholder="'+esc(s.veld.ph)+'" oninput="sitSetVeld(\''+s.veld.key+'\',this.value)">');
   }).join('');
 
   // Live voorbeeld: wat gaat de AI hier concreet mee doen?
@@ -129,14 +123,10 @@ function renderSituatie(hostId){
   verw=uniq(verw); foc=uniq(foc);
   let uitleg='';
   if(act.length){
-    const li=function(arr,max){ return arr.slice(0,max).map(function(x){ return '<li style="margin:0 0 3px">'+esc(x)+'</li>'; }).join(''); };
-    uitleg='<div style="margin-top:10px;background:var(--sur2);border:1px solid var(--bd);border-radius:10px;padding:10px">'+
-      '<div style="font-size:11px;font-weight:800;color:var(--gn);margin-bottom:4px">✓ TELT NIET ALS DEFECT (logisch bij deze situatie)</div>'+
-      '<ul style="margin:0 0 8px 15px;padding:0;font-size:11px;color:var(--tx2);line-height:1.45">'+li(verw,4)+
-      (verw.length>4?'<li style="color:var(--tx3)">+ '+(verw.length-4)+' meer</li>':'')+'</ul>'+
-      '<div style="font-size:11px;font-weight:800;color:var(--or);margin-bottom:4px">⚠ WORDT JUIST STRENGER BEOORDEELD</div>'+
-      '<ul style="margin:0 0 0 15px;padding:0;font-size:11px;color:var(--tx2);line-height:1.45">'+li(foc,4)+
-      (foc.length>4?'<li style="color:var(--tx3)">+ '+(foc.length-4)+' meer</li>':'')+'</ul></div>';
+    const li=function(arr,max){ return arr.slice(0,max).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join(''); };
+    const meer=function(arr){ return arr.length>4?'<li>+ '+(arr.length-4)+' meer</li>':''; };
+    uitleg='<div class="si-uitleg"><b class="fc-ok">'+PLCheck.ic('vink')+'Telt niet als defect (logisch bij deze situatie)</b><ul>'+li(verw,4)+meer(verw)+'</ul>'+
+      '<b class="fc-let">'+PLCheck.ic('loep')+'Wordt juist strenger beoordeeld</b><ul>'+li(foc,4)+meer(foc)+'</ul></div>';
   }
 
   let sinds='';
@@ -144,7 +134,7 @@ function renderSituatie(hostId){
     const d=new Date(u.sitTs);
     const hh=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
     const uren=Math.round(((typeof SITUATIE_TTL_MS!=='undefined'&&SITUATIE_TTL_MS)?SITUATIE_TTL_MS:43200000)/3600000);
-    sinds='<div style="font-size:11px;color:var(--tx3);margin-top:8px">Ingesteld om '+hh+' — vervalt automatisch na '+uren+' uur, zodat een oude vlag geen nieuwe analyse kleurt.</div>';
+    sinds='<div class="fc-uitleg">Ingesteld om '+hh+' — vervalt automatisch na '+uren+' uur, zodat een oude vlag geen nieuwe analyse kleurt.</div>';
   }
 
   // INGEKLAPT IN HET VOERTUIGOVERZICHT (27-09-2026). Daar stonden elf chips,
@@ -153,27 +143,24 @@ function renderSituatie(hostId){
   // eigen venster (☰ → Rijsituatie) staat altijd open: daar kom je voor.
   const inklap = hostId==='sitBlok';
   const open = !inklap || window._sitBlokOpen===true;
-  const kop='<div style="display:flex;align-items:center;gap:8px;margin-bottom:'+(open?'5px':'0')+'">'+
-      (inklap?'<button type="button" onclick="situatieKlap()" aria-expanded="'+open+'" style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:none;border:0;padding:4px 0;color:var(--tx);font-family:var(--f);cursor:pointer;text-align:left">'+
-        '<span style="font-size:11px;color:var(--tx3)">'+(open?'▾':'▸')+'</span><b style="font-size:13px">🎒 Rijsituatie &amp; bijzonderheden</b></button>'
-        :'<b style="font-size:13px">🎒 Rijsituatie &amp; bijzonderheden</b>')+
-      (act.length?'<span style="font-size:11px;font-weight:800;padding:2px 7px;border-radius:5px;background:rgba(94,124,255,.18);color:var(--bl)">'+act.length+' actief</span>':'')+
-      (open?'<button type="button" onclick="situatieWis()" style="margin-left:auto;padding:5px 9px;border-radius:7px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-family:var(--f);font-size:11px;font-weight:700;cursor:pointer">Wissen</button>':'')+
-    '</div>';
+  const naam='Rijsituatie &amp; bijzonderheden';
+  const kop='<div class="fc-bh si-kop">'+
+      (inklap?'<button type="button" onclick="situatieKlap()" aria-expanded="'+open+'">'+naam+'<span class="si-pijl">'+PLCheck.ic('verder')+'</span></button>':'<span>'+naam+'</span>')+
+      (act.length?'<span class="fc-n">'+act.length+' actief</span>':'')+'</div>';
+  const wis=open?'<button type="button" class="fc-k" onclick="situatieWis()">Wissen</button>':'';
   if(!open){
-    host.innerHTML=kop+'<div style="font-size:11px;color:var(--tx3);margin-top:2px">'+
-      (act.length?act.map(function(s){ return s.icon+' '+esc(s.label); }).join(' · '):'Niets aangetikt. Tik om te kiezen wat er nu speelt (caravan, beladen, bergachtig…).')+'</div>';
+    host.innerHTML=kop+'<div class="fc-uitleg">'+
+      (act.length?act.map(function(s){ return esc(s.label); }).join(' · '):'Niets aangetikt. Tik om te kiezen wat er nu speelt (caravan, beladen, bergachtig…).')+'</div>';
     return;
   }
   host.innerHTML=
     kop+
-    '<div style="font-size:11px;color:var(--tx3);margin-bottom:8px">Tik aan wat er <b>nu</b> speelt. Elke analyse rekent hiermee: wat logisch is bij deze situatie telt niet als defect, en wat juist kritisch wordt (koeling, laaddruk, laden) weegt zwaarder.</div>'+
-    '<div style="display:flex;flex-wrap:wrap;gap:6px">'+chips+'</div>'+
+    '<div class="fc-uitleg">Tik aan wat er <b>nu</b> speelt. Elke analyse rekent hiermee: wat logisch is bij deze situatie telt niet als defect, en wat juist kritisch wordt (koeling, laaddruk, laden) weegt zwaarder.</div>'+
+    '<div class="chips">'+chips+'</div>'+
     velden+
-    '<div style="margin-top:9px"><div style="font-size:11px;font-weight:700;color:var(--tx3);margin-bottom:3px">Overige bijzonderheden voor deze meting</div>'+
-      '<textarea id="uvSitExtra" rows="2" oninput="sitSetVeld(\'sitExtra\',this.value)" placeholder="bv. rijdt met winterbanden, dakdragers gemonteerd, net getankt bij onbekende pomp" '+
-      'style="width:100%;box-sizing:border-box;background:var(--sur2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:var(--f);font-size:13px;padding:8px 10px;resize:vertical">'+esc(u.sitExtra)+'</textarea></div>'+
-    uitleg+sinds;
+    '<label class="fc-uitleg" for="uvSitExtra">Overige bijzonderheden voor deze meting</label>'+
+    '<textarea id="uvSitExtra" class="diag-ta" rows="2" oninput="sitSetVeld(\'sitExtra\',this.value)" placeholder="bv. rijdt met winterbanden, dakdragers gemonteerd, net getankt bij onbekende pomp">'+esc(u.sitExtra)+'</textarea>'+
+    uitleg+sinds+wis;
 }
 
 // ── Eigen sheet, bereikbaar via ☰ → 🎒 Rijsituatie (vlak vóór een analyse) ──
@@ -183,19 +170,11 @@ function openSituatie(){
   let m=document.getElementById('situatieSheet');
   if(!m){
     m=document.createElement('div'); m.id='situatieSheet';
-    m.style.cssText='position:fixed;inset:0;z-index:9700;background:rgba(10,14,23,.65);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center';
-    m.addEventListener('click',function(e){ if(e.target===m) closeSituatie(); });
+    PLCheck.ov(m).classList.add('plc-boven');
     document.body.appendChild(m);
   }
-  m.innerHTML='<div style="background:var(--sur);width:100%;max-width:560px;max-height:92vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column">'+
-    '<div style="display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--bd)">'+
-      '<b style="font-size:14px">🎒 Rijsituatie</b>'+
-      '<button onclick="closeSituatie()" style="width:30px;height:30px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);cursor:pointer">✕</button>'+
-    '</div>'+
-    '<div id="sitSheetBody" style="overflow-y:auto;padding:14px 16px"></div>'+
-    '<div style="padding:12px 16px calc(12px + var(--pl-sab));border-top:1px solid var(--bd)">'+
-      '<button onclick="closeSituatie()" style="width:100%;padding:11px;border-radius:9px;border:none;background:var(--bl);color:#fff;font-family:var(--f);font-size:13px;font-weight:800;cursor:pointer">Klaar</button>'+
-    '</div></div>';
+  m.innerHTML=PLCheck.pagina(PLCheck.kop({ ic:'caravan', titel:'Rijsituatie', sluit:'closeSituatie()' })+
+    '<div id="sitSheetBody" class="fc-blok"></div><button type="button" class="fc-k hoofd" onclick="closeSituatie()">Klaar</button>');
   m.style.display='flex';
   renderSituatie('sitSheetBody');
 }

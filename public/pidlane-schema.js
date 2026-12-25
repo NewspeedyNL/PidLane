@@ -97,7 +97,7 @@
   function isDemo() { try { return typeof demoMode !== 'undefined' && !!demoMode; } catch (e) { return false; } }
   function lees_(k) { try { var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { console.warn('PLSchema: opslag onleesbaar', e); return null; } }
   function schrijf(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn('PLSchema: niet bewaard', e); } }
-  function blad(inhoud) { if (window.PLZonder && PLZonder._blad) PLZonder._blad('🔧 Onderhoudsschema', inhoud); }
+  function blad(inhoud) { if (window.PLZonder && PLZonder._blad) PLZonder._blad('Onderhoudsschema', inhoud, 'sleutel'); }
 
   /* Waarom het nu niet kan, of null. Tegoed: alleen als het saldo bekend
      is en op is; anders beslist apiFetch (dat rekent en weigert zelf). */
@@ -122,12 +122,12 @@
     var nee = geenToegang();
     blad('<div class="plz-naam">' + esc([_auto.merk, _auto.model, _auto.jaar].filter(Boolean).join(' ')) + '</div>' +
       '<div class="plz-st">De AI zoekt het onderhoudsschema van dit model op: olie, filters, distributieriem, remvloeistof. Dit kost tegoed; het antwoord wordt op deze telefoon bewaard.</div>' +
-      (nee ? '<div class="plz-blok">' + esc(nee) + '</div>' : '<div class="plz-knoppen"><button type="button" class="plz-kn hoofd" id="plsVraag" onclick="PLSchema._vraag()">🤖 Vraag het schema op</button></div>'));
+      (nee ? '<div class="plz-blok">' + esc(nee) + '</div>' : '<div class="plz-knoppen"><button type="button" class="plz-kn hoofd" id="plsVraag" onclick="PLSchema._vraag()">Vraag het schema op</button></div>'));
   }
 
   async function vraag() {
     var nee = geenToegang(); if (nee) { melding(nee); return; }
-    var knop = el('plsVraag'); if (knop) { knop.disabled = true; knop.textContent = '⏳ De AI zoekt het op…'; }
+    var knop = el('plsVraag'); if (knop) { knop.disabled = true; knop.textContent = 'De AI zoekt het op…'; }
     var lijst = onderdelen(), r;
     try {
       var t = await apiFetch(prompt(_auto, lijst), 900, null, AI_LICHT, { meet: false });
@@ -161,7 +161,7 @@
       '<div class="plz-blok"><b>Volgens de AI — niet geverifieerd.</b> Het onderhoudsboekje of de dealer heeft het laatste woord.</div>' +
       items.map(r).join('');
     var oi = olieInterval(items), v = garageVoertuig();
-    if (oi && v) h += '<div class="plz-knoppen"><button type="button" class="plz-kn hoofd" onclick="PLSchema._neemOver()">📌 Olie-interval overnemen in Mijn voertuigen</button></div>';
+    if (oi && v) h += '<div class="plz-knoppen"><button type="button" class="plz-kn hoofd" onclick="PLSchema._neemOver()">Olie-interval overnemen in Mijn voertuigen</button></div>';
     h += '<div class="plz-klein" style="margin-top:10px">Opgevraagd ' + esc(new Date(t || Date.now()).toLocaleDateString('nl-NL')) + ' · bewaard op deze telefoon.</div>';
     blad(h);
   }

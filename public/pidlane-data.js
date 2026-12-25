@@ -799,7 +799,7 @@ window.CORRELATION_RULES =[
 ];
 
 // ── CHK_CAT_META (was index.html regel 5699) ──
-window.CHK_CAT_META ={Motor:{l:'Motor',i:'⚙️'},Temp:{l:'Temperatuur',i:'🌡️'},Brandstof:{l:'Brandstof',i:'⛽'},Emissie:{l:'Emissie',i:'💨'},Electrisch:{l:'Electrisch',i:'🔋'},Rijden:{l:'Rijden',i:'🚗'},Overig:{l:'Overig',i:'📊'},Foutcodes:{l:'Foutcodes',i:'⚠️'},Bestuurder:{l:'Bestuurder',i:'🧑'}};
+window.CHK_CAT_META ={Motor:{l:'Motor',ic:'motor'},Temp:{l:'Temperatuur',ic:'koelwater'},Brandstof:{l:'Brandstof',ic:'brandstof'},Emissie:{l:'Emissie',ic:'schoon'},Electrisch:{l:'Electrisch',ic:'accu'},Rijden:{l:'Rijden',ic:'auto'},Overig:{l:'Overig',ic:'lijst'},Foutcodes:{l:'Foutcodes',ic:'lampje'},Bestuurder:{l:'Bestuurder',ic:'persoon'}};
 
 // ── CHK_CAT_ORDER (was index.html regel 5700) ──
 window.CHK_CAT_ORDER =['Motor','Temp','Brandstof','Emissie','Electrisch','Rijden','Overig','Foutcodes','Bestuurder'];
@@ -2025,8 +2025,88 @@ window.HUD_LABEL_DICT ={
     // aandrijving; rechts de lage met een plus voor het 12V-net.
     accudubbel:'<rect x="2" y="6" width="9.5" height="14" rx="1.5"/><path d="M5 6V4.2h3.5V6"/><path d="M7.6 9 5.4 13.2h2.8L6.2 17"/><rect x="13.5" y="10" width="8.5" height="10" rx="1.5"/><path d="M15.5 10V8.4h1.8M18.5 10V8.4h1.5"/><path d="M15.8 15h3.9M17.75 13.1v3.8"/>',
     // Band (27-09-2026): de band met velg, en profielstreepjes op de buitenkant.
-    band:      '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6"/>'
+    band:      '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6"/>',
+    // Knoppen en tegels in de stijl Glas (25-12-2026), in plaats van emoji.
+    auto:      '<path d="M3 15l1.6-4.8A2 2 0 0 1 6.5 9h11a2 2 0 0 1 1.9 1.2L21 15v3a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-1h-11v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M7.5 14h.01M16.5 14h.01"/>',
+    stekker:   '<path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0zM12 17v4"/>',
+    sleutel:   '<path d="M15.8 3.4a4.8 4.8 0 0 0-5.6 6.4L3.6 16.400a2.3 2.3 0 0 0 0 3.200l.8.8a2.3 2.3 0 0 0 3.2 0l6.6-6.600a4.8 4.8 0 0 0 6.4-5.600l-3 3-3.2-.8-.8-3.200z"/>',
+    route:     '<circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><path d="M8.5 18.5H15a3.5 3.5 0 0 0 0-7H9a3 3 0 0 1 0-6h6.5"/>',
+    label:     '<path d="M3.5 12V4h8l9.5 9.5-8 8z"/><path d="M8 8.5h.01"/>',
+    sneeuw:    '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',
+    zon:       '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.700M5.3 18.7 7 17M17 7l1.7-1.7"/>',
+    pols:      '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+    rapport:   '<path d="M7 3h7l4 4v14H7z"/><path d="M10 12h5M10 16h5"/>',
+    kaartje:   '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M6.5 7v10M10 12h7.5"/>',
+    lampje:    '<path d="M12 4 2.8 20h18.400z"/><path d="M12 10v4.5M12 17.300h.01"/>',
+    info:      '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
+    ster:      '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.900L12 16.900l-5.2 2.8 1-5.900L3.5 9.700l5.9-.8z"/>',
+    verder:    '<path d="m9 5 7 7-7 7"/>',
+    omhoog:    '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    omlaag:    '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    kruis:     '<path d="M6 6l12 12M18 6 6 18"/>',
+    // Alle functies en het menu Meer (25-12-2026).
+    radar:     '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12 18 6"/>',
+    opname:    '<rect x="2.5" y="6" width="19" height="12.5" rx="2"/><circle cx="8" cy="12.2" r="2.2"/><circle cx="16" cy="12.2" r="2.2"/><path d="M8 14.5h8"/>',
+    punt:      '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>',
+    moer:      '<path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><circle cx="12" cy="12" r="3.6"/>',
+    microscoop:'<path d="m9 3.5 4 1.2-2.4 8-4-1.2zM11.8 8.6a6 6 0 0 1 2.2 11.4M5 20h14M6 16h6"/>',
+    stoplicht: '<rect x="7" y="2.5" width="10" height="19" rx="4"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="17" r="1.6"/>',
+    grafiek:   '<path d="M4 4v16h16"/><path d="m7.5 15 3.5-5 3 3 5-7"/>',
+    schild:    '<path d="M12 3 19.5 6v5.5c0 4.5-3 7.7-7.5 9.5-4.5-1.8-7.5-5-7.5-9.5V6z"/><path d="m8.8 12 2.3 2.3 4.2-4.5"/>',
+    caravan:   '<path d="M3 17V9a3 3 0 0 1 3-3h9a4 4 0 0 1 4 4v7M3 17h4M11 17h10.5"/><circle cx="9" cy="17.5" r="2"/><path d="M6 9.5h4.5v3H6zM14 17V9.5h2.5V17"/>',
+    klok:      '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.3 2"/>',
+    kalender:  '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    home:      '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    persoon:   '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.7-4 3.7-6 7.5-6s6.8 2 7.5 6"/>',
+    cadeau:    '<path d="M4 11.5h16V20H4zM3 7.5h18v4H3zM12 7.5V20"/><path d="M12 7.5C9 7.5 7 6.6 7 5s2.8-2.4 5 2.5c2.2-4.9 5-4.1 5-2.5s-2 2.5-5 2.5z"/>',
+    zender:    '<circle cx="12" cy="9" r="1.8"/><path d="M12 11v10M8.3 12.7a5.2 5.2 0 0 1 0-7.4M15.7 5.3a5.2 5.2 0 0 1 0 7.4M5.5 15.5a9.2 9.2 0 0 1 0-13M18.5 2.5a9.2 9.2 0 0 1 0 13"/>',
+    kijker:    '<circle cx="6.5" cy="16" r="3.8"/><circle cx="17.5" cy="16" r="3.8"/><path d="M10.3 15.5c1-.7 2.4-.7 3.4 0M3 14.5 5.5 6h3l1.8 8M21 14.5 18.5 6h-3l-1.8 8"/>',
+    tandwiel:  '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.3l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2.3-1.3L14 3h-4l-.3 2.5a7 7 0 0 0-2.3 1.3l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.6l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2.3 1.3L10 21h4l.3-2.5a7 7 0 0 0 2.3-1.3l2.3 1 2-3.4-2-1.5c.1-.4.1-.9.1-1.3z"/>',
+    kompas:    '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+    boek:      '<path d="M12 6.5C10 5 7 4.5 3.5 4.5V18c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2V4.5C17 4.5 14 5 12 6.5zM12 6.5V20"/>',
+    kever:     '<path d="M8 10a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0zM9 7.3 7 4.5M15 7.3l2-2.8M8 11H3.5M8 15l-3.5 2.5M16 11h4.5M16 15l3.5 2.5M12 11v8"/>',
+    lijst:     '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+    ververs:   '<path d="M19.5 9A8 8 0 0 0 5 7.5L3.5 9.5M4.5 15A8 8 0 0 0 19 16.5l1.5-2"/><path d="M3.5 4.5v5h5M20.5 19.5v-5h-5"/>',
+    schuif:    '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    sleuteltje:'<circle cx="7.5" cy="15.5" r="4"/><path d="M10.5 12.5 19.5 3.5M16 7l3 3"/>',
+    kolf:      '<path d="M9.5 3.5h5M10.5 3.5v6L5 19a1 1 0 0 0 .9 1.5h12.2A1 1 0 0 0 19 19l-5.5-9.5v-6M7.8 14.5h8.4"/>',
+    loep:      '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+    map:       '<path d="M3 19V5h6l2 2.5h10V19z"/>',
+    munt:      '<circle cx="12" cy="12" r="8.5"/><path d="M15.3 8.8a4 4 0 1 0 0 6.4M7.8 11h5.2M7.8 13.2h4.7"/>',
+    koffer:    '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8.5 8V4.5h7V8M3 13.5h18M12 12v3"/>',
+    schoon:    '<path d="M11 3.5l1.8 5.7L18.5 11l-5.7 1.8L11 18.5l-1.8-5.7L3.5 11l5.7-1.8z"/><path d="M18.5 16v5M16 18.5h5"/>',
+    potlood:   '<path d="M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19z"/><path d="m14 6.5 3.5 3.5"/>',
+    start:     '<path d="M8 5l11 7-11 7z"/>',
+    stop:      '<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
+    wissel:    '<path d="M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4"/>',
+    terug:     '<path d="M20 12H4.5M10.5 6l-6 6 6 6"/>',
+    ketting:   '<path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>',
+    foto:      '<path d="M3 8h4l1.5-2.5h7L17 8h4v11.5H3z"/><circle cx="12" cy="13.5" r="3.5"/>',
+    plus:      '<path d="M12 5v14M5 12h14"/>',
+    deel:      '<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12v8.5h14V12"/>',
+    laden:     '<path d="M12 3.5V15M7.5 10.5 12 15l4.5-4.5M5 16v4.5h14V16"/>',
+    vink:      '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    koffie:'<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12.5 3v3"/>',
+    mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 6 8-6"/>',
+    slot:      '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+    bewaar:    '<path d="M4 4h12.5L20 7.5V20H4zM8 4v5h7V4M7.5 20v-6.5h9V20"/>',
+    bak:       '<path d="M4 6.5h16M9 6.5V4h6v2.5M6 6.5 7 20.5h10l1-14M10 10.5v6M14 10.5v6"/>',
+    chip:      '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/>',
+    uit:       '<path d="M12 3.5v8M7 6.3a7.8 7.8 0 1 0 10 0"/>',
+    tablet:    '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10.5 16h3"/>',
+    vlag:      '<path d="M5.5 21V4M5.5 4.5c4-2 7 2 13 0v9c-6 2-9-2-13 0"/>'
   };
+  /* Een icoon als onderdeel van de stijl (.g-ic in pidlane-stijl.css). De
+     naam staat er altijd naast als tekst of aria-label, dus zelf stil. */
+  window.plIcoon = function(naam){
+    const p = window.PL_ICOON[naam];
+    if(!p){ console.warn('plIcoon: onbekend icoon', naam); return ''; }
+    return '<svg class="g-ic" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
+  };
+  /* In index.html staat een icoon als <i data-ic="naam"></i>; hier wordt hij getekend. */
+  if(typeof document !== 'undefined' && document.addEventListener) document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('i[data-ic]').forEach(function(i){ i.innerHTML = window.plIcoon(i.getAttribute('data-ic')); });
+  });
 
   /* Staat deze PID in het tekstblok in plaats van in een tegel? */
   window.pidIsTekst = function(pid){

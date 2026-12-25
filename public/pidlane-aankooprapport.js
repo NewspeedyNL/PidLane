@@ -626,20 +626,18 @@
 
   // ── HET SCHERM ─────────────────────────────────────────────────────
   function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  const KLEUR_CSS = { rood: 'var(--rd)', oranje: '#f59e0b', groen: 'var(--gn)', grijs: 'var(--tx3)' };
   function html(mod) {
-    const rij = x => '<li style="margin:4px 0"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + KLEUR_CSS[x.kleur] +
-      ';margin-right:6px"></span><strong>' + esc(x.onderwerp) + '</strong> — ' + esc(x.kop) + '</li>';
+    const C = PLCheck, soort = k => (k === 'grijs' ? '' : k);
+    const teken = k => C.ic(k === 'groen' ? 'vink' : k === 'grijs' ? 'info' : 'lampje');
     const mist = mod.check.rijen.filter(r => r.staat !== 'ok');
-    return '<div class="pl-aankoop" style="border:1px solid var(--bd);border-left:4px solid ' + KLEUR_CSS[mod.kleur] + ';border-radius:var(--r);padding:10px;margin-top:8px;font-size:12px">' +
-      '<div style="font-weight:800;font-size:14px;color:' + KLEUR_CSS[mod.kleur] + '">' + esc(mod.voorblad.kort.kop) + '</div>' +
-      '<div style="margin:4px 0 8px;color:var(--tx2)">' + esc(mod.voorblad.kort.tekst) + '</div>' +
-      '<ul style="list-style:none;padding:0;margin:0">' + mod.signalen.map(rij).join('') + '</ul>' +
-      (mist.length ? '<div style="margin-top:8px;font-weight:700">Niet compleet</div><ul style="margin:2px 0 0 16px;padding:0">' +
+    return '<div class="pl-aankoop" data-kleur="' + esc(mod.kleur) + '">' +
+      '<div class="fc-melding ' + soort(mod.kleur) + '">' + teken(mod.kleur) + '<span><b>' + esc(mod.voorblad.kort.kop) + '</b><small>' + esc(mod.voorblad.kort.tekst) + '</small></span></div>' +
+      mod.signalen.map(x => '<div class="fc-rij plc-los"><div class="fc-s ' + soort(x.kleur) + '">' + teken(x.kleur) + '</div><span>' + esc(x.onderwerp) + '<small>' + esc(x.kop) + '</small></span></div>').join('') +
+      (mist.length ? '<div class="fc-nu">Niet compleet</div><ul>' +
         mist.map(r => '<li>' + esc(r.naam) + (r.verplicht ? ' (nodig voor een oordeel)' : '') + ': ' + esc(r.reden) + '</li>').join('') + '</ul>' : '') +
-      '<div style="margin-top:8px;font-weight:700">Vraag dit aan de verkoper</div><ol style="margin:2px 0 0 16px;padding:0">' +
+      '<div class="fc-nu">Vraag dit aan de verkoper</div><ol class="plc-lijst">' +
       mod.vragen.map(q => '<li>' + esc(q) + '</li>').join('') + '</ol>' +
-      '<div style="margin-top:8px;font-size:11px;color:var(--tx3)">Momentopname van de elektronica en de RDW-gegevens — geen aankoopkeuring en geen garantie. De volledige disclaimer staat in de PDF.</div></div>';
+      '<p class="kl-noot">Momentopname van de elektronica en de RDW-gegevens — geen aankoopkeuring en geen garantie. De volledige disclaimer staat in de PDF.</p></div>';
   }
 
   async function draaiUI(knop) {
@@ -647,7 +645,7 @@
     if (!uit) { console.warn('PLAankoop: geen uitvoervak (#koopAankoopUit)'); return; }
     const plaats = document.getElementById('koopAankoopPlaats');
     if (knop) { knop.disabled = true; knop.dataset.plLabel = knop.textContent; }
-    const stap = t => { if (knop) knop.textContent = '⏳ ' + t; };
+    const stap = t => { if (knop) knop.textContent = t; };
     try {
       const JsPDF = typeof loadJsPDF === 'function' ? await loadJsPDF() : null;
       const r = await maak(JsPDF, { plaats: plaats ? plaats.value : '', onStap: stap });
@@ -658,15 +656,16 @@
         try { if (typeof registerSessionReport === 'function') registerSessionReport({ type: 'pdf', title: fname, text: r.model.voorblad.kort.tekst, blob: window._lastPdf.blob, fname }); }
         catch (e) { console.warn('Aankooprapport niet in het rapportenarchief gezet', e); }
         if (typeof plBewaarBestand === 'function') await plBewaarBestand(window._lastPdf.blob, fname);
-        uit.insertAdjacentHTML('beforeend', '<button class="btn-sec" style="width:100%;margin-top:8px;font-size:12px;font-weight:700" onclick="sharePdf()">↗ Rapport delen</button>');
+        uit.insertAdjacentHTML('beforeend', PLCheck.knop('Rapport delen', 'sharePdf()', 'sec'));
       } else {
-        uit.insertAdjacentHTML('beforeend', '<div style="color:var(--rd);font-size:12px;margin-top:6px">PDF kon niet gemaakt worden (jsPDF niet geladen); het oordeel hierboven blijft geldig.</div>');
+        uit.insertAdjacentHTML('beforeend', PLCheck.stand('err', 'PDF kon niet gemaakt worden (jsPDF niet geladen); het oordeel hierboven blijft geldig.'));
       }
     } catch (e) {
       console.warn('Aankooprapport mislukt', e);
-      uit.innerHTML = '<div style="color:var(--rd);font-size:12px;padding:6px">Aankooprapport mislukt: ' + esc(e.message || e) + '</div>';
+      uit.innerHTML = PLCheck.stand('err', '');
+      uit.firstElementChild.textContent = 'Aankooprapport mislukt: ' + (e.message || e);
     } finally {
-      if (knop) { knop.disabled = false; knop.textContent = knop.dataset.plLabel || '📄 Aankooprapport maken'; }
+      if (knop) { knop.disabled = false; knop.textContent = knop.dataset.plLabel || 'Aankooprapport maken'; }
     }
   }
 

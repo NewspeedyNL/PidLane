@@ -57,7 +57,7 @@ function omgeving() {
   maakEl('bugMsg');
   const document = {
     getElementById: id => el[id] || null,
-    createElement: () => ({ style: {} }),
+    createElement: () => ({ style: {}, classList: { add() {} } }),
     body: { appendChild: e => { el[e.id] = e; } },
   };
   const verstuurd = [];
@@ -74,6 +74,7 @@ function omgeving() {
     'const console={warn(){}};const setTimeout=function(){};const APP_VERSION="t";' +
     'const isConnected=false;const selectedNetwork=null;const _btLog=[];' +
     'function log(){} function closeKebab(){} function showToast(){} function _atNoteer(){}\n' +
+    fs.readFileSync(__dirname + '/pidlane-checkopmaak.js', 'utf8') + ';const PLCheck=window.PLCheck;\n' +
     veldlab + '\n' + logvin + '\n' + melder +
     '\nreturn {_vlVinPseudoniem, openBugReport, submitBugReport, bugEmailFallback};');
   return Object.assign(g, maak(TextEncoder, crypto, ...Object.values(g)));

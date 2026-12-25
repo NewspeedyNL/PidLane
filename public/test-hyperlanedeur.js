@@ -46,7 +46,8 @@ while ((m = re.exec(BLOK))) {
   if (/^none/.test(w)) continue;
   anims.push(w);
 }
-toets('het blok heeft bewegingen', anims.length >= 6, anims.length + ' gevonden');
+// De twee kaartjes (nieuwe versie, beoordeling) staan sinds 25-12-2026 in pidlane-stijl.css.
+toets('het blok heeft bewegingen', anims.length >= 4, anims.length + ' gevonden');
 for (const w of anims) {
   const duur = parseFloat((/([\d.]+)s/.exec(w) || [])[1]);
   const delen = w.replace(/!important/, '').trim().split(/\s+/);
@@ -59,15 +60,14 @@ for (const w of anims) {
 // 3. Minder beweging zet alles stil wat beweegt.
 const rm = /@media \(prefers-reduced-motion:reduce\)\{([^]*?)\n\}/.exec(BLOK);
 toets('er is een regel voor minder beweging', !!rm);
-for (const sel of ['.hlg-vlak i', '.hlg-horizon', '.hlg-strepen b', '.ov#loginOv .modal::before', '.ov#loginOv .mbtn.p::after'])
+for (const sel of ['.hlg-vlak i', '.hlg-horizon', '.hlg-strepen b'])
   toets('minder beweging dekt ' + sel, !!rm && rm[1].includes(sel));
 
-// 4. Het verbindscherm laat de app er niet doorheen als de tunnel uit staat:
-//    de doorschijnende achtergrond geldt alleen zolang #lgWaveBg aan is.
-toets('doorschijnend alleen boven de tunnel',
-  /body:has\(#lgWaveBg:not\(\.off\)\) \.ov#connOv\{ background:rgba\(2,3,10,\.30\)/.test(BLOK));
-const eigen = /\.ov#connOv\{ --bl[^}]*background:([^;]+);/.exec(BLOK);
-toets('zonder tunnel is het verbindscherm dekkend', !!eigen && /rgba\(2,3,10,\.9\d\)/.test(eigen[1]), eigen && eigen[1]);
+// 4. Sinds 25-12-2026 (stijl Glas) ligt de tunnel onder geen enkel scherm meer
+//    in beeld: het verbindscherm zet hem uit en is zelf dekkend.
+const stijl = fs.readFileSync(path.join(__dirname, 'pidlane-stijl.css'), 'utf8');
+toets('het verbindscherm zet de tunnel uit', stijl.includes('body:has(#connOv:not(.hidden)) #lgWaveBg { display:none; }'));
+toets('het verbindscherm is dekkend', /\n\.g-vol \{[^}]*background:var\(--g-nacht\)/.test(stijl) && !/#connOv[^{,]*\{[^}]*opacity:0?\.\d/.test(stijl.match(/\n\.ov\.g-vol \{[^}]*\}/)[0]));
 
 console.log(fouten ? '\n' + fouten + ' FOUT' : '\nAlles goed');
 process.exit(fouten ? 1 : 0);

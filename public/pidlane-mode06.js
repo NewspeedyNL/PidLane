@@ -296,33 +296,27 @@
     if (!_paneel.open) return;
     let v = document.getElementById('plM06Paneel');
     if (!v) {
-      // Een venster over alles heen (--z-modal-hoog: ook boven Check mijn
-      // auto), met de veilige rand onderaan — los onderin op z-index 9000
-      // viel hij onder de topbalk en de onderbalk (15-10-2026).
       v = document.createElement('div');
       v.id = 'plM06Paneel';
-      v.style.cssText = 'position:fixed;inset:0;z-index:var(--z-modal-hoog,9800);background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;' +
-        'padding:calc(12px + var(--pl-sat,0px)) 12px calc(12px + var(--pl-sab,0px))';
-      v.innerHTML = '<div id="plM06Doos" style="width:100%;max-width:640px;max-height:100%;overflow:auto;background:var(--sur);color:var(--tx);' +
-        'border:1px solid var(--bd);border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);font:500 13px/1.45 var(--f)"></div>';
+      PLCheck.ov(v).classList.add('plc-boven');
+      v.style.display = 'flex';
+      v.innerHTML = '<div class="fc-doos" id="plM06Doos"></div>';
       v.addEventListener('click', e => {
-        if (e.target === v) return PLM06.sluit();
-        const a = e.target && e.target.getAttribute && e.target.getAttribute('data-m06');
+        const k = e.target && e.target.closest && e.target.closest('[data-m06]'), a = k && k.getAttribute('data-m06');
         if (a === 'scan') PLM06.open();
         else if (a === 'sluit') PLM06.sluit();
       });
       document.body.appendChild(v);
     }
     const doos = document.getElementById('plM06Doos');
-    const knop = 'flex:1;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font:700 13px var(--f)';
     const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    let h = '<div style="font-weight:800;font-size:15px;margin-bottom:6px">🔬 Mode 06 — monitortests</div>';
-    if (_paneel.bezig) h += '<div style="color:var(--tx2)">Bezig met uitlezen…</div>';
-    else if (_paneel.fout) h += '<div style="color:var(--or)">' + esc(_paneel.fout) + '</div>';
-    else if (_paneel.res) h += '<div style="overflow-x:auto">' + PLM06.render(_paneel.res) + '</div>';
-    h += '<div style="display:flex;gap:8px;margin-top:10px">' +
-      '<button type="button" data-m06="scan" style="' + knop + '"' + (_paneel.bezig ? ' disabled' : '') + '>Opnieuw lezen</button>' +
-      '<button type="button" data-m06="sluit" style="' + knop + '">Sluiten</button></div>';
+    const tel = _paneel.res && !_paneel.bezig ? PLM06.samenvat(_paneel.res) : null;
+    let h = PLCheck.kop(Object.assign({ titel: 'Mode 06 — monitortests', sluit: 'PLM06.sluit()', tekst: _paneel.bezig ? 'Bezig met uitlezen…' : tel ? esc(tel.tekst) : '' },
+      tel && tel.aantalTests ? { getal: String(tel.aantalTests), eenheid: 'tests', soort: tel.aantalGezakt ? 'rood' : tel.aantalKrap ? 'oranje' : 'groen' } : { ic: 'microscoop' }));
+    if (!_paneel.bezig && _paneel.fout) h += '<div class="fc-uitleg fc-let">' + esc(_paneel.fout) + '</div>';
+    else if (tel) h += '<div class="fc-blok"><div>' + PLM06.render(_paneel.res) + '</div></div>';
+    h += '<button type="button" class="fc-k" data-m06="scan"' + (_paneel.bezig ? ' disabled' : '') + '>Opnieuw lezen</button>' +
+      '<button type="button" class="fc-k" data-m06="sluit">Sluiten</button>';
     doos.innerHTML = h;
   }
 
@@ -407,7 +401,7 @@
       const rijen = volgorde(res);
 
       let h = `<div class="pl-m06 pl-m06-${s.niveau}">`;
-      h += `<div class="pl-m06-kop">🔬 Monitortests (mode 06) — ${esc(s.tekst)}</div>`;
+      h += `<div class="pl-m06-kop">Monitortests (mode 06) — ${esc(s.tekst)}</div>`;
 
       if (rijen.length) {
         // Drie kolommen, niet vijf: op een telefoon (360–412 px, grote

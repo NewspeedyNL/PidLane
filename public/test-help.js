@@ -132,9 +132,26 @@ H.onderwerpen.forEach(o => [...htmlVan(o).matchAll(/<b>([^<]+)<\/b>/g)].forEach(
   const l = m[1].split('→').pop().trim();
   if (EMOJI.test(l)) labels.add(l);
 }));
+// Knoppen van Check mijn auto en Rapporten hebben sinds 25-12-2026 een lijnicoon: geen emoji om ze aan te herkennen.
+['Oorzaak laten zoeken', 'Toch grondig onderzoeken', 'Grondiger laten kijken', 'Welk onderdeel?', 'Bewaren', 'Alle stuurapparaten', 'Rapport aanvragen', 'Download PDF', 'Deel met je garage', 'Start opname']
+  .forEach(l => labels.add(H.onderwerpen.some(o => htmlVan(o).includes('<b>' + l + '</b>')) ? l : 'niet in de handleiding: ' + l));
+// In een stappenkaart is elk vet woord een knop: die moeten allemaal bestaan.
+H.onderwerpen.forEach(o => (o.stappen || []).forEach(st => [...(st.t + (st.u || '')).matchAll(/<b>([^<]+)<\/b>/g)].forEach(m => labels.add(m[1].split('→').pop().trim()))));
 const weg = [...labels].filter(l => appBron.indexOf(l) === -1);
 toets('elk knoplabel (' + labels.size + ') staat letterlijk in de app', !weg.length,
   'niet gevonden: ' + weg.join(' | ') + ' — knop hernoemd? Pas de tekst in pidlane-help-inhoud.js aan');
+
+// De regels van Meer hebben sinds 25-12-2026 een lijnicoon, dus geen emoji om
+// ze aan te herkennen: elke vette naam in "Het menu Meer" en na "Meer →" moet
+// een regel van dat menu zijn, in Mijn voorkeuren of een kop.
+const meerHtml = appBron.slice(appBron.indexOf('id="kebabMenu"'), appBron.indexOf('</div>\n    </div>\n  </div>', appBron.indexOf('id="kbAfsluiten"')));
+const inMeer = new Set([...meerHtml.matchAll(/>([^<>]+)</g)].map(m => m[1].replace(/\s+/g, ' ').trim()).filter(Boolean));
+const genoemd = [];
+H.onderwerpen.forEach(o => [...htmlVan(o).matchAll(/<li><b>([^<]+)<\/b>|<b>Meer → ([^<]+)<\/b>/g)].forEach(m => {
+  if (m[2] || o.id === 'meer') genoemd.push((m[2] || m[1]).split('→')[0].trim());
+}));
+const nietInMeer = genoemd.filter(l => !inMeer.has(l));
+toets('elke genoemde regel van Meer (' + genoemd.length + ') staat in dat menu', genoemd.length >= 14 && !nietInMeer.length, nietInMeer.join(' | '));
 
 // ── 6. media ──
 console.log('\n6. afbeeldingen en video\'s');
@@ -173,6 +190,10 @@ const SOORTEN = ['stroom', 'tegels', 'balk', 'legenda'];
 const schemaFout = H.onderwerpen.filter(o => o.schema && (SOORTEN.indexOf(o.schema.soort) === -1 || !(o.schema.delen || []).length)).map(o => o.id);
 toets('elk schema heeft een bekende soort en delen', !schemaFout.length, schemaFout.join(', '));
 const stapFout = H.onderwerpen.filter(o => o.stappen && (!o.stappen.length || o.stappen.some(st => !st.i || !st.t))).map(o => o.id);
+const PLI = vm.runInNewContext('(' + /PL_ICOON\s*=\s*(\{[\s\S]*?\n\s*\})/.exec(lees('pidlane-data.js'))[1] + ')');
+const icNamen = H.onderwerpen.flatMap(o => [o.icoon].concat((o.stappen || []).map(s => s.i), o.schema && /stroom|tegels/.test(o.schema.soort) ? o.schema.delen.map(d => d.i) : []));
+const icWeg = [...new Set(icNamen.filter(n => !PLI[n]))];
+toets('elk icoon (' + icNamen.length + ') bestaat in PL_ICOON', icNamen.length > 50 && !icWeg.length, icWeg.join(', '));
 toets('elke stap heeft een icoon en een tekst', !stapFout.length, stapFout.join(', '));
 const balkTabs = [...html.matchAll(/class="pl-nav-tab" data-tab="([a-z]+)"/g)].map(m => m[1]);
 const balkFout = [];
@@ -194,6 +215,7 @@ const dctx = {
 };
 dctx.window = dctx;
 dctx.PL_HULP = H;
+dctx.plIcoon = (n) => '<svg data-n="' + n + '"></svg>';
 vm.createContext(dctx);
 vm.runInContext(lees('pidlane-help.js'), dctx, { filename: 'pidlane-help.js' });
 const R = dctx.PLHelp && dctx.PLHelp._html;

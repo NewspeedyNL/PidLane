@@ -864,10 +864,9 @@ let _wisBevestig=0, _foutMelding='';
 function openGearInstellingen(){
   let ov=document.getElementById('plGearOv');
   if (!ov){
-    ov=document.createElement('div'); ov.id='plGearOv';
+    ov=PLCheck.ov(document.createElement('div')); ov.id='plGearOv';
     ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
     ov.setAttribute('aria-labelledby','plGearTtl');
-    ov.addEventListener('click',e=>{ if(e.target===ov) sluitGearInstellingen(); });
     document.body.appendChild(ov);
   }
   _wisBevestig=0; _foutMelding=''; _opnames=null; _opnameMelding='';
@@ -900,8 +899,8 @@ function tekenInstellingen(){
         <span class="plg-balk"><span style="width:${Math.round(r/maxR*100)}%"></span></span>
         <span class="plg-r">${nl(r,1)}</span></div>`;
     }).join('');
-    lijst=`<div class="plg-klein" style="margin:14px 0 4px">km/u per 1000 tpm${st.verwacht?` · ${g.length} van ${st.verwacht} geleerd`:''}</div>`+lijst;
-    if (!st.nummeringZeker) lijst+=`<p class="plg-klein" style="margin:8px 0 0">
+    lijst=`<div class="fc-bh">km/u per 1000 tpm${st.verwacht?` · ${g.length} van ${st.verwacht} geleerd`:''}</div>`+lijst;
+    if (!st.nummeringZeker) lijst+=`<p class="plg-klein">
       De 1e versnelling is nog niet gezien, dus de nummering is voorlopig (herkenbaar aan het vraagteken). Die klopt vanzelf zodra je even in de 1e rijdt.</p>`;
   }
   const stTxt = st.uit ? 'Staat uit: het PidLane-logo blijft staan. Hij leert wel door, zodat hij meteen klopt als je hem weer aanzet.'
@@ -925,27 +924,25 @@ function tekenInstellingen(){
       <div class="plg-krij">${k}</div></div>`;
     if (_foutMelding) fout+=`<p class="plg-uitleg">${_foutMelding}</p>`;
   }
-  const autoTxt = st.automaat ? `<p class="plg-klein" style="margin:8px 0 0">Automaat: tijdens het schakelen en zolang de koppelomvormer slipt staat er geen cijfer. Dat is geen fout.</p>` : '';
-  const html=`<div class="plg-vel">
-    <div style="display:flex;align-items:center;gap:12px">
-      <h2 id="plGearTtl">Versnellingsindicator</h2>
-      <button type="button" class="plg-sluit" onclick="sluitGearInstellingen()" aria-label="Sluiten">✕</button></div>
-    <label class="plg-schakel">
-      <span style="flex:1">Toon versnelling in beeld</span>
+  const autoTxt = st.automaat ? `<p class="plg-klein">Automaat: tijdens het schakelen en zolang de koppelomvormer slipt staat er geen cijfer. Dat is geen fout.</p>` : '';
+  // De ring is de versnelling zelf; tijdens het leren loopt de rand vol.
+  const ring = PLCheck.kop({ getal: st.toon || '–', eenheid: st.toon ? 'versnelling' : 'leert', deel: st.leren ? st.voortgang*100 : 100, soort: st.afwijking ? 'oranje' : '',
+    tekst: stTxt, sluit: 'sluitGearInstellingen()' }).replace('<div class="cv-sub">','<h2 class="cv-t" id="plGearTtl">Versnellings&shy;indicator</h2><div class="cv-sub">');
+  const html=`<div class="plg-vel"><div class="fc-doos">${ring}
+    <label class="fc-blok plg-schakel">
+      <span>Toon versnelling in beeld</span>
       <input id="plGearSw" type="checkbox" ${st.uit?'':'checked'} onchange="PLGear.zetUit(!this.checked)"></label>
-    <p class="plg-uitleg">${stTxt}</p>
-    ${st.leren&&!st.uit?`<div class="plg-voortgang"><span style="width:${Math.round(st.voortgang*100)}%"></span></div>`:''}
     ${st.afwijking&&!st.uit?`<div class="plg-afwijking">
       De metingen passen niet meer goed bij wat eerder is geleerd, bijvoorbeeld door andere banden of een andere auto. Kies Leer opnieuw.</div>`:''}
-    ${fout}
-    ${lijst}
-    ${st.achteruit?`<div class="plg-klein" style="margin-top:6px">Achteruit: ${nl(st.achteruit,1)} km/u per 1000 tpm</div>`:''}
-    ${tijdBlok()}
+    ${fout?`<div class="fc-blok">${fout}</div>`:''}
+    ${lijst?`<div class="fc-blok">${lijst}</div>`:''}
+    ${st.achteruit?`<div class="plg-klein">Achteruit: ${nl(st.achteruit,1)} km/u per 1000 tpm</div>`:''}
+    ${tijdBlok()?`<div class="fc-blok">${tijdBlok()}</div>`:''}
     ${autoTxt}
-    <div class="plg-klein" style="margin-top:12px">Voertuig: ${vTxt} · ${st.metingen} metingen${st.ankers?` · ${st.ankers} correctie${st.ankers===1?'':'s'}`:''}</div>
+    <div class="plg-klein">Voertuig: ${vTxt} · ${st.metingen} metingen${st.ankers?` · ${st.ankers} correctie${st.ankers===1?'':'s'}`:''}</div>
     ${opnameBlok()}
     <button type="button" class="plg-wis${st.afwijking?' let':''}" onclick="plGearWis()">${wisTxt}</button>
-  </div>`;
+  </div></div>`;
   // Het venster ververst elke seconde. Tot 28-09-2026 zette dat het hele
   // venster opnieuw neer, en daarmee sprong het terug naar boven: omlaag
   // scrollen kon niet. Nu: niets doen als er niets veranderde, en anders de
@@ -960,11 +957,11 @@ function tijdBlok(){
   const rs=PLGear.rijstijl();
   if (!rs.verdeling.length) return '';
   const max=Math.max(...rs.verdeling.map(x=>x.pct), 1);
-  return `<div class="plg-klein" style="margin:14px 0 4px">Tijd per versnelling · ${Math.round(rs.totaalS/60)} min gereden</div>`+
+  return `<div class="fc-bh">Tijd per versnelling · ${Math.round(rs.totaalS/60)} min gereden</div>`+
     rs.verdeling.map(x=>`<div class="plg-rij"><span class="plg-nr">${x.k}</span>
       <span class="plg-balk"><span style="width:${Math.round(x.pct/max*100)}%"></span></span>
       <span class="plg-r plg-r2">${x.pct}%${x.hoogPct?` · ${x.hoogPct}% hoog`:''}</span></div>`).join('')+
-    rs.advies.map(a=>`<p class="plg-uitleg">💡 ${a}</p>`).join('');
+    rs.advies.map(a=>`<p class="plg-uitleg">${a}</p>`).join('');
 }
 // ── Leren uit opnames van de bulk-recorder ──
 let _opnames=null, _opnameMelding='';
@@ -995,8 +992,8 @@ function plGearLeerOpname(id){
   tekenInstellingen();
 }
 function opnameBlok(){
-  let h=`<button type="button" class="plg-wis" style="margin-top:10px" onclick="plGearOpnames()">📂 Leren uit opnames van de bulk-recorder</button>`;
-  if (_opnames==='laden') h+=`<p class="plg-klein">⏳ Opnames lezen…</p>`;
+  let h=`<button type="button" class="plg-wis" onclick="plGearOpnames()">Leren uit opnames van de bulk-recorder</button>`;
+  if (_opnames==='laden') h+=`<p class="plg-klein">Opnames lezen…</p>`;
   else if (Array.isArray(_opnames)){
     if (!_opnames.length) h+=`<p class="plg-klein">Geen opname met stabiel rijden gevonden.</p>`;
     const bronnen=(PLGear.model && PLGear.model.bronnen) || {};
@@ -1004,8 +1001,8 @@ function opnameBlok(){
       const d=new Date(o.van), dat=isNaN(d)?'':d.toLocaleDateString('nl',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('nl',{hour:'2-digit',minute:'2-digit'});
       const zelfde = o.voertuig===PLGear.sleutel ? '✓ deze auto' : o.voertuig==='?' ? '? voertuig onbekend (opname van vóór 27-09)' : '✗ een andere auto';
       const al=!!bronnen['opname:'+o.id];
-      h+=`<div class="plg-rij" style="align-items:flex-start"><span style="flex:1" class="plg-klein">${dat} · ${Math.round((o.tot-o.van)/60000)} min · ${o.h.n} stabiel<br>${zelfde}</span>
-        <button type="button" class="plg-k" style="width:auto;padding:0 12px;font-size:13px;height:36px" ${al||o.voertuig!==PLGear.sleutel&&o.voertuig!=='?'?'disabled':''} onclick="plGearLeerOpname('${String(o.id).replace(/[^\w:.-]/g,'')}')">${al?'geteld':'Leer'}</button></div>`;
+      h+=`<div class="plg-rij plg-opn"><span class="plg-klein">${dat} · ${Math.round((o.tot-o.van)/60000)} min · ${o.h.n} stabiel<br>${zelfde}</span>
+        <button type="button" class="plg-k breed" ${al||o.voertuig!==PLGear.sleutel&&o.voertuig!=='?'?'disabled':''} onclick="plGearLeerOpname('${String(o.id).replace(/[^\w:.-]/g,'')}')">${al?'geteld':'Leer'}</button></div>`;
     });
     h+=`<p class="plg-klein">Alleen een opname van deze auto helpt; een andere auto of andere banden vervuilt het model. Een opname telt maar één keer.</p>`;
   }

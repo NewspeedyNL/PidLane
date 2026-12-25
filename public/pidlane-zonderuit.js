@@ -226,7 +226,7 @@
     if (mod === 'verbruik' || (!mod && job.doel === 'verbruik' && job.vraag === 'werkelijk')) return 'verbruik';
     return null;
   }
-  var TITEL = { foutcode: '🔢 Foutcode opzoeken', klacht: '🩺 Wat kan het zijn?', papieren: '📄 Papierenrapport voor de koper', onderhoud: '🔧 Onderhoud volgens leeftijd en km', langerit: '🛣️ Klaar voor een lange rit', winter: '❄️ Je winterprofiel', verbruik: '⛽ Wat verbruikt hij écht' };
+  var TITEL = { foutcode: 'Foutcode opzoeken', klacht: 'Wat kan het zijn?', papieren: 'Papierenrapport voor de koper', onderhoud: 'Onderhoud volgens leeftijd en km', langerit: 'Klaar voor een lange rit', winter: 'Je winterprofiel', verbruik: 'Wat verbruikt hij écht' };
   var UITLEG = { foutcode: 'Wat betekent een code van de garage of een andere app', klacht: 'De waarschijnlijke oorzaken uit je antwoorden, en wat een adapter zou meten om ze te scheiden', papieren: 'RDW, tellerstand, terugroepacties, bekende zwakke punten en wat je bij de bezichtiging zelf nakijkt', onderhoud: 'Wat er volgens richtwaarden aankomt, uit leeftijd, km en je laatste beurt', langerit: 'APK, terugroepactie, banden en een lijst om zelf na te lopen', winter: 'Banden, ruitensproeier en het weer van de komende dagen', verbruik: 'Uit je tankbeurten, naast de typekeuring van het RDW' };
 
   // ════════════════════════════════════════════════════════════════
@@ -237,7 +237,8 @@
   function melding(t) { try { if (typeof showToast === 'function') showToast(t); } catch (e) { console.warn('PLZonderUit: melding', e); } }
   function blad(titel, inhoud) {
     if (!window.PLZonder || typeof PLZonder._blad !== 'function') throw new Error('PLZonder ontbreekt');
-    return PLZonder._blad(titel, inhoud);
+    var soort = Object.keys(TITEL).filter(function (k) { return TITEL[k] === titel; })[0];
+    return PLZonder._blad(titel, inhoud, { foutcode: 'boek', klacht: 'loep', papieren: 'rapport', onderhoud: 'sleutel', langerit: 'route', winter: 'sneeuw', verbruik: 'brandstof' }[soort] || 'stekker');
   }
   function voertuig() { try { return window.PLGarage && PLGarage.actief ? PLGarage.actief() : null; } catch (e) { console.warn('PLZonderUit: voertuig onleesbaar', e); return null; } }
   function mijnKent() {
@@ -253,7 +254,7 @@
   }
   var KLEUR = { nu: 'rood', nagaan: 'oranje', binnenkort: 'oranje', ok: 'groen', onbekend: '', rood: 'rood', oranje: 'oranje', info: '' };
   var STAAT = { nu: 'nu nodig', nagaan: 'nagaan', binnenkort: 'binnenkort', ok: 'nog niet', onbekend: 'onbekend' };
-  var ADAPTER = '<div class="plz-klein" style="margin-top:10px">🔌 Met de adapter komt er meer bij. <button type="button" class="plz-kn" onclick="PLZonder.sluit();if(typeof plVerbindOpen===\'function\')plVerbindOpen()">Verbind adapter</button></div>';
+  var ADAPTER = '<div class="plz-klein" style="margin-top:10px">Met de adapter komt er meer bij. <button type="button" class="plz-kn" onclick="PLZonder.sluit();if(typeof plVerbindOpen===\'function\')plVerbindOpen()">Verbind adapter</button></div>';
 
   function open(soort, opties) {
     opties = opties || {};
@@ -279,9 +280,9 @@
     if (!kaartNodig(id) || heeftAuto()) return false;
     var soort = KAART[id];
     var item = function (t, d, on, extra) { return '<div class="plz-blok"' + (extra || '') + '><b>' + t + '</b><div class="plz-klein">' + d + '</div><div class="plz-knoppen"><button type="button" class="plz-kn" onclick="' + on + '">Openen</button></div></div>'; };
-    blad('🔌 Hiervoor is de adapter nodig',
+    blad('Hiervoor is de adapter nodig',
       '<div class="plz-st" id="pluPoort">' + esc(naam || 'Dit') + ' leest de auto uit via de OBD-adapter. Na het verbinden staat het voor je klaar.</div>' +
-      '<div class="plz-knoppen"><button type="button" class="plz-kn hoofd" id="pluVerbind" onclick="PLZonder.sluit();if(typeof plVerbindOpen===\'function\')plVerbindOpen()">⚡ Verbind adapter</button></div>' +
+      '<div class="plz-knoppen"><button type="button" class="plz-kn hoofd" id="pluVerbind" onclick="PLZonder.sluit();if(typeof plVerbindOpen===\'function\')plVerbindOpen()">Verbind adapter</button></div>' +
       (soort ? item(TITEL[soort], UITLEG[soort], 'PLZonder.sluit();PLZonderUit.open(\'' + soort + '\')', ' id="pluAlternatief"') : '') +
       item('◇ Probeer het in de demo', 'Hetzelfde met een gesimuleerde auto. Er wordt niets bewaard.', 'PLZonder.sluit();PLZonder.simuleer()'));
     return true;
@@ -297,7 +298,7 @@
     var kent = String((el('pluKent') || {}).value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     var st = el('pluSt'), uit = el('pluUit');
     if (kent.length < 4) { if (st) st.textContent = 'Vul een kenteken in, bijvoorbeeld 12-ABC-3.'; return null; }
-    if (st) st.textContent = '⏳ RDW en terugroepacties opzoeken…';
+    if (st) st.textContent = 'RDW en terugroepacties opzoeken…';
     var d = null, rc = null, kennis = null;
     try { d = await PLZonder.haal(kent); }
     catch (e) { console.warn('PLZonderUit: RDW niet opgehaald', e); if (st) st.textContent = '⚠️ RDW niet bereikbaar: ' + e.message; return null; }
@@ -319,11 +320,11 @@
       '<div class="plz-blok" id="pluOordeel" data-oordeel="' + p.oordeel + '"><b>' + esc(p.kop) + '</b></div>' +
       p.signalen.map(function (s) { return regelHtml(s.kleur, s.onderwerp + ': ' + s.kop, s.uitleg); }).join('') +
       (p.zwak.length ? '<div class="plz-blok"><b>Bekende zwakke punten van dit merk</b>' + p.zwak.map(function (z) { return '<div style="margin-top:4px">• ' + esc(z) + '</div>'; }).join('') + '<div class="plz-klein" style="margin-top:6px">Geen gebrek van déze auto, wel iets om naar te vragen.</div></div>' : '') +
-      '<div class="plz-blok"><b>Ter plekke zelf nakijken</b>' + p.bezichtiging.map(function (t) { return '<div style="margin-top:4px">☐ ' + esc(t) + '</div>'; }).join('') +
-      '<div style="margin-top:6px"><button type="button" class="plz-kn" onclick="if(typeof showBandenInfo===\'function\')showBandenInfo()">🛞 Hoe werkt de 1-euro-test?</button></div></div>' +
+      '<div class="plz-blok"><b>Ter plekke zelf nakijken</b>' + p.bezichtiging.map(function (t) { return '<div style="margin-top:4px">' + esc(t) + '</div>'; }).join('') +
+      '<div style="margin-top:6px"><button type="button" class="plz-kn" onclick="if(typeof showBandenInfo===\'function\')showBandenInfo()">Hoe werkt de 1-euro-test?</button></div></div>' +
       '<div class="plz-blok"><b>Vragen voor de verkoper</b>' + p.vragen.map(function (q) { return '<div style="margin-top:4px">• ' + esc(q) + '</div>'; }).join('') + '</div>' +
       '<div class="plz-klein">' + esc(p.niet) + '</div>' +
-      '<div class="plz-knoppen"><button type="button" class="plz-kn hoofd" id="pluBewaar" onclick="PLZonderUit._bewaar()">💾 Bewaren in Rapporten</button></div>' + ADAPTER +
+      '<div class="plz-knoppen"><button type="button" class="plz-kn hoofd" id="pluBewaar" onclick="PLZonderUit._bewaar()">Bewaren in Rapporten</button></div>' + ADAPTER +
       (window.PLZonder && PLZonder.BRON ? PLZonder.BRON : '');
     if (uit) uit.innerHTML = h;
     return p;
@@ -359,7 +360,7 @@
   }
   function openOnderhoud() {
     var v = voertuig() || {};
-    var veld = function (id, lab, w, type) { return '<label class="plz-klein" style="display:block;margin-top:6px">' + lab + '<input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(w == null ? '' : w) + '" style="width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font:500 14px var(--f)"></label>'; };
+    var veld = function (id, lab, w, type) { return PLCheck.veld(lab, '<input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(w == null ? '' : w) + '">'); };
     blad(TITEL.onderhoud,
       '<div class="plz-klein">Algemene richtwaarden. Het serviceboekje van jouw auto gaat voor.</div>' +
       veld('pluJaar', 'Bouwjaar', v.bouwjaar, 'number') + veld('pluKm', 'Kilometerstand nu', v.kmstand, 'number') +
@@ -379,7 +380,7 @@
 
   // ── lange rit ────────────────────────────────────────────────────
   async function openLangeRit() {
-    blad(TITEL.langerit, '<div class="plz-st" id="pluSt">⏳ Even nakijken…</div><div id="pluUit"></div>');
+    blad(TITEL.langerit, '<div class="plz-st" id="pluSt">Even nakijken…</div><div id="pluUit"></div>');
     var kent = mijnKent(), d = null, rcOpen = null;
     if (kent && window.PLZonder) {
       try { d = await PLZonder.haal(String(kent).replace(/[^A-Z0-9]/gi, '').toUpperCase()); } catch (e) { console.warn('PLZonderUit: RDW niet opgehaald — zonder APK en trekgewicht', e); }
@@ -399,7 +400,7 @@
 
   // ── verbruik ─────────────────────────────────────────────────────
   async function openVerbruik() {
-    blad(TITEL.verbruik, '<div class="plz-st" id="pluSt">⏳ Even nakijken…</div><div id="pluUit"></div>');
+    blad(TITEL.verbruik, '<div class="plz-st" id="pluSt">Even nakijken…</div><div id="pluUit"></div>');
     var v = voertuig(), kent = mijnKent(), tk = null, vt = [];
     if (kent && window.PLZonder) {
       try {
@@ -411,7 +412,7 @@
     catch (e) { console.warn('PLZonderUit: tankbeurten niet gelezen', e); }
     var u = verbruik({ volleTank: vt, typekeuring: tk });
     var st = el('pluSt'); if (st) st.textContent = '';
-    var knop = v ? '<button type="button" class="plz-kn hoofd" id="pluTank" onclick="PLZonderUit._naarTanken()">⛽ Tankbeurten bijhouden</button>'
+    var knop = v ? '<button type="button" class="plz-kn hoofd" id="pluTank" onclick="PLZonderUit._naarTanken()">Tankbeurten bijhouden</button>'
       : '<div class="plz-klein">Tankbeurten bijhouden kan in Mijn voertuigen.</div>';
     var uit = el('pluUit');
     if (uit) uit.innerHTML =

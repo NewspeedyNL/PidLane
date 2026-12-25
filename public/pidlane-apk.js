@@ -135,7 +135,7 @@
   function html(res) {
     if (!res || !res.keuringen || !res.keuringen.length) return '';
     const s = res.samenvatting;
-    let h = '<div class="plz-blok"><b>🔧 APK-geschiedenis</b><div class="plz-klein">' + esc(s.tekst) + '</div>';
+    let h = '<div class="plz-blok"><b>APK-geschiedenis</b><div class="plz-klein">' + esc(s.tekst) + '</div>';
     (s.teLaat || []).slice(0, 3).forEach(l => {
       h += '<div style="margin-top:6px">' + (l.dagen > GAT_DAGEN ? '⚠️ ' : '') + 'Gekeurd op ' + esc(datumNl(l.datum)) + ', ' + l.dagen + ' dag' + (l.dagen === 1 ? '' : 'en') +
         ' na de vervaldatum (' + esc(datumNl(l.verlopen)) + '). In die tijd had de auto geen geldige APK, of stond hij geschorst of in het buitenland.</div>';

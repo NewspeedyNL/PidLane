@@ -50,6 +50,7 @@ function toets(naam, waar, uitleg) {
     await app.ev(`document.getElementById('wzTekst').value = 'Temperatuurmeter loopt op in de file'; PLWizard.klachtTyp(); PLWizard.klachtVerder(); PLWizard.wanneerVerder(true); 'ok'`);
     toets('het plan heeft een knop voor de AI-monteur', await app.ev(`!!document.querySelector('.wz-mod-run[onclick*="aimonteur"]')`));
     await app.ev(`document.querySelector('.wz-mod-run[onclick*="aimonteur"]').click(); 'ok'`);
+    await app.ev(`(function(){ const bb = document.getElementById('bronBanner'); if (bb) bb.style.display = 'none'; return 1; })()`);   // ligt anders over het kruisje
     toets('het verzamelscherm staat open', await wacht(zichtbaar('plVzOv'), 5000));
     toets('er komen sensoren binnen, met een waarde', await wacht(`document.querySelectorAll('#plVzOv .vz-rij').length >= 3`, 8000),
       await app.ev(`document.querySelectorAll('#plVzOv .vz-rij').length`));
@@ -86,6 +87,8 @@ function toets(naam, waar, uitleg) {
       await app.ev(`document.getElementById('plVzKop').textContent + ' | ' + window._meetBeperkt`));
     toets('de koelwaterpiek staat bij "Valt op", als afwijkend', await app.ev(`!!document.querySelector('#plVzOv .vz-rij.vz-afwijkend[data-pid="0105"]')`));
     // Sinds #446 staat de samenhang bovenaan, dan pas "Valt op".
+    toets('de ring telt de opvallende waarden, in rood bij een afwijking', await app.ev(`(function(){ var r = document.getElementById('plVzRing'), n = document.querySelectorAll('#plVzOv .vz-afwijkend, #plVzOv .vz-let').length; return n > 0 && r.textContent.indexOf(String(n)) === 0 && /rood/.test(r.className); })()`),
+      await app.ev(`document.getElementById('plVzRing').outerHTML.slice(0, 200)`));
     toets('de samenhang staat bovenaan, met de toestanden van de meting', await app.ev(`/^Samenhang/.test((document.querySelector('#plVzOv .vz-lijst > *')||{}).textContent||'') && !!document.querySelector('#plVzOv .vz-toestand')`),
       await app.ev(`(document.querySelector('#plVzOv .vz-lijst')||{}).textContent.slice(0, 200)`));
     toets('"Valt op" volgt erna', await app.ev(`!!Array.from(document.querySelectorAll('#plVzOv .vz-sectie')).find(function (e) { return /^Valt op/.test(e.textContent); })`));
@@ -100,7 +103,7 @@ function toets(naam, waar, uitleg) {
     toets('en met de klacht uit de wizard', /Klacht van de gebruiker: Temperatuurmeter loopt op/.test(p));
     toets('de AI krijgt de samenhang vóór de getallen (#446)', /SAMENHANG[\s\S]*GEMETEN OVER HET MEETVENSTER/.test(p), p.slice(0, 300));
     // Het paneel toont het oordeel en een knop naar het volledige rapport.
-    toets('het rapport staat in het AI-paneel', await wacht(`!!document.querySelector('#aiContent .ai-verdict') && !!document.querySelector('#aiContent [onclick*="openAIReportSheet"]')`, 5000),
+    toets('het rapport staat in het AI-paneel', await wacht(`!!document.querySelector('#aiContent .fc-ring + .cv-t') && !!document.querySelector('#aiContent [onclick*="openAIReportSheet"]')`, 5000),
       await app.ev(`(document.getElementById('aiContent')||{}).textContent.slice(0, 120)`));
 
     console.log('\n── 6. een tweede analyse op dezelfde set: één meting ──');

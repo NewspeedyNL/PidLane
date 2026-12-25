@@ -536,71 +536,8 @@
     };
   }
 
-  var CSS =
-    '#plFcOv{position:fixed;inset:0;z-index:var(--z-modal,9600);background:rgba(8,11,17,.92);display:flex;align-items:flex-start;justify-content:center;padding:16px 16px calc(16px + var(--pl-sab,0px));overflow-y:auto}' +
-    '#plFcOv .fc-doos{background:var(--sur2);border:1px solid var(--bd);border-radius:14px;padding:14px;max-width:520px;width:100%;margin-top:calc(8px + var(--pl-sat,0px));font-family:var(--f)}' +
-    '#plFcOv .fc-kop{display:flex;align-items:center;gap:9px}' +
-    '#plFcOv .fc-t{font:800 16px var(--f);color:var(--tx)}' +
-    '#plFcOv .fc-x{margin-left:auto;background:var(--sur);color:var(--tx2);border:1px solid var(--bd);border-radius:8px;width:34px;height:34px;font:700 15px var(--f);cursor:pointer}' +
-    '#plFcOv .fc-sub{font-size:13.5px;color:var(--tx2);margin:2px 0 12px}' +
-    '#plFcOv .fc-blok{background:var(--sur);border:1px solid var(--bd);border-radius:11px;padding:11px 12px;margin-bottom:10px}' +
-    '#plFcOv .fc-bh{display:flex;align-items:center;gap:8px;font:800 14px var(--f);color:var(--tx);margin-bottom:6px}' +
-    '#plFcOv .fc-bh .fc-n{margin-left:auto;font:700 12px var(--f);color:var(--tx3)}' +
-    '#plFcOv .fc-uitleg{font-size:12.5px;color:var(--tx2);margin-bottom:7px}' +
-    '#plFcOv .fc-code{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}' +
-    '#plFcOv .fc-code:first-of-type{border-top:0}' +
-    '#plFcOv .fc-plan{margin-top:6px;font-size:12.5px;color:var(--tx2)} #plFcOv .fc-plan summary{cursor:pointer;font-weight:700;color:var(--tx)} #plFcOv .fc-plan ol{margin:6px 0 4px 18px;padding:0} #plFcOv .fc-plan li{margin:2px 0} #plFcOv .fc-plan-n{font-size:11.5px;color:var(--tx3)}' +
-    '#plFcOv .fc-kost{margin-top:6px;padding:7px 10px;border-radius:9px;border:1px solid rgba(56,189,248,.35);background:rgba(56,189,248,.08);color:var(--tx);font-family:var(--f);font-size:12.5px;font-weight:700;cursor:pointer;text-align:left}' +
-    '#plFcOv .fc-cc{font:800 14px ui-monospace,monospace;color:var(--tx);min-width:56px}' +
-    '#plFcOv .fc-cd{font-size:13.5px;color:var(--tx)} #plFcOv .fc-cb{font-size:12.5px;color:var(--tx2);margin-top:2px}' +
-    '#plFcOv .fc-leeg{font-size:13px;color:var(--tx2)} #plFcOv .fc-ok{color:var(--gr,#22c55e)} #plFcOv .fc-let{color:var(--or,#f59e0b)} #plFcOv .fc-rood{color:var(--rd,#ef4444)}' +
-    '#plFcOv .fc-mon{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13px;color:var(--tx2)}' +
-    '#plFcOv .fc-mon .fc-nvt{color:var(--tx3)}' +
-    '#plFcOv .fc-ff{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13px;color:var(--tx2)}' +
-    '#plFcOv .fc-knoppen{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}' +
-    '#plFcOv .fc-k{flex:1 1 140px;padding:12px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--sur);color:var(--tx);font:700 14px var(--f);cursor:pointer}' +
-    '#plFcOv .fc-k.hoofd{background:var(--bl,#3b82f6);border-color:var(--bl,#3b82f6);color:#fff}' +
-    '#plFcOv .fc-k.gevaar{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.5);color:var(--rd,#ef4444)}' +
-    '#plFcOv .fc-k:disabled{opacity:.45;cursor:not-allowed}' +
-    '#plFcOv ul{margin:4px 0 0 18px;padding:0;font-size:13px;color:var(--tx2)} #plFcOv li{margin:3px 0}' +
-    '#plFcOv .fc-vink{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--tx2);margin:10px 0}' +
-    '#plFcOv .fc-vink input{width:18px;height:18px;margin-top:1px}' +
-    '#plFcOv .fc-melding{font-size:13px;padding:9px 11px;border-radius:9px;margin-bottom:10px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.4);color:var(--tx2)}' +
-    '#plFcOv .fc-melding.rood{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.45)}' +
-    '#plFcOv .fc-melding.groen{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.45)}' +
-    // Check mijn auto (29-09-2026): het oordeel bovenaan en de details eronder.
-    '#plFcOv .fc-oordeel{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:14px;margin-bottom:12px;border:1px solid var(--bd);background:var(--sur)}' +
-    '#plFcOv .fc-lamp{flex:0 0 18px;width:18px;height:18px;border-radius:50%;margin-top:3px;background:var(--tx3)}' +
-    '#plFcOv .fc-oordeel.groen .fc-lamp{background:var(--gn,#22c55e);box-shadow:0 0 0 4px var(--gns,rgba(34,197,94,.18))}' +
-    '#plFcOv .fc-oordeel.oranje .fc-lamp{background:var(--or,#f59e0b);box-shadow:0 0 0 4px var(--ors,rgba(245,158,11,.18))}' +
-    '#plFcOv .fc-oordeel.rood .fc-lamp{background:var(--rd,#ef4444);box-shadow:0 0 0 4px var(--rds,rgba(239,68,68,.18))}' +
-    '#plFcOv .fc-oordeel.groen{border-color:var(--gn,#22c55e)} #plFcOv .fc-oordeel.oranje{border-color:var(--or,#f59e0b)} #plFcOv .fc-oordeel.rood{border-color:var(--rd,#ef4444)}' +
-    '#plFcOv .fc-ok-kop{font:800 17px var(--f);color:var(--tx);margin-bottom:3px}' +
-    '#plFcOv .fc-ok-tekst{font-size:14px;line-height:1.45;color:var(--tx2)}' +
-    '#plFcOv .fc-kort{margin:0 0 12px;padding:0;list-style:none}' +
-    '#plFcOv .fc-kort li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--bd);font-size:14px;color:var(--tx)}' +
-    '#plFcOv .fc-kort li:first-child{border-top:0}' +
-    '#plFcOv .fc-kort b{font:800 14px ui-monospace,monospace;min-width:58px}' +
-    '#plFcOv .fc-nu{font:800 12px var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);margin:4px 0 8px}' +
-    '#plFcOv details.fc-det{margin:12px 0}' +
-    '#plFcOv details.fc-det>summary{cursor:pointer;font:700 14px var(--f);color:var(--tx2);padding:10px 2px;list-style-position:inside}' +
-    '#plFcOv details.fc-det[open]>summary{margin-bottom:8px}' +
-    '#plFcOv .fc-soort{font-style:normal;color:var(--tx2)}' +
-    // Door naar Live (01-10-2026): de balk loopt leeg in CFG.doorMs.
-    '#plFcOv .fc-door{border:1px solid var(--bd);border-radius:12px;padding:11px 12px 12px;margin-bottom:12px;background:var(--sur)}' +
-    '#plFcOv .fc-door-t{font:700 14px var(--f);color:var(--tx);margin-bottom:8px}' +
-    '#plFcOv .fc-door-balk{height:6px;border-radius:3px;background:var(--bd);overflow:hidden;margin-bottom:10px}' +
-    '#plFcOv .fc-door-balk>i{display:block;height:100%;width:100%;background:var(--bl,#3b82f6);transform-origin:left;animation:plFcDoor linear forwards}' +
-    '@keyframes plFcDoor{from{transform:scaleX(1)}to{transform:scaleX(0)}}' +
-    '@media (prefers-reduced-motion:reduce){#plFcOv .fc-door-balk>i{animation:none}}';
-
-  function zorgCss() {
-    if (document.getElementById('plFcCss')) return;
-    var st = document.createElement('style');
-    st.id = 'plFcCss';
-    st.textContent = CSS;
-    document.head.appendChild(st);
-  }
+  // De opmaak staat in pidlane-stijl.css (HEEL SCHERM).
+  function ic(naam) { return window.plIcoon ? plIcoon(naam) : ''; }
 
   /* opties.auto: geopend door PLNav.naVerbinding(), niet door een tik op de
      knop. Dan gaat het venster bij niets gevonden door naar Live. Tot
@@ -609,13 +546,12 @@
      hoofdscherm — "Blijf hier" en elke aanraking houden het tegen. */
   function open(opties) {
     opties = opties || {};
-    zorgCss();
     var ov = document.getElementById('plFcOv');
     if (!ov) {
       ov = document.createElement('div');
-      ov.id = 'plFcOv';
-      ov.innerHTML = '<div class="fc-doos"><div class="fc-kop"><div class="fc-t">🩺 Check mijn auto</div>' +
-        '<button class="fc-x" aria-label="Sluiten" onclick="PLFoutcodes.sluit()">✕</button></div>' +
+      ov.id = 'plFcOv'; ov.className = 'g-vol';
+      ov.innerHTML = '<div class="fc-doos"><div class="fc-land g-weg" aria-hidden="true"></div><div class="fc-kop"><div class="fc-t">Check mijn auto</div>' +
+        '<button class="fc-x" aria-label="Sluiten" onclick="PLFoutcodes.sluit()">' + ic('kruis') + '</button></div>' +
         '<div class="fc-sub">Foutcodes en keuringsstatus, in ongeveer een halve minuut.</div>' +
         '<div id="plFcBody"></div></div>';
       document.body.appendChild(ov);
@@ -651,7 +587,9 @@
     setTimeout(function () {
       try {
         var d = ov.querySelector('.fc-doos'); if (!d || ov.style.display !== 'flex') return;
-        var q = d.getBoundingClientRect(), t = document.elementFromPoint(q.left + q.width / 2, q.top + Math.min(20, q.height / 2));
+        // Onder de titel meten: het scherm begint nu bovenaan, en daar ligt op een
+        // testadres met opzet de previewbalk (PLBron).
+        var q = d.querySelector('.fc-sub').getBoundingClientRect(), t = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
         if (!t || t.closest('#plFcOv')) return;
         var top = t; while (top.parentElement && top.parentElement !== document.body) top = top.parentElement;
         if (top.parentElement === document.body && al.indexOf(top) < 0) return;
@@ -761,7 +699,7 @@
     var thuis = _st.doorDoel === 'thuis';
     return '<div class="fc-door" role="status"><div class="fc-door-t">' + (thuis ? 'Je gaat zo terug naar het hoofdscherm' : 'Je gaat zo door naar Live') + '</div>' +
       '<div class="fc-door-balk"><i style="animation-duration:' + d.ms + 'ms;animation-delay:-' + al + 'ms"></i></div>' +
-      '<div class="fc-knoppen"><button class="fc-k hoofd" onclick="PLFoutcodes._naarLive()">' + (thuis ? 'Nu terug' : 'Nu naar Live') + '</button>' +
+      '<div class="fc-knoppen"><button class="fc-k accent" onclick="PLFoutcodes._naarLive()">' + (thuis ? 'Nu terug' : 'Nu naar Live') + '</button>' +
       '<button class="fc-k" onclick="PLFoutcodes._blijf()">Blijf hier</button></div></div>';
   }
 
@@ -867,9 +805,26 @@
 
   function fmt(v) { return (Math.round(v * 10) / 10).toLocaleString('nl'); }
 
+  function schijf(naam, ernst) { return '<span class="fc-s"' + (ernst ? ' data-s="' + ernst + '"' : '') + '>' + ic(naam) + '</span>'; }
+  function meld(html, ernst, naam) {
+    return '<div class="fc-melding ' + (ernst || '') + '">' + ic(naam || (ernst === 'rood' ? 'lampje' : ernst === 'groen' ? 'vink' : 'info')) + '<div>' + html + '</div></div>';
+  }
+  // Een vervolgstap als regel: ronde schijf, tekst, pijl.
+  function rij(wat, naam, tekst) {
+    return '<button class="fc-rij" onclick="PLFoutcodes._vervolg(\'' + wat + '\')">' + schijf(naam) + '<span>' + tekst + '</span>' + ic('verder') + '</button>';
+  }
+  /* De ring op de weg: tijdens het uitlezen draait hij, daarna heeft hij de
+     kleur en het teken van het oordeel. De tekst eronder zegt hetzelfde. */
+  function tekenRing(kleur) {
+    var b = _st.bezig;
+    return '<div class="fc-ring' + (b ? ' bezig' : '') + '" aria-hidden="true"' + (b ? ' style="--g-al:-' + (Date.now() % 1600) + 'ms"' : '') + '>' +
+      ic(b ? 'pols' : kleur === 'groen' ? 'vink' : kleur === 'rood' || kleur === 'oranje' ? 'lampje' : 'auto') + '</div>' +
+      (b ? '<div class="fc-bezig">Bezig: ' + esc(_st.stap) + '</div>' : '');
+  }
+
   function tekenCodes(s, b) {
     var h = '<div class="fc-blok"><div class="fc-bh">' +
-      (b.soort === 'bevestigd' ? '🔴' : b.soort === 'pending' ? '🟠' : '🔒') + ' ' + esc(b.label) +
+      schijf(b.soort === 'bevestigd' ? 'lampje' : b.soort === 'pending' ? 'klok' : 'slot', b.soort === 'bevestigd' ? 'rood' : b.soort === 'pending' ? 'oranje' : '') + esc(b.label) +
       '<span class="fc-n">mode ' + b.mode + '</span></div><div class="fc-uitleg">' + esc(b.uitleg) + '</div>';
     if (!s.gelezen[b.soort]) return h + '<div class="fc-leeg fc-let">Niet gelezen — de auto gaf geen bruikbaar antwoord. Dat is níét hetzelfde als "geen codes".</div></div>';
     if (!s.codes[b.soort].length) return h + '<div class="fc-leeg fc-ok">Geen</div></div>';
@@ -887,7 +842,7 @@
     if (!p || !p.stappen || !p.stappen.length) return '';
     var wie = (window.DTC_PLAN_WIE && DTC_PLAN_WIE[p.wie]) || '';
     var kost = p.kost ? '€ ' + p.kost[0].toLocaleString('nl') + ' – ' + p.kost[1].toLocaleString('nl') : 'prijs via de dealer';
-    return '<details class="fc-plan"' + (isGarage() ? ' open' : '') + '><summary>💶 ' + esc(kost) + (wie ? ' · ' + esc(wie) : '') + '</summary>' +
+    return '<details class="fc-plan"' + (isGarage() ? ' open' : '') + '><summary>' + ic('munt') + esc(kost) + (wie ? ' · ' + esc(wie) : '') + '</summary>' +
       '<ol>' + p.stappen.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' +
       '<div class="fc-plan-n">Indicatie voor onderdelen en arbeid (' + esc(tariefNaam()) + '). De echte prijs hangt af van auto en oorzaak.</div></details>';
   }
@@ -904,11 +859,11 @@
     // Zonder plan (een code buiten de families) staat het bedrag nergens
     // anders, dus dan op de knop zelf.
     var bedrag = plan ? '' : PLKosten.euro(PLKosten.schat(v.onderdeel).totaal) + ' · ';
-    return '<button class="fc-kost" onclick="PLKosten.open(null,{code:\'' + esc(code) + '\'})">💶 ' + esc(bedrag) + 'Wat betekent dit en wat kost het?</button>';
+    return '<button class="fc-kost" onclick="PLKosten.open(null,{code:\'' + esc(code) + '\'})">' + ic('info') + '<span>' + esc(bedrag) + 'Wat betekent dit en wat kost het?</span></button>';
   }
 
   function tekenFreeze(s) {
-    var h = '<div class="fc-blok"><div class="fc-bh">📸 Freeze frame<span class="fc-n">mode 02</span></div>' +
+    var h = '<div class="fc-blok"><div class="fc-bh">' + schijf('opname') + 'Freeze frame<span class="fc-n">mode 02</span></div>' +
       '<div class="fc-uitleg">De toestand van de motor op het moment dat de storing werd opgeslagen.</div>';
     if (!s.freeze) return h + '<div class="fc-leeg">' + ((s.codes.bevestigd || []).length || (s.codes.pending || []).length ? 'De ECU heeft geen freeze frame opgeslagen.' : 'Niet van toepassing: geen codes.') + '</div></div>';
     h += '<div class="fc-uitleg">Opgeslagen bij <b>' + esc(s.freeze.code) + '</b></div><div class="fc-ff">';
@@ -940,7 +895,7 @@
   function tekenSoftware(s, zelfGewist) {
     var adv = softwareAdvies(s, zelfGewist);
     if (!adv.length) return '';
-    var h = '<div class="fc-cd" style="font-weight:700;margin-top:10px">🧩 Mogelijk software, geen kapot onderdeel</div>' +
+    var h = '<div class="fc-cd" style="font-weight:700;margin-top:10px">Mogelijk software, geen kapot onderdeel</div>' +
       '<div class="fc-cb">Wat de auto meldt past bij een onderdeel dat niet (goed) bij de motorcomputer is ingeleerd of gecodeerd. ' +
       'PidLane past daar niets aan; dat doet een garage of de software voor dit merk.</div>';
     adv.forEach(function (a) {
@@ -957,7 +912,7 @@
   function tekenReadiness(s, zelfGewist) {
     var o = oordeelReadiness(s.readiness, s.sinds, zelfGewist);
     var kl = o.niveau === 'ok' ? 'fc-ok' : o.niveau === 'let-op' ? 'fc-let' : '';
-    var h = '<div class="fc-blok"><div class="fc-bh">🚦 Keuringsstatus (readiness)<span class="fc-n">0101</span></div>' +
+    var h = '<div class="fc-blok"><div class="fc-bh">' + schijf('stoplicht') + 'Keuringsstatus (readiness)<span class="fc-n">0101</span></div>' +
       '<div class="fc-cd ' + kl + '" style="font-weight:700">' + esc(o.kop) + '</div>' +
       '<div class="fc-cb" style="margin-bottom:8px">' + esc(o.tekst) + '</div>';
     if (s.readiness) {
@@ -983,11 +938,14 @@
     try { return !!(window.PLNav && PLNav.garage()); } catch (e) { console.warn('PLFoutcodes: garagemodus onbekend', e); return false; }
   }
 
-  // Het stoplicht, de codes in één regel per stuk, en wat je nu kunt doen.
+  // Het oordeel op de weg, de codes in één regel per stuk, en wat je nu kunt doen.
+  function tekenKop(s) {
+    var o = s ? stoplicht(s) : null;
+    return '<div class="fc-oordeel ' + (o ? o.kleur : '') + '">' + tekenRing(o && o.kleur) +
+      (o ? '<div class="fc-ok-kop">' + esc(o.kop) + '</div><div class="fc-ok-tekst">' + esc(o.tekst) + '</div>' : '') + '</div>';
+  }
   function tekenOordeel(s) {
-    var o = stoplicht(s);
-    var h = '<div class="fc-oordeel ' + o.kleur + '"><span class="fc-lamp" aria-hidden="true"></span><div>' +
-      '<div class="fc-ok-kop">' + esc(o.kop) + '</div><div class="fc-ok-tekst">' + esc(o.tekst) + '</div></div></div>';
+    var o = stoplicht(s), h = '';
     var alle = uniek([].concat(s.codes.bevestigd || [], s.codes.permanent || [], s.codes.pending || []));
     if (alle.length) {
       h += '<ul class="fc-kort">';
@@ -996,21 +954,21 @@
       alle.forEach(function (c) {
         var soort = (s.codes.bevestigd || []).indexOf(c) > -1 ? '' :
           (s.codes.permanent || []).indexOf(c) > -1 ? 'blijft staan tot na reparatie' : 'nog niet bevestigd';
-        h += '<li><b>' + esc(c) + '</b><span>' + esc(info(c).desc || 'Onbekende code') +
+        h += '<li data-s="' + (soort === 'nog niet bevestigd' ? 'oranje' : 'rood') + '"><b>' + esc(c) + '</b><span>' + esc(info(c).desc || 'Onbekende code') +
           (soort ? ' <em class="fc-soort">· ' + soort + '</em>' : '') + '</span></li>';
       });
       h += '</ul>';
     }
-    h += '<div class="fc-nu">Wat nu?</div><div class="fc-knoppen">';
+    h += '<div class="fc-nu">Wat nu?</div>';
+    var rijen = '';
     if (o.kleur === 'rood' || o.kleur === 'oranje') {
-      h += '<button class="fc-k hoofd" onclick="PLFoutcodes._vervolg(\'oorzaak\')">🔧 Oorzaak laten zoeken</button>';
-      if (alle.length) h += '<button class="fc-k" onclick="PLFoutcodes._vervolg(\'onderdeel\')">🔩 Welk onderdeel?</button>';
+      h += '<button class="fc-k hoofd" onclick="PLFoutcodes._vervolg(\'oorzaak\')">' + ic('sleutel') + 'Oorzaak laten zoeken</button>';
+      if (alle.length) rijen += rij('onderdeel', 'moer', 'Welk onderdeel?');
     }
     // Groen is "niets gevonden", niet "niets mis" (#434): het volledige
     // onderzoek kan dan toch de brede ronde doen.
-    else if (o.kleur === 'groen' && window.PLOnderzoek) h += '<button class="fc-k hoofd" onclick="PLFoutcodes._vervolg(\'controle\')">🧭 Toch grondig onderzoeken</button>';
-    h += '<button class="fc-k" onclick="PLFoutcodes._vervolg(\'grondig\')">🩺 Grondiger laten kijken</button></div>';
-    return h;
+    else if (o.kleur === 'groen' && window.PLOnderzoek) h += '<button class="fc-k hoofd" onclick="PLFoutcodes._vervolg(\'controle\')">' + ic('kompas') + 'Toch grondig onderzoeken</button>';
+    return h + '<div class="fc-rijen">' + rijen + rij('grondig', 'pols', 'Grondiger laten kijken');
   }
 
   // De vervolgstappen openen elk hun eigen scherm; dit venster gaat eerst dicht.
@@ -1032,22 +990,21 @@
 
   function tekenLijst() {
     var s = _st.scan;
-    var h = '';
-    if (isRemote()) h += '<div class="fc-melding">Op afstand: dit venster leest de auto niet uit. Open het op de telefoon die aan de auto hangt.</div>';
+    var h = tekenKop(s);
+    if (isRemote()) h += meld('Op afstand: dit venster leest de auto niet uit. Open het op de telefoon die aan de auto hangt.');
     else if (!isVerbonden() && !isDemo()) {
-      h += '<div class="fc-melding">Niet verbonden. Steek de adapter in de OBD-poort, zet het contact aan en verbind.</div>' +
-        '<div class="fc-knoppen" style="margin-bottom:10px"><button class="fc-k hoofd" onclick="PLFoutcodes.sluit();try{connectSerial()}catch(e){console.warn(e)}">🔌 Verbinden</button></div>';
+      h += meld('Niet verbonden. Steek de adapter in de OBD-poort, zet het contact aan en verbind.', '', 'stekker') +
+        '<div class="fc-knoppen" style="margin-bottom:10px"><button class="fc-k hoofd" onclick="PLFoutcodes.sluit();try{connectSerial()}catch(e){console.warn(e)}">' + ic('stekker') + 'Verbinden</button></div>';
     }
-    if (isDemo()) h += '<div class="fc-melding">Demomodus — een gesimuleerde auto, geen echte uitlezing.</div>';
-    if (_st.fout) h += '<div class="fc-melding rood">' + esc(_st.fout) + '</div>';
-    if (_st.bezig) h += '<div class="fc-melding">⏳ Bezig: ' + esc(_st.stap) + '</div>';
+    if (isDemo()) h += '<div class="fc-demo">Demomodus — een gesimuleerde auto, geen echte uitlezing.</div>';
+    if (_st.fout) h += meld(esc(_st.fout), 'rood');
     if (s) {
       if (_st.door) h += tekenDoor();
       h += tekenOordeel(s);
       // De volledige uitlezing staat ingeklapt voor een klant en open in de
       // garagemodus: vijf blokken uitleg is voor een monteur informatie en
       // voor een consument een muur van tekst (evaluatie 29-09-2026).
-      h += '<details class="fc-det"' + (isGarage() ? ' open' : '') + '><summary>Alle details voor de monteur</summary>' +
+      h += '<details class="fc-det"' + (isGarage() ? ' open' : '') + '><summary>' + schijf('lijst') + '<span>Alle details voor de monteur</span>' + ic('verder') + '</summary>' +
         '<div class="fc-uitleg">Uitgelezen om ' + new Date(s.tijd).toLocaleTimeString('nl', { hour: '2-digit', minute: '2-digit' }) + '</div>';
       BRONNEN.forEach(function (b) { h += tekenCodes(s, b); });
       h += tekenFreeze(s) + tekenReadiness(s);
@@ -1055,14 +1012,15 @@
       // niet naast "Wat nu?": wissen is geen vervolgstap voor wie net hoort
       // dat er iets mis is, en een rode knop onder een rood oordeel nodigt uit.
       h += '<div class="fc-knoppen" style="margin-top:8px"><button class="fc-k gevaar" ' + (_st.bezig ? 'disabled' : '') +
-        ' onclick="PLFoutcodes.naarWissen()">🗑 Foutcodes wissen…</button></div></details>';
+        ' onclick="PLFoutcodes.naarWissen()">' + ic('bak') + 'Foutcodes wissen…</button></div></details></div>';
     }
     var kan = (isVerbonden() || isDemo()) && !isRemote() && !_st.bezig;
-    h += '<div class="fc-knoppen">' +
-      '<button class="fc-k hoofd" ' + (kan ? '' : 'disabled') + ' onclick="PLFoutcodes.scan()">' + (s ? '🔄 Opnieuw uitlezen' : '🔍 Uitlezen') + '</button>' +
-      (s ? '<button class="fc-k" onclick="PLFoutcodes.bewaar()">💾 Bewaren</button>' : '') +
+    if (!s) return h + '<button class="fc-k hoofd" ' + (kan ? '' : 'disabled') + ' onclick="PLFoutcodes.scan()">' + ic('loep') + 'Uitlezen</button>';
+    h += '<div class="fc-acties">' +
+      '<button ' + (kan ? '' : 'disabled') + ' onclick="PLFoutcodes.scan()">' + schijf('ververs') + 'Opnieuw uitlezen</button>' +
+      '<button onclick="PLFoutcodes.bewaar()">' + schijf('bewaar') + 'Bewaren</button>' +
       // Mode 03 hoort alleen motor en bak; ABS, airbag en de rest vraagt PLUds apart.
-      (s && window.PLUds ? '<button class="fc-k" id="plFcUds" ' + (kan ? '' : 'disabled') + ' onclick="PLUds.open()">🧩 Alle stuurapparaten</button>' : '') +
+      (window.PLUds ? '<button id="plFcUds" ' + (kan ? '' : 'disabled') + ' onclick="PLUds.open()">' + schijf('chip') + 'Alle stuurapparaten</button>' : '') +
       '</div>';
     return h;
   }
@@ -1070,7 +1028,7 @@
   function tekenWissen() {
     var s = _st.scan;
     var m = magWissen(ctxNu());
-    var h = '<div class="fc-blok"><div class="fc-bh">🗑 Foutcodes wissen</div>' +
+    var h = '<div class="fc-blok"><div class="fc-bh">' + schijf('bak') + 'Foutcodes wissen</div>' +
       '<div class="fc-cd" style="margin-bottom:6px">Wissen repareert niets. Is de oorzaak er nog, dan komt de code terug en gaat het lampje weer aan.</div>' +
       '<div class="fc-cd" style="font-weight:700;margin-top:8px">Wat er verloren gaat</div><ul>';
     var v = verlies(s);
@@ -1081,18 +1039,16 @@
     h += '<div class="fc-cb" style="margin-top:8px">Verkoop of keuring in zicht? Na wissen staan de monitors een paar ritten op "niet klaar", en dat ziet elk uitleesapparaat.</div></div>';
 
     if (m.blokkades.length) {
-      h += '<div class="fc-melding rood"><b>Nu niet mogelijk</b><ul>';
-      m.blokkades.forEach(function (b) { h += '<li>' + esc(b) + '</li>'; });
-      h += '</ul></div>';
+      h += meld('<b>Nu niet mogelijk</b><ul>' + m.blokkades.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>', 'rood');
     }
-    m.waarschuwingen.forEach(function (w) { h += '<div class="fc-melding">' + esc(w) + '</div>'; });
-    if (!m.blokkades.length) h += '<div class="fc-melding groen">✓ Contact aan, motor uit, stilstand — de voorwaarden zijn in orde.</div>';
+    m.waarschuwingen.forEach(function (w) { h += meld(esc(w), 'oranje', 'lampje'); });
+    if (!m.blokkades.length) h += meld('Contact aan, motor uit, stilstand — de voorwaarden zijn in orde.', 'groen');
 
     h += '<label class="fc-vink"><input type="checkbox" id="plFcAkkoord" ' + (_st.akkoord ? 'checked' : '') +
       ' onchange="PLFoutcodes._akkoord(this.checked)"><span>Ik heb de uitlezing bewaard of heb hem niet meer nodig, en de oorzaak is verholpen.</span></label>';
-    if (_st.bezig) h += '<div class="fc-melding">⏳ ' + esc(_st.stap) + '</div>';
-    h += '<div class="fc-knoppen"><button class="fc-k" onclick="PLFoutcodes.bewaar()">💾 Eerst bewaren</button>' +
-      '<button class="fc-k gevaar" id="plFcWisKnop" ' + (m.mag && _st.akkoord && !_st.bezig ? '' : 'disabled') + ' onclick="PLFoutcodes.voerWisUit()">🗑 Nu wissen</button></div>' +
+    if (_st.bezig) h += meld(esc(_st.stap), '', 'klok');
+    h += '<div class="fc-knoppen"><button class="fc-k" onclick="PLFoutcodes.bewaar()">' + ic('bewaar') + 'Eerst bewaren</button>' +
+      '<button class="fc-k gevaar" id="plFcWisKnop" ' + (m.mag && _st.akkoord && !_st.bezig ? '' : 'disabled') + ' onclick="PLFoutcodes.voerWisUit()">' + ic('bak') + 'Nu wissen</button></div>' +
       '<div class="fc-knoppen" style="margin-top:8px"><button class="fc-k" ' + (_st.bezig ? 'disabled' : '') + ' onclick="PLFoutcodes._terug()">← Terug naar de uitlezing</button></div>';
     return h;
   }
@@ -1100,9 +1056,9 @@
   function tekenNa() {
     var u = _st.uitslag || { staat: 'fout', tekst: 'Geen uitslag.' };
     var kl = u.staat === 'bevestigd' ? 'groen' : (u.staat === 'geweigerd' || u.staat === 'fout' || u.staat === 'geblokkeerd') ? 'rood' : '';
-    var h = '<div class="fc-melding ' + kl + '"><b>' +
+    var h = meld('<b>' +
       ({ bevestigd: '✓ Gewist', deels: 'Deels gewist', geweigerd: '✕ Niet gewist', 'geen-antwoord': '? Onbekend', geblokkeerd: '✕ Niet verstuurd', fout: '✕ Mislukt' }[u.staat] || u.staat) +
-      '</b><br>' + esc(u.tekst) + '</div>';
+      '</b><br>' + esc(u.tekst), kl);
     if (_st.voor && _st.na) {
       var d = vergelijk(_st.voor.codes, _st.na.codes);
       h += '<div class="fc-blok"><div class="fc-bh">Voor en na</div><ul>';
@@ -1119,13 +1075,14 @@
       BRONNEN.forEach(function (b) { h += tekenCodes(_st.scan, b); });
     }
     h += '<div class="fc-knoppen"><button class="fc-k hoofd" onclick="PLFoutcodes._terug()">Klaar</button>' +
-      '<button class="fc-k" onclick="PLFoutcodes.bewaar()">💾 Bewaren</button></div>';
+      '<button class="fc-k" onclick="PLFoutcodes.bewaar()">' + ic('bewaar') + 'Bewaren</button></div>';
     return h;
   }
 
   function teken() {
     var body = document.getElementById('plFcBody');
     if (!body) return;
+    body.parentNode.setAttribute('data-fase', _st.fase);
     body.innerHTML = _st.fase === 'wissen' ? tekenWissen() : _st.fase === 'na' ? tekenNa() : tekenLijst();
   }
 

@@ -165,39 +165,13 @@
     sluit: ['App sluiten', 'Verbreken en de app dichtdoen. Volgende keer verbindt hij weer vanzelf, als dat aan stond.']
   };
 
-  var CSS =
-    '#plAfOv{position:fixed;inset:0;z-index:var(--z-modal,9600);background:rgba(8,11,17,.92);display:flex;align-items:flex-start;justify-content:center;padding:16px 16px calc(16px + var(--pl-sab,0px));overflow-y:auto}' +
-    '#plAfOv .af-doos{background:var(--sur2);border:1px solid var(--bd);border-radius:14px;padding:14px;max-width:520px;width:100%;margin-top:calc(8px + var(--pl-sat,0px));font-family:var(--f)}' +
-    '#plAfOv .af-kop{display:flex;align-items:center;gap:9px} #plAfOv .af-titel{font:800 16px var(--f);color:var(--tx)}' +
-    '#plAfOv .af-x{margin-left:auto;background:var(--sur);color:var(--tx2);border:1px solid var(--bd);border-radius:8px;width:34px;height:34px;font:700 15px var(--f);cursor:pointer}' +
-    '#plAfOv .af-sub{font-size:12px;color:var(--tx3);margin:2px 0 12px}' +
-    '#plAfOv .af-blok{background:var(--sur);border:1px solid var(--bd);border-radius:11px;padding:10px 12px;margin-bottom:10px}' +
-    '#plAfOv .af-bh{font:800 13px var(--f);color:var(--tx);margin-bottom:6px}' +
-    '#plAfOv .af-cijfers{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}' +
-    '#plAfOv .af-c{background:var(--sur2);border-radius:8px;padding:6px 8px} #plAfOv .af-cw{font:800 15px var(--f);color:var(--tx)} #plAfOv .af-cl{font-size:10.5px;color:var(--tx3)}' +
-    '#plAfOv .af-u{font-size:11.5px;color:var(--tx3);margin-top:6px}' +
-    '#plAfOv .af-in{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font:600 13px var(--f)}' +
-    '#plAfOv .af-labels{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}' +
-    '#plAfOv .af-lab{padding:5px 9px;border-radius:14px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font:600 11.5px var(--f);cursor:pointer}' +
-    '#plAfOv .af-lab.aan{background:var(--bl,#3b82f6);border-color:var(--bl,#3b82f6);color:#fff}' +
-    '#plAfOv .af-keuze{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--bd);cursor:pointer} #plAfOv .af-keuze:first-of-type{border-top:0}' +
-    '#plAfOv .af-keuze input{margin-top:2px;flex:none} #plAfOv .af-kt{font:700 12.5px var(--f);color:var(--tx)} #plAfOv .af-ku{font-size:11px;color:var(--tx3);margin-top:2px}' +
-    '#plAfOv .af-melding{font-size:12px;padding:9px 11px;border-radius:9px;margin-bottom:10px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.5);color:var(--tx2)}' +
-    '#plAfOv .af-knoppen{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}' +
-    '#plAfOv .af-k{flex:1 1 140px;padding:11px 12px;border-radius:9px;border:1px solid var(--bd);background:var(--sur);color:var(--tx);font:700 13px var(--f);cursor:pointer}' +
-    '#plAfOv .af-k.hoofd{background:var(--bl,#3b82f6);border-color:var(--bl,#3b82f6);color:#fff}' +
-    '#plAfOv .af-k:disabled{opacity:.45;cursor:not-allowed}';
-
   function open() {
-    if (!document.getElementById('plAfCss')) { var s = document.createElement('style'); s.id = 'plAfCss'; s.textContent = CSS; document.head.appendChild(s); }
     var ov = document.getElementById('plAfOv');
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'plAfOv';
-      ov.innerHTML = '<div class="af-doos"><div class="af-kop"><div class="af-titel" id="plAfTitel"></div>' +
-        '<button class="af-x" aria-label="Sluiten" onclick="PLAfsluiten.sluit()">✕</button></div>' +
-        '<div id="plAfBody"></div></div>';
+      PLCheck.ov(ov).classList.add('plc-boven');
+      ov.innerHTML = PLCheck.pagina('<div id="plAfKop"></div><div id="plAfBody"></div>');
       document.body.appendChild(ov);
-      ov.addEventListener('click', function (e) { if (e.target === ov && !_bezig) sluit(); });
     }
     var ctx = ctxNu(), o = opties(ctx);
     var vorige = null;
@@ -214,9 +188,9 @@
 
   function tekenRit(ri) {
     if (!ri) return '';
-    var h = '<div class="af-blok"><div class="af-bh">🚗 Deze rit' + (ri.voertuig ? ' — ' + esc(ri.voertuig) : '') + '</div>';
+    var h = '<div class="fc-blok"><h3 class="fc-bh">Deze rit' + (ri.voertuig ? ' — ' + esc(ri.voertuig) : '') + '</h3>';
     var s = ri.sam;
-    if (!s) return h + '<div class="af-u">Nog geen rit om te bewaren: korter dan 0,3 km. Afsluiten gooit hem weg.</div></div>';
+    if (!s) return h + '<div class="fc-uitleg">Nog geen rit om te bewaren: korter dan 0,3 km. Afsluiten gooit hem weg.</div></div>';
     var c = [[nl(s.km, 1) + ' km', 'afstand'], [duurTekst(s.duur_s), 'duur']];
     if (s.gem_kmh != null) c.push([nl(s.gem_kmh) + ' km/u', 'gemiddeld rijdend']);
     if (s.verbruik_l100 != null) c.push([nl(s.verbruik_l100, 1) + ' l/100', 'verbruik']);
@@ -225,42 +199,45 @@
     if (s.codes && s.codes.length) c.push([s.codes.length + '', 'foutcode' + (s.codes.length === 1 ? '' : 's')]);
     if (s.extra && s.extra.pauzes) c.push([s.extra.pauzes + '×', 'pauze (' + duurTekst(s.extra.pauze_s) + ')']);
     h += '<div class="af-cijfers">' + c.map(function (x) { return '<div class="af-c"><div class="af-cw">' + esc(x[0]) + '</div><div class="af-cl">' + esc(x[1]) + '</div></div>'; }).join('') + '</div>';
-    if (ri.stand === 'pauze') h += '<div class="af-u">⏸ Stil sinds ' + ri.stilMin + ' min. Rijd je binnen ' + ri.pauzeMin + ' minuten verder, dan loopt deze rit vanzelf door — afsluiten hoeft dus niet.</div>';
-    else h += '<div class="af-u">Doe je niets, dan sluit de app de rit zelf af na ' + ri.pauzeMin + ' minuten stilstand.</div>';
+    if (ri.stand === 'pauze') h += '<div class="fc-uitleg">Stil sinds ' + ri.stilMin + ' min. Rijd je binnen ' + ri.pauzeMin + ' minuten verder, dan loopt deze rit vanzelf door — afsluiten hoeft dus niet.</div>';
+    else h += '<div class="fc-uitleg">Doe je niets, dan sluit de app de rit zelf af na ' + ri.pauzeMin + ' minuten stilstand.</div>';
     h += '</div>';
-    h += '<div class="af-blok"><div class="af-bh">Naam</div><input class="af-in" id="plAfLabel" maxlength="40" placeholder="bijv. Woon-werk" value="' + esc(_label) + '" oninput="PLAfsluiten._label(this.value, true)">' +
-      (ri.voorstel ? '<div class="af-u">💡 Voorstel: eerdere ritten op dit tijdstip met deze afstand heetten <b>' + esc(ri.voorstel) + '</b>.</div>' : '') +
-      '<div class="af-labels">' + (ri.labels || []).map(function (l) {
-        return '<button class="af-lab' + (l === _label ? ' aan' : '') + '" onclick="PLAfsluiten._label(' + esc(JSON.stringify(l)) + ')">' + esc(l) + '</button>';
+    h += '<div class="fc-blok"><label class="kl-veld"><span>Naam</span><input id="plAfLabel" maxlength="40" placeholder="bijv. Woon-werk" value="' + esc(_label) + '" oninput="PLAfsluiten._label(this.value, true)"></label>' +
+      (ri.voorstel ? '<div class="fc-uitleg">Voorstel: eerdere ritten op dit tijdstip met deze afstand heetten <b>' + esc(ri.voorstel) + '</b>.</div>' : '') +
+      '<div class="chips">' + (ri.labels || []).map(function (l) {
+        return '<button type="button" class="chip af-lab' + (l === _label ? ' on' : '') + '" onclick="PLAfsluiten._label(' + esc(JSON.stringify(l)) + ')">' + esc(l) + '</button>';
       }).join('') + '</div></div>';
     return h;
   }
 
   function teken() {
-    var b = document.getElementById('plAfBody'), t = document.getElementById('plAfTitel');
+    var b = document.getElementById('plAfBody'), kopEl = document.getElementById('plAfKop');
     if (!b) return;
     var ctx = ctxNu(), o = opties(ctx);
-    if (t) t.textContent = ctx.rit ? '🏁 Rit beëindigen' : '⏏ Afsluiten';
-    var h = '<div class="af-sub">' + (ctx.rit ? 'Rond de rit af en kies wat er daarna gebeurt.' : 'Er loopt geen rit. Kies wat er gebeurt.') + '</div>';
+    var sam = ctx.ritInfo && ctx.ritInfo.sam;
+    if (kopEl) kopEl.innerHTML = PLCheck.kop(Object.assign({ titel: ctx.rit ? 'Rit beëindigen' : 'Afsluiten', sluit: 'PLAfsluiten.sluit()',
+      tekst: ctx.rit ? 'Rond de rit af en kies wat er daarna gebeurt.' : 'Er loopt geen rit. Kies wat er gebeurt.' },
+      sam ? { getal: nl(sam.km, 1), eenheid: 'km' } : { ic: ctx.rit ? 'vlag' : 'uit' }));
+    var h = '';
     ctx.lopend.forEach(function (m) {
-      h += '<div class="af-melding">' + esc(m.naam) + ' loopt nog. Rond die eerst af: het rapport heeft de app nodig.' +
-        '<div class="af-knoppen"><button class="af-k" onclick="PLAfsluiten._stopMeting(\'' + m.id + '\')">' + esc(m.naam) + ' afronden</button></div></div>';
+      h += '<div class="fc-blok"><div class="fc-uitleg fc-let">' + esc(m.naam) + ' loopt nog. Rond die eerst af: het rapport heeft de app nodig.' +
+        '</div><button type="button" class="fc-k" onclick="PLAfsluiten._stopMeting(\'' + m.id + '\')">' + esc(m.naam) + ' afronden</button></div>';
     });
     h += tekenRit(ctx.ritInfo);
-    h += '<div class="af-blok"><div class="af-bh">Daarna</div>';
+    h += '<div class="fc-blok kl-vinken"><h3 class="fc-bh">Daarna</h3>';
     o.na.forEach(function (k) {
       var tk = (k === 'blijf' && !ctx.verbonden) ? ['In de app blijven', ctx.rit ? 'Alleen de rit afsluiten.' : 'Niets verbreken, niets sluiten.'] : NA_TEKST[k];
-      h += '<label class="af-keuze"><input type="radio" name="plAfNa" value="' + k + '"' + (_keuze.na === k ? ' checked' : '') + ' onchange="PLAfsluiten._na(\'' + k + '\')">' +
-        '<span><div class="af-kt">' + tk[0] + '</div><div class="af-ku">' + tk[1] + '</div></span></label>';
+      h += '<label class="fc-vink"><input type="radio" name="plAfNa" value="' + k + '"' + (_keuze.na === k ? ' checked' : '') + ' onchange="PLAfsluiten._na(\'' + k + '\')">' +
+        '<span>' + tk[0] + '<small>' + tk[1] + '</small></span></label>';
     });
-    if (o.uitloggen) h += '<label class="af-keuze"><input type="checkbox" id="plAfUit"' + (_keuze.uitloggen ? ' checked' : '') + ' onchange="PLAfsluiten._uit(this.checked)">' +
-      '<span><div class="af-kt">Ook uitloggen</div><div class="af-ku">Voor een gedeeld toestel. De volgende gebruiker ziet dan niets van jou.</div></span></label>';
+    if (o.uitloggen) h += '<label class="fc-vink"><input type="checkbox" id="plAfUit"' + (_keuze.uitloggen ? ' checked' : '') + ' onchange="PLAfsluiten._uit(this.checked)">' +
+      '<span>Ook uitloggen<small>Voor een gedeeld toestel. De volgende gebruiker ziet dan niets van jou.</small></span></label>';
     h += '</div>';
     var stappen = plan(_keuze, ctx);
     var dicht = _bezig || ctx.lopend.length > 0 || !stappen.length;
-    h += '<div class="af-knoppen"><button class="af-k" onclick="PLAfsluiten.sluit()"' + (_bezig ? ' disabled' : '') + '>Terug</button>' +
-      '<button class="af-k hoofd" id="plAfDoe" onclick="PLAfsluiten._doe()"' + (dicht ? ' disabled' : '') + '>' +
-      (_bezig ? 'Bezig…' : (ctx.rit ? 'Rit beëindigen' : 'Afsluiten')) + '</button></div>';
+    h += '<button type="button" class="fc-k hoofd" id="plAfDoe" onclick="PLAfsluiten._doe()"' + (dicht ? ' disabled' : '') + '>' +
+      (_bezig ? 'Bezig…' : (ctx.rit ? 'Rit beëindigen' : 'Afsluiten')) + '</button>' +
+      '<button type="button" class="fc-k" onclick="PLAfsluiten.sluit()"' + (_bezig ? ' disabled' : '') + '>Terug</button>';
     b.innerHTML = h;
   }
 
@@ -283,7 +260,7 @@
   // toggleKebab() (pidlane-uihelpers.js) roept dit bij elke keer openen aan.
   function verversMenu() {
     var k = document.getElementById('kbAfsluiten');
-    if (k) k.textContent = ritNu() ? '🏁 Rit beëindigen' : '⏏ Afsluiten';
+    if (k) k.innerHTML = ritNu() ? '<i>' + plIcoon('vlag') + '</i>Rit beëindigen' : '<i>' + plIcoon('uit') + '</i>Afsluiten';
   }
 
   window.PLAfsluiten = {

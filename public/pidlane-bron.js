@@ -148,7 +148,7 @@
       k.className = 'kebab-item';
       k.id = 'bronBtn';
       k.type = 'button';
-      k.textContent = isProductie() ? '🧪 Preview-bron laden' : '🏠 Terug naar de live-bron';
+      k.innerHTML = isProductie() ? '<i>' + plIcoon('kolf') + '</i>Preview-bron laden' : '<i>' + plIcoon('home') + '</i>Terug naar de live-bron';
       k.addEventListener('click', function () {
         try { if (typeof closeKebab === 'function') closeKebab(); }
         catch (e) { console.warn('Bron: kebabmenu niet gesloten (#242)', e); }

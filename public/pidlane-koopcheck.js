@@ -226,9 +226,11 @@ async function koopRdwLookup(){
   const cards = document.getElementById('koopRdwCards');
   const grid  = document.getElementById('koopRdwGrid');
   if(!inp) return;
+  // De stand staat onder de knop; de kleur volgt data-s (bezig, ok, warn, err).
+  const zeg = (soort, tekst) => { st.dataset.s = soort; st.textContent = tekst; };
   const kent = inp.value.replace(/[\s-]/g,'').toUpperCase();
-  if(kent.length < 4){ st.textContent = 'Voer een geldig kenteken in (bijv. 01GNR6)'; return; }
-  st.textContent = '⏳ RDW opzoeken...';
+  if(kent.length < 4){ zeg('warn', 'Voer een geldig kenteken in (bijv. 01GNR6)'); return; }
+  zeg('bezig', 'RDW opzoeken...');
   cards.style.display = 'none';
   const btn = document.getElementById('koopRdwBtn');
   btn.disabled = true;
@@ -236,9 +238,9 @@ async function koopRdwLookup(){
   try {
     // Hoofddata
     const r1 = await plFetch('/proxy?url='+encodeURIComponent(`https://opendata.rdw.nl/resource/m9d7-ebf2.json?kenteken=${encodeURIComponent(kent)}`));
-    if(!r1.ok){ st.textContent='⚠️ '+PLDienst.rdwTekst(r1.status); btn.disabled=false; return; }
+    if(!r1.ok){ zeg('err', PLDienst.rdwTekst(r1.status)); btn.disabled=false; return; }
     const d1 = await r1.json();
-    if(!d1||!d1.length){ st.textContent = `❌ Kenteken "${kent}" niet gevonden bij RDW — controleer op een typefout`; btn.disabled=false; return; }
+    if(!d1||!d1.length){ zeg('err', `Kenteken "${kent}" niet gevonden bij RDW — controleer op een typefout`); btn.disabled=false; return; }
     const v = d1[0];
 
     // Valideer: onbetrouwbare/rotzooi-velden eruit met reden
@@ -283,14 +285,8 @@ async function koopRdwLookup(){
     const import_auto = _rdwPlausibleDate(v.datum_eerste_tenaamstelling_in_nederland) && _jaar &&
       String(v.datum_eerste_tenaamstelling_in_nederland).replace(/\D/g,'').slice(0,4) !== _jaar;
 
-    // APK kleur
-    let apkKleur = '#6b7280';
-    if(maandenTot !== null){
-      if(maandenTot < 0) apkKleur = '#ef4444';
-      else if(maandenTot < 3) apkKleur = '#f97316';
-      else if(maandenTot < 6) apkKleur = '#eab308';
-      else apkKleur = '#22c55e';
-    }
+    // APK: verlopen is rood, binnen een half jaar oranje.
+    const apkSoort = maandenTot === null ? '' : maandenTot < 0 ? 'rood' : maandenTot < 6 ? 'oranje' : 'groen';
 
     // Recall banner
     document.getElementById('koopRecallBanner').style.display = recallActief ? 'block' : 'none';
@@ -299,49 +295,42 @@ async function koopRdwLookup(){
     const tellerOnlogisch = tellerOordeel && /onlogisch/i.test(tellerOordeel);
     // Alleen "Logisch" is groen; "Geen oordeel" en "Niet geregistreerd" zijn geen bewijs.
     const tellerLogisch = !!tellerOordeel && /^logisch$/i.test(tellerOordeel);
-    const tellerKleur = tellerOnlogisch ? '#ef4444' : (tellerLogisch ? '#22c55e' : '#6b7280');
+    const tellerSoort = tellerOnlogisch ? 'rood' : (tellerLogisch ? 'groen' : '');
 
-    // Render kaarten — alleen plausibele waarden, anms een nette '?' / weglaten
-    const kaarten = [
-      { label:'Merk & Model',   val:`${f.merk||'?'} ${f.model||''}`.trim(), ico:'🚗' },
-      { label:'Bouwjaar',       val:_jaar||'?', ico:'📅' },
-      { label:'Brandstof',      val:(f.brandstof?cap(f.brandstof):'?'), ico:'⛽' },
-      { label:'Eerste toelating', val:datEerste, ico:'🏭' },
-      { label:'Eerste NL',      val:datEersteNL + (import_auto ? ' ⚠️ Import' : ''), ico:'🇳🇱' },
-      { label:'Huidige eigenaar sinds', val:datTenaam, ico:'👤' },
-      { label:'APK geldig tot', val:`${apkVerval}`, ico:'🔧', kleur:apkKleur },
-      { label:'Tellerstandoordeel', val: tellerOordeel ? (tellerOnlogisch?'⚠️ '+tellerOordeel:(tellerLogisch?'✅ ':'ℹ️ ')+tellerOordeel) : '?', ico:'⏱️', kleur:tellerKleur },
-      { label:'Kleur',          val:`${f.kleur||'?'}${_rdwPlausibleName(v.tweede_kleur)?'+'+v.tweede_kleur:''}`, ico:'🎨' },
-      { label:'Cilinderinhoud', val:f.cilinderinhoud ? f.cilinderinhoud+' cc' : '?', ico:'⚙️' },
-      { label:'Bruto BPM',      val:bpm, ico:'💶' },
-      { label:'Recall RDW',     val:recallActief ? '⚠️ JA' : '✅ Geen', ico:'🔔', kleur:recallActief?'#ef4444':'#22c55e' },
-    ];
-    grid.innerHTML = kaarten.map(k=>`
-      <div style="background:var(--sur2);border:1px solid var(--bd);border-radius:6px;padding:7px 9px">
-        <div style="font-size:11px;color:var(--tx3);margin-bottom:2px">${k.ico} ${k.label}</div>
-        <div style="font-size:12px;font-weight:700;color:${k.kleur||'var(--tx)'}\">${k.val||'?'}</div>
-      </div>`).join('');
+    // Render regels — alleen plausibele waarden, anders een nette '?' / weglaten
+    const C = PLCheck, rij = (icoon, label, waarde, soort) => [C.ic(icoon), waarde||'?', label, soort||''];
+    grid.innerHTML = C.regels([
+      rij('auto', 'Merk & Model', `${f.merk||'?'} ${f.model||''}`.trim()),
+      rij('schild', 'APK geldig tot', apkVerval, apkSoort),
+      rij('klok', 'Tellerstandoordeel', tellerOordeel, tellerSoort),
+      rij('lampje', 'Recall RDW', recallActief ? 'JA' : 'Geen', recallActief ? 'rood' : 'groen'),
+      rij('kalender', 'Bouwjaar', _jaar),
+      rij('brandstof', 'Brandstof', f.brandstof?cap(f.brandstof):''),
+      rij('vlag', 'Eerste toelating', datEerste),
+      rij('map', 'Eerste NL', datEersteNL + (import_auto ? ' · Import' : ''), import_auto ? 'oranje' : ''),
+      rij('persoon', 'Huidige eigenaar sinds', datTenaam),
+      rij('label', 'Kleur', `${f.kleur||'?'}${_rdwPlausibleName(v.tweede_kleur)?'+'+v.tweede_kleur:''}`),
+      rij('motor', 'Cilinderinhoud', f.cilinderinhoud ? f.cilinderinhoud+' cc' : ''),
+      rij('munt', 'Bruto BPM', bpm),
+    ]);
 
     // Melding over door RDW onbetrouwbaar geleverde, weggelaten velden
     if(val.weggelaten.length){
-      grid.innerHTML += `
-        <div style="grid-column:1/-1;background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.4);border-radius:6px;padding:7px 9px;margin-top:4px">
-          <div style="font-size:12px;font-weight:700;color:#eab308;margin-bottom:3px">⚠️ ${val.weggelaten.length} veld(en) weggelaten — RDW-data onbetrouwbaar</div>
-          <div style="font-size:11px;color:var(--tx3);line-height:1.5">${val.weggelaten.map(w=>`• <b>${w.label}</b>: ${w.reden}`).join('<br>')}</div>
-        </div>`;
+      grid.innerHTML += C.tip(`<b>${val.weggelaten.length} veld(en) weggelaten — RDW-data onbetrouwbaar</b><br>`
+        + val.weggelaten.map(w=>`${C.esc(w.label)}: ${C.esc(w.reden)}`).join('<br>'), 'let');
     }
 
     cards.style.display = 'block';
     const naam=`${f.merk||'?'} ${f.model||''}`.trim();
-    st.textContent = `✅ ${naam}${_jaar?' ('+_jaar+')':''}${f.kleur?' — '+f.kleur:''}`
-      + (val.weggelaten.length?`  ·  ⚠️ ${val.weggelaten.length} veld(en) weggelaten`:'');
+    zeg('ok', `${naam}${_jaar?' ('+_jaar+')':''}${f.kleur?' — '+f.kleur:''}`
+      + (val.weggelaten.length?` · ${val.weggelaten.length} veld(en) weggelaten`:''));
 
     // Log
     scanLogAdd({ type:'rdw', msg:`Kent:${kent} Merk:${f.merk||'?'} Model:${f.model||'?'} Jaar:${_jaar||'?'} APK:${apkVerval} Teller:${tellerOordeel||'?'} Recall:${recallActief} Import:${import_auto} Weggelaten:${val.weggelaten.length}` });
     log(`🔍 RDW Koopcheck: ${naam} — APK tot ${apkVerval}${tellerOordeel?' · teller '+tellerOordeel:''}${recallActief?' · ⚠️ RECALL':''}`, 'ok');
 
   } catch(e) {
-    st.textContent = '⚠️ RDW tijdelijk niet bereikbaar — controleer je internet en probeer opnieuw';
+    zeg('err', 'RDW tijdelijk niet bereikbaar — controleer je internet en probeer opnieuw');
   }
   btn.disabled = false;
 }
@@ -642,15 +631,15 @@ let _koopProefritData = null; // resultaat van proefrit, meegenomen in oordeel
 let _koopMode = 'koop';       // 'koop' | 'inkoop'
 
 const KOOP_MODES = {
-  koop:    { icon:'🔍', titel:'Aankoopcheck',     btn:'🔍 Voer Aankoopcheck uit',    grad:'linear-gradient(135deg,#7c3aed,#4f46e5)', bd:'#7c3aed44',
+  koop:    { ic:'loep', titel:'Aankoopcheck',     btn:'Voer Aankoopcheck uit',
              desc:'Verbind OBD2, voer kenteken in na verbinding. PidLane analyseert voertuighistorie, onderhoudsachterstand en schat de marktwaarde.' },
-  inkoop:  { icon:'🏢', titel:'Inkoopcontrole',    btn:'🏢 Voer Inkoopcontrole uit',  grad:'linear-gradient(135deg,#0891b2,#0e7490)', bd:'#0891b288',
+  inkoop:  { ic:'munt', titel:'Inkoopcontrole',    btn:'Voer Inkoopcontrole uit',
              desc:'Voor handelaren: technische staat + zakelijke inkoopcalculatie. Vul de inkoopgegevens in voor een marge-advies en een veilige max-inkoopprijs.' },
-  verkoop: { icon:'💰', titel:'Verkoopcheck',      btn:'💰 Voer Verkoopcheck uit',    grad:'linear-gradient(135deg,#16a34a,#15803d)', bd:'#16a34a66',
+  verkoop: { ic:'label', titel:'Verkoopcheck',      btn:'Voer Verkoopcheck uit',
              desc:'Wat levert jouw auto op? PidLane bepaalt de technische staat en schat dealerbod, inruilwaarde en particuliere verkoopprijs. Rapport deelbaar met een koper.' },
-  lease:   { icon:'🚘', titel:'Lease Teruggave',   btn:'🚘 Voer Lease-check uit',     grad:'linear-gradient(135deg,#ea580c,#c2410c)', bd:'#ea580c66',
+  lease:   { ic:'sleuteltje', titel:'Lease Teruggave',   btn:'Voer Lease-check uit',
              desc:'Voorkom naheffingen bij inlevering. PidLane checkt km-stand t.o.v. contract, technische staat en bandenprofiel, en wijst op aandachtspunten uit het innameprotocol.' },
-  occasion:{ icon:'📋', titel:'Occasion Rapport',  btn:'📋 Genereer Occasion Rapport', grad:'linear-gradient(135deg,#4f46e5,#6366f1)', bd:'#6366f166',
+  occasion:{ ic:'rapport', titel:'Occasion Rapport',  btn:'Genereer Occasion Rapport',
              desc:'Een net, deelbaar inspectierapport van de occasion: technische staat, historie, onderhoud en waarde-indicatie — klaar om mee te geven.' },
 };
 function setKoopMode(mode){
@@ -664,32 +653,21 @@ function setKoopMode(mode){
   const show=(id,on)=>{ const el=document.getElementById(id); if(el) el.style.display=on?'':'none'; };
   show('koopInkoopBlok', mode==='inkoop');
   show('koopLeaseBlok',  mode==='lease');
-  set('koopHeaderIcon', cfg.icon);
+  const ring=document.getElementById('koopHeaderIcon'); if(ring) ring.innerHTML=PLCheck.ic(cfg.ic);
+  if(typeof PLCheck!=='undefined'){ PLCheck.zetKeus('koopRit','nee'); PLCheck.zetKeus('koopRitDuur',''); }
   set('koopHeaderTitle', cfg.titel);
   set('koopHeaderDesc', cfg.desc);
-  const hdr=document.getElementById('koopHeader');
-  if(hdr) hdr.style.borderColor = cfg.bd;
   const btn=document.getElementById('koopBtn');
-  if(btn){ btn.textContent = cfg.btn; btn.style.background = cfg.grad; }
+  if(btn) btn.textContent = cfg.btn;
 }
 
 // Losse Proefrit-mode (vanaf welkomstscherm): vraag 2 of 10 min, dan rijden
 function openProefritKeuze(){
-  let m=document.getElementById('proefritKeuzeModal');
-  if(!m){
-    m=document.createElement('div'); m.id='proefritKeuzeModal';
-    m.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:24px';
-    m.onclick=(e)=>{ if(e.target.id==='proefritKeuzeModal'){ m.style.display='none'; try{ goHome(); }catch(err){ /* stil: element kan al weg zijn */ } } };
-    m.innerHTML='<div style="background:var(--sur);border:1px solid var(--bd);border-radius:14px;padding:20px;max-width:320px;width:100%">'+
-      '<div style="font-weight:800;font-size:15px;margin-bottom:4px;text-align:center">Proefrit Analyse</div>'+
-      '<div style="font-size:12px;color:var(--tx3);margin-bottom:14px;text-align:center">Hoe lang wil je rijden? Beide meten puur de techniek onder belasting — geen rijgedrag.</div>'+
-      '<div style="display:flex;flex-direction:column;gap:8px">'+
-      '<button onclick="proefritKeuzeStart(\'2min\')" style="padding:12px;border-radius:9px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;text-align:left">⚡ 2 minuten<div style="font-size:12px;color:var(--tx3);font-weight:400;margin-top:2px">Snelle technische indruk</div></button>'+
-      '<button onclick="proefritKeuzeStart(\'10min\')" style="padding:12px;border-radius:9px;border:none;background:#00b4cc;color:#fff;font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;text-align:left">🚗 10 minuten<div style="font-size:12px;color:rgba(255,255,255,.75);font-weight:400;margin-top:2px">Volledig beeld onder echte belasting</div></button>'+
-      '</div></div>';
-    document.body.appendChild(m);
-  }
-  m.style.display='flex';
+  const C=PLCheck;
+  C.venster('proefritKeuzeModal', C.keuzes({ ic:'route', titel:'Proefrit Analyse', sluit:"closeExtraDash('proefritKeuzeModal')", tekst:'Hoe lang wil je rijden? Beide meten puur de techniek onder belasting — geen rijgedrag.' }, [
+    [C.ic('klok'), '2 minuten', 'Snelle technische indruk', "proefritKeuzeStart('2min')"],
+    [C.ic('auto'), '10 minuten', 'Volledig beeld onder echte belasting', "proefritKeuzeStart('10min')"],
+  ]));
 }
 function proefritKeuzeStart(d){
   document.getElementById('proefritKeuzeModal').style.display='none';
@@ -697,24 +675,14 @@ function proefritKeuzeStart(d){
   openRitAnalyse(d);
 }
 function openKoopKeuze(){
-  let m=document.getElementById('koopKeuzeModal');
-  if(!m){
-    m=document.createElement('div'); m.id='koopKeuzeModal';
-    m.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:24px';
-    m.onclick=(e)=>{ if(e.target.id==='koopKeuzeModal') m.style.display='none'; };
-    m.innerHTML='<div style="background:var(--sur);border:1px solid var(--bd);border-radius:14px;padding:20px;max-width:340px;width:100%">'+
-      '<div style="font-weight:800;font-size:15px;margin-bottom:4px;text-align:center">Koop / Verkoop-check</div>'+
-      '<div style="font-size:12px;color:var(--tx3);margin-bottom:14px;text-align:center">Kies je rol — dezelfde check, juiste invalshoek (waarde, staat en historie).</div>'+
-      '<div style="display:flex;flex-direction:column;gap:8px">'+
-      '<button onclick="koopKeuzeStart(\'koop\')" style="padding:11px;border-radius:9px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;text-align:left">🛒 Auto kopen<div style="font-size:12px;color:var(--tx3);font-weight:400;margin-top:2px">Historie + staat + koopadvies</div></button>'+
-      '<button onclick="koopKeuzeStart(\'verkoop\')" style="padding:11px;border-radius:9px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;text-align:left">🏷️ Verkopen / inruil<div style="font-size:12px;color:var(--tx3);font-weight:400;margin-top:2px">Wat is hij waard — deelbaar rapport</div></button>'+
-      '<button onclick="koopKeuzeStart(\'inkoop\')" style="padding:11px;border-radius:9px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;text-align:left">🏢 Inkoop (handelaar)<div style="font-size:12px;color:var(--tx3);font-weight:400;margin-top:2px">Opknapkosten + veilige inkoopprijs</div></button>'+
-      '<button onclick="koopKeuzeStart(\'lease\')" style="padding:11px;border-radius:9px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;text-align:left">🚘 Lease-teruggave<div style="font-size:12px;color:var(--tx3);font-weight:400;margin-top:2px">Voorkom naheffingen bij inlevering</div></button>'+
-      '<button onclick="koopKeuzeStart(\'occasion\')" style="padding:11px;border-radius:9px;border:none;background:#00b4cc;color:#fff;font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;text-align:left">📄 Occasion-rapport<div style="font-size:12px;color:rgba(255,255,255,.75);font-weight:400;margin-top:2px">Professioneel inspectierapport, deelbaar</div></button>'+
-      '</div></div>';
-    document.body.appendChild(m);
-  }
-  m.style.display='flex';
+  const C=PLCheck;
+  C.venster('koopKeuzeModal', C.keuzes({ ic:'label', titel:'Koop / Verkoop-check', sluit:"document.getElementById('koopKeuzeModal').style.display='none'", tekst:'Kies je rol — dezelfde check, juiste invalshoek (waarde, staat en historie).' }, [
+    [C.ic('auto'), 'Auto kopen', 'Historie + staat + koopadvies', "koopKeuzeStart('koop')"],
+    [C.ic('label'), 'Verkopen / inruil', 'Wat is hij waard — deelbaar rapport', "koopKeuzeStart('verkoop')"],
+    [C.ic('munt'), 'Inkoop (handelaar)', 'Opknapkosten + veilige inkoopprijs', "koopKeuzeStart('inkoop')"],
+    [C.ic('sleuteltje'), 'Lease-teruggave', 'Voorkom naheffingen bij inlevering', "koopKeuzeStart('lease')"],
+    [C.ic('rapport'), 'Occasion-rapport', 'Professioneel inspectierapport, deelbaar', "koopKeuzeStart('occasion')"],
+  ]));
 }
 function koopKeuzeStart(mode){ const m=document.getElementById('koopKeuzeModal'); if(m) m.style.display='none'; startChoice(mode); }
 /* De seizoenscheck is sinds 23-11-2026 alleen de wintercheck: de aircocheck
@@ -728,18 +696,17 @@ function openDeepDiag(){
   document.getElementById('welcomeScreen')?.classList.add('hidden');
   var ov=document.getElementById('deepDiagOv');
   if(!ov){ ov=document.createElement('div'); ov.id='deepDiagOv'; document.body.appendChild(ov); }
-  ov.style.cssText='position:fixed;inset:0;z-index:9800;background:#0a0e17;display:flex;flex-direction:column';
+  PLCheck.ov(ov).classList.add('plc-boven');
   var vi=(typeof vehicleInfo!=='undefined'&&vehicleInfo)?vehicleInfo:{};
   var mm=[vi.merk||vi.make||'',vi.model||''].filter(Boolean).join(' ');
-  var ta='width:100%;box-sizing:border-box;background:#11151f;border:1px solid #232c40;border-radius:12px;color:#fff;font-family:var(--f);font-size:16px;padding:14px;resize:vertical;line-height:1.4';
   window._ddSteps=[
-    {t:'Wat is het probleem?', sub:'Beschrijf zo concreet mogelijk wat er gebeurt.'+(mm?' Auto: '+mm+'.':''), req:'dd_probleem', html:'<textarea id="dd_probleem" rows="5" style="'+ta+'" placeholder="bijv. trilt bij optrekken, vermogensverlies bij 3000 tpm"></textarea>'},
-    {t:'Eerdere checks of reparaties?', sub:'Wat is er al gedaan of gecontroleerd?', html:'<textarea id="dd_checks" rows="5" style="'+ta+'" placeholder="bijv. bougies vervangen, geen foutcodes eerder"></textarea>'},
-    {t:'Merk en model', sub:'Voor merk/model-specifieke bekende problemen.', html:'<input id="dd_merk" value="'+mm.replace(/"/g,'&quot;')+'" style="'+ta+'" placeholder="bijv. Mazda CX-5 2.0 2018">'},
-    {t:'Jouw gevoel of vermoeden', sub:'Waar denk jij dat het vandaan komt?', html:'<textarea id="dd_gevoel" rows="5" style="'+ta+'" placeholder="bijv. klinkt als de turbo, voelt brandstof-gerelateerd"></textarea>'},
-    {t:'Datalog \u2014 reproduceer het probleem', sub:'Start de opname, rijd en wek het probleem op, stop daarna.', html:'<div style="display:flex;flex-direction:column;gap:12px"><button id="dd_logstart" onclick="deepLogStart()" style="padding:16px;border-radius:12px;border:none;background:#16a34a;color:#fff;font-family:var(--f);font-weight:800;font-size:17px;cursor:pointer">\u25b6 Start datalog</button><button id="dd_logstop" onclick="deepLogStop()" disabled style="padding:16px;border-radius:12px;border:1px solid #232c40;background:#11151f;color:#cdd5e5;font-family:var(--f);font-weight:700;font-size:16px;cursor:pointer">\u23f9 Stop opname</button><span id="dd_logstat" style="font-size:14px;color:#8a93a6;text-align:center"></span></div>'},
-    {t:'Wat gebeurde er tijdens de datalog?', sub:'Koppel je waarneming aan het moment.', html:'<textarea id="dd_annot" rows="5" style="'+ta+'" placeholder="bijv. bij 2500 tpm begon het trillen, na 30s erger"></textarea>'},
-    {t:'Extra info (optioneel)', sub:'Alles wat kan helpen \u2014 of laat leeg.', html:'<textarea id="dd_extra" rows="5" style="'+ta+'" placeholder="bijv. alleen koud / alleen snelweg"></textarea>'}
+    {t:'Wat is het probleem?', sub:'Beschrijf zo concreet mogelijk wat er gebeurt.'+(mm?' Auto: '+mm+'.':''), req:'dd_probleem', html:'<textarea aria-labelledby="ddStepTitle" id="dd_probleem" rows="5" class="diag-ta" placeholder="bijv. trilt bij optrekken, vermogensverlies bij 3000 tpm"></textarea>'},
+    {t:'Eerdere checks of reparaties?', sub:'Wat is er al gedaan of gecontroleerd?', html:'<textarea aria-labelledby="ddStepTitle" id="dd_checks" rows="5" class="diag-ta" placeholder="bijv. bougies vervangen, geen foutcodes eerder"></textarea>'},
+    {t:'Merk en model', sub:'Voor merk/model-specifieke bekende problemen.', html:'<input aria-labelledby="ddStepTitle" id="dd_merk" value="'+mm.replace(/"/g,'&quot;')+'" class="diag-ta" placeholder="bijv. Mazda CX-5 2.0 2018">'},
+    {t:'Jouw gevoel of vermoeden', sub:'Waar denk jij dat het vandaan komt?', html:'<textarea aria-labelledby="ddStepTitle" id="dd_gevoel" rows="5" class="diag-ta" placeholder="bijv. klinkt als de turbo, voelt brandstof-gerelateerd"></textarea>'},
+    {t:'Datalog \u2014 reproduceer het probleem', sub:'Start de opname, rijd en wek het probleem op, stop daarna.', html:'<button type="button" class="fc-k accent" id="dd_logstart" onclick="deepLogStart()">'+PLCheck.ic('opname')+'Start datalog</button><button type="button" class="fc-k" id="dd_logstop" onclick="deepLogStop()" disabled>Stop opname</button><p id="dd_logstat" class="kl-noot" role="status"></p>'},
+    {t:'Wat gebeurde er tijdens de datalog?', sub:'Koppel je waarneming aan het moment.', html:'<textarea aria-labelledby="ddStepTitle" id="dd_annot" rows="5" class="diag-ta" placeholder="bijv. bij 2500 tpm begon het trillen, na 30s erger"></textarea>'},
+    {t:'Extra info (optioneel)', sub:'Alles wat kan helpen \u2014 of laat leeg.', html:'<textarea aria-labelledby="ddStepTitle" id="dd_extra" rows="5" class="diag-ta" placeholder="bijv. alleen koud / alleen snelweg"></textarea>'}
   ];
   // Merk en model kent de app al uit de verbinding: dan is het geen vraag
   // meer (09-10-2026). Het veld blijft bestaan, verborgen, want runDeepDiag
@@ -751,23 +718,18 @@ function openDeepDiag(){
   }
   _ddStep=0;
   ov.innerHTML=
-    '<div style="display:flex;align-items:center;gap:12px;padding:calc(18px + var(--pl-sat,0px)) 18px 10px;flex-shrink:0">'+
-      '<div id="ddProgRow" style="display:flex;align-items:center;gap:12px;flex:1">'+
-        '<div id="ddProgTxt" style="font-size:15px;font-weight:800;color:#7aa2ff;white-space:nowrap"></div>'+
-        '<div style="flex:1;height:6px;background:#1a2030;border-radius:3px;overflow:hidden"><div id="ddProg" style="height:100%;width:0;background:var(--blv);transition:width .3s"></div></div>'+
-      '</div>'+
-      '<button id="ddClose" onclick="closeDeepDiag()" style="background:none;border:none;color:#8a93a6;font-size:26px;cursor:pointer;line-height:1;flex-shrink:0;padding:0 4px">\u2715</button>'+
-    '</div>'+
-    '<div style="flex:1;overflow-y:auto;padding:18px 22px;display:flex;flex-direction:column">'+
-      '<div id="ddStepTitle" style="font-size:25px;font-weight:800;color:#fff;line-height:1.25;margin-bottom:8px"></div>'+
-      '<div id="ddStepSub" style="font-size:14px;color:#8a93a6;margin-bottom:24px;line-height:1.5"></div>'+
+    '<div class="fc-doos"><div class="fc-land laag g-weg" aria-hidden="true"></div>'+
+      '<div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div><button type="button" class="fc-x" id="ddClose" onclick="closeDeepDiag()" aria-label="Sluiten">'+PLCheck.ic('kruis')+'</button></div>'+
+      // De ring is de voortgang: bij welke vraag je bent.
+      '<div id="ddProgRow" class="cv-kop"><div class="fc-ring klein plc-meter" id="ddProg"><b id="ddProgTxt"></b><small id="ddProgVan"></small></div>'+
+        '<h2 id="ddStepTitle" class="cv-t"></h2><div id="ddStepSub" class="cv-sub"></div></div>'+
       window._ddSteps.map(function(s,i){ return '<div class="dd-step" data-i="'+i+'" style="display:none">'+s.html+'</div>'; }).join('')+
       _ddMerkVast+
-      '<div id="dd_result" style="display:none;margin-top:14px"></div>'+
-    '</div>'+
-    '<div id="ddFoot" style="display:flex;gap:12px;padding:14px 18px calc(20px + var(--pl-sab,0px));flex-shrink:0;border-top:1px solid #1a2030">'+
-      '<button id="ddPrev" onclick="ddPrev()" style="padding:16px 22px;border-radius:12px;border:1px solid #2a3550;background:transparent;color:#cdd5e5;font-family:var(--f);font-size:18px;font-weight:800;cursor:pointer">\u2190</button>'+
-      '<button id="ddNext" onclick="ddNext()" style="flex:1;padding:16px;border-radius:12px;border:none;background:var(--blv);color:#fff;font-family:var(--f);font-size:17px;font-weight:800;cursor:pointer">Volgende \u2192</button>'+
+      '<div id="ddFoot" class="fc-knoppen">'+
+        '<button type="button" class="fc-k" id="ddPrev" onclick="ddPrev()" aria-label="Vorige">'+PLCheck.ic('terug')+'</button>'+
+        '<button type="button" class="fc-k hoofd" id="ddNext" onclick="ddNext()">Volgende</button>'+
+      '</div>'+
+      '<div id="dd_result" class="plc-resultaat" style="display:none"></div>'+
     '</div>';
   ov.style.display='flex';
   ddRender();
@@ -778,15 +740,16 @@ function ddRender(){
   var sb=document.getElementById('ddStepSub'); if(sb){ sb.textContent=s.sub||''; sb.style.display=s.sub?'block':'none'; }
   document.querySelectorAll('#deepDiagOv .dd-step').forEach(function(el){ el.style.display=(+el.getAttribute('data-i')===i)?'block':'none'; });
   var pct=Math.round(((i+1)/steps.length)*100);
-  var pr=document.getElementById('ddProg'); if(pr) pr.style.width=pct+'%';
-  var px=document.getElementById('ddProgTxt'); if(px) px.textContent=(i+1)+' / '+steps.length;
-  var pv=document.getElementById('ddPrev'); if(pv) pv.style.visibility=(i===0)?'hidden':'visible';
-  var nx=document.getElementById('ddNext'); if(nx) nx.textContent=(i===steps.length-1)?'\u25b6 Start analyse':'Volgende \u2192';
+  var pr=document.getElementById('ddProg'); if(pr) pr.style.setProperty('--g-deel', pct+'%');
+  var px=document.getElementById('ddProgTxt'); if(px) px.textContent=i+1;
+  var pn=document.getElementById('ddProgVan'); if(pn) pn.textContent='van '+steps.length;
+  var pv=document.getElementById('ddPrev'); if(pv) pv.style.display=(i===0)?'none':'';
+  var nx=document.getElementById('ddNext'); if(nx) nx.textContent=(i===steps.length-1)?'Start analyse':'Volgende';
 }
 function ddNext(){
   var steps=window._ddSteps||[], s=steps[_ddStep];
   if(s && s.req){ var v=(document.getElementById(s.req)||{}).value||''; if(!v.trim()){ showToast?.('Vul dit veld eerst in'); return; } }
-  if(_ddStep<steps.length-1){ _ddStep++; ddRender(); var sc=document.querySelector('#deepDiagOv > div:nth-child(2)'); if(sc) sc.scrollTop=0; } else { runDeepDiag(); }
+  if(_ddStep<steps.length-1){ _ddStep++; ddRender(); var sc=document.getElementById('deepDiagOv'); if(sc) sc.scrollTop=0; } else { runDeepDiag(); }
 }
 function ddPrev(){ if(_ddStep>0){ _ddStep--; ddRender(); } }
 function closeDeepDiag(){ var o=document.getElementById('deepDiagOv'); if(o) o.style.display='none'; }
@@ -805,25 +768,17 @@ var _recSel=new Set(), _recActive=false, _recT0=0, _recTimer=null;
 function openPidRecorder(){
   document.getElementById('welcomeScreen')?.classList.add('hidden');
   var ov=document.getElementById('pidRecOv');
-  if(!ov){ ov=document.createElement('div'); ov.id='pidRecOv'; ov.className='ai-sheet-ov'; document.body.appendChild(ov); }
-  ov.innerHTML='<div class="ai-sheet" style="max-height:94vh">'+
-    '<div class="ai-sheet-h"><b>📼 PID-recorder</b><button class="ai-sheet-x" onclick="closePidRecorder()">✕</button></div>'+
-    '<div class="ai-sheet-b">'+
-      '<div style="font-size:12px;color:var(--tx3);line-height:1.5;margin-bottom:8px">Kies de sensoren die je wilt opnemen, druk op opnemen, rijd en reproduceer je probleem. Daarna stop je de opname.</div>'+
-      '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">'+
-        '<input id="pidRecSearch" oninput="pidRecFilter(this.value)" placeholder="🔎 Zoek sensor" style="flex:1;box-sizing:border-box;background:var(--sur2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:var(--f);font-size:12px;padding:8px 10px">'+
-        '<button onclick="pidRecSelectAll(true)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-family:var(--f);font-size:11px;font-weight:700;cursor:pointer">Alles</button>'+
-        '<button onclick="pidRecSelectAll(false)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-family:var(--f);font-size:11px;font-weight:700;cursor:pointer">Niets</button>'+
-      '</div>'+
-      '<div id="pidRecList" style="max-height:38vh;overflow-y:auto;border:1px solid var(--bd);border-radius:8px;padding:4px"></div>'+
-      '<div id="pidRecCount" style="font-size:11px;color:var(--tx3);margin:8px 0"></div>'+
-      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+
-        '<button id="pidRecBtn" onclick="pidRecToggleRec()" style="padding:12px 18px;border-radius:10px;border:none;background:#dc2626;color:#fff;font-family:var(--f);font-weight:800;font-size:14px;cursor:pointer">● Start opname</button>'+
-        '<span id="pidRecStat" style="font-size:12px;color:var(--tx2)"></span>'+
-      '</div>'+
-      '<div id="pidRecResult" style="display:none;margin-top:14px"></div>'+
-    '</div>'+
-  '</div>';
+  if(!ov){ ov=document.createElement('div'); ov.id='pidRecOv'; document.body.appendChild(ov); }
+  PLCheck.ov(ov).classList.add('plc-boven');
+  var C=PLCheck;
+  ov.innerHTML=C.pagina(C.kop({ ic:'opname', titel:'PID-recorder', sluit:'closePidRecorder()', tekst:'Kies de sensoren die je wilt opnemen, druk op opnemen, rijd en reproduceer je probleem. Daarna stop je de opname.' })+
+    '<button type="button" class="fc-k hoofd" id="pidRecBtn" onclick="pidRecToggleRec()">Start opname</button>'+
+    '<p id="pidRecStat" class="kl-noot" role="status"></p>'+
+    '<div id="pidRecResult" style="display:none"></div>'+
+    '<div class="fc-blok"><div class="fc-bh"><div class="fc-s">'+C.ic('zender')+'</div><span id="pidRecCount"></span></div>'+
+      C.veld('Zoek sensor', '<input id="pidRecSearch" type="search" oninput="pidRecFilter(this.value)">')+
+      '<div class="fc-knoppen"><button type="button" class="fc-k" onclick="pidRecSelectAll(true)">Alles</button><button type="button" class="fc-k" onclick="pidRecSelectAll(false)">Niets</button></div>'+
+      '<div id="pidRecList"></div></div>');
   buildPidRecList();
   ov.style.display='flex';
 }
@@ -839,18 +794,16 @@ function buildPidRecList(){
   pool.forEach(function(pid){
     var def=getPidDef(pid)||{}; var name=def.name||pid; var unit=def.unit?(' ('+def.unit+')'):'';
     var ck=_recSel.has(pid)?'checked':'';
-    html+='<label class="pidrec-row" data-name="'+name.toLowerCase()+'" style="display:flex;align-items:center;gap:8px;padding:6px;border-bottom:1px solid var(--bd);cursor:pointer;font-size:12px">'+
-      '<input type="checkbox" data-pid="'+pid+'" '+ck+' onchange="pidRecToggle(\''+pid+'\',this.checked)" style="width:16px;height:16px">'+
-      '<span style="color:var(--tx)">'+name+'</span><span style="color:var(--tx3);font-size:11px">'+unit+'</span>'+
-      '<span style="margin-left:auto;color:var(--tx3);font-family:var(--m);font-size:11px">'+pid+'</span>'+
-    '</label>';
+    html+='<label class="fc-vink pidrec-row" data-name="'+name.toLowerCase()+'">'+
+      '<input type="checkbox" data-pid="'+pid+'" '+ck+' onchange="pidRecToggle(\''+pid+'\',this.checked)">'+
+      '<span>'+name+unit+'<small>'+pid+'</small></span></label>';
   });
-  list.innerHTML=html||'<div style="padding:10px;color:var(--tx3);font-size:11px">Geen sensoren beschikbaar — verbind eerst of zet demo aan.</div>';
+  list.innerHTML=html||PLCheck.tip('Geen sensoren beschikbaar — verbind eerst of zet demo aan.');
   pidRecUpdCount();
 }
 function pidRecToggle(pid,on){ if(on) _recSel.add(pid); else _recSel.delete(pid); pidRecUpdCount(); }
 function pidRecSelectAll(on){ document.querySelectorAll('#pidRecList .pidrec-row').forEach(function(r){ if(r.style.display==='none') return; var cb=r.querySelector('input'); var pid=cb.getAttribute('data-pid'); cb.checked=on; if(on)_recSel.add(pid); else _recSel.delete(pid); }); pidRecUpdCount(); }
-function pidRecFilter(q){ q=(q||'').toLowerCase(); document.querySelectorAll('#pidRecList .pidrec-row').forEach(function(r){ r.style.display = r.getAttribute('data-name').indexOf(q)>=0?'flex':'none'; }); }
+function pidRecFilter(q){ q=(q||'').toLowerCase(); document.querySelectorAll('#pidRecList .pidrec-row').forEach(function(r){ r.style.display = r.getAttribute('data-name').indexOf(q)>=0?'':'none'; }); }
 function pidRecUpdCount(){ var c=document.getElementById('pidRecCount'); if(c) c.textContent=_recSel.size+' sensor(en) geselecteerd'; }
 /* ══ SENSORTWIJFEL — variant A (23-08-2026) ══════════════════════════════
    Zeven analyses zetten eerst het juiste PID-profiel aan en meten dan pas.
@@ -874,11 +827,8 @@ function _plSensorBanner(){
   if(!_plSensorTwijfel) return '';
   const wat = _plSensorTwijfel.wat || 'de sensoren';
   _plSensorTwijfel = null;
-  return '<div style="background:#7c2d12;border:1px solid #ea580c;border-radius:8px;'+
-         'padding:10px 12px;margin-bottom:10px;font-size:13px;color:#fed7aa;line-height:1.5">'+
-         '⚠ <b>Let op:</b> '+wat+' kon vlak vóór deze analyse niet ververst worden. '+
-         'De beoordeling hieronder kan op verouderde of onvolledige sensordata draaien. '+
-         'Verbreek en verbind opnieuw en draai de analyse nog een keer als je hier iets op baseert.</div>';
+  return PLCheck.tip('<b>Let op:</b> '+PLCheck.esc(wat)+' kon vlak vóór deze analyse niet ververst worden. De beoordeling hieronder kan op verouderde of onvolledige sensordata draaien. '+
+         'Verbreek en verbind opnieuw en draai de analyse nog een keer als je hier iets op baseert.', 'let');
 }
 // Zelfde vlag, maar voor de tekstrapporten (export/archief) in plaats van HTML.
 function _plSensorTekstregel(){
@@ -897,10 +847,10 @@ function pidRecStartRec(){
   datalogActive=true; datalogBuffer={}; _recT0=Date.now();
   _recSel.forEach(function(p){ datalogBuffer[p]=[]; });
   _recActive=true;
-  var b=document.getElementById('pidRecBtn'); if(b){ b.textContent='⏹ Stop opname'; b.style.background='#0c1018'; b.style.border='1px solid #dc2626'; }
+  var b=document.getElementById('pidRecBtn'); if(b){ b.textContent='Stop opname'; b.className='fc-k gevaar'; }
   var r=document.getElementById('pidRecResult'); if(r){ r.style.display='none'; r.innerHTML=''; }
   if(_recTimer) clearInterval(_recTimer);
-  _recTimer=setInterval(function(){ var s=document.getElementById('pidRecStat'); if(!s) return; var sec=Math.round((Date.now()-_recT0)/1000); var n=0; Object.values(datalogBuffer||{}).forEach(function(a){ n+=a.length; }); s.innerHTML='<span class="datalog-badge recording">● '+sec+'s · '+n+' metingen</span>'; },500);
+  _recTimer=setInterval(function(){ var s=document.getElementById('pidRecStat'); if(!s) return; var sec=Math.round((Date.now()-_recT0)/1000); var n=0; Object.values(datalogBuffer||{}).forEach(function(a){ n+=a.length; }); s.innerHTML='<b class="pl-opname">'+sec+'s · '+n+' metingen</b>'; },500);
   showToast?.('Opname gestart — rijd en reproduceer het probleem');
 }
 function pidRecStopRec(){
@@ -910,21 +860,17 @@ function pidRecStopRec(){
   var buf={}; Object.keys(datalogBuffer||{}).forEach(function(p){ buf[p]=(datalogBuffer[p]||[]).slice(); });
   var n=0; Object.values(buf).forEach(function(a){ n+=a.length; });
   window._recData={ pids:[..._recSel], buffer:buf, dur:dur, n:n, ts:new Date() };
-  var b=document.getElementById('pidRecBtn'); if(b){ b.textContent='● Start opname'; b.style.background='#dc2626'; b.style.border='none'; }
-  var s=document.getElementById('pidRecStat'); if(s) s.innerHTML='<span class="datalog-badge">✓ '+dur+'s · '+n+' metingen opgenomen</span>';
+  var b=document.getElementById('pidRecBtn'); if(b){ b.textContent='Start opname'; b.className='fc-k hoofd'; }
+  var s=document.getElementById('pidRecStat'); if(s) s.innerHTML='<b>'+dur+'s · '+n+' metingen opgenomen</b>';
   pidRecShowActions();
 }
 function pidRecShowActions(){
   var r=document.getElementById('pidRecResult'); if(!r) return;
   r.style.display='block';
-  r.innerHTML='<div style="font-size:12px;font-weight:800;color:var(--tx2);margin-bottom:8px">Wat wil je met de opname doen?</div>'+
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
-      '<button class="ai-act" onclick="pidRecView()">👁 Bekijk</button>'+
-      '<button class="ai-act" onclick="pidRecShare()">↗ Deel</button>'+
-      '<button class="ai-act" onclick="pidRecDownload()">⬇ Download CSV</button>'+
-      '<button class="ai-act pri" onclick="pidRecToAI()">🔧 Naar AI-Monteur</button>'+
-    '</div>'+
-    '<div id="pidRecOut" style="margin-top:12px"></div>';
+  var C=PLCheck, rij=function(ic,t,f){ return '<button type="button" class="fc-rij" onclick="'+f+'"><div class="fc-s">'+C.ic(ic)+'</div><span>'+t+'</span>'+C.ic('verder')+'</button>'; };
+  r.innerHTML='<h3 class="fc-nu">Wat wil je met de opname doen?</h3><div class="fc-rijen">'+
+    rij('grafiek','Bekijk','pidRecView()')+rij('deel','Deel','pidRecShare()')+rij('laden','Download CSV','pidRecDownload()')+rij('sleutel','Naar AI-Monteur','pidRecToAI()')+'</div>'+
+    '<div id="pidRecOut"></div>';
 }
 function _recStats(){
   var d=window._recData; if(!d) return [];
@@ -944,7 +890,7 @@ function pidRecView(){
   var html='<table class="pidtab"><tr><th>Sensor</th><th>Metingen</th><th>Min</th><th>Max</th><th>Gem.</th></tr>';
   rows.forEach(function(r){ html+='<tr><td>'+r.name+'</td><td class="v">'+r.n+'</td><td class="v">'+(r.mn==null?'—':fv(r.mn))+'</td><td class="v">'+(r.mx==null?'—':fv(r.mx))+'</td><td class="v">'+(r.av==null?'—':fv(r.av))+' '+r.unit+'</td></tr>'; });
   html+='</table>';
-  out.innerHTML='<div class="ai-sec blue"><div class="ai-sh blue">📊 Opname-overzicht ('+window._recData.dur+'s)</div><div class="ai-sb" style="padding:8px 4px">'+html+'</div></div>';
+  out.innerHTML=PLCheck.kaart('<div class="fc-bh"><div class="fc-s">'+PLCheck.ic('grafiek')+'</div>Opname-overzicht ('+window._recData.dur+'s)</div><div class="plc-tabel">'+html+'</div>');
 }
 function pidRecCSV(){
   var d=window._recData; if(!d) return '';
@@ -975,11 +921,10 @@ function pidRecDownload(){
 }
 function pidRecToAI(){
   var out=document.getElementById('pidRecOut'); if(!out) return;
-  out.innerHTML='<div class="ai-sec orange"><div class="ai-sh orange">🔧 Naar AI-Monteur</div><div class="ai-sb">'+
-    '<div style="font-size:11px;color:var(--tx3);margin-bottom:6px">Beschrijf je probleem. De AI-Monteur gebruikt je opgenomen data als dataset om de oorzaak te vinden of uit te sluiten.</div>'+
-    '<textarea id="pidRecProb" rows="3" style="width:100%;box-sizing:border-box;background:var(--sur2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:var(--f);font-size:12px;padding:8px 10px;resize:vertical" placeholder="bijv. trilt bij optrekken tussen 2000-3000 tpm"></textarea>'+
-    '<button id="pidRecAiBtn" class="ai-act pri" style="margin-top:8px;width:100%" onclick="pidRecRunAI()">▶ Analyseer met opname</button>'+
-    '</div></div><div id="pidRecAiOut" style="margin-top:10px"></div>';
+  out.innerHTML=PLCheck.kaart('<div class="fc-bh"><div class="fc-s">'+PLCheck.ic('sleutel')+'</div>Naar AI-Monteur</div>'+
+    '<div class="fc-uitleg">Beschrijf je probleem. De AI-Monteur gebruikt je opgenomen data als dataset om de oorzaak te vinden of uit te sluiten.</div>'+
+    '<textarea class="diag-ta" id="pidRecProb" rows="3" aria-label="Beschrijf je probleem" placeholder="bijv. trilt bij optrekken tussen 2000-3000 tpm"></textarea>'+
+    '<button type="button" class="fc-k accent" id="pidRecAiBtn" onclick="pidRecRunAI()">Analyseer met opname</button>')+'<div id="pidRecAiOut"></div>';
 }
 // Headless AI-analyse van de laatste opname — gedeeld door de recorder-UI
 // én de remote-besturing (expert stuurt commando, LOCAL draait de analyse).
@@ -1004,23 +949,22 @@ async function pidRecAiText(prob){
 async function pidRecRunAI(){
   var prob=(document.getElementById('pidRecProb')||{}).value||'';
   if(!prob.trim()){ showToast?.('Beschrijf eerst je probleem'); return; }
-  var btn=document.getElementById('pidRecAiBtn'); if(btn){ btn.disabled=true; btn.textContent='⏳ Analyseren'; }
+  var btn=document.getElementById('pidRecAiBtn'); if(btn){ btn.disabled=true; btn.textContent='Analyseren'; }
   var aiout=document.getElementById('pidRecAiOut');
-  if(aiout) aiout.innerHTML='<div class="ai-ld"><span class="spin"></span> AI analyseert je opname</div>';
+  if(aiout) aiout.innerHTML=PLCheck.uitslag({ic:'loep', soort:'bezig', tekst:'AI analyseert je opname'});
   try{
     var txt=await pidRecAiText(prob);
     window._lastAIReport={ text:txt, html:_aiReportHtml(txt), ts:new Date() };
-    var acts='<div class="ai-acts" style="margin-top:10px"><button class="ai-act pri" onclick="openAIReportSheet()">📄 Open rapport — bekijk, deel &amp; download</button></div>';
-    if(aiout) aiout.innerHTML=_aiReportHtml(txt)+acts;
-  }catch(e){ if(aiout) aiout.innerHTML='<div class="ai-sec red"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">'+foutTekst(e)+'</div></div>'; }
-  if(btn){ btn.disabled=false; btn.textContent='▶ Analyseer opnieuw'; }
+    if(aiout) aiout.innerHTML=_aiUitRapport(txt);
+  }catch(e){ if(aiout) aiout.innerHTML=PLCheck.uitslag({ic:'lampje', soort:'rood', titel:'Fout', tekst:foutTekst(e)}); }
+  if(btn){ btn.disabled=false; btn.textContent='Analyseer opnieuw'; }
 }
 function deepLogStart(){
   if(!connected && !demoMode){ showToast?.('Verbind eerst een adapter (of demo)'); return; }
-  try{ ensurePIDsActive && ensurePIDsActive('totaal'); }catch(e){ log('Sensoren niet actief gezet vóór de deep-log — de opname kan lege of oude waarden bevatten: '+(e.message||e),'warn'); showToast?.('⚠ Sensoren niet ververst — de opname kan gaten bevatten'); }
+  try{ ensurePIDsActive && ensurePIDsActive('totaal'); }catch(e){ log('Sensoren niet actief gezet vóór de deep-log — de opname kan lege of oude waarden bevatten: '+(e.message||e),'warn'); showToast?.('Sensoren niet ververst — de opname kan gaten bevatten'); }
   datalogActive=true; datalogBuffer={}; datalogStart=Date.now();
   [...(activePIDs||[])].forEach(function(pid){ datalogBuffer[pid]=[]; });
-  var s=document.getElementById('dd_logstat'); if(s) s.innerHTML='<span class="datalog-badge recording">● Datalog loopt</span>';
+  var s=document.getElementById('dd_logstat'); if(s) s.innerHTML='<b class="pl-opname">Datalog loopt</b>';
   var sb=document.getElementById('dd_logstart'); if(sb) sb.disabled=true;
   var eb=document.getElementById('dd_logstop'); if(eb) eb.disabled=false;
   showToast?.('Datalog gestart — reproduceer nu het probleem');
@@ -1029,7 +973,7 @@ function deepLogStop(){
   datalogActive=false;
   var n=0; Object.values(datalogBuffer||{}).forEach(function(a){ n+=a.length; });
   var dur=datalogStart?Math.round((Date.now()-datalogStart)/1000):0;
-  var s=document.getElementById('dd_logstat'); if(s) s.innerHTML='<span class="datalog-badge">✓ '+dur+'s · '+n+' metingen</span>';
+  var s=document.getElementById('dd_logstat'); if(s) s.innerHTML='<b>'+dur+'s · '+n+' metingen</b>';
   var sb=document.getElementById('dd_logstart'); if(sb) sb.disabled=false;
   var eb=document.getElementById('dd_logstop'); if(eb) eb.disabled=true;
 }
@@ -1060,10 +1004,19 @@ function _deepPidOverview(){
   rows.sort(function(a,b){var o={bad:0,warn:1,ok:2};return o[a.st]-o[b.st];});
   var html='<table class="pidtab"><tr><th>Sensor</th><th>Min</th><th>Max</th><th>Gem.</th><th>Status</th></tr>';
   rows.slice(0,18).forEach(function(r){
-    html+='<tr><td>'+r.name+'</td><td class="v">'+fv(r.mn)+'</td><td class="v">'+fv(r.mx)+'</td><td class="v">'+fv(r.av)+' '+r.unit+'</td><td><span class="st '+r.st+'">'+r.stl+'</span></td></tr>';
+    html+='<tr><td>'+r.name+'</td><td class="v">'+fv(r.mn)+'</td><td class="v">'+fv(r.mx)+'</td><td class="v">'+fv(r.av)+' '+r.unit+'</td><td><b class="tc-lbl '+({ok:'groen',warn:'oranje',bad:'rood'}[r.st]||'')+'">'+r.stl+'</b></td></tr>';
   });
   html+='</table>';
   return {html:html, summary:(promptLines.join('; ')||'geen duidelijke afwijkingen in de vastgelegde data'), useLog:useLog};
+}
+/* Het rapport onder een analyse in een venster: het oordeel als ring, de knop naar
+   het hele rapport en de tekst zelf. Het oordeel staat al in _aiReportHtml. */
+function _aiUitRapport(txt){
+  var d=document.createElement('div'); d.innerHTML=_aiReportHtml(txt);
+  var vd=d.querySelector('.ai-verdict'), s=vd&&{green:'groen',amber:'oranje',red:'rood'}[vd.dataset.s], t=vd?vd.textContent.trim():'';
+  if(vd) vd.remove();
+  return PLCheck.uitslag({ic:s==='groen'?'vink':'lampje', soort:s||'', titel:t})+
+    '<button type="button" class="fc-k hoofd" onclick="openAIReportSheet()">Open rapport — bekijk, deel &amp; download</button>'+d.innerHTML;
 }
 async function runDeepDiag(){
   var probleem=(document.getElementById('dd_probleem')||{}).value||'';
@@ -1093,37 +1046,25 @@ async function runDeepDiag(){
     'Geef je antwoord in EXACT deze secties met deze koppen (hoofdletters):\n'+
     'MOGELIJKE OORZAAK\nDATA-OORDEEL\nBEVINDINGEN\nADVIES\nGESCHATTE KOSTEN'+PLRapport.instructie();
   var res=document.getElementById('dd_result');
-  if(res){ res.style.display='block'; res.innerHTML='<div class="ai-ld"><span class="spin"></span> AI analyseert alle input</div>'; }
+  if(res){ res.style.display='block'; res.innerHTML=PLCheck.uitslag({ic:'loep', soort:'bezig', tekst:'AI analyseert alle input'}); }
   try{
     var txt=await apiFetch(p,2200,null,null,PLVerzamel.aanlevering(uit,'Diepe storingsanalyse — klacht: '+probleem,'basis'));
     txt=_withDisclaimer(txt);
     window._lastAIReport={ text:txt, html:_aiReportHtml(txt), ts:new Date() };
-    var head='<div class="ai-res"><div class="ai-sec orange"><div class="ai-sh orange">🔁 Probleem-PID-overzicht ('+(ov.useLog?'datalog':'momentopname')+')</div><div class="ai-sb" style="padding:8px 4px">'+ov.html+'</div></div></div>';
-    var acts='<div class="ai-acts" style="margin-top:10px"><button class="ai-act pri" onclick="openAIReportSheet()">📄 Open rapport — bekijk, deel &amp; download</button></div>';
-    if(res) res.innerHTML=head+_aiReportHtml(txt)+acts;
+    if(res) res.innerHTML=_aiUitRapport(txt)+PLCheck.kaart('<div class="fc-bh"><div class="fc-s">'+PLCheck.ic('lijst')+'</div>Probleem-PID-overzicht ('+(ov.useLog?'datalog':'momentopname')+')</div><div class="plc-tabel">'+ov.html+'</div>');
   }catch(e){
-    if(res) res.innerHTML='<div class="ai-sec red"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">'+foutTekst(e)+'</div></div>';
+    if(res) res.innerHTML=PLCheck.uitslag({ic:'lampje', soort:'rood', titel:'Fout', tekst:foutTekst(e)});
   }
 }
 
 function setKoopRit(v){
   _koopRit = v;
-  document.querySelectorAll('.koopRitOpt').forEach(b=>{
-    const on = b.dataset.rit===v;
-    b.style.borderColor = on?'var(--bl)':'var(--bd)';
-    b.style.background  = on?'var(--bls)':'var(--sur2)';
-    b.style.color       = on?'var(--bl)':'var(--tx2)';
-  });
+  PLCheck.zetKeus('koopRit', v);
   document.getElementById('koopRitDuur').style.display = (v==='ja')?'block':'none';
 }
 function setKoopRitDuur(d){
   _koopRitDuur = d;
-  document.querySelectorAll('.koopRitDuurOpt').forEach(b=>{
-    const on = b.dataset.d===d;
-    b.style.borderColor = on?'#00b4cc':'var(--bd)';
-    b.style.background  = on?'rgba(0,180,204,.1)':'var(--sur2)';
-    b.style.color       = on?'#0891b2':'var(--tx2)';
-  });
+  PLCheck.zetKeus('koopRitDuur', d);
 }
 function startKoopProefrit(){
   if(!_koopRitDuur){ showToast?.('Kies eerst 2 of 10 minuten'); return; }
@@ -1141,24 +1082,16 @@ function koopProefritKlaar(samenvatting){
   if(el) el.style.display='block';
 }
 function showBandenInfo(){
-  let m=document.getElementById('bandenInfoModal');
-  if(!m){
-    m=document.createElement('div'); m.id='bandenInfoModal';
-    m.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:18px';
-    m.onclick=(e)=>{ if(e.target.id==='bandenInfoModal') m.style.display='none'; };
-    m.innerHTML='<div style="background:var(--sur);border:1px solid var(--bd);border-radius:14px;max-width:380px;width:100%;overflow:hidden">'+
-      '<div style="padding:14px 16px 10px"><div style="font-weight:800;font-size:15px;margin-bottom:3px">🛞 De 1-euro bandentest</div>'+
-      '<div style="font-size:12px;color:var(--tx2);line-height:1.5">Steek een euromunt rechtop in de groef van de band. De gouden rand is ongeveer 3&nbsp;mm — de wettelijke minimum profieldiepte is 1,6&nbsp;mm, maar onder 3&nbsp;mm neemt de grip op nat wegdek snel af.</div></div>'+
-      '<img src="banden-euromunt.webp" loading="lazy" width="900" height="600" style="width:100%;height:auto;display:block" alt="1-euro bandentest">'+
-      '<div style="padding:12px 16px 14px;font-size:12px;color:var(--tx2);line-height:1.6">'+
-      '<div><b style="color:var(--rd)">Gouden gedeelte zichtbaar</b> → profiel te laag, banden vervangen.</div>'+
-      '<div style="margin-top:4px"><b style="color:var(--gn)">Gouden rand verdwijnt in de groef</b> → profiel nog voldoende.</div>'+
-      '<button id="bandenInfoClose" style="width:100%;margin-top:12px;padding:10px;border-radius:8px;border:none;background:var(--bl);color:#fff;font-family:var(--f);font-size:13px;font-weight:700;cursor:pointer">Begrepen</button>'+
-      '</div></div>';
-    document.body.appendChild(m);
-    document.getElementById('bandenInfoClose').addEventListener('click',()=>{ m.style.display='none'; });
-  }
-  m.style.display='flex';
+  const C=PLCheck, dicht="document.getElementById('bandenInfoModal').style.display='none'";
+  C.venster('bandenInfoModal', C.pagina(
+    C.kop({ ic:'band', titel:'De 1-euro bandentest', sluit:dicht, tekst:'Steek een euromunt rechtop in de groef van de band.' })+
+    '<img class="plc-foto" src="banden-euromunt.webp" loading="lazy" width="900" height="600" alt="1-euro bandentest">'+
+    C.regels([
+      [C.ic('lampje'), 'Gouden gedeelte zichtbaar', 'profiel te laag, banden vervangen.', 'rood'],
+      [C.ic('vink'), 'Gouden rand verdwijnt in de groef', 'profiel nog voldoende.', 'groen'],
+    ])+
+    C.tip('De gouden rand is ongeveer 3&nbsp;mm — de wettelijke minimum profieldiepte is 1,6&nbsp;mm, maar onder 3&nbsp;mm neemt de grip op nat wegdek snel af.')+
+    C.knop('Begrepen', dicht)));
 }
 
 // ═══ ONDERHOUD / EV / LANGE RIT MODES ═══
@@ -1171,14 +1104,14 @@ function openOnderhoud(){
   PLCheck.ov(ov);
   const v=getVehicle(), C=PLCheck;
   ov.innerHTML=C.pagina(
-    C.kop({ icoon:'🛠️', titel:'Is onderhoud écht nodig?', sluit:"closeExtraDash('onderhoudDash')",
+    C.kop({ ic:'sleutel', titel:'Is onderhoud écht nodig?', sluit:"closeExtraDash('onderhoudDash')",
             tekst:C.esc(v.merk?`${v.merk} ${v.model||''} ${v.year||''}`:'Verbind eerst de adapter')+' — PidLane combineert het voorgeschreven schema met de actuele sensordata en zoekt naar gebreken.' })+
     C.kaart(
       C.veld('Km sinds laatste grote beurt (optioneel)', '<input id="ondLaatste" type="number" inputmode="numeric" placeholder="bijv. 12000">')+
-      C.veld('Optioneel: rit voor betere meting', C.keus('ondRit', [['geen','Geen rit'],['2min','⚡ 2 min'],['10min','🚗 10 min']], 'geen', "setOndRit('$')")))+
-    C.tip('Houd het serviceboekje altijd compleet — dat behoudt de waarde. PidLane kijkt of werk nu nodig is of veilig kan wachten.')+
-    C.knop('▶ Analyseer onderhoud', 'runOnderhoud()')+
-    '<div id="ondResult" class="plc-resultaat"></div>');
+      C.keus('ondRit', [['geen','Geen rit'],['2min','2 min'],['10min','10 min']], 'geen', "setOndRit('$')", 'Optioneel: rit voor betere meting'))+
+    C.knop('Analyseer onderhoud', 'runOnderhoud()')+
+    '<div id="ondResult" class="plc-resultaat"></div>'+
+    C.tip('Houd het serviceboekje altijd compleet — dat behoudt de waarde. PidLane kijkt of werk nu nodig is of veilig kan wachten.'));
   ov.style.display='block';
   window._ondRit='geen';
 }
@@ -1200,7 +1133,7 @@ async function runOnderhoud(){
   // Is er net gereden, dan is die rit de meting.
   const uit=await PLVerzamel.meet({niveau:'normaal', profiel:'totaal', watVoor:'het onderhoudsadvies'});
   if(!uit || !uit.ai){ res.innerHTML=''; return; }
-  res.innerHTML=`<div style="text-align:center;padding:20px;color:#cbd5e1;font-size:14px">🧠 AI analyseert het onderhoud…</div>`;
+  res.innerHTML=PLCheck.stand('bezig','AI analyseert het onderhoud…');
   // Geen ensurePIDsActive meer ná de meetfase (#565): die zette het profiel
   // al aan vóór het meten, en na het meten wordt er niets meer gemeten. Na
   // een rit (de rit is dan de meting) zette hij zelfs een selectie aan die
@@ -1230,11 +1163,11 @@ ADVIES: [1-2 zinnen; benadruk serviceboekje compleet houden]`;
     const text=await apiFetch(prompt,900,null,null,PLVerzamel.aanlevering(uit,
       'Onderhoudsadvies: wat is er nu nodig en wat komt er op korte termijn aan?','totaal'))||'Geen reactie';
     const _tw=_plSensorTwijfel?_plSensorTwijfel.wat:null;   // vlag lezen vóór de banner hem wist
-    res.innerHTML=_plSensorBanner()+`<div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;font-size:13px;color:#e2e8f0;line-height:1.6;white-space:pre-line">${text.replace(/</g,'&lt;')}</div>`;
+    res.innerHTML=_plSensorBanner()+PLCheck.antwoord(text);
     scanLogAdd?.({type:'onderhoud',msg:`${v.merk} ${v.model} ${v.km}km: ${text.slice(0,180)}`});
     // 15-07: óók in het 📄 Rapporten-archief — dit was (met EV/klimaat/koop) het enige AI-pad dat daar niet in kwam
     try{ registerSessionReport({type:'ai', title:'Onderhoudsadvies — '+[v.merk,v.model].filter(Boolean).join(' '), text:(_tw?'LET OP: '+_tw+' kon vlak vóór deze analyse niet ververst worden — de beoordeling kan op verouderde sensordata draaien.\n\n':'')+_withDisclaimer(text)}); }catch(e){ console.warn('Onderhoudsadvies niet in het rapportarchief gezet', e); }
-  }catch(e){ res.innerHTML=`<div style="color:#fca5a5;font-size:13px;text-align:center;padding:14px">AI niet beschikbaar: ${foutTekst(e)}</div>`; }
+  }catch(e){ res.innerHTML=PLCheck.stand('err','AI niet beschikbaar: '+foutTekst(e)); }
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -1251,14 +1184,14 @@ function openEVCheck(){
     // Tekst per aandrijving (24-11-2026): een benzineauto kreeg hier een oranje
     // waarschuwing dat hij "geen EV/hybride lijkt", en een uitleg over het
     // HV-systeem dat hij niet heeft.
-    C.kop({ icoon:'🔋', titel:isEV ? 'Accu & elektrisch systeem' : 'Accu & laadsysteem', sluit:"closeExtraDash('evDash')",
+    C.kop({ ic:'accu', titel:isEV ? 'Accu & elektrisch systeem' : 'Accu & laadsysteem', sluit:"closeExtraDash('evDash')",
             tekst:C.esc(v.merk?`${v.merk} ${v.model||''}`:'Verbind eerst de adapter')+' — eerst stilstaand, daarna eventueel een korte rit van 2 minuten.' })+
+    C.knop('Stilstaande analyse', 'runEVCheck()')+
+    C.knop('+ 2 min rit erbij', 'runEVCheckRit()', 'sec')+
+    '<div id="evResult" class="plc-resultaat"></div>'+
     C.tip(isEV
       ? "We kijken naar de aandrijfaccu, het laadgedrag, terugwinnen en de temperatuur, voor zover de auto die via OBD2 geeft. Merkspecifieke waarden kunnen ontbreken."
-      : "We meten de 12V-accu en het laadsysteem: de rustspanning, de laadspanning van de dynamo en hoe ver de spanning zakt onder belasting.")+
-    C.knop('⚡ Stilstaande analyse', 'runEVCheck()')+
-    C.knop('🚗 + 2 min rit erbij', 'runEVCheckRit()', 'sec')+
-    '<div id="evResult" class="plc-resultaat"></div>');
+      : "We meten de 12V-accu en het laadsysteem: de rustspanning, de laadspanning van de dynamo en hoe ver de spanning zakt onder belasting."));
   ov.style.display='block';
 }
 function runEVCheckRit(){
@@ -1271,29 +1204,28 @@ function runEVCheckRit(){
    OBDb); een rol zonder code staat er niet, en dat zegt de kaart eerlijk. */
 function _evAccuKaart(hv, isEV){
   const e=(t)=>String(t==null?'':t).replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const kleur={rood:'#fca5a5',oranje:'#fcd34d',info:'#e2e8f0'};
   const r=[], soh=hv&&hv.soh, n1=(x)=>(Math.round(x*10)/10).toString().replace('.',',');
   if(soh && typeof soh.waarde==='number'){
     const o=(window.PLEigen&&PLEigen.hvOordeel)?PLEigen.hvOordeel({soh:soh.waarde}):[];
-    r.push('<div style="font-size:26px;font-weight:800;color:#f8fafc">'+Math.round(Math.min(soh.waarde,100))+'%</div>');
-    o.forEach((x)=>r.push('<div style="color:'+(kleur[x.ernst]||kleur.info)+'">'+e(x.tekst)+'</div>'));
-    r.push('<div style="font-size:11px;color:#94a3b8;margin-top:6px">Bron: '+e(soh.naam)+' ('+e(soh.code)+'). Dit is de SoH die de accucomputer van de auto zelf berekent — geen capaciteitsmeting.</div>');
+    const ernst=o.some((x)=>x.ernst==='rood')?' rood':o.some((x)=>x.ernst==='oranje')?' oranje':'';
+    r.push('<b class="plc-groot'+ernst+'">'+Math.round(Math.min(soh.waarde,100))+'%</b>');
+    o.forEach((x)=>r.push('<p>'+e(x.tekst)+'</p>'));
+    r.push('<small>Bron: '+e(soh.naam)+' ('+e(soh.code)+'). Dit is de SoH die de accucomputer van de auto zelf berekent — geen capaciteitsmeting.</small>');
   } else if(soh){
-    r.push('<div>De auto gaf geen antwoord op de SoH-code '+e(soh.code)+(soh.fout?' ('+e(soh.fout)+')':'')+'. Contact aan (READY) en opnieuw proberen.</div>');
+    r.push('<p>De auto gaf geen antwoord op de SoH-code '+e(soh.code)+(soh.fout?' ('+e(soh.fout)+')':'')+'. Contact aan (READY) en opnieuw proberen.</p>');
   } else if(hv && Object.keys(hv).length){
-    r.push('<div>Deze auto geeft via de bekende codes geen accugezondheid (SoH) — wel wat hieronder staat. Voor de SoH blijft de merkdealer nodig.</div>');
+    r.push('<p>Deze auto geeft via de bekende codes geen accugezondheid (SoH) — wel wat hieronder staat. Voor de SoH blijft de merkdealer nodig.</p>');
   } else if(isEV){
-    r.push('<div>Voor deze auto kent de app (nog) geen code voor de HV-accu. Codes komen uit OBDb via Mijn voertuigen → deze auto; staat hij er niet in, dan zegt de merkdealer de SoH.</div>');
+    r.push('<p>Voor deze auto kent de app (nog) geen code voor de HV-accu. Codes komen uit OBDb via Mijn voertuigen → deze auto; staat hij er niet in, dan zegt de merkdealer de SoH.</p>');
   } else {
-    r.push('<div>Deze auto lijkt geen EV of plug-in: er is geen tractie-accu om een SoH van te lezen. De 12V-accu zit in de Accutest.</div>');
+    r.push('<p>Deze auto lijkt geen EV of plug-in: er is geen tractie-accu om een SoH van te lezen. De 12V-accu zit in de Accutest.</p>');
   }
   const extra=[];
   if(hv&&hv.soc&&typeof hv.soc.waarde==='number') extra.push('laadtoestand HV-accu '+Math.round(hv.soc.waarde)+'%');
   if(hv&&hv.temp&&typeof hv.temp.waarde==='number') extra.push('gemiddelde accutemperatuur '+n1(hv.temp.waarde)+' °C');
   if(hv&&hv.tempmax&&typeof hv.tempmax.waarde==='number') extra.push('hoogste accutemperatuur '+n1(hv.tempmax.waarde)+' °C');
-  if(extra.length) r.push('<div style="font-size:12px;color:#cbd5e1;margin-top:4px">'+e(extra.join(' · '))+'</div>');
-  return '<div id="evSoh" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;margin-bottom:10px;font-size:13px;color:#e2e8f0;line-height:1.5">'+
-    '<div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:4px">🔋 Accugezondheid (SoH)</div>'+r.join('')+'</div>';
+  if(extra.length) r.push('<p>'+e(extra.join(' · '))+'</p>');
+  return '<div id="evSoh" class="fc-blok"><div class="fc-bh">'+PLCheck.ic('accu')+'Accugezondheid (SoH)</div>'+r.join('')+'</div>';
 }
 function _evAccuRegel(hv){
   const soh=hv&&hv.soh;
@@ -1311,7 +1243,7 @@ async function runEVCheck(){
   catch(e){ console.warn('EV-check: HV-accu niet gelezen', e); }
   const kaart=(typeof connected!=='undefined'&&connected)?_evAccuKaart(hv, ft0==='elektrisch'||ft0==='hybride'):'';
   if(!uit || !uit.ai){ res.innerHTML=kaart; return; }
-  res.innerHTML=kaart+`<div style="text-align:center;padding:20px;color:#cbd5e1;font-size:14px">🧠 AI analyseert accu & systemen…</div>`;
+  res.innerHTML=kaart+PLCheck.stand('bezig','AI analyseert accu & systemen…');
   // Geen ensurePIDsActive ná de meetfase: zie het onderhoudsadvies (#565).
   const v=getVehicle();
   const ft=(typeof vehicleFuelType==='function')?vehicleFuelType():'onbekend';
@@ -1337,10 +1269,10 @@ ADVIES: [concrete vervolgstap; is de SoH hierboven uitgelezen, gebruik die en ve
     const text=await apiFetch(prompt,900,null,null,PLVerzamel.aanlevering(uit,
       'Accu- en systeemconditie van dit elektrische of hybride voertuig.','accu'))||'Geen reactie';
     const _tw=_plSensorTwijfel?_plSensorTwijfel.wat:null;
-    res.innerHTML=kaart+_plSensorBanner()+`<div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;font-size:13px;color:#e2e8f0;line-height:1.6;white-space:pre-line">${text.replace(/</g,'&lt;')}</div>`;
+    res.innerHTML=kaart+_plSensorBanner()+PLCheck.antwoord(text);
     scanLogAdd?.({type:'ev-check',msg:`${v.merk} ${v.model} (${ft}): ${text.slice(0,180)}`});
     try{ registerSessionReport({type:'ai', title:'EV/Hybride check — '+[v.merk,v.model].filter(Boolean).join(' '), text:_evAccuRegel(hv)+'\n\n'+(_tw?'LET OP: '+_tw+' kon vlak vóór deze analyse niet ververst worden — de beoordeling kan op verouderde sensordata draaien.\n\n':'')+_withDisclaimer(text)}); }catch(e){ console.warn('EV/Hybride check niet in het rapportarchief gezet', e); }
-  }catch(e){ res.innerHTML=`<div style="color:#fca5a5;font-size:13px;text-align:center;padding:14px">AI niet beschikbaar: ${foutTekst(e)}</div>`; }
+  }catch(e){ res.innerHTML=PLCheck.stand('err','AI niet beschikbaar: '+foutTekst(e)); }
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -1352,13 +1284,13 @@ function openLangeRit(){
   PLCheck.ov(ov);
   const v=getVehicle(), C=PLCheck;
   ov.innerHTML=C.pagina(
-    C.kop({ icoon:'🧳', titel:'Klaar voor vertrek?', sluit:"closeExtraDash('langeRitDash')",
+    C.kop({ ic:'koffer', titel:'Klaar voor vertrek?', sluit:"closeExtraDash('langeRitDash')",
             tekst:'Technische go/no-go op basis van de sensoren, plus een meeneem-checklist voor veiligheid en buitenland.' })+
     C.kaart(C.veld('Bestemming (voor landspecifieke eisen)',
       '<select id="langeRitLand"><option value="nl">Nederland / binnenland</option><option value="fr">Frankrijk</option><option value="de">Duitsland</option>'+
       '<option value="at">Oostenrijk</option><option value="ch">Zwitserland</option><option value="be">België</option><option value="other">Ander EU-land</option></select>'))+
-    C.knop('🔧 Technische check', 'runLangeRitTech()')+
-    C.knop('📋 Toon meeneem-checklist', 'renderLangeRitChecklist()', 'sec')+
+    C.knop('Technische check', 'runLangeRitTech()')+
+    C.knop('Toon meeneem-checklist', 'renderLangeRitChecklist()', 'sec')+
     '<div id="langeRitResult" class="plc-resultaat"></div>');
   ov.style.display='block';
 }
@@ -1368,7 +1300,7 @@ async function runLangeRitTech(){
   // Is er net gereden, dan is die rit de meting.
   const uit=await PLVerzamel.meet({niveau:'normaal', profiel:'totaal', watVoor:'de lange-rit-check'});
   if(!uit || !uit.ai){ res.innerHTML=''; return; }
-  res.innerHTML=`<div style="text-align:center;padding:20px;color:#cbd5e1;font-size:14px">🧠 Technische go/no-go…</div>`;
+  res.innerHTML=PLCheck.stand('bezig','Technische go/no-go…');
   // Geen ensurePIDsActive ná de meetfase: zie het onderhoudsadvies (#565).
   const v=getVehicle();
   // Wat de AI over de sensoren hoort is wat de klant net zag: de samenvatting
@@ -1390,9 +1322,9 @@ ADVIES: [concrete stappen voor vertrek]`;
   try{
     const text=await apiFetch(prompt,900,null,null,PLVerzamel.aanlevering(uit,
       'Go/no-go voor een lange rit: kan deze auto zonder risico op pad?','totaal'))||'Geen reactie';
-    res.innerHTML=_plSensorBanner()+`<div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;font-size:13px;color:#e2e8f0;line-height:1.6;white-space:pre-line;margin-bottom:12px">${text.replace(/</g,'&lt;')}</div>`+langeRitChecklistHTML();
+    res.innerHTML=_plSensorBanner()+PLCheck.antwoord(text)+langeRitChecklistHTML();
     scanLogAdd?.({type:'lange-rit',msg:`${v.merk} ${v.model}: ${text.slice(0,150)}`});
-  }catch(e){ res.innerHTML=`<div style="color:#fca5a5;font-size:13px;text-align:center;padding:14px">AI niet beschikbaar: ${foutTekst(e)}</div>`+langeRitChecklistHTML(); }
+  }catch(e){ res.innerHTML=PLCheck.stand('err','AI niet beschikbaar: '+foutTekst(e))+langeRitChecklistHTML(); }
 }
 function renderLangeRitChecklist(){
   const res=document.getElementById('langeRitResult');
@@ -1400,30 +1332,27 @@ function renderLangeRitChecklist(){
 }
 function langeRitChecklistHTML(){
   const land=document.getElementById('langeRitLand')?.value||'nl';
+  const ic=PLCheck.ic;
   const altijd=[
-    ['🛞','Banden incl. reserve/noodset','Profiel ≥3mm, spanning op orde, reservewiel of bandenreparatieset + compressor'],
-    ['🛢️','Vloeistoffen','Olie (+ flesje bijvullen), koelvloeistof, ruitensproeier'],
-    ['🔋','Accu & verlichting','Accu fit, alle lampen werkend, set reservelampjes'],
-    ['🧰','Pech & veiligheid','Gevarendriehoek, startkabels, EHBO, zaklamp'],
-    ['💧','Comfort','Water, dekens, opladers, contant geld kleingeld tol'],
+    [ic('band'),'Banden incl. reserve/noodset','Profiel ≥3mm, spanning op orde, reservewiel of bandenreparatieset + compressor'],
+    [ic('olie'),'Vloeistoffen','Olie (+ flesje bijvullen), koelvloeistof, ruitensproeier'],
+    [ic('accu'),'Accu & verlichting','Accu fit, alle lampen werkend, set reservelampjes'],
+    [ic('koffer'),'Pech & veiligheid','Gevarendriehoek, startkabels, EHBO, zaklamp'],
+    [ic('koelwater'),'Comfort','Water, dekens, opladers, contant geld kleingeld tol'],
   ];
   const perLand={
-    fr:[['🦺','Veiligheidshesjes','Verplicht, binnen handbereik (niet in kofferbak) — voor alle inzittenden aangeraden'],['📐','Gevarendriehoek','Verplicht (ECE R27)'],['🍷','Alcoholtester','Aangeraden (niet meer verplicht sinds 2020); limiet 0,5‰ / 0,2‰ beginner'],['🏷️','Crit\u2019Air milieusticker','Verplicht in veel stadscentra'],['❄️','Winteruitrusting','In bergzones nov–mrt winterbanden of sneeuwkettingen']],
-    de:[['🦺','Veiligheidshesjes','Verplicht, binnen handbereik'],['📐','Gevarendriehoek','Verplicht'],['🩹','Verbanddoos','Verplicht voor Duits kenteken; aangeraden voor NL'],['🏷️','Umweltplakette','Verplicht in Umweltzonen (stadscentra)']],
-    at:[['🦺','Veiligheidshesjes','Verplicht'],['📐','Gevarendriehoek','Verplicht'],['🩹','Verbanddoos','Verplicht voor NL auto\u2019s'],['🛣️','Vignet','Tolvignet verplicht op snelwegen'],['❄️','Winterbanden','1 nov–15 apr bij winterse omstandigheden']],
-    ch:[['🦺','Veiligheidshesjes','Verplicht'],['📐','Gevarendriehoek','Verplicht'],['🩹','Verbanddoos','Aangeraden'],['🛣️','Vignet','Jaarvignet verplicht op snelwegen']],
-    be:[['🦺','Veiligheidshesje','Verplicht voor bestuurder'],['📐','Gevarendriehoek','Verplicht'],['🩹','Verbanddoos','Verplicht'],['🧯','Brandblusser','Verplicht']],
-    other:[['🦺','Veiligheidshesjes','In veel EU-landen verplicht'],['📐','Gevarendriehoek','In de meeste landen verplicht'],['🩹','Verbanddoos','Vaak verplicht — check ANWB Reiswijzer']],
+    fr:[[ic('persoon'),'Veiligheidshesjes','Verplicht, binnen handbereik (niet in kofferbak) — voor alle inzittenden aangeraden'],[ic('lampje'),'Gevarendriehoek','Verplicht (ECE R27)'],[ic('kolf'),'Alcoholtester','Aangeraden (niet meer verplicht sinds 2020); limiet 0,5‰ / 0,2‰ beginner'],[ic('label'),'Crit\u2019Air milieusticker','Verplicht in veel stadscentra'],[ic('sneeuw'),'Winteruitrusting','In bergzones nov–mrt winterbanden of sneeuwkettingen']],
+    de:[[ic('persoon'),'Veiligheidshesjes','Verplicht, binnen handbereik'],[ic('lampje'),'Gevarendriehoek','Verplicht'],[ic('plus'),'Verbanddoos','Verplicht voor Duits kenteken; aangeraden voor NL'],[ic('label'),'Umweltplakette','Verplicht in Umweltzonen (stadscentra)']],
+    at:[[ic('persoon'),'Veiligheidshesjes','Verplicht'],[ic('lampje'),'Gevarendriehoek','Verplicht'],[ic('plus'),'Verbanddoos','Verplicht voor NL auto\u2019s'],[ic('route'),'Vignet','Tolvignet verplicht op snelwegen'],[ic('sneeuw'),'Winterbanden','1 nov–15 apr bij winterse omstandigheden']],
+    ch:[[ic('persoon'),'Veiligheidshesjes','Verplicht'],[ic('lampje'),'Gevarendriehoek','Verplicht'],[ic('plus'),'Verbanddoos','Aangeraden'],[ic('route'),'Vignet','Jaarvignet verplicht op snelwegen']],
+    be:[[ic('persoon'),'Veiligheidshesje','Verplicht voor bestuurder'],[ic('lampje'),'Gevarendriehoek','Verplicht'],[ic('plus'),'Verbanddoos','Verplicht'],[ic('schild'),'Brandblusser','Verplicht']],
+    other:[[ic('persoon'),'Veiligheidshesjes','In veel EU-landen verplicht'],[ic('lampje'),'Gevarendriehoek','In de meeste landen verplicht'],[ic('plus'),'Verbanddoos','Vaak verplicht — check ANWB Reiswijzer']],
     nl:[],
   };
   const extra=perLand[land]||[];
-  const row=(it)=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span style="font-size:16px;flex-shrink:0">${it[0]}</span><div><div style="font-size:13px;font-weight:700;color:#e2e8f0">${it[1]}</div><div style="font-size:12px;color:#94a3b8;line-height:1.45">${it[2]}</div></div></div>`;
-  return `
-  <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:6px 14px 12px;margin-bottom:8px">
-    <div style="font-size:12px;font-weight:700;color:#38bdf8;padding:10px 0 4px">📋 Altijd meenemen</div>
-    ${altijd.map(row).join('')}
-    ${extra.length?`<div style="font-size:12px;font-weight:700;color:#fbbf24;padding:12px 0 4px">🌍 Verplicht/aangeraden in dit land</div>${extra.map(row).join('')}<div style="font-size:11px;color:#96a2bb;padding-top:8px;line-height:1.4">Regels wijzigen; check vóór vertrek de actuele ANWB Reiswijzer voor je bestemming.</div>`:''}
-  </div>`;
+  return '<div class="fc-nu">Altijd meenemen</div>'+PLCheck.regels(altijd)+
+    (extra.length ? '<div class="fc-nu">Verplicht/aangeraden in dit land</div>'+PLCheck.regels(extra)+
+      PLCheck.tip('Regels wijzigen; check vóór vertrek de actuele ANWB Reiswijzer voor je bestemming.') : '');
 }
 
 // Gedeelde sluit-helper voor de losse dashboards
@@ -1431,34 +1360,21 @@ function closeExtraDash(id){ const el=document.getElementById(id); if(el) el.sty
 
 
 // ═══ AIRCO & WINTER CHECK MODULE ═══
-function CLIMATE_THERMO_SVG(accent){
-  return `<svg viewBox="0 0 420 240" style="width:100%;height:auto;display:block;border-radius:12px;background:#0a1420;border:1px solid rgba(255,255,255,.08)">
-    <!-- ventilatierooster -->
-    <rect x="24" y="60" width="180" height="120" rx="14" fill="#0d1d2b" stroke="#1e3a4f" stroke-width="2"/>
-    ${[0,1,2,3,4,5,6].map(i=>`<rect x="36" y="${74+i*15}" width="156" height="7" rx="3.5" fill="#16314a"/>`).join('')}
-    <text x="114" y="200" text-anchor="middle" fill="#5b7591" font-family="sans-serif" font-size="13" font-weight="700">Ventilatierooster</text>
-
-    <!-- thermometer -->
-    <g transform="rotate(-22 300 120)">
-      <!-- body -->
-      <rect x="250" y="104" width="120" height="30" rx="15" fill="#fff"/>
-      <rect x="250" y="104" width="120" height="30" rx="15" fill="url(#thg)" opacity=".15"/>
-      <!-- roze tip (de beruchte punt) -->
-      <circle cx="250" cy="119" r="17" fill="#ff8fb3"/>
-      <circle cx="250" cy="119" r="17" fill="#ff6fa0" opacity=".4"/>
-      <!-- scherm -->
-      <rect x="286" y="110" width="50" height="18" rx="4" fill="#06121c"/>
-      <text x="311" y="124" text-anchor="middle" fill="${accent}" font-family="monospace" font-size="13" font-weight="700">7.2\u00b0</text>
-      <!-- knopje -->
-      <circle cx="356" cy="119" r="6" fill="#cbd5e1"/>
+function CLIMATE_THERMO_SVG(){
+  return `<svg class="plc-thermo" viewBox="0 0 420 210" aria-hidden="true">
+    <rect x="24" y="30" width="180" height="120" rx="14"/>
+    ${[0,1,2,3,4,5].map(i=>`<path d="M40 ${50+i*16}h148"/>`).join('')}
+    <text x="114" y="184" text-anchor="middle">Ventilatierooster</text>
+    <g transform="rotate(-22 300 90)">
+      <rect x="240" y="72" width="136" height="36" rx="18"/>
+      <circle cx="246" cy="90" r="15"/>
+      <rect x="280" y="80" width="56" height="20" rx="5"/>
+      <text x="308" y="95" text-anchor="middle">7.2\u00b0</text>
+      <circle cx="357" cy="90" r="6"/>
     </g>
-    <!-- pijl tip → rooster -->
-    <path d="M 232 132 Q 215 150 200 138" fill="none" stroke="${accent}" stroke-width="2.5" stroke-dasharray="4 4"/>
-    <polygon points="200,138 207,134 206,143" fill="${accent}"/>
-
-    <defs><linearGradient id="thg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#94a3b8"/></linearGradient></defs>
+    <path class="pijl" d="M236 122Q218 136 212 112m-8 9 8-10 10 8"/>
   </svg>
-  <div style="font-size:12px;color:#96a2bb;text-align:center;margin-top:6px;font-style:italic">Ja, die thermometer. Hij is nu een diagnose-instrument. \u{1F605}</div>`;
+  <p class="kl-noot">Ja, die thermometer. Hij is nu een diagnose-instrument.</p>`;
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -1489,7 +1405,6 @@ function closeClimateCheck(){
 }
 
 function climateIntroHTML(){
-  const icon = '🔥';
   const titel = 'Wintercheck';
   const sub = 'Werkt de thermostaat en warmt de motor goed op? We volgen koelvloeistof, olie en accu tijdens het opwarmen.';
   const stappen = [
@@ -1500,11 +1415,11 @@ function climateIntroHTML(){
   ];
   const C=PLCheck, verbonden=(typeof connected!=='undefined'&&connected)||(typeof demoMode!=='undefined'&&demoMode);
   return C.pagina(
-    C.kop({ icoon:icon, titel:titel, tekst:C.esc(sub), sluit:'closeClimateCheck()' })+
+    C.kop({ ic:'sneeuw', titel:titel, tekst:C.esc(sub), sluit:'closeClimateCheck()' })+
+    C.knop('Start '+titel, 'climateStart()')+
+    '<div class="kl-meld" data-s="'+(verbonden?'ok':'warn')+'">'+(verbonden?'Adapter verbonden':'Geen adapter — verbind eerst de OBD2 adapter')+'</div>'+
     C.stappen(stappen.map(function(x){ return [x[1], x[2]]; }))+
-    C.tip('De meting gebruikt vooral de <b>auto-sensoren</b>. Een thermometer kun je optioneel toevoegen voor een extra controle — dat resultaat is minder betrouwbaar.')+
-    C.knop('▶ Start '+titel, 'climateStart()')+
-    '<div class="plc-status">'+(verbonden?'✅ Adapter verbonden':'⚠️ Geen adapter — verbind eerst de OBD2 adapter')+'</div>');
+    C.tip('De meting gebruikt vooral de <b>auto-sensoren</b>. Een thermometer kun je optioneel toevoegen voor een extra controle — dat resultaat is minder betrouwbaar.'));
 }
 
 async function climateStart(){
@@ -1549,32 +1464,22 @@ function climateSnapshot(){
 
 function climateRenderLive(){
   const ov=document.getElementById('climateDash'); if(!ov) return;
-  const accent='#60a5fa';
   const s=climateSnapshot();
-  const b=_climateData.baseline||{};
   const elapsed=Math.floor((Date.now()-_climateData.t0)/1000);
   const duur=_climateData.duur||60;
-  const pct=Math.min(100,Math.round(elapsed/duur*100));
-  const rpmDip = (b.rpm!=null && s.rpm!=null) ? (s.rpm-b.rpm) : null;
-  const loadDelta = (b.load!=null && s.load!=null) ? (s.load-b.load) : null;
   const f=(v,d=0)=> v==null?'\u2014':v.toFixed(d);
-  const row=(lbl,val,unit,hint)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)"><div><div style="font-size:13px;color:#e2e8f0;font-weight:600">${lbl}</div>${hint?`<div style="font-size:12px;color:#96a2bb">${hint}</div>`:''}</div><div style="font-size:16px;font-weight:800;color:${accent};font-variant-numeric:tabular-nums">${val}<span style="font-size:12px;color:#96a2bb;font-weight:400;margin-left:2px">${unit}</span></div></div>`;
-  ov.innerHTML=`
-  <div style="max-width:520px;margin:0 auto;padding:18px 16px 60px">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-      <div style="font-size:16px;font-weight:800;color:#f1f5f9">\u{1F525} Opwarmen volgen\u2026</div>
-      <button onclick="climateFinish()" style="padding:6px 12px;border-radius:8px;border:1px solid ${accent}55;background:${accent}18;color:${accent};font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer">Nu stoppen</button>
-    </div>
-    <div style="height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-bottom:4px"><div style="height:100%;width:${pct}%;background:${accent};transition:width .4s"></div></div>
-    <div style="font-size:12px;color:#96a2bb;text-align:right;margin-bottom:14px">${elapsed}s / ${duur}s</div>
-    <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:4px 14px;margin-bottom:14px">
-        ${row('Koelvloeistof', f(s.coolant), '\u00b0C', s.coolant!=null&&s.coolant>=88?'bedrijfstemperatuur bereikt':'opwarmen\u2026 (doel ~90\u00b0C)')}
-        ${row('Motorolie temp', f(s.oil), '\u00b0C', 'volgt koelvloeistof met vertraging')}
-        ${row('Accuspanning', f(s.volt,1), 'V', s.volt!=null&&s.volt<12?'laag \u2014 koude accu':'')}
-        ${row('Toerental', f(s.rpm), 'RPM', 'koude stationairtoeren liggen hoger')}
-    </div>
-    <div style="font-size:12px;color:#96a2bb;text-align:center">De meting stopt zodra ~90\u00b0C is bereikt automatisch.</div>
-  </div>`;
+  const warm=s.coolant!=null&&s.coolant>=88, C=PLCheck;
+  // De rand van de ring loopt vol tot bedrijfstemperatuur; het getal is de koelvloeistof.
+  ov.innerHTML=C.pagina(
+    C.kop({ getal:f(s.coolant), eenheid:'\u00b0C', deel:s.coolant==null?0:s.coolant/88*100, soort:warm?'groen':'', titel:'Opwarmen volgen\u2026', tekst:`${elapsed}s / ${duur}s` })+
+    C.regels([
+      [C.ic('koelwater'), 'Koelvloeistof', warm?'bedrijfstemperatuur bereikt':'opwarmen\u2026 (doel ~90\u00b0C)', '', f(s.coolant)+' \u00b0C'],
+      [C.ic('olie'), 'Motorolie temp', 'volgt koelvloeistof met vertraging', '', f(s.oil)+' \u00b0C'],
+      [C.ic('accu'), 'Accuspanning', s.volt!=null&&s.volt<12?'laag \u2014 koude accu':'', s.volt!=null&&s.volt<12?'oranje':'', f(s.volt,1)+' V'],
+      [C.ic('motor'), 'Toerental', 'koude stationairtoeren liggen hoger', '', f(s.rpm)+' RPM'],
+    ])+
+    C.knop('Nu stoppen', 'climateFinish()', 'sec')+
+    C.tip('De meting stopt zodra ~90\u00b0C is bereikt automatisch.'));
 }
 
 function climateFinish(){
@@ -1586,40 +1491,23 @@ function climateFinish(){
 
 function climateRenderThermoPrompt(){
   const ov=document.getElementById('climateDash'); if(!ov) return;
-  const accent='#60a5fa';
-  ov.innerHTML=`
-  <div style="max-width:520px;margin:0 auto;padding:18px 16px 60px">
-    <div style="text-align:center;margin-bottom:16px">
-      <div style="font-size:38px">\u{1F321}\ufe0f</div>
-      <div style="font-size:18px;font-weight:800;color:#f1f5f9;margin-top:4px">Thermometer-check?</div>
-      <div style="font-size:13px;color:#94a3b8;line-height:1.5;margin-top:6px">Optioneel: meet met een thermometer (bijv. een oor-/kinderthermometer) voor een extra controle. <b style="color:#fbbf24">Minder betrouwbaar</b> dan de sensormeting, maar leuk als dubbelcheck.</div>
-    </div>
-    <button onclick="climateShowThermoGuide()" style="width:100%;padding:12px;border-radius:11px;border:1px solid ${accent}55;background:${accent}14;color:${accent};font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;margin-bottom:9px">\u{1F321}\ufe0f Ja, thermometer toevoegen</button>
-    <button onclick="climateVerdict()" style="width:100%;padding:14px;border-radius:11px;border:none;background:${accent};color:#04101a;font-family:var(--f);font-size:14px;font-weight:800;cursor:pointer">Sla over \u2192 toon oordeel</button>
-  </div>`;
+  const C=PLCheck;
+  ov.innerHTML=C.pagina(
+    C.kop({ ic:'pols', titel:'Thermometer-check?', tekst:'Optioneel: meet met een thermometer (bijv. een oor-/kinderthermometer) voor een extra controle. <b>Minder betrouwbaar</b> dan de sensormeting, maar leuk als dubbelcheck.' })+
+    C.knop('Sla over \u2192 toon oordeel', 'climateVerdict()')+
+    C.knop('Ja, thermometer toevoegen', 'climateShowThermoGuide()', 'sec'));
 }
 
 function climateShowThermoGuide(){
   const ov=document.getElementById('climateDash'); if(!ov) return;
-  const accent='#60a5fa';
-  ov.innerHTML=`
-  <div style="max-width:520px;margin:0 auto;padding:18px 16px 60px">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
-      <button onclick="climateRenderThermoPrompt()" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer">\u2039</button>
-      <div style="font-size:16px;font-weight:800;color:#f1f5f9">\u{1F321}\ufe0f Zo meet je</div>
-    </div>
-    ${CLIMATE_THERMO_SVG(accent)}
-    <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:13px;margin:14px 0">
-      <div style="font-size:13px;color:#cbd5e1;line-height:1.6">
-        1. Steek de thermometer in het warmste ventilatierooster.<br>
-        2. Wacht tot de meting stabiel is (~10\u201315 sec).<br>
-        3. Lees de temperatuur af en voer hem hieronder in.
-      </div>
-    </div>
-    <label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:6px">Gemeten uitblaastemperatuur (\u00b0C)</label>
-    <input id="climateThermoInput" type="number" step="0.1" placeholder="bijv. 55" style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#f1f5f9;font-family:var(--f);font-size:15px;margin-bottom:12px;box-sizing:border-box">
-    <button onclick="climateSaveThermo()" style="width:100%;padding:14px;border-radius:11px;border:none;background:${accent};color:#04101a;font-family:var(--f);font-size:14px;font-weight:800;cursor:pointer">Opslaan \u2192 oordeel</button>
-  </div>`;
+  const C=PLCheck;
+  ov.innerHTML=C.pagina(
+    C.kop({ ic:'pols', titel:'Zo meet je', terug:'climateRenderThermoPrompt()' })+
+    '<ol class="fc-blok plc-lijst"><li>Steek de thermometer in het warmste ventilatierooster.</li>'+
+      '<li>Wacht tot de meting stabiel is (~10\u201315 sec).</li><li>Lees de temperatuur af en voer hem hieronder in.</li></ol>'+
+    C.kaart(C.veld('Gemeten uitblaastemperatuur (\u00b0C)', '<input id="climateThermoInput" type="number" step="0.1" placeholder="bijv. 55">'))+
+    C.knop('Opslaan \u2192 oordeel', 'climateSaveThermo()')+
+    CLIMATE_THERMO_SVG());
 }
 
 function climateSaveThermo(){
@@ -1630,11 +1518,7 @@ function climateSaveThermo(){
 
 async function climateVerdict(){
   const ov=document.getElementById('climateDash'); if(!ov) return;
-  const accent='#60a5fa';
-  ov.innerHTML=`<div style="max-width:520px;margin:0 auto;padding:40px 16px;text-align:center">
-    <div style="font-size:38px;margin-bottom:10px">\u{1F9E0}</div>
-    <div style="font-size:14px;color:#cbd5e1">AI beoordeelt de meting\u2026</div>
-  </div>`;
+  ov.innerHTML=PLCheck.pagina(PLCheck.kop({ ic:'sneeuw', soort:'bezig', titel:'Wintercheck', tekst:'AI beoordeelt de meting\u2026' }));
   // Lokaal oordeel (altijd beschikbaar, ook zonder AI-sleutel)
   const local = winterLocalVerdict();
   // Eerst de uitslag van de klimaatmeting, dan pas de AI (#443). Nee op de
@@ -1642,7 +1526,7 @@ async function climateVerdict(){
   const monsters=(_climateData.samples||[]).map(m=>Object.assign({}, m, { t:m.t*1000 }));
   const uit=await PLVerzamel.meet({ bron:{ naam:'de opwarmmeting',
       hist:PLVerzamel.histUit(monsters, CLIMATE_PID), sec:Math.round(((monsters[monsters.length-1]||{}).t||0)/1000), rijSec:null },
-    watVoor:'de wintercheck', aiTekst:'🤖 Laat de AI de meting beoordelen' });
+    watVoor:'de wintercheck', aiTekst:'Laat de AI de meting beoordelen' });
   let aiText='';
   if(uit && uit.ai){
     try{
@@ -1675,7 +1559,7 @@ function winterLocalVerdict(){
   const oilFollows = (e.oil!=null&&eindCoolant!=null)? (e.oil>=eindCoolant-30):null;
   const voltKoud = b.volt;
   const thermostaat=oo.tekst;
-  const kleur={ ok:'#22c55e', let:'#f59e0b', fout:'#ef4444' }[oo.niveau]||'#8b949e';
+  const kleur={ ok:'groen', let:'oranje', fout:'rood' }[oo.niveau]||'';
   let accu;
   if(voltKoud==null) accu='onbekend';
   else if(voltKoud<11.8) accu='zwak \u2014 koude accu, overweeg test/vervanging';
@@ -1701,32 +1585,19 @@ ADVIES: [concrete vervolgstap]`;
 
 function climateRenderResult(v, aiText){
   const ov=document.getElementById('climateDash'); if(!ov) return;
-  const accent='#60a5fa';
-  const f=(x,d=0)=>x==null?'\u2014':x.toFixed(d);
-  const stat = `
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0">
-      ${climateStatCard('Koelvloeistof eind', f(v.eindCoolant)+'\u00b0C', accent)}
-      ${climateStatCard('Opwarmtijd', v.tijd88==null?'>tijd':v.tijd88+'s', accent)}
-      ${climateStatCard('Olietemp', f(_climateData.eind?.oil)+'\u00b0C', accent)}
-      ${climateStatCard('Accu (koud)', f(v.voltKoud,1)+'V', accent)}
-    </div>`;
-  ov.innerHTML=`
-  <div style="max-width:520px;margin:0 auto;padding:18px 16px 60px">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-      <div style="font-size:12px;font-weight:700;letter-spacing:1px;color:${accent};text-transform:uppercase">Wintercheck \u2014 resultaat</div>
-      <button onclick="closeClimateCheck()" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer">\u2715</button>
-    </div>
-    <div style="background:${v.kleur}14;border:1px solid ${v.kleur}55;border-radius:14px;padding:16px;text-align:center;margin-bottom:6px">
-      <div style="font-size:14px;font-weight:800;color:${v.kleur}">${v.oordeel}</div>
-      <div style="font-size:12px;color:#cbd5e1;margin-top:5px">Accu: ${v.accu}</div>
-    </div>
-    ${stat}
-    ${aiText?`<div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:13px;font-size:13px;color:#cbd5e1;line-height:1.6;white-space:pre-line">${aiText.replace(/</g,'&lt;')}</div>`:''}
-    <div style="display:flex;gap:8px;margin-top:14px">
-      <button onclick="openClimateCheck()" style="flex:1;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#e2e8f0;font-family:var(--f);font-size:13px;font-weight:700;cursor:pointer">\u21ba Opnieuw</button>
-      <button onclick="closeClimateCheck()" style="flex:1;padding:12px;border-radius:10px;border:none;background:${accent};color:#04101a;font-family:var(--f);font-size:13px;font-weight:800;cursor:pointer">Klaar</button>
-    </div>
-  </div>`;
+  const f=(x,d=0)=>x==null?'\u2014':x.toFixed(d), C=PLCheck;
+  // De ring is de uitslag: de eindtemperatuur, in de kleur van het oordeel.
+  ov.innerHTML=C.pagina(
+    C.kop({ getal:f(v.eindCoolant), eenheid:'\u00b0C', soort:v.kleur, titel:'Wintercheck \u2014 resultaat', sluit:'closeClimateCheck()', tekst:'<b>'+C.esc(v.oordeel)+'</b>' })+
+    C.regels([
+      [C.ic('koelwater'), 'Koelvloeistof eind', '', '', f(v.eindCoolant)+' \u00b0C'],
+      [C.ic('klok'), 'Opwarmtijd', '', '', v.tijd88==null?'>tijd':v.tijd88+' s'],
+      [C.ic('olie'), 'Olietemp', '', '', f(_climateData.eind?.oil)+' \u00b0C'],
+      [C.ic('accu'), 'Accu (koud)', v.accu, v.voltKoud==null||v.accu==='goed'?'':'oranje', f(v.voltKoud,1)+' V'],
+    ])+
+    (aiText?C.antwoord(aiText):'')+
+    C.knop('Klaar', 'closeClimateCheck()')+
+    C.knop('Opnieuw', 'openClimateCheck()', 'sec', C.ic('ververs')));
   try{ scanLogAdd?.({ type:'wintercheck', msg:`${v.oordeel}${v.deltaT!=null?' (\u0394T '+v.deltaT.toFixed(1)+'\u00b0C)':''}` }); }catch(e){ console.warn('Klimaatcheck-resultaat niet in het scanlog gezet', e); }
   // 15-07: klimaatcheck ook in het 📄 Rapporten-archief (lokaal oordeel + evt. AI-toelichting)
   try{
@@ -1736,11 +1607,6 @@ function climateRenderResult(v, aiText){
     registerSessionReport({type:'ai', title:'Wintercheck — '+v.oordeel, text:_plSensorTekstregel()+_withDisclaimer(_cl.join('\n'))});
   }catch(e){ console.warn('Klimaatcheck niet in het rapportarchief gezet', e); }
 }
-
-function climateStatCard(lbl,val,col){
-  return `<div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px"><div style="font-size:12px;color:#94a3b8;margin-bottom:3px">${lbl}</div><div style="font-size:16px;font-weight:800;color:${col};font-variant-numeric:tabular-nums">${val}</div></div>`;
-}
-
 
 async function runKoopcheck(){
   const btn = document.getElementById('koopBtn');
@@ -1766,11 +1632,11 @@ async function runKoopcheck(){
   const tellerOordeel = _koopRdwData ? _koopRdwData._teller : null;
   const recallActief = _koopRdwData ? !!_koopRdwData._recall : false;
 
-  if(!merk){ res.innerHTML='<div style="color:var(--rd);font-size:12px;padding:8px">❌ Voer eerst het kenteken in en klik RDW opzoeken.</div>'; return; }
-  if(!km){   res.innerHTML='<div style="color:var(--rd);font-size:12px;padding:8px">❌ Voer de kilometerstand in.</div>'; return; }
+  if(!merk){ res.innerHTML=PLCheck.stand('err', 'Voer eerst het kenteken in en klik RDW opzoeken.'); return; }
+  if(!km){   res.innerHTML=PLCheck.stand('err', 'Voer de kilometerstand in.'); return; }
 
   btn.disabled = true;
-  btn.textContent = '⏳ Analyseren...';
+  btn.textContent = 'Analyseren...';
 
   // DTC count ophalen
   const dtcCount = (typeof dtcCodes !== 'undefined' && dtcCodes) ? dtcCodes.length : 0;
@@ -1787,15 +1653,11 @@ async function runKoopcheck(){
     rdw_recall: _koopRdwData?._recall||false,
   };
 
-  res.innerHTML = _plSensorBanner() + `
-    <div style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:12px;margin-bottom:8px">
-      <div style="font-size:12px;font-weight:700;color:#a78bfa;margin-bottom:8px">⏳ Onderhoudcheck bezig...</div>
-      <div id="koopOnderhoudRes" style="font-size:12px;color:var(--tx2)">AI analyseert onderhoudshistorie...</div>
-    </div>
-    <div style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:12px;margin-bottom:8px">
-      <div style="font-size:12px;font-weight:700;color:#22d3ee;margin-bottom:8px">⏳ Prijsschatting bezig...</div>
-      <div id="koopPrijsRes" style="font-size:12px;color:var(--tx2)">AI schat marktwaarde...</div>
-    </div>`;
+  // Eén deel van de uitslag: kop, en eronder de stand en later het antwoord.
+  const deel = (id, titel, bezig) => `<div class="fc-nu">${titel}</div><div id="${id}">${PLCheck.stand('bezig', bezig)}</div>`;
+  const deelFout = (id, e) => { const el = document.getElementById(id).firstElementChild; el.dataset.s = 'err'; el.textContent = 'AI niet beschikbaar: ' + e.message; };
+  res.innerHTML = _plSensorBanner() + deel('koopOnderhoudRes', 'Onderhoudcheck', 'AI analyseert onderhoudshistorie...')
+    + deel('koopPrijsRes', 'Prijsschatting', 'AI schat marktwaarde...');
 
   let onderhoudKosten = 0;
   const _koopArch = [];   // 15-07: verzamelt de volledige AI-teksten voor het 📄 Rapporten-archief
@@ -1806,7 +1668,7 @@ async function runKoopcheck(){
     const text1 = await apiFetch(prompt1, 900, null, null, {
       vraag:'Aankoopkeuring — onderhoudsstaat: wat is er aan deze auto te verwachten?',
       profiel:'totaal'}) || 'Geen reactie';
-    document.getElementById('koopOnderhoudRes').innerHTML = formatKoopAI(text1, 'onderhoud');
+    document.getElementById('koopOnderhoudRes').innerHTML = PLCheck.antwoord(text1);
 
     // Kosten uit response extraheren
     const kostenMatch = text1.match(/VERWACHTE KOSTEN:\s*€?\s*([\d.,]+)/i);
@@ -1816,7 +1678,7 @@ async function runKoopcheck(){
     _koopArch.push('— ONDERHOUDCHECK —\n'+text1);
     scanLogAdd({ type:'koopcheck-onderhoud', msg:`${merk} ${model} ${jaar} ${km}km: ${text1.slice(0,200)}` });
   } catch(e) {
-    document.getElementById('koopOnderhoudRes').textContent = 'AI niet beschikbaar: ' + e.message;
+    deelFout('koopOnderhoudRes', e);
   }
 
   // ── Prijsschatting AI call (modus-afhankelijke insteek) ──
@@ -1826,13 +1688,13 @@ async function runKoopcheck(){
     // meetblok ging al mee met de onderhoudscheck hierboven; hier zou het
     // alleen nog een keer betaald worden.
     const text2 = await apiFetch(prompt2, 900, null, AI_LICHT, { meet:false }) || 'Geen reactie';
-    document.getElementById('koopPrijsRes').innerHTML = formatKoopAI(text2, 'prijs');
+    document.getElementById('koopPrijsRes').innerHTML = PLCheck.antwoord(text2);
 
     scanEntry.prijs_ai = text2.slice(0,300);
     _koopArch.push('— PRIJSSCHATTING —\n'+text2);
     scanLogAdd({ type:'koopcheck-prijs', msg:`${merk} ${model} ${jaar} ${km}km: ${text2.slice(0,200)}` });
   } catch(e) {
-    document.getElementById('koopPrijsRes').textContent = 'AI niet beschikbaar: ' + e.message;
+    deelFout('koopPrijsRes', e);
   }
 
   // ── Lease-calculatie (alleen lease-modus) ──
@@ -1844,20 +1706,16 @@ async function runKoopcheck(){
       datum: document.getElementById('leaseDatum')?.value||'',
     };
     scanEntry.lease = lease;
-    document.getElementById('koopResults').innerHTML += `
-      <div style="background:var(--sur);border:1px solid #ea580c;border-radius:var(--r);padding:12px;margin-bottom:8px">
-        <div style="font-size:12px;font-weight:700;color:#ea580c;margin-bottom:8px">⏳ Lease-inlevercheck bezig...</div>
-        <div id="koopLeaseRes" style="font-size:12px;color:var(--tx2)">AI beoordeelt km-stand en inlever-aandachtspunten...</div>
-      </div>`;
+    res.insertAdjacentHTML('beforeend', deel('koopLeaseRes', 'Lease-inlevercheck', 'AI beoordeelt km-stand en inlever-aandachtspunten...'));
     try {
       const prompt3 = buildLeasePrompt(merk, model, jaar, km, apkMaanden, boekje, dtcCount, bandenLabel, proefritData, lease);
       const text3 = await apiFetch(prompt3, 900, null, AI_LICHT, { meet:false }) || 'Geen reactie';   // zie de prijsschatting
-      document.getElementById('koopLeaseRes').innerHTML = formatKoopAI(text3, 'lease');
+      document.getElementById('koopLeaseRes').innerHTML = PLCheck.antwoord(text3);
       scanEntry.lease_ai = text3.slice(0,300);
       _koopArch.push('— LEASE-INLEVERCHECK —\n'+text3);
       scanLogAdd({ type:'lease-teruggave', msg:`${merk} ${model} ${km}km / max ${lease.kmMax}: ${text3.slice(0,180)}` });
     } catch(e) {
-      document.getElementById('koopLeaseRes').textContent = 'AI niet beschikbaar: ' + e.message;
+      deelFout('koopLeaseRes', e);
     }
   }
 
@@ -1872,20 +1730,16 @@ async function runKoopcheck(){
       opknapHandmatig: parseInt(document.getElementById('inkOpknap')?.value)||0,
     };
     scanEntry.inkoop = ink;
-    document.getElementById('koopResults').innerHTML += `
-      <div style="background:var(--sur);border:1px solid #0891b2;border-radius:var(--r);padding:12px;margin-bottom:8px">
-        <div style="font-size:12px;font-weight:700;color:#22d3ee;margin-bottom:8px">⏳ Inkoopcalculatie bezig...</div>
-        <div id="koopInkoopRes" style="font-size:12px;color:var(--tx2)">AI berekent marge en max-inkoop...</div>
-      </div>`;
+    res.insertAdjacentHTML('beforeend', deel('koopInkoopRes', 'Inkoopcalculatie', 'AI berekent marge en max-inkoop...'));
     try {
       const prompt3 = buildInkoopPrompt(merk, model, jaar, km, apkMaanden, boekje, dtcCount, onderhoudKosten, tellerOordeel, recallActief, bandenLabel, proefritData, ink);
       const text3 = await apiFetch(prompt3, 900, null, AI_LICHT, { meet:false }) || 'Geen reactie';   // zie de prijsschatting
-      document.getElementById('koopInkoopRes').innerHTML = formatKoopAI(text3, 'inkoop');
+      document.getElementById('koopInkoopRes').innerHTML = PLCheck.antwoord(text3);
       scanEntry.inkoop_ai = text3.slice(0,300);
       _koopArch.push('— INKOOPCALCULATIE —\n'+text3);
       scanLogAdd({ type:'inkoopcontrole', msg:`${merk} ${model} ${jaar} ${km}km inkoop:€${ink.inkoopprijs}: ${text3.slice(0,200)}` });
     } catch(e) {
-      document.getElementById('koopInkoopRes').textContent = 'AI niet beschikbaar: ' + e.message;
+      deelFout('koopInkoopRes', e);
     }
   }
 
@@ -1896,62 +1750,14 @@ async function runKoopcheck(){
 
   // Voeg disclaimer toe
   const deelbaar = (_koopMode==='verkoop'||_koopMode==='occasion');
-  document.getElementById('koopResults').innerHTML += `
-    <div style="margin-top:12px;padding:8px 10px;background:var(--sur2);border:1px solid var(--bd);border-radius:6px;font-size:11px;color:var(--tx3);line-height:1.5">
-      <strong>⚖️ Disclaimer:</strong> PidLane biedt deze analyse uitsluitend ter informatie. De AI-analyse, RDW-gegevens en prijsschatting zijn indicatief en kunnen fouten bevatten. PidLane, haar ontwikkelaars en medewerkers zijn niet aansprakelijk voor beslissingen genomen op basis van deze analyse, voor verborgen gebreken die niet detecteerbaar zijn via OBD2-uitlezing, noch voor enige directe of indirecte schade. Raadpleeg altijd een erkende BOVAG/RAI-garage voor een complete keuring. © PidLane 2026
-    </div>
-    ${deelbaar?`
-    <div style="margin-top:10px;padding:11px;background:linear-gradient(135deg,rgba(22,163,74,.1),var(--sur));border:1px solid #16a34a55;border-radius:8px">
-      <div style="font-size:12px;font-weight:700;color:#16a34a;margin-bottom:4px">📤 Rapport delen met koper</div>
-      <div style="font-size:12px;color:var(--tx2);line-height:1.5;margin-bottom:8px">Deel dit rapport met een geïnteresseerde koper of dealer als bewijs van de staat en historie.</div>
-      <button onclick="exportVehicleDossier(this)" style="width:100%;padding:9px;border-radius:7px;border:none;background:#16a34a;color:#fff;font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer">📁 Deel als PDF-rapport</button>
-    </div>`:''}
-    <div style="margin-top:8px;text-align:center">
-      <button onclick="mailSupport(true)" style="font-size:12px;font-weight:600;padding:6px 12px;border-radius:6px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);cursor:pointer">✉ Stuur naar support</button>
-    </div>`;
-
+  res.insertAdjacentHTML('beforeend', PLCheck.tip('<b>Disclaimer:</b> PidLane biedt deze analyse uitsluitend ter informatie. De AI-analyse, RDW-gegevens en prijsschatting zijn indicatief en kunnen fouten bevatten. PidLane, haar ontwikkelaars en medewerkers zijn niet aansprakelijk voor beslissingen genomen op basis van deze analyse, voor verborgen gebreken die niet detecteerbaar zijn via OBD2-uitlezing, noch voor enige directe of indirecte schade. Raadpleeg altijd een erkende BOVAG/RAI-garage voor een complete keuring. © PidLane 2026')
+    + (deelbaar ? PLCheck.kaart('<div class="fc-bh">Rapport delen met koper</div><div class="fc-uitleg">Deel dit rapport met een geïnteresseerde koper of dealer als bewijs van de staat en historie.</div>'
+      + '<button type="button" class="fc-k accent" onclick="exportVehicleDossier(this)">Deel als PDF-rapport</button>') : '')
+    + PLCheck.knop('Stuur naar support', 'mailSupport(true)', 'sec', PLCheck.ic('mail')));
   btn.disabled = false;
   const cfgEnd = KOOP_MODES[_koopMode] || KOOP_MODES.koop;
   btn.textContent = cfgEnd.btn.replace('Voer','Voer opnieuw').replace('Genereer','Genereer opnieuw');
-  log(`${cfgEnd.icon} ${cfgEnd.titel} klaar: ${merk} ${model} ${jaar} — ${km.toLocaleString('nl')} km`, 'ok');
-}
-
-function formatKoopAI(text, type){
-  // Maak AI output leesbaar met gekleurde labels
-  const labels = [
-    ['ONDERHOUDSCHECK:', '#22c55e'],
-    ['VERWACHTE KOSTEN:', '#f97316'],
-    ['DETAILS:', 'var(--tx)'],
-    ['MARKTWAARDE:', '#22d3ee'],
-    ['OORDEEL PRIJS:', '#a78bfa'],
-    ['ONDERHANDELEN:', '#f97316'],
-    ['TOELICHTING:', 'var(--tx)'],
-    ['OPKNAPKOSTEN:', '#f97316'],
-    ['VERWACHTE MARGE:', '#22c55e'],
-    ['MAX-INKOOP:', '#22d3ee'],
-    ['INKOOPADVIES:', '#a78bfa'],
-    ['RISICO:', '#ef4444'],
-    ['PARTICULIER:', '#22c55e'],
-    ['INRUILWAARDE:', '#f59e0b'],
-    ['DEALERBOD:', '#22d3ee'],
-    ['ADVIES:', '#a78bfa'],
-    ['KM-STATUS:', '#ea580c'],
-    ['TECHNISCH:', 'var(--tx)'],
-    ['AANDACHTSPUNTEN:', '#f59e0b'],
-    ['KOSTENRISICO:', '#ef4444'],
-  ];
-  let html = text.replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  // Labels staan altijd aan het begin van een regel. Anker daarop (^ multiline)
-  // zodat een korter label (RISICO:, ADVIES:) niet binnen een langer label
-  // (KOSTENRISICO:, INKOOPADVIES:) of binnen een al-ingevoegde span matcht.
-  const sortedLabels = labels.slice().sort((a,b)=>b[0].length-a[0].length);
-  sortedLabels.forEach(function(pair){
-    var label = pair[0], color = pair[1];
-    var escaped = label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-    var re = new RegExp('^\\s*'+escaped, 'gim');
-    html = html.replace(re, '<span style="font-weight:700;color:'+color+'">'+label+'</span>');
-  });
-  return '<div style="white-space:pre-wrap;line-height:1.6">'+html+'</div>';
+  log(`${cfgEnd.titel} klaar: ${merk} ${model} ${jaar} — ${km.toLocaleString('nl')} km`, 'ok');
 }
 
 // ── Auto-prefill kenteken vanuit bestaande vehicleInfo ──

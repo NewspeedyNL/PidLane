@@ -205,63 +205,47 @@
   function ctx() { return { platform: platform(), akkoord: akkoord(), verbonden: isVerbonden() }; }
   function sleutelNu() { return sleutelVan({ vin: vi().vin, kenteken: kentNu() }); }
 
-  var _st = null, _sl = null, _pauze = false, _veh = null, _bezig = false, _form = {};
+  var _st = null, _sl = null, _pauze = false, _veh = null, _bezig = false, _form = {}, _getekend = null;
 
   function laad() { _sl = sleutelNu(); _st = normaliseer(lees(_sl)); return _st; }
   function bewaar() { if (_sl) schrijf(_sl, _st); }
 
-  function stijl() {
-    if (el('plInCss')) return;
-    var s = document.createElement('style'); s.id = 'plInCss';
-    s.textContent =
-      '#plInOv{position:fixed;inset:0;z-index:9600;background:rgba(8,11,17,.88);display:flex;align-items:flex-start;justify-content:center;padding:16px 16px calc(16px + var(--pl-sab,0px));overflow-y:auto}' +
-      '#plInOv .in-doos{background:var(--sur2);border:1px solid var(--bd);border-radius:14px;padding:14px;max-width:520px;width:100%;margin-top:calc(8px + var(--pl-sat,0px));font-family:var(--f);color:var(--tx)}' +
-      '#plInOv .in-kop{display:flex;align-items:center;gap:9px}#plInOv .in-t{font:800 16px var(--f)}' +
-      '#plInOv .in-x{margin-left:auto;background:var(--sur);color:var(--tx2);border:1px solid var(--bd);border-radius:8px;width:34px;height:34px;font:700 15px var(--f);cursor:pointer}' +
-      '#plInOv .in-balk{height:5px;border-radius:3px;background:var(--sur);margin:10px 0 12px;overflow:hidden}#plInOv .in-balk i{display:block;height:100%;background:var(--acc,#22c55e)}' +
-      '#plInOv .in-sub{font-size:12px;color:var(--tx3);margin:2px 0 10px}#plInOv p{font-size:13px;line-height:1.45;margin:0 0 10px;color:var(--tx2)}' +
-      '#plInOv .in-blok{background:var(--sur);border:1px solid var(--bd);border-radius:11px;padding:11px 12px;margin-bottom:10px}' +
-      '#plInOv .in-kaart{display:block;width:100%;text-align:left;background:var(--sur);border:1px solid var(--bd);border-radius:11px;padding:12px;margin-bottom:8px;color:var(--tx);font:600 13px var(--f);cursor:pointer}' +
-      '#plInOv .in-kaart.aan{border-color:var(--acc,#22c55e);box-shadow:0 0 0 1px var(--acc,#22c55e) inset}#plInOv .in-kaart b{display:block;font-size:14px;margin-bottom:3px}#plInOv .in-kaart span{color:var(--tx3);font-weight:500;font-size:12px}' +
-      '#plInOv .in-knoppen{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#plInOv .in-k{flex:1 1 auto;padding:11px 14px;border-radius:9px;border:1px solid var(--bd);background:var(--sur);color:var(--tx);font:700 13px var(--f);cursor:pointer}' +
-      '#plInOv .in-k.hoofd{background:var(--acc,#22c55e);color:#06110a;border-color:transparent}#plInOv .in-k:disabled{opacity:.5}' +
-      '#plInOv label.in-veld{display:block;font-size:12px;color:var(--tx3);margin:8px 0 2px}#plInOv .in-veld input,#plInOv .in-veld select{width:100%;box-sizing:border-box;margin-top:3px;padding:9px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font:600 14px var(--f)}' +
-      '#plInOv .in-sw{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--bd);font:700 13px var(--f)}#plInOv .in-sw:first-child{border-top:0}#plInOv .in-sw input{width:20px;height:20px}' +
-      '#plInOv .in-let{font-size:12px;color:#f59e0b;margin-top:6px}#plInOv .in-foto{width:100%;max-height:180px;object-fit:contain;border-radius:9px;background:var(--sur2)}';
-    document.head.appendChild(s);
-  }
   function overlay() {
-    stijl();
     var ov = el('plInOv');
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'plInOv';
       ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Setup-wizard');
-      ov.innerHTML = '<div class="in-doos" id="plInDoos"></div>';
+      PLCheck.ov(ov).classList.add('plc-boven');
+      ov.innerHTML = '<div class="fc-doos" id="plInDoos"></div>';
       document.body.appendChild(ov);
     }
     ov.style.display = 'flex';
     return el('plInDoos');
   }
   function verberg() { var ov = el('plInOv'); if (ov) ov.style.display = 'none'; }
-  function kader(titel, sub, body, metBalk) {
+  // De ring is de voortgang: stap 2 van 7. Zonder stappen een icoon.
+  function kader(titel, sub, body, metBalk, ic) {
     var vg = voortgang(_st, ctx());
-    return '<div class="in-kop"><div class="in-t">' + titel + '</div><button class="in-x" aria-label="Sluiten" onclick="PLInrichten.sluit()">✕</button></div>' +
-      (sub ? '<div class="in-sub">' + sub + '</div>' : '') +
-      (metBalk ? '<div class="in-balk"><i style="width:' + (vg.totaal ? Math.round(100 * vg.gedaan / vg.totaal) : 0) + '%"></i></div>' : '') + body;
+    var o = { titel: titel, tekst: sub, sluit: 'PLInrichten.sluit()' };
+    if (metBalk) { o.getal = String(vg.gedaan + 1); o.eenheid = 'van ' + vg.totaal; o.deel = vg.totaal ? 100 * vg.gedaan / vg.totaal : 0; }
+    else { o.ic = ic; if (ic === 'vink') o.soort = 'groen'; }
+    return PLCheck.kop(o) + body;
   }
   function knoppen(l) {
-    return '<div class="in-knoppen">' + l.map(function (k) {
-      return '<button class="in-k' + (k.hoofd ? ' hoofd' : '') + '"' + (k.id ? ' id="' + k.id + '"' : '') + (k.uit ? ' disabled' : '') + ' onclick="' + k.doe + '">' + k.t + '</button>';
-    }).join('') + '</div>';
+    var een = function (k) { return '<button type="button" class="fc-k' + (k.hoofd ? ' hoofd' : '') + '"' + (k.id ? ' id="' + k.id + '"' : '') + (k.uit ? ' disabled' : '') + ' onclick="' + k.doe + '">' + k.t + '</button>'; };
+    return l.filter(function (k) { return k.hoofd; }).concat(l.filter(function (k) { return !k.hoofd; })).map(een).join('');
+  }
+  function kaart(id, doe, ic, t, u, extra) {
+    return '<button type="button" class="fc-rij in-kaart" id="' + id + '" onclick="' + doe + '"' + (extra || '') + '><span class="fc-s">' + PLCheck.ic(ic) + '</span><span>' + t + '<small>' + u + '</small></span></button>';
   }
   function over() { return { t: 'Overslaan', doe: 'PLInrichten._over()' }; }
 
   // ── Het keuzevenster ─────────────────────────────────────────────
   function tekenKeuze() {
     var v = vi(), naam = [v.merk && v.merk !== 'Onbekend' ? v.merk : '', v.model, v.year].filter(Boolean).join(' ') || 'je auto';
-    overlay().innerHTML = kader('🚗 Verbonden met ' + esc(naam), 'Hoe wil je beginnen?',
-      '<button class="in-kaart" id="plInKiesWizard" onclick="PLInrichten._start()"><b>🧭 Inrichten (aanbevolen)</b><span>De app leert je auto kennen, zoekt de sensoren, stelt je dashboard voor en zet onderhoud en tanken klaar. Een paar minuten, één keer.</span></button>' +
-      '<button class="in-kaart" id="plInKiesRijden" onclick="PLInrichten._rijden()"><b>⚡ Meteen rijden</b><span>De standaardset sensoren staat aan. Inrichten kan later: Meer → Setup-wizard.</span></button>', false);
+    overlay().innerHTML = kader('Verbonden met ' + naam, 'Hoe wil je beginnen?', '<div class="fc-rijen">' +
+      kaart('plInKiesWizard', 'PLInrichten._start()', 'kompas', 'Inrichten (aanbevolen)', 'De app leert je auto kennen, zoekt de sensoren, stelt je dashboard voor en zet onderhoud en tanken klaar. Een paar minuten, één keer.') +
+      kaart('plInKiesRijden', 'PLInrichten._rijden()', 'auto', 'Meteen rijden', 'De standaardset sensoren staat aan. Inrichten kan later: Meer → Setup-wizard.') + '</div>', false, 'auto');
   }
 
   // ── De stappen ───────────────────────────────────────────────────
@@ -270,15 +254,17 @@
     var id = _st.stap && _st.stap !== 'klaar' && toepasbaar(_st.stap, ctx()) && !_st.stappen[_st.stap] ? _st.stap : volgende(_st, ctx());
     _st.stap = id; bewaar();
     var i = IDS.indexOf(id), s = STAPPEN[i];
-    var sub = id === 'klaar' ? '' : 'Stap ' + (voortgang(_st, ctx()).gedaan + 1) + ' van ' + voortgang(_st, ctx()).totaal;
+    var nr = voortgang(_st, ctx()), sub = id === 'klaar' ? '' : 'Stap ' + (nr.gedaan + 1) + ' van ' + nr.totaal;
     var body = ({ toestemming: stapToestemming, auto: stapAuto, adapter: stapAdapter, sensoren: stapSensoren, weergave: stapWeergave, bijhouden: stapBijhouden, foto: stapFoto, klaar: stapKlaar })[id]();
-    overlay().innerHTML = kader(s.icoon + ' ' + s.titel, sub, body, id !== 'klaar');
+    var doos = overlay();
+    doos.innerHTML = kader(s.titel, sub, body, id !== 'klaar', 'vink');
+    if (_getekend !== id) { _getekend = id; el('plInOv').scrollTop = 0; }
   }
 
   function stapToestemming() {
-    return '<p>Met <b>Mijn voertuigen</b> bewaart de app je auto, je ritten, je onderhoud en je tankbeurten op je account, zodat ze op elk toestel terugkomen. Daar is eerst je akkoord voor nodig.</p>' +
-      '<p>Lees in het volgende scherm wat er bewaard wordt en tik daar op <b>Akkoord</b>. Daarna gaat de wizard hier verder.</p>' +
-      '<p class="in-sub">Zonder akkoord werkt de app ook, maar onderhoud en tanken bijhouden niet.</p>' +
+    return '<p class="in-p">Met <b>Mijn voertuigen</b> bewaart de app je auto, je ritten, je onderhoud en je tankbeurten op je account, zodat ze op elk toestel terugkomen. Daar is eerst je akkoord voor nodig.</p>' +
+      '<p class="in-p">Lees in het volgende scherm wat er bewaard wordt en tik daar op <b>Akkoord</b>. Daarna gaat de wizard hier verder.</p>' +
+      '<p class="in-p fc-nvt">Zonder akkoord werkt de app ook, maar onderhoud en tanken bijhouden niet.</p>' +
       knoppen([over(), { t: 'Lees en geef akkoord', hoofd: true, id: 'plInAkkoord', doe: 'PLInrichten._akkoord()' }]);
   }
 
@@ -290,25 +276,25 @@
     if (keuzes.indexOf(b) < 0) b = /diesel/.test(b) ? 'diesel' : /elektr/.test(b) ? 'elektrisch' : /hybr/.test(b) ? 'hybride' : /benzine/.test(b) ? 'benzine' : '';
     var turbo = _form.turbo || ((_veh && _veh.v && _veh.v.turbo) || 'onbekend');
     var kent = [v.merk && v.merk !== 'Onbekend' ? v.merk : '', v.model, v.year].filter(Boolean).join(' ');
-    return '<div class="in-blok"><b>' + (kent ? esc(kent) : 'Merk en model nog onbekend') + '</b><div class="in-sub">' +
+    return '<div class="fc-blok"><div class="fc-bh">' + (kent ? esc(kent) : 'Merk en model nog onbekend') + '</div><div class="fc-uitleg">' +
       (v.vin ? 'Chassisnummer gelezen uit de auto' : 'De auto gaf geen chassisnummer') + (v.motor ? ' · ' + esc(v.motor) : '') + '</div></div>' +
-      '<label class="in-veld">Kenteken<input id="plInKent" value="' + esc(ken) + '" autocapitalize="characters" placeholder="bv. AB-123-C" oninput="PLInrichten._zet(\'kenteken\',this.value)"></label>' +
-      (schoonKent(ken) ? '' : '<div class="in-let">Sterk aangeraden: met het kenteken haalt de app merk, brandstof, APK en het onderhoudsschema op bij de RDW. Zonder kenteken werken die niet.</div>') +
-      '<div class="in-sub" id="plInRdw"></div>' +
-      '<label class="in-veld">Brandstof<select id="plInBrandstof" onchange="PLInrichten._zet(\'brandstof\',this.value)">' + keuzes.map(function (k) { return '<option value="' + k + '"' + (k === b ? ' selected' : '') + '>' + (k || 'weet ik niet') + '</option>'; }).join('') + '</select></label>' +
-      '<label class="in-veld">Turbo<select id="plInTurbo" onchange="PLInrichten._zet(\'turbo\',this.value)">' + ['onbekend', 'ja', 'nee'].map(function (k) { return '<option' + (k === turbo ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></label>' +
-      (ecuKm ? '<label class="in-veld">Kilometerstand (uit de auto)<input id="plInKm" inputmode="numeric" value="' + ecuKm + '" oninput="PLInrichten._zet(\'km\',this.value)"></label>'
-        : '<label class="in-veld">Kilometerstand (de auto geeft hem niet — lees hem af op je dashboard)<input id="plInKm" inputmode="numeric" value="' + esc(_form.km || '') + '" placeholder="bv. 123456" oninput="PLInrichten._zet(\'km\',this.value)"></label>') +
+      '<div class="fc-blok in-velden"><label class="kl-veld"><span>Kenteken</span><input id="plInKent" value="' + esc(ken) + '" autocapitalize="characters" placeholder="bv. AB-123-C" oninput="PLInrichten._zet(\'kenteken\',this.value)"></label>' +
+      (schoonKent(ken) ? '' : '<div class="fc-uitleg fc-let">Sterk aangeraden: met het kenteken haalt de app merk, brandstof, APK en het onderhoudsschema op bij de RDW. Zonder kenteken werken die niet.</div>') +
+      '<div class="fc-uitleg" id="plInRdw"></div>' +
+      '<label class="kl-veld"><span>Brandstof</span><select id="plInBrandstof" onchange="PLInrichten._zet(\'brandstof\',this.value)">' + keuzes.map(function (k) { return '<option value="' + k + '"' + (k === b ? ' selected' : '') + '>' + (k || 'weet ik niet') + '</option>'; }).join('') + '</select></label>' +
+      '<label class="kl-veld"><span>Turbo</span><select id="plInTurbo" onchange="PLInrichten._zet(\'turbo\',this.value)">' + ['onbekend', 'ja', 'nee'].map(function (k) { return '<option' + (k === turbo ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></label>' +
+      (ecuKm ? '<label class="kl-veld"><span>Kilometerstand (uit de auto)</span><input id="plInKm" inputmode="numeric" value="' + ecuKm + '" oninput="PLInrichten._zet(\'km\',this.value)"></label>'
+        : '<label class="kl-veld"><span>Kilometerstand (de auto geeft hem niet — lees hem af op je dashboard)</span><input id="plInKm" inputmode="numeric" value="' + esc(_form.km || '') + '" placeholder="bv. 123456" oninput="PLInrichten._zet(\'km\',this.value)"></label>') + '</div>' +
       knoppen([over(), { t: 'Bewaren en verder', hoofd: true, id: 'plInAutoOk', uit: _bezig, doe: 'PLInrichten._auto()' }]);
   }
 
   function stapAdapter() {
     var sp = typeof _connSpeed !== 'undefined' ? _connSpeed : null;
     var str = typeof _connStrategy !== 'undefined' && _connStrategy && window.STRATEGIE_INFO ? STRATEGIE_INFO[_connStrategy] : null;
-    return '<p>Hoe snel je adapter antwoordt, bepaalt hoeveel sensoren de app tegelijk kan volgen. De app heeft dit bij het verbinden al gemeten; een tweede meting met meer vragen is nauwkeuriger.</p>' +
-      '<div class="in-blok" id="plInSnelheid">' + (sp ? '<b>' + String(sp.readsPerSec).replace('.', ',') + ' metingen per seconde</b><div class="in-sub">gemiddeld ' + sp.avgMs + ' ms per antwoord' + (sp.protocol && sp.protocol !== '?' ? ' · ' + esc(sp.protocol) : '') + '</div>' : '<b>Nog niet gemeten</b>') +
-      (str ? '<div class="in-sub">Tempo: ' + str.emoji + ' ' + esc(str.label) + ' — ' + esc(str.desc) + '</div>' : '') + '</div>' +
-      knoppen([{ t: _bezig ? '⏳ Meten…' : 'Opnieuw meten', id: 'plInMeet', uit: _bezig, doe: 'PLInrichten._meet()' }, { t: 'Verder', hoofd: true, uit: _bezig, doe: 'PLInrichten._klaar()' }]);
+    return '<p class="in-p">Hoe snel je adapter antwoordt, bepaalt hoeveel sensoren de app tegelijk kan volgen. De app heeft dit bij het verbinden al gemeten; een tweede meting met meer vragen is nauwkeuriger.</p>' +
+      '<div class="fc-blok" id="plInSnelheid">' + (sp ? '<b>' + String(sp.readsPerSec).replace('.', ',') + ' metingen per seconde</b><div class="fc-uitleg">gemiddeld ' + sp.avgMs + ' ms per antwoord' + (sp.protocol && sp.protocol !== '?' ? ' · ' + esc(sp.protocol) : '') + '</div>' : '<b>Nog niet gemeten</b>') +
+      (str ? '<div class="fc-uitleg">Tempo: ' + esc(str.label) + ' — ' + esc(str.desc) + '</div>' : '') + '</div>' +
+      knoppen([{ t: _bezig ? 'Meten…' : 'Opnieuw meten', id: 'plInMeet', uit: _bezig, doe: 'PLInrichten._meet()' }, { t: 'Verder', hoofd: true, uit: _bezig, doe: 'PLInrichten._klaar()' }]);
   }
 
   function stapSensoren() {
@@ -317,18 +303,17 @@
     try { if (typeof _pidHealth !== 'undefined') ok = Object.keys(_pidHealth).filter(function (p) { return _pidHealth[p] === 'ok'; }).length; }
     catch (e) { console.warn('PLInrichten: sensorgezondheid onleesbaar', e); }
     var grondig = !!(_veh && _veh.soort === 'voertuig' && window.PLPidZoek);
-    return '<p>Bij het verbinden vond de app <b>' + n + '</b> sensoren, waarvan <b>' + ok + '</b> een geldige waarde gaven.</p>' +
-      '<button class="in-kaart" id="plInSnel" onclick="PLInrichten._klaar()"><b>⚡ Snel — klaar</b><span>Gebruik wat bij het verbinden gevonden is. De app controleert de rest later stil op de achtergrond.</span></button>' +
-      '<button class="in-kaart" id="plInGrondig" onclick="PLInrichten._grondig()"' + (grondig ? '' : ' disabled') + '><b>🔍 Grondig — 1 à 2 minuten</b><span>' +
-      (grondig ? 'Probeert ook de fabriekssensoren van dit model (uit de bibliotheek) één voor één, en stelt voor wat een geldige waarde geeft. Laat het contact aan.' : 'Kan pas als de auto in Mijn voertuigen staat (stap Leer de auto, met akkoord).') + '</span></button>';
+    return '<p class="in-p">Bij het verbinden vond de app <b>' + n + '</b> sensoren, waarvan <b>' + ok + '</b> een geldige waarde gaven.</p>' +
+      '<div class="fc-rijen">' + kaart('plInSnel', 'PLInrichten._klaar()', 'vink', 'Snel — klaar', 'Gebruik wat bij het verbinden gevonden is. De app controleert de rest later stil op de achtergrond.') +
+      kaart('plInGrondig', 'PLInrichten._grondig()', 'loep', 'Grondig — 1 à 2 minuten', grondig ? 'Probeert ook de fabriekssensoren van dit model (uit de bibliotheek) één voor één, en stelt voor wat een geldige waarde geeft. Laat het contact aan.' : 'Kan pas als de auto in Mijn voertuigen staat (stap Leer de auto, met akkoord).', grondig ? '' : ' disabled') + '</div>';
   }
 
   function stapWeergave() {
     var k = _form.weergave || 'dash';
-    return '<p>Hoe wil je de metingen zien? Je kunt dit altijd wisselen in Live.</p>' +
-      WEERGAVEN.map(function (w) {
-        return '<button class="in-kaart' + (w.id === k ? ' aan' : '') + '" id="plInW_' + w.id + '" onclick="PLInrichten._zet(\'weergave\',\'' + w.id + '\')"><b>' + esc(w.naam) + '</b><span>' + esc(w.uitleg) + '</span></button>';
-      }).join('') +
+    return '<p class="in-p">Hoe wil je de metingen zien? Je kunt dit altijd wisselen in Live.</p>' +
+      '<div class="fc-rijen">' + WEERGAVEN.map(function (w) {
+        return kaart('plInW_' + w.id, 'PLInrichten._zet(\'weergave\',\'' + w.id + '\')', w.id === k ? 'vink' : 'motor', esc(w.naam), esc(w.uitleg), ' aria-pressed="' + (w.id === k) + '"' + (w.id === k ? ' data-aan' : ''));
+      }).join('') + '</div>' +
       knoppen([over(), { t: 'Kies deze', hoofd: true, id: 'plInWeergaveOk', doe: 'PLInrichten._weergave()' }]);
   }
 
@@ -336,38 +321,38 @@
     var f = _form;
     if (f.onderhoud == null) { f.onderhoud = true; f.tanken = true; f.score = true; }
     var sw = function (k, t, u) {
-      return '<label class="in-sw"><input type="checkbox" id="plInSw_' + k + '"' + (f[k] ? ' checked' : '') + ' onchange="PLInrichten._zet(\'' + k + '\',this.checked)"><span>' + t + '<div class="in-sub" style="margin:2px 0 0;font-weight:500">' + u + '</div></span></label>';
+      return '<label class="fc-vink"><input type="checkbox" id="plInSw_' + k + '"' + (f[k] ? ' checked' : '') + ' onchange="PLInrichten._zet(\'' + k + '\',this.checked)"><span>' + t + '<div class="fc-uitleg">' + u + '</div></span></label>';
     };
-    var h = '<div class="in-blok">' +
-      sw('onderhoud', '🔧 Onderhoud bijhouden', 'Een herinnering als de volgende beurt eraan komt.') +
-      sw('tanken', '⛽ Tankbeurten bijhouden', 'Echt verbruik en echte actieradius, uit je tankbeurten.') +
-      sw('score', '📈 Conditie bijhouden', 'Een score uit je onderhoud en je ritten, die je zelf opent.') + '</div>';
+    var h = '<div class="fc-blok">' +
+      sw('onderhoud', 'Onderhoud bijhouden', 'Een herinnering als de volgende beurt eraan komt.') +
+      sw('tanken', 'Tankbeurten bijhouden', 'Echt verbruik en echte actieradius, uit je tankbeurten.') +
+      sw('score', 'Conditie bijhouden', 'Een score uit je onderhoud en je ritten, die je zelf opent.') + '</div>';
     if (f.onderhoud) {
-      h += '<div class="in-blok"><b>Je laatste onderhoudsbeurt</b>' +
-        '<label class="in-veld">Datum<input type="date" id="plInBeurtDatum" value="' + esc(f.beurtDatum || '') + '" oninput="PLInrichten._zet(\'beurtDatum\',this.value)"></label>' +
-        '<label class="in-veld">Kilometerstand toen<input inputmode="numeric" id="plInBeurtKm" value="' + esc(f.beurtKm || '') + '" placeholder="bv. 110000" oninput="PLInrichten._zet(\'beurtKm\',this.value)"></label>' +
-        '<div class="in-sub">Weet je het niet? Laat leeg. Met <b>Onderhoudsschema</b> zoekt de AI daarna op hoe vaak dit model een beurt nodig heeft (kost tegoed).</div></div>';
+      h += '<div class="fc-blok in-velden"><h3 class="fc-bh">Je laatste onderhoudsbeurt</h3>' +
+        '<label class="kl-veld"><span>Datum</span><input type="date" id="plInBeurtDatum" value="' + esc(f.beurtDatum || '') + '" oninput="PLInrichten._zet(\'beurtDatum\',this.value)"></label>' +
+        '<label class="kl-veld"><span>Kilometerstand toen</span><input inputmode="numeric" id="plInBeurtKm" value="' + esc(f.beurtKm || '') + '" placeholder="bv. 110000" oninput="PLInrichten._zet(\'beurtKm\',this.value)"></label>' +
+        '<div class="fc-uitleg">Weet je het niet? Laat leeg. Met <b>Onderhoudsschema</b> zoekt de AI daarna op hoe vaak dit model een beurt nodig heeft (kost tegoed).</div></div>';
     }
     if (f.tanken) {
-      h += '<div class="in-blok"><b>Is de tank nu vol?</b><div class="in-sub">Dan is dit het nulpunt: vanaf de volgende keer tanken klopt het verbruik.</div>' +
-        '<label class="in-sw"><input type="checkbox" id="plInVol"' + (f.vol ? ' checked' : '') + ' onchange="PLInrichten._zet(\'vol\',this.checked)"><span>Ja, ik heb net volgetankt</span></label></div>';
+      h += '<div class="fc-blok"><h3 class="fc-bh">Is de tank nu vol?</h3><div class="fc-uitleg">Dan is dit het nulpunt: vanaf de volgende keer tanken klopt het verbruik.</div>' +
+        '<label class="fc-vink"><input type="checkbox" id="plInVol"' + (f.vol ? ' checked' : '') + ' onchange="PLInrichten._zet(\'vol\',this.checked)"><span>Ja, ik heb net volgetankt</span></label></div>';
     }
-    return h + knoppen([over(), { t: _bezig ? '⏳ Bewaren…' : 'Bewaren en verder', hoofd: true, id: 'plInBijOk', uit: _bezig, doe: 'PLInrichten._bijhouden()' }]);
+    return h + knoppen([over(), { t: _bezig ? 'Bewaren…' : 'Bewaren en verder', hoofd: true, id: 'plInBijOk', uit: _bezig, doe: 'PLInrichten._bijhouden()' }]);
   }
 
   function stapFoto() {
     var ken = schoonKent(kentNu()), f = ken && window.PLGarage && PLGarage.foto ? PLGarage.foto(ken) : null;
-    if (!ken) return '<p>Een foto hoort bij het kenteken, en dat staat nog niet in de app. Vul het in bij <b>Leer de auto</b> (Meer → Setup-wizard), dan kan dit later.</p>' + knoppen([{ t: 'Verder', hoofd: true, doe: 'PLInrichten._over()' }]);
-    return '<p>Een foto van je auto voor het startscherm en Mijn voertuigen. Hij blijft op deze telefoon en gaat niet naar de server.</p>' +
+    if (!ken) return '<p class="in-p">Een foto hoort bij het kenteken, en dat staat nog niet in de app. Vul het in bij <b>Leer de auto</b> (Meer → Setup-wizard), dan kan dit later.</p>' + knoppen([{ t: 'Verder', hoofd: true, doe: 'PLInrichten._over()' }]);
+    return '<p class="in-p">Een foto van je auto voor het startscherm en Mijn voertuigen. Hij blijft op deze telefoon en gaat niet naar de server.</p>' +
       (f ? '<img class="in-foto" alt="Foto van je auto" src="' + esc(f) + '">' : '') +
-      knoppen([over(), { t: f ? '📷 Andere foto' : '📷 Maak of kies een foto', id: 'plInFoto', doe: 'PLInrichten._foto()' }].concat(f ? [{ t: 'Verder', hoofd: true, doe: 'PLInrichten._klaar()' }] : []));
+      knoppen([over(), { t: f ? 'Andere foto' : 'Maak of kies een foto', id: 'plInFoto', doe: 'PLInrichten._foto()' }].concat(f ? [{ t: 'Verder', hoofd: true, doe: 'PLInrichten._klaar()' }] : []));
   }
 
   function stapKlaar() {
     var vg = voortgang(_st, ctx());
     var naam = function (id) { return STAPPEN[IDS.indexOf(id)].titel; };
-    return '<p><b>Je auto is ingericht.</b> ' + (vg.over.length ? 'Overgeslagen: ' + vg.over.map(naam).join(', ') + '. Dat kan later via Meer → Setup-wizard.' : 'Alles staat klaar.') + '</p>' +
-      '<div class="in-blok"><b>🎓 De leerrit</b><div class="in-sub" style="margin:4px 0 0">Bij je volgende rit leert de app je auto rijdend kennen: de versnellingen, de normale temperaturen en de laadspanning. Je hoeft niets te doen; na een paar minuten rijden zie je een melding.</div></div>' +
+    return '<p class="in-p"><b>Je auto is ingericht.</b> ' + (vg.over.length ? 'Overgeslagen: ' + vg.over.map(naam).join(', ') + '. Dat kan later via Meer → Setup-wizard.' : 'Alles staat klaar.') + '</p>' +
+      '<div class="fc-blok"><h3 class="fc-bh">De leerrit</h3><div class="fc-uitleg">Bij je volgende rit leert de app je auto rijdend kennen: de versnellingen, de normale temperaturen en de laadspanning. Je hoeft niets te doen; na een paar minuten rijden zie je een melding.</div></div>' +
       knoppen([{ t: 'Klaar — naar de app', hoofd: true, id: 'plInKlaar', doe: 'PLInrichten._afronden()' }]);
   }
 

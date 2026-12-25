@@ -36,6 +36,9 @@ function toets(naam, waar, uitleg) {
       const lo = document.getElementById('loginOv'); if (lo) lo.classList.add('hidden');
       const bb = document.getElementById('bronBanner'); if (bb) bb.style.display = 'none';
       document.getElementById('welcomeScreen').classList.add('hidden');
+      // De demo toont soms een meldinkje (#visPop). De terugknop sluit dat terecht
+      // eerst; deze proef gaat over het volle scherm, dus hier staat het uit.
+      document.head.insertAdjacentHTML('beforeend', '<style>#visPop{display:none!important}</style>');
       sw('live', null);
       localStorage.removeItem('pl_vis_thema');
       PLVisProfiel.bewaar('basis');

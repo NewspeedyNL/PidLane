@@ -247,97 +247,68 @@
   function isDemo() { try { return typeof demoMode !== 'undefined' && !!demoMode; } catch (e) { return false; } }
   function isVerbonden() { try { return typeof connected !== 'undefined' && !!connected; } catch (e) { return false; } }
 
-  var CSS =
-    '#plLampOv{position:fixed;inset:0;z-index:9700;background:rgba(8,11,17,.88);display:flex;align-items:flex-start;justify-content:center;padding:16px 16px calc(16px + var(--pl-sab,0px));overflow-y:auto}' +
-    '#plLampOv .pll-doos{background:var(--sur2);border:1px solid var(--bd);border-radius:14px;padding:14px;max-width:560px;width:100%;margin-top:calc(8px + var(--pl-sat,0px));font-family:var(--f);color:var(--tx);box-sizing:border-box}' +
-    '#plLampOv .pll-kop{display:flex;align-items:center;justify-content:space-between;gap:9px;font-size:15px;font-weight:800;margin-bottom:10px}' +
-    '#plLampOv .pll-x{width:32px;height:32px;border-radius:9px;border:1px solid var(--bd);background:var(--sur);color:var(--tx2);cursor:pointer}' +
-    '#plLampOv input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--sur);color:var(--tx);font-family:var(--f);font-size:14px;margin-bottom:8px}' +
-    '#plLampOv .pll-chips{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}' +
-    '#plLampOv .pll-chip{padding:6px 11px;border-radius:999px;border:1px solid var(--bd);background:var(--sur);color:var(--tx2);font-family:var(--f);font-size:12px;font-weight:800;cursor:pointer}' +
-    '#plLampOv .pll-chip.aan{background:var(--bl);border-color:var(--bl);color:#fff}' +
-    '#plLampOv .pll-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}' +
-    '#plLampOv .pll-tegel{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:11px;border:1px solid var(--bd);background:var(--sur);color:var(--tx);font-family:var(--f);font-size:12.5px;font-weight:700;text-align:left;cursor:pointer;min-width:0}' +
-    '#plLampOv .pll-ico{flex:0 0 40px;width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#05070b;border:1px solid rgba(255,255,255,.08)}' +
-    '#plLampOv .pll-tegel>span:last-child{min-width:0;overflow-wrap:anywhere;hyphens:auto}' +
-    '#plLampOv .pll-ico.groot{flex:0 0 76px;width:76px;height:76px;border-radius:14px}' +
-    '#plLampOv .pll-svg .v,#plLampOv .pll-svg .t{fill:currentColor;stroke:none}' +
-    '#plLampOv .pll-band{padding:10px 12px;border-radius:10px;font-size:13px;font-weight:800;margin:4px 0 10px;color:#fff}' +
-    '#plLampOv .pll-band.rood{background:var(--rd)}#plLampOv .pll-band.oranje{background:var(--or)}#plLampOv .pll-band.info{background:var(--bl)}' +
-    '#plLampOv .pll-blok{margin-top:10px;font-size:13px;line-height:1.55}' +
-    '#plLampOv .pll-l{font-size:11px;font-weight:800;color:var(--tx3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}' +
-    '#plLampOv .pll-knoppen{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}' +
-    '#plLampOv .pll-kn{padding:10px 13px;border-radius:10px;border:1px solid var(--bd);background:var(--sur);color:var(--tx);font-family:var(--f);font-size:12.5px;font-weight:800;cursor:pointer}' +
-    '#plLampOv .pll-kn.hoofd{background:var(--bl);border-color:var(--bl);color:#fff}' +
-    '#plLampOv .pll-klein{font-size:11px;color:var(--tx3);line-height:1.5;margin-top:10px}';
-
-  function zorgCss() {
-    if (el('plLampCss')) return;
-    var s = document.createElement('style'); s.id = 'plLampCss'; s.textContent = CSS;
-    document.head.appendChild(s);
-  }
   function blad(inhoud) {
-    zorgCss();
     var ov = el('plLampOv');
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'plLampOv';
-      ov.addEventListener('click', function (e) { if (e.target === ov) sluit(); });
+      PLCheck.ov(ov); ov.style.zIndex = '9700';
       document.body.appendChild(ov);
     }
-    ov.innerHTML = '<div class="pll-doos">' + inhoud + '</div>';
-    ov.style.display = 'flex';
+    ov.innerHTML = PLCheck.pagina(inhoud);
+    ov.style.display = 'flex'; ov.scrollTop = 0;
+    return ov;
   }
   function sluit() { var ov = el('plLampOv'); if (ov) ov.style.display = 'none'; }
-  function kop(t, terug) {
-    return '<div class="pll-kop"><span>' + (terug ? '<button type="button" class="pll-x" style="margin-right:8px" aria-label="Terug" onclick="PLLampjes._terug()">←</button>' : '') + t + '</span>' +
-      '<button type="button" class="pll-x" aria-label="Sluiten" onclick="PLLampjes.sluit()">✕</button></div>';
+  function kop(t, terug, extra) {
+    return PLCheck.kop(Object.assign({ ic: 'lampje', titel: t, sluit: 'PLLampjes.sluit()', terug: terug ? 'PLLampjes._terug()' : null }, extra || {}));
   }
 
   var _filter = { term: '', kleur: null };
-  function open() {
-    blad(kop('💡 Welk lampje brandt er?') +
-      '<input id="pllZoek" placeholder="Zoek: olie, motor, band, schildpad…" autocomplete="off" value="' + esc(_filter.term) + '">' +
-      '<div class="pll-chips">' + [null, 'rood', 'oranje', 'info'].map(function (k) {
-        return '<button type="button" class="pll-chip' + (_filter.kleur === k ? ' aan' : '') + '" data-kleur="' + (k || '') + '" onclick="PLLampjes._kleur(\'' + (k || '') + '\')">' + (k ? KLEUR[k].kort : 'Alle') + '</button>';
+  function open(blijf) {
+    var boven = (el('plLampOv') || {}).scrollTop || 0;
+    blad(kop('Welk lampje brandt er?') +
+      '<div class="fc-blok">' + PLCheck.veld('Zoeken', '<input id="pllZoek" placeholder="Zoek: olie, motor, band, schildpad…" autocomplete="off" value="' + esc(_filter.term) + '">') +
+      '<div class="plc-keus">' + [null, 'rood', 'oranje', 'info'].map(function (k) {
+        return '<button type="button" class="plc-keus-knop' + (_filter.kleur === k ? ' aan' : '') + '" data-kleur="' + (k || '') + '" onclick="PLLampjes._kleur(\'' + (k || '') + '\')">' + (k ? KLEUR[k].kort : 'Alle') + '</button>';
       }).join('') + '</div>' +
-      (_fotoIds ? '<div class="pll-band info" id="pllFotoBand">📷 Herkend op je foto (' + (_fotoZeker === 'hoog' ? 'vrij zeker' : 'onzeker') + '). Klopt het niet? <a href="#" style="color:#fff" onclick="PLLampjes._fotoWeg();return false">Toon alle lampjes</a></div>'
-        : '<div class="pll-knoppen" style="margin:0 0 10px"><button type="button" class="pll-kn" id="pllFotoKnop" onclick="PLLampjes._foto()">📷 Foto van het dashboard</button></div>') +
+      (_fotoIds ? '<div class="fc-uitleg" id="pllFotoBand">Herkend op je foto (' + (_fotoZeker === 'hoog' ? 'vrij zeker' : 'onzeker') + '). Klopt het niet?</div><button type="button" class="fc-k" onclick="PLLampjes._fotoWeg()">Toon alle lampjes</button>'
+        : '<button type="button" class="fc-k" id="pllFotoKnop" onclick="PLLampjes._foto()">' + PLCheck.ic('foto') + 'Foto van het dashboard</button>') + '</div>' +
       '<div class="pll-grid" id="pllGrid"></div>' +
-      '<div class="pll-klein">De kleur zegt het meest: rood is stoppen, oranje is laten nakijken, groen en blauw is informatie. Pictogrammen verschillen per merk; bij twijfel geldt het instructieboekje van je auto.</div>');
+      '<div class="fc-uitleg">De kleur zegt het meest: rood is stoppen, oranje is laten nakijken, groen en blauw is informatie. Pictogrammen verschillen per merk; bij twijfel geldt het instructieboekje van je auto.</div>');
     var i = el('pllZoek');
     if (i) i.addEventListener('input', function () { _filter.term = i.value; rooster(); });
     rooster();
+    if (el('plLampOv')) el('plLampOv').scrollTop = blijf ? boven : 0;
   }
   function rooster() {
     var g = el('pllGrid'); if (!g) return;
     var l = _fotoIds ? _fotoIds.map(function (id) { return LAMPJES.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean) : zoek(LAMPJES, _filter.term, _filter.kleur);
     g.innerHTML = l.length ? l.map(function (x) {
       return '<button type="button" class="pll-tegel" data-lamp="' + x.id + '" onclick="PLLampjes.toon(\'' + x.id + '\')"><span class="pll-ico">' + svg(x, 32) + '</span><span>' + esc(x.naam) + '</span></button>';
-    }).join('') : '<div class="pll-klein">Niets gevonden. Probeer een ander woord, of kies een kleur.</div>';
+    }).join('') : '<div class="fc-uitleg">Niets gevonden. Probeer een ander woord, of kies een kleur.</div>';
   }
-  function kleur(k) { _filter.kleur = k || null; open(); }
+  function kleur(k) { _filter.kleur = k || null; open(true); }
 
   function toon(id) {
     var x = LAMPJES.filter(function (l) { return l.id === id; })[0];
     if (!x) return;
-    var h = kop(esc(x.naam), true) +
-      '<div style="display:flex;align-items:center;gap:12px"><span class="pll-ico groot">' + svg(x, 62) + '</span>' +
-      '<span class="pll-klein" style="margin:0">Pictogram: ' + esc(x.vorm) + '</span></div>' +
-      '<div class="pll-band ' + x.kleur + '">' + esc(DOOR[x.doorrijden]) + '</div>' +
-      '<div class="pll-blok"><div class="pll-l">Wat het betekent</div>' + esc(x.betekent) + '</div>' +
-      '<div class="pll-blok"><div class="pll-l">Wat je doet</div>' + esc(x.doen) + '</div>';
+    var h = kop(x.naam, true, { soort: x.kleur === 'info' ? '' : x.kleur }) +
+      '<div class="fc-blok"><div class="pll-band ' + x.kleur + '">' + esc(DOOR[x.doorrijden]) + '</div>' +
+      '<div class="fc-uitleg pll-vorm">Pictogram: ' + esc(x.vorm) + '</div></div>' +
+      '<div class="fc-blok"><h3 class="fc-bh">Wat het betekent</h3>' + esc(x.betekent) + '</div>' +
+      '<div class="fc-blok"><h3 class="fc-bh">Wat je doet</h3>' + esc(x.doen) + '</div>';
     h += obdBlok(x);
-    blad(h);
+    blad(h).querySelector('.fc-ring').innerHTML = svg(x, 62);   // het lampje zelf in de ring
   }
 
   function obdBlok(x) {
-    if (x.obd === 'geen') return '<div class="pll-klein">Dit systeem heeft een eigen regeleenheid. Een gewone OBD-uitlezing ziet deze storing meestal niet; een garage met merkapparatuur wel.</div>';
+    if (x.obd === 'geen') return '<div class="fc-uitleg">Dit systeem heeft een eigen regeleenheid. Een gewone OBD-uitlezing ziet deze storing meestal niet; een garage met merkapparatuur wel.</div>';
     if (!x.obd) return '';
     var wat = x.obd === 'check' ? 'de foutcode en de keuringsstatus uitlezen' : 'live meten (' + ({ '0105': 'koelvloeistoftemperatuur', '0142': 'spanning: met draaiende motor hoort die tussen 13,5 en 14,8 V' }[x.obd] || 'de sensor') + ')';
     var knop = isVerbonden() && !isDemo()
-      ? '<button type="button" class="pll-kn hoofd" onclick="PLLampjes._meet(\'' + x.id + '\')">' + (x.obd === 'check' ? '🔍 Lees nu uit' : '📈 Meet nu') + '</button>'
-      : '<button type="button" class="pll-kn hoofd" onclick="PLLampjes._verbind()">🔌 Verbind de adapter</button>';
-    return '<div class="pll-blok"><div class="pll-l">Met de adapter</div>PidLane kan ' + wat + '.</div><div class="pll-knoppen">' + knop + '</div>';
+      ? '<button type="button" class="fc-k hoofd" onclick="PLLampjes._meet(\'' + x.id + '\')">' + (x.obd === 'check' ? 'Lees nu uit' : 'Meet nu') + '</button>'
+      : '<button type="button" class="fc-k hoofd" onclick="PLLampjes._verbind()">Verbind de adapter</button>';
+    return '<div class="fc-blok"><h3 class="fc-bh">Met de adapter</h3>PidLane kan ' + wat + '.</div>' + knop;
   }
   function meet(id) {
     var x = LAMPJES.filter(function (l) { return l.id === id; })[0]; if (!x) return;
@@ -367,12 +338,12 @@
     var nee = geenToegang();
     if (nee) { if (typeof showToast === 'function') showToast(nee, 5000); return; }
     if (!akkoord()) {
-      blad(kop('📷 Foto van het dashboard', true) +
-        '<div class="pll-blok">Je foto gaat via onze server naar Anthropic, de aanbieder van de AI, die kijkt welk lampje er brandt. ' +
+      blad(kop('Foto van het dashboard', true, { ic: 'foto' }) +
+        '<div class="fc-blok">Je foto gaat via onze server naar Anthropic, de aanbieder van de AI, die kijkt welk lampje er brandt. ' +
         'De foto wordt verkleind, <b>niet bewaard</b> en alleen hiervoor gebruikt. Fotografeer alleen het dashboard: geen gezichten, geen kenteken of papieren.</div>' +
-        '<div class="pll-blok">Elke foto kost een beetje tegoed.</div>' +
-        '<div class="pll-knoppen"><button type="button" class="pll-kn hoofd" onclick="PLLampjes._fotoAkkoord()">Akkoord, maak een foto</button>' +
-        '<button type="button" class="pll-kn" onclick="PLLampjes._terug()">Liever niet</button></div>');
+        '<div class="fc-blok">Elke foto kost een beetje tegoed.</div>' +
+        '<button type="button" class="fc-k hoofd" onclick="PLLampjes._fotoAkkoord()">Akkoord, maak een foto</button>' +
+        '<button type="button" class="fc-k" onclick="PLLampjes._terug()">Liever niet</button>');
       return;
     }
     kiesFoto();
@@ -402,7 +373,7 @@
     });
   }
   async function herken(bestand) {
-    var knop = el('pllFotoKnop'); if (knop) { knop.disabled = true; knop.textContent = '⏳ De AI kijkt naar je foto…'; }
+    var knop = el('pllFotoKnop'); if (knop) { knop.disabled = true; knop.textContent = 'De AI kijkt naar je foto…'; }
     try {
       var data = await verklein(bestand, 800, 0.7);
       if (data.length > 230000) data = await verklein(bestand, 560, 0.6);
@@ -432,7 +403,7 @@
     // Van buiten (de kaart, de klachtenwijzer): altijd de hele gids. Terug
     // binnen de gids houdt de selectie van de foto vast.
     open: function () { _fotoIds = null; open(); },
-    _terug: open,
+    _terug: function () { open(); },
     sluit: sluit,
     toon: toon,
     _kleur: kleur,

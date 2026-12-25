@@ -105,7 +105,7 @@
       k.innerHTML =
         '<div class="pl-review-kop"><b>Bevalt PidLane?</b><span>Een beoordeling in Google Play helpt anderen de app te vinden. Het kost je een minuut.</span></div>' +
         '<div class="pl-review-knoppen">' +
-          '<button type="button" class="pl-review-k p" id="plReviewJa" onclick="PLReview.ja()">⭐ Beoordelen</button>' +
+          '<button type="button" class="pl-review-k p" id="plReviewJa" onclick="PLReview.ja()">Beoordelen</button>' +
           '<button type="button" class="pl-review-k" id="plReviewLater" onclick="PLReview.later()">Later</button>' +
           '<button type="button" class="pl-review-k" id="plReviewNee" onclick="PLReview.nee()">Nee, bedankt</button>' +
         '</div>';

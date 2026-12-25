@@ -218,9 +218,9 @@
   };
 
   var RIJDEN = {
-    stop: { kleur: '#ef4444', kort: 'Stop', tekst: 'Niet doorrijden. Zet de auto stil en laat hem nakijken voordat er grotere schade ontstaat.' },
-    kort: { kleur: '#f59e0b', kort: 'Binnenkort', tekst: 'Rustig doorrijden kan, maar plan de garage binnen een paar dagen. Wachten maakt het duurder.' },
-    plannen: { kleur: '#22c55e', kort: 'Inplannen', tekst: 'Geen haast. Neem het mee bij de volgende beurt, en vóór de APK.' }
+    stop: { soort: 'rood', kort: 'Stop', tekst: 'Niet doorrijden. Zet de auto stil en laat hem nakijken voordat er grotere schade ontstaat.' },
+    kort: { soort: 'oranje', kort: 'Binnenkort', tekst: 'Rustig doorrijden kan, maar plan de garage binnen een paar dagen. Wachten maakt het duurder.' },
+    plannen: { soort: 'groen', kort: 'Inplannen', tekst: 'Geen haast. Neem het mee bij de volgende beurt, en vóór de APK.' }
   };
 
   // ── Uurtarief ────────────────────────────────────────────────────────
@@ -388,6 +388,7 @@
   function uren(a) { var f = function (x) { return String(x).replace('.', ','); }; return a[0] === a[1] ? f(a[0]) + ' uur' : f(a[0]) + '–' + f(a[1]) + ' uur'; }
   function peilTekst() { return new Date(PEIL + 'T12:00:00').toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' }); }
 
+  function ic(naam) { return typeof plIcoon === 'function' ? plIcoon(naam) : ''; }
   /* kaartHtml(id, opt) — de kostenkaart. opt.bewijs: regels "waarop dit
      rust" (uit PLOnderdeel), opt.code: de foutcode waar het vandaan komt,
      opt.t: vast tarief (test). Leeg bij een onbekend onderdeel. */
@@ -397,22 +398,22 @@
     if (!s) return '';
     var k = KOSTEN[id], rij = RIJDEN[k.rijden];
     var h = '<div class="pk-kaart" data-onderdeel="' + esc(id) + '">';
-    h += '<div class="pk-kop"><b>' + esc(k.naam) + '</b>' + (opt.code ? '<span class="pk-code">' + esc(opt.code) + '</span>' : '') + '</div>';
     h += schemaSvg(id);
+    h += '<h2 class="cv-t">' + esc(k.naam) + (opt.code ? ' <span class="pk-code">' + esc(opt.code) + '</span>' : '') + '</h2>';
     h += '<div class="pk-bedrag">' + euro(s.totaal) + '</div>';
     h += '<div class="pk-uit">onderdeel ' + euro(k.onderdeel) + ' · arbeid ' + uren(k.uren) + ' à € ' + s.uurInclBtw + ' (' + esc(s.tarief.naam.toLowerCase()) + ', incl. btw)</div>';
-    if (s.alt) h += '<div class="pk-alt">💡 Vaak volstaat: <b>' + esc(s.alt.tekst) + '</b> — ' + euro(s.alt.totaal) + '</div>';
-    h += '<div class="pk-rij" style="border-left-color:' + rij.kleur + '"><b style="color:' + rij.kleur + '">' + esc(rij.kort) + '</b> — ' + esc(rij.tekst) + '</div>';
-    h += '<div class="pk-blok"><div class="pk-bk">Wat doet het?</div>' + esc(k.wat) + '</div>';
-    h += '<div class="pk-blok"><div class="pk-bk">Als je het laat zitten</div>' + esc(k.gevolg) + '</div>';
+    if (s.alt) h += '<div class="pk-alt fc-ok">Vaak volstaat: <b>' + esc(s.alt.tekst) + '</b> — ' + euro(s.alt.totaal) + '</div>';
+    h += '<div class="fc-rijen"><div class="fc-rij plc-los ' + rij.soort + '"><div class="fc-s ' + rij.soort + '">' + ic(rij.soort === 'rood' ? 'stop' : rij.soort === 'oranje' ? 'lampje' : 'kalender') + '</div><span>' + esc(rij.kort) + '<small>' + esc(rij.tekst) + '</small></span></div></div>';
+    h += '<div class="fc-blok"><div class="fc-bh">Wat doet het?</div><p>' + esc(k.wat) + '</p></div>';
+    h += '<div class="fc-blok"><div class="fc-bh">Als je het laat zitten</div><p>' + esc(k.gevolg) + '</p></div>';
     if (opt.bewijs && opt.bewijs.length) {
-      h += '<div class="pk-blok"><div class="pk-bk">Waarom de app hierop uitkomt</div><ul class="pk-lijst">' +
+      h += '<div class="fc-blok"><div class="fc-bh">Waarom de app hierop uitkomt</div><ul>' +
         opt.bewijs.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></div>';
     }
-    h += '<details class="pk-bron"><summary>Hoe dit bedrag tot stand komt</summary><ul>' +
+    h += '<div class="fc-blok fc-plan"><details class="fc-plan"><summary>Hoe dit bedrag tot stand komt</summary><ul>' +
       k.bron.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') +
       '<li>Uurtarief: ' + esc(s.tarief.naam) + ' € ' + s.tarief.exBtw + ' excl. btw' + (s.tarief.soort === 'dealer' ? ' (dealers liggen boven € 100; 110 is een aanname)' : s.tarief.soort === 'universeel' ? ' (RAI Aftermarket, aug. 2026)' : ' (zelf ingevuld)') + '</li>' +
-      '<li>Prijspeil ' + esc(peilTekst()) + '. Een indicatie, geen offerte: de garage stelt de prijs vast.</li></ul></details>';
+      '<li>Prijspeil ' + esc(peilTekst()) + '. Een indicatie, geen offerte: de garage stelt de prijs vast.</li></ul></details></div>';
     return h + '</div>';
   }
 
@@ -469,29 +470,28 @@
     if (o) return o;
     o = document.createElement('div');
     o.id = 'plKostOv';
-    o.className = 'pk-ov';
+    PLCheck.ov(o).classList.add('pk-vol');
     o.setAttribute('role', 'dialog');
     o.setAttribute('aria-modal', 'true');
-    o.innerHTML = '<div class="pk-doos"><div class="pk-top"><div class="pk-titel">💶 Wat kost dit?</div>' +
-      '<button class="pk-x" aria-label="Sluiten" onclick="PLKosten.sluit()">✕</button></div><div class="pk-body" id="pkBody"></div></div>';
-    o.addEventListener('click', function (e) { if (e.target === o) sluit(); });
+    o.innerHTML = PLCheck.pagina('<div class="fc-land laag g-weg" aria-hidden="true"></div><div class="fc-kop"><div class="fc-t">Wat kost dit?</div>' +
+      '<button type="button" class="fc-x" aria-label="Sluiten" onclick="PLKosten.sluit()">' + ic('kruis') + '</button></div><div id="pkBody"></div>');
     document.body.appendChild(o);
     return o;
   }
   function tariefHtml() {
     var t = tarief();
-    var knop = function (s, label) { return '<button class="pk-tk' + (t.soort === s ? ' aan' : '') + '" onclick="PLKosten._tarief(\'' + s + '\')">' + label + '</button>'; };
-    return '<div class="pk-tarief"><div class="pk-bk">Rekenen met</div><div class="pk-tks">' +
+    var knop = function (s, label) { return '<button type="button" class="plc-keus-knop' + (t.soort === s ? ' aan' : '') + '" onclick="PLKosten._tarief(\'' + s + '\')">' + label + '</button>'; };
+    return '<div class="fc-blok"><div class="fc-bh">Rekenen met</div><div class="plc-keus">' +
       knop('universeel', 'Universeel') + knop('dealer', 'Dealer') + knop('eigen', 'Eigen tarief') + '</div>' +
-      (t.soort === 'eigen' ? '<label class="pk-eigen">€ <input id="pkEigen" type="number" inputmode="numeric" min="' + TARIEF_MIN + '" max="' + TARIEF_MAX + '" value="' + t.exBtw + '"> per uur excl. btw <button class="pk-tk" onclick="PLKosten._tarief(\'eigen\', document.getElementById(\'pkEigen\').value)">Toepassen</button></label>' : '') +
+      (t.soort === 'eigen' ? '<div class="pk-eigen"><label class="kl-veld"><span>€ per uur excl. btw</span><input id="pkEigen" type="number" inputmode="numeric" min="' + TARIEF_MIN + '" max="' + TARIEF_MAX + '" value="' + t.exBtw + '"></label><button type="button" class="fc-k" onclick="PLKosten._tarief(\'eigen\', document.getElementById(\'pkEigen\').value)">Toepassen</button></div>' : '') +
       '</div>';
   }
   function teken() {
     var b = document.getElementById('pkBody');
     if (!b || !_open) return;
     b.innerHTML = kaartHtml(_open.id, _open) + tariefHtml() +
-      '<div class="pk-acties"><button class="pk-deel" onclick="PLKosten.deel()">📤 Deel met je garage</button></div>' +
-      '<div class="pk-noot">De bedragen zijn een indicatie op basis van gemiddelde onderdeelprijzen en werkuren. Je kenteken en VIN gaan niet mee in wat je deelt.</div>';
+      '<button type="button" class="fc-k hoofd" onclick="PLKosten.deel()">' + ic('deel') + 'Deel met je garage</button>' +
+      '<p class="kl-noot">De bedragen zijn een indicatie op basis van gemiddelde onderdeelprijzen en werkuren. Je kenteken en VIN gaan niet mee in wat je deelt.</p>';
   }
   /* open(id | {code}, opt) — opent de kostenkaart. Een code wordt via
      voorCode() naar een onderdeel vertaald; zonder onderdeel valt er niets

@@ -277,49 +277,13 @@
   // ════════════════════════════════════════════════════════════════
   //  DE KAART OP HET STARTSCHERM
   // ════════════════════════════════════════════════════════════════
-  var CSS =
-    '#plZonderKaart .plz{margin:0 0 12px;padding:12px 13px;border-radius:14px;border:1px solid var(--bd);background:var(--sur2);font-family:var(--f)}' +
-    '#plZonderKaart .plz-kop{font-size:13px;font-weight:800;color:var(--tx)}' +
-    '#plZonderKaart .plz-sub{font-size:11.5px;color:var(--tx3);margin:2px 0 9px}' +
-    '#plZonderKaart .plz-mijn{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2);margin:0 0 9px;padding:8px 10px;border-radius:10px;background:var(--sur);border:1px solid var(--bd);cursor:pointer}' +
-    '#plZonderKaart .plz-mijn b{color:var(--tx)}' +
-    '#plZonderKaart .plz-rij{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
-    '#plZonderKaart .plz-k{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 11px;border-radius:11px;border:1px solid var(--bd);background:var(--sur);color:var(--tx);font-family:var(--f);font-size:13px;font-weight:800;cursor:pointer;min-width:0}' +
-    '#plZonderKaart .plz-k small{font-size:11px;font-weight:600;color:var(--tx3);line-height:1.3}' +
-    '#plZonderKaart .plz-demo{display:flex;align-items:center;gap:10px;background:var(--pus);border-color:var(--pu)}' +
-    '#plZonderKaart .plz-demo .plz-k{flex:0 0 auto;align-items:center}' +
-    '.plz-dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px;background:var(--tx3)}' +
-    '.plz-dot.rood{background:var(--rd)}.plz-dot.oranje{background:var(--or)}.plz-dot.groen{background:var(--gn)}.plz-dot.info{background:var(--bl)}' +
-    '#plZonderOv{position:fixed;inset:0;z-index:9700;background:rgba(8,11,17,.88);display:flex;align-items:flex-start;justify-content:center;padding:16px 16px calc(16px + var(--pl-sab,0px));overflow-y:auto}' +
-    '#plZonderOv .plz-doos{background:var(--sur2);border:1px solid var(--bd);border-radius:14px;padding:14px;max-width:560px;width:100%;margin-top:calc(8px + var(--pl-sat,0px));font-family:var(--f);color:var(--tx);box-sizing:border-box}' +
-    '#plZonderOv .plz-kop2{display:flex;align-items:center;justify-content:space-between;gap:9px;font-size:15px;font-weight:800;margin-bottom:10px}' +
-    '#plZonderOv .plz-x{width:32px;height:32px;border-radius:9px;border:1px solid var(--bd);background:var(--sur);color:var(--tx2);cursor:pointer}' +
-    '#plZonderOv .plz-in{display:flex;gap:8px;margin-bottom:8px}' +
-    '#plZonderOv input{flex:1;min-width:0;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--sur);color:var(--tx);font-family:var(--f);font-size:17px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}' +
-    '#plZonderOv .plz-go{padding:0 16px;border-radius:10px;border:none;background:var(--bl);color:#fff;font-family:var(--f);font-size:14px;font-weight:800;cursor:pointer}' +
-    '#plZonderOv .plz-st{font-size:12px;color:var(--tx3);min-height:16px;margin-bottom:8px}' +
-    '#plZonderOv .plz-naam,.plz-los .plz-naam{font-size:16px;font-weight:800;margin:4px 0 8px}' +
-    '#plZonderOv .plz-regel,.plz-los .plz-regel{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--bd);font-size:12.5px}' +
-    '#plZonderOv .plz-regel .plz-l,.plz-los .plz-regel .plz-l{color:var(--tx3);font-size:11px}' +
-    '#plZonderOv .plz-regel .plz-w,.plz-los .plz-regel .plz-w{font-weight:700;color:var(--tx)}' +
-    '#plZonderOv .plz-blok,.plz-los .plz-blok{margin-top:10px;padding:10px 11px;border-radius:10px;border:1px solid var(--bd);background:var(--sur);font-size:12.5px;line-height:1.5}' +
-    '#plZonderOv .plz-knoppen,.plz-los .plz-knoppen{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}' +
-    '#plZonderOv .plz-kn,.plz-los .plz-kn{padding:10px 13px;border-radius:10px;border:1px solid var(--bd);background:var(--sur);color:var(--tx);font-family:var(--f);font-size:12.5px;font-weight:800;cursor:pointer}' +
-    '#plZonderOv .plz-kn.hoofd,.plz-los .plz-kn.hoofd{background:var(--bl);border-color:var(--bl);color:#fff}' +
-    '#plZonderOv .plz-klein,.plz-los .plz-klein{font-size:11px;color:var(--tx3);line-height:1.5}';
-  function zorgCss() {
-    if (el('plZonderCss')) return;
-    var s = document.createElement('style'); s.id = 'plZonderCss'; s.textContent = CSS;
-    document.head.appendChild(s);
-  }
-
   var KNOP = {
-    kenteken: { ic: '🔎', t: 'Kenteken-check', d: 'APK, verzekering, NAP, terugroep', on: 'PLZonder.kenteken()' },
-    klacht: { ic: '🩺', t: 'Er is iets mis', d: 'Wat kan het zijn?', on: 'PLWijzer.klacht()' },
-    lampje: { ic: '💡', t: 'Lampje brandt?', d: 'Mag ik doorrijden?', on: 'PLLampjes.open()' },
-    foutcode: { ic: '🔧', t: 'Foutcode opzoeken', d: 'Wat betekent P0301?', on: 'PLZonder.foutcode()' },
-    simuleer: { ic: '▷', t: 'Simuleer verbinding', d: 'Alles proberen, niets bewaard', on: 'PLZonder.simuleer()' },
-    garage: { ic: '📄', t: 'Mijn rapporten & ritten', d: 'Mijn voertuigen', on: 'PLGarage.open()' }
+    kenteken: { t: 'Kenteken-check', d: 'APK, verzekering, NAP, terugroep', on: 'PLZonder.kenteken()' },
+    klacht: { t: 'Er is iets mis', d: 'Wat kan het zijn?', on: 'PLWijzer.klacht()' },
+    lampje: { t: 'Lampje brandt?', d: 'Mag ik doorrijden?', on: 'PLLampjes.open()' },
+    foutcode: { t: 'Foutcode opzoeken', d: 'Wat betekent P0301?', on: 'PLZonder.foutcode()' },
+    simuleer: { t: 'Simuleer verbinding', d: 'Alles proberen, niets bewaard', on: 'PLZonder.simuleer()' },
+    garage: { t: 'Mijn rapporten & ritten', d: 'Mijn voertuigen', on: 'PLGarage.open()' }
   };
 
   function herinnerRegel() {
@@ -337,9 +301,8 @@
     _laatst = sleutel;
     var knoppen = kaartKnoppen(st);
     if (!knoppen.length) { doel.innerHTML = ''; return; }
-    zorgCss();
     if (st.demo) {
-      doel.innerHTML = '<div class="plz plz-demo"><div style="flex:1"><div class="plz-kop">🧪 Gesimuleerde verbinding</div>' +
+      doel.innerHTML = '<div class="plz plz-demo"><div style="flex:1"><div class="plz-kop">Gesimuleerde verbinding</div>' +
         '<div class="plz-sub" style="margin:2px 0 0">Alles werkt, er wordt niets bewaard: geen rapport, geen rit, geen instelling. Je eigen voertuigen en rapporten kun je gewoon bekijken.</div></div>' +
         '<button type="button" class="plz-k" onclick="PLZonder.stopDemo()">Stop</button></div>';
       return;
@@ -353,11 +316,11 @@
         (regel ? 'APK ' + esc(regel.tekst) : 'tik voor APK, verzekering en terugroepacties') + '</span><span aria-hidden="true">→</span></div>';
     }
     var hr = herinnerRegel();
-    if (hr) h += '<div class="plz-mijn" data-plz="herinner" onclick="PLHerinner.zet(' + (hr.aan ? 'false' : 'true') + ')"><span aria-hidden="true">' + (hr.aan ? '🔔' : '🔕') + '</span>' +
-      '<span style="flex:1">' + (hr.aan ? '<b>Herinnering aan</b> · APK en onderhoud, 30 en 7 dagen vooraf, en nieuwe terugroepacties' : '<b>Herinner me</b> aan de APK, het onderhoud en terugroepacties') + '</span><span style="font-weight:800;color:var(--bl)">' + (hr.aan ? 'Uit' : 'Aan') + '</span></div>';
+    if (hr) h += '<div class="plz-mijn" data-plz="herinner" onclick="PLHerinner.zet(' + (hr.aan ? 'false' : 'true') + ')"><span aria-hidden="true">' + ('') + '</span>' +
+      '<span style="flex:1">' + (hr.aan ? '<b>Herinnering aan</b> · APK en onderhoud, 30 en 7 dagen vooraf, en nieuwe terugroepacties' : '<b>Herinner me</b> aan de APK, het onderhoud en terugroepacties') + '</span><span>' + (hr.aan ? 'Uit' : 'Aan') + '</span></div>';
     h += '<div class="plz-rij">' + knoppen.map(function (k) {
       var b = KNOP[k];
-      return '<button type="button" class="plz-k" data-plz="' + k + '" onclick="' + b.on + '"><span>' + b.ic + ' ' + esc(b.t) + '</span><small>' + esc(b.d) + '</small></button>';
+      return '<button type="button" class="plz-k" data-plz="' + k + '" onclick="' + b.on + '"><span>' + esc(b.t) + '</span><small>' + esc(b.d) + '</small></button>';
     }).join('') + '</div></div>';
     doel.innerHTML = h;
   }
@@ -365,16 +328,17 @@
   // ════════════════════════════════════════════════════════════════
   //  HET VENSTER
   // ════════════════════════════════════════════════════════════════
-  function blad(titel, inhoud) {
-    zorgCss();
+  /* Eén vel voor alles wat zonder adapter werkt; ook PLWijzer, PLSchema, PLWinter en
+     PLZonderUit tekenen hierin. ic = een naam uit PL_ICOON voor de ring. */
+  function blad(titel, inhoud, ic) {
     var ov = el('plZonderOv');
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'plZonderOv';
-      ov.addEventListener('click', function (e) { if (e.target === ov) sluit(); });
+      PLCheck.ov(ov).classList.add('plc-boven');
       document.body.appendChild(ov);
     }
-    ov.innerHTML = '<div class="plz-doos"><div class="plz-kop2"><span>' + titel + '</span><button type="button" class="plz-x" aria-label="Sluiten" onclick="PLZonder.sluit()">✕</button></div>' + inhoud + '</div>';
-    ov.style.display = 'flex';
+    ov.innerHTML = PLCheck.pagina(PLCheck.kop({ ic: ic || 'loep', titel: titel, sluit: 'PLZonder.sluit()' }) + '<div class="fc-blok plz-vel">' + inhoud + '</div>');
+    ov.style.display = 'flex'; ov.scrollTop = 0;
     return ov;
   }
   function sluit() { var ov = el('plZonderOv'); if (ov) ov.style.display = 'none'; }
@@ -383,10 +347,10 @@
   function kenteken(voorin) {
     var m = mijn();
     var waarde = normKent(voorin || (m && m.kent) || '');
-    blad('🔎 Kenteken-check',
+    blad('Kenteken-check',
       '<div class="plz-in"><input id="plzKent" placeholder="12-ABC-3" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(waarde) + '">' +
       '<button type="button" class="plz-go" onclick="PLZonder._zoek()">Check</button></div>' +
-      '<div class="plz-st" id="plzSt">Open data van het RDW: keuring, verzekering, tellerstand, terugroepacties en techniek.</div><div id="plzUit"></div>');
+      '<div class="plz-st" id="plzSt">Open data van het RDW: keuring, verzekering, tellerstand, terugroepacties en techniek.</div><div id="plzUit"></div>', 'kaartje');
     var i = el('plzKent');
     if (i) i.addEventListener('keydown', function (e) { if (e.key === 'Enter') zoek(); });
     if (waarde) zoek();
@@ -401,7 +365,7 @@
   function checkHtml(d, recallId) {
     var o = d.overzicht;
     var h = '<div class="plz-naam">' + esc(o.naam) + '</div>' + o.regels.map(function (x) {
-      return '<div class="plz-regel"><span class="plz-dot ' + (x.ernst || '') + '" style="margin-top:4px"></span><span style="flex:1"><div class="plz-l">' + x.ico + ' ' + esc(x.label) + '</div><div class="plz-w">' + esc(x.waarde) + '</div></span></div>';
+      return '<div class="plz-regel"><span class="plz-dot ' + (x.ernst || '') + '" style="margin-top:4px"></span><span style="flex:1"><div class="plz-l">' + esc(x.label) + '</div><div class="plz-w">' + esc(x.waarde) + '</div></span></div>';
     }).join('');
     h += '<div id="' + recallId + '"></div>';
     // Zones, kosten en adapter (pidlane-wijzer.js) — uit dezelfde RDW-rijen
@@ -420,7 +384,7 @@
   function recallHtml(r) {
     var open = ((r && r.acties) || []).filter(function (a) { return a.open; });
     if (!open.length) return '';
-    return '<div class="plz-blok"><b>🔔 ' + esc(r.samenvatting ? r.samenvatting.tekst : open.length + ' openstaande terugroepactie(s)') + '</b>' +
+    return '<div class="plz-blok"><b>' + esc(r.samenvatting ? r.samenvatting.tekst : open.length + ' openstaande terugroepactie(s)') + '</b>' +
       open.map(function (a) { return '<div style="margin-top:6px">• ' + esc(a.omschrijving || a.referentiecode) + (a.risico ? '<div class="plz-klein">Risico: ' + esc(a.risico) + '</div>' : '') + (a.herstel ? '<div class="plz-klein">Herstel: ' + esc(a.herstel) + '</div>' : '') + '<div class="plz-klein">Status: ' + esc(a.status) + '</div></div>'; }).join('') +
       '<div class="plz-klein" style="margin-top:6px">Een terugroepactie laat je gratis uitvoeren bij een dealer van het merk.</div></div>';
   }
@@ -430,22 +394,22 @@
     var kent = normKent((el('plzKent') || {}).value);
     var st = el('plzSt'), uit = el('plzUit');
     if (kent.length < 4) { if (st) st.textContent = 'Vul een kenteken in, bijvoorbeeld 12-ABC-3.'; return; }
-    if (st) st.textContent = '⏳ RDW opzoeken…';
+    if (st) st.textContent = 'RDW opzoeken…';
     if (uit) uit.innerHTML = '';
     var d;
     try { d = await haal(kent); }
     catch (e) { console.warn('PLZonder: RDW-opzoeking mislukt', e); if (st) st.textContent = '⚠️ ' + e.message; return; }
-    if (!d) { if (st) st.textContent = '❌ ' + kent + ' staat niet bij het RDW — controleer op een typefout.'; return; }
+    if (!d) { if (st) st.textContent = '' + kent + ' staat niet bij het RDW — controleer op een typefout.'; return; }
     _laatsteCheck = { kent: kent, overzicht: d.overzicht };
     var o = d.overzicht;
     var m = mijn(), isMijn = !!(m && normKent(m.kent) === kent);
     if (isMijn) bewaarMijn(kent, o);
-    if (st) st.textContent = o.aandacht ? '⚠️ ' + o.aandacht + ' punt' + (o.aandacht === 1 ? '' : 'en') + ' die aandacht vragen' : '✅ Niets gevonden dat aandacht vraagt';
+    if (st) st.textContent = o.aandacht ? '' + o.aandacht + ' punt' + (o.aandacht === 1 ? '' : 'en') + ' die aandacht vragen' : 'Niets gevonden dat aandacht vraagt';
     var h = checkHtml(d, 'plzRecall') + evHtml(d);
     h += '<div class="plz-knoppen">';
-    if (!isMijn && !isDemo()) h += '<button type="button" class="plz-kn hoofd" onclick="PLZonder._mijn()">📌 Dit is mijn auto</button>';
-    if (isMijn && !isDemo() && window.PLHerinner && !PLHerinner.aan()) h += '<button type="button" class="plz-kn hoofd" onclick="PLHerinner.zet(true)">🔔 Herinner me aan de APK</button>';
-    if (demoMag()) h += '<button type="button" class="plz-kn" onclick="PLZonder._simuleerKent()">▷ Simuleer deze auto</button>';
+    if (!isMijn && !isDemo()) h += '<button type="button" class="plz-kn hoofd" onclick="PLZonder._mijn()">Dit is mijn auto</button>';
+    if (isMijn && !isDemo() && window.PLHerinner && !PLHerinner.aan()) h += '<button type="button" class="plz-kn hoofd" onclick="PLHerinner.zet(true)">Herinner me aan de APK</button>';
+    if (demoMag()) h += '<button type="button" class="plz-kn" onclick="PLZonder._simuleerKent()">Simuleer deze auto</button>';
     h += '</div>' + BRON;
     if (uit) uit.innerHTML = h;
     recall(kent);
@@ -480,10 +444,10 @@
 
   // ── Foutcode opzoeken ──────────────────────────────────────────────
   function foutcode() {
-    blad('🔧 Foutcode opzoeken',
+    blad('Foutcode opzoeken',
       '<div class="plz-in"><input id="plzCode" placeholder="P0301" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
       '<button type="button" class="plz-go" onclick="PLZonder._code()">Zoek</button></div>' +
-      '<div class="plz-st" id="plzCodeSt">De foutcodetabellen staan in de app zelf: dit werkt ook zonder internet.</div><div id="plzCodeUit"></div>');
+      '<div class="plz-st" id="plzCodeSt">De foutcodetabellen staan in de app zelf: dit werkt ook zonder internet.</div><div id="plzCodeUit"></div>', 'boek');
     var i = el('plzCode');
     if (i) {
       i.addEventListener('keydown', function (e) { if (e.key === 'Enter') code(); });
@@ -577,8 +541,7 @@
     _mijn: maakMijn,
     _simuleerKent: simuleerKent,
     _code: code,
-    _blad: blad,
-    zorgCss: zorgCss,   // ook voor het tabblad Kenteken (.plz-los)   // het venster, ook voor PLWijzer
+    _blad: blad,   // het venster, ook voor PLWijzer
     // pure kern — voor test-zonder.js
     _kern: { normKent: normKent, normCode: normCode, dagenTot: dagenTot, apkRegel: apkRegel, rdwOverzicht: rdwOverzicht, kaartKnoppen: kaartKnoppen, codeOordeel: codeOordeel, ERNST: ERNST }
   };

@@ -102,7 +102,7 @@
     k.innerHTML =
       '<div class="pl-versie-kop"><b>Nieuwe versie van PidLane</b><span>Bijwerken duurt een paar seconden.</span></div>' +
       '<div class="pl-versie-knoppen">' +
-        '<button type="button" class="pl-versie-k p" id="plVersieNu" onclick="PLVersie.nu(this)">🔄 Nu bijwerken</button>' +
+        '<button type="button" class="pl-versie-k p" id="plVersieNu" onclick="PLVersie.nu(this)">Nu bijwerken</button>' +
         '<button type="button" class="pl-versie-k" id="plVersieLater" onclick="PLVersie.later()">Later</button>' +
       '</div>';
     document.body.appendChild(k);
@@ -115,11 +115,13 @@
   function markeer() {
     var l = labels(nieuwer(_geladen, _live), appVersie());
     var k = el('plFrisBtn');
-    if (k && !k.disabled) { k.textContent = l.knop; k.classList.toggle('nieuw', l.nieuw); }
+    if (k && !k.disabled) { (el('plFrisTxt') || k).textContent = l.knop.replace(/^\S+ (?=N)/, '');   // de emoji is daar een lijnicoon
+      k.classList.toggle('nieuw', l.nieuw); }
     var m = el('kbVersie');
     if (m) {
       m.classList.toggle('nieuw', l.nieuw);
-      if (m.firstChild && m.firstChild.nodeType === 3) m.firstChild.nodeValue = l.menu;
+      var tekst = [].find.call(m.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); });   // vóór de tekst staat het icoon
+      if (tekst) tekst.nodeValue = l.menu.replace(/^\S+ (?=N)/, '');
     }
     var nr = el('kbVersieNr'); if (nr) nr.textContent = l.nr;
     return l;

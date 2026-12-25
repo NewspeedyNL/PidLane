@@ -283,8 +283,8 @@
   }
 
   // ── 4. SCHERM ─────────────────────────────────────────────────────
-  const KLEUR = { info: 'var(--tx2)', ok: 'var(--gn)', warn: 'var(--or)', err: 'var(--rd)', proto: '#a78bfa', device: '#00f5ff' };
-  const BRONKLEUR = { BT: '#00f5ff', APP: 'var(--tx3)', PID: '#a78bfa', SPIEGEL: 'var(--or)' };
+  const KLEUR = { ok: 'fc-ok', warn: 'fc-let', err: 'fc-rood', proto: 'lb-app', device: 'lb-app' };
+  const BRONKLEUR = { BT: 'lb-app', PID: 'lb-app', SPIEGEL: 'fc-let' };
 
   function _esc(s) {
     return String(s == null ? '' : s)
@@ -292,9 +292,7 @@
   }
 
   function _knop(tekst, actief, actie) {
-    return '<button onclick="' + actie + '" style="background:' + (actief ? 'var(--ac)' : 'var(--sur2)') +
-      ';color:' + (actief ? '#fff' : 'var(--tx2)') + ';border:1px solid ' + (actief ? 'var(--ac)' : 'var(--bd)') +
-      ';border-radius:7px;padding:6px 10px;font:600 11px var(--f);cursor:pointer">' + tekst + '</button>';
+    return '<button type="button" class="chip' + (actief ? ' on' : '') + '" onclick="' + actie + '">' + tekst + '</button>';
   }
 
   function teken() {
@@ -306,7 +304,7 @@
     if (tel) tel.textContent = g.length + ' van ' + _st.regels.length + ' regels';
 
     if (!g.length) {
-      lijst.innerHTML = '<div style="color:var(--tx3);font-size:12px;padding:20px;text-align:center">' +
+      lijst.innerHTML = '<div class="fc-uitleg">' +
         (_st.regels.length ? 'Niets dat aan het filter voldoet.' :
           'Nog niets gelogd. Verbind met de auto, of open dit scherm opnieuw na een sessie.') + '</div>';
       return;
@@ -317,16 +315,14 @@
     const kap = 1200;
     const toon = g.length > kap ? g.slice(-kap) : g;
     const kopregel = g.length > kap
-      ? '<div style="color:var(--or);font-size:11px;padding:6px 4px">… ' + (g.length - kap) +
+      ? '<div class="fc-let">… ' + (g.length - kap) +
         ' oudere regels niet getekend (wel in de export) …</div>'
       : '';
 
     lijst.innerHTML = kopregel + toon.map(function (r) {
-      return '<div style="display:flex;gap:7px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.03)">' +
-        '<span style="color:var(--tx3);flex:none;font-size:10.5px">' + _esc(r.t || '--:--:--') + '</span>' +
-        '<span style="color:' + (BRONKLEUR[r.bron] || 'var(--tx3)') + ';flex:none;font-size:10px;font-weight:700;width:48px">' + _esc(r.bron) + '</span>' +
-        '<span style="color:' + (KLEUR[r.type] || 'var(--tx2)') + ';min-width:0;word-break:break-word;font-size:11.5px">' + _esc(r.msg) + '</span>' +
-        '</div>';
+      return '<div class="lb-regel"><span class="fc-nvt">' + _esc(r.t || '--:--:--') + '</span>' +
+        '<b class="' + (BRONKLEUR[r.bron] || 'fc-nvt') + '">' + _esc(r.bron) + '</b>' +
+        '<span class="' + (KLEUR[r.type] || '') + '">' + _esc(r.msg) + '</span></div>';
     }).join('');
     lijst.scrollTop = lijst.scrollHeight;
   }
@@ -346,13 +342,13 @@
     const bronnen = ['ALLES', 'BT', 'APP', 'PID'];
     const niveaus = ['ALLES', 'PROBLEMEN', 'warn', 'err', 'ok'];
     balk.innerHTML =
-      '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">' +
-        '<span style="font-size:10px;color:var(--tx3);width:100%">BRON</span>' +
+      '<div class="chips">' +
+        '<b>Bron</b>' +
         bronnen.map(function (b) { return _knop(b, _st.bron === b, "PLLogboek.zetBron('" + b + "')"); }).join('') +
       '</div>' +
-      '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:6px">' +
-        '<span style="font-size:10px;color:var(--tx3);width:100%">NIVEAU</span>' +
-        niveaus.map(function (n) { return _knop(n === 'PROBLEMEN' ? '⚠ problemen' : n, _st.niveau === n, "PLLogboek.zetNiveau('" + n + "')"); }).join('') +
+      '<div class="chips">' +
+        '<b>Niveau</b>' +
+        niveaus.map(function (n) { return _knop(n === 'PROBLEMEN' ? 'problemen' : n, _st.niveau === n, "PLLogboek.zetNiveau('" + n + "')"); }).join('') +
       '</div>';
   }
 
@@ -361,25 +357,12 @@
     if (!ov) {
       ov = document.createElement('div');
       ov.id = 'logboekOv';
-      // 28-08-2026 — dit paneel stond flush tegen de bovenkant: op een
-      // Android 15+-toestel schoof "Logboek" en "Sluiten" onder de statusbalk.
-      // Zie PIDLANE.md §11 (edge-to-edge was alleen in een browser gemeten).
-      ov.style.cssText = 'position:fixed;inset:0;z-index:9975;background:rgba(8,11,17,.97);display:flex;flex-direction:column;' +
-        'padding:calc(12px + var(--pl-sat,0px)) 12px calc(12px + var(--pl-sab,0px));gap:8px';
-      ov.innerHTML =
-        '<div style="display:flex;align-items:center;gap:9px;flex-shrink:0">' +
-          '<div style="font-size:16px;font-weight:800;color:var(--tx)">📜 Logboek</div>' +
-          '<span id="lbTel" style="font-size:11px;color:var(--tx3)"></span>' +
-          '<button onclick="PLLogboek.sluit()" style="margin-left:auto;background:var(--sur2);color:var(--tx2);border:1px solid var(--bd);border-radius:8px;padding:7px 14px;font:600 12px var(--f);cursor:pointer">Sluiten</button>' +
-        '</div>' +
-        '<div style="display:flex;gap:6px;flex-shrink:0">' +
-          '<input id="lbZoek" placeholder="Zoek in de regels…" oninput="PLLogboek.zetZoek(this.value)" ' +
-            'style="flex:1;min-width:0;background:var(--sur2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:400 12px var(--f)">' +
-          '<button onclick="PLLogboek.ververs()" style="background:var(--sur2);color:var(--tx2);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;font:600 12px var(--f);cursor:pointer">↻</button>' +
-          '<button onclick="PLLogboek.opslaan()" style="background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:700 12px var(--f);cursor:pointer">Opslaan</button>' +
-        '</div>' +
-        '<div id="lbBalk" style="flex-shrink:0"></div>' +
-        '<div id="lbLijst" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--sur);border:1px solid var(--bd);border-radius:9px;padding:8px;font-family:ui-monospace,Menlo,monospace"></div>';
+      PLCheck.ov(ov); ov.style.zIndex = '9975';
+      ov.innerHTML = PLCheck.pagina(PLCheck.kop({ ic: 'lijst', titel: 'Logboek', tekst: '<span id="lbTel"></span>', sluit: 'PLLogboek.sluit()' }) +
+        '<button type="button" class="fc-k hoofd" onclick="PLLogboek.opslaan()">Opslaan</button>' +
+        '<div class="fc-blok">' + PLCheck.veld('Zoek', '<input id="lbZoek" placeholder="Zoek in de regels…" oninput="PLLogboek.zetZoek(this.value)">') +
+          '<div id="lbBalk"></div><button type="button" class="fc-k" onclick="PLLogboek.ververs()">Verversen</button></div>' +
+        '<div id="lbLijst"></div>');
       document.body.appendChild(ov);
     }
     ov.style.display = 'flex';

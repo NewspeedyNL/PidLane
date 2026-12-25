@@ -70,13 +70,13 @@ t('cascade begint leeg', /Verbinding zoeken/.test(vak()));
 P.poging('BLE',1);
 t('poging verschijnt', /BLE/.test(vak()));
 P.poging('SPP (Classic · scan)',1);
-t('vorige poging is afgesloten', (vak().match(/✕/g)||[]).length===1, 'geen kruisje bij gepasseerde poging');
+t('vorige poging is afgesloten', (vak().match(/data-s="fout"/g)||[]).length===1, 'geen kruisje bij gepasseerde poging');
 P.gelukt('SPP (Classic · scan)');
-t('succes toont vinkje', /✓/.test(vak()));
+t('succes toont vinkje', /data-s="ok"/.test(vak()));
 t('verbinding is geteld', localStorage.getItem('pl_verbindingen')==='5');
 
 P.begin(); P.poging('BLE',1); P.mislukt();
-t('mislukt sluit de laatste poging af', /✕/.test(vak()) && !/•/.test(vak()));
+t('mislukt sluit de laatste poging af', /data-s="fout"/.test(vak()) && !/data-s="bezig"/.test(vak()));
 
 console.log('\n'+(ok+fout)+' toetsen, '+fout+' fout');
 process.exit(fout?1:0);

@@ -85,7 +85,7 @@ console.log('\n5. De dashboards waarvoor de balk wijkt bestaan echt');
 const bronnen = ['pidlane-koopcheck.js'].map(function (f) { return fs.readFileSync(__dirname + '/' + f, 'utf8'); }).join('\n');
 // Sinds 19-11-2026 krijgen de checkpagina's hun laag van de gedeelde klasse
 // .plc-ov (PLCheck.ov, pidlane-checkopmaak.js): die z-index uitrekenen.
-const CSS = fs.readFileSync(__dirname + '/pidlane.css', 'utf8');
+const CSS = fs.readFileSync(__dirname + '/pidlane.css', 'utf8') + fs.readFileSync(__dirname + '/pidlane-stijl.css', 'utf8');
 const zModal = Number((CSS.match(/--z-modal:\s*(\d+)/) || [])[1]);
 const zCheck = (function () {
   const r = (CSS.match(/\.plc-ov \{[^}]*z-index:([^;]+);/) || [])[1] || '';
@@ -93,8 +93,9 @@ const zCheck = (function () {
   return c ? zModal - Number(c[1]) : Number(r);
 })();
 // Andersom: elke checkpagina op de gedeelde laag (PLCheck.ov) staat in de lijst,
-// anders staat de balk (9550) over die pagina (9520) heen.
-(bronnen.match(/ov\.id='([A-Za-z]+)'[\s\S]{0,200}?PLCheck\.ov\(ov\)/g) || []).forEach(function (t) {
+// anders staat de balk (9550) over die pagina (9520) heen. Met .plc-boven ligt
+// hij in de modal-band, dus al boven de balk.
+(bronnen.match(/ov\.id='([A-Za-z]+)'[\s\S]{0,200}?PLCheck\.ov\(ov\)(?!\.classList\.add\('plc-boven'\))/g) || []).forEach(function (t) {
   const id = t.match(/ov\.id='([A-Za-z]+)'/)[1];
   eis(id + ' ligt op de gedeelde laag en de balk wijkt ervoor', K.ONDER_DE_BALK.indexOf(id) >= 0, 'ONDER_DE_BALK: ' + K.ONDER_DE_BALK.join(', '));
 });

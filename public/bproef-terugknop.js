@@ -63,8 +63,10 @@ const HULP = `
       ['waakronde',      'PLWaakUI.open()',  'wkvOv'],
       ['bulk-analyse',   'PLBulkUI.open()',  'blvOv'],
       ['bulk-recorder',  'PLBulk.open()',    'blkOverlay'],
-      // Geen ✕ maar een knop "Sluiten" (testrun 8.3, 28-09-2026): bleef staan.
       ['Run-venster',    'PLRun.open()',     'runOv'],
+      // Geen ✕ maar alleen een knop "Sluiten" (testrun 8.3, 28-09-2026): bleef staan.
+      // Het Run-venster kreeg op 25-12-2026 een kruisje, dus nu een eigen venster.
+      ['venster met alleen "Sluiten"', `document.body.insertAdjacentHTML('beforeend', '<div id="pfSluitOv" style="position:fixed;inset:0;z-index:9800"><button style="margin:200px 80px" onclick="this.parentNode.remove()">Sluiten</button></div>')`, 'pfSluitOv'],
     ];
     for (const [naam, open, id] of vensters) {
       const r = await app.ev(`(async function(){

@@ -188,7 +188,7 @@ function btDiag(msg, type='info'){
   // Badge in statusrij
   const row=document.getElementById('btStatusRow'); if(!row) return;
   const badge=document.createElement('div');
-  badge.style.cssText=`font-size:11px;font-weight:600;padding:1px 6px;border-radius:3px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(${type==='ok'?'0,168,107':type==='err'?'229,62,62':type==='warn'?'247,127,0':type==='proto'?'124,58,237':type==='device'?'0,245,255':'100,100,100'},.12);color:${colors[type]||'var(--tx3)'}`;
+  badge.className='cv-merk1'; badge.dataset.s=type==='ok'||type==='device'?'goed':type==='err'?'fout':type==='warn'?'let':'';
   badge.textContent=msg.slice(0,24)+(msg.length>24?'…':''); badge.title=msg;
   row.appendChild(badge);
   // Max 6 badges
@@ -211,13 +211,13 @@ function pluginStatus(){
 }
 function showNeedsUpdate(){
   const p=pluginStatus();
-  showOptResult('💾 Opslaan vereist een app-update',
+  showOptResult('Opslaan vereist een app-update',
     'Het Android-systeem laat web-apps geen bestanden opslaan zonder native hulp. '+
     'Een nieuwe APK-build (met Filesystem- en Share-plugins) lost dit definitief op.<br><br>'+
     `<span style="font-family:var(--m);font-size:12px;color:var(--tx3)">Status in deze app:<br>`+
     `Filesystem-plugin: ${p.fs?'✅ aanwezig':'❌ ontbreekt'}<br>`+
     `Share-plugin: ${p.sh?'✅ aanwezig':'❌ ontbreekt'}</span><br>`+
-    '<span style="color:var(--tx3);font-size:12px">Tot die tijd: maak een screenshot van het rapport.</span>');
+    '<span class="fc-uitleg">Tot die tijd: maak een screenshot van het rapport.</span>');
 }
 
 // ── AI VERBINDINGSOPTIMALISATIE ─────────────────────────────────
@@ -295,13 +295,13 @@ Als de verbinding al goed loopt (responstijden onder ~150ms, weinig fouten): {"o
       plan=JSON.parse(raw.slice(i0,i1+1));
     }catch(e){
       log('AI gaf geen geldig antwoord — geen wijzigingen','warn');
-      showOptResult('🤖 Optimalisatie','De AI gaf geen bruikbaar antwoord terug. Er is niets gewijzigd aan de verbinding. Probeer het later opnieuw.');
+      showOptResult('Optimalisatie','De AI gaf geen bruikbaar antwoord terug. Er is niets gewijzigd aan de verbinding. Probeer het later opnieuw.');
       return;
     }
 
     if(!plan.optimize){
       log(`🤖 AI: geen optimalisatie nodig — ${plan.reason||'verbinding loopt goed'} (${before}ms gem.)`,'ok');
-      showOptResult('✓ Verbinding is al optimaal',`${plan.reason||'De verbinding loopt goed.'}<br><br>Gemeten responstijd: <b>${before} ms</b> gemiddeld.`);
+      showOptResult('Verbinding is al optimaal',`${plan.reason||'De verbinding loopt goed.'}<br><br>Gemeten responstijd: <b>${before} ms</b> gemiddeld.`);
       return;
     }
 
@@ -309,7 +309,7 @@ Als de verbinding al goed loopt (responstijden onder ~150ms, weinig fouten): {"o
     const cmds=(plan.commands||[]).map(c=>String(c.cmd||'').toUpperCase().replace(/\s/g,'')).filter(c=>SAFE_AT.test(c)).slice(0,4);
     if(!cmds.length){
       log('AI stelde geen toegestane commando\'s voor — geen wijzigingen','warn');
-      showOptResult('🤖 Optimalisatie',`De AI adviseerde wijzigingen die buiten de veilige instellingen vallen — die zijn geweigerd. Er is niets aangepast.<br><br><span style="color:var(--tx3);font-size:12px">${plan.reason||''}</span>`);
+      showOptResult('Optimalisatie',`De AI adviseerde wijzigingen die buiten de veilige instellingen vallen — die zijn geweigerd. Er is niets aangepast.<br><br><span class="fc-uitleg">${plan.reason||''}</span>`);
       return;
     }
 
@@ -322,17 +322,17 @@ Als de verbinding al goed loopt (responstijden onder ~150ms, weinig fouten): {"o
     if(after===null||after>before*1.15){
       log(`Resultaat slechter (${before}→${after??'?'}ms) — instellingen teruggedraaid`,'warn');
       for(const c of plElmBaseline()) await sendCmd(c,1500);
-      showOptResult('↩️ Teruggedraaid',`De aanpassingen maakten de verbinding niet sneller (${before} → ${after??'?'} ms), dus alles is teruggezet naar de standaardinstellingen.<br><br><span style="color:var(--tx3);font-size:12px">Geprobeerd: ${cmds.join(', ')}</span>`);
+      showOptResult('Teruggedraaid',`De aanpassingen maakten de verbinding niet sneller (${before} → ${after??'?'} ms), dus alles is teruggezet naar de standaardinstellingen.<br><br><span class="fc-uitleg">Geprobeerd: ${cmds.join(', ')}</span>`);
       logUsage('connectie_kpi', `protocol=${selectedNetwork?.name||'?'} voor=${before}ms na=${after??'?'}ms toegepast=nee(rollback)`);
     } else {
       const pct=Math.round((1-after/before)*100);
       log(`✅ Optimalisatie geslaagd: ${before}ms → ${after}ms (${pct>0?pct+'% sneller':'gelijk'})`,'ok');
-      showOptResult(pct>2?`⚡ Verbinding ${pct}% sneller`:'✓ Instellingen bijgewerkt',`<b>${plan.reason}</b><br><br>Responstijd: ${before} ms → <b style="color:var(--gn)">${after} ms</b><br><br><span style="color:var(--tx3);font-size:12px">Toegepast: ${cmds.join(', ')}</span>`);
+      showOptResult(pct>2?`Verbinding ${pct}% sneller`:'Instellingen bijgewerkt',`<b>${plan.reason}</b><br><br>Responstijd: ${before} ms → <b class="fc-ok">${after} ms</b><br><br><span class="fc-uitleg">Toegepast: ${cmds.join(', ')}</span>`);
       logUsage('connectie_kpi', `protocol=${selectedNetwork?.name||'?'} voor=${before}ms na=${after}ms verbetering=${pct}% toegepast=ja`);
     }
   }catch(e){
     log('Optimalisatie fout: '+e.message+' — baseline hersteld','err');
-    showOptResult('⚠ Optimalisatie mislukt',`${e.message}<br><br>De standaardinstellingen zijn voor de zekerheid hersteld.`);
+    showOptResult('Optimalisatie mislukt',`${e.message}<br><br>De standaardinstellingen zijn voor de zekerheid hersteld.`);
     try{ for(const c of plElmBaseline()) await sendCmd(c,1500); }catch(_){ log('Herstel naar de standaardinstellingen mislukt: '+(_.message||_)+' — de adapter staat mogelijk nog op de geprobeerde instellingen, verbreek en verbind opnieuw','err'); }
   }finally{
     if(btn){btn.textContent=orig; btn.disabled=false;}
@@ -344,13 +344,10 @@ function showOptResult(title,html){
   let m=document.getElementById('optResultModal');
   if(!m){
     m=document.createElement('div'); m.id='optResultModal';
-    m.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:24px';
-    m.innerHTML=`<div style="background:var(--sur);border:1px solid var(--bd);border-radius:14px;padding:20px;max-width:320px;width:100%">
-      <div id="optResTitle" style="font-weight:800;font-size:15px;margin-bottom:10px"></div>
-      <div id="optResBody" style="font-size:14px;color:var(--tx2);line-height:1.55"></div>
-      <button onclick="document.getElementById('optResultModal').style.display='none'" style="margin-top:16px;width:100%;padding:10px;border-radius:9px;border:none;background:var(--bl);color:#fff;font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer">Sluiten</button>
-    </div>`;
-    m.addEventListener('click',e=>{if(e.target===m)m.style.display='none';});
+    PLCheck.ov(m).classList.add('plc-boven');
+    m.innerHTML=PLCheck.pagina(PLCheck.kop({ ic:'zender', titel:' ', sluit:"document.getElementById('optResultModal').style.display='none'" })+
+      '<div class="fc-blok"><div id="optResBody"></div></div><button type="button" class="fc-k hoofd" onclick="document.getElementById(\'optResultModal\').style.display=\'none\'">Sluiten</button>');
+    m.querySelector('.cv-t').id='optResTitle';
     document.body.appendChild(m);
   }
   document.getElementById('optResTitle').innerHTML=title;
@@ -426,26 +423,11 @@ function openScenarioModal(){
   if(!ov){
     ov=document.createElement('div');
     ov.id='scenarioModal';
-    ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9650;display:flex;align-items:center;justify-content:center;padding:14px';
-    ov.innerHTML=`
-      <div style="background:var(--sur);border:1px solid var(--bd);border-radius:12px;max-width:560px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--bd)">
-          <strong style="font-size:14px">🧪 Test-scenario <span style="font-size:11px;font-weight:700;background:#7c3aed;color:#fff;padding:1px 6px;border-radius:4px;vertical-align:middle">DEMO</span></strong>
-          <button onclick="document.getElementById('scenarioModal').style.display='none'" style="padding:5px 10px;border-radius:6px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-size:12px;font-weight:600;cursor:pointer">✕ Sluit</button>
-        </div>
-        <div style="padding:8px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer">
-            <input type="checkbox" id="scenEnabled" onchange="scenarioToggle(this.checked)" style="width:16px;height:16px"> Scenario actief
-          </label>
-          <span style="font-size:12px;color:var(--tx3)">overschrijft demo-waarden met jouw invoer</span>
-          <div style="flex:1"></div>
-          <button onclick="scenarioReset()" style="padding:4px 9px;border-radius:6px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-size:12px;font-weight:700;cursor:pointer">↺ Reset alles</button>
-        </div>
-        <div id="scenarioBody" style="overflow-y:auto;padding:12px 14px"></div>
-        <div style="padding:10px 14px;border-top:1px solid var(--bd);display:flex;gap:8px">
-          <button onclick="scenarioApply()" style="flex:1;padding:9px;border-radius:8px;border:none;background:linear-gradient(135deg,#7c3aed,#1a6fff);color:#fff;font-size:13px;font-weight:700;cursor:pointer">✓ Toepassen & beoordelen</button>
-        </div>
-      </div>`;
+    PLCheck.ov(ov).classList.add('pl-brug');
+    ov.innerHTML=PLCheck.pagina(PLCheck.kop({ic:'microscoop', titel:'Test-scenario', tekst:'Demo — overschrijft demo-waarden met jouw invoer', sluit:"document.getElementById('scenarioModal').style.display='none'"})+
+      '<label class="fc-vink"><input type="checkbox" id="scenEnabled" onchange="scenarioToggle(this.checked)"> Scenario actief</label>'+
+      '<div id="scenarioBody"></div>'+
+      '<button type="button" class="fc-k hoofd" onclick="scenarioApply()">Toepassen &amp; beoordelen</button><button type="button" class="fc-k" onclick="scenarioReset()">Reset alles</button>');
     document.body.appendChild(ov);
   }
   scenarioRenderBody();
@@ -514,8 +496,8 @@ function scenarioRenderBody(){
   const presets=SCENARIO_PRESETS.filter(s=>!s.fuels || s.fuels.includes(ft) || ft==='onbekend');
   const presetBtns=presets.map(s=>
     `<button onclick="scenarioPreset('${s.id}')" title="${String(s.desc||'').replace(/"/g,'&quot;')}"
-       style="text-align:left;padding:7px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-size:12px;font-weight:600;cursor:pointer;line-height:1.3">
-       ${s.label}${s.dtcs&&s.dtcs.length?`<span style="display:block;font-size:11px;color:var(--tx3);font-weight:500">${s.dtcs.join(', ')}</span>`:''}
+       style="min-width:0;hyphens:auto;overflow-wrap:anywhere;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-size:14px;font-weight:600;cursor:pointer;line-height:1.3">
+       ${s.label}${s.dtcs&&s.dtcs.length?`<span style="display:block;font-size:12.5px;color:var(--tx3);font-weight:500">${s.dtcs.join(', ')}</span>`:''}
      </button>`).join('');
 
   // ── PID-rijen uit de HUIDIGE scan + presets, gefilterd op brandstoftype ──
@@ -527,54 +509,54 @@ function scenarioRenderBody(){
     if(!_scenarioPlausible(pid,ft)){
       return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;opacity:.45">
         <div style="flex:1;min-width:0">
-          <div style="font-size:12px;font-weight:600;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.name||pid}</div>
-          <div style="font-size:11px;color:var(--tx3)">${pid} · n.v.t. bij ${ft}</div>
+          <div style="font-size:14px;font-weight:600;color:var(--tx);overflow-wrap:anywhere">${d.name||pid}</div>
+          <div style="font-size:12.5px;color:var(--tx3)">${pid} · n.v.t. bij ${ft}</div>
         </div>
-        <span style="font-size:11px;font-weight:800;background:#475569;color:#fff;padding:2px 5px;border-radius:4px">UIT</span>
+        <span style="font-size:12.5px;font-weight:800;background:var(--sur2);color:var(--tx2);padding:2px 5px;border-radius:4px">UIT</span>
       </div>`;
     }
     return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
       <div style="flex:1;min-width:0">
-        <div style="font-size:12px;font-weight:600;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.name||pid}</div>
-        <div style="font-size:11px;color:var(--tx3)">${pid} · ${d.unit||''} · normaal ${ph}</div>
+        <div style="font-size:14px;font-weight:600;color:var(--tx);overflow-wrap:anywhere">${d.name||pid}</div>
+        <div style="font-size:12.5px;color:var(--tx3)">${pid} · ${d.unit||''} · normaal ${ph}</div>
       </div>
       <input type="number" step="any" value="${cur!==undefined?cur:''}" placeholder="auto"
         oninput="scenarioSetPid('${pid}',this.value)"
-        style="width:84px;padding:6px 8px;border-radius:7px;border:1px solid ${cur!==undefined?'#7c3aed':'var(--bd)'};background:var(--sur2);color:var(--tx);font-family:var(--m);font-size:13px;text-align:right">
-      ${cur!==undefined?'<span style="font-size:11px;font-weight:800;background:#7c3aed;color:#fff;padding:2px 5px;border-radius:4px">MAN</span>':'<span style="width:30px"></span>'}
+        style="width:84px;padding:11px 10px;border-radius:12px;border:1px solid ${cur!==undefined?'var(--g-accent)':'var(--bd)'};background:var(--sur2);color:var(--tx);font-family:var(--m);font-size:14px;text-align:right">
+      ${cur!==undefined?'<span style="font-size:12.5px;font-weight:800;background:var(--g-accent);color:var(--g-opaccent);padding:2px 5px;border-radius:4px">MAN</span>':''}
     </div>`;
   }).join('');
 
   const dtcVal=_scenario.dtcs.join(', ');
   const veh=_scenario.vehicle||{};
 
-  body.innerHTML=`
-    <div style="font-size:12px;font-weight:800;color:#a78bfa;margin-bottom:7px">⚡ Snel-scenario's <span style="font-weight:500;color:var(--tx3)">— 1 klik</span></div>
-    <div style="font-size:11px;color:var(--tx3);margin-bottom:8px">Vult de juiste PID's met defect-waarden + foutcodes. Daarna handmatig bij te stellen.</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">${presetBtns||'<div style="font-size:12px;color:var(--tx3)">Geen presets voor dit brandstoftype</div>'}</div>
-    <button onclick="scenarioClearPids()" style="width:100%;padding:6px;border-radius:7px;border:1px solid var(--bd);background:transparent;color:var(--tx3);font-size:12px;font-weight:700;cursor:pointer;margin-bottom:12px">↺ PID-waarden leegmaken</button>
-    <div style="height:1px;background:var(--bd);margin:0 0 12px"></div>
-    <div style="font-size:12px;font-weight:800;color:#a78bfa;margin-bottom:7px">📡 Sensorwaarden — huidige scan (${pids.length})</div>
-    <div style="font-size:11px;color:var(--tx3);margin-bottom:8px">PID's van de actieve scan${ft!=='onbekend'?` voor <b>${ft}</b>`:''}. Leeg = automatische demo-waarde. Ingevuld = MANUEEL (met lichte ruis).</div>
+  body.innerHTML=`<div class="fc-blok">
+    <div class="fc-bh">Snel-scenario's <span style="font-weight:500;color:var(--tx3)">— 1 klik</span></div>
+    <div style="font-size:12.5px;color:var(--tx3);margin-bottom:8px">Vult de juiste PID's met defect-waarden + foutcodes. Daarna handmatig bij te stellen.</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:6px">${presetBtns||'<div style="font-size:14px;color:var(--tx3)">Geen presets voor dit brandstoftype</div>'}</div>
+    <button onclick="scenarioClearPids()" style="width:100%;padding:13px;border-radius:7px;border:1px solid var(--bd);background:transparent;color:var(--tx3);font-size:14px;font-weight:700;cursor:pointer;margin-bottom:12px">PID-waarden leegmaken</button>
+    </div><div class="fc-blok">
+    <div class="fc-bh">Sensorwaarden — huidige scan (${pids.length})</div>
+    <div style="font-size:12.5px;color:var(--tx3);margin-bottom:8px">PID's van de actieve scan${ft!=='onbekend'?` voor <b>${ft}</b>`:''}. Leeg = automatische demo-waarde. Ingevuld = MANUEEL (met lichte ruis).</div>
     ${pidRows}
-    <div style="height:1px;background:var(--bd);margin:12px 0"></div>
-    <div style="font-size:12px;font-weight:800;color:#f59e0b;margin-bottom:7px">⚠️ Foutcodes (DTC's)</div>
+    </div><div class="fc-blok">
+    <div class="fc-bh">Foutcodes (DTC's)</div>
     <input type="text" value="${dtcVal}" placeholder="bijv. P0171, P0420, P0301"
       oninput="scenarioSetDtcs(this.value)"
-      style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid ${_scenario.dtcs.length?'#f59e0b':'var(--bd)'};background:var(--sur2);color:var(--tx);font-family:var(--m);font-size:13px;text-transform:uppercase">
-    <div style="font-size:11px;color:var(--tx3);margin-top:4px">Komma-gescheiden. Leeg = geen (of willekeurige demo-codes).</div>
-    <div style="height:1px;background:var(--bd);margin:12px 0"></div>
-    <div style="font-size:12px;font-weight:800;color:#22d3ee;margin-bottom:7px">🚗 Voertuig</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
-      <input type="text" value="${veh.merk||''}" placeholder="Merk (bijv. Mazda)" oninput="scenarioSetVeh('merk',this.value)" style="padding:7px 9px;border-radius:7px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-size:13px">
-      <input type="text" value="${veh.model||''}" placeholder="Model (bijv. CX-5)" oninput="scenarioSetVeh('model',this.value)" style="padding:7px 9px;border-radius:7px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-size:13px">
-      <input type="text" value="${veh.year||''}" placeholder="Bouwjaar" oninput="scenarioSetVeh('year',this.value)" style="padding:7px 9px;border-radius:7px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-size:13px">
-      <select onchange="scenarioSetVeh('brandstof',this.value)" style="padding:7px 9px;border-radius:7px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-size:13px">
+      style="box-sizing:border-box;width:100%;padding:12px;border-radius:12px;border:1px solid ${_scenario.dtcs.length?'var(--g-let)':'var(--bd)'};background:var(--sur2);color:var(--tx);font-family:var(--m);font-size:14px;text-transform:uppercase">
+    <div style="font-size:12.5px;color:var(--tx3);margin-top:4px">Komma-gescheiden. Leeg = geen (of willekeurige demo-codes).</div>
+    </div><div class="fc-blok">
+    <div class="fc-bh">Voertuig</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px">
+      <input type="text" value="${veh.merk||''}" placeholder="Merk (bijv. Mazda)" oninput="scenarioSetVeh('merk',this.value)" style="min-width:0;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-size:14px">
+      <input type="text" value="${veh.model||''}" placeholder="Model (bijv. CX-5)" oninput="scenarioSetVeh('model',this.value)" style="min-width:0;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-size:14px">
+      <input type="text" value="${veh.year||''}" placeholder="Bouwjaar" oninput="scenarioSetVeh('year',this.value)" style="min-width:0;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-size:14px">
+      <select onchange="scenarioSetVeh('brandstof',this.value)" style="min-width:0;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-size:14px">
         <option value="">Brandstof…</option>
         ${['benzine','diesel','hybride','elektrisch','lpg'].map(b=>`<option value="${b}"${veh.brandstof===b?' selected':''}>${cap(b)}</option>`).join('')}
       </select>
     </div>
-    <div style="font-size:11px;color:var(--tx3);margin-top:5px">Brandstof wijzigen ververst de PID-lijst hierboven. Leeg = standaard demo-auto.</div>`;
+    <div style="font-size:12.5px;color:var(--tx3);margin-top:5px">Brandstof wijzigen ververst de PID-lijst hierboven. Leeg = standaard demo-auto.</div></div>`;
 }
 function scenarioSetPid(pid,v){
   const s=String(v).trim();
@@ -690,8 +672,8 @@ function btDiagDevice(name, address, rssi){
   const isOBD=isObdNaam(name);
   const dev=document.createElement('div');
   dev.setAttribute('data-key',key);
-  dev.style.cssText=`display:flex;align-items:center;gap:6px;padding:3px 7px;background:var(--bg);border:1px solid ${isOBD?'var(--gn)':'var(--bd)'};border-radius:5px;font-size:12px;`;
-  dev.innerHTML=`<div style="width:7px;height:7px;border-radius:50%;background:${isOBD?'var(--gn)':'var(--tx3)'}"></div><span style="flex:1;font-weight:${isOBD?700:400};color:${isOBD?'var(--gn)':'var(--tx2)'}">${name||'Onbekend'}</span><span style="color:var(--tx3);font-size:11px">${address||''}</span>${rssi?`<span style="color:var(--tx3);font-size:11px">${rssi}dBm</span>`:''} ${isOBD?'<span style="font-size:11px;font-weight:700;background:var(--gns);color:var(--gn);padding:1px 5px;border-radius:3px">OBD2 ✓</span>':''}`;
+  dev.className='cv-app'; if(isOBD) dev.dataset.s='goed';
+  dev.innerHTML=`<b>${name||'Onbekend'}</b><span>${address||''}</span>${rssi?`<span>${rssi}dBm</span>`:''}${isOBD?'<i>OBD2</i>':''}`;
   devEl.appendChild(dev);
   btDiag(`${isOBD?'OBD2 adapter':'Apparaat'}: ${name||address}${rssi?` (${rssi}dBm)`:''}`, isOBD?'device':'info');
 }
@@ -706,7 +688,7 @@ function clearBtLog(){
   try{ sessionStorage.removeItem('pl_btlog'); }catch(e){ /* stil: opslag kan geblokkeerd zijn */ }
   try{ localStorage.removeItem('pl_btlog'); }catch(e){ /* stil: opslag kan geblokkeerd zijn */ }
   const logEl=document.getElementById('btLog');
-  if(logEl) logEl.innerHTML='<span style="color:var(--tx3);font-style:italic">Klik Verbinden om te starten...</span>';
+  if(logEl) logEl.innerHTML='<span class="cv-leeg">Klik Verbinden om te starten...</span>';
   const row=document.getElementById('btStatusRow'); if(row) row.innerHTML='';
   const devEl=document.getElementById('btDevices'); if(devEl) devEl.innerHTML='';
   const listEl=document.getElementById('btDeviceList'); if(listEl) listEl.style.display='none';

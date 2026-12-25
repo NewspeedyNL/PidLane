@@ -316,11 +316,11 @@ const PROEVEN_B5 = [
     }
   },
 
-  // ── Telemetrie heuvelaf en de intro-tunnel (18-11-2026) ──
+  // ── Telemetrie heuvelaf en de tunnel achter het verbindscherm (18-11-2026) ──
   {
     issue: '—',
-    naam: 'Telemetrie: 20° voorover (heuvelaf) is geen verschoven telefoon, 20° zijwaarts wel; de intro-tunnel warpt bij de doorzoom',
-    waarom: 'Met de telefoon in de houder gaf heuvelaf "telefoon niet in de houder": de houdercheck telde de helling van de auto als verschuiving. De intro kreeg de tunnel van Hyperlane in plaats van een CSS-raster.',
+    naam: 'Telemetrie: 20° voorover (heuvelaf) is geen verschoven telefoon, 20° zijwaarts wel; de tunnel achter het verbindscherm valt stil',
+    waarom: 'Met de telefoon in de houder gaf heuvelaf "telefoon niet in de houder": de houdercheck telde de helling van de auto als verschuiving. De tunnel mag niet eindeloos doorrekenen; in de intro zit hij sinds 25-12-2026 niet meer.',
     proef: async function () {
       var T = window.PLTelemetrie;
       if (!T || typeof T.afwijkingBuitenHelling !== 'function') return { staat: 'FOUT', detail: 'PLTelemetrie.afwijkingBuitenHelling ontbreekt — pidlane-telemetrie.js niet bijgewerkt (herladen?)' };
@@ -329,10 +329,8 @@ const PROEVEN_B5 = [
       var dwars = T.afwijkingBuitenHelling([Math.sin(20 * R), 0, Math.cos(20 * R)], nul, voor, T.HOUDER.maxHelling);
       if (!(langs < 1)) return { staat: 'FOUT', detail: 'heuvelaf (20° voorover) telt nog als ' + langs.toFixed(1) + '° afwijking' };
       if (!(dwars > T.HOUDER.maxAfwijking)) return { staat: 'FOUT', detail: '20° zijwaarts telt niet meer als verschoven (' + dwars.toFixed(1) + '°)' };
-      if (!window.PLIntro || typeof PLIntro.tunnelStand !== 'function') return { staat: 'FOUT', detail: 'PLIntro.tunnelStand ontbreekt — pidlane-intro.js niet bijgewerkt (herladen?)' };
-      if (PLIntro.tunnelStand(2.7).W !== 1) return { staat: 'FOUT', detail: 'de intro-tunnel warpt niet bij de doorzoom' };
-      if (typeof PLIntro.deurStand !== 'function' || PLIntro.deurStand(PLIntro.DEUR_MS, false).beweegt) return { staat: 'FOUT', detail: 'de tunnel achter inloggen staat na DEUR_MS niet stil' };
-      return { staat: 'ok', detail: 'heuvelaf ' + langs.toFixed(1) + '°, zijwaarts ' + dwars.toFixed(1) + '°; tunnel warpt' };
+      if (!window.PLIntro || typeof PLIntro.deurStand !== 'function' || PLIntro.deurStand(PLIntro.DEUR_MS, false).beweegt) return { staat: 'FOUT', detail: 'de tunnel achter het verbindscherm staat na DEUR_MS niet stil' };
+      return { staat: 'ok', detail: 'heuvelaf ' + langs.toFixed(1) + '°, zijwaarts ' + dwars.toFixed(1) + '°; tunnel valt stil' };
     }
   },
 
@@ -1463,7 +1461,7 @@ const PROEVEN_B5 = [
   // ── Hyperlane-deur: intro, inloggen en verbinden in de look van Hyperlane (29-10-2026) ──
   {
     issue: 'hyperlane-deur',
-    naam: 'Intro, inlog- en verbindscherm in de Hyperlane-look: neon-tunnel (CSS) achter het glas, die na ruim een minuut stilvalt',
+    naam: 'Verbindscherm in de Hyperlane-look: neon-tunnel (CSS) achter het glas, die na ruim een minuut stilvalt',
     waarom: 'Gevraagd op 29-10: de deur van de app in dezelfde look als Hyperlane. Of de tunnel op dit toestel vloeiend loopt en of het glas (backdrop-filter) werkt, verschilt per telefoon.',
     proef: async function () {
       var laag = document.getElementById('lgWaveBg');

@@ -28,7 +28,7 @@
    ══════════════════════════════════════════════════════════════════ */
 var PL_HULP = {
 
-  gecontroleerd: { datum: '2026-12-24', app: '3.6.0' },
+  gecontroleerd: { datum: '2026-12-25', app: '3.6.0' },
 
   groepen: [
     { id: 'start', titel: 'Beginnen' },
@@ -41,8 +41,8 @@ var PL_HULP = {
 
     /* ─────────────── BEGINNEN ─────────────── */
     { id: 'wat', groep: 'start', titel: 'Wat doet PidLane?',
-      icoon: '🚗', kort: 'Je auto uitlezen met een OBD2-adapter, of zonder adapter een kenteken, foutcode of lampje opzoeken.',
-      schema: { soort: 'stroom', delen: [{ i: '🚗', t: 'Auto' }, { i: '🔌', t: 'OBD2-adapter' }, { i: '📶', t: 'Bluetooth' }, { i: '📱', t: 'PidLane' }] },
+      icoon: 'auto', kort: 'Je auto uitlezen met een OBD2-adapter, of zonder adapter een kenteken, foutcode of lampje opzoeken.',
+      schema: { soort: 'stroom', delen: [{ i: 'auto', t: 'Auto' }, { i: 'stekker', t: 'OBD2-adapter' }, { i: 'zender', t: 'Bluetooth' }, { i: 'tablet', t: 'PidLane' }] },
       tip: 'Nog geen adapter? Probeer alles met de demo. In de demo wordt niets bewaard.',
       tekst:
         '<p>PidLane leest je auto uit via een OBD2-adapter in de diagnosepoort: foutcodes, keuringsstatus en live metingen. ' +
@@ -52,7 +52,7 @@ var PL_HULP = {
       zie: ['verbinden', 'zonder'] },
 
     { id: 'navigatie', groep: 'start', titel: 'De onderbalk',
-      icoon: '🧭', kort: 'Vier tabs onderin brengen je overal.',
+      icoon: 'kompas', kort: 'Vier tabs onderin brengen je overal.',
       schema: { soort: 'balk', delen: [
         { tab: 'auto', t: 'Home', u: 'het startscherm met Check mijn auto' },
         { tab: 'live', t: 'Live', u: 'de metingen van nu' },
@@ -69,12 +69,12 @@ var PL_HULP = {
       zie: ['startscherm', 'meer'] },
 
     { id: 'startscherm', groep: 'start', titel: 'Het startscherm',
-      icoon: '🏠', kort: 'Je auto met één hoofdknop, daaronder wat er nu speelt en Snel naar. Zelf in te delen.',
+      icoon: 'home', kort: 'Je auto met één hoofdknop, daaronder wat er nu speelt en Snel naar. Zelf in te delen.',
       schema: { soort: 'tegels', delen: [
-        { i: '🔧', t: 'Er is iets mis', u: 'Klacht, lampje of geluid' },
-        { i: '🚗', t: 'Kopen of verkopen', u: 'Staat, historie en waarde' },
-        { i: '🛣️', t: 'Rit starten', u: 'Ritmonitor, zuinig, caravan' },
-        { i: '📅', t: 'Voorbereiden', u: 'Winter, lange rit, onderhoud' }] },
+        { i: 'sleutel', t: 'Er is iets mis', u: 'Klacht, lampje of geluid' },
+        { i: 'auto', t: 'Kopen of verkopen', u: 'Staat, historie en waarde' },
+        { i: 'route', t: 'Rit starten', u: 'Ritmonitor, zuinig, caravan' },
+        { i: 'kalender', t: 'Voorbereiden', u: 'Winter, lange rit, onderhoud' }] },
       tip: 'Via <b>Meer → Startscherm aanpassen</b> zet je blokken aan of uit, kies je je eigen Snel naar en de volgorde.',
       tekst:
         '<p>Bovenaan staat <b>je auto</b>: de naam, of de adapter verbonden is, en drie waarden. Zonder verbinding zijn dat open punten, de APK en wanneer de auto voor het laatst is uitgelezen; verbonden de foutcodes, de spanning en het koelwater van nu. Een streep betekent dat die waarde er (nog) niet is.</p>' +
@@ -94,13 +94,13 @@ var PL_HULP = {
       zie: ['check', 'zonder'] },
 
     { id: 'zonder', groep: 'start', titel: 'Zonder adapter',
-      icoon: '🔎', kort: 'Kenteken, lampjes en foutcodes opzoeken werkt ook zonder adapter.',
+      icoon: 'loep', kort: 'Kenteken, lampjes en foutcodes opzoeken werkt ook zonder adapter.',
       schema: { soort: 'tegels', delen: [
-        { i: '🪪', t: 'Kenteken-check', u: 'APK, verzekering, NAP, terugroepacties' },
-        { i: '🤔', t: 'Er is iets mis', u: 'wat het waarschijnlijk is' },
-        { i: '💡', t: 'Lampje brandt?', u: 'mag je doorrijden?' },
-        { i: '🔢', t: 'Foutcode opzoeken', u: 'bijvoorbeeld P0301' },
-        { i: '🎮', t: 'Simuleer verbinding', u: 'proberen, niets bewaard' }] },
+        { i: 'kaartje', t: 'Kenteken-check', u: 'APK, verzekering, NAP, terugroepacties' },
+        { i: 'loep', t: 'Er is iets mis', u: 'wat het waarschijnlijk is' },
+        { i: 'lampje', t: 'Lampje brandt?', u: 'mag je doorrijden?' },
+        { i: 'boek', t: 'Foutcode opzoeken', u: 'bijvoorbeeld P0301' },
+        { i: 'start', t: 'Simuleer verbinding', u: 'proberen, niets bewaard' }] },
       tekst:
         '<p>Zonder adapter staan onder <b>Verbind adapter</b> op het startscherm Kenteken-check, Foutcode opzoeken en Probeer demo; Er is iets mis en Lampje brandt? kies je onder Snel naar. In het venster Zonder adapter staat alles bij elkaar:</p>' +
         '<ul>' +
@@ -119,10 +119,10 @@ var PL_HULP = {
       zie: ['wat', 'verbinden'] },
 
     { id: 'winter', groep: 'start', titel: 'De winterkaart',
-      icoon: '❄️', kort: 'Van oktober tot en met maart: het weer voor je plaats en hoogstens één advies.',
+      icoon: 'sneeuw', kort: 'Van oktober tot en met maart: het weer voor je plaats en hoogstens één advies.',
       tekst:
         '<p>Van oktober tot en met maart staat op het startscherm onder <b>Voor jou nu</b> een kaart voor de winter. De eerste keer vraagt hij je <b>profiel aan te passen voor de winterperiode</b>. Met <b>Later</b> komt die vraag dit seizoen niet meer terug.</p>' +
-        '<p>Daarna zie je het weer van vandaag, morgen en overmorgen voor je plaats, en hoogstens één advies. Onder het weer staat hoe laat de verwachting is opgehaald; met <b>↻ Verversen</b> haal je hem meteen opnieuw. Met ✕ tik je een advies weg; een advies over het weer komt na een week terug als het dan nog geldt.</p>' +
+        '<p>Daarna zie je het weer van vandaag, morgen en overmorgen voor je plaats, en hoogstens één advies. Onder het weer staat hoe laat de verwachting is opgehaald; met <b>Verversen</b> haal je hem meteen opnieuw. Met ✕ tik je een advies weg; een advies over het weer komt na een week terug als het dan nog geldt.</p>' +
         '<p>In het <b>winterprofiel</b> zet je:</p>' +
         '<ul>' +
         '<li><b>Plaats voor het weer</b> — een stad uit de lijst, de dichtstbijzijnde. Niet je adres: je telefoon geeft geen locatie door.</li>' +
@@ -134,20 +134,20 @@ var PL_HULP = {
       zie: ['startscherm', 'privacy'] },
 
     { id: 'verbinden', groep: 'start', titel: 'Verbinden met de auto',
-      icoon: '🔌', kort: 'Adapter erin, contact aan, Bluetooth aan. PidLane doet de rest.',
+      icoon: 'stekker', kort: 'Adapter erin, contact aan, Bluetooth aan. PidLane doet de rest.',
       stappen: [
-        { i: '🔌', t: 'Steek de adapter in de OBD-poort', u: 'meestal onder het dashboard, aan de bestuurderskant' },
-        { i: '🔑', t: 'Zet het contact aan' },
-        { i: '📶', t: 'Zet Bluetooth aan op je telefoon' },
-        { i: '⚡', t: 'Tik op <b>⚡ Plug in. Let\'s go.</b>' },
-        { i: '⏱️', t: 'PidLane zoekt de adapter en de auto', u: 'daarna zie je de sensoren van jouw auto' }],
+        { i: 'stekker', t: 'Steek de adapter in de OBD-poort', u: 'meestal onder het dashboard, aan de bestuurderskant' },
+        { i: 'sleuteltje', t: 'Zet het contact aan' },
+        { i: 'zender', t: 'Zet Bluetooth aan op je telefoon' },
+        { i: 'laden', t: 'Tik op <b>Plug in. Let\'s go.</b>' },
+        { i: 'klok', t: 'PidLane zoekt de adapter en de auto', u: 'daarna zie je de sensoren van jouw auto' }],
       tip: 'Al eens verbonden met deze adapter en auto? Dan stelt PidLane geen vragen meer.',
       tekst:
         '<ol>' +
         '<li>Steek de adapter in de OBD-poort. Die zit meestal onder het dashboard aan de bestuurderskant.</li>' +
         '<li>Zet het contact aan.</li>' +
         '<li>Zet Bluetooth aan op je telefoon.</li>' +
-        '<li>Tik op <b>⚡ Plug in. Let\'s go.</b> De eerste keer legt PidLane eerst uit waarvoor Bluetooth nodig is.</li>' +
+        '<li>Tik op <b>Plug in. Let\'s go.</b> De eerste keer legt PidLane eerst uit waarvoor Bluetooth nodig is.</li>' +
         '<li>PidLane zoekt de adapter en daarna de auto. Bij <b>Verbinding inmeten…</b> meet hij hoe snel jouw auto antwoordt; dat duurt meestal minder dan een seconde. Een nieuwe adapter wordt daarna één keer gekeurd (<b>Adapter keuren…</b>, een paar seconden): kan hij alleen de motor lezen, of ook losse stuurapparaten? Bandenspanning, ABS en airbag lukken niet met elke goedkope adapter; live meten en motorfoutcodes meestal wel. De uitslag staat bij een tik op de OBD-chip onder <b>Wat deze adapter kan</b>. Na afloop zie je de sensoren van jouw auto.</li>' +
         '</ol>' +
         '<p><b>Verbinden zonder vensters.</b> Na het inloggen kom je in het hoofdmenu; de app werkt ook zonder auto. Verbinden stelt geen vragen: bovenin staat een strook met vijf regels, <b>Adapter</b>, <b>Protocol</b>, <b>Auto</b>, <b>Klaarzetten</b> en <b>Foutcodes</b>, die elk een vinkje krijgen. Zolang het verbinden loopt, dekt de strook de app eronder af; met <b>Stoppen</b> breek je het af en werk je verder zonder adapter. Staat alles goed, dan verdwijnt hij vanzelf. ' +
@@ -155,15 +155,15 @@ var PL_HULP = {
         '<p>Open je de app met een adapter die al eens verbond, dan telt de strook vijf seconden af: <b>Verbinden met je auto</b>, met <b>Nu verbinden</b> en <b>Annuleren</b>. Dat aftellen begint pas als je bent ingelogd, en ook als de verbinding wegviel terwijl de app op de achtergrond stond. Antwoordt de adapter niet, druk dan op de pair-knop van de adapter en tik op <b>Opnieuw</b>.</p>' +
         '<p>Zet je <b>Check na verbinden</b> aan (Meer → Mijn voorkeuren), dan opent <a data-hulp="check">Check mijn auto</a> na het verbinden vanzelf, <b>één keer per auto per dag</b>. ' +
         'Vindt hij niets, dan gaat de app na 5 seconden door naar Live; tik in het venster of op <b>Blijf hier</b> om te blijven. Tik je zelf op <b>Check mijn auto</b> en is alles in orde, dan ga je na 5 seconden vanzelf terug naar het hoofdscherm.</p>' +
-        '<p><b>Instappen, starten, klaar.</b> Opent de app nadat de motor een kwartier of langer uit stond, dan verbindt hij vanzelf met je adapter, zonder vragen: niet het kenteken van de vorige keer (dit kan een andere auto zijn), maar het kenteken dat bij het chassisnummer hoort. Kent hij de auto nog niet, dan vraagt hij het kenteken pas na de check, als je stilstaat. Is de auto er nog niet klaar voor, dan zoekt hij een minuut lang zelf opnieuw. Met <b>🚗 Open als de auto start</b> (Meer → Mijn voorkeuren) opent de app ook vanzelf: koppel daar één keer de handsfree van je auto, of een BLE-adapter.</p>' +
+        '<p><b>Instappen, starten, klaar.</b> Opent de app nadat de motor een kwartier of langer uit stond, dan verbindt hij vanzelf met je adapter, zonder vragen: niet het kenteken van de vorige keer (dit kan een andere auto zijn), maar het kenteken dat bij het chassisnummer hoort. Kent hij de auto nog niet, dan vraagt hij het kenteken pas na de check, als je stilstaat. Is de auto er nog niet klaar voor, dan zoekt hij een minuut lang zelf opnieuw. Met <b>Open als de auto start</b> (Meer → Mijn voorkeuren) opent de app ook vanzelf: koppel daar één keer de handsfree van je auto, of een BLE-adapter.</p>' +
         '<p>In hetzelfde scherm: <b>Simuleer verbinding</b> (demo), <b>Zonder adapter</b> en, als regel eronder, ' +
         '<b>Meekijken met een sessie</b> voor de expert die op afstand meekijkt. Zie <a data-hulp="delen">Delen en meekijken</a>.</p>',
       zie: ['verbinden-mislukt', 'status'] },
 
     { id: 'inrichten', groep: 'start', titel: 'De setup-wizard',
-      icoon: '🧭', kort: 'Eén keer per auto: de app leert je auto kennen en zet alles klaar.',
+      icoon: 'kompas', kort: 'Eén keer per auto: de app leert je auto kennen en zet alles klaar.',
       tekst:
-        '<p>Verbind je voor het eerst met een auto, dan staat de standaardset sensoren meteen aan en kun je rijden. In de strook bovenin staat dan <b>Inrichten</b> of <b>Niet nu</b>; later kan het altijd via <b>Meer → 🧭 Setup-wizard</b>.</p>' +
+        '<p>Verbind je voor het eerst met een auto, dan staat de standaardset sensoren meteen aan en kun je rijden. In de strook bovenin staat dan <b>Inrichten</b> of <b>Niet nu</b>; later kan het altijd via <b>Meer → Setup-wizard</b>.</p>' +
         '<p>Inrichten loopt deze stappen af, eerst wat de adapter nodig heeft en daarna de vragen:</p>' +
         '<ul>' +
         '<li>🔒 <b>Toestemming</b> — het akkoord voor <b>Mijn voertuigen</b>, als je dat nog niet gaf.</li>' +
@@ -174,112 +174,112 @@ var PL_HULP = {
         '<li>🧾 <b>Bijhouden</b> — onderhoud, tankbeurten en conditie, met je laatste beurt en of de tank nu vol is. Daarna kun je het onderhoudsschema van je model opvragen; dat kost tegoed.</li>' +
         '<li>📷 <b>Foto</b> — een foto van je auto. Die blijft op je telefoon.</li>' +
         '</ul>' +
-        '<p>Elke stap kun je overslaan. Sluit je de wizard halverwege, dan gaat hij later verder waar je bleef: via <b>Meer → 🧭 Setup-wizard</b>, in <b>Mijn voorkeuren</b>, of bij je auto in <b>Mijn voertuigen</b> met <b>🧭 Opnieuw inrichten</b>.</p>' +
+        '<p>Elke stap kun je overslaan. Sluit je de wizard halverwege, dan gaat hij later verder waar je bleef: via <b>Meer → Setup-wizard</b>, in <b>Mijn voorkeuren</b>, of bij je auto in <b>Mijn voertuigen</b> met <b>Opnieuw inrichten</b>.</p>' +
         '<p><b>De leerrit.</b> Bij je volgende rit leert de app je auto rijdend kennen: de versnellingen, de normale temperaturen en de laadspanning. Na een paar minuten rijden zie je een melding.</p>',
       zie: ['verbinden', 'meer'] },
 
     { id: 'verbinden-mislukt', groep: 'start', titel: 'Verbinden lukt niet',
-      icoon: '🛟', kort: 'Loop deze vier punten na, in deze volgorde.',
+      icoon: 'koffer', kort: 'Loop deze vier punten na, in deze volgorde.',
       stappen: [
-        { i: '📶', t: 'Bluetooth aan, contact aan?', u: 'brandt er een lampje op de adapter?' },
-        { i: '📱', t: 'Sluit andere apps die de adapter gebruiken' },
-        { i: '🔁', t: 'Adapter tien seconden los, dan terug' },
-        { i: '⚡', t: 'Opnieuw met <b>⚡ Plug in. Let\'s go.</b>' }],
-      let: 'Zegt het scherm <b>Adapter reageert niet</b>? Zet de adapter op pair en tik op <b>🔌 Opnieuw verbinden</b>. Een protocol kiezen helpt dan niet.',
+        { i: 'zender', t: 'Bluetooth aan, contact aan?', u: 'brandt er een lampje op de adapter?' },
+        { i: 'tablet', t: 'Sluit andere apps die de adapter gebruiken' },
+        { i: 'ververs', t: 'Adapter tien seconden los, dan terug' },
+        { i: 'laden', t: 'Opnieuw met <b>Plug in. Let\'s go.</b>' }],
+      let: 'Zegt het scherm <b>Adapter reageert niet</b>? Zet de adapter op pair en tik op <b>Opnieuw verbinden</b>. Een protocol kiezen helpt dan niet.',
       tekst:
         '<ul>' +
         '<li>Staat Bluetooth aan? Staat het contact aan? Brandt er een lampje op de adapter?</li>' +
         '<li>Gebruikt een andere app de adapter? Sluit die eerst.</li>' +
         '<li>Trek de adapter even los, wacht tien seconden en steek hem terug.</li>' +
-        '<li>Probeer opnieuw met <b>⚡ Plug in. Let\'s go.</b></li>' +
+        '<li>Probeer opnieuw met <b>Plug in. Let\'s go.</b></li>' +
         '</ul>' +
         '<p>Zegt het verbindscherm <b>Adapter reageert niet</b>, dan is de verbinding er wel maar antwoordt de adapter niet. Meestal staat hij niet op pair of nog half uit. ' +
-        'Zet hem aan of op pair en tik op <b>🔌 Opnieuw verbinden</b>. Een protocol kiezen helpt dan niet.</p>' +
+        'Zet hem aan of op pair en tik op <b>Opnieuw verbinden</b>. Een protocol kiezen helpt dan niet.</p>' +
         '<p>Lukt het nog steeds niet? <button type="button" data-hulp-doe="bug">🐞 Meld een bug</button> — ' +
         'de melding neemt je toestel, appversie en de laatste foutmeldingen van de verbinding vanzelf mee.</p>',
       zie: ['verbinden', 'contact'] },
 
     /* ─────────────── GEBRUIKEN ─────────────── */
     { id: 'check', groep: 'gebruik', titel: 'Check mijn auto',
-      icoon: '🚦', kort: 'Foutcodes en keuringsstatus in ongeveer 30 seconden, samengevat in één stoplicht.',
+      icoon: 'motor', kort: 'Foutcodes en keuringsstatus in ongeveer 30 seconden, samengevat in één stoplicht.',
       schema: { soort: 'legenda', delen: [
-        { kleur: ['rood', 'oranje'], t: 'Rood of oranje', u: '<b>🔧 Oorzaak laten zoeken</b> start het volledige onderzoek' },
-        { kleur: 'groen', t: 'Groen', u: '<b>🧭 Toch grondig onderzoeken</b> als brede controle' }] },
-      let: 'Bewaar de codes eerst met <b>💾 Bewaren</b>: na wissen zijn ze weg. Wissen kan alleen na een verse uitlezing, met contact aan, motor uit en de auto stil.',
+        { kleur: ['rood', 'oranje'], t: 'Rood of oranje', u: '<b>Oorzaak laten zoeken</b> start het volledige onderzoek' },
+        { kleur: 'groen', t: 'Groen', u: '<b>Toch grondig onderzoeken</b> als brede controle' }] },
+      let: 'Bewaar de codes eerst met <b>Bewaren</b>: na wissen zijn ze weg. Wissen kan alleen na een verse uitlezing, met contact aan, motor uit en de auto stil.',
       tekst:
         '<p>Leest de foutcodes en de keuringsstatus uit en zet de uitkomst in één stoplicht. Daaronder staan de codes en drie vervolgstappen:</p>' +
         '<ul>' +
-        '<li><b>🔧 Oorzaak laten zoeken</b> — bij rood of oranje: start het <a data-hulp="onderzoek">volledige onderzoek</a>, met deze uitlezing als eerste stap</li>' +
-        '<li><b>🧭 Toch grondig onderzoeken</b> — bij groen: hetzelfde onderzoek zonder klacht, als brede controle</li>' +
-        '<li><b>🔩 Welk onderdeel?</b></li>' +
-        '<li><b>🩺 Grondiger laten kijken</b></li>' +
+        '<li><b>Oorzaak laten zoeken</b> — bij rood of oranje: start het <a data-hulp="onderzoek">volledige onderzoek</a>, met deze uitlezing als eerste stap</li>' +
+        '<li><b>Toch grondig onderzoeken</b> — bij groen: hetzelfde onderzoek zonder klacht, als brede controle</li>' +
+        '<li><b>Welk onderdeel?</b></li>' +
+        '<li><b>Grondiger laten kijken</b></li>' +
         '</ul>' +
-        '<p><b>💾 Bewaren</b> legt de uitlezing vast.</p>' +
-        '<p>Wijst een code naar een onderdeel, dan staat eronder de knop <b>Wat betekent dit en wat kost het?</b> (onder <b>🔩 Welk onderdeel?</b> staat dezelfde knop bij elke verdachte). ' +
+        '<p><b>Bewaren</b> legt de uitlezing vast.</p>' +
+        '<p>Wijst een code naar een onderdeel, dan staat eronder de knop <b>Wat betekent dit en wat kost het?</b> (onder <b>Welk onderdeel?</b> staat dezelfde knop bij elke verdachte). ' +
         'Je ziet wat het onderdeel doet, waar het zit, wat er gebeurt als je het laat zitten, of je nog kunt doorrijden en een prijsindicatie: onderdeel plus werkuren. Vaak staat er een goedkopere route bij die eerst geprobeerd kan worden. ' +
         'Onder <b>Rekenen met</b> kies je het uurtarief: een universele garage, een dealer of het tarief van je eigen garage. Die keuze geldt overal in de app, ook in de rapporten. ' +
-        'Met <b>📤 Deel met je garage</b> stuur je de kaart als tekst door; je kenteken en chassisnummer gaan niet mee. Het is een indicatie, geen offerte: de garage stelt de prijs vast. Merkcodes en hybridecodes krijgen geen bedrag.</p>' +
-        '<p><b>🧩 Alle stuurapparaten</b> vraagt de foutcodes van ABS, airbag, versnellingsbak, instrumentenpaneel en carrosserie één voor één op. De gewone uitlezing hoort alleen motor en bak. ' +
-        'Geeft een stuurapparaat geen antwoord, dan staat het er niet bij: dat betekent dat het op deze auto een ander adres heeft, niet dat er geen codes zijn. Alleen bij auto\'s met CAN (vrijwel alles vanaf 2008). De uitkomst staat daarna in <b>Rapporten</b>, en <b>💾 Bewaren</b> neemt hem mee.</p>' +
-        '<p>Blijft een zelftest lang na het wissen op <b>niet klaar</b> staan, of meldt de auto een code die bij een verkeerde instelling hoort, dan staat bij de keuringsstatus <b>🧩 Mogelijk software, geen kapot onderdeel</b>. Hetzelfde blok staat ook onder <b>🔩 Welk onderdeel?</b>. ' +
+        'Met <b>Deel met je garage</b> stuur je de kaart als tekst door; je kenteken en chassisnummer gaan niet mee. Het is een indicatie, geen offerte: de garage stelt de prijs vast. Merkcodes en hybridecodes krijgen geen bedrag.</p>' +
+        '<p><b>Alle stuurapparaten</b> vraagt de foutcodes van ABS, airbag, versnellingsbak, instrumentenpaneel en carrosserie één voor één op. De gewone uitlezing hoort alleen motor en bak. ' +
+        'Geeft een stuurapparaat geen antwoord, dan staat het er niet bij: dat betekent dat het op deze auto een ander adres heeft, niet dat er geen codes zijn. Alleen bij auto\'s met CAN (vrijwel alles vanaf 2008). De uitkomst staat daarna in <b>Rapporten</b>, en <b>Bewaren</b> neemt hem mee.</p>' +
+        '<p>Blijft een zelftest lang na het wissen op <b>niet klaar</b> staan, of meldt de auto een code die bij een verkeerde instelling hoort, dan staat bij de keuringsstatus <b>Mogelijk software, geen kapot onderdeel</b>. Hetzelfde blok staat ook onder <b>Welk onderdeel?</b>. ' +
         'Dat betekent: een onderdeel is vervangen of weggehaald zonder dat de motorcomputer het weet. Vond de tellerstandcontrole in de stuurapparaten twee verschillende chassisnummers, dan telt dat ook als aanwijzing. PidLane past daar niets aan; het zegt wat er ingeleerd moet worden en met welke software dat bij dit merk kan.</p>' +
         '<p><b>Foutcodes wissen</b> kan alleen als de voorwaarden kloppen: een verse uitlezing, contact aan, motor uit en de auto staat stil. ' +
         'Niet op afstand. Klopt er iets niet, dan zegt het venster wat. Bewaar de codes eerst: na wissen zijn ze weg.</p>',
       zie: ['startscherm', 'rapporten', 'onderzoek'] },
 
     { id: 'onderzoek', groep: 'gebruik', titel: 'Volledig onderzoek',
-      icoon: '🔬', kort: 'Vertel wat je merkt; de app kiest hoe hij meet en zoekt de oorzaak.',
+      icoon: 'microscoop', kort: 'Vertel wat je merkt; de app kiest hoe hij meet en zoekt de oorzaak.',
       tekst:
         '<p>Bij <b>Er is iets mis</b> kies je eerst <b>wat je merkt</b>: tik de tegels aan die passen (meer mag), of beschrijf het zelf — de app herkent wat je typt en neemt het mee. Heb je al een <b>foutcode</b> van de garage of een andere app, vul die dan in: hij telt als aanwijzing, de uitlezing van de auto beslist. Daarna kies je <b>wanneer</b> het speelt; daaruit volgt hoe de app meet. Met <b>Ik merk niets bijzonders</b> krijg je een algemene check.</p>' +
         '<p>Bij <b>Er is iets mis</b> staat bovenaan het plan <b>🧭 Volledig onderzoek</b>. Het werkt zoals een monteur: het stelt verdenkingen op uit je klacht, ' +
         'en kiest steeds de stap die er de meeste tegelijk kan bevestigen of uitsluiten. Tik bij het begin ook aan <b>wanneer het speelt</b> — koud, stationair, bij optrekken, bij regen: dat scheidt oorzaken die bij dezelfde klacht horen.</p>' +
         '<p>De eerste stap is de <b>snelle scan</b>: foutcodes, het <b>freeze frame</b> (de motor op het moment van de fout), het <b>bijstuurgeheugen</b> per cilinderbank, de tellers sinds de codes gewist zijn, en de trims uit je laatste rit of datalog. ' +
         'Wat daaruit blijkt staat onder <b>Wat de auto al wist</b> — bijvoorbeeld dat de codes kort geleden gewist zijn, of dat er een code aankomt die nog geen lampje geeft.</p>' +
-        '<p>Merk je niets maar wil je het zeker weten? Kies bij <b>Er is iets mis</b> voor <b>Ik merk niets bijzonders</b>: bovenaan het plan staat dan <b>🚦 Brede controle van de hele auto</b> (stilstaand en rijdend), met het onderzoek eronder. Of tik bij een groene <a data-hulp="check">Check mijn auto</a> op <b>🧭 Toch grondig onderzoeken</b>. ' +
+        '<p>Merk je niets maar wil je het zeker weten? Kies bij <b>Er is iets mis</b> voor <b>Ik merk niets bijzonders</b>: bovenaan het plan staat dan <b>🚦 Brede controle van de hele auto</b> (stilstaand en rijdend), met het onderzoek eronder. Of tik bij een groene <a data-hulp="check">Check mijn auto</a> op <b>Toch grondig onderzoeken</b>. ' +
         'Het onderzoek begint dan met een brede ronde: valse lucht, luchtmassameter, lambda en katalysator, thermostaat, accu en laden, en ontsteking. Bij een diesel komen het roetfilter, de EGR-klep en software erbij.</p>' +
         '<p>Kent de app het merk van je auto, dan toetst het onderzoek ook wat bij dat merk bekend is — een kettingspanner, een DSG, een roetfilter. ' +
         'Die verdenkingen staan erbij met <b>bekend bij dit merk</b> en komen eerder aan de beurt, maar zijn geen bewijs: alleen een meting, foutcode of antwoord telt. ' +
         'Bij een klacht doet alleen mee wat bij die klacht past. Wat de diagnosepoort niet kan zien, zoals roest of luchtvering, staat in het rapport onder <b>zelf nakijken</b>.</p>' +
         '<ul>' +
         '<li><b>Meten</b> — soms met een opdracht erbij, zoals gas geven tot 2500 tpm. Je ziet de sensoren live meelopen.</li>' +
-        '<li><b>Zelftests</b> — de motorcomputer telt per cilinder hoe vaak hij overslaat, en meet katalysator en sondes tegen zijn eigen grens. Een cilinder die vaker overslaat dan de rest zie je zo vóór er een foutcode is. Niet elke auto levert dit; dan slaat het onderzoek de stap over. Onder de conclusie staan alle zelftests onder <b>🔬 Alle zelftests (mode 06)</b>.</li>' +
+        '<li><b>Zelftests</b> — de motorcomputer telt per cilinder hoe vaak hij overslaat, en meet katalysator en sondes tegen zijn eigen grens. Een cilinder die vaker overslaat dan de rest zie je zo vóór er een foutcode is. Niet elke auto levert dit; dan slaat het onderzoek de stap over. Onder de conclusie staan alle zelftests onder <b>Alle zelftests (mode 06)</b>.</li>' +
         '<li><b>Vragen</b> — wat geen sensor ziet, zoals de kleur van de rook.</li>' +
         '<li><b>Een andere richting</b> — wijst een foutcode of meting ergens anders naar, dan komt die verdenking erbij.</li>' +
         '</ul>' +
         '<p>Je ziet steeds de stap waar het onderzoek mee bezig is, en aan het eind de conclusie: wat bevestigd is, wat uitgesloten is en wat er nog openstaat.</p>' +
         '<p>Daaronder staat het <b>oorzakenbord</b>: elke verdenking met een balk, het aantal aanwijzingen ervoor (▲) en ertegen (▼), en het zwaarste bewijs met de gemeten waarde. Tik voor al het bewijs. Bij elke stap staat welke oorzaken hij <b>scheidt</b>; het plan van aanpak staat eronder als tijdlijn. ' +
         'Alleen in de <a data-hulp="garagemodus">garagemodus</a> komt de laaddrukproef, die tijdens het rijden vol optrekken vraagt.</p>' +
-        '<p><b>💾 Bewaren</b> legt het hele verloop vast; ' +
-        '<b>🤖 Tweede mening</b> laat de AI-uitleg ernaar kijken.</p>' +
+        '<p><b>Bewaren</b> legt het hele verloop vast; ' +
+        '<b>Tweede mening</b> laat de AI-uitleg ernaar kijken.</p>' +
         '<p>Het onderzoek wijst aan, het vervangt geen monteur: laat een bevinding bevestigen voordat je onderdelen koopt.</p>',
       zie: ['check'] },
 
     { id: 'verzamelen', groep: 'gebruik', titel: 'Data verzamelen vóór een analyse',
-      icoon: '📡', kort: 'Eerst genoeg metingen, dan pas een oordeel van de AI.',
+      icoon: 'radar', kort: 'Eerst genoeg metingen, dan pas een oordeel van de AI.',
       tekst:
         '<p>Elke analyse die de AI om een oordeel vraagt, begint met hetzelfde scherm: <b>📡 Data verzamelen</b>. Dat geldt voor de AI-monteur, het AI-rapport, de brede controle, de verbruiksanalyse, onderhoud, de EV-check, de lange-rit-check en de diepe storingsanalyse. ' +
         'Je ziet per sensor de waarde binnenkomen; een ✓ betekent dat er genoeg metingen van zijn. Een waarde die nu al opvalt, krijgt meteen een kleur.</p>' +
-        '<p>Is er genoeg gemeten, dan staat er <b>✓ Data verzameld</b> met bovenaan wat er opviel: rood is over de alarmgrens, oranje over de waarschuwingsgrens of buiten het gebruikelijke bereik. ' +
+        '<p>Is er genoeg gemeten, dan staat er <b>Data verzameld</b> met bovenaan wat er opviel: rood is over de alarmgrens, oranje over de waarschuwingsgrens of buiten het gebruikelijke bereik. ' +
         'Daarbij staat het laagste en hoogste wat er gemeten is, en hoe vaak het buiten de grens kwam. Opvallend is nog geen defect: of het in deze toestand van de motor normaal is, weegt de AI.</p>' +
         '<p>Bovenaan staat <b>Samenhang</b>. Daar leest PidLane de meting zoals een monteur: eerst in welke toestand de motor was (koud of warm, stationair, rijdend, vollast), en dan alleen de controles die in díé toestand iets zeggen. ' +
         'De brandstoftrims bijvoorbeeld alleen bij een warme motor, en de laadspanning alleen stationair, want bij optrekken zakt die op veel auto\'s normaal even weg. ' +
         'Het zijn dezelfde controles als in het <a data-hulp="onderzoek">volledig onderzoek</a>. Je ziet een aanwijzing met zijn bewijs (▲ ervoor, ▼ ertegen), wat de meting tegenspreekt, en wat in deze meting niet te beoordelen was en waarom.</p>' +
         '<ul>' +
-        '<li><b>🤖 Laat de AI dit onderzoeken</b> — pas hier gaat er iets naar de AI, met precies wat je op het scherm zag. Dit kost tokens.</li>' +
-        '<li><b>⏳ Langer meten</b> — meet nog een halve minuut door.</li>' +
+        '<li><b>Laat de AI dit onderzoeken</b> — pas hier gaat er iets naar de AI, met precies wat je op het scherm zag. Dit kost tokens.</li>' +
+        '<li><b>Langer meten</b> — meet nog een halve minuut door.</li>' +
         '<li><b>Sluiten zonder AI</b> — je hebt de meting gezien en er gaat niets weg.</li>' +
         '</ul>' +
         '<p>Wil je niet wachten, tik dan tijdens het meten op <b>Nu bekijken met wat er is</b>. Het rapport zegt dan zelf dat het op een kortere meting rust. ' +
         'Vraagt een analyse om rijden, dan staat er <b>🚗 Rijtest starten</b>; na de rit komt de analyse vanzelf terug.</p>' +
-        '<p><b>Na een rit</b> (een rijtest, de ritanalyse of een caravanrit) komt de uitslag uit die rit, en is er een kwartier lang geen nieuwe meting nodig. Wil je toch vers meten, tik dan op <b>📡 Opnieuw meten</b>. ' +
+        '<p><b>Na een rit</b> (een rijtest, de ritanalyse of een caravanrit) komt de uitslag uit die rit, en is er een kwartier lang geen nieuwe meting nodig. Wil je toch vers meten, tik dan op <b>Opnieuw meten</b>. ' +
         'Heb je net een analyse gedaan, dan toont de volgende meteen de uitslag, tenzij hij meer sensoren nodig heeft. ' +
         'Bij de datalog, de ritanalyse, de caravan en de klimaatcheck is de eigen meting de bron: je ziet de uitslag daarvan, en daarna de vraag aan de AI. Zeg je nee, dan krijg je bij caravan en klimaat het rapport zonder AI-deel.</p>',
       zie: ['onderzoek', 'account'] },
 
     { id: 'accutest', groep: 'gebruik', titel: 'Accu en laadsysteem',
-      icoon: '🔋', kort: 'Live laaddata, accutest, trend per start en wintervoorspelling. Een melding pas bij twee bewijzen.',
+      icoon: 'accu', kort: 'Live laaddata, accutest, trend per start en wintervoorspelling. Een melding pas bij twee bewijzen.',
       tekst:
-        '<p>Je opent de pagina met <b>🔋 Accutest</b> bij je actieve voertuig in Mijn voertuigen, door in Slim visueel op het <b>accu-lampje</b> rechtsboven te tikken, of met de kaart <b>Accu en laadsysteem</b> onder Voorbereiden. Er zijn vijf tabs:</p>' +
+        '<p>Je opent de pagina met <b>Accutest</b> bij je actieve voertuig in Mijn voertuigen, door in Slim visueel op het <b>accu-lampje</b> rechtsboven te tikken, of met de kaart <b>Accu en laadsysteem</b> onder Voorbereiden. Er zijn vijf tabs:</p>' +
         '<ul>' +
         '<li><b>Live</b> — de accuspanning met de <b>gevraagde laadspanning</b> ernaast, de regelafwijking, en tegels voor de sensoren die het laden slim maken: gevraagde laadspanning, laadtoestand van de 12V-accu, accustroom, accutemperatuur en acculeeftijd. Ontbreekt er een, dan zoekt de pagina hem zelf in de bibliotheek van je voertuig, test hem één keer en zet hem <b>tijdelijk</b> aan zolang de pagina open is (zie <b>Meetvoorbereiding</b>). Bewaren doe je met <b>Sensoren instellen</b>.</li>' +
         '<li><b>Test</b> — vier stappen: hoe lang de auto stilstond (een rustmeting telt pas na 2 uur), de rustspanning, de spanning tijdens het <b>starten</b> met de curve erbij, en een <b>belastingproef</b> van 60 seconden met grootlicht, achterruitverwarming en blower vol aan.</li>' +
@@ -292,13 +292,13 @@ var PL_HULP = {
       zie: ['winter', 'check'] },
 
     { id: 'status', groep: 'gebruik', titel: 'De statusknop bovenin',
-      icoon: '🟢', kort: 'Eén stip rechtsboven: de ernstigste kleur van auto-dossier, adapter, AI en de diensten samen.',
+      icoon: 'stoplicht', kort: 'Eén stip rechtsboven: de ernstigste kleur van auto-dossier, adapter, AI en de diensten samen.',
       schema: { soort: 'tegels', delen: [
-        { i: '🗂️', t: 'Auto-dossier', u: 'wat PidLane over de auto weet' },
-        { i: '🔌', t: 'Adapter (OBD)', u: 'hoe de verbinding het doet' },
-        { i: '🤖', t: 'AI-uitleg', u: 'of de AI bereikbaar is, en wat tokens zijn' },
-        { i: '🌐', t: 'Diensten', u: 'storing bij het RDW, de AI of onze server' },
-        { i: '⚙️', t: 'Achtergrond', u: 'wat er op de achtergrond loopt' }] },
+        { i: 'map', t: 'Auto-dossier', u: 'wat PidLane over de auto weet' },
+        { i: 'stekker', t: 'Adapter (OBD)', u: 'hoe de verbinding het doet' },
+        { i: 'chip', t: 'AI-uitleg', u: 'of de AI bereikbaar is, en wat tokens zijn' },
+        { i: 'zender', t: 'Diensten', u: 'storing bij het RDW, de AI of onze server' },
+        { i: 'tandwiel', t: 'Achtergrond', u: 'wat er op de achtergrond loopt' }] },
       tekst:
         '<p>Rechtsboven staat één knop met een gekleurde stip en de naam van de auto, of <b>Niet verbonden</b>. ' +
         'De kleur is de ernstigste van auto-dossier, adapter, AI en de diensten samen.</p>' +
@@ -309,12 +309,12 @@ var PL_HULP = {
       zie: ['verbinden'] },
 
     { id: 'live', groep: 'gebruik', titel: 'Live',
-      icoon: '📈', kort: 'De metingen van nu. Kies bovenaan hoe je kijkt.',
+      icoon: 'grafiek', kort: 'De metingen van nu. Kies bovenaan hoe je kijkt.',
       schema: { soort: 'tegels', delen: [
-        { i: '📋', t: 'Overzicht', u: 'alle sensoren per categorie' },
-        { i: '✨', t: 'Slim', u: 'de standaard: een rondgang langs de categorieën' },
-        { i: '⏲️', t: 'Visueel', u: 'één vaste meter' },
-        { i: '📉', t: 'Grafiek', u: 'tot drie sensoren in de tijd' }] },
+        { i: 'lijst', t: 'Overzicht', u: 'alle sensoren per categorie' },
+        { i: 'ster', t: 'Slim', u: 'de standaard: een rondgang langs de categorieën' },
+        { i: 'klok', t: 'Visueel', u: 'één vaste meter' },
+        { i: 'grafiek', t: 'Grafiek', u: 'tot drie sensoren in de tijd' }] },
       tip: 'Een dubbeltik op een tegel verbergt hem. Hij wordt wel gewoon gemeten.',
       tekst:
         '<p><b>Live</b> in de onderbalk toont de metingen van de auto op dit moment. Bovenaan kies je hoe je kijkt: Overzicht, Slim, Visueel of <b>Grafiek</b>. ' +
@@ -352,24 +352,24 @@ var PL_HULP = {
       zie: ['opnemen', 'delen'] },
 
     { id: 'opnemen', groep: 'gebruik', titel: 'Opnemen',
-      icoon: '⏺️', kort: 'Leg vast wat de auto doet terwijl het probleem gebeurt.',
+      icoon: 'opname', kort: 'Leg vast wat de auto doet terwijl het probleem gebeurt.',
       stappen: [
-        { i: '🎛️', t: 'Tik op <b>⏺ Opnemen</b> en kies de sensoren' },
-        { i: '●', t: 'Tik op <b>● Start opname</b>' },
-        { i: '🛣️', t: 'Rijd en laat het probleem gebeuren' },
-        { i: '⏹️', t: 'Stop de opname' }],
+        { i: 'schuif', t: 'Tik op <b>⏺ Opnemen</b> en kies de sensoren' },
+        { i: 'opname', t: 'Tik op <b>Start opname</b>' },
+        { i: 'route', t: 'Rijd en laat het probleem gebeuren' },
+        { i: 'stop', t: 'Stop de opname' }],
       tekst:
-        '<p><b>⏺ Opnemen</b> opent de recorder. Kies de sensoren, tik op <b>● Start opname</b>, rijd en laat het probleem gebeuren. ' +
+        '<p><b>⏺ Opnemen</b> opent de recorder. Kies de sensoren, tik op <b>Start opname</b>, rijd en laat het probleem gebeuren. ' +
         'Stop daarna de opname.</p>',
       zie: ['live', 'rapporten'] },
 
     { id: 'delen', groep: 'gebruik', titel: 'Delen en meekijken',
-      icoon: '👥', kort: 'Je monteur of een kenner kijkt live mee, waar hij ook is. Alleen lezen.',
-      schema: { soort: 'stroom', delen: [{ i: '🚗', t: 'Jouw auto' }, { i: '📱', t: 'Jij' }, { i: '🔒', t: 'PidLane-server' }, { i: '💻', t: 'Expert' }] },
+      icoon: 'persoon', kort: 'Je monteur of een kenner kijkt live mee, waar hij ook is. Alleen lezen.',
+      schema: { soort: 'stroom', delen: [{ i: 'auto', t: 'Jouw auto' }, { i: 'tablet', t: 'Jij' }, { i: 'slot', t: 'PidLane-server' }, { i: 'tablet', t: 'Expert' }] },
       stappen: [
-        { i: '▶️', t: 'Tik op <b>Start delen</b>' },
-        { i: '🔗', t: 'Kies hoe de expert binnenkomt', u: 'Code, QR, Link of Plakcode' },
-        { i: '⏹️', t: 'Klaar? Tik op <b>Stop delen</b>' }],
+        { i: 'start', t: 'Tik op <b>Start delen</b>' },
+        { i: 'zender', t: 'Kies hoe de expert binnenkomt', u: 'Code, QR, Link of Plakcode' },
+        { i: 'stop', t: 'Klaar? Tik op <b>Stop delen</b>' }],
       let: 'Deel de code alleen met iemand die je vertrouwt.',
       tekst:
         '<p><b>Laat iemand meekijken</b> (in Meer onder Expert op afstand, in het verbindscherm, of verbonden op Home onder de hoofdknop) laat je monteur of een kenner live meekijken, waar hij ook is. Handig als de klacht alleen onderweg optreedt of de garage ver weg is. De expert ziet je sensordata en kan zelf waarden en foutcodes opvragen — ' +
@@ -393,23 +393,23 @@ var PL_HULP = {
       zie: ['live'] },
 
     { id: 'rapporten', groep: 'gebruik', titel: 'Rapporten',
-      icoon: '📄', kort: 'Alles wat PidLane heeft vastgelegd, ook als PDF.',
+      icoon: 'rapport', kort: 'Alles wat PidLane heeft vastgelegd, ook als PDF.',
       tekst:
         '<p>De tab <b>Rapporten</b> toont wat PidLane in deze sessie heeft vastgelegd, zoals bewaarde uitlezingen en analyses.</p>' +
-        '<p>Bovenaan staat <b>➕ Rapport aanvragen</b>: een overzicht van alle rapporten die PidLane kan maken, met per rapport wat het meet en hoe lang het duurt. <b>▶ Start</b> begint de test die het rapport vult; de uitslag komt daarna hier te staan. Een rapport dat aan de auto meet, start pas als de adapter verbonden is. Een rapport met onbruikbare gegevens (een waarde die niet berekend kon worden, of een grens van 0 tot 0) wordt niet gemaakt: je krijgt een melding met de reden.</p>' +
-        '<p>Bij een AI-analyse maakt <b>⬇ Download PDF</b> altijd hetzelfde rapport: een voorblad met het oordeel in het kort, dan de auto, de vraag, de staat van de auto (foutcodes, keuringsstatus, een stoplicht per systeem), het testplan, de meting met een grafiek per sensor, de mogelijke oorzaken met wat ervóór en ertegen pleit, de conclusie met advies, en de grenzen van de meting. Achterin staan de meetwaarden per sensor en de volledige tekst van de AI, voor een monteur. De tabellen en grafieken komen uit de meting van de app zelf; wat niet gemeten is, staat er als niet gemeten.</p>' +
+        '<p>Bovenaan staat <b>Rapport aanvragen</b>: een overzicht van alle rapporten die PidLane kan maken, met per rapport wat het meet en hoe lang het duurt. <b>Start</b> begint de test die het rapport vult; de uitslag komt daarna hier te staan. Een rapport dat aan de auto meet, start pas als de adapter verbonden is. Een rapport met onbruikbare gegevens (een waarde die niet berekend kon worden, of een grens van 0 tot 0) wordt niet gemaakt: je krijgt een melding met de reden.</p>' +
+        '<p>Bij een AI-analyse maakt <b>Download PDF</b> altijd hetzelfde rapport: een voorblad met het oordeel in het kort, dan de auto, de vraag, de staat van de auto (foutcodes, keuringsstatus, een stoplicht per systeem), het testplan, de meting met een grafiek per sensor, de mogelijke oorzaken met wat ervóór en ertegen pleit, de conclusie met advies, en de grenzen van de meting. Achterin staan de meetwaarden per sensor en de volledige tekst van de AI, voor een monteur. De tabellen en grafieken komen uit de meting van de app zelf; wat niet gemeten is, staat er als niet gemeten.</p>' +
         '<p>Met een klant- of beheeraccount staan je rapporten en ritten ook bij je auto: <b>Meer → Mijn voertuigen</b>. Een beheerder heeft daar een eigen ruimte voor zijn eigen auto’s, los van die van klanten.</p>' +
-        '<p><b>RR</b> (random rapport) staat bovenaan het tabblad <b>Rapporten</b> van je voertuig: een eigen meetopdracht, voor wie geen opname van alles wil maar een paar punten voor een eigen doel. Met <b>➕ Nieuwe RR</b> kies je: het doel, welke sensoren en in welke eenheid (bijvoorbeeld °F, mph of psi), hoe vaak (elke 1 tot 60 seconden), wanneer (met de knop of vanzelf bij elke verbinding, alleen tussen twee kloktijden, alleen zolang tot drie voorwaarden gelden zoals koelwater boven 80, en hoogstens zoveel minuten), de opbouw (een rij per meting, een samenvatting met min, gemiddeld en max, of allebei) en de export (CSV voor Excel, CSV internationaal of JSON). ' +
-        '<b>▶ Start</b> begint, <b>■ Stop</b> stopt, en daarna zet <b>⤓ Export</b> de meting in een bestand. Vink je aan dat hij in Rapporten bewaard wordt, dan staat hij er na het stoppen bij. Een sensor zonder waarde is een lege cel, geen nul. Per voertuig passen er tien RR\'s.</p>' +
+        '<p><b>RR</b> (random rapport) staat bovenaan het tabblad <b>Rapporten</b> van je voertuig: een eigen meetopdracht, voor wie geen opname van alles wil maar een paar punten voor een eigen doel. Met <b>Nieuwe RR</b> kies je: het doel, welke sensoren en in welke eenheid (bijvoorbeeld °F, mph of psi), hoe vaak (elke 1 tot 60 seconden), wanneer (met de knop of vanzelf bij elke verbinding, alleen tussen twee kloktijden, alleen zolang tot drie voorwaarden gelden zoals koelwater boven 80, en hoogstens zoveel minuten), de opbouw (een rij per meting, een samenvatting met min, gemiddeld en max, of allebei) en de export (CSV voor Excel, CSV internationaal of JSON). ' +
+        '<b>Start</b> begint, <b>Stop</b> stopt, en daarna zet <b>Export</b> de meting in een bestand. Vink je aan dat hij in Rapporten bewaard wordt, dan staat hij er na het stoppen bij. Een sensor zonder waarde is een lege cel, geen nul. Per voertuig passen er tien RR\'s.</p>' +
         '<p>Heeft je voertuig een kenteken, dan toont het tabblad <b>Kenteken</b> de kenteken-check: APK, verzekering, terugroepacties, milieuklasse, kosten per maand en het onderhoudsschema — ook als de adapter verbonden is.</p>' +
         '<p>Tankbeurten bijhouden staat standaard uit. Zet het aan in het <b>Profiel</b> van je voertuig bij <b>Tankbeurten bijhouden</b>; dan verschijnt het tabblad, en vraagt de app na het tanken of je de beurt wilt invullen: het brandstofpeil sprong omhoog terwijl je stilstond, en bleef hoog toen je wegreed. Een helling of drempel geeft dus geen vraag, en na een vraag blijft het drie kwartier stil, met het peil en zijn eigen bereikschatting al ingevuld. ' +
-        'Per tankbeurt zet <b>⤓ Ritten van deze cyclus</b> de ritten tussen twee tankbeurten in een spreadsheet; <b>⤓ Ritten sinds laatste tankbeurt</b> doet dat voor de lopende cyclus. ' +
+        'Per tankbeurt zet <b>Ritten van deze cyclus</b> de ritten tussen twee tankbeurten in een spreadsheet; <b>Ritten sinds laatste tankbeurt</b> doet dat voor de lopende cyclus. ' +
         'Bij elke tankbeurt staat ook wat de ritten van die cyclus samen zeggen: hoeveel ritten, hoe lang je reed, je gemiddelde snelheid en het verbruik volgens de app. ' +
         'Tankte je twee keer vol, dan zie je ook hoeveel liter de app mat tegenover wat er in de tank ging. Dat staat er alleen als elke rit liters heeft; reed je een stuk zonder de app, dan klopt de vergelijking niet en laat de app hem weg.</p>' +
-        '<p>Onder het tabblad <b>Tankbeurten</b> van je voertuig vul je bij het tanken in wat je weet: liters, literprijs of bedrag, de kilometerstand, of de tank vol is, en het bereik op je dashboard vóór en ná het tanken. Vanaf de tweede tankbeurt zie je hoeveel km je echt reed tegenover wat de auto beloofde. Met een volle tank en de liters rekent de app je echte verbruik uit. <b>⤓ CSV (Excel)</b> zet alles in een spreadsheet.</p>' +
+        '<p>Onder het tabblad <b>Tankbeurten</b> van je voertuig vul je bij het tanken in wat je weet: liters, literprijs of bedrag, de kilometerstand, of de tank vol is, en het bereik op je dashboard vóór en ná het tanken. Vanaf de tweede tankbeurt zie je hoeveel km je echt reed tegenover wat de auto beloofde. Met een volle tank en de liters rekent de app je echte verbruik uit. <b>CSV (Excel)</b> zet alles in een spreadsheet.</p>' +
         '<p><b>Onderhoud bijhouden</b> staat standaard aan. Zet je het uit in het <b>Profiel</b>, dan verdwijnen de onderhoudsvelden en krijg je geen melding meer dat onderhoud aan de beurt is. Wat je al invulde blijft bewaard.</p>' +
         '<p><b>Conditiescore</b> staat ook standaard uit. Zet hem aan in het <b>Profiel</b> van je voertuig bij <b>Conditiescore bijhouden</b>; dan verschijnt het tabblad <b>Conditie</b>. Daar vul je één keer in wanneer de laatste beurt was en bij welke km-stand. Daarna houdt de app de score zelf bij: uit je onderhoud (hoeveel van het interval op is) en uit je ritten, waarin je auto met zichzelf wordt vergeleken — trim, verbruik op vergelijkbare ritten, stationair, opwarmen, laadspanning. Na tien ritten van minstens 3 km telt de rijmeting mee. ' +
-        'Onder <b>Waarom deze score</b> staat wat punten kost, en na een nieuwe beurt (<b>🔧 Beurt toevoegen</b>) zie je wat hij opleverde. Onder <b>Ander werk</b> vink je aan wat er vervangen of gereinigd is, zoals een lambdasonde of de gasklep: een foutcode-analyse weet dan dat het onderdeel misschien nog ingeleerd moet worden. <b>📕 Gezondheidspaspoort</b> zet de score, het verloop en je logboek in een PDF, bijvoorbeeld voor bij verkoop. Zakt de score duidelijk, dan krijg je één melding. De score is geen keuring; je onderhoudsboekje gaat voor.</p>' +
+        'Onder <b>Waarom deze score</b> staat wat punten kost, en na een nieuwe beurt (<b>Beurt toevoegen</b>) zie je wat hij opleverde. Onder <b>Ander werk</b> vink je aan wat er vervangen of gereinigd is, zoals een lambdasonde of de gasklep: een foutcode-analyse weet dan dat het onderdeel misschien nog ingeleerd moet worden. <b>Gezondheidspaspoort</b> zet de score, het verloop en je logboek in een PDF, bijvoorbeeld voor bij verkoop. Zakt de score duidelijk, dan krijg je één melding. De score is geen keuring; je onderhoudsboekje gaat voor.</p>' +
         '<p>Hulp nodig bij je auto? Tik onderaan Mijn voertuigen op <b>Laat PidLane meekijken</b>. Je krijgt een code van zes tekens, zeven dagen geldig. Met die code kan PidLane je voertuigen, open punten en eigen sensoren inzien en sensoren voor je auto toevoegen — niets wijzigen of verwijderen. Je ziet daar ook hoe vaak er gekeken is, en met <b>Intrekken</b> stop je het meteen.</p>' +
         '<p>Kreeg je de adapter van je verkoper of garage? Dan krijg je ook een <b>koppelcode</b> van acht tekens. Vul hem in bij <b>Vaste expert</b> onderaan Mijn voertuigen en vink het akkoord aan. ' +
         'Als je daarna deelt, heeft die expert meteen volledige toegang, en bij de eerste verbinding leert de app je auto één keer volledig kennen (enkele minuten, de auto staat stil), zodat alles klaarstaat als je belt. Dat begint pas als de app klaar is met verbinden; de balk bovenin zegt welke stap loopt, en met ✕ breek je het af. ' +
@@ -417,36 +417,36 @@ var PL_HULP = {
       zie: ['check', 'account'] },
 
     { id: 'afsluiten', groep: 'gebruik', titel: 'Rit beëindigen en afsluiten',
-      icoon: '⏏️', kort: 'Onderaan Meer: kies verbonden blijven, verbinding verbreken of de app sluiten.',
+      icoon: 'uit', kort: 'Onderaan Meer: kies verbonden blijven, verbinding verbreken of de app sluiten.',
       tekst:
-        '<p>Onderaan het menu Meer staat <b>⏏ Afsluiten</b>. Loopt er een rit, dan heet de knop <b>🏁 Rit beëindigen</b>.</p>' +
+        '<p>Onderaan het menu Meer staat <b>Afsluiten</b>. Loopt er een rit, dan heet de knop <b>Rit beëindigen</b>.</p>' +
         '<p>Je kiest daarna wat er gebeurt: <b>Verbonden blijven</b>, <b>Verbinding verbreken</b> of <b>App sluiten</b>. Uitloggen zit er ook bij.</p>',
       zie: ['meer'] },
 
     { id: 'meer', groep: 'gebruik', titel: 'Het menu Meer',
-      icoon: '☰', kort: 'Account, voertuigen, voorkeuren en hulp.',
+      icoon: 'lijst', kort: 'Account, voertuigen, voorkeuren en hulp.',
       tekst:
         '<p><b>Account</b></p>' +
-        '<ul><li><b>👤 Mijn account en tegoed</b></li><li><b>🚗 Mijn voertuigen</b></li></ul>' +
+        '<ul><li><b>Mijn account en tegoed</b></li><li><b>Mijn voertuigen</b></li></ul>' +
         '<p><b>Instellingen</b></p>' +
         '<ul>' +
-        '<li><b>🧭 Setup-wizard</b> — zie <a data-hulp="inrichten">De setup-wizard</a>.</li>' +
-        '<li><b>⚙️ Mijn voorkeuren</b> — bovenaan het blok <b>Op dit toestel</b>, dat meteen werkt:</li>' +
-        '<li><b>🔧 Garagemodus</b> — zie <a data-hulp="garagemodus">Garagemodus</a>.</li>' +
-        '<li><b>🩺 Check na verbinden</b> — opent Check mijn auto na het verbinden vanzelf, één keer per auto per dag. Standaard uit.</li>' +
-        '<li><b>🚗 Open als de auto start</b> — koppel één keer de handsfree van je auto (of een BLE-adapter); dan opent PidLane vanzelf als je de auto start. Android 12 of nieuwer.</li>' +
-        '<li><b>ⓘ Uitleg bij knoppen</b> — zet de kleine <b>i</b>-rondjes aan of uit. Standaard uit.</li>' +
-        '<li><b>📖 Tekstgrootte</b> — S, M of L.</li>' +
-        '<li><b>🔒 Privacy</b></li>' +
+        '<li><b>Setup-wizard</b> — zie <a data-hulp="inrichten">De setup-wizard</a>.</li>' +
+        '<li><b>Mijn voorkeuren</b> — bovenaan het blok <b>Op dit toestel</b>, dat meteen werkt:</li>' +
+        '<li><b>Garagemodus</b> — zie <a data-hulp="garagemodus">Garagemodus</a>.</li>' +
+        '<li><b>Check na verbinden</b> — opent Check mijn auto na het verbinden vanzelf, één keer per auto per dag. Standaard uit.</li>' +
+        '<li><b>Open als de auto start</b> — koppel één keer de handsfree van je auto (of een BLE-adapter); dan opent PidLane vanzelf als je de auto start. Android 12 of nieuwer.</li>' +
+        '<li><b>Uitleg bij knoppen</b> — zet de kleine <b>i</b>-rondjes aan of uit. Standaard uit.</li>' +
+        '<li><b>Tekstgrootte</b> — S, M of L.</li>' +
+        '<li><b>Privacy</b></li>' +
         '</ul>' +
         '<p>Met een klantaccount staan daaronder je standaarden voor elke keer dat je inlogt, met <b>Bewaren</b>. De <b>⚙️ Versnellingsindicator</b> staat bij je auto in <b>Mijn voertuigen</b>.</p>' +
         '<p><b>Hulp</b></p>' +
-        '<ul><li><b>📘 Handleiding</b> — dit scherm.</li><li><b>🐞 Meld een bug</b></li><li><b>📜 Logboek</b></li><li><b>🔄 Nieuwste versie laden</b> — met rechts het versienummer. Staat er een nieuwe versie klaar, dan wordt de regel groen; op het inlogscherm staat dezelfde knop.</li></ul>' +
+        '<ul><li><b>Handleiding</b> — dit scherm.</li><li><b>Meld een bug</b></li><li><b>Logboek</b></li><li><b>Nieuwste versie laden</b> — met rechts het versienummer. Staat er een nieuwe versie klaar, dan wordt de regel groen; op het inlogscherm staat dezelfde knop.</li></ul>' +
         '<p>Onderaan: <a data-hulp="afsluiten">Afsluiten</a>. Welke regels je ziet hangt af van je account.</p>',
       zie: ['uitroeptekens', 'garagemodus'] },
 
     { id: 'garagemodus', groep: 'gebruik', titel: 'Garagemodus',
-      icoon: '🔧', kort: 'Zet de vakgereedschappen erbij, zoals Alle functies en Bewaken.',
+      icoon: 'sleutel', kort: 'Zet de vakgereedschappen erbij, zoals Alle functies en Bewaken.',
       tekst:
         '<p>Zet de vakgereedschappen erbij, zoals <b>Alle functies</b> op het startscherm en <b>◉ Bewaken</b> bij Live. ' +
         'Hij staat standaard uit; aanzetten doe je in Meer → Mijn voorkeuren. ' +
@@ -454,9 +454,9 @@ var PL_HULP = {
       zie: ['meer'] },
 
     { id: 'rijmodus', groep: 'gebruik', titel: 'Rijmodus naast de kaart',
-      icoon: '🗺️', kort: 'Een smalle strook met waarden naast je navigatie.',
+      icoon: 'kaartje', kort: 'Een smalle strook met waarden naast je navigatie.',
       tekst:
-        '<p>Voor gesplitst scherm naast je navigatie. Zet hem aan in Meer → Mijn voorkeuren → <b>🚗 Rijmodus</b>; hij staat standaard uit.</p>' +
+        '<p>Voor gesplitst scherm naast je navigatie. Zet hem aan in Meer → Mijn voorkeuren → <b>Rijmodus</b>; hij staat standaard uit.</p>' +
         '<p>Bovenaan staan koelwater, toerental, accu en de motorstatus als korte balkjes. De rest van het scherm toont het advies van de monitor die loopt: ' +
         'bij de <b>Caravan-monitor</b> een radertje dat zegt of je op of terug moet schakelen, een snelheidsboog met je doel, en het verbruik tegen de richtwaarde; ' +
         'bij de <b>Rit-monitor</b> een stip per controle: grijs is nog niet aan bod geweest, groen is gecontroleerd, oranje heeft iets gezien.</p>' +
@@ -465,18 +465,18 @@ var PL_HULP = {
       zie: ['meer'] },
 
     { id: 'uitroeptekens', groep: 'gebruik', titel: 'De i-rondjes',
-      icoon: 'ℹ️', kort: 'Kleine i-rondjes op knoppen met een korte uitleg. Standaard uit.',
+      icoon: 'info', kort: 'Kleine i-rondjes op knoppen met een korte uitleg. Standaard uit.',
       tekst:
         '<p>Bij sommige knoppen staat een klein glazen rondje met een <b>i</b>. Tik erop voor een korte uitleg; de knop zelf wordt dan niet ingedrukt. ' +
         'Onder de uitleg staat een link naar het onderwerp in deze handleiding.</p>' +
-        '<p>Ze staan standaard uit. Aanzetten doe je met <b>Meer → Mijn voorkeuren → ⓘ Uitleg bij knoppen</b>. Deze handleiding blijft altijd bereikbaar.</p>',
+        '<p>Ze staan standaard uit. Aanzetten doe je met <b>Meer → Mijn voorkeuren → Uitleg bij knoppen</b>. Deze handleiding blijft altijd bereikbaar.</p>',
       zie: ['meer'] },
 
     /* ─────────────── ACCOUNT EN GEGEVENS ─────────────── */
     { id: 'account', groep: 'account', titel: 'Account en tegoed',
-      icoon: '🪙', kort: 'Tokens zijn tegoed voor AI-analyses; uitlezen en live meten kosten niets.',
+      icoon: 'munt', kort: 'Tokens zijn tegoed voor AI-analyses; uitlezen en live meten kosten niets.',
       tekst:
-        '<p><b>Meer → 👤 Mijn account en tegoed</b> toont je tokens. Tokens zijn tegoed voor AI-analyses; uitlezen en live meten gebruiken geen tokens.</p>' +
+        '<p><b>Meer → Mijn account en tegoed</b> toont je tokens. Tokens zijn tegoed voor AI-analyses; uitlezen en live meten gebruiken geen tokens.</p>' +
         '<p>Nieuw account? Je proeftegoed komt erbij zodra je op de link in de bevestigingsmail tikt. Niets gekregen? Tik hier op <b>Mail opnieuw sturen</b>.</p>' +
         '<p>Heb je een activatiecode gekregen? Tik op <b>Activatiecode invullen</b>. Staat er <b>Tokens aanvragen</b>, dan opent je mailprogramma ' +
         'met je account erin. Codes worden met de hand verstuurd.</p>' +
@@ -484,7 +484,7 @@ var PL_HULP = {
       zie: ['privacy'] },
 
     { id: 'privacy', groep: 'account', titel: 'Privacy en je gegevens',
-      icoon: '🔒', kort: 'Wat PidLane opslaat en waar, staat in het privacyscherm.',
+      icoon: 'slot', kort: 'Wat PidLane opslaat en waar, staat in het privacyscherm.',
       tekst:
         '<p>Wat PidLane opslaat, waar, en wat er met je chassisnummer gebeurt, staat in het privacyscherm. ' +
         'Dat is de tekst die telt; deze handleiding herhaalt hem niet, zodat er geen twee versies uit elkaar kunnen lopen.</p>' +
@@ -494,7 +494,7 @@ var PL_HULP = {
 
     /* ─────────────── HULP EN CONTACT ─────────────── */
     { id: 'contact', groep: 'hulp', titel: 'Een bug melden of contact',
-      icoon: '🐞', kort: 'Meld een bug; wat automatisch meegaat zie je vóór je verstuurt.',
+      icoon: 'kever', kort: 'Meld een bug; wat automatisch meegaat zie je vóór je verstuurt.',
       tekst:
         '<p><button type="button" data-hulp-doe="bug">🐞 Meld een bug</button></p>' +
         '<p>Beschrijf wat er misging en, als het kan, hoe je het kunt nadoen. Wat automatisch meegaat staat bovenin het venster, zodat je het ziet vóór je verstuurt.</p>' +
@@ -502,9 +502,9 @@ var PL_HULP = {
       zie: ['logboek'] },
 
     { id: 'logboek', groep: 'hulp', titel: 'Logboek',
-      icoon: '📜', kort: 'Wat de app deed, op tijd gesorteerd. Handig bij een bugmelding.',
+      icoon: 'lijst', kort: 'Wat de app deed, op tijd gesorteerd. Handig bij een bugmelding.',
       tekst:
-        '<p><b>Meer → 📜 Logboek</b> toont wat de app deed, op tijd gesorteerd. Handig bij een bugmelding.</p>' +
+        '<p><b>Meer → Logboek</b> toont wat de app deed, op tijd gesorteerd. Handig bij een bugmelding.</p>' +
         '<p><button type="button" data-hulp-doe="logboek">📜 Open Logboek</button></p>',
       zie: ['contact'] }
   ],

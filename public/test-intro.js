@@ -191,18 +191,18 @@ console.log('\n8. De plek in index.html');
     HTML.slice(body + 6, vlak).replace(/<!--[\s\S]*?-->/g, '').trim(), '');
 }
 
-console.log('\nDe tunnel (18-11-2026): rustig in, warp bij de doorzoom, uit met de rest');
+console.log('\nDe weg (25-12-2026): eerst donker, dan de lichtsporen, zonder WebGL');
 {
-  const s = bouw();
-  const S = s.PLIntro.tunnelStand;
-  toets('begin: donker, geen warp', [S(0).D, S(0).W], [0, 0]);
-  toets('halverwege: vol licht, nog geen warp', [S(1.5).D, S(1.5).W], [1, 0]);
-  toets('na de doorzoom: volle warp, sneller vooruit dan rustig', S(2.7).W === 1 && S(2.7).Z - S(2.6).Z > (S(1.6).Z - S(1.5).Z) * 2, true);
-  toets('aan het eind uitgedoofd', S(3.1).D, 0);
-  toets('het CSS-raster is weg', /pli-bg::after/.test(CSS), false);
+  const vlak = HTML.slice(HTML.indexOf('<div id="plIntro"'), HTML.indexOf('<script src="pidlane-intro.js"></script>'));
+  toets('de lichtsporen liggen over de donkere weg', /class="g-donker"><\/div><div class="g-weg pli-licht"/.test(vlak), true);
+  toets('geen canvas meer: geen WebGL-context bij elke start', /<canvas/.test(vlak), false);
+  const s = bouw(); let gl = 0;
+  s.el.querySelector = () => ({ getContext() { gl++; return null; } });
+  s.requestAnimationFrame = () => 1; s.PLIntro.start(); s.dcl();
+  toets('spelen vraagt geen WebGL', [gl, s.klassen.has('pli-gl')], [0, false]);
 }
 
-console.log('\nDe deur: dezelfde tunnel achter inloggen en verbinden, maar zuinig');
+console.log('\nDe deur: de tunnel achter het verbindscherm, maar zuinig');
 {
   const s = bouw();
   const D = s.PLIntro.deurStand, M = s.PLIntro.DEUR_MS;

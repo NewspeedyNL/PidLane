@@ -107,7 +107,7 @@ const html = lees('index.html');
 toets('menu-item roept PLVriend.open aan', /id="kbVriend"[^>]*onclick="closeKebab\(\);PLVriend\.open\(\)"/.test(html));
 toets('het script staat in index.html', html.indexOf('<script src="pidlane-vriend.js"></script>') > 0);
 const klant = lees('pidlane-klant.js');
-toets('registratie heeft het codeveld en stuurt het mee', /_veld\('regUitnodiging'/.test(klant) && /klantRegistreer\(email, p1, naam, uitn\)/.test(klant));
+toets('registratie heeft het codeveld en stuurt het mee', /_invoer\('regUitnodiging'/.test(klant) && /klantRegistreer\(email, p1, naam, uitn\)/.test(klant));
 toets('het menu-item alleen voor een klantaccount', /getElementById\('kbVriend'\);\s*if \(vr\) vr\.style\.display = isKlant\(\)/.test(klant));
 toets('de garage meldt de bonus na voertuig_opslaan', /actie === 'voertuig_opslaan' && d\.uitnodiging && d\.uitnodiging\.beloond/.test(lees('pidlane-garage.js')));
 

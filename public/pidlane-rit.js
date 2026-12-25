@@ -8,18 +8,18 @@
 // RIT ANALYSE
 // ════════════════════════════════════════
 const RIT_FASEN=[
-  {naam:'Motor & Vermogen',    icon:'⚡', duur:120, pids:['010C','0104','0111','010B','010E'], desc:'RPM, belasting, gasklep, inlaatdruk, timing'},
-  {naam:'Brandstof & Emissie', icon:'⛽', duur:120, pids:['0106','0107','0110','0124','0134','0114','0115'], desc:'Brandstoftrim, MAF, breedband+smalband lambda'},
-  {naam:'Temperatuur',         icon:'🌡️', duur:60,  pids:['0105','015C','010F','0146'],       desc:'Koelwater, olie, inlaatlucht, omgevingstemperatuur'},
-  {naam:'Accu & Electrisch',   icon:'🔋', duur:60,  pids:['0142','0104','010C'],              desc:'Spanning, belasting onder belasting'},
-  {naam:'Rijgedrag',           icon:'🚗', duur:120, pids:['010D','0149','010C','0104'],       desc:'Snelheid, gaspedaal, acceleratie patronen'},
-  {naam:'Alles tegelijk',      icon:'📊', duur:120, pids:['010C','010D','0105','0142','0106','0107','0110'], desc:'Combinatie overzicht voor correlaties'},
+  {naam:'Motor & Vermogen',    ic:'motor', duur:120, pids:['010C','0104','0111','010B','010E'], desc:'RPM, belasting, gasklep, inlaatdruk, timing'},
+  {naam:'Brandstof & Emissie', ic:'brandstof', duur:120, pids:['0106','0107','0110','0124','0134','0114','0115'], desc:'Brandstoftrim, MAF, breedband+smalband lambda'},
+  {naam:'Temperatuur',         ic:'koelwater', duur:60,  pids:['0105','015C','010F','0146'],       desc:'Koelwater, olie, inlaatlucht, omgevingstemperatuur'},
+  {naam:'Accu & Electrisch',   ic:'accu', duur:60,  pids:['0142','0104','010C'],              desc:'Spanning, belasting onder belasting'},
+  {naam:'Rijgedrag',           ic:'pedaal', duur:120, pids:['010D','0149','010C','0104'],       desc:'Snelheid, gaspedaal, acceleratie patronen'},
+  {naam:'Alles tegelijk',      ic:'grafiek', duur:120, pids:['010C','010D','0105','0142','0106','0107','0110'], desc:'Combinatie overzicht voor correlaties'},
 ];
 // 2-min snelle technische check — ALLEEN technische staat, GEEN rijgedrag
 const RIT_FASEN_2MIN=[
-  {naam:'Motor & Vermogen',    icon:'⚡', duur:40, pids:['010C','0104','0111','010B','010E'], desc:'RPM, belasting, gasklep, inlaatdruk, timing'},
-  {naam:'Brandstof & Emissie', icon:'⛽', duur:40, pids:['0106','0107','0110','0124','0134','0114','0115'], desc:'Brandstoftrim, MAF, breedband+smalband lambda'},
-  {naam:'Temp & Accu',         icon:'🌡️', duur:40, pids:['0105','015C','010F','0142'],       desc:'Koelwater, olie, inlaatlucht, accuspanning'},
+  {naam:'Motor & Vermogen',    ic:'motor', duur:40, pids:['010C','0104','0111','010B','010E'], desc:'RPM, belasting, gasklep, inlaatdruk, timing'},
+  {naam:'Brandstof & Emissie', ic:'brandstof', duur:40, pids:['0106','0107','0110','0124','0134','0114','0115'], desc:'Brandstoftrim, MAF, breedband+smalband lambda'},
+  {naam:'Temp & Accu',         ic:'koelwater', duur:40, pids:['0105','015C','010F','0142'],       desc:'Koelwater, olie, inlaatlucht, accuspanning'},
 ];
 let ritMode='10min';                          // '2min' | '10min'
 let RIT_FASEN_ACTIEF=RIT_FASEN;
@@ -75,7 +75,7 @@ function ritRingModel(fasen, sec, idx, status, actief){
   const tot=fasen.reduce(function(a,f){ return a+f.duur; },0)||1;
   let van=0;
   const seg=fasen.map(function(f,i){
-    const s={ naam:f.naam, icon:f.icon, duur:f.duur, van:van/tot, tot:(van+f.duur)/tot,
+    const s={ naam:f.naam, ic:f.ic, duur:f.duur, van:van/tot, tot:(van+f.duur)/tot,
               staat:status[i] ? status[i] : (actief && i===idx ? 'bezig' : 'wacht') };
     van+=f.duur; return s;
   });
@@ -90,15 +90,19 @@ function ritRingHtml(m){
     return '<circle class="'+cls+'" cx="110" cy="110" r="'+R+'" stroke-dasharray="'+len.toFixed(1)+' '+(O-len).toFixed(1)+'"'+
       ' stroke-dashoffset="'+(-(van*O)).toFixed(1)+'" transform="rotate(-90 110 110)"/>';
   };
-  const esc=function(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;'); };
   return '<svg class="rit-ring-svg" viewBox="0 0 220 220" aria-hidden="true">'+
       m.seg.map(function(x){ return boog(x.van, x.tot, 'rit-seg rit-seg-'+x.staat); }).join('')+
       (m.frac>0 ? boog(0, m.frac, 'rit-voortgang') : '')+
       '<text class="rit-tijd" x="110" y="112" text-anchor="middle">'+m.tijd+'</text>'+
-      '<text class="rit-tot" x="110" y="136" text-anchor="middle">van '+m.totaal+'</text></svg>'+
-    '<div class="rit-fasen">'+m.seg.map(function(x){
-      return '<span class="rit-fase" data-staat="'+x.staat+'"><i>'+x.icon+'</i>'+esc(x.naam)+'</span>';
-    }).join('')+'</div>';
+      '<text class="rit-tot" x="110" y="136" text-anchor="middle">van '+m.totaal+'</text></svg>';
+}
+/* De fasen als rustige regels eronder: icoon, naam en de staat. */
+function ritFasenHtml(m){
+  const STAAT={ ok:['groen','in orde'], let:['oranje','afwijking'], bezig:['',''], wacht:['',''] };
+  const esc=function(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;'); };
+  const ic=function(n){ return typeof plIcoon==='function' ? plIcoon(n) : ''; };
+  return m.seg.map(function(x){ const st=STAAT[x.staat];
+    return '<div class="fc-rij rit-fase" data-staat="'+x.staat+'"><div class="fc-s '+st[0]+'">'+ic(x.ic)+'</div><span>'+esc(x.naam)+'</span><b class="'+st[0]+'">'+st[1]+'</b></div>'; }).join('');
 }
 function ritRingBij(){
   const el=document.getElementById('ritRing'); if(!el) return;
@@ -106,8 +110,10 @@ function ritRingBij(){
   // Na het stoppen blijft de laatste tijd staan; resetRitUI zet hem terug op 0.
   if(ritActive && ritStartTime) _ritRingSec=(Date.now()-ritStartTime-stil)/1000;
   const sec=_ritRingSec;
-  const h=ritRingHtml(ritRingModel(RIT_FASEN_ACTIEF, sec, ritFaseIdx, ritFaseStatus, ritActive));
-  if(el._h!==h){ el.innerHTML=h; el._h=h; }
+  const m=ritRingModel(RIT_FASEN_ACTIEF, sec, ritFaseIdx, ritFaseStatus, ritActive);
+  [[el, ritRingHtml(m)], [document.getElementById('ritFasen'), ritFasenHtml(m)]].forEach(function(x){
+    if(x[0] && x[0]._h!==x[1]){ x[0].innerHTML=x[1]; x[0]._h=x[1]; }
+  });
 }
 
 function openRitAnalyse(mode='10min'){
@@ -116,6 +122,7 @@ function openRitAnalyse(mode='10min'){
   RIT_FASEN_ACTIEF = (mode==='2min') ? RIT_FASEN_2MIN : RIT_FASEN;
   RIT_TOTAAL = RIT_FASEN_ACTIEF.reduce((a,f)=>a+f.duur,0);
   document.getElementById('ritDash').style.display='block';
+  document.getElementById('ritDash').scrollTop=0;
   resetRitUI();
 }
 window.ritRingModel=ritRingModel; window.ritRingHtml=ritRingHtml;
@@ -143,7 +150,7 @@ function _showRitPill(){
   if(!p){
     p=document.createElement('div');
     p.id='ritPill';
-    p.style.cssText='position:fixed;bottom:calc(48px + var(--pl-sab,0px) + var(--pl-nav-h,0px));left:50%;transform:translateX(-50%);z-index:var(--z-zwevend,9400);background:linear-gradient(135deg,#00b4cc,#7c3aed);color:#fff;font-size:12px;font-weight:800;padding:7px 14px;border-radius:16px;box-shadow:0 3px 14px rgba(0,0,0,.45);cursor:pointer;display:flex;align-items:center;gap:8px;letter-spacing:.3px';
+    p.className='rit-zweef';
     p.onclick=restoreRitAnalyse;
     document.body.appendChild(p);
   }
@@ -154,7 +161,7 @@ function _updateRitPill(){
   const p=document.getElementById('ritPill'); if(!p) return;
   const t=document.getElementById('ritTimer')?.textContent||'0:00';
   const fase=document.getElementById('ritPhaseName')?.textContent||'';
-  p.innerHTML=`🚗 Rit loopt · <span style="font-family:var(--m)">${t}</span>${fase&&fase!=='Wachten op start...'?` · ${fase}`:''} <span style="opacity:.7">↑ open</span>`;
+  p.innerHTML=plIcoon('auto')+`<span>Rit loopt · <b>${t}</b>${fase&&fase!=='Wachten op start...'?` · ${fase}`:''}</span>`+plIcoon('verder');
 }
 function _removeRitPill(){
   const p=document.getElementById('ritPill'); if(p) p.style.display='none';
@@ -180,9 +187,7 @@ function resetRitUI(){
   // Hybride/EV-waarschuwing: verbrandingsmotor moet meelopen
   if(isHybrideOfEV()){
     document.getElementById('ritPhaseResults').innerHTML =
-      `<div style="background:rgba(255,170,0,.12);border:1px solid rgba(255,170,0,.4);border-radius:8px;padding:10px 12px;font-size:12px;color:#ffaa00;line-height:1.5;font-weight:600">
-        ⚠️ Hybride/elektrisch voertuig gedetecteerd. Zorg dat de <strong>verbrandingsmotor meeloopt</strong> tijdens de analyse — anders worden alleen gegevens van de elektrische aandrijving gemeten en niet van de verbrandingsmotor.
-      </div>`;
+      PLCheck.tip('Hybride/elektrisch voertuig gedetecteerd. Zorg dat de <b>verbrandingsmotor meeloopt</b> tijdens de analyse — anders worden alleen gegevens van de elektrische aandrijving gemeten en niet van de verbrandingsmotor.', 'let');
   }
   ritLogs=[]; ritFaseData={}; ritFaseIdx=0; ritFaseStatus={}; _ritRingSec=0;
   ritFaseEind=0; ritPauzeSinds=0; ritPauzeTotaal=0; ritPauzeLog=[];
@@ -227,7 +232,7 @@ async function startRitAnalyse(){
   if(!connected && !demoMode){log('Verbind eerst een adapter','warn');return;}
   // Onderdelen-keuze: welke fases draaien? (compleet of een selectie)
   const fullList=(ritMode==='2min')?RIT_FASEN_2MIN:RIT_FASEN;
-  const faseOpts=fullList.map((f,idx)=>({key:String(idx),label:f.naam,icon:f.icon,sub:(f.duur>=60?Math.round(f.duur/60)+' min':f.duur+'s')}));
+  const faseOpts=fullList.map((f,idx)=>({key:String(idx),label:f.naam,sub:(f.duur>=60?Math.round(f.duur/60)+' min':f.duur+'s')}));
   const sel=await pickOnderdelen(ritMode==='2min'?'Snelle check — welke fases?':'Rit analyse — welke fases?', faseOpts);
   if(sel===null) return;                              // geannuleerd
   RIT_FASEN_ACTIEF=(sel.length?sel:fullList.map((_,i)=>String(i))).map(i=>fullList[+i]);
@@ -293,7 +298,7 @@ function startRitFase(idx){
   // Pauzeren/hervatten moet weten welke fase loopt.
   ritFaseIdx=idx;
   ritFaseEind=Date.now()+fase.duur*1000;
-  document.getElementById('ritPhaseName').textContent=`${fase.icon} ${fase.naam}`;
+  document.getElementById('ritPhaseName').textContent=fase.naam;
   document.getElementById('ritPhaseDesc').textContent=fase.desc+` — ${fase.duur} seconden`;
   ritRingBij();
   log(`Fase ${idx+1}: ${fase.naam}`,'info');
@@ -409,19 +414,15 @@ async function analyseRitFase(idx){
 
   // Toon fase kaart
   const card=document.createElement('div');
-  card.className='rit-kaart'+(Object.values(stats).some(s=>!s.ok)?' let':'');
+  card.className='fc-blok rit-kaart'+(Object.values(stats).some(s=>!s.ok)?' let':'');
   const hasProbleem=Object.values(stats).some(s=>!s.ok);
   ritFaseStatus[idx]=hasProbleem?'let':'ok'; ritRingBij();
   card.innerHTML=`
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-      <b class="rit-kaart-kop">${fase.icon} ${fase.naam}</b>
-      <span class="rit-kaart-oordeel">${hasProbleem?'afwijking':'in orde'}</span>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+    <div class="fc-bh"><div class="fc-s ${hasProbleem?'oranje':'groen'}">${plIcoon(fase.ic)}</div>${fase.naam}
+      <span class="fc-n rit-kaart-oordeel">${hasProbleem?'afwijking':'in orde'}</span></div>
+    <div class="rit-waarden">
       ${Object.values(stats).map(s=>`
-        <div class="rit-waarde${s.ok?'':' let'}">
-          ${s.name}: ${fv(s.avg)} ${s.unit} ${s.trend>5?'↑':s.trend<-5?'↓':'→'}
-        </div>`).join('')}
+        <div class="rit-waarde${s.ok?'':' let'}"><span>${s.name}</span><b>${fv(s.avg)} ${s.unit} ${s.trend>5?'↑':s.trend<-5?'↓':'→'}</b></div>`).join('')}
     </div>
     <div class="rit-duiding" id="rit-ai-${idx}"></div>
   `;
@@ -558,7 +559,7 @@ async function stopRitAnalyse(){
   }
   // Eerst de uitslag van de rit, dan pas de vraag of de AI een rapport maakt
   // (#443) — hetzelfde scherm als bij elke andere analyse, met de rit als bron.
-  const _uit=await PLVerzamel.meet({ bron:plRitBron(), watVoor:'het ritrapport', aiTekst:'🤖 Laat de AI een ritrapport maken' });
+  const _uit=await PLVerzamel.meet({ bron:plRitBron(), watVoor:'het ritrapport', aiTekst:'Laat de AI een ritrapport maken' });
   if(!_uit || !_uit.ai){
     document.getElementById('ritStatus').textContent='Rit klaar — geen AI-rapport gemaakt';
     log('Rit klaar — de AI-vraag is met nee beantwoord, geen rapport','info');
@@ -579,21 +580,12 @@ async function stopRitAnalyse(){
 // Keuze: voor wie is het rapport? Een garage/ANWB hoeft het rijgedrag
 // niet te zien; de bestuurder wil soms juist alleen rijstijl-feedback.
 function showRitFocusModal(){
-  let m=document.getElementById('ritFocusModal');
-  if(!m){
-    m=document.createElement('div'); m.id='ritFocusModal';
-    m.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:24px';
-    m.innerHTML=`<div style="background:var(--sur);border:1px solid var(--bd);border-radius:14px;padding:20px;max-width:320px;width:100%">
-      <div style="font-weight:800;font-size:15px;margin-bottom:4px;text-align:center">Wat moet in het rapport?</div>
-      <div style="font-size:12px;color:var(--tx3);margin-bottom:14px;text-align:center">Voor een garage of ANWB kies je Techniek — dan blijft je rijgedrag buiten beeld</div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <button onclick="ritFocusChosen('techniek')" style="padding:12px;border-radius:9px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;text-align:left">🔧 Alleen techniek<div style="font-size:12px;color:var(--tx3);font-weight:400;margin-top:2px">Staat van het voertuig — geschikt voor garage/ANWB</div></button>
-        <button onclick="ritFocusChosen('rijgedrag')" style="padding:12px;border-radius:9px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;text-align:left">🧍 Alleen rijgedrag<div style="font-size:12px;color:var(--tx3);font-weight:400;margin-top:2px">Rijstijl, efficiëntie en tips — voor jezelf</div></button>
-        <button onclick="ritFocusChosen('beide')" style="padding:12px;border-radius:9px;border:none;background:var(--bl);color:#fff;font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;text-align:left">📋 Beide<div style="font-size:12px;color:rgba(255,255,255,.7);font-weight:400;margin-top:2px">Volledig rapport met techniek én rijgedrag</div></button>
-      </div></div>`;
-    document.body.appendChild(m);
-  }
-  m.style.display='flex';
+  const C=PLCheck;
+  C.venster('ritFocusModal', C.keuzes({ ic:'rapport', titel:'Wat moet in het rapport?', tekst:'Voor een garage of ANWB kies je Techniek — dan blijft je rijgedrag buiten beeld' }, [
+    [C.ic('sleutel'), 'Alleen techniek', 'Staat van het voertuig — geschikt voor garage/ANWB', "ritFocusChosen('techniek')"],
+    [C.ic('persoon'), 'Alleen rijgedrag', 'Rijstijl, efficiëntie en tips — voor jezelf', "ritFocusChosen('rijgedrag')"],
+    [C.ic('lijst'), 'Beide', 'Volledig rapport met techniek én rijgedrag', "ritFocusChosen('beide')"],
+  ]));
 }
 /* Welke onderbrekingen vielen in fase i, en hoeveel meettijd kostten ze?
    ritPauzeLog draagt de fase waarin hervat werd en ritLogs staat in diezelfde
@@ -760,7 +752,7 @@ Geef: SAMENVATTING, TECHNISCHE BEVINDINGEN, RIJGEDRAG, PRIORITEIT ACTIES (🔴/�
     // Fix 15-07: _lastAIReport werd hier al gezet én daarna nogmaals door
     // renderAIText() hieronder (met andere tekst) → twee archief-entries voor
     // één rit-rapport. renderAIText zet hem nu als enige (incl. html + disclaimer).
-    document.getElementById('ritStatus').textContent=`✅ Rit rapport klaar — ${mins}:${secs.toString().padStart(2,'0')} min geanalyseerd`;
+    document.getElementById('ritStatus').textContent=`Rit rapport klaar — ${mins}:${secs.toString().padStart(2,'0')} min geanalyseerd`;
 
     // Sluit het rit-overlay en toon de evaluatie in het rechter AI-paneel.
     // (Fix 19-07: stond hier dubbel — closeRitAnalyse roept zelf al goHome aan.)
@@ -769,39 +761,26 @@ Geef: SAMENVATTING, TECHNISCHE BEVINDINGEN, RIJGEDRAG, PRIORITEIT ACTIES (🔴/�
     const aiContent=document.getElementById('aiContent');
     aiContent.innerHTML='';
 
-    // Header kaart
-    const header=document.createElement('div');
-    header.style.cssText='background:linear-gradient(135deg,rgba(0,245,255,.1),rgba(167,139,250,.1));border:1px solid rgba(0,245,255,.2);border-radius:8px;padding:10px 12px;margin-bottom:10px;';
-    const ht=document.createElement('div'); ht.style.cssText='font-size:13px;font-weight:700;margin-bottom:3px;'; ht.textContent=`🚗 Rit Evaluatie — ${focusLabel}`;
-    const hs=document.createElement('div'); hs.style.cssText='font-size:12px;color:var(--tx3);'; hs.textContent=`${ritLogs.length} fases — ${mins}:${secs.toString().padStart(2,'0')} minuten`;
-    header.appendChild(ht); header.appendChild(hs); aiContent.appendChild(header);
-
-    // Fase samenvatting chips
-    const chips=document.createElement('div'); chips.style.cssText='display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;';
-    ritLogs.forEach(l=>{
-      const hasProbleem=Object.values(l.stats||{}).some(s=>!s.ok);
-      const chip=document.createElement('div');
-      chip.style.cssText=`font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;background:${hasProbleem?'var(--rds)':'var(--gns)'};color:${hasProbleem?'var(--rd)':'var(--gn)'}`;
-      chip.textContent=`${l.fase} ${hasProbleem?'⚠':'✅'}`;
-      chips.appendChild(chip);
-    });
-    aiContent.appendChild(chips);
-
     // AI totaalanalyse
     const aiDiv=document.createElement('div');
     renderAIText(totalAnalysis,aiDiv);
     aiContent.appendChild(aiDiv);
+    // Eronder: welke rit dit was, en per fase of er iets buiten bereik lag.
+    const ritUit=document.createElement('div');
+    ritUit.innerHTML=PLCheck.regels([[plIcoon('auto'), `Rit Evaluatie — ${focusLabel}`, `${ritLogs.length} fases — ${mins}:${secs.toString().padStart(2,'0')} minuten`]]
+      .concat(ritLogs.map(l=>{ const mis=Object.values(l.stats||{}).some(x=>!x.ok); return [plIcoon(mis?'lampje':'vink'), l.fase, '', mis?'rood':'groen']; })));
+    aiContent.appendChild(ritUit);
 
     // Download + PDF knoppen
     const btnRow=document.createElement('div');
-    btnRow.style.cssText='display:flex;gap:6px;margin-top:8px;';
+    btnRow.className='fc-knoppen';
     const dlBtn=document.createElement('button');
-    dlBtn.className='btn'; dlBtn.style.cssText='flex:1;justify-content:center;';
-    dlBtn.textContent='💾 Tekst';
+    dlBtn.className='fc-k';
+    dlBtn.innerHTML=plIcoon('bewaar')+'Tekst';
     dlBtn.onclick=()=>download(`rit-analyse-${plDatumLokaal()}.txt`,lines.join('\n'));
     const pdfBtn=document.createElement('button');
-    pdfBtn.className='btn'; pdfBtn.style.cssText='flex:1;justify-content:center;';
-    pdfBtn.textContent='📄 PDF';
+    pdfBtn.className='fc-k';
+    pdfBtn.innerHTML=plIcoon('rapport')+'PDF';
     pdfBtn.onclick=function(){exportAIReportPDF(this);};
     btnRow.appendChild(dlBtn); btnRow.appendChild(pdfBtn);
     aiContent.appendChild(btnRow);

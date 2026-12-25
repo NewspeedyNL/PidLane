@@ -38,15 +38,15 @@
     alle: { naam: 'Alle functies', uitleg: 'de volle lijst, voor de vakman' }
   };
   var SNEL = {
-    storing: { t: 'Er is iets mis', d: 'Klacht, lampje of geluid', on: "PLNav.tegel('storing')" },
-    onderweg: { t: 'Rit starten', d: 'Ritmonitor, zuinig, caravan', on: "PLNav.tegel('onderweg')", cfg: 'door_saving_active' },
-    handel: { t: 'Kopen of verkopen', d: 'Staat, historie en waarde', on: "PLNav.tegel('handel')", cfg: 'door_deal_active' },
-    voorbereiding: { t: 'Voorbereiden', d: 'Winter, lange rit, onderhoud', on: "PLNav.tegel('voorbereiding')", cfg: 'door_prep_active' },
-    live: { t: 'Live data', d: 'Alle sensoren nu', on: "PLNav.tab('live')" },
-    rapporten: { t: 'Rapporten', d: 'Wat eerder gemaakt is', on: "PLNav.tab('rapporten')" },
-    voertuigen: { t: 'Mijn voertuigen', d: 'Profiel, ritten, sensoren', on: 'PLGarage.open()', klant: true },
-    kenteken: { t: 'Kenteken-check', d: 'APK, NAP, terugroep', on: 'PLZonder.kenteken()' },
-    lampje: { t: 'Lampje brandt?', d: 'Mag ik doorrijden?', on: 'PLLampjes.open()' }
+    storing: { t: 'Er is iets mis', ic: 'sleutel', d: 'Klacht, lampje of geluid', on: "PLNav.tegel('storing')" },
+    onderweg: { t: 'Rit starten', ic: 'route', d: 'Ritmonitor, zuinig, caravan', on: "PLNav.tegel('onderweg')", cfg: 'door_saving_active' },
+    handel: { t: 'Kopen of verkopen', ic: 'label', d: 'Staat, historie en waarde', on: "PLNav.tegel('handel')", cfg: 'door_deal_active' },
+    voorbereiding: { t: 'Voorbereiden', ic: 'sneeuw', d: 'Winter, lange rit, onderhoud', on: "PLNav.tegel('voorbereiding')", cfg: 'door_prep_active' },
+    live: { t: 'Live data', ic: 'pols', d: 'Alle sensoren nu', on: "PLNav.tab('live')" },
+    rapporten: { t: 'Rapporten', ic: 'rapport', d: 'Wat eerder gemaakt is', on: "PLNav.tab('rapporten')" },
+    voertuigen: { t: 'Mijn voertuigen', ic: 'auto', d: 'Profiel, ritten, sensoren', on: 'PLGarage.open()', klant: true },
+    kenteken: { t: 'Kenteken-check', ic: 'kaartje', d: 'APK, NAP, terugroep', on: 'PLZonder.kenteken()' },
+    lampje: { t: 'Lampje brandt?', ic: 'lampje', d: 'Mag ik doorrijden?', on: 'PLLampjes.open()' }
   };
   // `cfg`: de schakelaar in de externe config (TEGEL_SLEUTELS in pidlane-fuel.js) die deze tegel uitzet.
   var SNEL_MAX = 6;
@@ -252,104 +252,36 @@
     return c;
   }
 
-  var CSS =
-    '#plThuis{display:flex;flex-direction:column;gap:12px;--th-c:#3ee6ff;--th-v:#9b7bff;--th-g:#2dff9a;--th-a:#ffb020;--th-r:#ff5470;--th-glas:rgba(140,170,255,.07);--th-rand:rgba(140,170,255,.18);--th-dim:#8d99b6}' +
-    '.th-held{position:relative;border-radius:22px;padding:16px 14px 14px;display:flex;flex-direction:column;gap:12px;overflow:hidden;' +
-      'background:radial-gradient(ellipse 90% 70% at 50% 0%,rgba(62,230,255,.13),transparent 65%),linear-gradient(160deg,rgba(18,26,44,.92),rgba(10,14,24,.92));border:1px solid rgba(62,230,255,.28);box-shadow:0 12px 40px rgba(0,0,0,.35)}' +
-    '.th-kop{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
-    '.th-kop-t{font:800 12px var(--m);letter-spacing:.14em;text-transform:uppercase;color:var(--th-dim)}' +
-    '.th-pil{font:600 11px var(--m);letter-spacing:.06em;padding:4px 9px;border-radius:99px;border:1px solid var(--th-rand);color:var(--th-dim);background:transparent;cursor:pointer}' +
-    '.th-pil[data-t="verbonden"],.th-pil[data-t="gecheckt"]{color:var(--th-g);border-color:rgba(45,255,154,.45);box-shadow:0 0 12px rgba(45,255,154,.25)}' +
-    '.th-pil[data-t="demo"]{color:var(--th-v);border-color:rgba(155,123,255,.5)}' +
-    '.th-auto{display:flex;align-items:center;gap:14px;cursor:pointer;min-width:0}' +
-    '.th-ring{flex:0 0 76px;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;position:relative;' +
-      'background:radial-gradient(circle,#0b1120 56%,transparent 57%),conic-gradient(var(--th-k) 0 100%);box-shadow:0 0 18px color-mix(in srgb,var(--th-k) 45%,transparent)}' +
-    '.th-ring[data-k="ok"]{--th-k:var(--th-g)} .th-ring[data-k="let"]{--th-k:var(--th-a)} .th-ring[data-k="rood"]{--th-k:var(--th-r)} .th-ring[data-k="stil"]{--th-k:rgba(140,170,255,.28);box-shadow:none}' +
-    '.th-ring svg{width:30px;height:30px;color:var(--tx)}' +
-    '.th-foto{flex:0 0 104px;width:104px;height:64px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}' +
-    '.th-naam{font:800 19px/1.2 var(--f);color:var(--tx);text-wrap:balance}' +
-    '.th-sub{font-size:12.5px;color:var(--tx3);margin-top:3px;letter-spacing:.02em}' +
-    '.th-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}' +
-    '.th-chip{background:var(--th-glas);border:1px solid var(--th-rand);border-radius:12px;padding:8px 6px;text-align:center;min-width:0}' +
-    '.th-chip b{display:block;font:600 16px var(--m);font-variant-numeric:tabular-nums;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '.th-chip small{display:block;font-size:11px;color:var(--th-dim);margin-top:1px}' +
-    '.th-chip[data-n="ok"] b{color:var(--th-g)} .th-chip[data-n="let"] b{color:var(--th-a)} .th-chip[data-n="rood"] b{color:var(--th-r)} .th-chip[data-n="stil"] b{color:var(--th-dim)}' +
-    '.th-cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:15px;cursor:pointer;' +
-      'font:800 16px var(--f);color:#04121a;background:linear-gradient(90deg,#3ee6ff,#7fb6ff);box-shadow:0 0 22px rgba(62,230,255,.35)}' +
-    '.th-cta small{font:600 12px var(--m);opacity:.7}' +
-    '.th-cta:focus-visible,.th-mini button:focus-visible,.th-tegel:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
-    '.th-mini{display:flex;gap:7px}' +
-    '.th-mini button{flex:1;min-height:40px;border-radius:11px;border:1px solid var(--th-rand);background:transparent;color:var(--tx2);font:700 12.5px var(--f);cursor:pointer;padding:6px 4px}' +
-    '.th-blok{display:flex;flex-direction:column;gap:8px}' +
-    '.th-blok-kop{font:700 11px var(--m);letter-spacing:.16em;text-transform:uppercase;color:var(--th-dim);padding:2px 2px 0}' +
-    '.th-nu{display:flex;align-items:center;gap:11px;border-radius:15px;padding:12px;border:1px solid var(--th-rand);background:var(--th-glas);cursor:pointer;text-align:left;width:100%;color:var(--tx);font-family:var(--f)}' +
-    '.th-nu[data-s="rood"]{border-color:rgba(255,84,112,.5);background:rgba(255,84,112,.08)} .th-nu[data-s="oranje"],.th-nu[data-s="live"]{border-color:rgba(255,176,32,.45);background:rgba(255,176,32,.07)}' +
-    '.th-nu-dot{flex:0 0 9px;height:9px;border-radius:50%;background:var(--th-a);box-shadow:0 0 9px var(--th-a)} .th-nu[data-s="rood"] .th-nu-dot{background:var(--th-r);box-shadow:0 0 9px var(--th-r)} .th-nu[data-s="info"] .th-nu-dot,.th-nu[data-s="herinner"] .th-nu-dot{background:var(--th-c);box-shadow:0 0 9px var(--th-c)}' +
-    '.th-nu-tx{flex:1;min-width:0} .th-nu-tx b{display:block;font-size:14.5px} .th-nu-tx small{display:block;color:var(--tx3);font-size:12.5px;margin-top:1px}' +
-    '.th-nu .th-info{border:0;background:transparent;color:var(--th-dim);font:600 13px var(--f);padding:2px 6px;margin-left:2px;cursor:pointer;vertical-align:middle}' +
-    '.th-keus{display:flex;gap:8px;margin-top:8px} .th-keus button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--th-rand);background:transparent;color:var(--tx);font:600 13px var(--f);cursor:pointer} .th-keus .th-k-ja{background:var(--th-c);border-color:var(--th-c);color:#06121a}' +
-    '.th-volgende{border:1px solid var(--th-rand);background:transparent;color:var(--th-dim);font:600 12px var(--m);border-radius:9px;padding:6px 9px;cursor:pointer}' +
-    '.th-tegels{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
-    '.th-tegel{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:11px 12px;border-radius:14px;border:1px solid var(--th-rand);background:var(--th-glas);color:var(--tx);cursor:pointer;text-align:left;font-family:var(--f)}' +
-    '.th-tegel b{font-size:14.5px;font-weight:800} .th-tegel small{font-size:12px;color:var(--tx3)}' +
-    '.th-rij{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--th-rand);background:var(--th-glas);color:var(--tx);font:700 14.5px var(--f);cursor:pointer}' +
-    '.th-aanpas{align-self:center;background:none;border:0;color:var(--th-dim);font:600 12.5px var(--f);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}' +
-    '#plThuis [hidden],#plThuisOv[hidden]{display:none!important}' +
-    '#plGarageKaart,#plZonderKaart{display:none}' +
-    // De winterkaart van PLWinter in de glasstijl van laag 2 (zijn eigen CSS blijft voor elders).
-    '#plThuis #plWinterKaart .plw{margin:0;border-radius:15px;border-color:var(--th-rand);background:var(--th-glas)}' +
-    '#plThuis #plWinterKaart .plw-banner{border-color:rgba(62,230,255,.35);background:rgba(62,230,255,.06)}' +
-    '#plThuis #plWinterKaart .plw-banner.zomer{border-color:rgba(255,176,32,.4);background:rgba(255,176,32,.06)}' +
-    '#plThuis #plWinterKaart .plw-k{min-height:40px;border-radius:11px;border-color:var(--th-rand);background:transparent}' +
-    '#plThuis #plWinterKaart .plw-k.hoofd{border:0;color:#04121a;background:linear-gradient(90deg,#3ee6ff,#7fb6ff)}' +
-    '#welcomeScreen .welcome-header{display:none}' +
-    // De editor
-    '#plThuisOv{position:fixed;inset:0;z-index:var(--z-modal,9600);background:rgba(5,8,14,.9);display:flex;align-items:flex-end;justify-content:center}' +
-    '#plThuisOv .th-doos{width:100%;max-width:520px;max-height:88vh;overflow-y:auto;background:#0d1322;border:1px solid var(--th-rand,rgba(140,170,255,.18));border-radius:20px 20px 0 0;padding:16px 16px calc(18px + var(--pl-sab,0px));display:flex;flex-direction:column;gap:12px;color:var(--tx)}' +
-    '#plThuisOv .th-ek{display:flex;align-items:center;justify-content:space-between} #plThuisOv .th-ek b{font:800 17px var(--f)}' +
-    '#plThuisOv .th-x{width:40px;height:40px;border-radius:10px;border:1px solid rgba(140,170,255,.18);background:transparent;color:var(--tx2);font-size:16px;cursor:pointer}' +
-    '#plThuisOv .th-er{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;border:1px solid rgba(140,170,255,.18);background:rgba(140,170,255,.06)}' +
-    '#plThuisOv .th-er .tx{flex:1;min-width:0} #plThuisOv .th-er .tx b{display:block;font-size:14px} #plThuisOv .th-er .tx small{color:var(--tx3);font-size:12px}' +
-    '#plThuisOv .th-pk{width:36px;height:36px;border-radius:9px;border:1px solid rgba(140,170,255,.18);background:transparent;color:var(--tx2);cursor:pointer;font-size:14px}' +
-    '#plThuisOv .th-pk:disabled{opacity:.3;cursor:default}' +
-    '#plThuisOv .th-vast{font:600 11px var(--m);color:#8d99b6;padding:0 6px}' +
-    '#plThuisOv input[type=checkbox]{width:22px;height:22px;accent-color:#9b7bff}' +
-    '#plThuisOv .th-sk{font:700 11px var(--m);letter-spacing:.14em;text-transform:uppercase;color:#8d99b6;margin-top:4px}' +
-    '#plThuisOv .th-basis{display:flex;gap:7px} #plThuisOv .th-basis button{flex:1;min-height:42px;border-radius:11px;border:1px solid rgba(140,170,255,.18);background:transparent;color:var(--tx);font:700 13px var(--f);cursor:pointer}' +
-    '#plThuisOv .th-basis button[aria-pressed="true"]{border-color:#9b7bff;color:#c9b8ff;box-shadow:0 0 10px rgba(155,123,255,.35)}' +
-    '#plThuisOv .th-bewaar{min-height:50px;border:0;border-radius:14px;background:linear-gradient(90deg,#3ee6ff,#7fb6ff);color:#04121a;font:800 15px var(--f);cursor:pointer}' +
-    '@media (prefers-reduced-motion:no-preference){.th-ring[data-k="ok"]{animation:thAdem 4s ease-in-out infinite}@keyframes thAdem{50%{box-shadow:0 0 28px color-mix(in srgb,var(--th-k) 60%,transparent)}}}';
-  function zorgCss() {
-    if (el('plThuisCss')) return;
-    var s = document.createElement('style'); s.id = 'plThuisCss'; s.textContent = CSS;
-    document.head.appendChild(s);
-  }
-
-  var IC_AUTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l1.6-4.8A2 2 0 0 1 6.5 9h11a2 2 0 0 1 1.9 1.2L21 15v3a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-1h-11v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><circle cx="7.5" cy="15" r="1.2"/><circle cx="16.5" cy="15" r="1.2"/></svg>';
-  var PIL = { geen: '○ Geen adapter', demo: '◇ Simulatie', verbonden: '● Live', gecheckt: '● Live · gecheckt' };
+  // De opmaak staat in pidlane-stijl.css (stijl Glas, 25-12-2026). Hier geen kleuren: test-stijl.js keurt ze af.
+  function ic(naam) { return window.plIcoon ? plIcoon(naam) : ''; }
+  var PIL = { geen: 'Geen adapter', demo: 'Simulatie', verbonden: 'Live', gecheckt: 'Live · gecheckt' };
+  var NU_ICOON = { rood: 'lampje', oranje: 'lampje', live: 'koelwater', info: 'info', herinner: 'info' };
 
   var _nuI = 0, _sleutel = '', _nuLijst = [];
   function bouw() {
     var doel = el('plThuis');
     if (!doel || doel.dataset.gebouwd) return !!doel;
-    zorgCss();
     doel.dataset.gebouwd = '1';
     doel.innerHTML =
       '<section class="th-held" id="plThuisHeld" aria-label="Je auto">' +
-        '<div class="th-kop"><span class="th-kop-t">Mijn auto</span><button type="button" class="th-pil" id="plThuisPil" onclick="PLThuis.pil()"></button></div>' +
-        '<div class="th-auto" id="plThuisAuto" onclick="PLThuis.auto()"><span class="th-ring" id="plThuisRing" data-k="stil">' + IC_AUTO + '</span>' +
-          '<img class="th-foto" id="plThuisFoto" alt="" hidden><div style="min-width:0"><div class="th-naam" id="plThuisNaam">Mijn auto</div><div class="th-sub" id="plThuisSub"></div></div></div>' +
-        '<div class="th-chips" id="plThuisChips"></div>' +
-        '<button type="button" class="th-cta" id="plVerbindBtn" onclick="PLThuis.verbind()" hidden>⚡ Verbind adapter</button>' +
-        '<button type="button" class="th-cta" id="plCheckBtn" onclick="PLNav.check()" hidden>Check mijn auto <small>±30 s</small></button>' +
-        '<button type="button" class="th-cta" id="plLiveBtn" onclick="PLNav.tab(\'live\')" hidden>Naar Live</button>' +
+        '<div class="th-kop"><div class="th-auto" id="plThuisAuto" onclick="PLThuis.auto()"><span class="th-ring" id="plThuisRing" data-k="stil">' + ic('auto') + '</span>' +
+          '<div class="th-namen"><div class="th-kop-t" id="plThuisKopT">Mijn auto</div><div class="th-naam" id="plThuisNaam">Mijn auto</div></div></div>' +
+          '<button type="button" class="th-pil" id="plThuisPil" onclick="PLThuis.pil()"></button></div>' +
+        '<div class="th-sub" id="plThuisSub"></div>' +
+        '<div class="th-beeld" id="plThuisBeeld">' +
+          '<div class="th-chips" id="plThuisChips"></div>' +
+          '<div class="th-rijder" onclick="PLThuis.auto()"><div class="th-land" id="plThuisLand" aria-hidden="true"></div><img class="th-foto" id="plThuisFoto" alt="" hidden></div>' +
+          '<button type="button" class="g-knop hoofd th-cta" id="plVerbindBtn" onclick="PLThuis.verbind()" hidden>' + ic('stekker') + 'Verbind adapter</button>' +
+          '<button type="button" class="g-knop hoofd th-cta" id="plCheckBtn" onclick="PLNav.check()" hidden>Check mijn auto <small>±30 s</small></button>' +
+          '<button type="button" class="g-knop hoofd th-cta" id="plLiveBtn" onclick="PLNav.tab(\'live\')" hidden>Naar Live</button>' +
+        '</div>' +
         '<div class="th-mini" id="plThuisMini"></div>' +
       '</section>' +
-      '<div id="plThuisBlokken" style="display:flex;flex-direction:column;gap:12px">' +
+      '<div id="plThuisBlokken">' +
         '<section class="th-blok" data-blok="nu" id="plThuisNu"><div id="plThuisNuKaart"></div></section>' +
-        '<section class="th-blok" data-blok="snel" id="plThuisSnel"><div class="th-blok-kop">Snel naar</div><div class="th-tegels" id="plThuisTegels"></div></section>' +
-        '<section class="th-blok" data-blok="fav" id="plThuisFav"><button type="button" class="th-rij" onclick="PLThuis.favorieten()">⭐ Favorieten<span aria-hidden="true">→</span></button></section>' +
-        '<section class="th-blok" data-blok="alle" id="plThuisAlle"><button type="button" class="th-rij" id="plAllesBtn" onclick="openDoor(\'alle\')">Alle functies<span aria-hidden="true">→</span></button></section>' +
+        '<section class="th-blok" data-blok="snel" id="plThuisSnel"><div class="g-kop">Snel naar</div><div class="th-tegels" id="plThuisTegels"></div></section>' +
+        '<section class="th-blok" data-blok="fav" id="plThuisFav"><button type="button" class="g-tegel g-melding" onclick="PLThuis.favorieten()">' + ic('ster') + '<b class="th-nu-tx">Favorieten</b>' + ic('verder') + '</button></section>' +
+        '<section class="th-blok" data-blok="alle" id="plThuisAlle"><button type="button" class="g-tegel g-rij" id="plAllesBtn" onclick="openDoor(\'alle\')">Alle functies' + ic('verder') + '</button></section>' +
       '</div>' +
       '<button type="button" class="th-aanpas" id="plThuisAanpas" onclick="PLThuis.aanpassen()">Startscherm aanpassen</button>';
     // De winterkaart hoort voortaan in laag 2; PLWinter blijft hem zelf tekenen.
@@ -375,34 +307,40 @@
     var sleutel = JSON.stringify([t, hk, ch, c.naam, c.sub, c.foto, nu.map(function (x) { return x.id + x.titel; }), ind, snel, isKlant(), _nuI]);
     if (sleutel === _sleutel) return;
     _sleutel = sleutel;
+    el('plThuisHeld').dataset.t = t;
     var pil = el('plThuisPil'); pil.textContent = PIL[t]; pil.dataset.t = t;
     pil.setAttribute('aria-label', t === 'geen' ? 'Geen adapter verbonden — tik om te verbinden' : 'Verbindingspaneel openen');
     el('plThuisNaam').textContent = c.naam || 'Mijn auto';
+    el('plThuisKopT').hidden = !c.naam;   // anders staat er twee keer "Mijn auto"
     el('plThuisSub').textContent = c.sub || (t === 'geen' ? 'Verbind je adapter of kies hieronder wat zonder kan' : '');
     var foto = el('plThuisFoto'), ring = el('plThuisRing');
     if (c.foto) { if (foto.getAttribute('src') !== c.foto) foto.src = c.foto; foto.hidden = false; } else foto.hidden = true;
-    ring.dataset.k = ringKleur(ch); ring.hidden = !!c.foto;
+    ring.dataset.k = ringKleur(ch);
+    // Een eigen foto (data-URI, PLGarage) heeft een achtergrond en vult het beeld; de standaardfoto's zijn uitgeknipt.
+    var eigen = /^data:/.test(c.foto || '');
+    el('plThuisBeeld').dataset.foto = c.foto ? (eigen ? 'eigen' : 'los') : 'geen';
+    el('plThuisLand').style.display = eigen ? 'none' : '';
     el('plThuisChips').innerHTML = ch.map(function (x) { return '<div class="th-chip" data-k="' + x.k + '" data-n="' + x.n + '"><b>' + esc(x.w) + '</b><small>' + esc(x.l) + '</small></div>'; }).join('');
     el('plVerbindBtn').hidden = hk !== 'verbind';
     el('plCheckBtn').hidden = hk !== 'check';
     el('plLiveBtn').hidden = hk !== 'live';
-    el('plThuisMini').innerHTML = miniKnoppen(t).map(function (b) { return '<button type="button" onclick="' + b[1] + '">' + esc(b[0]) + '</button>'; }).join('');
+    el('plThuisMini').innerHTML = miniKnoppen(t).map(function (b) { return '<button type="button" class="g-knop" onclick="' + b[1] + '">' + esc(b[0]) + '</button>'; }).join('');
     // Laag 2: één kaart. De winterkaart is een eigen element van PLWinter.
     _nuLijst = nu;
     if (_nuI >= nu.length) _nuI = 0;
     var k = nu[_nuI], w = el('plWinterKaart'), kaart = el('plThuisNuKaart');
-    var volg = nu.length > 1 ? '<button type="button" class="th-volgende" onclick="event.stopPropagation();PLThuis.volgende()" aria-label="Volgende melding">' + (_nuI + 1) + '/' + nu.length + ' ›</button>' : '';
+    var volg = nu.length > 1 ? '<button type="button" class="g-knop th-volgende" onclick="event.stopPropagation();PLThuis.volgende()" aria-label="Volgende melding">' + (_nuI + 1) + '/' + nu.length + ic('verder') + '</button>' : '';
     if (w) w.hidden = !(k && k.soort === 'winter');
-    if (!k || k.soort === 'winter') kaart.innerHTML = k && nu.length > 1 ? '<div style="display:flex;justify-content:flex-end">' + volg + '</div>' : '';
+    if (!k || k.soort === 'winter') kaart.innerHTML = k && nu.length > 1 ? '<div class="th-volg-los">' + volg + '</div>' : '';
     // De herinnering vraagt een keuze (#715): Aanzetten of Niet nodig, de uitleg achter ⓘ.
-    else if (k.soort === 'herinner') kaart.innerHTML = '<div class="th-nu" data-s="herinner" data-nu="' + esc(k.id) + '"><span class="th-nu-dot"></span><span class="th-nu-tx"><b>' + esc(k.titel) +
-      ' <button type="button" class="th-info" aria-label="Uitleg" aria-expanded="false" onclick="PLThuis._info(this)">ⓘ</button></b><small hidden>' + esc(k.tekst) + '</small>' +
-      '<span class="th-keus"><button type="button" class="th-k-ja" onclick="PLThuis.nuActie()">Aanzetten</button><button type="button" class="th-k-nee" onclick="PLThuis.nietNodig()">Niet nodig</button></span></span>' + volg + '</div>';
+    else if (k.soort === 'herinner') kaart.innerHTML = '<div class="g-tegel g-melding th-nu" data-s="herinner" data-nu="' + esc(k.id) + '">' + ic(NU_ICOON.herinner) + '<span class="th-nu-tx"><b>' + esc(k.titel) +
+      ' <button type="button" class="th-info" aria-label="Uitleg" aria-expanded="false" onclick="PLThuis._info(this)">' + ic('info') + '</button></b><small hidden>' + esc(k.tekst) + '</small>' +
+      '<span class="th-keus"><button type="button" class="g-knop accent th-k-ja" onclick="PLThuis.nuActie()">Aanzetten</button><button type="button" class="g-knop th-k-nee" onclick="PLThuis.nietNodig()">Niet nodig</button></span></span>' + volg + '</div>';
     // De vormvraag (#695): Ja of Nee, de uitleg achter ⓘ. Het antwoord blijft per auto (PLWaarneming).
-    else if (k.soort === 'vraag') kaart.innerHTML = '<div class="th-nu" data-s="info" data-nu="' + esc(k.id) + '"><span class="th-nu-dot"></span><span class="th-nu-tx"><b>' + esc(k.titel) +
-      ' <button type="button" class="th-info" aria-label="Uitleg" aria-expanded="false" onclick="PLThuis._info(this)">ⓘ</button></b><small hidden>' + esc(k.tekst) + '</small>' +
-      '<span class="th-keus"><button type="button" class="th-k-ja" onclick="PLThuis.antwoord(true)">Ja</button><button type="button" class="th-k-nee" onclick="PLThuis.antwoord(false)">Nee</button></span></span>' + volg + '</div>';
-    else kaart.innerHTML = '<button type="button" class="th-nu" data-s="' + k.soort + '" data-nu="' + esc(k.id) + '" onclick="PLThuis.nuActie()"><span class="th-nu-dot"></span><span class="th-nu-tx"><b>' + esc(k.titel) + '</b><small>' + esc(k.tekst) + '</small></span>' + volg + '</button>';
+    else if (k.soort === 'vraag') kaart.innerHTML = '<div class="g-tegel g-melding th-nu" data-s="info" data-nu="' + esc(k.id) + '">' + ic(NU_ICOON.info) + '<span class="th-nu-tx"><b>' + esc(k.titel) +
+      ' <button type="button" class="th-info" aria-label="Uitleg" aria-expanded="false" onclick="PLThuis._info(this)">' + ic('info') + '</button></b><small hidden>' + esc(k.tekst) + '</small>' +
+      '<span class="th-keus"><button type="button" class="g-knop accent th-k-ja" onclick="PLThuis.antwoord(true)">Ja</button><button type="button" class="g-knop th-k-nee" onclick="PLThuis.antwoord(false)">Nee</button></span></span>' + volg + '</div>';
+    else kaart.innerHTML = '<button type="button" class="g-tegel g-melding th-nu" data-s="' + k.soort + '" data-nu="' + esc(k.id) + '" onclick="PLThuis.nuActie()">' + ic(NU_ICOON[k.soort] || 'info') + '<span class="th-nu-tx"><b>' + esc(k.titel) + '</b><small>' + esc(k.tekst) + '</small></span>' + volg + '</button>';
     // Laag 3: de blokken in hun volgorde.
     var bl = el('plThuisBlokken');
     ind.blokken.forEach(function (b, i) {
@@ -412,7 +350,7 @@
     });
     el('plThuisTegels').innerHTML = snel.map(function (id) {
       var d = SNEL[id];
-      return '<button type="button" class="th-tegel" data-snel="' + id + '" onclick="' + d.on + '"><b>' + esc(d.t) + '</b><small>' + esc(d.d) + '</small></button>';
+      return '<button type="button" class="g-tegel th-tegel" data-snel="' + id + '" onclick="' + d.on + '">' + ic(d.ic) + '<b>' + esc(d.t) + '</b><small>' + esc(d.d) + '</small></button>';
     }).join('');
   }
 
@@ -435,7 +373,6 @@
   var _form = null;
   function aanpassen() {
     try { if (typeof closeKebab === 'function') closeKebab(); } catch (e) { console.warn('PLThuis: Meer niet gesloten', e); }
-    zorgCss();
     _form = JSON.parse(JSON.stringify(huidig()));
     var ov = el('plThuisOv');
     if (!ov) {
@@ -448,29 +385,29 @@
   }
   function sluit() { var ov = el('plThuisOv'); if (ov) ov.hidden = true; _form = null; }
   function knopOpNeer(soort, i, n) {
-    return '<button type="button" class="th-pk" aria-label="Omhoog" onclick="PLThuis._schuif(\'' + soort + '\',' + i + ',-1)"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
-      '<button type="button" class="th-pk" aria-label="Omlaag" onclick="PLThuis._schuif(\'' + soort + '\',' + i + ',1)"' + (i === n - 1 ? ' disabled' : '') + '>↓</button>';
+    return '<button type="button" class="g-knop rond th-pk" aria-label="Omhoog" onclick="PLThuis._schuif(\'' + soort + '\',' + i + ',-1)"' + (i === 0 ? ' disabled' : '') + '>' + ic('omhoog') + '</button>' +
+      '<button type="button" class="g-knop rond th-pk" aria-label="Omlaag" onclick="PLThuis._schuif(\'' + soort + '\',' + i + ',1)"' + (i === n - 1 ? ' disabled' : '') + '>' + ic('omlaag') + '</button>';
   }
   function tekenForm() {
     var ov = el('plThuisOv'); if (!ov || !_form) return;
-    var f = _form, h = '<div class="th-doos"><div class="th-ek"><b>Startscherm aanpassen</b><button type="button" class="th-x" aria-label="Sluiten" onclick="PLThuis._sluit()">✕</button></div>';
-    h += '<div class="th-sk">Beginnen vanaf</div><div class="th-basis">' + Object.keys(BASIS).map(function (b) {
-      return '<button type="button" aria-pressed="' + (f.basis === b) + '" onclick="PLThuis._basis(\'' + b + '\')">' + esc(BASIS[b].naam) + '</button>';
+    var f = _form, h = '<div class="th-doos"><div class="th-ek"><b>Startscherm aanpassen</b><button type="button" class="g-knop rond th-x" aria-label="Sluiten" onclick="PLThuis._sluit()">' + ic('kruis') + '</button></div>';
+    h += '<div class="g-kop">Beginnen vanaf</div><div class="th-basis">' + Object.keys(BASIS).map(function (b) {
+      return '<button type="button" class="g-knop" aria-pressed="' + (f.basis === b) + '" onclick="PLThuis._basis(\'' + b + '\')">' + esc(BASIS[b].naam) + '</button>';
     }).join('') + '</div>';
-    h += '<div class="th-sk">Blokken</div><div class="th-er"><div class="tx"><b>De auto</b><small>status en hoofdknop, altijd bovenaan</small></div><span class="th-vast">VAST</span></div>';
+    h += '<div class="g-kop">Blokken</div><div class="g-tegel th-er"><div class="tx"><b>De auto</b><small>status en hoofdknop, altijd bovenaan</small></div><span class="th-vast">VAST</span></div>';
     f.blokken.forEach(function (b, i) {
-      h += '<div class="th-er" data-blok="' + b.id + '"><input type="checkbox" id="thB_' + b.id + '" ' + (b.aan ? 'checked ' : '') + 'onchange="PLThuis._blok(\'' + b.id + '\',this.checked)">' +
+      h += '<div class="g-tegel th-er" data-blok="' + b.id + '"><input type="checkbox" id="thB_' + b.id + '" ' + (b.aan ? 'checked ' : '') + 'onchange="PLThuis._blok(\'' + b.id + '\',this.checked)">' +
         '<label class="tx" for="thB_' + b.id + '"><b>' + esc(BLOKKEN[b.id].naam) + '</b><small>' + esc(BLOKKEN[b.id].uitleg) + '</small></label>' + knopOpNeer('blok', i, f.blokken.length) + '</div>';
     });
-    h += '<div class="th-sk">Snel naar · ' + f.snel.length + ' van hoogstens ' + SNEL_MAX + '</div>';
+    h += '<div class="g-kop">Snel naar · ' + f.snel.length + ' van hoogstens ' + SNEL_MAX + '</div>';
     f.snel.forEach(function (id, i) {
-      h += '<div class="th-er" data-snel="' + id + '"><input type="checkbox" id="thS_' + id + '" checked onchange="PLThuis._snel(\'' + id + '\',this.checked)"><label class="tx" for="thS_' + id + '"><b>' + esc(SNEL[id].t) + '</b><small>' + esc(SNEL[id].d) + '</small></label>' + knopOpNeer('snel', i, f.snel.length) + '</div>';
+      h += '<div class="g-tegel th-er" data-snel="' + id + '"><input type="checkbox" id="thS_' + id + '" checked onchange="PLThuis._snel(\'' + id + '\',this.checked)"><label class="tx" for="thS_' + id + '"><b>' + esc(SNEL[id].t) + '</b><small>' + esc(SNEL[id].d) + '</small></label>' + knopOpNeer('snel', i, f.snel.length) + '</div>';
     });
     Object.keys(SNEL).filter(function (id) { return f.snel.indexOf(id) < 0 && (!SNEL[id].klant || isKlant()); }).forEach(function (id) {
-      h += '<div class="th-er" data-snel="' + id + '"><input type="checkbox" id="thS_' + id + '" onchange="PLThuis._snel(\'' + id + '\',this.checked)"' + (f.snel.length >= SNEL_MAX ? ' disabled' : '') + '><label class="tx" for="thS_' + id + '"><b>' + esc(SNEL[id].t) + '</b><small>' + esc(SNEL[id].d) + '</small></label></div>';
+      h += '<div class="g-tegel th-er" data-snel="' + id + '"><input type="checkbox" id="thS_' + id + '" onchange="PLThuis._snel(\'' + id + '\',this.checked)"' + (f.snel.length >= SNEL_MAX ? ' disabled' : '') + '><label class="tx" for="thS_' + id + '"><b>' + esc(SNEL[id].t) + '</b><small>' + esc(SNEL[id].d) + '</small></label></div>';
     });
-    h += '<div class="th-sub" style="color:var(--tx3);font-size:12.5px">Wat je verbergt blijft bereikbaar via Meer en de wizard.' + (isKlant() ? ' Je indeling staat in je account en geldt op elk toestel.' : ' Je indeling staat op dit toestel.') + '</div>';
-    h += '<button type="button" class="th-bewaar" onclick="PLThuis._bewaar()">Bewaren</button></div>';
+    h += '<div class="th-uitleg">Wat je verbergt blijft bereikbaar via Meer en de wizard.' + (isKlant() ? ' Je indeling staat in je account en geldt op elk toestel.' : ' Je indeling staat op dit toestel.') + '</div>';
+    h += '<button type="button" class="g-knop hoofd accent th-bewaar" onclick="PLThuis._bewaar()">Bewaren</button></div>';
     ov.innerHTML = h;
   }
   async function bewaar() {

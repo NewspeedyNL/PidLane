@@ -269,7 +269,7 @@ console.log('\n9. Scherm en paspoort');
   toets('een oude notitie komt niet als HTML op het scherm', h.indexOf('<img') < 0 && h.indexOf('&lt;img') >= 0);
   const v2 = { naam: 'Blauwe', onderhoud_log: [{ datum: '2026-09-01', km: 1000, wat: ['olie'], notitie: '<script>x</script>' }] };
   h = C.html(v2, { ritten: null });
-  toets('ritten nog onderweg: wachten', /⏳/.test(h));
+  toets('ritten nog onderweg: wachten', /gr-wacht/.test(h));
   h = C.html(v2, { ritten: reeks(30, 3), nu: NU });
   toets('weinig ritten: zegt hoeveel er nog nodig zijn', /start na 7 ritten/.test(h), h.slice(0, 600));
   toets('notitie in het logboek ge-escaped', h.indexOf('<script>') < 0 && h.indexOf('&lt;script&gt;') >= 0);

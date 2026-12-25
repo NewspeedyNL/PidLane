@@ -124,6 +124,7 @@ PidLane/
    ├─ index.html           (203 KB) HTML-structuur + bootstrap + script-tags
    ├─ config.js            (3 KB)   PROXY_URL, AIRTABLE_URL, APP_VERSION
    ├─ pidlane.css          (157 KB) hoofdstylesheet
+   ├─ pidlane-stijl.css    (19 KB) stijl Glas: tokens (`--g-…`) en onderdelen (`.g-tegel`, `.g-knop`, `.g-melding`, `.g-lijst`, `.g-staven`), per scherm ingevoerd; welke om zijn staat in `ontwerp/VOORTGANG.md`
    ├─ pidlane-*.js         (39 modules, zie §4)
    └─ test-*.js            (38 tests, draaien via plcheck.sh)
 ```
@@ -190,7 +191,7 @@ inline CSS en ~8,5 KB inline bootstrap-JS. Die changelog is op 28-08-2026 naar
 
 | # | Module | KB | Doet |
 |---|---|---|---|
-| 4b | `pidlane-intro.js` | 5 | `PLIntro` — de opstart-intro op `#plIntro`: neon rijbaan, logo in 3D, drie featurekaarten over de baan (`.pli-kaart`, sinds 22-10-2026; 4,9 s), doorzoom naar wat eronder klaarstaat. Staat **direct na het vlak en vóór elk ander script**, zodat hij beslist vóór de eerste frame. Eén keer per sessie, weg met een tik, niet bij minder beweging, een trage opstart of automatisering. De tijdlijn staat in `pidlane.css` bij `#plIntro`, met een noodrem die ook werkt als het script niet loopt |
+| 4b | `pidlane-intro.js` | 5 | `PLIntro` — de opstart-intro op `#plIntro`: een weg met lichtsporen (`.g-weg`/`.g-donker` in `pidlane-stijl.css`, beelden in `public/beeld/` uit `ontwerp/scene.py`, sinds 25-12-2026; de WebGL-tunnel hierin is alleen nog voor `#lgWaveBg` achter het verbindscherm), logo in 3D, drie featurekaarten over de baan (`.pli-kaart`, sinds 22-10-2026; 4,9 s), doorzoom naar wat eronder klaarstaat. Staat **direct na het vlak en vóór elk ander script**, zodat hij beslist vóór de eerste frame. Eén keer per sessie, weg met een tik, niet bij minder beweging, een trage opstart of automatisering. De tijdlijn staat in `pidlane.css` bij `#plIntro`, met een noodrem die ook werkt als het script niet loopt |
 
 ### Fase 2 — kern (in `<body>`, rond regel 2128)
 

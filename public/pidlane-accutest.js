@@ -262,22 +262,22 @@
     let svg = '<svg class="pa-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label || 'grafiek') + '">';
     for (let k = 0; k <= 3; k++) {
       const y = y0 + (y1 - y0) * k / 3;
-      svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + f(Y(y)) + '" y2="' + f(Y(y)) + '" stroke="var(--bd)" stroke-width="0.6"/>' +
-        '<text x="' + (L - 4) + '" y="' + f(Y(y) + 3) + '" text-anchor="end" font-size="8.5" fill="var(--tx2)">' + esc(yF(y)) + '</text>';
+      svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + f(Y(y)) + '" y2="' + f(Y(y)) + '" stroke="var(--g-rand)" stroke-width="0.6"/>' +
+        '<text x="' + (L - 4) + '" y="' + f(Y(y) + 3) + '" text-anchor="end" font-size="8.5" fill="var(--g-ink2)">' + esc(yF(y)) + '</text>';
     }
-    svg += '<text x="' + L + '" y="' + (H - 4) + '" font-size="8.5" fill="var(--tx2)">' + esc(xF(x0)) + '</text>' +
-      '<text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="8.5" fill="var(--tx2)">' + esc(xF(x1)) + '</text>';
+    svg += '<text x="' + L + '" y="' + (H - 4) + '" font-size="8.5" fill="var(--g-ink2)">' + esc(xF(x0)) + '</text>' +
+      '<text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="8.5" fill="var(--g-ink2)">' + esc(xF(x1)) + '</text>';
     (o.ref || []).forEach((r) => {
       if (!isFinite(r.y)) return;
-      svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + f(Y(r.y)) + '" y2="' + f(Y(r.y)) + '" stroke="' + (r.k || 'var(--rd)') + '" stroke-width="1" stroke-dasharray="4 3"/>' +
-        (r.naam ? '<text x="' + (W - R - 2) + '" y="' + f(Y(r.y) - 3) + '" text-anchor="end" font-size="8.5" fill="' + (r.k || 'var(--rd)') + '">' + esc(r.naam) + '</text>' : '');
+      svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + f(Y(r.y)) + '" y2="' + f(Y(r.y)) + '" stroke="' + (r.k || 'var(--g-fout)') + '" stroke-width="1" stroke-dasharray="4 3"/>' +
+        (r.naam ? '<text x="' + (W - R - 2) + '" y="' + f(Y(r.y) - 3) + '" text-anchor="end" font-size="8.5" fill="' + (r.k || 'var(--g-fout)') + '">' + esc(r.naam) + '</text>' : '');
     });
     let lx = L;
     reeks.forEach((s) => {
-      const k = s.k || 'var(--bl)';
+      const k = s.k || 'var(--g-schijfink)';
       if (!s.stip || s.lijn) svg += '<polyline fill="none" stroke="' + k + '" stroke-width="' + (s.dik || 1.6) + '"' + (s.streep ? ' stroke-dasharray="3 3"' : '') + ' stroke-linejoin="round" points="' + s.p.map((q) => f(X(q[0])) + ',' + f(Y(q[1]))).join(' ') + '"/>';
       if (s.stip) s.p.forEach((q) => { svg += '<circle cx="' + f(X(q[0])) + '" cy="' + f(Y(q[1])) + '" r="2.6" fill="' + (q[2] || k) + '"/>'; });
-      if (s.naam) { svg += '<rect x="' + lx + '" y="3" width="8" height="3" fill="' + k + '"/><text x="' + (lx + 11) + '" y="8" font-size="8.5" fill="var(--tx2)">' + esc(s.naam) + '</text>'; lx += 16 + String(s.naam).length * 4.6; }
+      if (s.naam) { svg += '<rect x="' + lx + '" y="3" width="8" height="3" fill="' + k + '"/><text x="' + (lx + 11) + '" y="8" font-size="8.5" fill="var(--g-ink2)">' + esc(s.naam) + '</text>'; lx += 16 + String(s.naam).length * 4.6; }
     });
     return svg + '</svg>';
   }
@@ -609,7 +609,7 @@
   }
   function hActiveer() {
     if (!_act.regels.length) return '';
-    return '<div class="pa-kaart"><div class="pa-h"><span>Meetvoorbereiding</span>' + chip(_act.bezig ? 'rust' : 'goed', _act.bezig ? 'bezig' : 'klaar') + '</div><ul class="pa-bewijs">' +
+    return '<div class="fc-blok"><div class="pa-h"><span>Meetvoorbereiding</span>' + chip(_act.bezig ? 'rust' : 'goed', _act.bezig ? 'bezig' : 'klaar') + '</div><ul class="pa-bewijs">' +
       _act.regels.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ul></div>';
   }
 
@@ -796,10 +796,10 @@
     } finally { _tekenTab(); }
   }
   function hRapport() {
-    return '<div class="pa-kaart"><div class="pa-h"><span>Rapportage</span></div><div class="pa-sub" style="margin-bottom:8px">Een PDF met het oordeel, de live waarden, de startcurve, de trend, de wintervoorspelling, de aanwijzingen en wat je nu kunt doen.</div>' +
-      '<div class="pa-rij"><button type="button" class="pa-knop hoofd" data-actie="rapport"' + (_rapport.bezig ? ' disabled' : '') + '>📄 Rapport genereren (PDF)</button>' +
-      (_rapport.klaar && typeof sharePdf === 'function' ? '<button type="button" class="pa-knop" data-actie="deel">↗ Delen</button>' : '') + '</div>' +
-      (_rapport.tekst ? '<div class="pa-sub" style="margin-top:6px">' + esc(_rapport.tekst) + '</div>' : '') + '</div>';
+    return '<div class="fc-blok"><div class="pa-h"><span>Rapportage</span></div><div class="pa-sub">Een PDF met het oordeel, de live waarden, de startcurve, de trend, de wintervoorspelling, de aanwijzingen en wat je nu kunt doen.</div>' +
+      '<div class="pa-rij"><button type="button" class="fc-k" data-actie="rapport"' + (_rapport.bezig ? ' disabled' : '') + '>Rapport genereren (PDF)</button>' +
+      (_rapport.klaar && typeof sharePdf === 'function' ? '<button type="button" class="fc-k" data-actie="deel">Delen</button>' : '') + '</div>' +
+      (_rapport.tekst ? '<div class="pa-sub">' + esc(_rapport.tekst) + '</div>' : '') + '</div>';
   }
 
   // ── de pagina ─────────────────────────────────────────────────────
@@ -821,72 +821,33 @@
   const TABS = [['live', 'Live'], ['test', 'Test'], ['trend', 'Trend'], ['winter', 'Winter'], ['uitleg', 'Methode']];
   let _open = false, _tab = 'live', _ververs = null;
 
-  /* Laag 9990 (26-10-2026): "het venster opent niet op de voorgrond". Mijn
-     voertuigen ligt op 9600, en op --z-modal-hoog (9800) bleef de kop van de
-     app er bovenaan doorheen steken — bproef-accutest.js meet beide. Onder de
-     privacy- en startschermen (10010+), die horen altijd bovenop. */
-  function zorgCss() {
-    if (document.getElementById('plAccuCss')) return;
-    const st = document.createElement('style'); st.id = 'plAccuCss';
-    st.textContent =
-      '#plAccuTest{position:fixed;inset:0;z-index:9990;display:flex;flex-direction:column;background:var(--bg,#0b0f17);color:var(--tx);font:500 13px/1.45 var(--f,system-ui)}' +
-      '#plAccuTest *{box-sizing:border-box}' +
-      '.pa-kop{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;background:var(--sur);border-bottom:1px solid var(--bd)}' +
-      '.pa-kop h2{margin:0;font:800 16px var(--f,system-ui);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-      '.pa-x{width:40px;height:40px;border-radius:10px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font:700 18px var(--f,system-ui)}' +
-      '.pa-tabs{display:flex;gap:4px;padding:8px 16px;background:var(--sur);border-bottom:1px solid var(--bd);overflow-x:auto}' +
-      '.pa-tabs button{flex:1 0 auto;padding:8px 12px;border-radius:999px;border:1px solid var(--bd);background:transparent;color:var(--tx2);font:700 12px var(--f,system-ui)}' +
-      '.pa-tabs button.aan{background:var(--bl);border-color:var(--bl);color:#fff}' +
-      '.pa-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px calc(32px + env(safe-area-inset-bottom))}' +
-      '.pa-in{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}' +
-      '.pa-kaart{background:var(--sur);border:1px solid var(--bd);border-radius:12px;padding:12px;min-width:0}' +
-      '.pa-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font:800 11px var(--f,system-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}' +
-      '.pa-groot{font:800 44px/1 var(--m,ui-monospace,monospace)}.pa-groot small{font-size:18px;color:var(--tx2)}' +
-      '.pa-rij{display:flex;flex-wrap:wrap;align-items:center;gap:8px}' +
-      '.pa-sub{color:var(--tx2);font-size:12px}' +
-      '.pa-tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}' +
-      '.pa-tegel{background:var(--sur2);border-radius:10px;padding:8px 10px;min-width:0}' +
-      '.pa-tegel small{display:block;color:var(--tx2);font-size:11px}.pa-tegel b{display:block;font:800 20px var(--m,ui-monospace,monospace)}' +
-      '.pa-tegel code{font-size:10px;color:var(--tx3,var(--tx2))}.pa-tegel p{margin:4px 0 0;font-size:11px;color:var(--tx2)}' +
-      '.pa-tegel.leeg b{color:var(--tx3,var(--tx2));font:700 13px var(--f,system-ui);padding:4px 0}' +
-      '.pa-chip{display:inline-block;padding:3px 9px;border-radius:999px;font-weight:800;font-size:12px;background:var(--sur2);color:var(--tx)}' +
-      '.pa-chip.gn{background:var(--gns,rgba(34,197,94,.15));color:var(--gn)}.pa-chip.or{background:var(--ors,rgba(245,158,11,.15));color:var(--or)}' +
-      '.pa-chip.rd{background:var(--rds,rgba(239,68,68,.15));color:var(--rd)}.pa-chip.bl{background:var(--bls,rgba(59,130,246,.15));color:var(--bl)}' +
-      '.pa-svg{width:100%;height:auto;display:block}.pa-leeg{padding:18px;text-align:center;color:var(--tx2);background:var(--sur2);border-radius:10px}' +
-      '.pa-scroll{overflow-x:auto}.pa-tabel{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}' +
-      '.pa-tabel th{text-align:left;color:var(--tx2);font-weight:700;padding:4px 6px;border-bottom:1px solid var(--bd)}.pa-tabel td{padding:4px 6px;border-bottom:1px solid var(--bd)}' +
-      '.pa-tabel td.n{font-family:var(--m,ui-monospace,monospace);text-align:right}' +
-      '.pa-knop{padding:10px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font:700 13px var(--f,system-ui)}' +
-      '.pa-knop.hoofd{background:var(--bl);border-color:var(--bl);color:#fff}.pa-knop:disabled{opacity:.5}' +
-      '.pa-stap{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}.pa-stap:first-child{border-top:0}' +
-      '.pa-nr{flex:0 0 26px;height:26px;border-radius:50%;background:var(--sur2);display:flex;align-items:center;justify-content:center;font-weight:800}' +
-      '.pa-stap.aan .pa-nr{background:var(--bl);color:#fff}.pa-stap.klaar .pa-nr{background:var(--gn);color:#fff}' +
-      '.pa-stap > div:last-child{flex:1;min-width:0}' +
-      '.pa-bewijs{margin:6px 0 0;padding:0;list-style:none;font-size:12px}.pa-bewijs li{padding:4px 0;border-top:1px dashed var(--bd)}' +
-      '.pa-metriek{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:8px}' +
-      '.pa-metriek div{background:var(--sur2);border-radius:8px;padding:6px 8px}.pa-metriek small{display:block;font-size:10px;color:var(--tx2)}.pa-metriek b{font:800 14px var(--m,ui-monospace,monospace)}' +
-      '#plAccuTest details summary{cursor:pointer;font-weight:800}#plAccuTest details p,#plAccuTest details li{color:var(--tx2)}';
-    document.head.appendChild(st);
-  }
+  /* De stijl staat in pidlane-stijl.css, ook de laag (9990): Mijn voertuigen
+     ligt op 9600, en de pagina hoort erbovenop. bproef-accutest.js meet dat. */
 
+  /* De ring: de accuspanning van nu, op elke tab. Te oud voor "nu", maar wel
+     gemeten: de laatste waarde, zonder kleur van een oordeel. Nooit een leeg
+     veld terwijl er wel data is. */
+  function _tekenRing() {
+    const w = nuWaarden(), oud = w.u === null ? laatste('0142') : null;
+    const soort = w.u === null ? '' : (w.rpm !== null && w.rpm >= 400 ? (w.u < 12.2 || w.u > 15.5 ? 'rood' : 'groen') : (w.u < 12.2 ? 'rood' : w.u < 12.4 ? 'oranje' : 'groen'));
+    const k = fmt(oud ? oud.v : w.u, 2) + soort, r = document.getElementById('plAccuRing');
+    if (r && r.dataset.k === k) return;   // elke seconde: alleen tekenen als er iets verandert
+    PLCheck.zetRing('plAccuRing', { getal: fmt(oud ? oud.v : w.u, 2), eenheid: 'volt', soort: soort });
+    const n = document.getElementById('plAccuRing'); if (n) n.dataset.k = k;
+  }
   function hLive() {
     const w = nuWaarden(), ls = laadStaat(w), c = w.codes;
-    const kleurU = w.u === null ? '' : (w.rpm !== null && w.rpm >= 400 ? (w.u < 12.2 || w.u > 15.5 ? 'rd' : 'gn') : (w.u < 12.2 ? 'rd' : w.u < 12.4 ? 'or' : 'gn'));
-    // Te oud voor "nu", maar wel gemeten: de laatste waarde grijs, met zijn
-    // leeftijd. Nooit een leeg veld met "geen spanning" terwijl er wel data is.
     const oud = w.u === null ? laatste('0142') : null;
     const kopChip = oud ? chip('rust', 'wacht op meting') : chip(ls.staat, ls.kop);
-    const groot = oud ? '<span style="color:var(--tx3,var(--tx2))">' + fmt(oud.v, 2) + '</span>' : fmt(w.u, 2);
     const uitleg = oud ? 'Laatste meting ' + Math.round(oud.ouderdom / 1000) + ' s oud — de volgende komt eraan' : ls.tekst;
-    let h = '<div class="pa-kaart"><div class="pa-h"><span>Laadsysteem nu</span>' + kopChip + '</div>' +
-      '<div class="pa-rij"><div class="pa-groot" style="color:var(--' + (kleurU || 'tx') + ')">' + groot + '<small> V</small></div>' +
-      '<div class="pa-sub" style="flex:1;min-width:160px">' + esc(uitleg) +
+    let h = '<div class="fc-blok"><div class="pa-h"><span>Laadsysteem nu</span>' + kopChip + '</div>' +
+      '<div class="pa-sub">' + esc(uitleg) +
       (ls.afwijking !== null ? '<br>Regelafwijking: <b>' + (ls.afwijking >= 0 ? '+' : '') + fmt(ls.afwijking, 2, 'V') + '</b>' : '') +
-      (ls.stroom ? '<br>Accu: <b>' + ({ laden: 'wordt geladen', ontladen: 'wordt ontladen', balans: 'in balans' })[ls.stroom] + '</b>' : '') + '</div></div>';
-    const series = [{ p: reeksVan('0142', 300000), k: 'var(--bl)', naam: 'gemeten (0142)' }];
-    if (c.gevraagd) series.push({ p: reeksVan(c.gevraagd, 300000), k: 'var(--or)', naam: 'gevraagd', streep: true });
-    h += grafiek({ series, label: 'Accuspanning, laatste 5 minuten', xFmt: tijdAs, ref: [{ y: 12.2, k: 'var(--rd)', naam: '12,2' }] }) + '</div>';
-    h += '<div class="pa-kaart"><div class="pa-h"><span>De sensoren die het slim maken</span></div><div class="pa-tegels">';
+      (ls.stroom ? '<br>Accu: <b>' + ({ laden: 'wordt geladen', ontladen: 'wordt ontladen', balans: 'in balans' })[ls.stroom] + '</b>' : '') + '</div>';
+    const series = [{ p: reeksVan('0142', 300000), k: 'var(--g-schijfink)', naam: 'gemeten (0142)' }];
+    if (c.gevraagd) series.push({ p: reeksVan(c.gevraagd, 300000), k: 'var(--g-let)', naam: 'gevraagd', streep: true });
+    h += grafiek({ series, label: 'Accuspanning, laatste 5 minuten', xFmt: tijdAs, ref: [{ y: 12.2, k: 'var(--g-fout)', naam: '12,2' }] }) + '</div>';
+    h += '<div class="fc-blok"><div class="pa-h"><span>De sensoren die het slim maken</span></div><div class="pa-tegels">';
     ROLLEN.forEach((r) => {
       const code = c[r.rol], d = code ? rolDef(code) : null, v = code ? w[r.rol === 'gevraagd' ? 'g' : r.rol === 'stroom' ? 'i' : r.rol] : null;
       h += '<div class="pa-tegel' + (code ? '' : ' leeg') + '"><small>' + esc(r.naam) + '</small><b>' + (code ? fmt(v, r.d, r.een) : 'niet ingesteld') + '</b>' +
@@ -894,32 +855,32 @@
     });
     h += '<div class="pa-tegel"><small>Toerental</small><b>' + fmt(w.rpm, 0, 'rpm') + '</b><code>01 0C</code></div>' +
       '<div class="pa-tegel"><small>Buitentemperatuur</small><b>' + fmt(w.buiten, 0, '°C') + '</b><code>01 46</code></div></div>';
-    if (!c.gevraagd || !c.soc) h += '<div class="pa-rij" style="margin-top:10px"><span class="pa-sub" style="flex:1;min-width:180px">Zonder de gevraagde laadspanning en de laadtoestand kan de app slim laden niet van een zwakke dynamo onderscheiden. Voeg ze toe bij de sensoren van je voertuig (OBDb zoekt ze voor je model).</span><button type="button" class="pa-knop" data-actie="sensoren">Sensoren instellen →</button></div>';
+    if (!c.gevraagd || !c.soc) h += '<div class="pa-rij"><span class="pa-sub">Zonder de gevraagde laadspanning en de laadtoestand kan de app slim laden niet van een zwakke dynamo onderscheiden. Voeg ze toe bij de sensoren van je voertuig (OBDb zoekt ze voor je model).</span><button type="button" class="fc-k" data-actie="sensoren">Sensoren instellen</button></div>';
     h += '</div>';
     if (c.stroom || c.soc) {
       const s2 = [];
-      if (c.stroom) s2.push({ p: reeksVan(c.stroom, 300000), k: 'var(--gn)', naam: 'stroom (A)' });
-      if (c.soc && !c.stroom) s2.push({ p: reeksVan(c.soc, 300000), k: 'var(--gn)', naam: 'laadtoestand (%)' });
-      h += '<div class="pa-kaart"><div class="pa-h"><span>' + (c.stroom ? 'Accustroom' : 'Laadtoestand') + ', laatste 5 minuten</span></div>' +
-        grafiek({ series: s2, ref: c.stroom ? [{ y: 0, k: 'var(--tx2)', naam: '0 A' }] : [], xFmt: tijdAs }) + '</div>';
+      if (c.stroom) s2.push({ p: reeksVan(c.stroom, 300000), k: 'var(--g-goed)', naam: 'stroom (A)' });
+      if (c.soc && !c.stroom) s2.push({ p: reeksVan(c.soc, 300000), k: 'var(--g-goed)', naam: 'laadtoestand (%)' });
+      h += '<div class="fc-blok"><div class="pa-h"><span>' + (c.stroom ? 'Accustroom' : 'Laadtoestand') + ', laatste 5 minuten</span></div>' +
+        grafiek({ series: s2, ref: c.stroom ? [{ y: 0, k: 'var(--g-ink2)', naam: '0 A' }] : [], xFmt: tijdAs }) + '</div>';
     }
     return h;
   }
 
   function hOordeel() {
     const u = uitslag();
-    const blok = (naam, b) => '<div class="pa-kaart" style="flex:1;min-width:220px"><div class="pa-h"><span>' + naam + '</span>' +
+    const blok = (naam, b) => '<div class="fc-blok"><div class="pa-h"><span>' + naam + '</span>' +
       chip(b.ja ? 'zwak' : b.bewijs.length ? 'krap' : 'goed', b.ja ? 'probleem bevestigd' : b.bewijs.length ? b.bewijs.length + ' aanwijzing' + (b.bewijs.length > 1 ? 'en' : '') : 'geen aanwijzingen') + '</div>' +
       '<div class="pa-sub">' + esc(b.reden) + '</div>' +
       (b.bewijs.length ? '<ul class="pa-bewijs">' + b.bewijs.map((x) => '<li><b>' + esc(x.dag) + ' · ' + esc(x.soort) + '</b><br>' + esc(x.tekst) + '</li>').join('') + '</ul>' : '') + '</div>';
-    return '<div class="pa-rij" style="align-items:stretch">' + blok('Accu', u.accu) + blok('Dynamo / laden', u.dynamo) + '</div>';
+    return blok('Accu', u.accu) + blok('Dynamo / laden', u.dynamo);
   }
 
   function hStartcurve(s, live) {
     const pts = live ? live.map((x, i) => [x.t - live[0].t, x.v]) : (s && s.curve ? s.curve : []);
     const ref = [];
-    if (s && s.ok) { ref.push({ y: s.plateau, k: 'var(--or)', naam: 'plateau ' + fmt(s.plateau, 2) }); ref.push({ y: startGrens(s.temp), k: 'var(--rd)', naam: 'BCI ' + fmt(startGrens(s.temp), 1) }); }
-    let h = grafiek({ series: [{ p: pts, k: 'var(--bl)', naam: 'spanning tijdens starten', stip: true, lijn: true }], ref, xFmt: (x) => Math.round(x) + ' ms', label: 'Startcurve' });
+    if (s && s.ok) { ref.push({ y: s.plateau, k: 'var(--g-let)', naam: 'plateau ' + fmt(s.plateau, 2) }); ref.push({ y: startGrens(s.temp), k: 'var(--g-fout)', naam: 'BCI ' + fmt(startGrens(s.temp), 1) }); }
+    let h = grafiek({ series: [{ p: pts, k: 'var(--g-schijfink)', naam: 'spanning tijdens starten', stip: true, lijn: true }], ref, xFmt: (x) => Math.round(x) + ' ms', label: 'Startcurve' });
     if (s && s.ok) h += '<div class="pa-metriek">' +
       [['rust', fmt(s.rust, 2, 'V')], ['plateau', fmt(s.plateau, 2, 'V')], ['laagste', fmt(s.min, 2, 'V')], ['dip', fmt(s.dU, 2, 'V')], ['dip @20 °C', fmt(dU20(s), 2, 'V')],
         ['duur', fmt(s.duurMs, 0, 'ms')], ['monsters', s.n], ['temp', fmt(s.temp, 0, '°C')], ['bron', s.bron === 'atrv' ? 'ATRV (snel)' : '0142']].map((x) => '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>').join('') + '</div>';
@@ -931,67 +892,67 @@
     const STAP = [
       { kop: 'Hoe lang stond de auto stil?', doe: 'Een rustmeting telt pas na 2 uur: daarvoor zit er nog lading van de rit op (oppervlaktelading).',
         uit: t.stilMin !== null ? chip(t.stilMin >= RUST_MIN ? 'goed' : 'krap', t.stilMin >= RUST_MIN ? Math.round(t.stilMin / 60) + ' uur stil' : 'korter dan 2 uur — rust telt niet') : '',
-        knop: '<button type="button" class="pa-knop" data-actie="stil:kort">Korter dan 2 uur</button> <button type="button" class="pa-knop hoofd" data-actie="stil:lang">Langer dan 2 uur</button>' },
+        knop: '<button type="button" class="fc-k" data-actie="stil:kort">Korter dan 2 uur</button> <button type="button" class="fc-k accent" data-actie="stil:lang">Langer dan 2 uur</button>' },
       { kop: 'Rustspanning — contact aan, motor uit', doe: 'Alles uit: licht, blower, radio. De adapter meet 8× zijn eigen spanning (ATRV).',
         uit: t.rust ? chip(t.rust.staat, fmt(t.rust.u, 2, 'V') + (t.rust.soc != null ? ' · ' + t.rust.soc + ' %' : '')) + '<div class="pa-sub">' + esc(t.rust.tekst) + '</div>' : '',
-        knop: '<button type="button" class="pa-knop hoofd" data-actie="rust">Meten</button>' },
+        knop: '<button type="button" class="fc-k accent" data-actie="rust">Meten</button>' },
       { kop: 'Startdip — start de motor', doe: 'Druk op Meten en start binnen 15 seconden, zonder gas. De app leest alleen ATRV, zo snel als de adapter kan (20–50 ms).',
         uit: (t.live.length || (t.start && t.start.s) ? hStartcurve(t.start && t.start.s, t.start ? null : t.live) : '') + (t.start ? chip(t.start.staat) + '<div class="pa-sub">' + esc(t.start.tekst) + '</div>' : ''),
-        knop: '<button type="button" class="pa-knop hoofd" data-actie="start">Meten — nu starten</button>' },
+        knop: '<button type="button" class="fc-k accent" data-actie="start">Meten — nu starten</button>' },
       { kop: 'Belastingproef — 60 s', doe: 'Motor stationair. Zet aan: grootlicht, achterruitverwarming, blower vol, stoelverwarming. De app leest spanning, toerental en — als ze ingesteld zijn — de gevraagde laadspanning en de accustroom mee.',
-        uit: (t.reeks.length ? grafiek({ series: [{ p: t.reeks.map((x) => [(x.t - t.reeks[0].t) / 1000, x.u]), k: 'var(--bl)', naam: 'gemeten' },
-          { p: t.reeks.filter((x) => x.g !== null).map((x) => [(x.t - t.reeks[0].t) / 1000, x.g]), k: 'var(--or)', naam: 'gevraagd', streep: true }],
-          ref: t.rust && t.rust.u ? [{ y: t.rust.u, k: 'var(--tx2)', naam: 'rust ' + fmt(t.rust.u, 2) }] : [], xFmt: (x) => Math.round(x) + ' s' }) +
-          (t.reeks.some((x) => x.i !== null) ? grafiek({ series: [{ p: t.reeks.filter((x) => x.i !== null).map((x) => [(x.t - t.reeks[0].t) / 1000, x.i]), k: 'var(--gn)', naam: 'accustroom (A)' }], ref: [{ y: 0, k: 'var(--tx2)', naam: '0 A' }], xFmt: (x) => Math.round(x) + ' s', h: 100 }) : '') : '') +
+        uit: (t.reeks.length ? grafiek({ series: [{ p: t.reeks.map((x) => [(x.t - t.reeks[0].t) / 1000, x.u]), k: 'var(--g-schijfink)', naam: 'gemeten' },
+          { p: t.reeks.filter((x) => x.g !== null).map((x) => [(x.t - t.reeks[0].t) / 1000, x.g]), k: 'var(--g-let)', naam: 'gevraagd', streep: true }],
+          ref: t.rust && t.rust.u ? [{ y: t.rust.u, k: 'var(--g-ink2)', naam: 'rust ' + fmt(t.rust.u, 2) }] : [], xFmt: (x) => Math.round(x) + ' s' }) +
+          (t.reeks.some((x) => x.i !== null) ? grafiek({ series: [{ p: t.reeks.filter((x) => x.i !== null).map((x) => [(x.t - t.reeks[0].t) / 1000, x.i]), k: 'var(--g-goed)', naam: 'accustroom (A)' }], ref: [{ y: 0, k: 'var(--g-ink2)', naam: '0 A' }], xFmt: (x) => Math.round(x) + ' s', h: 100 }) : '') : '') +
           (t.belast ? chip(t.belast.staat) + '<div class="pa-sub">' + esc(t.belast.tekst) + '</div>' : ''),
-        knop: '<button type="button" class="pa-knop hoofd" data-actie="belast">Meten (60 s)</button>' }
+        knop: '<button type="button" class="fc-k accent" data-actie="belast">Meten (60 s)</button>' }
     ];
-    let h = '<div class="pa-kaart"><div class="pa-h"><span>Begeleide accu- en dynamotest</span><button type="button" class="pa-knop" data-actie="opnieuw">Opnieuw</button></div>';
+    let h = '<div class="fc-blok"><div class="pa-h"><span>Begeleide accu- en dynamotest</span><button type="button" class="chip" data-actie="opnieuw">Opnieuw</button></div>';
     STAP.forEach((x, i) => {
-      h += '<div class="pa-stap ' + (i < t.stap ? 'klaar' : i === t.stap ? 'aan' : '') + '"><div class="pa-nr">' + (i < t.stap ? '✓' : i + 1) + '</div><div><b>' + esc(x.kop) + '</b>' +
-        (i === t.stap ? '<div class="pa-sub">' + esc(x.doe) + '</div>' : '') + (x.uit ? '<div style="margin-top:6px">' + x.uit + '</div>' : '') +
-        (i === t.stap && !t.bezig ? '<div class="pa-rij" style="margin-top:8px">' + x.knop + '</div>' : '') + '</div></div>';
+      h += '<div class="pa-stap ' + (i < t.stap ? 'klaar' : i === t.stap ? 'aan' : '') + '"><div class="pa-nr">' + (i < t.stap ? plIcoon('vink') : i + 1) + '</div><div><b>' + esc(x.kop) + '</b>' +
+        (i === t.stap ? '<div class="pa-sub">' + esc(x.doe) + '</div>' : '') + (x.uit ? '<div class="pa-uit">' + x.uit + '</div>' : '') +
+        (i === t.stap && !t.bezig ? '<div class="pa-rij">' + x.knop + '</div>' : '') + '</div></div>';
     });
-    if (t.melding) h += '<div class="pa-chip or" style="margin-top:8px">' + esc(t.melding) + '</div>';
+    if (t.melding) h += '<div class="pa-chip or">' + esc(t.melding) + '</div>';
     return h + '</div>' + hOordeel();
   }
 
   function hTrend() {
     const u = uitslag(), b = u.starts.filter((s) => s && s.ok);
     const koud = b.filter((s) => !s.herstart);
-    let h = '<div class="pa-kaart"><div class="pa-h"><span>Spanning tijdens het starten</span>' + chip(u.trend.staat) + '</div>';
+    let h = '<div class="fc-blok"><div class="pa-h"><span>Spanning tijdens het starten</span>' + chip(u.trend.staat) + '</div>';
     h += grafiek({ series: [
-      { p: koud.map((s, i) => [i + 1, s.plateau, s.plateau < startGrens(s.temp) ? 'var(--rd)' : s.plateau < startGrens(s.temp) + 0.3 ? 'var(--or)' : 'var(--gn)']), k: 'var(--bl)', naam: 'plateau', stip: true, lijn: true },
-      { p: koud.map((s, i) => [i + 1, startGrens(s.temp)]), k: 'var(--rd)', naam: 'BCI-grens bij die temp', streep: true }],
+      { p: koud.map((s, i) => [i + 1, s.plateau, s.plateau < startGrens(s.temp) ? 'var(--g-fout)' : s.plateau < startGrens(s.temp) + 0.3 ? 'var(--g-let)' : 'var(--g-goed)']), k: 'var(--g-schijfink)', naam: 'plateau', stip: true, lijn: true },
+      { p: koud.map((s, i) => [i + 1, startGrens(s.temp)]), k: 'var(--g-fout)', naam: 'BCI-grens bij die temp', streep: true }],
       xFmt: (x) => 'start ' + Math.round(x), label: 'Startplateau per koude start' });
-    h += '<div class="pa-sub" style="margin-top:6px">' + esc(u.trend.tekst) + '</div></div>';
+    h += '<div class="pa-sub">' + esc(u.trend.tekst) + '</div></div>';
     const basis = u.trend.basis;
-    h += '<div class="pa-kaart"><div class="pa-h"><span>Startdip omgerekend naar 20 °C</span></div>' +
-      grafiek({ series: [{ p: bruikbaar(u.starts).map((s, i) => [i + 1, dU20(s)]), k: 'var(--pu,var(--bl))', naam: 'dip @20 °C (V)', stip: true, lijn: true }],
-        ref: basis ? [{ y: basis, k: 'var(--gn)', naam: 'eigen basis ' + fmt(basis, 2) }, { y: Math.max(basis * TREND_FACTOR, basis + TREND_ABS), k: 'var(--rd)', naam: 'achteruit' }] : [],
+    h += '<div class="fc-blok"><div class="pa-h"><span>Startdip omgerekend naar 20 °C</span></div>' +
+      grafiek({ series: [{ p: bruikbaar(u.starts).map((s, i) => [i + 1, dU20(s)]), k: 'var(--g-schijfink)', naam: 'dip @20 °C (V)', stip: true, lijn: true }],
+        ref: basis ? [{ y: basis, k: 'var(--g-goed)', naam: 'eigen basis ' + fmt(basis, 2) }, { y: Math.max(basis * TREND_FACTOR, basis + TREND_ABS), k: 'var(--g-fout)', naam: 'achteruit' }] : [],
         xFmt: (x) => 'start ' + Math.round(x) }) +
-      '<div class="pa-sub" style="margin-top:6px">Kou maakt de dip dieper (inwendige weerstand +' + Math.round(KOU_K * 1000) / 10 + ' %/°C). Omgerekend naar 20 °C blijft alleen over wat de accu zelf doet. Een stijgende lijn is slijtage.</div></div>';
-    if (u.rusten.length) h += '<div class="pa-kaart"><div class="pa-h"><span>Rustspanning na ≥ 2 uur stil</span></div>' +
-      grafiek({ series: [{ p: u.rusten.map((r, i) => [i + 1, r.u]), k: 'var(--bl)', naam: 'rust (V)', stip: true, lijn: true }], ref: [{ y: RUST_MATIG, k: 'var(--or)', naam: '75 %' }, { y: RUST_LAAG, k: 'var(--rd)', naam: '50 %' }], xFmt: (x) => 'meting ' + Math.round(x) }) + '</div>';
+      '<div class="pa-sub">Kou maakt de dip dieper (inwendige weerstand +' + Math.round(KOU_K * 1000) / 10 + ' %/°C). Omgerekend naar 20 °C blijft alleen over wat de accu zelf doet. Een stijgende lijn is slijtage.</div></div>';
+    if (u.rusten.length) h += '<div class="fc-blok"><div class="pa-h"><span>Rustspanning na ≥ 2 uur stil</span></div>' +
+      grafiek({ series: [{ p: u.rusten.map((r, i) => [i + 1, r.u]), k: 'var(--g-schijfink)', naam: 'rust (V)', stip: true, lijn: true }], ref: [{ y: RUST_MATIG, k: 'var(--g-let)', naam: '75 %' }, { y: RUST_LAAG, k: 'var(--g-fout)', naam: '50 %' }], xFmt: (x) => 'meting ' + Math.round(x) }) + '</div>';
     const laatst = b.slice().reverse().find((s) => s.curve);
-    if (laatst) h += '<div class="pa-kaart"><div class="pa-h"><span>Laatste startcurve · ' + esc(datum(laatst.t)) + '</span></div>' + hStartcurve(laatst) + '</div>';
-    if (b.length) h += '<div class="pa-kaart"><div class="pa-h"><span>Starts (' + b.length + ')</span></div><div class="pa-scroll"><table class="pa-tabel"><tr><th>wanneer</th><th>soort</th><th>temp</th><th>rust</th><th>plateau</th><th>dip</th><th>@20°C</th><th>SOC</th><th>n</th></tr>' +
+    if (laatst) h += '<div class="fc-blok"><div class="pa-h"><span>Laatste startcurve · ' + esc(datum(laatst.t)) + '</span></div>' + hStartcurve(laatst) + '</div>';
+    if (b.length) h += '<div class="fc-blok"><div class="pa-h"><span>Starts (' + b.length + ')</span></div><div class="pa-scroll"><table class="pa-tabel"><tr><th>wanneer</th><th>soort</th><th>temp</th><th>rust</th><th>plateau</th><th>dip</th><th>@20°C</th><th>SOC</th><th>n</th></tr>' +
       b.slice(-15).reverse().map((s) => '<tr><td>' + esc(datum(s.t)) + '</td><td>' + (s.herstart ? 'i-stop' : s.bron === 'atrv' ? 'test' : 'koud') + '</td><td class="n">' + fmt(s.temp, 0, '°') + '</td><td class="n">' + fmt(s.rust, 2) +
-        '</td><td class="n" style="color:var(--' + (s.plateau < startGrens(s.temp) ? 'rd' : 'tx') + ')">' + fmt(s.plateau, 2) + '</td><td class="n">' + fmt(s.dU, 2) + '</td><td class="n">' + fmt(dU20(s), 2) + '</td><td class="n">' + fmt(s.soc, 0, '%') + '</td><td class="n">' + esc(s.n) + '</td></tr>').join('') +
+        '</td><td class="n" style="color:var(--' + (s.plateau < startGrens(s.temp) ? 'g-fout' : 'g-ink') + ')">' + fmt(s.plateau, 2) + '</td><td class="n">' + fmt(s.dU, 2) + '</td><td class="n">' + fmt(dU20(s), 2) + '</td><td class="n">' + fmt(s.soc, 0, '%') + '</td><td class="n">' + esc(s.n) + '</td></tr>').join('') +
       '</table></div></div>';
-    else h += '<div class="pa-kaart"><div class="pa-leeg">Nog geen start gemeten. De app meet elke start mee als 0142 snel genoeg binnenkomt; de begeleide test (tab Test) meet altijd snel genoeg.</div></div>';
-    return h + '<div class="pa-rij"><button type="button" class="pa-knop" data-actie="nieuw">Nieuwe accu geplaatst</button></div>';
+    else h += '<div class="fc-blok"><div class="pa-leeg">Nog geen start gemeten. De app meet elke start mee als 0142 snel genoeg binnenkomt; de begeleide test (tab Test) meet altijd snel genoeg.</div></div>';
+    return h + '<div class="pa-rij"><button type="button" class="fc-k" data-actie="nieuw">Nieuwe accu geplaatst</button></div>';
   }
 
   function hWinter() {
     const u = uitslag(), c = winterCurve(u.starts), tMin = verwachtMin();
-    let h = '<div class="pa-kaart"><div class="pa-h"><span>Haalt de accu de koudste nacht?</span>' + chip(u.winter.staat) + '</div><div class="pa-sub">' + esc(u.winter.tekst) + '</div>';
+    let h = '<div class="fc-blok"><div class="pa-h"><span>Haalt de accu de koudste nacht?</span>' + chip(u.winter.staat) + '</div><div class="pa-sub">' + esc(u.winter.tekst) + '</div>';
     if (c) {
-      const ser = [{ p: c.map((x) => [x.t, x.verwacht]), k: 'var(--bl)', naam: 'verwachte startspanning' }, { p: c.map((x) => [x.t, x.grens]), k: 'var(--rd)', naam: 'BCI-grens', streep: true }];
-      if (tMin !== null && tMin >= -20 && tMin <= 20) { const v = c.reduce((a, x) => (Math.abs(x.t - tMin) < Math.abs(a.t - tMin) ? x : a)); ser.push({ p: [[v.t, v.verwacht, 'var(--or)']], k: 'var(--or)', naam: 'verwachting ' + Math.round(tMin) + ' °C', stip: true }); }
+      const ser = [{ p: c.map((x) => [x.t, x.verwacht]), k: 'var(--g-schijfink)', naam: 'verwachte startspanning' }, { p: c.map((x) => [x.t, x.grens]), k: 'var(--g-fout)', naam: 'BCI-grens', streep: true }];
+      if (tMin !== null && tMin >= -20 && tMin <= 20) { const v = c.reduce((a, x) => (Math.abs(x.t - tMin) < Math.abs(a.t - tMin) ? x : a)); ser.push({ p: [[v.t, v.verwacht, 'var(--g-let)']], k: 'var(--g-let)', naam: 'verwachting ' + Math.round(tMin) + ' °C', stip: true }); }
       h += grafiek({ series: ser, xFmt: (x) => Math.round(x) + ' °C', label: 'Startspanning per temperatuur', h: 160 });
     }
-    h += '</div><div class="pa-kaart"><div class="pa-h"><span>Pech voorkomen in de winter</span></div><ul style="margin:0;padding-left:18px">' +
+    h += '</div><div class="fc-blok"><div class="pa-h"><span>Pech voorkomen in de winter</span></div><ul class="pa-punten">' +
       '<li>Bij 0 °C levert een accu ~20 % minder startvermogen, bij −18 °C ~50 %; de motorolie is stroperiger, dus de startmotor vraagt méér.</li>' +
       '<li>Korte ritten (&lt; 20 min) laden een accu met start-stop niet terug; een slim systeem laadt bewust niet vol. Rij wekelijks één langere rit, of laad een nacht bij met een acculader met AGM/EFB-stand.</li>' +
       '<li>Start-stop (i-stop) die steeds vaker niet werkt, is vaak het eerste teken van een lage laadtoestand — niet van een defect.</li>' +
@@ -1000,7 +961,7 @@
   }
 
   function hUitleg() {
-    return '<div class="pa-kaart"><details open><summary>Hoe deze test oordeelt</summary>' +
+    return '<div class="fc-blok"><details class="fc-plan" open><summary>Hoe deze test oordeelt</summary>' +
       '<p><b>Twee bewijzen.</b> Een melding over accu of dynamo komt pas bij twee soorten bewijs, of dezelfde soort op twee dagen (binnen ' + VENSTER_DAGEN + ' dagen). Eén meting kan een i-stop, een inschakelpiek of een wegvallende adapter zijn.</p>' +
       '<p><b>Rust.</b> Rustspanning → laadtoestand (12,65 V ≈ 100 %, 12,4 ≈ 75 %, 12,2 ≈ 50 %), met temperatuurcorrectie, en alleen na ≥ 2 uur stil.</p>' +
       '<p><b>Start.</b> Het plateau (mediaan van de dip) tegen de BCI-grens per temperatuur: 9,6 V bij 21 °C tot 8,5 V bij −18 °C. De inschakelpiek van de eerste milliseconden telt niet mee. Minder dan ' + DIP_MIN_MONSTERS + ' monsters of een gat &gt; ' + DIP_MAX_GAT + ' ms = niet te beoordelen.</p>' +
@@ -1012,9 +973,11 @@
   function _html() {
     const v = (() => { try { return window.PLGarage && PLGarage.actief && PLGarage.actief(); } catch (e) { console.warn('PLAccu: voertuig', e); return null; } })();
     const naam = v ? (v.naam || [v.merk, v.model].filter(Boolean).join(' ')) : '';
-    return '<div class="pa-kop"><h2>🔋 Accu & laadsysteem' + (naam ? ' · ' + esc(naam) : '') + '</h2><button type="button" class="pa-x" data-actie="sluit" aria-label="Sluiten">✕</button></div>' +
-      '<div class="pa-tabs" role="tablist">' + TABS.map((x) => '<button type="button" role="tab" class="' + (x[0] === _tab ? 'aan' : '') + '" data-actie="tab:' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
-      '<div class="pa-body"><div class="pa-in" id="plAccuTab"></div></div>';
+    return '<div class="fc-doos"><div class="fc-land laag g-weg" aria-hidden="true"></div>' +
+      '<div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div><button type="button" class="fc-x" data-actie="sluit" aria-label="Sluiten">' + plIcoon('kruis') + '</button></div>' +
+      '<div class="cv-kop"><div class="fc-ring klein" id="plAccuRing"></div><h2 class="cv-t">Accu & laadsysteem</h2>' + (naam ? '<div class="cv-sub">' + esc(naam) + '</div>' : '') + '</div>' +
+      '<div class="plc-keus pa-tabs" role="tablist">' + TABS.map((x) => '<button type="button" role="tab" class="plc-keus-knop' + (x[0] === _tab ? ' aan' : '') + '" data-actie="tab:' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
+      '<div id="plAccuTab"></div></div>';
   }
   function _tabHtml() {
     let h;
@@ -1027,16 +990,15 @@
   }
   function _tekenTab() {
     if (!_open) return;
-    try { const e = document.getElementById('plAccuTab'); if (e) e.innerHTML = _tabHtml(); }
+    try { const e = document.getElementById('plAccuTab'); if (e) { _tekenRing(); e.innerHTML = _tabHtml(); } }
     catch (e) { console.warn('PLAccu: tab niet getekend', e); }
   }
   function _teken() {
     if (!_open) return;
     try {
-      zorgCss();
       let v = document.getElementById('plAccuTest');
       if (!v) {
-        v = document.createElement('div'); v.id = 'plAccuTest'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true');
+        v = document.createElement('div'); v.id = 'plAccuTest'; v.className = 'plc-ov g-vol kl-vol'; v.style.display = 'flex'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true');
         v.addEventListener('click', _klik);
       }
       document.body.appendChild(v);   // altijd als laatste: bovenop alles wat er al hing

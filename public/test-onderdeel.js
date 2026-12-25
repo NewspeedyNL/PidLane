@@ -92,9 +92,10 @@ function laad(opt) {
   s.odBody = { innerHTML: '' };
   s.document = {
     getElementById(id) { return id === 'odBody' ? s.odBody : null; },
-    createElement() { return { style: {} }; },
+    createElement() { return { style: {}, querySelector() { return {}; } }; },
     body: { appendChild() { } }
   };
+  s.PLCheck = { ov(e) { return e; }, pagina(h) { return h; }, kop() { return ''; }, zetRing() { } };
   vm.createContext(s);
   // Met opt.auto: de derde poort zoals index.html hem laadt (#532).
   if (opt.auto) {

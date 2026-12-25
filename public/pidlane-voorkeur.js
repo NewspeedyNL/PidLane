@@ -282,7 +282,7 @@
     try { if (voor && typeof plSelectieMeld === 'function') plSelectieMeld(voor, 'de vaste selectie van ' + (naam || 'dit voertuig')); } catch (e) { console.warn(e); }
     try { if (typeof buildPIDList === 'function') buildPIDList(); if (typeof renderGauges === 'function') renderGauges(); if (typeof rebuildGSel === 'function') rebuildGSel(); }
     catch (e) { console.warn('PLVoorkeur: weergave na selectie', e); }
-    melding('🎛️ ' + n + ' sensoren van ' + (naam || 'je voertuig') + ' aangezet');
+    melding('' + n + ' sensoren van ' + (naam || 'je voertuig') + ' aangezet');
     return n;
   }
 
@@ -307,39 +307,18 @@
     // Een oude weergave uit het account (Trends/Getallen/Puntjes) is nu Overzicht.
     if (k === 'weergave' && (w === 'full' || w === 'numbers' || w === 'dots')) w = 'overzicht';
     return '<div class="vk-rij"><div class="vk-t">' + titel + '</div>' + (uitleg ? '<div class="vk-u">' + uitleg + '</div>' : '') +
-      '<div class="vk-kn">' + ['<button class="vk-b' + (w === undefined ? ' aan' : '') + '" onclick="PLVoorkeur._zet(\'' + k + '\',null)">Geen voorkeur</button>']
+      '<div class="plc-keus">' + ['<button type="button" class="plc-keus-knop' + (w === undefined ? ' aan' : '') + '" onclick="PLVoorkeur._zet(\'' + k + '\',null)">Geen voorkeur</button>']
         .concat((VOORKEUR_SPEC[k].toon || VOORKEUR_SPEC[k].uit).map(function (o) {
-          return '<button class="vk-b' + (w === o ? ' aan' : '') + '" onclick="PLVoorkeur._zet(\'' + k + '\',\'' + o + '\')">' + esc((LABELS[k] || {})[o] || o) + '</button>';
+          return '<button type="button" class="plc-keus-knop' + (w === o ? ' aan' : '') + '" onclick="PLVoorkeur._zet(\'' + k + '\',\'' + o + '\')">' + esc((LABELS[k] || {})[o] || o) + '</button>';
         })).join('') + '</div></div>';
   }
   function janeeRij(k, titel, uitleg) {
     var w = _form[k];
     return '<div class="vk-rij"><div class="vk-t">' + titel + '</div>' + (uitleg ? '<div class="vk-u">' + uitleg + '</div>' : '') +
-      '<div class="vk-kn"><button class="vk-b' + (w === undefined ? ' aan' : '') + '" onclick="PLVoorkeur._zet(\'' + k + '\',null)">Geen voorkeur</button>' +
-      '<button class="vk-b' + (w === true ? ' aan' : '') + '" onclick="PLVoorkeur._zet(\'' + k + '\',true)">Aan</button>' +
-      '<button class="vk-b' + (w === false ? ' aan' : '') + '" onclick="PLVoorkeur._zet(\'' + k + '\',false)">Uit</button></div></div>';
+      '<div class="plc-keus"><button type="button" class="plc-keus-knop' + (w === undefined ? ' aan' : '') + '" onclick="PLVoorkeur._zet(\'' + k + '\',null)">Geen voorkeur</button>' +
+      '<button type="button" class="plc-keus-knop' + (w === true ? ' aan' : '') + '" onclick="PLVoorkeur._zet(\'' + k + '\',true)">Aan</button>' +
+      '<button type="button" class="plc-keus-knop' + (w === false ? ' aan' : '') + '" onclick="PLVoorkeur._zet(\'' + k + '\',false)">Uit</button></div></div>';
   }
-
-  var CSS =
-    '#plVkOv{position:fixed;inset:0;z-index:var(--z-modal,9600);background:rgba(8,11,17,.92);display:flex;align-items:flex-start;justify-content:center;padding:16px 16px calc(16px + var(--pl-sab,0px));overflow-y:auto}' +
-    '#plVkOv .vk-doos{background:var(--sur2);border:1px solid var(--bd);border-radius:14px;padding:14px;max-width:560px;width:100%;margin-top:calc(8px + var(--pl-sat,0px));font-family:var(--f)}' +
-    '#plVkOv .vk-kop{display:flex;align-items:center;gap:9px} #plVkOv .vk-titel{font:800 16px var(--f);color:var(--tx)}' +
-    '#plVkOv .vk-x{margin-left:auto;background:var(--sur);color:var(--tx2);border:1px solid var(--bd);border-radius:8px;width:34px;height:34px;font:700 15px var(--f);cursor:pointer}' +
-    '#plVkOv .vk-sub{font-size:12px;color:var(--tx3);margin:2px 0 12px}' +
-    '#plVkOv .vk-blok{background:var(--sur);border:1px solid var(--bd);border-radius:11px;padding:10px 12px;margin-bottom:10px}' +
-    '#plVkOv .vk-bh{font:800 13px var(--f);color:var(--tx);margin-bottom:4px}' +
-    '#plVkOv .vk-toestel{border:1px solid var(--bd);border-radius:12px;padding:10px 10px 6px;margin:12px 0 14px;background:var(--sur)}' +
-    '#plVkOv .vk-toestel .kebab-item{font-size:14px;padding:10px 6px;color:var(--tx)}' +
-    '#plVkOv .vk-rij{padding:8px 0;border-top:1px solid var(--bd)} #plVkOv .vk-rij:first-of-type{border-top:0}' +
-    '#plVkOv .vk-t{font:700 12.5px var(--f);color:var(--tx)} #plVkOv .vk-u{font-size:11px;color:var(--tx3);margin-top:2px}' +
-    '#plVkOv .vk-kn{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}' +
-    '#plVkOv .vk-b{padding:6px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font:600 12px var(--f);cursor:pointer}' +
-    '#plVkOv .vk-b.aan{background:var(--bl,#3b82f6);border-color:var(--bl,#3b82f6);color:#fff}' +
-    '#plVkOv .vk-knoppen{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}' +
-    '#plVkOv .vk-k{flex:1 1 140px;padding:11px 12px;border-radius:9px;border:1px solid var(--bd);background:var(--sur);color:var(--tx);font:700 13px var(--f);cursor:pointer}' +
-    '#plVkOv .vk-k.hoofd{background:var(--bl,#3b82f6);border-color:var(--bl,#3b82f6);color:#fff}' +
-    '#plVkOv .vk-k:disabled{opacity:.45;cursor:not-allowed}' +
-    '#plVkOv .vk-melding{font-size:12px;padding:9px 11px;border-radius:9px;margin-bottom:10px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.45);color:var(--tx2)}';
 
   /* Sinds 10-10-2026 voor iedereen: bovenaan staat "Op dit toestel" (de
      schakelaars die tot dan in Meer stonden, #vkToestel in index.html, werken
@@ -348,18 +327,16 @@
      toestel, of vastgelegd voor elke keer dat je inlogt. */
   function open() {
     var klant = isKlant();
-    if (!document.getElementById('plVkCss')) { var s = document.createElement('style'); s.id = 'plVkCss'; s.textContent = CSS; document.head.appendChild(s); }
     var ov = document.getElementById('plVkOv');
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'plVkOv';
-      ov.innerHTML = '<div class="vk-doos"><div class="vk-kop"><div class="vk-titel">⚙️ Mijn voorkeuren</div>' +
-        '<button class="vk-x" aria-label="Sluiten" onclick="PLVoorkeur.sluit()">✕</button></div>' +
+      PLCheck.ov(ov).classList.add('plc-boven');
+      ov.innerHTML = PLCheck.pagina(PLCheck.kop({ ic: 'schuif', titel: 'Mijn voorkeuren', sluit: 'PLVoorkeur.sluit()' }) +
         '<div id="plVkToestelPlek"></div>' +
-        '<div id="plVkAccount"><div class="vk-bh vk-bh-account">Voor je account — bij elke keer inloggen</div>' +
-        '<div class="vk-sub">Wat de app standaard doet als je inlogt — op elk toestel en in de browser. Bij "Geen voorkeur" verandert de app niets aan hoe dit toestel nu staat.</div>' +
-        '<div id="plVkBody"></div></div></div>';
+        '<div id="plVkAccount"><h3 class="fc-nu">Voor je account — bij elke keer inloggen</h3>' +
+        '<div class="fc-uitleg">Wat de app standaard doet als je inlogt — op elk toestel en in de browser. Bij "Geen voorkeur" verandert de app niets aan hoe dit toestel nu staat.</div>' +
+        '<div id="plVkBody"></div></div>');
       document.body.appendChild(ov);
-      ov.addEventListener('click', function (e) { if (e.target === ov) sluit(); });
     }
     // De schakelaars verhuizen één keer naar het venster; ze houden hun id.
     var t = document.getElementById('vkToestel'), plek = document.getElementById('plVkToestelPlek');
@@ -385,17 +362,17 @@
       return (el && (el.querySelector('.choice-title') || {}).textContent) || id;
     });
     b.innerHTML =
-      (_bron === 'kopie' ? '<div class="vk-melding">Offline — je ziet de laatst bewaarde voorkeuren.</div>' : '') +
-      '<div class="vk-knoppen" style="margin:0 0 10px"><button class="vk-k" onclick="PLVoorkeur._overnemen()">📥 Huidige stand overnemen</button></div>' +
-      '<div class="vk-blok"><div class="vk-bh">Weergave</div>' +
+      (_bron === 'kopie' ? '<div class="fc-uitleg fc-let">Offline — je ziet de laatst bewaarde voorkeuren.</div>' : '') +
+      '<div class="fc-knoppen"><button type="button" class="fc-k" onclick="PLVoorkeur._overnemen()">Huidige stand overnemen</button></div>' +
+      '<div class="fc-blok"><div class="fc-bh">Weergave</div>' +
         keuzeRij('weergave', 'Live-weergave bij het openen') + keuzeRij('tekst', 'Tekstgrootte') +
-        '<div class="vk-rij"><div class="vk-t">Lettergrootte</div><div class="vk-kn">' +
-          '<button class="vk-b' + (_form.letter === undefined ? ' aan' : '') + '" onclick="PLVoorkeur._zet(\'letter\',null)">Geen voorkeur</button>' +
-          [11, 13, 15, 17].map(function (n) { return '<button class="vk-b' + (_form.letter === n ? ' aan' : '') + '" onclick="PLVoorkeur._zet(\'letter\',' + n + ')">' + n + '</button>'; }).join('') +
+        '<div class="vk-rij"><div class="vk-t">Lettergrootte</div><div class="plc-keus">' +
+          '<button type="button" class="plc-keus-knop' + (_form.letter === undefined ? ' aan' : '') + '" onclick="PLVoorkeur._zet(\'letter\',null)">Geen voorkeur</button>' +
+          [11, 13, 15, 17].map(function (n) { return '<button type="button" class="plc-keus-knop' + (_form.letter === n ? ' aan' : '') + '" onclick="PLVoorkeur._zet(\'letter\',' + n + ')">' + n + '</button>'; }).join('') +
         '</div></div>' +
         keuzeRij('verbruik', 'Verbruik tonen als') +
         keuzeRij('druk', 'Druk tonen als', 'Voor eigen sensoren met een druk, zoals de bandenspanning. Zonder voorkeur: bar.') + '</div>' +
-      '<div class="vk-blok"><div class="vk-bh">Na het inloggen en verbinden</div>' +
+      '<div class="fc-blok"><div class="fc-bh">Na het inloggen en verbinden</div>' +
         keuzeRij('start', 'Waar je landt na het verbinden') +
         janeeRij('autoVerbinden', 'Automatisch opnieuw verbinden', 'Met de laatst gebruikte adapter, zodra de app opent.') +
         janeeRij('foutcodesNaVerbinden', 'Foutcodes uitlezen na verbinden', 'Leest stil uit; codes komen als open punt bij je voertuig.') +
@@ -404,25 +381,25 @@
           (_form.favorieten ? (favs.length ? esc(favs.join(', ')) : 'geen') : 'geen voorkeur') +
           ' — kies ze met het ☆ op de kaarten en druk dan op "Huidige stand overnemen".</div></div>' +
       '</div>' +
-      '<div class="vk-blok"><div class="vk-bh">Adapter en snelverbinden</div>' +
+      '<div class="fc-blok"><div class="fc-bh">Adapter en snelverbinden</div>' +
         keuzeRij('adapterType', 'Mijn adapter') +
         '<div class="vk-rij"><div class="vk-t">Vaste adapter</div><div class="vk-u">' + (_form.adapterNaam || _form.adapterAdres ? esc(_form.adapterNaam || '') + ' ' + esc(_form.adapterAdres || '') : 'niet vastgelegd') +
           ' — "Huidige stand overnemen" pakt de laatst verbonden adapter. Op een toestel met een eigen gekoppelde adapter blijft die staan.</div></div>' +
         keuzeRij('scanBekend', 'Bekende auto: sensorscan', 'Bij een auto die al eerder verbonden is: de halve minuut sensorcontrole overslaan, altijd doen of vragen.') +
         janeeRij('samenvatting', 'Samenvatting na verbinden tonen', 'Uit = meteen door, zonder "Klaar voor gebruik".') +
       '</div>' +
-      '<div class="vk-blok"><div class="vk-bh">Analyse en meldingen</div>' +
+      '<div class="fc-blok"><div class="fc-bh">Analyse en meldingen</div>' +
         keuzeRij('oudeData', 'Eerdere rapporten meenemen in een analyse', 'Rapporten van deze sessie én de laatste rapporten van je actieve voertuig.') +
         keuzeRij('rapport', 'AI-rapport') +
         janeeRij('meldingApk', 'Melding APK en onderhoud') + janeeRij('meldingRit', 'Melding na een vastgelegde rit') + janeeRij('meldingPunten', 'Melding bij een nieuw open punt') +
       '</div>' +
-      '<div class="vk-blok"><div class="vk-bh">Sensoren per voertuig</div><div class="vk-u">' +
+      '<div class="fc-blok"><div class="fc-bh">Sensoren per voertuig</div><div class="vk-u">' +
         (v ? 'De sensoren die nu aan staan (' + nPids + ') vastleggen voor <b>' + esc(v.naam || v.merk || 'je voertuig') + '</b>. Ze gaan dan aan zodra deze auto verbonden en herkend is.' +
           (Array.isArray(v.pid_selectie) && v.pid_selectie.length ? ' Nu vastgelegd: ' + v.pid_selectie.length + ' sensoren.' : '')
            : 'Kies eerst een actief voertuig in Mijn voertuigen.') + '</div>' +
-        '<div class="vk-knoppen"><button class="vk-k" ' + (v && nPids ? '' : 'disabled') + ' onclick="PLVoorkeur._selectieVast()">🎛️ Vastleggen</button>' +
-        (v && Array.isArray(v.pid_selectie) && v.pid_selectie.length ? '<button class="vk-k" onclick="PLVoorkeur._selectieWeg()">Weghalen</button>' : '') + '</div></div>' +
-      '<div class="vk-knoppen"><button class="vk-k hoofd" onclick="PLVoorkeur._bewaar()">Bewaren en toepassen</button><button class="vk-k" onclick="PLVoorkeur.sluit()">Annuleren</button></div>';
+        '<div class="fc-knoppen"><button type="button" class="fc-k" ' + (v && nPids ? '' : 'disabled') + ' onclick="PLVoorkeur._selectieVast()">Vastleggen</button>' +
+        (v && Array.isArray(v.pid_selectie) && v.pid_selectie.length ? '<button type="button" class="fc-k" onclick="PLVoorkeur._selectieWeg()">Weghalen</button>' : '') + '</div></div>' +
+      '<div class="fc-knoppen"><button type="button" class="fc-k hoofd" onclick="PLVoorkeur._bewaar()">Bewaren en toepassen</button><button type="button" class="fc-k" onclick="PLVoorkeur.sluit()">Annuleren</button></div>';
   }
 
   async function bewaar() {

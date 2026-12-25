@@ -77,6 +77,7 @@ function bouw() {
   };
   s.window = s;
   vm.createContext(s);
+  vm.runInContext(fs.readFileSync(__dirname + '/pidlane-checkopmaak.js', 'utf8'), s, { filename: 'pidlane-checkopmaak.js' }); s.PLCheck = s.PLCheck || s.window.PLCheck;
   vm.runInContext(fs.readFileSync(__dirname + '/pidlane-data.js', 'utf8'), s, { filename: 'pidlane-data.js' });
 
   // ── de nep-adapter en de rest van de app eromheen ──
