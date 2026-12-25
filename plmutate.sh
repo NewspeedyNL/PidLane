@@ -2677,7 +2677,7 @@ MUTATIES=(
 "public/pidlane-data.js@@c==='ATST64' ? 'ATST'+st :@@c==='ATST64' ? 'ATST64' :@@test-verbindprofiel.js@@de terugrol zet ATST weer op 400 ms in plaats van de gemeten waarde"
 "worker.js@@vin_pseudo: vorm(b.vin_pseudo, /^[0-9a-f]{16}@@vin_pseudo: vorm(b.vin_pseudo, /^[0-9A-Za-z]{16,17}@@test-verbindprofiel.js@@een ruwe VIN komt als pseudoniem in de kennisbank (privacy)"
 # ── verbindprofiel als app-maat (#394, 03-10-2026) ──
-"public/pidlane-adapter.js@@position:' + (hand ? 'static' : 'sticky')@@position:' + 'sticky'@@bproef-adapterpaneel.js@@onder Handmatig plakt het knoppenvak weer over de getallen"
+"public/pidlane-adapter.js@@(hand ? '' : 'ad-balk')@@'ad-balk'@@bproef-adapterpaneel.js@@onder Handmatig plakt het knoppenvak weer over de getallen"
 "public/pidlane-adapter.js@@!m[3] || rest ? '' :@@!m[3] ? '' :@@test-adapterpaneel.js@@het effect van een wijziging krijgt een oordeel voordat het venster van 10 s om is"
 # ── verbinding met de hand (#394, 04-10-2026) ──
 "public/pidlane-bt.js@@&& parseInt(st,16)>=0x0C) r.st=st;@@) r.st=st;@@test-verbindprofiel.js@@met de hand kan ATST onder de 48 ms-bodem — #394"
