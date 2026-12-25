@@ -660,7 +660,7 @@ function monFeedback(sig, reden){
   _monFbOpen='';
   let ok=false;
   try{ ok=!!(window.PLMon&&PLMon.feedback(sig, reden)); }catch(e){ console.warn('PLMon.feedback mislukt:', e); }
-  try{ if(typeof showToast==='function') showToast(ok?'👎 Bewaard — hier leren we van':'Niet bewaard: de melding bestaat niet meer'); }catch(e){ console.warn('showToast mislukt:', e); }
+  try{ if(typeof showToast==='function') showToast(ok?'Bewaard — hier leren we van':'Niet bewaard: de melding bestaat niet meer'); }catch(e){ console.warn('showToast mislukt:', e); }
   try{ _monTick(); }catch(e){ console.warn('_monTick mislukt:', e); }
 }
 const _MON_ERNSTIG=/^(ECT_HOOG|TEST:ECT_HOOG|PIEK:|UITVAL:|THERMOSTAAT|TEST:x_laadspanning|TEST:LAADSPANNING)/;
@@ -678,6 +678,13 @@ function _monTick(){
       fase:(M&&typeof M._state==='function')?M._state().fase:'' }));
     if(ring._h!==h){ ring.innerHTML=h; ring._h=h; }
   }
+  // De ring telt de meldingen, in de kleur van de ergste; zonder meldingen zegt hij of er gewaakt wordt.
+  const nMeld=((M&&M._order)||[]).length, actief=!!(M&&M.active), mt=document.getElementById('monTel');
+  const stand=nMeld+'|'+actief+'|'+(nMeld&&M._order.some(k=>_MON_ERNSTIG.test(k)));
+  if(mt && mt.dataset.stand!==stand){
+    PLCheck.zetRing('monTel', nMeld ? {getal:nMeld, eenheid:nMeld===1?'melding':'meldingen', soort:M._order.some(k=>_MON_ERNSTIG.test(k))?'rood':'oranje'} : {ic:'schild', soort:actief?'groen':''});
+    const nieuw=document.getElementById('monTel'); if(nieuw) nieuw.dataset.stand=stand;
+  }
   // Waarschuwingsfeed alleen hertekenen als er iets veranderde
   const lijst=document.getElementById('monWarnLijst');
   const events=(M&&M.events)||{}; const orde=(M&&M._order)||[];
@@ -686,35 +693,30 @@ function _monTick(){
   _monLaatstGetekend=vinger;
   if(!orde.length) return;                              // lege-staat blijft staan
   const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  lijst.innerHTML=[...orde].reverse().map(sig=>{
+  lijst.innerHTML='<div class="fc-rijen">'+[...orde].reverse().map(sig=>{
     const e=events[sig];
-    const ernstig=_MON_ERNSTIG.test(sig);
+    const ernstig=_MON_ERNSTIG.test(sig), kl=ernstig?'rood':'oranje';
     const fasen=Object.entries(e.fasen||{}).map(([k,n])=>k+'×'+n).join(', ');
     const redenen=(e.redenen||[]).slice(-2).map(esc).join('<br>');
-    let verif='';
+    let verif='', knop='';
     if(e.verif){
-      const cls=e.verif.status==='bevestigd'?'bev':e.verif.status==='meetprobleem'?'meet':'niet';
-      const ic=e.verif.status==='bevestigd'?'❗':e.verif.status==='meetprobleem'?'⚠️':'✅';
-      verif='<span class="mon-verif '+cls+'">'+ic+' '+esc(e.verif.status)+'</span>';
+      const vk=e.verif.status==='bevestigd'?'rood':e.verif.status==='meetprobleem'?'oranje':'groen';
+      verif=' · <b class="tc-lbl '+vk+'">'+esc(e.verif.status)+'</b>';
     } else if(ernstig&&connected&&!demoMode&&window.PLVerify){
-      verif='<button class="btn" style="padding:3px 9px;font-size:11px" onclick="plRunVerify(this,{sig:\''+esc(sig)+'\',titel:\''+esc(e.code)+'\'})">🔍 Verifieer</button>';
+      knop='<button type="button" class="fc-k" onclick="plRunVerify(this,{sig:\''+esc(sig)+'\',titel:\''+esc(e.code)+'\'})">Verifieer</button>';
     }
-    // 👎 Klopt niet: één knop, daarna de reden (zie PLMon.feedback).
+    // Klopt niet: één knop, daarna de reden (zie PLMon.feedback).
     const R=(M&&M.FEEDBACK_REDENEN)||{};
-    let fb='', fbKeuze='';
-    if(e.feedback) fb='<span class="mon-verif niet" title="'+esc(R[e.feedback.reden]||e.feedback.reden)+'">👎 klopt niet</span>';
-    else if(M&&M.feedback) fb='<button class="btn" style="padding:3px 9px;font-size:11px" onclick="monFeedbackOpen(\''+esc(sig)+'\')">👎 Klopt niet</button>';
+    let fbKeuze='';
+    if(e.feedback) verif+=' · <b class="tc-lbl" title="'+esc(R[e.feedback.reden]||e.feedback.reden)+'">klopt niet</b>';
+    else if(M&&M.feedback) knop+='<button type="button" class="fc-k" onclick="monFeedbackOpen(\''+esc(sig)+'\')">Klopt niet</button>';
     if(!e.feedback && _monFbOpen===sig)
-      fbKeuze='<div class="mon-ev-body" style="display:flex;flex-wrap:wrap;gap:6px">'
-        +Object.keys(R).map(k=>'<button class="btn" style="padding:3px 9px;font-size:11px" onclick="monFeedback(\''+esc(sig)+'\',\''+k+'\')">'+esc(R[k])+'</button>').join('')
-        +'</div>';
-    return '<div class="mon-ev'+(ernstig?' ernstig':'')+(e.feedback?' gemarkeerd':'')+'"'+(e.feedback?' style="opacity:.6"':'')+'>'
-      +'<div class="mon-ev-kop"><span>'+(ernstig?'🔴':'🟠')+' '+esc(e.code)+'</span><span style="opacity:.6;font-weight:700">'+e.count+'×</span>'+verif+fb+'</div>'
-      +'<div class="mon-ev-body">'+redenen+(e.verif?'<br><i>'+esc(e.verif.tekst)+'</i>':'')+'</div>'
-      +fbKeuze
-      +'<div class="mon-ev-meta">rij-situatie: '+esc(fasen||'onbekend')+' · laatst: '+new Date(e.laatste).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})+'</div>'
-      +'</div>';
-  }).join('');
+      fbKeuze='<div class="chips">'+Object.keys(R).map(k=>'<button type="button" class="chip" onclick="monFeedback(\''+esc(sig)+'\',\''+k+'\')">'+esc(R[k])+'</button>').join('')+'</div>';
+    return '<div class="fc-rij plc-los mon-ev'+(e.feedback?' gemarkeerd':'')+'"><div class="fc-s '+kl+'">'+plIcoon('lampje')+'</div><span>'+esc(e.code)+' <small class="mon-n">'+e.count+'×'+verif+'</small>'
+      +'<small>'+redenen+(e.verif?'<br><i>'+esc(e.verif.tekst)+'</i>':'')+'</small>'
+      +'<small>rij-situatie: '+esc(fasen||'onbekend')+' · laatst: '+new Date(e.laatste).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})+'</small>'
+      +(knop?'<div class="fc-knoppen">'+knop+'</div>':'')+fbKeuze+'</span></div>';
+  }).join('')+'</div>';
 }
 /* ── 🛡️ Zwevend monitor-chipje: zichtbaar zodra de monitor waakt terwijl de
    pane niet in beeld is. Toont snelheid + waarschuwingsteller; rand/teller

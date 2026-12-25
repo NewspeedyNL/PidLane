@@ -465,10 +465,9 @@ window.updateMonitorBtn = function(){
   const p=document.getElementById('monPaneToggle');
   if(p){
     const aan=PLMon.userAan;
-    p.innerHTML = (aan?'🔔':'🔕') + ' Rit-monitor ' + (aan?'uitzetten':'aanzetten')
-      + '<span style="font-size:10.5px;font-weight:700;opacity:.75">'+st+'</span>';
-    p.style.borderColor = aan ? 'var(--gn,#00a86b)' : 'var(--bd,#26303b)';
-    p.style.color       = aan ? 'var(--gn,#00a86b)' : 'var(--tx,#e6e9ef)';
+    // Alleen tekenen als er iets veranderde: dit loopt elke 3 seconden.
+    const h='<span>Rit-monitor '+(aan?'uitzetten':'aanzetten')+'<small>'+st+'</small></span>';
+    if(p._h!==h){ p._h=h; p.innerHTML=h; p.className='fc-k'+(aan?'':' hoofd'); }
   }
 };
 // Alleen zolang de app in beeld is (#691): de rit-monitor zelf hangt niet aan deze knop.

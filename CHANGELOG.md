@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 17: Rit-monitorvenster, diepe storingsanalyse en PID-recorder
+ ═════════════════════════════════════════════════════
+   • Rit-monitor: de ring telt de meldingen, in de kleur van de ergste
+   • Diepe analyse: de ring wijst aan bij welke vraag je bent; daarna het oordeel met één knop naar het rapport
+   • PID-recorder: opnemen bovenaan, de sensorlijst eronder
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 16: AI-Monteur, Foutcodes, Brandstof en de AI-uitslag
  ═════════════════════════════════════════════════════
    • AI-Monteur: drie stappen onder elkaar; de uitslag is een ring die telt hoeveel sensoren afwijken

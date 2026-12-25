@@ -71,11 +71,7 @@ const VENSTERS = [
   { naam: 'Testrunpaneel',          bestand: 'pidlane-testrun.js',
     fragment: "z-index:9980",       nodig: ['top', 'bottom'] },
   { naam: 'Veldlab-dashboard (vlDash)', bestand: 'pidlane-veldlab.js',
-    fragment: "id='vlDash'",        nodig: ['top', 'bottom'] },
-  { naam: 'Diepe diagnose — koptekst',  bestand: 'pidlane-koopcheck.js',
-    fragment: 'id="ddProgRow"',     nodig: ['top'] },
-  { naam: 'Diepe diagnose — voettekst', bestand: 'pidlane-koopcheck.js',
-    fragment: 'id="ddFoot"',        nodig: ['bottom'] }
+    fragment: "id='vlDash'",        nodig: ['top', 'bottom'] }
 ];
 
 console.log('\n1. De bekende volschermvensters wijzen naar de veilige-zonetokens');

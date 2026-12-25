@@ -696,18 +696,17 @@ function openDeepDiag(){
   document.getElementById('welcomeScreen')?.classList.add('hidden');
   var ov=document.getElementById('deepDiagOv');
   if(!ov){ ov=document.createElement('div'); ov.id='deepDiagOv'; document.body.appendChild(ov); }
-  ov.style.cssText='position:fixed;inset:0;z-index:9800;background:#0a0e17;display:flex;flex-direction:column';
+  PLCheck.ov(ov).classList.add('plc-boven');
   var vi=(typeof vehicleInfo!=='undefined'&&vehicleInfo)?vehicleInfo:{};
   var mm=[vi.merk||vi.make||'',vi.model||''].filter(Boolean).join(' ');
-  var ta='width:100%;box-sizing:border-box;background:#11151f;border:1px solid #232c40;border-radius:12px;color:#fff;font-family:var(--f);font-size:16px;padding:14px;resize:vertical;line-height:1.4';
   window._ddSteps=[
-    {t:'Wat is het probleem?', sub:'Beschrijf zo concreet mogelijk wat er gebeurt.'+(mm?' Auto: '+mm+'.':''), req:'dd_probleem', html:'<textarea id="dd_probleem" rows="5" style="'+ta+'" placeholder="bijv. trilt bij optrekken, vermogensverlies bij 3000 tpm"></textarea>'},
-    {t:'Eerdere checks of reparaties?', sub:'Wat is er al gedaan of gecontroleerd?', html:'<textarea id="dd_checks" rows="5" style="'+ta+'" placeholder="bijv. bougies vervangen, geen foutcodes eerder"></textarea>'},
-    {t:'Merk en model', sub:'Voor merk/model-specifieke bekende problemen.', html:'<input id="dd_merk" value="'+mm.replace(/"/g,'&quot;')+'" style="'+ta+'" placeholder="bijv. Mazda CX-5 2.0 2018">'},
-    {t:'Jouw gevoel of vermoeden', sub:'Waar denk jij dat het vandaan komt?', html:'<textarea id="dd_gevoel" rows="5" style="'+ta+'" placeholder="bijv. klinkt als de turbo, voelt brandstof-gerelateerd"></textarea>'},
-    {t:'Datalog \u2014 reproduceer het probleem', sub:'Start de opname, rijd en wek het probleem op, stop daarna.', html:'<div style="display:flex;flex-direction:column;gap:12px"><button id="dd_logstart" onclick="deepLogStart()" style="padding:16px;border-radius:12px;border:none;background:#16a34a;color:#fff;font-family:var(--f);font-weight:800;font-size:17px;cursor:pointer">\u25b6 Start datalog</button><button id="dd_logstop" onclick="deepLogStop()" disabled style="padding:16px;border-radius:12px;border:1px solid #232c40;background:#11151f;color:#cdd5e5;font-family:var(--f);font-weight:700;font-size:16px;cursor:pointer">\u23f9 Stop opname</button><span id="dd_logstat" style="font-size:14px;color:#8a93a6;text-align:center"></span></div>'},
-    {t:'Wat gebeurde er tijdens de datalog?', sub:'Koppel je waarneming aan het moment.', html:'<textarea id="dd_annot" rows="5" style="'+ta+'" placeholder="bijv. bij 2500 tpm begon het trillen, na 30s erger"></textarea>'},
-    {t:'Extra info (optioneel)', sub:'Alles wat kan helpen \u2014 of laat leeg.', html:'<textarea id="dd_extra" rows="5" style="'+ta+'" placeholder="bijv. alleen koud / alleen snelweg"></textarea>'}
+    {t:'Wat is het probleem?', sub:'Beschrijf zo concreet mogelijk wat er gebeurt.'+(mm?' Auto: '+mm+'.':''), req:'dd_probleem', html:'<textarea aria-labelledby="ddStepTitle" id="dd_probleem" rows="5" class="diag-ta" placeholder="bijv. trilt bij optrekken, vermogensverlies bij 3000 tpm"></textarea>'},
+    {t:'Eerdere checks of reparaties?', sub:'Wat is er al gedaan of gecontroleerd?', html:'<textarea aria-labelledby="ddStepTitle" id="dd_checks" rows="5" class="diag-ta" placeholder="bijv. bougies vervangen, geen foutcodes eerder"></textarea>'},
+    {t:'Merk en model', sub:'Voor merk/model-specifieke bekende problemen.', html:'<input aria-labelledby="ddStepTitle" id="dd_merk" value="'+mm.replace(/"/g,'&quot;')+'" class="diag-ta" placeholder="bijv. Mazda CX-5 2.0 2018">'},
+    {t:'Jouw gevoel of vermoeden', sub:'Waar denk jij dat het vandaan komt?', html:'<textarea aria-labelledby="ddStepTitle" id="dd_gevoel" rows="5" class="diag-ta" placeholder="bijv. klinkt als de turbo, voelt brandstof-gerelateerd"></textarea>'},
+    {t:'Datalog \u2014 reproduceer het probleem', sub:'Start de opname, rijd en wek het probleem op, stop daarna.', html:'<button type="button" class="fc-k accent" id="dd_logstart" onclick="deepLogStart()">'+PLCheck.ic('opname')+'Start datalog</button><button type="button" class="fc-k" id="dd_logstop" onclick="deepLogStop()" disabled>Stop opname</button><p id="dd_logstat" class="kl-noot" role="status"></p>'},
+    {t:'Wat gebeurde er tijdens de datalog?', sub:'Koppel je waarneming aan het moment.', html:'<textarea aria-labelledby="ddStepTitle" id="dd_annot" rows="5" class="diag-ta" placeholder="bijv. bij 2500 tpm begon het trillen, na 30s erger"></textarea>'},
+    {t:'Extra info (optioneel)', sub:'Alles wat kan helpen \u2014 of laat leeg.', html:'<textarea aria-labelledby="ddStepTitle" id="dd_extra" rows="5" class="diag-ta" placeholder="bijv. alleen koud / alleen snelweg"></textarea>'}
   ];
   // Merk en model kent de app al uit de verbinding: dan is het geen vraag
   // meer (09-10-2026). Het veld blijft bestaan, verborgen, want runDeepDiag
@@ -719,23 +718,18 @@ function openDeepDiag(){
   }
   _ddStep=0;
   ov.innerHTML=
-    '<div style="display:flex;align-items:center;gap:12px;padding:calc(18px + var(--pl-sat,0px)) 18px 10px;flex-shrink:0">'+
-      '<div id="ddProgRow" style="display:flex;align-items:center;gap:12px;flex:1">'+
-        '<div id="ddProgTxt" style="font-size:15px;font-weight:800;color:#7aa2ff;white-space:nowrap"></div>'+
-        '<div style="flex:1;height:6px;background:#1a2030;border-radius:3px;overflow:hidden"><div id="ddProg" style="height:100%;width:0;background:var(--blv);transition:width .3s"></div></div>'+
-      '</div>'+
-      '<button id="ddClose" onclick="closeDeepDiag()" style="background:none;border:none;color:#8a93a6;font-size:26px;cursor:pointer;line-height:1;flex-shrink:0;padding:0 4px">\u2715</button>'+
-    '</div>'+
-    '<div style="flex:1;overflow-y:auto;padding:18px 22px;display:flex;flex-direction:column">'+
-      '<div id="ddStepTitle" style="font-size:25px;font-weight:800;color:#fff;line-height:1.25;margin-bottom:8px"></div>'+
-      '<div id="ddStepSub" style="font-size:14px;color:#8a93a6;margin-bottom:24px;line-height:1.5"></div>'+
+    '<div class="fc-doos"><div class="fc-land laag g-weg" aria-hidden="true"></div>'+
+      '<div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div><button type="button" class="fc-x" id="ddClose" onclick="closeDeepDiag()" aria-label="Sluiten">'+PLCheck.ic('kruis')+'</button></div>'+
+      // De ring is de voortgang: bij welke vraag je bent.
+      '<div id="ddProgRow" class="cv-kop"><div class="fc-ring klein plc-meter" id="ddProg"><b id="ddProgTxt"></b><small id="ddProgVan"></small></div>'+
+        '<h2 id="ddStepTitle" class="cv-t"></h2><div id="ddStepSub" class="cv-sub"></div></div>'+
       window._ddSteps.map(function(s,i){ return '<div class="dd-step" data-i="'+i+'" style="display:none">'+s.html+'</div>'; }).join('')+
       _ddMerkVast+
-      '<div id="dd_result" style="display:none;margin-top:14px"></div>'+
-    '</div>'+
-    '<div id="ddFoot" style="display:flex;gap:12px;padding:14px 18px calc(20px + var(--pl-sab,0px));flex-shrink:0;border-top:1px solid #1a2030">'+
-      '<button id="ddPrev" onclick="ddPrev()" style="padding:16px 22px;border-radius:12px;border:1px solid #2a3550;background:transparent;color:#cdd5e5;font-family:var(--f);font-size:18px;font-weight:800;cursor:pointer">\u2190</button>'+
-      '<button id="ddNext" onclick="ddNext()" style="flex:1;padding:16px;border-radius:12px;border:none;background:var(--blv);color:#fff;font-family:var(--f);font-size:17px;font-weight:800;cursor:pointer">Volgende \u2192</button>'+
+      '<div id="ddFoot" class="fc-knoppen">'+
+        '<button type="button" class="fc-k" id="ddPrev" onclick="ddPrev()" aria-label="Vorige">'+PLCheck.ic('terug')+'</button>'+
+        '<button type="button" class="fc-k hoofd" id="ddNext" onclick="ddNext()">Volgende</button>'+
+      '</div>'+
+      '<div id="dd_result" class="plc-resultaat" style="display:none"></div>'+
     '</div>';
   ov.style.display='flex';
   ddRender();
@@ -746,15 +740,16 @@ function ddRender(){
   var sb=document.getElementById('ddStepSub'); if(sb){ sb.textContent=s.sub||''; sb.style.display=s.sub?'block':'none'; }
   document.querySelectorAll('#deepDiagOv .dd-step').forEach(function(el){ el.style.display=(+el.getAttribute('data-i')===i)?'block':'none'; });
   var pct=Math.round(((i+1)/steps.length)*100);
-  var pr=document.getElementById('ddProg'); if(pr) pr.style.width=pct+'%';
-  var px=document.getElementById('ddProgTxt'); if(px) px.textContent=(i+1)+' / '+steps.length;
-  var pv=document.getElementById('ddPrev'); if(pv) pv.style.visibility=(i===0)?'hidden':'visible';
-  var nx=document.getElementById('ddNext'); if(nx) nx.textContent=(i===steps.length-1)?'\u25b6 Start analyse':'Volgende \u2192';
+  var pr=document.getElementById('ddProg'); if(pr) pr.style.setProperty('--g-deel', pct+'%');
+  var px=document.getElementById('ddProgTxt'); if(px) px.textContent=i+1;
+  var pn=document.getElementById('ddProgVan'); if(pn) pn.textContent='van '+steps.length;
+  var pv=document.getElementById('ddPrev'); if(pv) pv.style.display=(i===0)?'none':'';
+  var nx=document.getElementById('ddNext'); if(nx) nx.textContent=(i===steps.length-1)?'Start analyse':'Volgende';
 }
 function ddNext(){
   var steps=window._ddSteps||[], s=steps[_ddStep];
   if(s && s.req){ var v=(document.getElementById(s.req)||{}).value||''; if(!v.trim()){ showToast?.('Vul dit veld eerst in'); return; } }
-  if(_ddStep<steps.length-1){ _ddStep++; ddRender(); var sc=document.querySelector('#deepDiagOv > div:nth-child(2)'); if(sc) sc.scrollTop=0; } else { runDeepDiag(); }
+  if(_ddStep<steps.length-1){ _ddStep++; ddRender(); var sc=document.getElementById('deepDiagOv'); if(sc) sc.scrollTop=0; } else { runDeepDiag(); }
 }
 function ddPrev(){ if(_ddStep>0){ _ddStep--; ddRender(); } }
 function closeDeepDiag(){ var o=document.getElementById('deepDiagOv'); if(o) o.style.display='none'; }
@@ -773,25 +768,17 @@ var _recSel=new Set(), _recActive=false, _recT0=0, _recTimer=null;
 function openPidRecorder(){
   document.getElementById('welcomeScreen')?.classList.add('hidden');
   var ov=document.getElementById('pidRecOv');
-  if(!ov){ ov=document.createElement('div'); ov.id='pidRecOv'; ov.className='ai-sheet-ov'; document.body.appendChild(ov); }
-  ov.innerHTML='<div class="ai-sheet" style="max-height:94vh">'+
-    '<div class="ai-sheet-h"><b>📼 PID-recorder</b><button class="ai-sheet-x" onclick="closePidRecorder()">✕</button></div>'+
-    '<div class="ai-sheet-b">'+
-      '<div style="font-size:12px;color:var(--tx3);line-height:1.5;margin-bottom:8px">Kies de sensoren die je wilt opnemen, druk op opnemen, rijd en reproduceer je probleem. Daarna stop je de opname.</div>'+
-      '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">'+
-        '<input id="pidRecSearch" oninput="pidRecFilter(this.value)" placeholder="🔎 Zoek sensor" style="flex:1;box-sizing:border-box;background:var(--sur2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:var(--f);font-size:12px;padding:8px 10px">'+
-        '<button onclick="pidRecSelectAll(true)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-family:var(--f);font-size:11px;font-weight:700;cursor:pointer">Alles</button>'+
-        '<button onclick="pidRecSelectAll(false)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-family:var(--f);font-size:11px;font-weight:700;cursor:pointer">Niets</button>'+
-      '</div>'+
-      '<div id="pidRecList" style="max-height:38vh;overflow-y:auto;border:1px solid var(--bd);border-radius:8px;padding:4px"></div>'+
-      '<div id="pidRecCount" style="font-size:11px;color:var(--tx3);margin:8px 0"></div>'+
-      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+
-        '<button id="pidRecBtn" onclick="pidRecToggleRec()" style="padding:12px 18px;border-radius:10px;border:none;background:#dc2626;color:#fff;font-family:var(--f);font-weight:800;font-size:14px;cursor:pointer">● Start opname</button>'+
-        '<span id="pidRecStat" style="font-size:12px;color:var(--tx2)"></span>'+
-      '</div>'+
-      '<div id="pidRecResult" style="display:none;margin-top:14px"></div>'+
-    '</div>'+
-  '</div>';
+  if(!ov){ ov=document.createElement('div'); ov.id='pidRecOv'; document.body.appendChild(ov); }
+  PLCheck.ov(ov).classList.add('plc-boven');
+  var C=PLCheck;
+  ov.innerHTML=C.pagina(C.kop({ ic:'opname', titel:'PID-recorder', sluit:'closePidRecorder()', tekst:'Kies de sensoren die je wilt opnemen, druk op opnemen, rijd en reproduceer je probleem. Daarna stop je de opname.' })+
+    '<button type="button" class="fc-k hoofd" id="pidRecBtn" onclick="pidRecToggleRec()">Start opname</button>'+
+    '<p id="pidRecStat" class="kl-noot" role="status"></p>'+
+    '<div id="pidRecResult" style="display:none"></div>'+
+    '<div class="fc-blok"><div class="fc-bh"><div class="fc-s">'+C.ic('zender')+'</div><span id="pidRecCount"></span></div>'+
+      C.veld('Zoek sensor', '<input id="pidRecSearch" type="search" oninput="pidRecFilter(this.value)">')+
+      '<div class="fc-knoppen"><button type="button" class="fc-k" onclick="pidRecSelectAll(true)">Alles</button><button type="button" class="fc-k" onclick="pidRecSelectAll(false)">Niets</button></div>'+
+      '<div id="pidRecList"></div></div>');
   buildPidRecList();
   ov.style.display='flex';
 }
@@ -807,18 +794,16 @@ function buildPidRecList(){
   pool.forEach(function(pid){
     var def=getPidDef(pid)||{}; var name=def.name||pid; var unit=def.unit?(' ('+def.unit+')'):'';
     var ck=_recSel.has(pid)?'checked':'';
-    html+='<label class="pidrec-row" data-name="'+name.toLowerCase()+'" style="display:flex;align-items:center;gap:8px;padding:6px;border-bottom:1px solid var(--bd);cursor:pointer;font-size:12px">'+
-      '<input type="checkbox" data-pid="'+pid+'" '+ck+' onchange="pidRecToggle(\''+pid+'\',this.checked)" style="width:16px;height:16px">'+
-      '<span style="color:var(--tx)">'+name+'</span><span style="color:var(--tx3);font-size:11px">'+unit+'</span>'+
-      '<span style="margin-left:auto;color:var(--tx3);font-family:var(--m);font-size:11px">'+pid+'</span>'+
-    '</label>';
+    html+='<label class="fc-vink pidrec-row" data-name="'+name.toLowerCase()+'">'+
+      '<input type="checkbox" data-pid="'+pid+'" '+ck+' onchange="pidRecToggle(\''+pid+'\',this.checked)">'+
+      '<span>'+name+unit+'<small>'+pid+'</small></span></label>';
   });
-  list.innerHTML=html||'<div style="padding:10px;color:var(--tx3);font-size:11px">Geen sensoren beschikbaar — verbind eerst of zet demo aan.</div>';
+  list.innerHTML=html||PLCheck.tip('Geen sensoren beschikbaar — verbind eerst of zet demo aan.');
   pidRecUpdCount();
 }
 function pidRecToggle(pid,on){ if(on) _recSel.add(pid); else _recSel.delete(pid); pidRecUpdCount(); }
 function pidRecSelectAll(on){ document.querySelectorAll('#pidRecList .pidrec-row').forEach(function(r){ if(r.style.display==='none') return; var cb=r.querySelector('input'); var pid=cb.getAttribute('data-pid'); cb.checked=on; if(on)_recSel.add(pid); else _recSel.delete(pid); }); pidRecUpdCount(); }
-function pidRecFilter(q){ q=(q||'').toLowerCase(); document.querySelectorAll('#pidRecList .pidrec-row').forEach(function(r){ r.style.display = r.getAttribute('data-name').indexOf(q)>=0?'flex':'none'; }); }
+function pidRecFilter(q){ q=(q||'').toLowerCase(); document.querySelectorAll('#pidRecList .pidrec-row').forEach(function(r){ r.style.display = r.getAttribute('data-name').indexOf(q)>=0?'':'none'; }); }
 function pidRecUpdCount(){ var c=document.getElementById('pidRecCount'); if(c) c.textContent=_recSel.size+' sensor(en) geselecteerd'; }
 /* ══ SENSORTWIJFEL — variant A (23-08-2026) ══════════════════════════════
    Zeven analyses zetten eerst het juiste PID-profiel aan en meten dan pas.
@@ -862,10 +847,10 @@ function pidRecStartRec(){
   datalogActive=true; datalogBuffer={}; _recT0=Date.now();
   _recSel.forEach(function(p){ datalogBuffer[p]=[]; });
   _recActive=true;
-  var b=document.getElementById('pidRecBtn'); if(b){ b.textContent='⏹ Stop opname'; b.style.background='#0c1018'; b.style.border='1px solid #dc2626'; }
+  var b=document.getElementById('pidRecBtn'); if(b){ b.textContent='Stop opname'; b.className='fc-k gevaar'; }
   var r=document.getElementById('pidRecResult'); if(r){ r.style.display='none'; r.innerHTML=''; }
   if(_recTimer) clearInterval(_recTimer);
-  _recTimer=setInterval(function(){ var s=document.getElementById('pidRecStat'); if(!s) return; var sec=Math.round((Date.now()-_recT0)/1000); var n=0; Object.values(datalogBuffer||{}).forEach(function(a){ n+=a.length; }); s.innerHTML='<span class="datalog-badge recording">● '+sec+'s · '+n+' metingen</span>'; },500);
+  _recTimer=setInterval(function(){ var s=document.getElementById('pidRecStat'); if(!s) return; var sec=Math.round((Date.now()-_recT0)/1000); var n=0; Object.values(datalogBuffer||{}).forEach(function(a){ n+=a.length; }); s.innerHTML='<b class="pl-opname">'+sec+'s · '+n+' metingen</b>'; },500);
   showToast?.('Opname gestart — rijd en reproduceer het probleem');
 }
 function pidRecStopRec(){
@@ -875,21 +860,17 @@ function pidRecStopRec(){
   var buf={}; Object.keys(datalogBuffer||{}).forEach(function(p){ buf[p]=(datalogBuffer[p]||[]).slice(); });
   var n=0; Object.values(buf).forEach(function(a){ n+=a.length; });
   window._recData={ pids:[..._recSel], buffer:buf, dur:dur, n:n, ts:new Date() };
-  var b=document.getElementById('pidRecBtn'); if(b){ b.textContent='● Start opname'; b.style.background='#dc2626'; b.style.border='none'; }
-  var s=document.getElementById('pidRecStat'); if(s) s.innerHTML='<span class="datalog-badge">✓ '+dur+'s · '+n+' metingen opgenomen</span>';
+  var b=document.getElementById('pidRecBtn'); if(b){ b.textContent='Start opname'; b.className='fc-k hoofd'; }
+  var s=document.getElementById('pidRecStat'); if(s) s.innerHTML='<b>'+dur+'s · '+n+' metingen opgenomen</b>';
   pidRecShowActions();
 }
 function pidRecShowActions(){
   var r=document.getElementById('pidRecResult'); if(!r) return;
   r.style.display='block';
-  r.innerHTML='<div style="font-size:12px;font-weight:800;color:var(--tx2);margin-bottom:8px">Wat wil je met de opname doen?</div>'+
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
-      '<button class="ai-act" onclick="pidRecView()">👁 Bekijk</button>'+
-      '<button class="ai-act" onclick="pidRecShare()">↗ Deel</button>'+
-      '<button class="ai-act" onclick="pidRecDownload()">⬇ Download CSV</button>'+
-      '<button class="ai-act pri" onclick="pidRecToAI()">🔧 Naar AI-Monteur</button>'+
-    '</div>'+
-    '<div id="pidRecOut" style="margin-top:12px"></div>';
+  var C=PLCheck, rij=function(ic,t,f){ return '<button type="button" class="fc-rij" onclick="'+f+'"><div class="fc-s">'+C.ic(ic)+'</div><span>'+t+'</span>'+C.ic('verder')+'</button>'; };
+  r.innerHTML='<h3 class="fc-nu">Wat wil je met de opname doen?</h3><div class="fc-rijen">'+
+    rij('grafiek','Bekijk','pidRecView()')+rij('deel','Deel','pidRecShare()')+rij('laden','Download CSV','pidRecDownload()')+rij('sleutel','Naar AI-Monteur','pidRecToAI()')+'</div>'+
+    '<div id="pidRecOut"></div>';
 }
 function _recStats(){
   var d=window._recData; if(!d) return [];
@@ -909,7 +890,7 @@ function pidRecView(){
   var html='<table class="pidtab"><tr><th>Sensor</th><th>Metingen</th><th>Min</th><th>Max</th><th>Gem.</th></tr>';
   rows.forEach(function(r){ html+='<tr><td>'+r.name+'</td><td class="v">'+r.n+'</td><td class="v">'+(r.mn==null?'—':fv(r.mn))+'</td><td class="v">'+(r.mx==null?'—':fv(r.mx))+'</td><td class="v">'+(r.av==null?'—':fv(r.av))+' '+r.unit+'</td></tr>'; });
   html+='</table>';
-  out.innerHTML='<div class="ai-sec blue"><div class="ai-sh blue">📊 Opname-overzicht ('+window._recData.dur+'s)</div><div class="ai-sb" style="padding:8px 4px">'+html+'</div></div>';
+  out.innerHTML=PLCheck.kaart('<div class="fc-bh"><div class="fc-s">'+PLCheck.ic('grafiek')+'</div>Opname-overzicht ('+window._recData.dur+'s)</div><div class="plc-tabel">'+html+'</div>');
 }
 function pidRecCSV(){
   var d=window._recData; if(!d) return '';
@@ -940,11 +921,10 @@ function pidRecDownload(){
 }
 function pidRecToAI(){
   var out=document.getElementById('pidRecOut'); if(!out) return;
-  out.innerHTML='<div class="ai-sec orange"><div class="ai-sh orange">🔧 Naar AI-Monteur</div><div class="ai-sb">'+
-    '<div style="font-size:11px;color:var(--tx3);margin-bottom:6px">Beschrijf je probleem. De AI-Monteur gebruikt je opgenomen data als dataset om de oorzaak te vinden of uit te sluiten.</div>'+
-    '<textarea id="pidRecProb" rows="3" style="width:100%;box-sizing:border-box;background:var(--sur2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:var(--f);font-size:12px;padding:8px 10px;resize:vertical" placeholder="bijv. trilt bij optrekken tussen 2000-3000 tpm"></textarea>'+
-    '<button id="pidRecAiBtn" class="ai-act pri" style="margin-top:8px;width:100%" onclick="pidRecRunAI()">▶ Analyseer met opname</button>'+
-    '</div></div><div id="pidRecAiOut" style="margin-top:10px"></div>';
+  out.innerHTML=PLCheck.kaart('<div class="fc-bh"><div class="fc-s">'+PLCheck.ic('sleutel')+'</div>Naar AI-Monteur</div>'+
+    '<div class="fc-uitleg">Beschrijf je probleem. De AI-Monteur gebruikt je opgenomen data als dataset om de oorzaak te vinden of uit te sluiten.</div>'+
+    '<textarea class="diag-ta" id="pidRecProb" rows="3" aria-label="Beschrijf je probleem" placeholder="bijv. trilt bij optrekken tussen 2000-3000 tpm"></textarea>'+
+    '<button type="button" class="fc-k accent" id="pidRecAiBtn" onclick="pidRecRunAI()">Analyseer met opname</button>')+'<div id="pidRecAiOut"></div>';
 }
 // Headless AI-analyse van de laatste opname — gedeeld door de recorder-UI
 // én de remote-besturing (expert stuurt commando, LOCAL draait de analyse).
@@ -969,23 +949,22 @@ async function pidRecAiText(prob){
 async function pidRecRunAI(){
   var prob=(document.getElementById('pidRecProb')||{}).value||'';
   if(!prob.trim()){ showToast?.('Beschrijf eerst je probleem'); return; }
-  var btn=document.getElementById('pidRecAiBtn'); if(btn){ btn.disabled=true; btn.textContent='⏳ Analyseren'; }
+  var btn=document.getElementById('pidRecAiBtn'); if(btn){ btn.disabled=true; btn.textContent='Analyseren'; }
   var aiout=document.getElementById('pidRecAiOut');
-  if(aiout) aiout.innerHTML='<div class="ai-ld"><span class="spin"></span> AI analyseert je opname</div>';
+  if(aiout) aiout.innerHTML=PLCheck.uitslag({ic:'loep', soort:'bezig', tekst:'AI analyseert je opname'});
   try{
     var txt=await pidRecAiText(prob);
     window._lastAIReport={ text:txt, html:_aiReportHtml(txt), ts:new Date() };
-    var acts='<div class="ai-acts" style="margin-top:10px"><button class="ai-act pri" onclick="openAIReportSheet()">📄 Open rapport — bekijk, deel &amp; download</button></div>';
-    if(aiout) aiout.innerHTML=_aiReportHtml(txt)+acts;
-  }catch(e){ if(aiout) aiout.innerHTML='<div class="ai-sec red"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">'+foutTekst(e)+'</div></div>'; }
-  if(btn){ btn.disabled=false; btn.textContent='▶ Analyseer opnieuw'; }
+    if(aiout) aiout.innerHTML=_aiUitRapport(txt);
+  }catch(e){ if(aiout) aiout.innerHTML=PLCheck.uitslag({ic:'lampje', soort:'rood', titel:'Fout', tekst:foutTekst(e)}); }
+  if(btn){ btn.disabled=false; btn.textContent='Analyseer opnieuw'; }
 }
 function deepLogStart(){
   if(!connected && !demoMode){ showToast?.('Verbind eerst een adapter (of demo)'); return; }
-  try{ ensurePIDsActive && ensurePIDsActive('totaal'); }catch(e){ log('Sensoren niet actief gezet vóór de deep-log — de opname kan lege of oude waarden bevatten: '+(e.message||e),'warn'); showToast?.('⚠ Sensoren niet ververst — de opname kan gaten bevatten'); }
+  try{ ensurePIDsActive && ensurePIDsActive('totaal'); }catch(e){ log('Sensoren niet actief gezet vóór de deep-log — de opname kan lege of oude waarden bevatten: '+(e.message||e),'warn'); showToast?.('Sensoren niet ververst — de opname kan gaten bevatten'); }
   datalogActive=true; datalogBuffer={}; datalogStart=Date.now();
   [...(activePIDs||[])].forEach(function(pid){ datalogBuffer[pid]=[]; });
-  var s=document.getElementById('dd_logstat'); if(s) s.innerHTML='<span class="datalog-badge recording">● Datalog loopt</span>';
+  var s=document.getElementById('dd_logstat'); if(s) s.innerHTML='<b class="pl-opname">Datalog loopt</b>';
   var sb=document.getElementById('dd_logstart'); if(sb) sb.disabled=true;
   var eb=document.getElementById('dd_logstop'); if(eb) eb.disabled=false;
   showToast?.('Datalog gestart — reproduceer nu het probleem');
@@ -994,7 +973,7 @@ function deepLogStop(){
   datalogActive=false;
   var n=0; Object.values(datalogBuffer||{}).forEach(function(a){ n+=a.length; });
   var dur=datalogStart?Math.round((Date.now()-datalogStart)/1000):0;
-  var s=document.getElementById('dd_logstat'); if(s) s.innerHTML='<span class="datalog-badge">✓ '+dur+'s · '+n+' metingen</span>';
+  var s=document.getElementById('dd_logstat'); if(s) s.innerHTML='<b>'+dur+'s · '+n+' metingen</b>';
   var sb=document.getElementById('dd_logstart'); if(sb) sb.disabled=false;
   var eb=document.getElementById('dd_logstop'); if(eb) eb.disabled=true;
 }
@@ -1025,10 +1004,19 @@ function _deepPidOverview(){
   rows.sort(function(a,b){var o={bad:0,warn:1,ok:2};return o[a.st]-o[b.st];});
   var html='<table class="pidtab"><tr><th>Sensor</th><th>Min</th><th>Max</th><th>Gem.</th><th>Status</th></tr>';
   rows.slice(0,18).forEach(function(r){
-    html+='<tr><td>'+r.name+'</td><td class="v">'+fv(r.mn)+'</td><td class="v">'+fv(r.mx)+'</td><td class="v">'+fv(r.av)+' '+r.unit+'</td><td><span class="st '+r.st+'">'+r.stl+'</span></td></tr>';
+    html+='<tr><td>'+r.name+'</td><td class="v">'+fv(r.mn)+'</td><td class="v">'+fv(r.mx)+'</td><td class="v">'+fv(r.av)+' '+r.unit+'</td><td><b class="tc-lbl '+({ok:'groen',warn:'oranje',bad:'rood'}[r.st]||'')+'">'+r.stl+'</b></td></tr>';
   });
   html+='</table>';
   return {html:html, summary:(promptLines.join('; ')||'geen duidelijke afwijkingen in de vastgelegde data'), useLog:useLog};
+}
+/* Het rapport onder een analyse in een venster: het oordeel als ring, de knop naar
+   het hele rapport en de tekst zelf. Het oordeel staat al in _aiReportHtml. */
+function _aiUitRapport(txt){
+  var d=document.createElement('div'); d.innerHTML=_aiReportHtml(txt);
+  var vd=d.querySelector('.ai-verdict'), s=vd&&{green:'groen',amber:'oranje',red:'rood'}[vd.dataset.s], t=vd?vd.textContent.trim():'';
+  if(vd) vd.remove();
+  return PLCheck.uitslag({ic:s==='groen'?'vink':'lampje', soort:s||'', titel:t})+
+    '<button type="button" class="fc-k hoofd" onclick="openAIReportSheet()">Open rapport — bekijk, deel &amp; download</button>'+d.innerHTML;
 }
 async function runDeepDiag(){
   var probleem=(document.getElementById('dd_probleem')||{}).value||'';
@@ -1058,16 +1046,14 @@ async function runDeepDiag(){
     'Geef je antwoord in EXACT deze secties met deze koppen (hoofdletters):\n'+
     'MOGELIJKE OORZAAK\nDATA-OORDEEL\nBEVINDINGEN\nADVIES\nGESCHATTE KOSTEN'+PLRapport.instructie();
   var res=document.getElementById('dd_result');
-  if(res){ res.style.display='block'; res.innerHTML='<div class="ai-ld"><span class="spin"></span> AI analyseert alle input</div>'; }
+  if(res){ res.style.display='block'; res.innerHTML=PLCheck.uitslag({ic:'loep', soort:'bezig', tekst:'AI analyseert alle input'}); }
   try{
     var txt=await apiFetch(p,2200,null,null,PLVerzamel.aanlevering(uit,'Diepe storingsanalyse — klacht: '+probleem,'basis'));
     txt=_withDisclaimer(txt);
     window._lastAIReport={ text:txt, html:_aiReportHtml(txt), ts:new Date() };
-    var head='<div class="ai-res"><div class="ai-sec orange"><div class="ai-sh orange">🔁 Probleem-PID-overzicht ('+(ov.useLog?'datalog':'momentopname')+')</div><div class="ai-sb" style="padding:8px 4px">'+ov.html+'</div></div></div>';
-    var acts='<div class="ai-acts" style="margin-top:10px"><button class="ai-act pri" onclick="openAIReportSheet()">📄 Open rapport — bekijk, deel &amp; download</button></div>';
-    if(res) res.innerHTML=head+_aiReportHtml(txt)+acts;
+    if(res) res.innerHTML=_aiUitRapport(txt)+PLCheck.kaart('<div class="fc-bh"><div class="fc-s">'+PLCheck.ic('lijst')+'</div>Probleem-PID-overzicht ('+(ov.useLog?'datalog':'momentopname')+')</div><div class="plc-tabel">'+ov.html+'</div>');
   }catch(e){
-    if(res) res.innerHTML='<div class="ai-sec red"><div class="ai-sh red">⚠ Fout</div><div class="ai-sb">'+foutTekst(e)+'</div></div>';
+    if(res) res.innerHTML=PLCheck.uitslag({ic:'lampje', soort:'rood', titel:'Fout', tekst:foutTekst(e)});
   }
 }
 

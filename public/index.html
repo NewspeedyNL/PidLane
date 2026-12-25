@@ -1129,42 +1129,23 @@ function closeConnOv(){
         <div id="bscBody"><p class="kl-noot">Klik “Sensoren controleren”. De tests worden gekozen op basis van je motortype en wat de auto ondersteunt; daarna vinken ze zichzelf af zodra hun situatie zich voordoet.</p></div>
       </div></div></div>
 
-      <!-- ════ 🛡️ RIT-MONITOR — de waarschuwingen in het venster ════ -->
-      <style>
-        .mon-warnkop{font-size:13px;font-weight:800;margin:4px 0 8px;display:flex;justify-content:space-between;
-          align-items:center;gap:8px}
-        /* De kop stond als flexkind op min-width:auto: een flexkind mag dan niet
-           krimpen onder zijn eigen langste woord. Naast de Rapport-knop bleef er
-           op een telefoon te weinig over, en wat er niet paste liep het scherm
-           uit in plaats van af te breken. min-width:0 haalt die bodem weg.
-           Bewust géén flex-wrap erbij: de knop naast de kop is de bedoelde
-           opmaak en die verandert hier niet, alleen het afbreken. */
-        .mon-warnkop > span{min-width:0;overflow-wrap:anywhere}
-        .mon-ev{border-left:3px solid #f2820c;border-radius:10px;background:rgba(242,130,12,.07);padding:10px 12px;margin-bottom:8px}
-        .mon-ev.ernstig{border-left-color:#ef4444;background:rgba(239,68,68,.08)}
-        .mon-ev-kop{font-weight:800;font-size:13.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-        .mon-ev-body{font-size:12.5px;opacity:.85;margin-top:4px;line-height:1.45}
-        .mon-ev-meta{font-size:11px;opacity:.6;margin-top:4px}
-        .mon-verif{font-size:11px;font-weight:800;padding:2px 8px;border-radius:12px}
-        .mon-verif.bev{background:rgba(239,68,68,.18);color:#ff8a8a}
-        .mon-verif.niet{background:rgba(0,224,138,.15);color:#6fe0aa}
-        .mon-verif.meet{background:rgba(242,130,12,.16);color:#ffc07a}
-        .mon-leeg{text-align:center;padding:22px 12px;opacity:.75;font-size:13px;line-height:1.6}
-        /* 2026-07-22: de per-pane override op .chk-intro is hier weggehaald.
-           De oorzaak zat in pidlane.css (.chk-intro liep naar #f0f7ff) en is
-           daar opgelost, dus geldt de fix nu voor álle intro-kaarten. */
-      </style>
       <!-- Het rit-monitorvenster (19-11-2026): vervangt pane-monitor. De
            ring, de schakelaar en de waarschuwingen; de meettegels en de
            zuinig-rijdentips staan in Slim visueel. Zie pidlane-totalcheck.js. -->
-      <div id="monVenster" class="mv-ov" role="dialog" aria-modal="true" aria-label="Rit-monitor" onclick="if(event.target===this)monVensterSluit()">
-        <div class="mv-sheet">
-          <div class="mv-kop"><h3>🛡️ Rit-monitor</h3><button type="button" class="mv-x" onclick="monVensterSluit()" aria-label="Sluiten" title="Sluiten">✕</button></div>
+      <div id="monVenster" class="mv-ov plc-ov plc-boven g-vol kl-vol" role="dialog" aria-modal="true" aria-label="Rit-monitor">
+        <div class="fc-doos mv-sheet">
+          <div class="fc-land laag g-weg" aria-hidden="true"></div>
+          <div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div><button type="button" class="fc-x mv-x" onclick="monVensterSluit()" aria-label="Sluiten" title="Sluiten"><i data-ic="kruis"></i></button></div>
+          <div class="cv-kop">
+            <div class="fc-ring klein" id="monTel"><i data-ic="schild"></i></div>
+            <h2 class="cv-t">Rit-monitor</h2>
+            <div class="cv-sub">Waakt de hele rit mee: leest de eigen foutbuffers van de ECU, let op sensoruitval, bevroren waarden en onmogelijke sprongen, en toetst elke controle alleen als de rijsituatie dat toelaat.</div>
+          </div>
+          <button type="button" class="fc-k hoofd" id="monPaneToggle" onclick="try{ritMonitorKnop()}catch(e){console.warn('Rit-monitor niet omgezet',e)}">Rit-monitor aanzetten</button>
           <div id="monRing" class="mv-ring"></div>
-          <button id="monPaneToggle" onclick="try{ritMonitorKnop()}catch(e){console.warn('Rit-monitor niet omgezet',e)}" style="margin-top:10px;display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:10px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-family:var(--f);font-size:13px;font-weight:800;cursor:pointer">🔕 Rit-monitor aanzetten</button>
-          <p class="mv-uitleg">Waakt de hele rit mee: leest de eigen foutbuffers van de ECU, let op sensoruitval, bevroren waarden en onmogelijke sprongen, en toetst elke controle alleen als de rijsituatie dat toelaat.</p>
-          <div class="mon-warnkop"><span>⚠️ Waarschuwingen &amp; onderbouwing</span><button class="btn" style="padding:5px 11px;font-size:12px" onclick="try{PLMon.report();showToast?.('Monitorrapport opgeslagen in 📄 Rapporten')}catch(e){console.warn('Monitorrapport niet opgeslagen',e)}">📄 Rapport nu</button></div>
-          <div id="monWarnLijst"><div class="mon-leeg">✅ Nog geen afwijkingen.<br>De monitor let op: verborgen (pending) foutcodes, sensor-uitval, bevroren waarden, onmogelijke sprongen, scheve brandstoftrim, oververhitting en laadspanning — elk alleen getoetst wanneer de rij-situatie dat toelaat.</div></div>
+          <h3 class="fc-nu">Waarschuwingen &amp; onderbouwing</h3>
+          <div id="monWarnLijst"><p class="kl-noot"><b>Nog geen afwijkingen.</b><br>De monitor let op: verborgen (pending) foutcodes, sensor-uitval, bevroren waarden, onmogelijke sprongen, scheve brandstoftrim, oververhitting en laadspanning — elk alleen getoetst wanneer de rij-situatie dat toelaat.</p></div>
+          <button type="button" class="fc-k" onclick="try{PLMon.report();showToast?.('Monitorrapport opgeslagen in Rapporten')}catch(e){console.warn('Monitorrapport niet opgeslagen',e)}"><i data-ic="rapport"></i>Rapport nu</button>
         </div>
       </div>
 

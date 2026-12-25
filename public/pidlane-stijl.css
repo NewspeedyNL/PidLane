@@ -543,6 +543,13 @@ html.dark .kl-vol { color-scheme:dark; }
 .plc-ov .cause-card.sel .fc-s { background:var(--g-accent); color:var(--g-opaccent); } .plc-ov .cause-card { align-items:flex-start; padding-block:var(--g-a3); } .plc-ov .cause-card .fc-s { font-size:var(--g-t3); font-weight:700; } .plc-ov small.cause-pids { color:var(--g-schijfink); }
 .plc-ov .fc-blok .cv-kop { padding-top:var(--g-a2); } .plc-ov .fc-blok .cv-t { font-size:var(--g-t4); } .plc-ov .dtc-rij { align-items:flex-start; padding-block:var(--g-a3); } .dtc-rij .tc-lbl { display:block; margin-bottom:2px; } .pl-verify-uit { margin-top:var(--g-a1); color:var(--g-ink2); font-size:var(--g-t2); font-weight:500; line-height:1.4; }
 
+/* ── Rit-monitorvenster (#monVenster), diepe storingsanalyse (#deepDiagOv) en PID-recorder (#pidRecOv) ── */
+.mv-ov.open { display:flex; } .mv-ring { margin-bottom:var(--g-a3); } .mv-ring .vrm { pointer-events:none; } #monVenster .fc-k small { display:block; color:inherit; font-size:var(--g-t1); font-weight:600; }
+.plc-ov .mon-ev { align-items:flex-start; padding-block:var(--g-a3); } .plc-ov .fc-rij .fc-knoppen { margin:var(--g-a2) 0 0; } .plc-ov .fc-rij .fc-knoppen .fc-k { margin:0; } .plc-ov .mon-ev.gemarkeerd { opacity:.6; }
+.plc-ov .fc-ring small.smal { font-size:var(--g-t1); letter-spacing:-.02em; }
+.g-vol .dd-step { margin-bottom:var(--g-a4); } #deepDiagOv #ddPrev { flex:0 0 64px; } #deepDiagOv .fc-knoppen .fc-k { margin:0; } #deepDiagOv .dd-step .diag-ta { background:var(--g-veld); } #deepDiagOv input.diag-ta { min-height:56px; }
+.pl-opname { color:var(--g-fout); } .plc-ov .plc-tabel { overflow-x:auto; } .plc-ov .pidtab { width:100%; border-collapse:collapse; font-size:var(--g-t2); font-variant-numeric:tabular-nums; } .plc-ov .pidtab :is(th,td) { padding:8px 6px; border-bottom:1px solid var(--g-rand); color:var(--g-ink); text-align:left; text-transform:none; } .plc-ov .pidtab th { color:var(--g-ink2); font-size:var(--g-t1); font-weight:600; letter-spacing:0; } .plc-ov .pidtab td.v { font-family:inherit; color:var(--g-ink); }
+
 /* ══ RIT-ANALYSE (#ritDash, pidlane-rit.js) ══
    De ring heeft één boog per fase; de tijd in het midden is de rit zelf. */
 .rit-ov .fc-land { --g-hor:calc(var(--pl-sat) + 300px); } .rit-ov .cv-t { margin-block-end:0; }

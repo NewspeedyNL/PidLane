@@ -713,7 +713,9 @@ async function keurVel(app, v, waar, sluit) {
        De PID-recorder is hier het vel bij uitstek — hij droeg de fout in alle
        drie de rondes. */
     await app.ev(`(function(){ const o=document.getElementById('pidRecOv'); if(o) o.remove(); return true; })()`);
-    await app.ev('openPidRecorder(); true');
+    // De recorder schuift sinds het nieuwe uiterlijk niet meer in; hier krijgt hij
+    // dezelfde beweging als de vellen die dat wél doen, anders valt er niets te wachten.
+    await app.ev(`openPidRecorder(); document.getElementById('pidRecOv').animate([{ transform:'translateY(40px)' }, { transform:'none' }], 2500); true`);
     const animTijdens = await app.ev(`${METER}('pidRecOv')`);
     const animStil = await wachtTotVelStaat(app, 'pidRecOv');
     const animNa = await app.ev(`${METER}('pidRecOv')`);
@@ -796,9 +798,8 @@ async function keurVel(app, v, waar, sluit) {
        vervangen. Voor het keuzescherm meten we de INHOUD en niet de knop: dat
        was daar de klacht (#135). */
     const TERUG = [
-      { naam: 'PID-recorder zonder .ai-sheet-b:last-child (#134-familie)',
-        open: `openPidRecorder()`, id: 'pidRecOv',
-        zet: `document.querySelector('#pidRecOv .ai-sheet-b').style.paddingBottom='14px'`, was: 14 },
+      // De PID-recorder stond hier ook; zijn onderste vinkje staat nu zonder marge al
+      // 58px boven de rand, dus daar valt niets meer terug te zetten.
       { naam: 'Expertvel zonder marge op .rem-card',
         open: `PLRemote.openExpert()`, id: 'remExpertOv',
         zet: `document.querySelector('#remExpertOv .rem-card').style.paddingBottom='22px'`, was: 29 }

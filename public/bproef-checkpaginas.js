@@ -108,6 +108,18 @@ function toets(naam, waar, uitleg) {
     await app.ev(`activateAIPane(); renderAIText('SAMENVATTING\\nLet op: laat dit binnenkort nakijken.', document.getElementById('aiContent')); 'ok'`);
     toets('de AI-uitslag: oranje ring en één knop naar het rapport', await app.ev(`/oranje/.test(document.querySelector('#aiContent .fc-ring').className) && document.querySelectorAll('#aiContent button').length === 1`), await app.ev(`document.getElementById('aiContent').innerHTML.slice(0, 300)`));
     await past('pane-ai'); await app.ev(`demoMode = false; 'ok'`);
+    console.log('\n7. Rit-monitorvenster, diepe analyse en PID-recorder');
+    const vrij = (id, kies) => app.ev(`(function(){ const k = document.querySelector('#${id} ${kies}'), r = k.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && k.contains(e); })()`);
+    await app.ev(`demoMode = true; PLMon._order = ['TEST:ECT_HOOG']; PLMon.events = { 'TEST:ECT_HOOG': { code: 'Koelwater te heet', count: 1, redenen: ['117'], fasen: {}, laatste: Date.now() } }; openMonitorView(); 'ok'`);
+    toets('één ernstige melding: de ring telt 1 en is rood', await app.ev(`document.querySelector('#monTel b').textContent === '1' && /rood/.test(document.getElementById('monTel').className)`));
+    toets('het kruisje van de rit-monitor ligt vrij', await vrij('monVenster', '.fc-x'));
+    await past('monVenster'); await app.ev(`PLMon._order = []; PLMon.events = {}; monVensterSluit(); openDeepDiag(); 'ok'`);
+    toets('diepe analyse: de ring wijst vraag 1 aan en het kruisje ligt vrij', await app.ev(`document.getElementById('ddProgTxt').textContent === '1'`) && await vrij('deepDiagOv', '.fc-x'));
+    await app.ev(`document.getElementById('dd_probleem').value = 'x'; ddNext(); 'ok'`);
+    toets('Volgende: vraag 2, met een knop terug', await app.ev(`document.getElementById('ddProgTxt').textContent === '2' && document.getElementById('ddPrev').offsetWidth > 0`));
+    await past('deepDiagOv'); await app.ev(`closeDeepDiag(); openPidRecorder(); 'ok'`);
+    toets('PID-recorder: het kruisje ligt vrij', await vrij('pidRecOv', '.fc-x'));
+    await past('pidRecOv'); await app.ev(`closePidRecorder(); demoMode = false; 'ok'`);
     toets('geen JS-fouten', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
   } finally { await app.stop(); }
   console.log('\nbproef-checkpaginas: ' + (fouten ? fouten + ' FOUT' : 'goed'));
