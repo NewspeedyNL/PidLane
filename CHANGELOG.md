@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 32: Meer en Alle functies met het grote beeld
+ ═════════════════════════════════════════════════════
+   • Meer: de groep Account ligt op de avondweg
+   • Alle functies en de losse rubrieken: het wegbeeld bovenaan met de titel erop
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 31: oude stijlcode opgeruimd
  ═════════════════════════════════════════════════════
    • Ruim honderd ongebruikte stijlregels weg uit pidlane.css

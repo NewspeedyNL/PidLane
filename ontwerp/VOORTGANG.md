@@ -47,8 +47,7 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Banden, versnellingsindicator | om |
 | Beheer: testscenario | om via de brug |
 | Grafiek, kaartjes nieuwe versie en beoordeling | om |
-| Overige vensters | nog niet |
-| Grafiek | nog niet, als laatste |
+| Beheer: testrun, veldlab, SPP-proef, snelproef | nog niet (alleen beheerder) |
 | Overzicht, Slim, Visueel, Hyperlane, sensorpaneel, weergaverij, pip, rijmodus | **gaat niet mee** |
 
 ## Wat goed en fout viel (lees dit vóór je iets tekent)
@@ -61,7 +60,7 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 - Een andere kleur, hoek of lettermaat voor alle omgezette schermen: één token in `pidlane-stijl.css`.
 
 ## Achteraf (besluit Nico, 25-12-2026: eerst verder bouwen, dan finetunen)
-- Finetune-ronde voor het wow-effect: "goed, maar nog niet supermooi" (Meer en Alle functies als eerste).
+- Finetune-ronde: Meer en Alle functies hebben sinds stap 32 het wegbeeld bovenaan; verder op aanwijzing van Nico.
 - Opschonen: `public/pidlane-start-achtergrond.svg` en `-staand.svg` worden nergens meer gebruikt. Ook de tunnel (`#lgWaveBg`, `deurStart` in `pidlane-intro.js`) is sinds het verbindscherm nergens meer te zien. Blijven staan tot dan.
 
 ## Zo zet je een scherm om (één commit per scherm)

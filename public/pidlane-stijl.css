@@ -188,6 +188,10 @@ body:has(#loginOv:not(.hidden)) #lgWaveBg { display:none; }
 .pl-meer > * { flex:none; }
 .kb-groep { display:flex; flex-wrap:wrap; padding:10px 6px 6px; border-radius:var(--g-h3); background:var(--g-glas); }
 .kb-groep:not(:has(.kebab-item:not([style*="none"]))) { display:none; }
+/* De eerste groep ligt op de weg: dat is het beeld van dit menu. */
+.pl-meer { --g-hor:76px; }
+.pl-meer > .kb-groep:first-child { margin:calc(var(--g-a3)*-1) calc(var(--g-a3)*-1) 0; padding:var(--g-a4) 18px 14px; border-radius:27px 27px 0 0; background:linear-gradient(transparent 30%,var(--g-beeldstil) 74%,var(--g-onder)),url(beeld/weg.webp) 100% calc(var(--g-hor) - max(130vw,65vh)*1.1444)/max(130vw,65vh) auto no-repeat; }
+.pl-meer > .kb-groep:first-child .kebab-kop { padding-bottom:52px; color:var(--g-beeldink); font-size:var(--g-t4); font-weight:700; } .pl-meer > .kb-groep:first-child .kebab-item { color:var(--g-beeldink); }
 .pl-meer .kebab-kop { flex:1 0 100%; padding:0 10px var(--g-a1); color:var(--g-ink2); font:600 var(--g-t1)/1.2 var(--g-letter); }
 .pl-meer .kebab-item { display:flex; align-items:center; gap:var(--g-a3); width:auto; min-height:var(--g-raak); padding:var(--g-a1) var(--g-a3); border:0; border-radius:var(--g-h2); background:none; color:var(--g-ink); font:600 var(--g-t2)/1.2 var(--g-letter); }
 .pl-meer .kebab-item:active { transform:scale(.97); }
@@ -213,6 +217,11 @@ body:has(#loginOv:not(.hidden)) #lgWaveBg { display:none; }
 .wm-door-panel .wm-back { min-height:44px; margin:0 0 var(--g-a3); padding:var(--g-a1) 16px; border:1px solid var(--g-rand); border-radius:var(--g-hvol); background:var(--g-glas2); color:var(--g-ink); font:600 var(--g-t2)/1.2 var(--g-letter); cursor:pointer; }
 .wm-door-panel .wm-door-h { display:flex; align-items:center; gap:var(--g-a2); margin:0 var(--g-a1) var(--g-a2); color:var(--g-ink); font:700 var(--g-t4)/1.2 var(--g-letter); }
 .wm-door-h > i { color:var(--g-schijfink); }
+/* Het beeld bovenaan: de weg, met de titel erop. In Alle functies alleen boven de eerste rubriek. */
+.wm-door-panel { isolation:isolate; --g-hor:128px; }
+.wm-door-panel::before { content:""; position:absolute; z-index:-1; left:50%; top:calc(var(--g-a2)*-1); width:100vw; height:400px; margin-left:-50vw; background:linear-gradient(var(--g-top),transparent 18%,transparent 40%,var(--g-beeldstil) 62%,var(--g-onder) 96%),url(beeld/weg.webp) 50% calc(var(--g-hor) - max(100vw,50vh)*1.1444)/max(100vw,50vh) auto no-repeat; pointer-events:none; }
+.wm-door-panel .wm-back + .wm-door-h { margin-top:104px; font-size:var(--g-t5); text-shadow:0 1px 12px var(--g-beeldstil); }
+#welcomeScreen.pl-alle .wm-door-panel:not(#dp-diag)::before { display:none; } #welcomeScreen.pl-alle .wm-door-panel:not(#dp-diag) .wm-door-h { margin-top:0; font-size:var(--g-t4); }
 .wm-door-panel .welcome-choices { display:block; max-width:none; padding:var(--g-a1) 0; border-radius:var(--g-h3); background:var(--g-glas); }
 .wm-door-panel .choice-card { display:grid; grid-template-columns:48px auto auto minmax(0,1fr) 40px; column-gap:var(--g-a2); align-items:center; margin:0 14px; padding:14px 0; border:0; border-radius:0; background:none; }
 .wm-door-panel .choice-card:not(:first-child) { border-top:1px solid var(--g-rand); }
