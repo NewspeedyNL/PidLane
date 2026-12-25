@@ -937,9 +937,9 @@
   function _tegel(label, waarde, bij, kleur) {
     return '<div style="flex:1 1 30%;min-width:88px;background:var(--sur);border:1px solid var(--bd);' +
              'border-radius:9px;padding:8px 9px">' +
-             '<div style="font:800 15px var(--m);color:' + (kleur || 'var(--tx)') + ';line-height:1.1">' + waarde + '</div>' +
-             '<div style="font:600 10px var(--f);color:var(--tx3);margin-top:2px">' + label + '</div>' +
-             (bij ? '<div style="font:400 10px var(--f);color:var(--tx3)">' + bij + '</div>' : '') +
+             '<div style="font:800 18px var(--m);color:' + (kleur || 'var(--tx)') + ';line-height:1.1">' + waarde + '</div>' +
+             '<div style="font:600 12.5px var(--f);color:var(--tx3);margin-top:2px">' + label + '</div>' +
+             (bij ? '<div style="font:400 12.5px var(--f);color:var(--tx3)">' + bij + '</div>' : '') +
            '</div>';
   }
 
@@ -958,8 +958,8 @@
     let echoRegel = '';
     if (s && s.echoTot > 0) {
       echoRegel = '<div style="margin-top:8px;background:var(--ors);border:1px solid var(--or);border-radius:9px;padding:9px 10px">' +
-        '<div style="font:800 11px var(--f);color:var(--or)">⚠ Deze adapter herhaalt frames</div>' +
-        '<div style="font:400 11px var(--f);color:var(--tx2);margin-top:2px">' +
+        '<div style="font:800 12.5px var(--f);color:var(--or)">Deze adapter herhaalt frames</div>' +
+        '<div style="font:400 12.5px var(--f);color:var(--tx2);margin-top:2px">' +
           s.echoTot + ' keer sinds ' + _tijd(s.echoSinds) + ' (' + s.echoPct + '% van de verzoeken). ' +
           'De parser stopt bij het tweede bericht, dus de laatste sensor van zo’n batch ontbreekt dan — ' +
           'dat is een gat in de meting en geen defect aan de auto.' +
@@ -971,11 +971,11 @@
     const proto = protocol();
     return '<div style="background:var(--sur);border:1px solid var(--bd);border-radius:10px;padding:10px 11px">' +
       '<div style="display:flex;gap:8px;align-items:baseline">' +
-        '<span style="font:800 13px var(--f);color:var(--tx)">' + adapterNaam() + '</span>' +
+        '<span style="font:800 14px var(--f);color:var(--tx)">' + adapterNaam() + '</span>' +
         (proto === 'onbekend' ? '' :
-          '<span style="margin-left:auto;font:600 10px var(--f);color:var(--tx3)">' + proto + '</span>') +
+          '<span style="margin-left:auto;font:600 12.5px var(--f);color:var(--tx3)">' + proto + '</span>') +
       '</div>' +
-      '<div style="font:400 11px var(--m);color:var(--tx3);margin-top:3px">' +
+      '<div style="font:400 12.5px var(--m);color:var(--tx3);margin-top:3px">' +
         (_ati === null ? 'ATI wordt opgevraagd…' : _ati) + '</div>' +
       echoRegel +
     '</div>';
@@ -983,7 +983,7 @@
 
   function _nuBlok() {
     const s = _stats(), l = _load();
-    if (!s) return '<div style="font:600 12px var(--f);color:var(--tx3);padding:10px 0">Geen busstatistiek — is er verbinding?</div>';
+    if (!s) return '<div style="font:600 14px var(--f);color:var(--tx3);padding:10px 0">Geen busstatistiek — is er verbinding?</div>';
     let groep = 3, vast = false;
     try { groep = PLBus.batchGroep(); vast = PLBus.batchVast(); } catch (e) { console.warn('PLBus.batchGroep/batchVast mislukt:', e); }
     return '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
@@ -1037,13 +1037,13 @@
     const cel = function (m) {
       const kl = m.oordeel === 'beter' ? 'var(--gn)' : m.oordeel === 'slechter' ? 'var(--rd)' : 'var(--tx)';
       return '<div style="flex:1 1 18%;min-width:58px;background:var(--sur);border:1px solid var(--bd);border-radius:8px;padding:6px 7px">' +
-        '<div style="font:800 13px var(--m);color:' + kl + '">' + fx(m.nu, m.eenheid) + '</div>' +
-        '<div style="font:600 9.5px var(--f);color:var(--tx3)">' + m.label + '</div>' +
-        (e ? '<div style="font:400 9.5px var(--f);color:var(--tx3)">was ' + fx(m.voor, m.eenheid) + '</div>' : '') + '</div>';
+        '<div style="font:800 14px var(--m);color:' + kl + '">' + fx(m.nu, m.eenheid) + '</div>' +
+        '<div style="font:600 12.5px var(--f);color:var(--tx3)">' + m.label + '</div>' +
+        (e ? '<div style="font:400 12.5px var(--f);color:var(--tx3)">was ' + fx(m.voor, m.eenheid) + '</div>' : '') + '</div>';
     };
     const maten = e ? e.maten : EFFECT_MATEN.map(function (m) { return { label: m[1], eenheid: m[2], nu: s ? s[m[0]] : null, oordeel: '' }; });
     return '<div style="margin-top:9px">' +
-      '<div style="font:700 10px var(--f);color:var(--tx3);margin-bottom:4px">' +
+      '<div style="font:700 12.5px var(--f);color:var(--tx3);margin-bottom:4px">' +
         (e ? 'EFFECT VAN: ' + e.wat + (e.wacht ? ' — nog ' + e.wacht + ' s meten' : '') : 'NU — kies hieronder een stand en zie wat hij doet') + '</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:4px">' + maten.map(cel).join('') + '</div></div>';
   }
@@ -1053,8 +1053,8 @@
     const hand = !!(l && l.handmatig);
     const knop = function (aan, tekst) {
       return '<button onclick="PLAdapter.zetModus(' + (aan ? 'true' : 'false') + ')" ' +
-        'style="flex:1;border-radius:8px;padding:9px 6px;font:800 12px var(--f);cursor:pointer;border:1px solid ' +
-        ((hand === aan) ? 'var(--bl);background:var(--blv);color:#fff' : 'var(--bd);background:var(--sur);color:var(--tx2)') +
+        'style="flex:1;border-radius:8px;padding:9px 6px;font:800 14px var(--f);cursor:pointer;border:1px solid ' +
+        ((hand === aan) ? 'var(--bl);background:var(--blv);color:var(--g-opaccent)' : 'var(--bd);background:var(--sur);color:var(--tx2)') +
         '">' + tekst + '</button>';
     };
     let stuur = '';
@@ -1062,7 +1062,7 @@
       const nu = l ? l.tempoPct : 100;
       const stappen = [17, 25, 33, 50, 70, 100];
       stuur = _effectBlok() + '<div style="margin-top:9px">' +
-        '<div style="font:700 10px var(--f);color:var(--tx3);margin-bottom:4px">TEMPO — hoe vaak de sensoren gevraagd worden</div>' +
+        '<div style="font:700 12.5px var(--f);color:var(--tx3);margin-bottom:4px">TEMPO — hoe vaak de sensoren gevraagd worden</div>' +
         '<div style="display:flex;gap:4px;flex-wrap:wrap">' +
           stappen.map(function (p) {
             const aan = Math.abs(p - nu) < 4;
@@ -1070,26 +1070,26 @@
             // met 8px werden deze knoppen 31px hoog, en dat is te klein voor
             // een duim in een rijdende auto. Nu 41px.
             return '<button onclick="PLAdapter.zetTempo(' + p + ')" style="flex:1;min-width:44px;border-radius:7px;' +
-              'padding:13px 4px;font:800 11px var(--m);cursor:pointer;border:1px solid ' +
-              (aan ? 'var(--bl);background:var(--blv);color:#fff' : 'var(--bd);background:var(--sur);color:var(--tx2)') +
+              'padding:13px 4px;font:800 12.5px var(--m);cursor:pointer;border:1px solid ' +
+              (aan ? 'var(--bl);background:var(--blv);color:var(--g-opaccent)' : 'var(--bd);background:var(--sur);color:var(--tx2)') +
               '">' + p + '%</button>';
           }).join('') +
         '</div>' +
-        '<div style="font:700 10px var(--f);color:var(--tx3);margin:9px 0 4px">PIDS PER VERZOEK — kleiner past vaker in één CAN-frame</div>' +
+        '<div style="font:700 12.5px var(--f);color:var(--tx3);margin:9px 0 4px">PIDS PER VERZOEK — kleiner past vaker in één CAN-frame</div>' +
         '<div style="display:flex;gap:4px">' +
           [1, 2, 3, 4, 5, 6].map(function (g) {
             let nuG = 3; try { nuG = PLBus.batchGroep(); } catch (e) { console.warn('PLBus.batchGroep mislukt:', e); }
             const aan = nuG === g;
             return '<button onclick="PLAdapter.zetGroep(' + g + ')" style="flex:1;border-radius:7px;padding:13px 4px;' +
-              'font:800 11px var(--m);cursor:pointer;border:1px solid ' +
-              (aan ? 'var(--bl);background:var(--blv);color:#fff' : 'var(--bd);background:var(--sur);color:var(--tx2)') +
+              'font:800 12.5px var(--m);cursor:pointer;border:1px solid ' +
+              (aan ? 'var(--bl);background:var(--blv);color:var(--g-opaccent)' : 'var(--bd);background:var(--sur);color:var(--tx2)') +
               '">' + g + '</button>';
           }).join('') +
         '</div>' +
-        '<div style="font:400 10px var(--f);color:var(--tx3);margin-top:6px">' +
+        '<div style="font:400 12.5px var(--f);color:var(--tx3);margin-top:6px">' +
           '4–6 is om te meten: de automaat gaat niet boven 3 tot een rit laat zien dat meer goed gaat ' +
-          '(groepsproef hieronder). Terug naar 🤖 Automaat zet de groep weer op hoogstens 3.</div>' +
-        '<div style="font:400 10px var(--f);color:var(--tx3);margin-top:4px">' +
+          '(groepsproef hieronder). Terug naar Automaat zet de groep weer op hoogstens 3.</div>' +
+        '<div style="font:400 12.5px var(--f);color:var(--tx3);margin-top:4px">' +
           'De automaat meet ondertussen door — je ziet hierboven wat hij van de bus vindt, ' +
           'hij grijpt alleen niet in.</div>' +
       '</div>';
@@ -1097,8 +1097,8 @@
     // Bij de automaat geen uitleg meer onder de knoppen (02-10-2026): wat hij
     // deed en waarom staat in het blok erboven, en dit vak is voor knoppen.
     return '<div>' +
-      '<div style="font:800 11px var(--f);color:var(--tx3);letter-spacing:.4px;margin-bottom:6px">WIE REGELT HET TEMPO</div>' +
-      '<div style="display:flex;gap:5px">' + knop(false, '🤖 Automaat') + knop(true, '✋ Handmatig') + '</div>' +
+      '<div style="font:800 12.5px var(--f);color:var(--tx3);letter-spacing:.4px;margin-bottom:6px">WIE REGELT HET TEMPO</div>' +
+      '<div style="display:flex;gap:5px">' + knop(false, 'Automaat') + knop(true, 'Handmatig') + '</div>' +
       stuur + (hand ? _verbindingBlok() : '') +
     '</div>';
   }
@@ -1116,12 +1116,12 @@
     const nu = V.nu(), hand = V.handStand() || {};
     const chip = function (fn, waarde, tekst, aan) {
       return '<button onclick="PLAdapter.' + fn + '(\'' + waarde + '\')" style="border-radius:7px;min-height:36px;padding:7px 9px;' +
-        'font:700 11px var(--f);cursor:pointer;border:1px solid ' +
-        (aan ? 'var(--bl);background:var(--blv);color:#fff' : 'var(--bd);background:var(--sur);color:var(--tx2)') + '">' + tekst + '</button>';
+        'font:700 12.5px var(--f);cursor:pointer;border:1px solid ' +
+        (aan ? 'var(--bl);background:var(--blv);color:var(--g-opaccent)' : 'var(--bd);background:var(--sur);color:var(--tx2)') + '">' + tekst + '</button>';
     };
     const rij = function (kop, uitleg, knoppen) {
-      return '<div style="margin-top:9px"><div style="font:800 10px var(--f);color:var(--tx3);letter-spacing:.3px">' + kop + '</div>' +
-        '<div style="font:400 10px var(--f);color:var(--tx3);margin:2px 0 5px">' + uitleg + '</div>' +
+      return '<div style="margin-top:9px"><div style="font:800 12.5px var(--f);color:var(--tx3);letter-spacing:.3px">' + kop + '</div>' +
+        '<div style="font:400 12.5px var(--f);color:var(--tx3);margin:2px 0 5px">' + uitleg + '</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:4px">' + knoppen + '</div></div>';
     };
     const actiefProto = String(nu.proto || '').replace(/^A/, '');
@@ -1135,13 +1135,13 @@
       return chip('zetAt', x[0], 'ATAT' + x[0] + ' ' + x[1], nu.at === x[0]);
     }).join('');
     return '<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)' + (_handBezig ? ';opacity:.55;pointer-events:none' : '') + '">' +
-      '<div style="font:800 11px var(--f);color:var(--tx3);letter-spacing:.4px">VERBINDING — MET DE HAND</div>' +
-      (_handBezig ? '<div style="font:700 11px var(--f);color:var(--bl);margin-top:4px">⏳ ' + _handBezig + '</div>' : '') +
+      '<div style="font:800 12.5px var(--f);color:var(--tx3);letter-spacing:.4px">VERBINDING — MET DE HAND</div>' +
+      (_handBezig ? '<div style="font:700 12.5px var(--f);color:var(--bl);margin-top:4px">⏳ ' + _handBezig + '</div>' : '') +
       rij('PROTOCOL', 'Nu: ' + (nu.proto || '?') + '. Wisselen test meteen met 0100; antwoordt de auto niet, dan gaat hij terug.', protos) +
       rij('ATST — HOE LANG DE ADAPTER OP EEN ANTWOORD WACHT', 'Nu: 0x' + nu.st + ' (' + nu.stMs + ' ms, ' + nu.stBron + '). Korter is sneller, te kort mist antwoorden.', sts) +
       rij('ADAPTIEVE TIMING', 'Laat de adapter de wachttijd zelf inkorten onder het ATST-plafond.', ats) +
-      '<div style="font:400 10px var(--f);color:var(--tx3);margin-top:8px">Baudrate: via Bluetooth niet van toepassing — de CAN-snelheid (500/250k) zit in het protocol. ' +
-        'Je keuze blijft staan tot je op 🤖 Automaat tikt.</div>' +
+      '<div style="font:400 12.5px var(--f);color:var(--tx3);margin-top:8px">Baudrate: via Bluetooth niet van toepassing — de CAN-snelheid (500/250k) zit in het protocol. ' +
+        'Je keuze blijft staan tot je op Automaat tikt.</div>' +
     '</div>';
   }
   async function _handZet(veld, waarde, wat) {
@@ -1152,7 +1152,7 @@
     try { r = await V.zetHand(veld, waarde); }
     catch (e) { r = { ok: false, reden: (e && e.message) || String(e) }; }
     _handBezig = ''; _teken();
-    _melding(r && r.ok ? '✋ ' + wat.replace(/…$/, '') + ' — gedaan' : '✋ Niet gelukt: ' + ((r && r.reden) || 'onbekend'));
+    _melding(r && r.ok ? wat.replace(/…$/, '') + ' — gedaan' : 'Niet gelukt: ' + ((r && r.reden) || 'onbekend'));
   }
   function zetSt(hex) { return _handZet('st', hex, 'ATST naar 0x' + hex + '…'); }
   function zetAt(n) { return _handZet('at', n, 'ATAT' + n + '…'); }
@@ -1161,23 +1161,23 @@
   function _meetBlok() {
     if (_meetBezig) {
       return '<div style="margin-top:12px;background:var(--bls);border:1px solid var(--bl);border-radius:9px;padding:11px">' +
-        '<div style="font:800 12px var(--f);color:var(--bl)">⏱ Snelheidstest loopt — ' + _meetStand + '</div>' +
-        '<div style="font:400 11px var(--f);color:var(--tx2);margin-top:2px">Ongeveer 40 seconden. Laat de app open staan.</div>' +
+        '<div style="font:800 14px var(--f);color:var(--bl)">Snelheidstest loopt — ' + _meetStand + '</div>' +
+        '<div style="font:400 12.5px var(--f);color:var(--tx2);margin-top:2px">Ongeveer 40 seconden. Laat de app open staan.</div>' +
       '</div>';
     }
     let uitslag = '';
     if (_meting) {
       const a = _meting.advies;
       uitslag = '<div style="margin-top:8px;background:var(--sur);border:1px solid var(--bd);border-radius:9px;padding:10px">' +
-        '<div style="font:800 12px var(--f);color:var(--tx)">' + a.kop + '</div>' +
-        '<div style="font:400 11px var(--f);color:var(--tx2);margin-top:3px">' + a.reden + '</div>' +
+        '<div style="font:800 14px var(--f);color:var(--tx)">' + a.kop + '</div>' +
+        '<div style="font:400 12.5px var(--f);color:var(--tx2);margin-top:3px">' + a.reden + '</div>' +
         (a.tempoPct ? '<button onclick="PLAdapter.neemAdviesOver()" style="margin-top:8px;width:100%;border:0;' +
-          'background:var(--blv);color:#fff;border-radius:8px;padding:9px;font:800 12px var(--f);cursor:pointer">' +
+          'background:var(--blv);color:var(--g-opaccent);border-radius:8px;padding:9px;font:800 14px var(--f);cursor:pointer">' +
           'Zet het tempo op ' + a.tempoPct + '% (handmatig)</button>' : '') +
         (a.groep ? '<button onclick="PLAdapter.zetGroep(' + a.groep + ')" style="margin-top:8px;width:100%;border:0;' +
-          'background:var(--blv);color:#fff;border-radius:8px;padding:9px;font:800 12px var(--f);cursor:pointer">' +
+          'background:var(--blv);color:var(--g-opaccent);border-radius:8px;padding:9px;font:800 14px var(--f);cursor:pointer">' +
           'Zet ' + a.groep + ' PIDs per verzoek</button>' : '') +
-        '<table style="width:100%;margin-top:9px;border-collapse:collapse;font:600 10px var(--m);color:var(--tx2)">' +
+        '<table style="width:100%;margin-top:9px;border-collapse:collapse;font:600 12.5px var(--m);color:var(--tx2)">' +
           '<tr style="color:var(--tx3)"><td>trap</td><td>/s</td><td>ms</td><td>solo</td><td>batch</td><td>echo</td></tr>' +
           _meting.stappen.map(function (x) {
             return '<tr><td style="color:var(--tx3)">' + x.naam + '</td><td>' + x.perSec + '</td><td>' + x.medMs + '</td>' +
@@ -1186,25 +1186,25 @@
               '<td style="color:' + (x.echo ? 'var(--or)' : 'var(--tx2)') + '">' + x.echo + '</td></tr>';
           }).join('') +
         '</table>' +
-        '<div style="font:400 10px var(--f);color:var(--tx3);margin-top:5px">' +
+        '<div style="font:400 12.5px var(--f);color:var(--tx3);margin-top:5px">' +
           'solo = één PID per verzoek · batch = ' + _meting.groep + ' PIDs per verzoek, onvolledig teruggekomen · ' +
           'gemeten om ' + _tijd(_meting.t) + '</div>' +
       '</div>';
     }
     if (!uitslag) return '';
     return '<div style="margin-top:12px">' +
-      '<div style="font:800 11px var(--f);color:var(--tx3);letter-spacing:.4px;margin-bottom:6px">SNELHEIDSTEST</div>' +
+      '<div style="font:800 12.5px var(--f);color:var(--tx3);letter-spacing:.4px;margin-bottom:6px">SNELHEIDSTEST</div>' +
       uitslag +
     '</div>';
   }
 
   function _groepsproefBlok() {
-    const kop = '<div style="font:800 11px var(--f);color:var(--tx3);letter-spacing:.4px;margin-bottom:6px">GROEPSPROEF — HOEVEEL PIDS PER VERZOEK</div>';
+    const kop = '<div style="font:800 12.5px var(--f);color:var(--tx3);letter-spacing:.4px;margin-bottom:6px">GROEPSPROEF — HOEVEEL PIDS PER VERZOEK</div>';
     if (_gpBezig) {
       return '<div style="margin-top:12px">' + kop +
         '<div style="background:var(--bls);border:1px solid var(--bl);border-radius:9px;padding:11px">' +
-          '<div style="font:800 12px var(--f);color:var(--bl)">📦 Groepsproef loopt — ' + _gpStand + '</div>' +
-          '<div style="font:400 11px var(--f);color:var(--tx2);margin-top:2px">Ongeveer twee minuten. De meters staan zolang stil; ' +
+          '<div style="font:800 14px var(--f);color:var(--bl)">Groepsproef loopt — ' + _gpStand + '</div>' +
+          '<div style="font:400 12.5px var(--f);color:var(--tx2);margin-top:2px">Ongeveer twee minuten. De meters staan zolang stil; ' +
             'laat de app open staan en de motor draaien.</div>' +
         '</div></div>';
     }
@@ -1213,13 +1213,13 @@
       const a = _gp.advies || {};
       let nuG = 3; try { nuG = PLBus.batchGroep(); } catch (e) { console.warn('PLBus.batchGroep mislukt:', e); }
       uitslag = '<div style="margin-top:8px;background:var(--sur);border:1px solid var(--bd);border-radius:9px;padding:10px">' +
-        (_gp.afgebroken ? '<div style="font:700 11px var(--f);color:var(--or);margin-bottom:4px">⚠ ' + _gp.afgebroken + '</div>' : '') +
-        '<div style="font:800 12px var(--f);color:var(--tx)">' + (a.kop || '') + '</div>' +
-        '<div style="font:400 11px var(--f);color:var(--tx2);margin-top:3px">' + (a.reden || '') + '</div>' +
+        (_gp.afgebroken ? '<div style="font:700 12.5px var(--f);color:var(--or);margin-bottom:4px">⚠ ' + _gp.afgebroken + '</div>' : '') +
+        '<div style="font:800 14px var(--f);color:var(--tx)">' + (a.kop || '') + '</div>' +
+        '<div style="font:400 12.5px var(--f);color:var(--tx2);margin-top:3px">' + (a.reden || '') + '</div>' +
         (a.groep && a.groep !== nuG ? '<button onclick="PLAdapter.zetGroep(' + a.groep + ')" style="margin-top:8px;width:100%;border:0;' +
-          'background:var(--blv);color:#fff;border-radius:8px;padding:9px;font:800 12px var(--f);cursor:pointer">' +
+          'background:var(--blv);color:var(--g-opaccent);border-radius:8px;padding:9px;font:800 14px var(--f);cursor:pointer">' +
           'Zet ' + a.groep + ' PIDs per verzoek (handmatig)</button>' : '') +
-        '<table style="width:100%;margin-top:9px;border-collapse:collapse;font:600 10px var(--m);color:var(--tx2)">' +
+        '<table style="width:100%;margin-top:9px;border-collapse:collapse;font:600 12.5px var(--m);color:var(--tx2)">' +
           '<tr style="color:var(--tx3)"><td>groep</td><td>PIDs/s</td><td>verz/s</td><td>ms</td><td>onvol</td><td>leeg</td><td>echo</td></tr>' +
           (a.groepen || []).map(function (x) {
             const kl = function (slecht) { return slecht ? 'var(--or)' : 'var(--tx2)'; };
@@ -1230,7 +1230,7 @@
               '<td style="color:' + kl(x.echo > 0) + '">' + x.echo + '</td></tr>';
           }).join('') +
         '</table>' +
-        '<div style="font:400 10px var(--f);color:var(--tx3);margin-top:5px">' +
+        '<div style="font:400 12.5px var(--f);color:var(--tx3);margin-top:5px">' +
           'heen en terug samengevoegd · ' + (_gp.ijk ? _gp.ijk.bewezen.length + ' PIDs die solo antwoorden' : '') +
           ' · gemeten om ' + _tijd(_gp.t) + ' · staat ook in de logtabel (groepsproef)</div>' +
       '</div>';
@@ -1249,14 +1249,14 @@
       const stap = a.wat === 'groep' ? (a.van + ' → ' + a.naar + ' PIDs')
                  : (a.van === a.naar ? a.van + '%' : a.van + '% → ' + a.naar + '%');
       return '<div style="display:flex;gap:7px;padding:6px 0;border-top:1px solid var(--bd)">' +
-        '<span style="font:600 10px var(--m);color:var(--tx3);flex-shrink:0;width:52px">' + _tijd(a.t) + '</span>' +
-        '<span style="font:800 10px var(--m);color:' + kleur + ';flex-shrink:0;width:76px">' + stap + '</span>' +
-        '<span style="font:400 10px var(--f);color:var(--tx2);flex:1;min-width:0">' + a.reden + '</span>' +
+        '<span style="font:600 12.5px var(--m);color:var(--tx3);flex-shrink:0;width:52px">' + _tijd(a.t) + '</span>' +
+        '<span style="font:800 12.5px var(--m);color:' + kleur + ';flex-shrink:0;width:76px">' + stap + '</span>' +
+        '<span style="font:400 12.5px var(--f);color:var(--tx2);flex:1;min-width:0">' + a.reden + '</span>' +
       '</div>';
     }).join('');
     return '<div style="margin-top:12px">' +
-      '<div style="font:800 11px var(--f);color:var(--tx3);letter-spacing:.4px;margin-bottom:2px">WAT DE AUTOMAAT DEED, EN WAAROM</div>' +
-      (rijen || '<div style="font:400 11px var(--f);color:var(--tx3);padding:6px 0">nog niets — de automaat heeft het tempo niet hoeven verzetten</div>') +
+      '<div style="font:800 12.5px var(--f);color:var(--tx3);letter-spacing:.4px;margin-bottom:2px">WAT DE AUTOMAAT DEED, EN WAAROM</div>' +
+      (rijen || '<div style="font:400 12.5px var(--f);color:var(--tx3);padding:6px 0">nog niets — de automaat heeft het tempo niet hoeven verzetten</div>') +
     '</div>';
   }
 
@@ -1269,15 +1269,15 @@
     } catch (e) { console.warn('_btLog niet leesbaar — het paneel toont dan geen foutregels', e); }
     if (!regels.length) {
       return '<div style="margin-top:12px">' +
-        '<div style="font:800 11px var(--f);color:var(--tx3);letter-spacing:.4px">FOUTEN EN WAARSCHUWINGEN</div>' +
-        '<div style="font:400 11px var(--f);color:var(--tx3);padding:6px 0">geen — het verbindingslog is schoon</div></div>';
+        '<div style="font:800 12.5px var(--f);color:var(--tx3);letter-spacing:.4px">FOUTEN EN WAARSCHUWINGEN</div>' +
+        '<div style="font:400 12.5px var(--f);color:var(--tx3);padding:6px 0">geen — het verbindingslog is schoon</div></div>';
     }
     return '<div style="margin-top:12px">' +
-      '<div style="font:800 11px var(--f);color:var(--tx3);letter-spacing:.4px;margin-bottom:2px">FOUTEN EN WAARSCHUWINGEN</div>' +
+      '<div style="font:800 12.5px var(--f);color:var(--tx3);letter-spacing:.4px;margin-bottom:2px">FOUTEN EN WAARSCHUWINGEN</div>' +
       regels.map(function (r) {
         return '<div style="display:flex;gap:7px;padding:6px 0;border-top:1px solid var(--bd)">' +
-          '<span style="font:600 10px var(--m);color:var(--tx3);flex-shrink:0;width:52px">' + r.ts + '</span>' +
-          '<span style="font:400 10px var(--f);color:' + (r.type === 'err' ? 'var(--rd)' : 'var(--or)') + ';flex:1;min-width:0;word-break:break-word">' +
+          '<span style="font:600 12.5px var(--m);color:var(--tx3);flex-shrink:0;width:52px">' + r.ts + '</span>' +
+          '<span style="font:400 12.5px var(--f);color:' + (r.type === 'err' ? 'var(--rd)' : 'var(--or)') + ';flex:1;min-width:0;word-break:break-word">' +
             String(r.msg).slice(0, 160) + '</span>' +
         '</div>';
       }).join('') +
@@ -1291,14 +1291,14 @@
     const K = Q.huidig(), bezig = Q.bezig();
     const rij = Q.lijst(K).map(function (r) {
       const t = r[1] === true ? ['✓', 'var(--gn)', 'ja'] : (r[1] === false ? ['✗', 'var(--rd)', 'nee'] : ['?', 'var(--tx3)', 'nog niet gezien']);
-      return '<div style="display:flex;gap:8px;font:600 12px var(--f);color:var(--tx);padding:3px 0"><span style="flex:1">' + r[0] + '</span>' +
+      return '<div style="display:flex;gap:8px;font:600 14px var(--f);color:var(--tx);padding:3px 0"><span style="flex:1">' + r[0] + '</span>' +
         '<span style="color:' + t[1] + '">' + t[0] + ' ' + t[2] + '</span></div>';
     }).join('');
     return '<div id="plAdapterKeur" style="margin-top:10px;background:var(--sur);border:1px solid var(--bd);border-radius:10px;padding:10px 11px">' +
-      '<div style="font:800 11px var(--f);color:var(--tx3);letter-spacing:.4px;margin-bottom:4px">WAT DEZE ADAPTER KAN</div>' + rij +
-      '<div style="font:400 11px var(--f);color:var(--tx2);margin:5px 0 8px">' + Q.NIVEAU_TEKST[Q.niveau(K)] + '</div>' +
-      '<button onclick="PLAdapter.keur()"' + (bezig ? ' disabled' : '') + ' style="border:1px solid var(--bd);background:var(--sur2);color:var(--tx);border-radius:8px;padding:8px 11px;min-height:40px;font:700 11px var(--f);cursor:pointer">' +
-        (bezig ? 'Bezig met keuren…' : '🔎 Adapter opnieuw keuren') + '</button></div>';
+      '<div style="font:800 12.5px var(--f);color:var(--tx3);letter-spacing:.4px;margin-bottom:4px">WAT DEZE ADAPTER KAN</div>' + rij +
+      '<div style="font:400 12.5px var(--f);color:var(--tx2);margin:5px 0 8px">' + Q.NIVEAU_TEKST[Q.niveau(K)] + '</div>' +
+      '<button onclick="PLAdapter.keur()"' + (bezig ? ' disabled' : '') + ' style="border:1px solid var(--bd);background:var(--sur2);color:var(--tx);border-radius:8px;padding:8px 11px;min-height:40px;font:700 12.5px var(--f);cursor:pointer">' +
+        (bezig ? 'Bezig met keuren…' : 'Adapter opnieuw keuren') + '</button></div>';
   }
   async function keur() {
     if (!window.PLAdapterkeur) return;
@@ -1314,13 +1314,16 @@
     if (!_open) return;
     const box = document.getElementById('plAdapterBody');
     if (!box) return;
+    // De ring is de bus zelf: verzoeken per seconde, en de boog hoe vol hij zit.
+    const st = _stats();
+    PLCheck.zetRing('plAdapterRing', st ? { getal: String(st.perSec), eenheid: 'per sec', deel: st.belasting, soort: st.belasting >= 97 ? 'rood' : st.belasting >= 85 ? 'oranje' : '' } : { ic: 'stekker' });
     box.innerHTML =
       _kopBlok() +
       _keurBlok() +
       '<div style="margin-top:10px">' + _nuBlok() + '</div>' +
       '<div style="margin-top:12px">' +
         _driftBlok() +
-        '<div style="font:800 11px var(--f);color:var(--tx3);letter-spacing:.4px;margin-bottom:6px">VERLOOP</div>' +
+        '<div style="font:800 12.5px var(--f);color:var(--tx3);letter-spacing:.4px;margin-bottom:6px">VERLOOP</div>' +
         _grafiek('perSec', 'Verzoeken per seconde', '/s', 'var(--bl)') +
         _grafiek('venMs', 'Responstijd', 'ms', 'var(--bl)') +
       '</div>' +
@@ -1340,27 +1343,26 @@
   function _bedieningBlok() {
     const proef = function (fn, tekst, sub) {
       return '<button onclick="PLAdapter.' + fn + '()" style="flex:1;min-width:0;border:1px solid var(--bd);background:var(--sur);' +
-        'color:var(--tx);border-radius:9px;padding:9px 6px;font:800 12px var(--f);cursor:pointer;line-height:1.25">' +
-        tekst + '<br><span style="font:600 10px var(--f);color:var(--tx3)">' + sub + '</span></button>';
+        'color:var(--tx);border-radius:9px;padding:9px 6px;font:800 14px var(--f);cursor:pointer;line-height:1.25">' +
+        tekst + '<br><span style="font:600 12.5px var(--f);color:var(--tx3)">' + sub + '</span></button>';
     };
     const bezig = _meetBezig || _gpBezig;
     const l = _load(), hand = !!(l && l.handmatig);
-    return '<div id="plAdapterBediening" style="position:' + (hand ? 'static' : 'sticky') + ';bottom:calc(-16px - var(--pl-sab,0px));margin:14px -14px -14px;' +
-        'padding:12px 14px calc(14px + var(--pl-sab,0px));background:var(--sur2);border-top:1px solid var(--bd);' +
-        'border-radius:0 0 14px 14px;box-shadow:0 -10px 24px rgba(0,0,0,.25)">' +
+    return '<div id="plAdapterBediening" style="position:' + (hand ? 'static' : 'sticky') + ';bottom:calc(-16px - var(--pl-sab,0px));margin:14px 0 0;' +
+        'padding:12px 14px calc(14px + var(--pl-sab,0px));background:var(--g-nacht);border-radius:var(--g-h3) var(--g-h3) 0 0;box-shadow:0 -10px 24px rgba(0,0,0,.25)">' +
       _regelingBlok() +
-      '<div style="font:800 11px var(--f);color:var(--tx3);letter-spacing:.4px;margin:12px 0 6px">METEN — motor aan, auto stil</div>' +
+      '<div style="font:800 12.5px var(--f);color:var(--tx3);letter-spacing:.4px;margin:12px 0 6px">METEN — motor aan, auto stil</div>' +
       '<div style="display:flex;gap:6px' + (bezig ? ';opacity:.5;pointer-events:none' : '') + '">' +
-        proef('meet', '⏱ Snelheidstest', '± 40 s') +
-        proef('groepsproef', '📦 Groepsproef', 'groep 1–6, ± 2 min') +
+        proef('meet', 'Snelheidstest', '± 40 s') +
+        proef('groepsproef', 'Groepsproef', 'groep 1–6, ± 2 min') +
       '</div>' +
       '<div style="margin-top:8px;display:flex;gap:6px">' +
         '<button onclick="PLAdapter.reset()" style="flex:1;border:1px solid var(--bd);background:var(--sur);' +
-          'color:var(--tx2);border-radius:8px;padding:10px;font:700 11px var(--f);cursor:pointer">↺ Reset meting</button>' +
+          'color:var(--tx2);border-radius:8px;padding:10px;font:700 12.5px var(--f);cursor:pointer">Reset meting</button>' +
         '<button onclick="PLAdapter.herverbind()" style="flex:1;border:1px solid var(--bl);background:var(--bls);' +
-          'color:var(--bl);border-radius:8px;padding:10px;font:700 11px var(--f);cursor:pointer">🔄 Opnieuw verbinden</button>' +
+          'color:var(--bl);border-radius:8px;padding:10px;font:700 12.5px var(--f);cursor:pointer">Opnieuw verbinden</button>' +
         '<button onclick="PLAdapter.verbreek()" style="flex:1;border:1px solid var(--rd);background:var(--rds);' +
-          'color:var(--rd);border-radius:8px;padding:10px;font:700 11px var(--f);cursor:pointer">Verbreken</button>' +
+          'color:var(--rd);border-radius:8px;padding:10px;font:700 12.5px var(--f);cursor:pointer">Verbreken</button>' +
       '</div>' +
     '</div>';
   }
@@ -1375,25 +1377,12 @@
     if (!ov) {
       ov = document.createElement('div');
       ov.id = 'plAdapterOv';
-      // Onderrand mét de knoppenbalk erbij (#144): dit paneel scrollt, en de
-      // laatste knoppen mogen niet achter de drie Android-knoppen eindigen.
-      ov.style.cssText = 'position:fixed;inset:0;z-index:9976;background:rgba(8,11,17,.92);' +
-        'display:flex;align-items:flex-start;justify-content:center;' +
-        'padding:16px 16px calc(16px + var(--pl-sab,0px));overflow-y:auto';
-      ov.innerHTML =
-        '<div style="background:var(--sur2);border:1px solid var(--bd);border-radius:14px;padding:14px;' +
-             'max-width:460px;width:100%;margin-top:34px">' +
-          '<div style="display:flex;align-items:center;gap:9px;margin-bottom:3px">' +
-            '<div style="font:800 15px var(--f);color:var(--tx)">🔌 De verbinding</div>' +
-            '<button onclick="PLAdapter.sluit()" style="margin-left:auto;background:var(--sur);color:var(--tx2);' +
-              'border:1px solid var(--bd);border-radius:8px;padding:6px 13px;font:600 12px var(--f);cursor:pointer">Sluiten</button>' +
-          '</div>' +
-          '<div style="font:400 11px var(--f);color:var(--tx3);margin-bottom:11px">' +
-            'Wat de adapter doet, wie het tempo bepaalt, en waarom.</div>' +
-          '<div id="plAdapterBody"></div>' +
-        '</div>';
+      PLCheck.ov(ov).classList.add('pl-brug');
+      ov.style.zIndex = '9976';
+      ov.innerHTML = PLCheck.pagina(PLCheck.kop({ ic: 'stekker', titel: 'De verbinding', sluit: 'PLAdapter.sluit()',
+        tekst: 'Wat de adapter doet, wie het tempo bepaalt, en waarom.' }) + '<div id="plAdapterBody"></div>');
+      ov.querySelector('.fc-ring').id = 'plAdapterRing';
       document.body.appendChild(ov);
-      ov.addEventListener('click', function (e) { if (e.target === ov) sluit(); });
     }
     ov.style.display = 'flex';
     _open = true;
@@ -1576,14 +1565,14 @@
     try { proef = window.PLSppProef && typeof PLSppProef.aangetast === 'function' ? PLSppProef.aangetast() : null; }
     catch (e) { console.warn('adapterpaneel: SPP-proefmarkering onleesbaar', e); }
     if (proef) return '<div id="plAdDrift" style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--or);background:var(--ors);' +
-      'border-radius:10px;font:600 12px/1.45 var(--f);color:var(--tx)">' +
+      'border-radius:10px;font:600 14px/1.45 var(--f);color:var(--tx)">' +
       'De responstijd is opgelopen van ' + d.van + ' naar ' + d.naar + ' ms, maar de SPP-proef (#352) heeft deze sessie aangetast. ' +
       'Opnieuw verbinden en wegvegen helpen dan niet — Admin → 🧹 SPP: proces beëindigen.</div>';
     return '<div id="plAdDrift" style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--or);background:var(--ors);' +
-      'border-radius:10px;font:600 12px/1.45 var(--f);color:var(--tx)">' +
+      'border-radius:10px;font:600 14px/1.45 var(--f);color:var(--tx)">' +
       'De responstijd is opgelopen van ' + d.van + ' naar ' + d.naar + ' ms. Opnieuw verbinden zet dat meestal terug.' +
       '<button onclick="PLAdapter.herverbind()" style="display:block;width:100%;margin-top:8px;border:1px solid var(--bl);' +
-      'background:var(--bl);color:#fff;border-radius:8px;padding:10px;font:700 12px var(--f);cursor:pointer">🔄 Opnieuw verbinden</button></div>';
+      'background:var(--bl);color:var(--g-opaccent);border-radius:8px;padding:10px;font:700 14px var(--f);cursor:pointer">Opnieuw verbinden</button></div>';
   }
 
   function verbreek() {

@@ -249,6 +249,8 @@ body.pl-zonder-auto .wm-door-panel .choice-card .choice-head::after { content:'a
    een masker: geen vervaging, en hij draait alleen tijdens het uitlezen. */
 .g-vol { position:fixed; inset:0; z-index:9600; display:none; justify-content:center; align-items:flex-start; overflow:hidden auto; background:var(--g-nacht); color:var(--g-ink); font-family:var(--g-letter); }
 .g-vol .fc-doos { position:relative; isolation:isolate; box-sizing:border-box; width:100%; max-width:560px; min-height:100%; padding:calc(var(--g-a2) + var(--pl-sat)) 14px calc(24px + var(--pl-sab)); }
+/* Op een preview-adres ligt een balk boven alles (#bronBanner): daar begint een volscherm eronder, anders ligt hij op het kruisje. */
+body:has(> #bronBanner) .g-vol .fc-doos { padding-top:calc(44px + var(--pl-sat)); }
 .g-vol .fc-land { position:absolute; z-index:-1; left:50%; top:0; width:100vw; height:560px; margin-left:-50vw; --g-hor:calc(var(--pl-sat) + 282px); }
 .g-vol .fc-land::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent 42%,var(--g-beeldstil) 66%,var(--g-nacht) 88%); }
 .g-vol [data-fase]:not([data-fase="lijst"]) .fc-land { display:none; } .g-vol #plFcBody { padding-top:var(--g-a3); }
@@ -639,6 +641,18 @@ html.dark .kl-vol { color-scheme:dark; }
 .af-cijfers { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr)); gap:var(--g-a3); margin:var(--g-a2) 0 var(--g-a3); } .af-cw { font-size:var(--g-t4); font-weight:700; font-variant-numeric:tabular-nums; line-height:1.2; } .af-cl { color:var(--g-ink2); font-size:var(--g-t2); line-height:1.3; }
 
 #wizSummary { font-size:var(--g-t3); line-height:1.7; } #wizardOv, #apiDialog.open { display:flex; } #wizardOv.hidden, #wizS6.hidden, #apiDialog:not(.open) { display:none; }
+
+/* ── De brug: een druk technisch venster (adapter, waakronde, bulk-analyse) houdt zijn eigen indeling, maar elke
+   oude kleur wijst binnen .pl-brug naar de nieuwe. Alleen voor beheer; een klantscherm zet je echt om. ── */
+.plc-ov.pl-brug { --f:var(--g-letter); --m:var(--g-letter); --sur:var(--g-glas2); --sur2:var(--g-glas2); --bd:var(--g-rand); --tx:var(--g-ink); --tx2:var(--g-ink2); --tx3:var(--g-ink2); --bl:var(--g-schijfink); --blv:var(--g-accent); --bls:var(--g-schijfv); --gn:var(--g-goed); --or:var(--g-let); --ors:var(--g-letv); --rd:var(--g-fout); --rds:var(--g-foutv); --pu:var(--g-schijfink); }
+.pl-brug button:disabled { opacity:.45; } #plAdapterBody { padding:var(--g-a3) 14px; border-radius:var(--g-h3); background:var(--g-glas); } #plAdapterBody button { min-height:44px; } .pl-brug table td { padding:3px 2px; }
+.plc-ov .pl-m06 { margin:0; font-size:var(--g-t2); } .plc-ov .pl-m06-tbl { font-size:var(--g-t2); } #plM06Doos .pl-m06-kop { display:none; } .plc-ov :is(.pl-m06-tid,.pl-m06-gr,.pl-m06-note) { font-family:var(--g-letter); font-size:var(--g-t1); opacity:1; color:var(--g-ink2); } .plc-ov .pl-m06-tbl tr { background:none; } .plc-ov .pl-m06-gezakt .pl-m06-oordeel { color:var(--g-fout); } .plc-ov .pl-m06-krap .pl-m06-oordeel { color:var(--g-let); } .plc-ov .pl-m06-ok .pl-m06-oordeel { color:var(--g-goed); }
+/* Beheer: achtergrondtaken, logboek, modulecommando's, meekijken, bulk-recorder */
+.plc-ov .fc-rij > .chip { flex:none; min-width:64px; margin-left:auto; } .plc-ov .chip:disabled { opacity:.45; } #blkStat { font-size:var(--g-t3); line-height:1.8; font-variant-numeric:tabular-nums; } #lbBalk .chips { align-items:center; margin:0 0 var(--g-a2); } #lbBalk .chips > b { width:100%; color:var(--g-ink2); font-size:var(--g-t2); }
+#lbLijst { max-height:70vh; overflow-y:auto; padding:var(--g-a3); border-radius:var(--g-h3); background:var(--g-glas); font-size:var(--g-t1); line-height:1.4; } .lb-regel { display:flex; gap:var(--g-a2); padding:4px 0; border-top:1px solid var(--g-rand); font-variant-numeric:tabular-nums; } .lb-regel > :first-child { flex:none; } .lb-regel > b { flex:none; min-width:32px; } .lb-regel > :last-child { min-width:0; overflow-wrap:anywhere; } .plc-ov .lb-app { color:var(--g-schijfink); }
+.mc-veld { box-sizing:border-box; width:100%; min-width:0; min-height:52px; padding:10px 14px; border:1px solid var(--g-lijn); border-radius:var(--g-h2); background:var(--g-veld); color:var(--g-ink); font:500 var(--g-t3)/1.3 var(--g-letter); } .mc-veld:focus { outline:3px solid var(--g-focus); } .mc-twee { display:grid; grid-template-columns:96px minmax(0,1fr); gap:var(--g-a2); } .mc-twee.breed { grid-template-columns:minmax(0,1fr) auto; } .mc-form { display:grid; gap:var(--g-a2); margin-top:var(--g-a2); } .mc-form .fc-k { margin:0; }
+.mc-recept { padding:var(--g-a3) 0; border-top:1px solid var(--g-rand); overflow-wrap:anywhere; } .mc-knoppen { display:flex; gap:var(--g-a2); margin-top:var(--g-a2); } .mc-knoppen .fc-k { flex:1; margin:0; } #mcUit { max-height:30vh; overflow:auto; font-size:var(--g-t1); white-space:pre-wrap; overflow-wrap:anywhere; } #mcUit:empty { display:none; } .plc-ov details.fc-blok > summary { margin:0; cursor:pointer; }
+.mk-v ul { margin:0; padding-left:18px; font-size:var(--g-t2); line-height:1.5; } .mk-bh { margin-top:var(--g-a2); font-size:var(--g-t2); font-weight:700; } .mc-veld.mk-code { font-size:var(--g-t4); font-weight:700; letter-spacing:.18em; text-transform:uppercase; } #plMkBody > .fc-uitleg { margin:0 var(--g-a1) var(--g-a3); }
 
 /* ══ RIT-ANALYSE (#ritDash, pidlane-rit.js) ══
    De ring heeft één boog per fase; de tijd in het midden is de rit zelf. */

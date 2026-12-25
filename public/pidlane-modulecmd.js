@@ -353,32 +353,28 @@
   function waarde(id) { var e = document.getElementById(id); return e ? e.value : ''; }
 
   function html() {
-    var veld = 'style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-family:monospace"';
-    var knop = function (fn, t, extra) { return '<button type="button" ' + (_v.bezig ? 'disabled ' : '') + 'onclick="' + fn + '" style="padding:8px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-weight:700' + (extra || '') + '">' + t + '</button>'; };
+    var veld = 'class="mc-veld"';
+    var knop = function (fn, t, extra) { return '<button type="button" class="fc-k" ' + (_v.bezig ? 'disabled ' : '') + 'onclick="' + fn + '"' + (extra || '') + '>' + t + '</button>'; };
     var recepten = leesRecepten();
-    return '<div style="display:flex;justify-content:space-between;align-items:center"><b>🧰 Modulecommando\'s</b>' +
-      '<button type="button" onclick="PLModuleCmd.sluit()" style="background:none;border:0;color:var(--tx);font-size:20px">✕</button></div>' +
-      '<p style="font-size:12px;color:var(--tx2)">Schrijvende commando\'s gaan alleen bij stilstand met de motor uit, na bevestiging. Alles komt in het logboek. ' +
-      'De app levert geen kant-en-klare recepten mee: een sjabloon vult alleen het formulier, jij past het aan en bewaart het. Een airbag-reset vraagt meestal een fabriekssleutel (0x27).</p>' +
-      '<div style="display:grid;grid-template-columns:80px 1fr;gap:6px">' +
-      '<input id="mcHdr" ' + veld + ' placeholder="7D0" maxlength="3">' +
-      '<input id="mcBytes" ' + veld + ' placeholder="bytes, bv. 22 F1 90">' + '</div>' +
-      '<div style="margin:6px 0">' + knop('PLModuleCmd.stuurVeld()', _v.bezig ? 'Bezig…' : 'Stuur') + '</div>' +
-      (_v.fout ? '<div style="color:var(--rd)">' + esc(_v.fout) + '</div>' : '') +
-      '<div id="mcUit" style="font-family:monospace;font-size:11px;white-space:pre-wrap;max-height:30vh;overflow:auto">' +
-      _v.uit.map(function (r) { return esc(r); }).join('\n') + '</div>' +
-      '<hr style="border-color:var(--bd)"><b>Recepten</b>' +
+    return PLCheck.kop({ ic: 'zender', titel: 'Modulecommando\'s', sluit: 'PLModuleCmd.sluit()' }) +
+      '<div class="fc-blok"><div class="fc-uitleg">Schrijvende commando\'s gaan alleen bij stilstand met de motor uit, na bevestiging. Alles komt in het logboek. ' +
+      'De app levert geen kant-en-klare recepten mee: een sjabloon vult alleen het formulier, jij past het aan en bewaart het. Een airbag-reset vraagt meestal een fabriekssleutel (0x27).</div>' +
+      '<div class="mc-twee"><input id="mcHdr" ' + veld + ' placeholder="7D0" maxlength="3" aria-label="Adres"><input id="mcBytes" ' + veld + ' placeholder="bytes, bv. 22 F1 90" aria-label="Bytes"></div>' +
+      '<button type="button" class="fc-k hoofd" ' + (_v.bezig ? 'disabled ' : '') + 'onclick="PLModuleCmd.stuurVeld()">' + (_v.bezig ? 'Bezig…' : 'Stuur') + '</button>' +
+      (_v.fout ? '<div class="fc-uitleg fc-rood">' + esc(_v.fout) + '</div>' : '') +
+      '<div id="mcUit">' + _v.uit.map(function (r) { return esc(r); }).join('\n') + '</div></div>' +
+      '<div class="fc-blok"><h3 class="fc-bh">Recepten</h3>' +
       (recepten.length ? recepten.map(function (r) {
-        return '<div style="display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap"><span style="flex:1;min-width:0">' +
-          esc([r.merk, r.model, r.module].filter(Boolean).join(' · ')) + ' — <b>' + esc(r.naam) + '</b> <code>' + esc(r.hdr) + ': ' + esc(r.stappen.join(' | ')) + '</code>' +
-          (r.notitie ? '<br><small>' + esc(r.notitie) + '</small>' : '') + '</span>' +
-          (r.bewezen ? '<span title="positief beantwoord op ' + esc(r.bewezen.datum) + '">✅</span>' : '<span title="nog niet bewezen">⚪</span>') +
-          knop('PLModuleCmd.receptDraai(this.dataset.id)', '▶', '" data-id="' + esc(r.id)) +
-          knop('PLModuleCmd.receptVul(this.dataset.id)', '✎', '" data-id="' + esc(r.id)) +
-          knop('PLModuleCmd.receptWis(this.dataset.id)', '🗑', '" data-id="' + esc(r.id)) + '</div>';
-      }).join('') : '<p style="font-size:12px;color:var(--tx2)">Nog geen recepten.</p>') +
-      '<details id="mcRForm"><summary>Recept bewaren</summary><div style="display:grid;gap:6px;margin-top:6px">' +
-      '<div style="display:flex;gap:6px"><select id="mcSjabloon" ' + veld + '>' +
+        var id = ' data-id="' + esc(r.id) + '" aria-label="';
+        return '<div class="mc-recept"><div>' + esc([r.merk, r.model, r.module].filter(Boolean).join(' · ')) + ' — <b>' + esc(r.naam) + '</b> <code>' + esc(r.hdr) + ': ' + esc(r.stappen.join(' | ')) + '</code>' +
+          (r.notitie ? '<div class="fc-uitleg">' + esc(r.notitie) + '</div>' : '') +
+          '<div class="' + (r.bewezen ? 'fc-ok">positief beantwoord op ' + esc(r.bewezen.datum) : 'fc-nvt">nog niet bewezen') + '</div></div><div class="mc-knoppen">' +
+          knop('PLModuleCmd.receptDraai(this.dataset.id)', PLCheck.ic('start'), id + 'Draaien"') +
+          knop('PLModuleCmd.receptVul(this.dataset.id)', PLCheck.ic('potlood'), id + 'Bewerken"') +
+          knop('PLModuleCmd.receptWis(this.dataset.id)', PLCheck.ic('bak'), id + 'Weghalen"') + '</div></div>';
+      }).join('') : '<div class="fc-uitleg">Nog geen recepten.</div>') + '</div>' +
+      '<details id="mcRForm" class="fc-blok"><summary class="fc-bh">Recept bewaren</summary><div class="mc-form">' +
+      '<div class="mc-twee breed"><select id="mcSjabloon" ' + veld + '>' +
       SJABLONEN.map(function (t, i) { return '<option value="' + i + '">' + esc(t.leeg ? 'Leeg formulier' : t.merk + ' ' + t.model + ' — ' + t.naam) + '</option>'; }).join('') +
       '</select>' + knop('PLModuleCmd.sjabloonVul(document.getElementById(\'mcSjabloon\').value)', 'Vul in') + '</div>' +
       '<input id="mcRId" type="hidden">' +
@@ -403,8 +399,9 @@
     var v = document.getElementById('plModCmd');
     if (!v) {
       v = document.createElement('div'); v.id = 'plModCmd';
-      v.style.cssText = 'position:fixed;inset:0;z-index:var(--z-modal-hoog,9800);background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
-      v.innerHTML = '<div style="width:100%;max-width:640px;max-height:100%;overflow:auto;box-sizing:border-box;background:var(--sur);color:var(--tx);border-radius:14px 14px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom))"></div>';
+      PLCheck.ov(v).classList.add('plc-boven');
+      v.style.display = 'flex';
+      v.innerHTML = PLCheck.pagina('');
       document.body.appendChild(v);
     }
     teken();

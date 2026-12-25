@@ -66,8 +66,6 @@ const wortel = (b) => fs.readFileSync(path.join(__dirname, '..', b), 'utf8');
 // venster van de bovenrand afhoudt, 'bottom' in de regel die het van de
 // onderrand afhoudt (alleen waar dat venster ook echt tot de onderrand komt).
 const VENSTERS = [
-  { naam: 'Logboek',                bestand: 'pidlane-logboek.js',
-    fragment: "id = 'logboekOv'",   nodig: ['top', 'bottom'] },
   { naam: 'Testrunpaneel',          bestand: 'pidlane-testrun.js',
     fragment: "z-index:9980",       nodig: ['top', 'bottom'] },
   { naam: 'Veldlab-dashboard (vlDash)', bestand: 'pidlane-veldlab.js',
@@ -243,6 +241,14 @@ console.log('\n3. De app-schil zelf — issue #58 (29-08-2026)');
         !(/var\(--pl-top/.test(oudeApp) && /var\(--pl-sab/.test(oudeApp)) &&
         /calc\(100vh - 46px\)/.test(oudeApp),
         'als dit groen is meet de controle hierboven niets');
+}
+
+// Het Logboek is sinds 25-12-2026 een gewoon volscherm (PLCheck.ov): zijn marges staan
+// op één plek, bij .g-vol .fc-doos en .fc-kop in pidlane-stijl.css.
+{
+  const stijl = fs.readFileSync(path.join(__dirname, 'pidlane-stijl.css'), 'utf8');
+  toets('Logboek is een PLCheck-volscherm', /ov\.id = 'logboekOv';\s*PLCheck\.ov\(ov\)/.test(fs.readFileSync(path.join(__dirname, 'pidlane-logboek.js'), 'utf8')), 'opent niet via PLCheck.ov');
+  ['--pl-sat', '--pl-sab'].forEach(v => toets('het volscherm houdt ' + v + ' vrij', new RegExp('\\.g-vol[^{}]*\\{[^}]*var\\(' + v).test(stijl), 'geen ' + v + ' bij .g-vol'));
 }
 
 console.log('\n4. Tegenproef — wordt een teruggedraaide regel ook echt rood?');

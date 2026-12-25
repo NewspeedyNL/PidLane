@@ -74,7 +74,7 @@ const WACHT = (id, re) => `new Promise(function (klaar) { var n = 0; var i = set
       tests.push(R(0x01, 0x80, 0x01, 0, 0, 256));
       PLM06.toon({ mids: [], tests: tests });
       var doos = document.getElementById('plM06Doos'), cel = doos.querySelectorAll('.pl-m06-oordeel');
-      var laatste = cel[cel.length - 1].getBoundingClientRect(), d = doos.getBoundingClientRect();
+      var laatste = cel[cel.length - 1].getBoundingClientRect(), d = document.getElementById('plM06Paneel').getBoundingClientRect();
       var sluit = document.querySelector('[data-m06="sluit"]'); sluit.scrollIntoView({ block: 'end' });
       var s = sluit.getBoundingClientRect();
       return JSON.stringify({ rijen: cel.length, breed: doos.scrollWidth - doos.clientWidth, tabelBreed: doos.querySelector('table').scrollWidth - doos.querySelector('table').clientWidth,

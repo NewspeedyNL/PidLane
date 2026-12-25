@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 26: de beheervensters
+ ═════════════════════════════════════════════════════
+   • Wat draait er nu, logboek, adapter, waakronde, bulk-recorder en -analyse, mode 06, modulecommando's, meekijken met een klant
+   • Op een preview-adres begint een volscherm onder de oranje balk: kruisje en terugknop werken daar weer
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 25: zonder adapter, lampjes, inrichten en afsluiten
  ═════════════════════════════════════════════════════
    • Kenteken-check, foutcode, klachtenwijzer, winterprofiel en de andere vellen zonder adapter in één nieuw vel

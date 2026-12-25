@@ -574,53 +574,25 @@ function sluitDash() {
 function bouwDash() {
   var o = document.createElement('div');
   o.id = 'blkOverlay';
-  // Stond tot 23-08 op 9200 en lag daarmee ONDER de topbar, het tokenchipje van
-  // PLCredits en elke andere overlay in de app — vandaar dat de zwevende chips
-  // over het dashboard heen bleven liggen. Dat is toen opgelost door dit ene
-  // getal op te hogen; sinds 27-08 loopt het via de laagordening in
-  // pidlane.css, zodat de volgende modal niet dezelfde ronde hoeft te doen.
-  o.style.cssText = 'display:none;position:fixed;inset:0;z-index:var(--z-modal-hoog,9800);background:rgba(4,8,14,.86);' +
-    'align-items:center;justify-content:center;padding:16px;font-family:var(--f)';
-  o.innerHTML =
-    '<div style="width:100%;max-width:460px;max-height:86vh;overflow:auto;background:var(--sur,#151b24);' +
-      'border:1.5px solid var(--bd,#26303b);border-radius:16px;padding:18px;color:var(--tx,#e6e9ef)">' +
-      '<div style="display:flex;align-items:center;gap:9px;margin-bottom:4px">' +
-        '<span style="font-size:19px">📼</span>' +
-        '<b style="font-size:16px">Bulk-recorder</b>' +
-        '<span style="flex:1"></span>' +
-        '<button id="blkX" style="background:none;border:0;color:var(--tx,#e6e9ef);font-size:20px;cursor:pointer;line-height:1">×</button>' +
-      '</div>' +
-      '<div style="font-size:12px;opacity:.72;line-height:1.5;margin-bottom:13px">' +
-        'Passieve logger op 1 Hz. Raakt de OBD-bus niet aan — caravan-tracker en de rest van PidLane blijven gewoon werken.' +
-      '</div>' +
-      '<div id="blkStat" style="font-size:13px;line-height:1.85;background:var(--bg2,#0e1420);' +
-        'border:1px solid var(--bd,#26303b);border-radius:11px;padding:11px 13px;margin-bottom:13px"></div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-        '<button id="blkStart" class="btn" style="flex:1;min-width:130px;padding:11px;border-radius:10px;' +
-          'border:0;background:linear-gradient(135deg,#0e9f6e,#1a6fff);color:#fff;font-weight:800;font-size:13px;cursor:pointer"></button>' +
-        '<button id="blkPauze" class="btn" style="flex:1;min-width:110px;padding:11px;border-radius:10px;' +
-          'border:1.5px solid var(--bd,#26303b);background:transparent;color:var(--tx,#e6e9ef);font-weight:800;font-size:13px;cursor:pointer"></button>' +
-      '</div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +
-        '<button id="blkMark" class="btn" style="flex:1;min-width:110px;padding:10px;border-radius:10px;' +
-          'border:1.5px solid var(--bd,#26303b);background:transparent;color:var(--tx,#e6e9ef);font-weight:700;font-size:12px;cursor:pointer">🔖 Markeer moment</button>' +
-        '<button id="blkExp" class="btn" style="flex:1;min-width:110px;padding:10px;border-radius:10px;' +
-          'border:1.5px solid var(--bd,#26303b);background:transparent;color:var(--tx,#e6e9ef);font-weight:700;font-size:12px;cursor:pointer">⬇️ Exporteer</button>' +
-      '</div>' +
+  PLCheck.ov(o).classList.add('plc-boven');
+  o.style.display = 'none';
+  o.innerHTML = PLCheck.pagina(PLCheck.kop({ ic: 'opname', titel: 'Bulk-recorder',
+      tekst: 'Passieve logger op 1 Hz. Raakt de OBD-bus niet aan — caravan-tracker en de rest van PidLane blijven gewoon werken.' }) +
+      '<button type="button" id="blkStart" class="fc-k hoofd"></button>' +
+      '<div class="fc-blok"><div id="blkStat"></div></div>' +
+      '<div class="fc-knoppen"><button type="button" id="blkPauze" class="fc-k"></button>' +
+        '<button type="button" id="blkMark" class="fc-k">Markeer moment</button>' +
+        '<button type="button" id="blkExp" class="fc-k">Exporteer</button></div>' +
       // De analyse opent sinds 26-09-2026 alleen nog hier: een opname bekijk
       // je vanuit de recorder die hem maakte, niet via een losse kaart.
-      '<button id="blkAna" class="btn" style="width:100%;margin-top:8px;padding:11px;border-radius:10px;' +
-        'border:1.5px solid #1a6fff;background:rgba(26,111,255,.12);color:var(--tx,#e6e9ef);font-weight:800;font-size:13px;cursor:pointer">📈 Analyse van de opname</button>' +
-      '<button id="blkWis" style="width:100%;margin-top:8px;padding:9px;border-radius:10px;border:0;' +
-        'background:transparent;color:#e05555;font-weight:700;font-size:12px;cursor:pointer">Opslag wissen</button>' +
-      '<div style="font-size:11px;opacity:.55;line-height:1.6;margin-top:12px">' +
-        'Voor de PID-sweep, CALID/CVN en readiness: gebruik <b>🧪 Full function test</b> bij stilstand, ' +
-        'bijvoorbeeld bij elke tankstop. Die claimt wél het busslot.' +
-      '</div>' +
-    '</div>';
+      '<button type="button" id="blkAna" class="fc-k">Analyse van de opname</button>' +
+      '<button type="button" id="blkWis" class="fc-k gevaar">Opslag wissen</button>' +
+      '<div class="fc-uitleg">Voor de PID-sweep, CALID/CVN en readiness: gebruik <b>Full function test</b> bij stilstand, ' +
+        'bijvoorbeeld bij elke tankstop. Die claimt wél het busslot.</div>');
+  o.querySelector('.fc-ring').id = 'blkRing';
+  o.querySelector('.fc-kop').insertAdjacentHTML('beforeend', '<button type="button" class="fc-x" id="blkX" aria-label="Sluiten">' + PLCheck.ic('kruis') + '</button>');
   document.body.appendChild(o);
 
-  o.addEventListener('click', function (ev) { if (ev.target === o) sluitDash(); });
   _blkEl('blkX').onclick     = sluitDash;
   _blkEl('blkStart').onclick = function () { if (_blkS.actief) stop(); else start(); };
   _blkEl('blkPauze').onclick = function () { if (_blkS.gepauzeerd) hervat(); else pauzeer(); };
@@ -638,21 +610,22 @@ function bouwDash() {
 
 function dashBij() {
   var st = _blkEl('blkStat');
+  // Rood = er wordt opgenomen, zoals op elke recorder.
+  PLCheck.zetRing('blkRing', { ic: 'opname', soort: _blkS.actief ? (_blkS.gepauzeerd ? 'oranje' : 'rood') : '' });
   if (st) {
     var duur = _blkS.actief ? tijdKort(_blkNu() - _blkS.gestart) : '—';
     st.innerHTML =
-      '<div><b>Status</b> · ' + (_blkS.actief ? (_blkS.gepauzeerd ? '⏸️ gepauzeerd' : '🔴 opnemen') : '⚪ gestopt') + '</div>' +
+      '<div><b>Status</b> · ' + (_blkS.actief ? (_blkS.gepauzeerd ? 'gepauzeerd' : 'opnemen') : 'gestopt') + '</div>' +
       '<div><b>Looptijd</b> · ' + duur + '</div>' +
       '<div><b>Segment</b> · ' + _blkS.seg + '</div>' +
-      '<div><b>Regels</b> · ' + _blkS.nRegels + ' &nbsp;<span style="opacity:.6">(' + _blkS.nBlokken + ' blokken, buffer ' + _blkS.buf.length + ')</span></div>' +
-      (_blkS.fout ? '<div style="color:#e0a055"><b>Laatste fout</b> · ' + _blkS.fout + '</div>' : '');
+      '<div><b>Regels</b> · ' + _blkS.nRegels + ' &nbsp;<span class="fc-nvt">(' + _blkS.nBlokken + ' blokken, buffer ' + _blkS.buf.length + ')</span></div>' +
+      (_blkS.fout ? '<div class="fc-let"><b>Laatste fout</b> · ' + _blkS.fout + '</div>' : '');
   }
-  var b1 = _blkEl('blkStart'); if (b1) b1.textContent = _blkS.actief ? '⏹️ Stop opname' : '▶️ Start opname';
+  var b1 = _blkEl('blkStart'); if (b1) b1.textContent = _blkS.actief ? 'Stop opname' : 'Start opname';
   var b2 = _blkEl('blkPauze');
   if (b2) {
-    b2.textContent = _blkS.gepauzeerd ? '▶️ Hervat' : '⏸️ Pauzeer';
+    b2.textContent = _blkS.gepauzeerd ? 'Hervat' : 'Pauzeer';
     b2.disabled = !_blkS.actief;
-    b2.style.opacity = _blkS.actief ? '1' : '.45';
   }
 }
 
