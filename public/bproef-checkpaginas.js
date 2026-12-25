@@ -23,10 +23,11 @@ function toets(naam, waar, uitleg) {
   }
   try {
     await app.venster(360, 740);
-    await app.ev(`document.getElementById('loginOv').classList.add('hidden'); (document.getElementById('bronBanner') || { style: {} }).style.display = 'none'; window.showToast = function () {};
+    await app.ev(`document.getElementById('loginOv').classList.add('hidden'); (document.getElementById('bronBanner') || document.createElement('i')).remove(); window.showToast = function () {};
       PLVerzamel.meet = async function () { return { ai: true, sam: {}, sec: 10 }; }; PLVerzamel.promptBlok = function () { return ''; }; PLVerzamel.aanlevering = function () { return null; }; 'ok'`);
     const uit = (id) => app.ev(`document.getElementById('${id}').style.display = 'none'; 'ok'`);
-    const raak = (id) => app.ev(`(function(){ var x = document.querySelector('#${id} .fc-x[aria-label="Sluiten"]'), b = x.getBoundingClientRect(), e = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return !!e && x.contains(e); })()`);
+    // De testbalk (#bronBanner) schuift het kruisje omlaag en komt vanzelf terug; op het echte adres is hij er niet.
+    const raak = (id) => app.ev(`(function(){ (document.getElementById('bronBanner') || document.createElement('i')).remove(); var x = document.querySelector('#${id} .fc-x[aria-label="Sluiten"]'), b = x.getBoundingClientRect(), e = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return !!e && x.contains(e); })()`);
     const kleur = (id) => app.ev(`(function(){ var r = getComputedStyle(document.querySelector('#${id} .fc-ring')), k = function(n){ return r.getPropertyValue(n).trim(); }, z = k('--g-k'); return z === k('--g-beeldgoed') ? 'groen' : z === k('--g-beeldlet') ? 'oranje' : z === k('--g-beeldfout') ? 'rood' : 'rust'; })()`);
     const past = async (id) => { const over = await app.ev(`(function(){ var l = [].slice.call(document.querySelectorAll('#${id} *')).filter(function(e){ return e.getClientRects().length && !e.closest('svg'); });
         l.map(function(e){ return [e, parseFloat(getComputedStyle(e).fontSize)]; }).forEach(function(p){ p[0].style.setProperty('font-size', p[1] * 1.25 + 'px', 'important'); });
@@ -109,7 +110,7 @@ function toets(naam, waar, uitleg) {
     toets('de AI-uitslag: oranje ring en één knop naar het rapport', await app.ev(`/oranje/.test(document.querySelector('#aiContent .fc-ring').className) && document.querySelectorAll('#aiContent button').length === 1`), await app.ev(`document.getElementById('aiContent').innerHTML.slice(0, 300)`));
     await past('pane-ai'); await app.ev(`demoMode = false; 'ok'`);
     console.log('\n7. Rit-monitorvenster, diepe analyse en PID-recorder');
-    const vrij = (id, kies) => app.ev(`(function(){ const k = document.querySelector('#${id} ${kies}'), r = k.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && k.contains(e); })()`);
+    const vrij = (id, kies) => app.ev(`(function(){ (document.getElementById('bronBanner') || document.createElement('i')).remove(); const k = document.querySelector('#${id} ${kies}'), r = k.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && k.contains(e); })()`);
     await app.ev(`demoMode = true; PLMon._order = ['TEST:ECT_HOOG']; PLMon.events = { 'TEST:ECT_HOOG': { code: 'Koelwater te heet', count: 1, redenen: ['117'], fasen: {}, laatste: Date.now() } }; openMonitorView(); 'ok'`);
     toets('één ernstige melding: de ring telt 1 en is rood', await app.ev(`document.querySelector('#monTel b').textContent === '1' && /rood/.test(document.getElementById('monTel').className)`));
     toets('het kruisje van de rit-monitor ligt vrij', await vrij('monVenster', '.fc-x'));
