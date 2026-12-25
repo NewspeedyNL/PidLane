@@ -890,44 +890,31 @@
 
   // ── Weergave ───────────────────────────────────────────────────────
 
+  // niveau of ernst → de kleur en het teken van een regel
+  var SOORT = { kritiek: 'rood', 'let-op': 'oranje', ok: 'groen' };
+  function teken(n) { return typeof plIcoon === 'function' ? plIcoon(n === 'ok' ? 'vink' : SOORT[n] ? 'lampje' : 'info') : ''; }
+  function kopRegel(niveau, tekst) {
+    return '<div class="fc-melding ' + (SOORT[niveau] || '') + '">' + teken(niveau) + '<span><b>Kilometerstand</b> — ' + esc(tekst) + '</span></div>';
+  }
+  function regel(ernst, kop, tekst, waarde) {
+    return '<div class="fc-rij plc-los"><div class="fc-s ' + (SOORT[ernst] || '') + '">' + teken(ernst) + '</div><span>' + esc(kop) +
+      (tekst ? '<small>' + esc(tekst) + '</small>' : '') + '</span>' + (waarde ? '<b>' + esc(waarde) + '</b>' : '') + '</div>';
+  }
   function render(res) {
     if (!res) return '';
     var o = res.oordeel || oordeel(res.metingen || [], res.opgegeven);
-    var h = '<div class="pl-km pl-km-' + o.niveau + '">';
-    h += '<div class="pl-km-kop">🧭 Kilometerstand — ' + esc(o.tekst) + '</div>';
-
-    if (o.bevindingen && o.bevindingen.length) {
-      h += '<ul class="pl-km-bev">';
-      o.bevindingen.forEach(function (b) {
-        h += '<li class="pl-km-' + b.ernst + '"><b>' + esc(b.kop) + '</b> — ' + esc(b.tekst) + '</li>';
-      });
-      h += '</ul>';
-    }
-
-    var rijen = (res.metingen || []).filter(function (m) { return m.km != null || m.hex; });
-    if (rijen.length) {
-      h += '<table class="pl-m06-tbl"><thead><tr>' +
-           '<th>Stuurapparaat</th><th>Adres</th><th>Verzoek</th><th>Bytes</th><th>Stand</th>' +
-           '</tr></thead><tbody>';
-      rijen.forEach(function (m) {
-        var kl = m.km == null ? 'onzeker' : (m.zeker ? 'ok' : 'onzeker');
-        h += '<tr class="pl-m06-' + kl + '">' +
-             '<td>' + esc(m.module) + '</td>' +
-             '<td class="pl-m06-tid">' + esc(m.groep) + '</td>' +
-             '<td class="pl-m06-tid">' + esc(m.cmd) + '</td>' +
-             '<td class="pl-m06-tid">' + esc(m.hex || '—') + '</td>' +
-             '<td class="pl-m06-oordeel">' + esc(m.km == null ? '—' : getal(m.km)) +
-               (m.km != null && !m.zeker ? ' <span class="pl-m06-ruw">schaal onzeker</span>' : '') +
-             '</td></tr>';
-      });
-      h += '</tbody></table>';
-    }
-
-    h += '<div class="pl-m06-note">' +
+    var h = '<div class="pl-km pl-km-' + o.niveau + '">' + kopRegel(o.niveau, o.tekst);
+    (o.bevindingen || []).forEach(function (b) { h += regel(b.ernst, b.kop, b.tekst); });
+    (res.metingen || []).filter(function (m) { return m.km != null || m.hex; }).forEach(function (m) {
+      h += regel(m.km != null && m.zeker ? 'ok' : 'info', m.module,
+        'Adres ' + m.groep + ' · verzoek ' + m.cmd + ' · bytes ' + (m.hex || '—') + (m.km != null && !m.zeker ? ' · schaal onzeker' : ''),
+        m.km == null ? '—' : getal(m.km));
+    });
+    h += '<p class="kl-noot">' +
          esc(o.onafhankelijkeBronnen + ' onafhankelijk stuurapparaat' +
              (o.onafhankelijkeBronnen === 1 ? '' : 'en') + ' geantwoord; speling ' +
              getal(o.tolerantieKm) + '. Een module die niet antwoordt, kent deze identifier ' +
-             'niet — dat is geen aanwijzing over de auto.') + '</div>';
+             'niet — dat is geen aanwijzing over de auto.') + '</p>';
     return h + '</div>';
   }
 
@@ -958,10 +945,9 @@
     var veld = document.getElementById('koopKmInput');
     var opgegeven = veld && veld.value ? parseInt(veld.value, 10) : null;
 
-    if (knop) { knop.disabled = true; knop.dataset.plLabel = knop.textContent; knop.textContent = '⏳ Bezig…'; }
+    if (knop) { knop.disabled = true; knop.dataset.plLabel = knop.textContent; knop.textContent = 'Bezig…'; }
     var regels = [];
-    uit.innerHTML = '<div class="pl-km"><div class="pl-km-kop">🧭 Kilometerstand — bezig…</div>' +
-                    '<ul class="pl-km-bev" id="koopKmStappen"></ul></div>';
+    uit.innerHTML = '<div class="pl-km">' + kopRegel('', 'bezig…') + '<div id="koopKmStappen"></div></div>';
     var lijst = document.getElementById('koopKmStappen');
 
     try {
@@ -970,10 +956,7 @@
         onStap: function (st) {
           regels.push(st);
           if (!lijst) return;
-          var li = document.createElement('li');
-          li.className = 'pl-km-' + (st.staat === 'FOUT' ? 'kritiek' : st.staat === 'let-op' ? 'let-op' : 'info');
-          li.innerHTML = '<b>' + esc(st.naam) + '</b> — ' + esc(st.detail);
-          lijst.appendChild(li);
+          lijst.insertAdjacentHTML('beforeend', regel(st.staat === 'FOUT' ? 'kritiek' : st.staat === 'let-op' ? 'let-op' : 'info', st.naam, st.detail));
         }
       });
       uit.innerHTML = render(res);
@@ -981,9 +964,7 @@
     } catch (e) {
       // Geen stille catch: de gebruiker moet zien waaróm er geen oordeel is,
       // anders leest hij "geen bevinding" als "niets aan de hand".
-      uit.innerHTML = '<div class="pl-km pl-km-onbekend"><div class="pl-km-kop">🧭 Kilometerstand — niet gemeten</div>' +
-        '<ul class="pl-km-bev"><li class="pl-km-let-op">' + esc(e.message || String(e)) +
-        '</li></ul></div>';
+      uit.innerHTML = '<div class="pl-km pl-km-onbekend">' + kopRegel('let-op', 'niet gemeten') + regel('let-op', e.message || String(e)) + '</div>';
       console.warn('PLKm.draaiUI: de check liep niet af', e);
       return null;
     } finally {

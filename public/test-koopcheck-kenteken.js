@@ -37,7 +37,7 @@ if (van < 0 || tot < van) {
 }
 const fnBron = bron.slice(van, tot);
 
-function laad(eigen) {
+function laad(eigen, teller) {
   const opslag = eigen ? { pl_kenteken: eigen } : {};
   const el = {};
   const s = {
@@ -48,10 +48,10 @@ function laad(eigen) {
       removeItem: (k) => { delete opslag[k]; }
     },
     document: {
-      getElementById: (id) => el[id] || (el[id] = { id, value: id === 'koopKentInput' ? 'xx-123-y' : '', style: {}, textContent: '', innerHTML: '', disabled: false })
+      getElementById: (id) => el[id] || (el[id] = { id, value: id === 'koopKentInput' ? 'xx-123-y' : '', style: {}, dataset: {}, textContent: '', innerHTML: '', disabled: false })
     },
     plFetch: async () => ({ ok: true, json: async () => [{ kenteken: 'XX123Y', merk: 'VOLKSWAGEN', handelsbenaming: 'TRANSPORTER' }] }),
-    validateRdwVehicle: () => ({ velden: { merk: 'VOLKSWAGEN', model: 'TRANSPORTER', year: '2017' }, weggelaten: [] }),
+    validateRdwVehicle: () => ({ velden: { merk: 'VOLKSWAGEN', model: 'TRANSPORTER', year: '2017', tellerstandoordeel: teller }, weggelaten: [] }),
     _rdwPlausibleDate: () => false, _rdwPlausibleName: () => false,
     formatRdwDate: (d) => String(d), maandenTotAPK: () => null, cap: (t) => t,
     scanLogAdd() {}, log() {},
@@ -62,6 +62,7 @@ function laad(eigen) {
   s.window = s;
   s.dispatchEvent = (e) => { s.events.push(e); };
   vm.createContext(s);
+  vm.runInContext(fs.readFileSync('pidlane-checkopmaak.js', 'utf8'), s);   // PLCheck: de echte opmaak
   vm.runInContext('var _koopRdwData = null;\n' + fnBron, s);
   return { s, opslag, el };
 }
@@ -73,7 +74,7 @@ function laad(eigen) {
     await s.koopRdwLookup();
     // Eerst: is de functie echt tot het eind gekomen? Anders bewijst een
     // onaangeroerd pl_kenteken niets — dan stopte hij al vóór die regel.
-    toets('de koopcheck liep tot het eind (status ✅)', /^✅/.test(el.koopRdwStatus.textContent), el.koopRdwStatus.textContent);
+    toets('de koopcheck liep tot het eind (stand ok)', el.koopRdwStatus.dataset.s === 'ok', el.koopRdwStatus.textContent);
     toets('pl_kenteken is nog steeds dat van je eigen auto', opslag.pl_kenteken === 'EIGEN1', 'pl_kenteken = ' + opslag.pl_kenteken);
     toets('en er is niets onder pl_kenteken geschreven', s.geschreven.indexOf('pl_kenteken') < 0, 'geschreven: ' + s.geschreven.join(', '));
     const d = vm.runInContext('_koopRdwData', s);
@@ -88,6 +89,13 @@ function laad(eigen) {
     const { s, opslag } = laad(null);
     await s.koopRdwLookup();
     toets('een koopcheck maakt de gecheckte auto niet tot jouw auto', !('pl_kenteken' in opslag), 'pl_kenteken = ' + opslag.pl_kenteken);
+  }
+
+  console.log('\n2b. De kleur van het tellerstandoordeel');
+  for (const [oordeel, soort] of [['Logisch', ' groen'], ['Onlogisch', ' rood'], ['Geen oordeel', '']]) {
+    const { s, el } = laad(null, oordeel);
+    await s.koopRdwLookup();
+    toets(oordeel + ' → ' + (soort || 'geen kleur'), el.koopRdwGrid.innerHTML.includes('<div class="fc-s' + soort + '"></div><span>' + oordeel + '<small>Tellerstandoordeel'), el.koopRdwGrid.innerHTML.slice(0, 700));
   }
 
   console.log('\n3. TEGENPROEF: de echte kentekenopzoek van je eigen auto zet hem wél');

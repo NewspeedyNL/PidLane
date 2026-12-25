@@ -226,9 +226,11 @@ async function koopRdwLookup(){
   const cards = document.getElementById('koopRdwCards');
   const grid  = document.getElementById('koopRdwGrid');
   if(!inp) return;
+  // De stand staat onder de knop; de kleur volgt data-s (bezig, ok, warn, err).
+  const zeg = (soort, tekst) => { st.dataset.s = soort; st.textContent = tekst; };
   const kent = inp.value.replace(/[\s-]/g,'').toUpperCase();
-  if(kent.length < 4){ st.textContent = 'Voer een geldig kenteken in (bijv. 01GNR6)'; return; }
-  st.textContent = '⏳ RDW opzoeken...';
+  if(kent.length < 4){ zeg('warn', 'Voer een geldig kenteken in (bijv. 01GNR6)'); return; }
+  zeg('bezig', 'RDW opzoeken...');
   cards.style.display = 'none';
   const btn = document.getElementById('koopRdwBtn');
   btn.disabled = true;
@@ -236,9 +238,9 @@ async function koopRdwLookup(){
   try {
     // Hoofddata
     const r1 = await plFetch('/proxy?url='+encodeURIComponent(`https://opendata.rdw.nl/resource/m9d7-ebf2.json?kenteken=${encodeURIComponent(kent)}`));
-    if(!r1.ok){ st.textContent='⚠️ '+PLDienst.rdwTekst(r1.status); btn.disabled=false; return; }
+    if(!r1.ok){ zeg('err', PLDienst.rdwTekst(r1.status)); btn.disabled=false; return; }
     const d1 = await r1.json();
-    if(!d1||!d1.length){ st.textContent = `❌ Kenteken "${kent}" niet gevonden bij RDW — controleer op een typefout`; btn.disabled=false; return; }
+    if(!d1||!d1.length){ zeg('err', `Kenteken "${kent}" niet gevonden bij RDW — controleer op een typefout`); btn.disabled=false; return; }
     const v = d1[0];
 
     // Valideer: onbetrouwbare/rotzooi-velden eruit met reden
@@ -283,14 +285,8 @@ async function koopRdwLookup(){
     const import_auto = _rdwPlausibleDate(v.datum_eerste_tenaamstelling_in_nederland) && _jaar &&
       String(v.datum_eerste_tenaamstelling_in_nederland).replace(/\D/g,'').slice(0,4) !== _jaar;
 
-    // APK kleur
-    let apkKleur = '#6b7280';
-    if(maandenTot !== null){
-      if(maandenTot < 0) apkKleur = '#ef4444';
-      else if(maandenTot < 3) apkKleur = '#f97316';
-      else if(maandenTot < 6) apkKleur = '#eab308';
-      else apkKleur = '#22c55e';
-    }
+    // APK: verlopen is rood, binnen een half jaar oranje.
+    const apkSoort = maandenTot === null ? '' : maandenTot < 0 ? 'rood' : maandenTot < 6 ? 'oranje' : 'groen';
 
     // Recall banner
     document.getElementById('koopRecallBanner').style.display = recallActief ? 'block' : 'none';
@@ -299,49 +295,42 @@ async function koopRdwLookup(){
     const tellerOnlogisch = tellerOordeel && /onlogisch/i.test(tellerOordeel);
     // Alleen "Logisch" is groen; "Geen oordeel" en "Niet geregistreerd" zijn geen bewijs.
     const tellerLogisch = !!tellerOordeel && /^logisch$/i.test(tellerOordeel);
-    const tellerKleur = tellerOnlogisch ? '#ef4444' : (tellerLogisch ? '#22c55e' : '#6b7280');
+    const tellerSoort = tellerOnlogisch ? 'rood' : (tellerLogisch ? 'groen' : '');
 
-    // Render kaarten — alleen plausibele waarden, anms een nette '?' / weglaten
-    const kaarten = [
-      { label:'Merk & Model',   val:`${f.merk||'?'} ${f.model||''}`.trim(), ico:'🚗' },
-      { label:'Bouwjaar',       val:_jaar||'?', ico:'📅' },
-      { label:'Brandstof',      val:(f.brandstof?cap(f.brandstof):'?'), ico:'⛽' },
-      { label:'Eerste toelating', val:datEerste, ico:'🏭' },
-      { label:'Eerste NL',      val:datEersteNL + (import_auto ? ' ⚠️ Import' : ''), ico:'🇳🇱' },
-      { label:'Huidige eigenaar sinds', val:datTenaam, ico:'👤' },
-      { label:'APK geldig tot', val:`${apkVerval}`, ico:'🔧', kleur:apkKleur },
-      { label:'Tellerstandoordeel', val: tellerOordeel ? (tellerOnlogisch?'⚠️ '+tellerOordeel:(tellerLogisch?'✅ ':'ℹ️ ')+tellerOordeel) : '?', ico:'⏱️', kleur:tellerKleur },
-      { label:'Kleur',          val:`${f.kleur||'?'}${_rdwPlausibleName(v.tweede_kleur)?'+'+v.tweede_kleur:''}`, ico:'🎨' },
-      { label:'Cilinderinhoud', val:f.cilinderinhoud ? f.cilinderinhoud+' cc' : '?', ico:'⚙️' },
-      { label:'Bruto BPM',      val:bpm, ico:'💶' },
-      { label:'Recall RDW',     val:recallActief ? '⚠️ JA' : '✅ Geen', ico:'🔔', kleur:recallActief?'#ef4444':'#22c55e' },
-    ];
-    grid.innerHTML = kaarten.map(k=>`
-      <div style="background:var(--sur2);border:1px solid var(--bd);border-radius:6px;padding:7px 9px">
-        <div style="font-size:11px;color:var(--tx3);margin-bottom:2px">${k.ico} ${k.label}</div>
-        <div style="font-size:12px;font-weight:700;color:${k.kleur||'var(--tx)'}\">${k.val||'?'}</div>
-      </div>`).join('');
+    // Render regels — alleen plausibele waarden, anders een nette '?' / weglaten
+    const C = PLCheck, rij = (icoon, label, waarde, soort) => [C.ic(icoon), waarde||'?', label, soort||''];
+    grid.innerHTML = C.regels([
+      rij('auto', 'Merk & Model', `${f.merk||'?'} ${f.model||''}`.trim()),
+      rij('schild', 'APK geldig tot', apkVerval, apkSoort),
+      rij('klok', 'Tellerstandoordeel', tellerOordeel, tellerSoort),
+      rij('lampje', 'Recall RDW', recallActief ? 'JA' : 'Geen', recallActief ? 'rood' : 'groen'),
+      rij('kalender', 'Bouwjaar', _jaar),
+      rij('brandstof', 'Brandstof', f.brandstof?cap(f.brandstof):''),
+      rij('vlag', 'Eerste toelating', datEerste),
+      rij('map', 'Eerste NL', datEersteNL + (import_auto ? ' · Import' : ''), import_auto ? 'oranje' : ''),
+      rij('persoon', 'Huidige eigenaar sinds', datTenaam),
+      rij('label', 'Kleur', `${f.kleur||'?'}${_rdwPlausibleName(v.tweede_kleur)?'+'+v.tweede_kleur:''}`),
+      rij('motor', 'Cilinderinhoud', f.cilinderinhoud ? f.cilinderinhoud+' cc' : ''),
+      rij('munt', 'Bruto BPM', bpm),
+    ]);
 
     // Melding over door RDW onbetrouwbaar geleverde, weggelaten velden
     if(val.weggelaten.length){
-      grid.innerHTML += `
-        <div style="grid-column:1/-1;background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.4);border-radius:6px;padding:7px 9px;margin-top:4px">
-          <div style="font-size:12px;font-weight:700;color:#eab308;margin-bottom:3px">⚠️ ${val.weggelaten.length} veld(en) weggelaten — RDW-data onbetrouwbaar</div>
-          <div style="font-size:11px;color:var(--tx3);line-height:1.5">${val.weggelaten.map(w=>`• <b>${w.label}</b>: ${w.reden}`).join('<br>')}</div>
-        </div>`;
+      grid.innerHTML += C.tip(`<b>${val.weggelaten.length} veld(en) weggelaten — RDW-data onbetrouwbaar</b><br>`
+        + val.weggelaten.map(w=>`${C.esc(w.label)}: ${C.esc(w.reden)}`).join('<br>'), 'let');
     }
 
     cards.style.display = 'block';
     const naam=`${f.merk||'?'} ${f.model||''}`.trim();
-    st.textContent = `✅ ${naam}${_jaar?' ('+_jaar+')':''}${f.kleur?' — '+f.kleur:''}`
-      + (val.weggelaten.length?`  ·  ⚠️ ${val.weggelaten.length} veld(en) weggelaten`:'');
+    zeg('ok', `${naam}${_jaar?' ('+_jaar+')':''}${f.kleur?' — '+f.kleur:''}`
+      + (val.weggelaten.length?` · ${val.weggelaten.length} veld(en) weggelaten`:''));
 
     // Log
     scanLogAdd({ type:'rdw', msg:`Kent:${kent} Merk:${f.merk||'?'} Model:${f.model||'?'} Jaar:${_jaar||'?'} APK:${apkVerval} Teller:${tellerOordeel||'?'} Recall:${recallActief} Import:${import_auto} Weggelaten:${val.weggelaten.length}` });
     log(`🔍 RDW Koopcheck: ${naam} — APK tot ${apkVerval}${tellerOordeel?' · teller '+tellerOordeel:''}${recallActief?' · ⚠️ RECALL':''}`, 'ok');
 
   } catch(e) {
-    st.textContent = '⚠️ RDW tijdelijk niet bereikbaar — controleer je internet en probeer opnieuw';
+    zeg('err', 'RDW tijdelijk niet bereikbaar — controleer je internet en probeer opnieuw');
   }
   btn.disabled = false;
 }
@@ -642,15 +631,15 @@ let _koopProefritData = null; // resultaat van proefrit, meegenomen in oordeel
 let _koopMode = 'koop';       // 'koop' | 'inkoop'
 
 const KOOP_MODES = {
-  koop:    { icon:'🔍', titel:'Aankoopcheck',     btn:'🔍 Voer Aankoopcheck uit',    grad:'linear-gradient(135deg,#7c3aed,#4f46e5)', bd:'#7c3aed44',
+  koop:    { ic:'loep', titel:'Aankoopcheck',     btn:'Voer Aankoopcheck uit',
              desc:'Verbind OBD2, voer kenteken in na verbinding. PidLane analyseert voertuighistorie, onderhoudsachterstand en schat de marktwaarde.' },
-  inkoop:  { icon:'🏢', titel:'Inkoopcontrole',    btn:'🏢 Voer Inkoopcontrole uit',  grad:'linear-gradient(135deg,#0891b2,#0e7490)', bd:'#0891b288',
+  inkoop:  { ic:'munt', titel:'Inkoopcontrole',    btn:'Voer Inkoopcontrole uit',
              desc:'Voor handelaren: technische staat + zakelijke inkoopcalculatie. Vul de inkoopgegevens in voor een marge-advies en een veilige max-inkoopprijs.' },
-  verkoop: { icon:'💰', titel:'Verkoopcheck',      btn:'💰 Voer Verkoopcheck uit',    grad:'linear-gradient(135deg,#16a34a,#15803d)', bd:'#16a34a66',
+  verkoop: { ic:'label', titel:'Verkoopcheck',      btn:'Voer Verkoopcheck uit',
              desc:'Wat levert jouw auto op? PidLane bepaalt de technische staat en schat dealerbod, inruilwaarde en particuliere verkoopprijs. Rapport deelbaar met een koper.' },
-  lease:   { icon:'🚘', titel:'Lease Teruggave',   btn:'🚘 Voer Lease-check uit',     grad:'linear-gradient(135deg,#ea580c,#c2410c)', bd:'#ea580c66',
+  lease:   { ic:'sleuteltje', titel:'Lease Teruggave',   btn:'Voer Lease-check uit',
              desc:'Voorkom naheffingen bij inlevering. PidLane checkt km-stand t.o.v. contract, technische staat en bandenprofiel, en wijst op aandachtspunten uit het innameprotocol.' },
-  occasion:{ icon:'📋', titel:'Occasion Rapport',  btn:'📋 Genereer Occasion Rapport', grad:'linear-gradient(135deg,#4f46e5,#6366f1)', bd:'#6366f166',
+  occasion:{ ic:'rapport', titel:'Occasion Rapport',  btn:'Genereer Occasion Rapport',
              desc:'Een net, deelbaar inspectierapport van de occasion: technische staat, historie, onderhoud en waarde-indicatie — klaar om mee te geven.' },
 };
 function setKoopMode(mode){
@@ -664,13 +653,12 @@ function setKoopMode(mode){
   const show=(id,on)=>{ const el=document.getElementById(id); if(el) el.style.display=on?'':'none'; };
   show('koopInkoopBlok', mode==='inkoop');
   show('koopLeaseBlok',  mode==='lease');
-  set('koopHeaderIcon', cfg.icon);
+  const ring=document.getElementById('koopHeaderIcon'); if(ring) ring.innerHTML=PLCheck.ic(cfg.ic);
+  if(typeof PLCheck!=='undefined'){ PLCheck.zetKeus('koopRit','nee'); PLCheck.zetKeus('koopRitDuur',''); }
   set('koopHeaderTitle', cfg.titel);
   set('koopHeaderDesc', cfg.desc);
-  const hdr=document.getElementById('koopHeader');
-  if(hdr) hdr.style.borderColor = cfg.bd;
   const btn=document.getElementById('koopBtn');
-  if(btn){ btn.textContent = cfg.btn; btn.style.background = cfg.grad; }
+  if(btn) btn.textContent = cfg.btn;
 }
 
 // Losse Proefrit-mode (vanaf welkomstscherm): vraag 2 of 10 min, dan rijden
@@ -850,18 +838,12 @@ function _plSensorVlag(watMislukte){
   _plSensorTwijfel = { wat: watMislukte, t: Date.now() };
 }
 // Geeft de bannerregel terug (of leeg) en wist de vlag.
-// glas = in een scherm van PLCheck; anders de oude opmaak.
-function _plSensorBanner(glas){
+function _plSensorBanner(){
   if(!_plSensorTwijfel) return '';
   const wat = _plSensorTwijfel.wat || 'de sensoren';
   _plSensorTwijfel = null;
-  if(glas) return PLCheck.tip('<b>Let op:</b> '+PLCheck.esc(wat)+' kon vlak vóór deze analyse niet ververst worden. De beoordeling hieronder kan op verouderde of onvolledige sensordata draaien. '+
+  return PLCheck.tip('<b>Let op:</b> '+PLCheck.esc(wat)+' kon vlak vóór deze analyse niet ververst worden. De beoordeling hieronder kan op verouderde of onvolledige sensordata draaien. '+
          'Verbreek en verbind opnieuw en draai de analyse nog een keer als je hier iets op baseert.', 'let');
-  return '<div style="background:#7c2d12;border:1px solid #ea580c;border-radius:8px;'+
-         'padding:10px 12px;margin-bottom:10px;font-size:13px;color:#fed7aa;line-height:1.5">'+
-         '⚠ <b>Let op:</b> '+wat+' kon vlak vóór deze analyse niet ververst worden. '+
-         'De beoordeling hieronder kan op verouderde of onvolledige sensordata draaien. '+
-         'Verbreek en verbind opnieuw en draai de analyse nog een keer als je hier iets op baseert.</div>';
 }
 // Zelfde vlag, maar voor de tekstrapporten (export/archief) in plaats van HTML.
 function _plSensorTekstregel(){
@@ -1091,22 +1073,12 @@ async function runDeepDiag(){
 
 function setKoopRit(v){
   _koopRit = v;
-  document.querySelectorAll('.koopRitOpt').forEach(b=>{
-    const on = b.dataset.rit===v;
-    b.style.borderColor = on?'var(--bl)':'var(--bd)';
-    b.style.background  = on?'var(--bls)':'var(--sur2)';
-    b.style.color       = on?'var(--bl)':'var(--tx2)';
-  });
+  PLCheck.zetKeus('koopRit', v);
   document.getElementById('koopRitDuur').style.display = (v==='ja')?'block':'none';
 }
 function setKoopRitDuur(d){
   _koopRitDuur = d;
-  document.querySelectorAll('.koopRitDuurOpt').forEach(b=>{
-    const on = b.dataset.d===d;
-    b.style.borderColor = on?'#00b4cc':'var(--bd)';
-    b.style.background  = on?'rgba(0,180,204,.1)':'var(--sur2)';
-    b.style.color       = on?'#0891b2':'var(--tx2)';
-  });
+  PLCheck.zetKeus('koopRitDuur', d);
 }
 function startKoopProefrit(){
   if(!_koopRitDuur){ showToast?.('Kies eerst 2 of 10 minuten'); return; }
@@ -1205,7 +1177,7 @@ ADVIES: [1-2 zinnen; benadruk serviceboekje compleet houden]`;
     const text=await apiFetch(prompt,900,null,null,PLVerzamel.aanlevering(uit,
       'Onderhoudsadvies: wat is er nu nodig en wat komt er op korte termijn aan?','totaal'))||'Geen reactie';
     const _tw=_plSensorTwijfel?_plSensorTwijfel.wat:null;   // vlag lezen vóór de banner hem wist
-    res.innerHTML=_plSensorBanner(true)+PLCheck.antwoord(text);
+    res.innerHTML=_plSensorBanner()+PLCheck.antwoord(text);
     scanLogAdd?.({type:'onderhoud',msg:`${v.merk} ${v.model} ${v.km}km: ${text.slice(0,180)}`});
     // 15-07: óók in het 📄 Rapporten-archief — dit was (met EV/klimaat/koop) het enige AI-pad dat daar niet in kwam
     try{ registerSessionReport({type:'ai', title:'Onderhoudsadvies — '+[v.merk,v.model].filter(Boolean).join(' '), text:(_tw?'LET OP: '+_tw+' kon vlak vóór deze analyse niet ververst worden — de beoordeling kan op verouderde sensordata draaien.\n\n':'')+_withDisclaimer(text)}); }catch(e){ console.warn('Onderhoudsadvies niet in het rapportarchief gezet', e); }
@@ -1311,7 +1283,7 @@ ADVIES: [concrete vervolgstap; is de SoH hierboven uitgelezen, gebruik die en ve
     const text=await apiFetch(prompt,900,null,null,PLVerzamel.aanlevering(uit,
       'Accu- en systeemconditie van dit elektrische of hybride voertuig.','accu'))||'Geen reactie';
     const _tw=_plSensorTwijfel?_plSensorTwijfel.wat:null;
-    res.innerHTML=kaart+_plSensorBanner(true)+PLCheck.antwoord(text);
+    res.innerHTML=kaart+_plSensorBanner()+PLCheck.antwoord(text);
     scanLogAdd?.({type:'ev-check',msg:`${v.merk} ${v.model} (${ft}): ${text.slice(0,180)}`});
     try{ registerSessionReport({type:'ai', title:'EV/Hybride check — '+[v.merk,v.model].filter(Boolean).join(' '), text:_evAccuRegel(hv)+'\n\n'+(_tw?'LET OP: '+_tw+' kon vlak vóór deze analyse niet ververst worden — de beoordeling kan op verouderde sensordata draaien.\n\n':'')+_withDisclaimer(text)}); }catch(e){ console.warn('EV/Hybride check niet in het rapportarchief gezet', e); }
   }catch(e){ res.innerHTML=PLCheck.stand('err','AI niet beschikbaar: '+foutTekst(e)); }
@@ -1364,7 +1336,7 @@ ADVIES: [concrete stappen voor vertrek]`;
   try{
     const text=await apiFetch(prompt,900,null,null,PLVerzamel.aanlevering(uit,
       'Go/no-go voor een lange rit: kan deze auto zonder risico op pad?','totaal'))||'Geen reactie';
-    res.innerHTML=_plSensorBanner(true)+PLCheck.antwoord(text)+langeRitChecklistHTML();
+    res.innerHTML=_plSensorBanner()+PLCheck.antwoord(text)+langeRitChecklistHTML();
     scanLogAdd?.({type:'lange-rit',msg:`${v.merk} ${v.model}: ${text.slice(0,150)}`});
   }catch(e){ res.innerHTML=PLCheck.stand('err','AI niet beschikbaar: '+foutTekst(e))+langeRitChecklistHTML(); }
 }
@@ -1674,11 +1646,11 @@ async function runKoopcheck(){
   const tellerOordeel = _koopRdwData ? _koopRdwData._teller : null;
   const recallActief = _koopRdwData ? !!_koopRdwData._recall : false;
 
-  if(!merk){ res.innerHTML='<div style="color:var(--rd);font-size:12px;padding:8px">❌ Voer eerst het kenteken in en klik RDW opzoeken.</div>'; return; }
-  if(!km){   res.innerHTML='<div style="color:var(--rd);font-size:12px;padding:8px">❌ Voer de kilometerstand in.</div>'; return; }
+  if(!merk){ res.innerHTML=PLCheck.stand('err', 'Voer eerst het kenteken in en klik RDW opzoeken.'); return; }
+  if(!km){   res.innerHTML=PLCheck.stand('err', 'Voer de kilometerstand in.'); return; }
 
   btn.disabled = true;
-  btn.textContent = '⏳ Analyseren...';
+  btn.textContent = 'Analyseren...';
 
   // DTC count ophalen
   const dtcCount = (typeof dtcCodes !== 'undefined' && dtcCodes) ? dtcCodes.length : 0;
@@ -1695,15 +1667,11 @@ async function runKoopcheck(){
     rdw_recall: _koopRdwData?._recall||false,
   };
 
-  res.innerHTML = _plSensorBanner() + `
-    <div style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:12px;margin-bottom:8px">
-      <div style="font-size:12px;font-weight:700;color:#a78bfa;margin-bottom:8px">⏳ Onderhoudcheck bezig...</div>
-      <div id="koopOnderhoudRes" style="font-size:12px;color:var(--tx2)">AI analyseert onderhoudshistorie...</div>
-    </div>
-    <div style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:12px;margin-bottom:8px">
-      <div style="font-size:12px;font-weight:700;color:#22d3ee;margin-bottom:8px">⏳ Prijsschatting bezig...</div>
-      <div id="koopPrijsRes" style="font-size:12px;color:var(--tx2)">AI schat marktwaarde...</div>
-    </div>`;
+  // Eén deel van de uitslag: kop, en eronder de stand en later het antwoord.
+  const deel = (id, titel, bezig) => `<div class="fc-nu">${titel}</div><div id="${id}">${PLCheck.stand('bezig', bezig)}</div>`;
+  const deelFout = (id, e) => { const el = document.getElementById(id).firstElementChild; el.dataset.s = 'err'; el.textContent = 'AI niet beschikbaar: ' + e.message; };
+  res.innerHTML = _plSensorBanner() + deel('koopOnderhoudRes', 'Onderhoudcheck', 'AI analyseert onderhoudshistorie...')
+    + deel('koopPrijsRes', 'Prijsschatting', 'AI schat marktwaarde...');
 
   let onderhoudKosten = 0;
   const _koopArch = [];   // 15-07: verzamelt de volledige AI-teksten voor het 📄 Rapporten-archief
@@ -1714,7 +1682,7 @@ async function runKoopcheck(){
     const text1 = await apiFetch(prompt1, 900, null, null, {
       vraag:'Aankoopkeuring — onderhoudsstaat: wat is er aan deze auto te verwachten?',
       profiel:'totaal'}) || 'Geen reactie';
-    document.getElementById('koopOnderhoudRes').innerHTML = formatKoopAI(text1, 'onderhoud');
+    document.getElementById('koopOnderhoudRes').innerHTML = PLCheck.antwoord(text1);
 
     // Kosten uit response extraheren
     const kostenMatch = text1.match(/VERWACHTE KOSTEN:\s*€?\s*([\d.,]+)/i);
@@ -1724,7 +1692,7 @@ async function runKoopcheck(){
     _koopArch.push('— ONDERHOUDCHECK —\n'+text1);
     scanLogAdd({ type:'koopcheck-onderhoud', msg:`${merk} ${model} ${jaar} ${km}km: ${text1.slice(0,200)}` });
   } catch(e) {
-    document.getElementById('koopOnderhoudRes').textContent = 'AI niet beschikbaar: ' + e.message;
+    deelFout('koopOnderhoudRes', e);
   }
 
   // ── Prijsschatting AI call (modus-afhankelijke insteek) ──
@@ -1734,13 +1702,13 @@ async function runKoopcheck(){
     // meetblok ging al mee met de onderhoudscheck hierboven; hier zou het
     // alleen nog een keer betaald worden.
     const text2 = await apiFetch(prompt2, 900, null, AI_LICHT, { meet:false }) || 'Geen reactie';
-    document.getElementById('koopPrijsRes').innerHTML = formatKoopAI(text2, 'prijs');
+    document.getElementById('koopPrijsRes').innerHTML = PLCheck.antwoord(text2);
 
     scanEntry.prijs_ai = text2.slice(0,300);
     _koopArch.push('— PRIJSSCHATTING —\n'+text2);
     scanLogAdd({ type:'koopcheck-prijs', msg:`${merk} ${model} ${jaar} ${km}km: ${text2.slice(0,200)}` });
   } catch(e) {
-    document.getElementById('koopPrijsRes').textContent = 'AI niet beschikbaar: ' + e.message;
+    deelFout('koopPrijsRes', e);
   }
 
   // ── Lease-calculatie (alleen lease-modus) ──
@@ -1752,20 +1720,16 @@ async function runKoopcheck(){
       datum: document.getElementById('leaseDatum')?.value||'',
     };
     scanEntry.lease = lease;
-    document.getElementById('koopResults').innerHTML += `
-      <div style="background:var(--sur);border:1px solid #ea580c;border-radius:var(--r);padding:12px;margin-bottom:8px">
-        <div style="font-size:12px;font-weight:700;color:#ea580c;margin-bottom:8px">⏳ Lease-inlevercheck bezig...</div>
-        <div id="koopLeaseRes" style="font-size:12px;color:var(--tx2)">AI beoordeelt km-stand en inlever-aandachtspunten...</div>
-      </div>`;
+    res.insertAdjacentHTML('beforeend', deel('koopLeaseRes', 'Lease-inlevercheck', 'AI beoordeelt km-stand en inlever-aandachtspunten...'));
     try {
       const prompt3 = buildLeasePrompt(merk, model, jaar, km, apkMaanden, boekje, dtcCount, bandenLabel, proefritData, lease);
       const text3 = await apiFetch(prompt3, 900, null, AI_LICHT, { meet:false }) || 'Geen reactie';   // zie de prijsschatting
-      document.getElementById('koopLeaseRes').innerHTML = formatKoopAI(text3, 'lease');
+      document.getElementById('koopLeaseRes').innerHTML = PLCheck.antwoord(text3);
       scanEntry.lease_ai = text3.slice(0,300);
       _koopArch.push('— LEASE-INLEVERCHECK —\n'+text3);
       scanLogAdd({ type:'lease-teruggave', msg:`${merk} ${model} ${km}km / max ${lease.kmMax}: ${text3.slice(0,180)}` });
     } catch(e) {
-      document.getElementById('koopLeaseRes').textContent = 'AI niet beschikbaar: ' + e.message;
+      deelFout('koopLeaseRes', e);
     }
   }
 
@@ -1780,20 +1744,16 @@ async function runKoopcheck(){
       opknapHandmatig: parseInt(document.getElementById('inkOpknap')?.value)||0,
     };
     scanEntry.inkoop = ink;
-    document.getElementById('koopResults').innerHTML += `
-      <div style="background:var(--sur);border:1px solid #0891b2;border-radius:var(--r);padding:12px;margin-bottom:8px">
-        <div style="font-size:12px;font-weight:700;color:#22d3ee;margin-bottom:8px">⏳ Inkoopcalculatie bezig...</div>
-        <div id="koopInkoopRes" style="font-size:12px;color:var(--tx2)">AI berekent marge en max-inkoop...</div>
-      </div>`;
+    res.insertAdjacentHTML('beforeend', deel('koopInkoopRes', 'Inkoopcalculatie', 'AI berekent marge en max-inkoop...'));
     try {
       const prompt3 = buildInkoopPrompt(merk, model, jaar, km, apkMaanden, boekje, dtcCount, onderhoudKosten, tellerOordeel, recallActief, bandenLabel, proefritData, ink);
       const text3 = await apiFetch(prompt3, 900, null, AI_LICHT, { meet:false }) || 'Geen reactie';   // zie de prijsschatting
-      document.getElementById('koopInkoopRes').innerHTML = formatKoopAI(text3, 'inkoop');
+      document.getElementById('koopInkoopRes').innerHTML = PLCheck.antwoord(text3);
       scanEntry.inkoop_ai = text3.slice(0,300);
       _koopArch.push('— INKOOPCALCULATIE —\n'+text3);
       scanLogAdd({ type:'inkoopcontrole', msg:`${merk} ${model} ${jaar} ${km}km inkoop:€${ink.inkoopprijs}: ${text3.slice(0,200)}` });
     } catch(e) {
-      document.getElementById('koopInkoopRes').textContent = 'AI niet beschikbaar: ' + e.message;
+      deelFout('koopInkoopRes', e);
     }
   }
 
@@ -1804,62 +1764,14 @@ async function runKoopcheck(){
 
   // Voeg disclaimer toe
   const deelbaar = (_koopMode==='verkoop'||_koopMode==='occasion');
-  document.getElementById('koopResults').innerHTML += `
-    <div style="margin-top:12px;padding:8px 10px;background:var(--sur2);border:1px solid var(--bd);border-radius:6px;font-size:11px;color:var(--tx3);line-height:1.5">
-      <strong>⚖️ Disclaimer:</strong> PidLane biedt deze analyse uitsluitend ter informatie. De AI-analyse, RDW-gegevens en prijsschatting zijn indicatief en kunnen fouten bevatten. PidLane, haar ontwikkelaars en medewerkers zijn niet aansprakelijk voor beslissingen genomen op basis van deze analyse, voor verborgen gebreken die niet detecteerbaar zijn via OBD2-uitlezing, noch voor enige directe of indirecte schade. Raadpleeg altijd een erkende BOVAG/RAI-garage voor een complete keuring. © PidLane 2026
-    </div>
-    ${deelbaar?`
-    <div style="margin-top:10px;padding:11px;background:linear-gradient(135deg,rgba(22,163,74,.1),var(--sur));border:1px solid #16a34a55;border-radius:8px">
-      <div style="font-size:12px;font-weight:700;color:#16a34a;margin-bottom:4px">📤 Rapport delen met koper</div>
-      <div style="font-size:12px;color:var(--tx2);line-height:1.5;margin-bottom:8px">Deel dit rapport met een geïnteresseerde koper of dealer als bewijs van de staat en historie.</div>
-      <button onclick="exportVehicleDossier(this)" style="width:100%;padding:9px;border-radius:7px;border:none;background:#16a34a;color:#fff;font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer">📁 Deel als PDF-rapport</button>
-    </div>`:''}
-    <div style="margin-top:8px;text-align:center">
-      <button onclick="mailSupport(true)" style="font-size:12px;font-weight:600;padding:6px 12px;border-radius:6px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);cursor:pointer">✉ Stuur naar support</button>
-    </div>`;
-
+  res.insertAdjacentHTML('beforeend', PLCheck.tip('<b>Disclaimer:</b> PidLane biedt deze analyse uitsluitend ter informatie. De AI-analyse, RDW-gegevens en prijsschatting zijn indicatief en kunnen fouten bevatten. PidLane, haar ontwikkelaars en medewerkers zijn niet aansprakelijk voor beslissingen genomen op basis van deze analyse, voor verborgen gebreken die niet detecteerbaar zijn via OBD2-uitlezing, noch voor enige directe of indirecte schade. Raadpleeg altijd een erkende BOVAG/RAI-garage voor een complete keuring. © PidLane 2026')
+    + (deelbaar ? PLCheck.kaart('<div class="fc-bh">Rapport delen met koper</div><div class="fc-uitleg">Deel dit rapport met een geïnteresseerde koper of dealer als bewijs van de staat en historie.</div>'
+      + '<button type="button" class="fc-k accent" onclick="exportVehicleDossier(this)">Deel als PDF-rapport</button>') : '')
+    + PLCheck.knop('Stuur naar support', 'mailSupport(true)', 'sec', PLCheck.ic('mail')));
   btn.disabled = false;
   const cfgEnd = KOOP_MODES[_koopMode] || KOOP_MODES.koop;
   btn.textContent = cfgEnd.btn.replace('Voer','Voer opnieuw').replace('Genereer','Genereer opnieuw');
-  log(`${cfgEnd.icon} ${cfgEnd.titel} klaar: ${merk} ${model} ${jaar} — ${km.toLocaleString('nl')} km`, 'ok');
-}
-
-function formatKoopAI(text, type){
-  // Maak AI output leesbaar met gekleurde labels
-  const labels = [
-    ['ONDERHOUDSCHECK:', '#22c55e'],
-    ['VERWACHTE KOSTEN:', '#f97316'],
-    ['DETAILS:', 'var(--tx)'],
-    ['MARKTWAARDE:', '#22d3ee'],
-    ['OORDEEL PRIJS:', '#a78bfa'],
-    ['ONDERHANDELEN:', '#f97316'],
-    ['TOELICHTING:', 'var(--tx)'],
-    ['OPKNAPKOSTEN:', '#f97316'],
-    ['VERWACHTE MARGE:', '#22c55e'],
-    ['MAX-INKOOP:', '#22d3ee'],
-    ['INKOOPADVIES:', '#a78bfa'],
-    ['RISICO:', '#ef4444'],
-    ['PARTICULIER:', '#22c55e'],
-    ['INRUILWAARDE:', '#f59e0b'],
-    ['DEALERBOD:', '#22d3ee'],
-    ['ADVIES:', '#a78bfa'],
-    ['KM-STATUS:', '#ea580c'],
-    ['TECHNISCH:', 'var(--tx)'],
-    ['AANDACHTSPUNTEN:', '#f59e0b'],
-    ['KOSTENRISICO:', '#ef4444'],
-  ];
-  let html = text.replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  // Labels staan altijd aan het begin van een regel. Anker daarop (^ multiline)
-  // zodat een korter label (RISICO:, ADVIES:) niet binnen een langer label
-  // (KOSTENRISICO:, INKOOPADVIES:) of binnen een al-ingevoegde span matcht.
-  const sortedLabels = labels.slice().sort((a,b)=>b[0].length-a[0].length);
-  sortedLabels.forEach(function(pair){
-    var label = pair[0], color = pair[1];
-    var escaped = label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-    var re = new RegExp('^\\s*'+escaped, 'gim');
-    html = html.replace(re, '<span style="font-weight:700;color:'+color+'">'+label+'</span>');
-  });
-  return '<div style="white-space:pre-wrap;line-height:1.6">'+html+'</div>';
+  log(`${cfgEnd.titel} klaar: ${merk} ${model} ${jaar} — ${km.toLocaleString('nl')} km`, 'ok');
 }
 
 // ── Auto-prefill kenteken vanuit bestaande vehicleInfo ──

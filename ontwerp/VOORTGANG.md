@@ -28,6 +28,7 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Mijn tokens, kopen, trakteren, resetten, verwijderen, kosten (`pidlane-credits.js`), vriend (`pidlane-vriend.js`) | om |
 | Checkpagina's via `PLCheck` (`pidlane-checkopmaak.js`): Onderhoud, Accu, Klaar voor vertrek, Wintercheck, Diensten | om |
 | Rit-analyse (`pidlane-rit.js`), fasekeuze, keuzevensters proefrit/koop/bandentest (`PLCheck.keuzes`, `.venster`) | om |
+| Koopcheck (`#pane-koop`) met RDW-regels, tellercontrole, terugroepacties, aankooprapport. Een paneel in de schil = `.plc-ov .g-vol .kl-vol .g-in` | om |
 | Overige vensters | nog niet |
 | Grafiek | nog niet, als laatste |
 | Overzicht, Slim, Visueel, Hyperlane, sensorpaneel, weergaverij, pip, rijmodus | **gaat niet mee** |

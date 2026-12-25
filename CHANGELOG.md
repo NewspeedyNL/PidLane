@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 14: de koop- en verkoopcheck
+ ═════════════════════════════════════════════════════
+   • Vijf genummerde stappen onder de ring op de weg; aankoop, inkoop, verkoop, lease en occasion delen dezelfde opmaak
+   • RDW-gegevens als leesbare regels, met kleur alleen waar het iets betekent: APK, tellerstand, terugroepactie
+   • Tellercontrole, terugroepacties, uitslag en aankooprapport in dezelfde stijl
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 13: de rit-analyse en de keuzevensters
  ═════════════════════════════════════════════════════
    • Rit-analyse: de tijd in een grote ring op de weg, één boog per fase, groen of oranje na de analyse

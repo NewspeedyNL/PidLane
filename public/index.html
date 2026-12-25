@@ -1288,216 +1288,123 @@ function closeConnOv(){
         <div id="fuelResults"></div>
       </div>
 
-      <!-- ══ KOOPCHECK PANE ══ -->
-      <div class="pane" id="pane-koop">
-
-        <!-- Header -->
-        <div style="background:linear-gradient(135deg,#1a0a2e,#0f1729);border:1px solid #7c3aed44;border-radius:var(--r);padding:12px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start" id="koopHeader">
-          <div style="font-size:24px;flex-shrink:0" id="koopHeaderIcon">🔍</div>
-          <div>
-            <div style="font-size:13px;font-weight:700;color:#a78bfa;margin-bottom:2px" id="koopHeaderTitle">Aankoopcheck</div>
-            <div style="font-size:12px;color:var(--tx2);line-height:1.5" id="koopHeaderDesc">Verbind OBD2, voer kenteken in na verbinding. PidLane analyseert voertuighistorie, onderhoudsachterstand en schat de marktwaarde.</div>
-          </div>
+      <!-- ══ KOOPCHECK PANE ══ (stijl Glas; koppen en knop vult setKoopMode()) -->
+      <div class="pane" id="pane-koop"><div class="plc-ov g-vol kl-vol g-in"><div class="fc-doos">
+        <div class="fc-land laag g-weg" aria-hidden="true"></div>
+        <div class="cv-kop" id="koopHeader">
+          <div class="fc-ring klein" id="koopHeaderIcon" aria-hidden="true"><i data-ic="loep"></i></div>
+          <h2 class="cv-t" id="koopHeaderTitle">Aankoopcheck</h2>
+          <div class="cv-sub" id="koopHeaderDesc">Verbind OBD2, voer kenteken in na verbinding. PidLane analyseert voertuighistorie, onderhoudsachterstand en schat de marktwaarde.</div>
         </div>
 
         <!-- Inkoop: zakelijke gegevens (alleen in handelaar-modus) -->
-        <div id="koopInkoopBlok" style="display:none;background:linear-gradient(135deg,rgba(8,145,178,.08),var(--sur));border:1px solid #0891b2;border-radius:var(--r);padding:11px;margin-bottom:10px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#0891b2;margin-bottom:7px">Inkoop — zakelijke gegevens</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <label style="font-size:12px;color:var(--tx2)">Geboden inkoopprijs (€)
-              <input id="inkInkoopprijs" class="api-inp" type="number" placeholder="bijv. 9000" style="margin-top:3px;font-size:12px">
-            </label>
-            <label style="font-size:12px;color:var(--tx2)">Gewenste verkoopprijs (€)
-              <input id="inkVerkoopprijs" class="api-inp" type="number" placeholder="bijv. 12500" style="margin-top:3px;font-size:12px">
-            </label>
+        <div id="koopInkoopBlok" class="fc-blok" style="display:none">
+          <div class="fc-bh"><div class="fc-s"><i data-ic="munt"></i></div>Inkoop — zakelijke gegevens</div>
+          <div class="plc-twee">
+            <label class="kl-veld"><span>Geboden inkoopprijs (€)</span><input id="inkInkoopprijs" type="number" placeholder="bijv. 9000"></label>
+            <label class="kl-veld"><span>Gewenste verkoopprijs (€)</span><input id="inkVerkoopprijs" type="number" placeholder="bijv. 12500"></label>
+            <label class="kl-veld"><span>Verkoopkanaal</span><select id="inkKanaal"><option value="showroom">Showroom / particulier</option><option value="handel">Handel / collega</option><option value="export">Export</option><option value="veiling">Veiling</option><option value="sloop">Sloop / onderdelen</option></select></label>
+            <label class="kl-veld"><span>BTW of marge-auto</span><select id="inkBtw"><option value="marge">Marge-auto</option><option value="btw">BTW-auto</option><option value="onbekend">Onbekend</option></select></label>
+            <label class="kl-veld"><span>Import</span><select id="inkImport"><option value="nee">Nederlandse auto</option><option value="ja">Geïmporteerd</option><option value="onbekend">Onbekend</option></select></label>
+            <label class="kl-veld"><span>Verwachte opknapkosten (€)</span><input id="inkOpknap" type="number" placeholder="bijv. 750"></label>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-            <label style="font-size:12px;color:var(--tx2)">Verkoopkanaal
-              <select id="inkKanaal" class="api-inp" style="margin-top:3px;font-size:12px">
-                <option value="showroom">Showroom / particulier</option>
-                <option value="handel">Handel / collega</option>
-                <option value="export">Export</option>
-                <option value="veiling">Veiling</option>
-                <option value="sloop">Sloop / onderdelen</option>
-              </select>
-            </label>
-            <label style="font-size:12px;color:var(--tx2)">BTW of marge-auto
-              <select id="inkBtw" class="api-inp" style="margin-top:3px;font-size:12px">
-                <option value="marge">Marge-auto</option>
-                <option value="btw">BTW-auto</option>
-                <option value="onbekend">Onbekend</option>
-              </select>
-            </label>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-            <label style="font-size:12px;color:var(--tx2)">Import
-              <select id="inkImport" class="api-inp" style="margin-top:3px;font-size:12px">
-                <option value="nee">Nederlandse auto</option>
-                <option value="ja">Geïmporteerd</option>
-                <option value="onbekend">Onbekend</option>
-              </select>
-            </label>
-            <label style="font-size:12px;color:var(--tx2)">Verwachte opknapkosten (€)
-              <input id="inkOpknap" class="api-inp" type="number" placeholder="bijv. 750" style="margin-top:3px;font-size:12px">
-            </label>
-          </div>
-          <div style="font-size:11px;color:var(--tx3);margin-top:6px;line-height:1.4">Laat opknapkosten leeg om PidLane dit te laten schatten op basis van de technische staat.</div>
+          <div class="fc-uitleg">Laat opknapkosten leeg om PidLane dit te laten schatten op basis van de technische staat.</div>
         </div>
 
         <!-- Lease: contractgegevens (alleen lease-modus) -->
-        <div id="koopLeaseBlok" style="display:none;background:linear-gradient(135deg,rgba(234,88,12,.08),var(--sur));border:1px solid #ea580c;border-radius:var(--r);padding:11px;margin-bottom:10px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#ea580c;margin-bottom:7px">Lease — contractgegevens</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <label style="font-size:12px;color:var(--tx2)">Toegestane km (contract)
-              <input id="leaseKmMax" class="api-inp" type="number" placeholder="bijv. 100000" style="margin-top:3px;font-size:12px">
-            </label>
-            <label style="font-size:12px;color:var(--tx2)">Naheffing per extra km (€)
-              <input id="leaseKmPrijs" class="api-inp" type="number" step="0.01" placeholder="bijv. 0.08" style="margin-top:3px;font-size:12px">
-            </label>
+        <div id="koopLeaseBlok" class="fc-blok" style="display:none">
+          <div class="fc-bh"><div class="fc-s"><i data-ic="sleuteltje"></i></div>Lease — contractgegevens</div>
+          <div class="plc-twee">
+            <label class="kl-veld"><span>Toegestane km (contract)</span><input id="leaseKmMax" type="number" placeholder="bijv. 100000"></label>
+            <label class="kl-veld"><span>Naheffing per extra km (€)</span><input id="leaseKmPrijs" type="number" step="0.01" placeholder="bijv. 0.08"></label>
+            <label class="kl-veld"><span>Type lease</span><select id="leaseType"><option value="private">Private lease</option><option value="zakelijk">Zakelijke lease</option></select></label>
+            <label class="kl-veld"><span>Inleverdatum</span><input id="leaseDatum" type="date"></label>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-            <label style="font-size:12px;color:var(--tx2)">Type lease
-              <select id="leaseType" class="api-inp" style="margin-top:3px;font-size:12px">
-                <option value="private">Private lease</option>
-                <option value="zakelijk">Zakelijke lease</option>
-              </select>
-            </label>
-            <label style="font-size:12px;color:var(--tx2)">Inleverdatum
-              <input id="leaseDatum" class="api-inp" type="date" style="margin-top:3px;font-size:12px">
-            </label>
-          </div>
-          <div style="font-size:11px;color:var(--tx3);margin-top:6px;line-height:1.4">PidLane checkt de km-stand t.o.v. je contract en let op schade-aandachtspunten uit het innameprotocol (lak, ruiten, banden, interieur, accessoires).</div>
+          <div class="fc-uitleg">PidLane checkt de km-stand t.o.v. je contract en let op schade-aandachtspunten uit het innameprotocol (lak, ruiten, banden, interieur, accessoires).</div>
         </div>
 
         <!-- Stap 1: Kenteken -->
-        <div style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:11px;margin-bottom:10px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx3);margin-bottom:7px">Stap 1 — Kenteken & RDW data</div>
-          <div style="display:flex;gap:6px;align-items:center;margin-bottom:7px">
-            <input id="koopKentInput" class="api-inp" type="text" placeholder="bijv. 01GNR6" maxlength="8"
-              style="flex:1;text-transform:uppercase;letter-spacing:2px;font-weight:700;font-size:14px"
-              oninput="this.value=this.value.replace(/[^a-zA-Z0-9]/g,'').toUpperCase()"
-              onkeydown="if(event.key==='Enter')koopRdwLookup()">
-            <button class="btn pri" onclick="koopRdwLookup()" id="koopRdwBtn" style="padding:7px 12px;font-size:12px;white-space:nowrap">🔍 RDW opzoeken</button>
-          </div>
-          <div id="koopRdwStatus" style="font-size:12px;color:var(--tx3);min-height:14px"></div>
-          <!-- RDW data kaarten -->
-          <div id="koopRdwCards" style="display:none;margin-top:10px">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px" id="koopRdwGrid"></div>
-            <div id="koopRecallBanner" style="display:none;background:linear-gradient(135deg,#450a0a,#7f1d1d);border:1px solid #ef4444;border-radius:6px;padding:8px 10px;margin-top:8px;font-size:12px;color:#fca5a5;font-weight:700">⚠️ RECALL ACTIEF — Terugroepactie van fabrikant geregistreerd bij RDW</div>
-          </div>
+        <div class="fc-blok">
+          <div class="fc-bh"><div class="plc-nr" role="img" aria-label="Stap 1">1</div>Kenteken &amp; RDW data</div>
+          <label class="kl-veld"><span>Kenteken</span><input class="kl-hoofdletters" id="koopKentInput" type="text" placeholder="bijv. 01GNR6" maxlength="8" autocapitalize="characters"
+            oninput="this.value=this.value.replace(/[^a-zA-Z0-9]/g,'').toUpperCase()"
+            onkeydown="if(event.key==='Enter')koopRdwLookup()"></label>
+          <button type="button" class="fc-k" onclick="koopRdwLookup()" id="koopRdwBtn"><i data-ic="loep"></i>RDW opzoeken</button>
+          <div id="koopRdwStatus" class="kl-meld" role="status"></div>
+        </div>
+        <div id="koopRdwCards" style="display:none">
+          <div id="koopRecallBanner" style="display:none"><div class="fc-melding rood"><i data-ic="lampje"></i><span><b>RECALL ACTIEF</b> — Terugroepactie van fabrikant geregistreerd bij RDW</span></div></div>
+          <div id="koopRdwGrid"></div>
         </div>
 
         <!-- Stap 2: Km-stand -->
-        <div style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:11px;margin-bottom:10px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx3);margin-bottom:7px">Stap 2 — Kilometerstand</div>
-          <div style="display:flex;gap:6px;align-items:center">
-            <input id="koopKmInput" class="api-inp" type="number" placeholder="bijv. 87500" min="0" max="999999" style="flex:1;font-size:14px;font-weight:700">
-            <span style="font-size:12px;color:var(--tx2);white-space:nowrap">km</span>
-          </div>
-          <div style="font-size:11px;color:var(--tx3);margin-top:4px" id="koopKmHint">Voer de kilometerstand van de teller in zoals die op het dashboard staat</div>
-          <button id="koopKmCheckBtn" class="btn-sec" style="width:100%;margin-top:8px;font-size:12px;font-weight:700" onclick="PLKm.draaiUI(this)">🧭 Tellerstand narekenen bij de stuurapparaten</button>
+        <div class="fc-blok">
+          <div class="fc-bh"><div class="plc-nr" role="img" aria-label="Stap 2">2</div>Kilometerstand</div>
+          <label class="kl-veld"><span>km</span><input id="koopKmInput" type="number" min="0" max="999999" placeholder="bijv. 87500"></label>
+          <div class="fc-uitleg" id="koopKmHint">Voer de kilometerstand van de teller in zoals die op het dashboard staat</div>
+          <button type="button" id="koopKmCheckBtn" class="fc-k" onclick="PLKm.draaiUI(this)">Tellerstand narekenen bij de stuurapparaten</button>
           <div id="koopKmCheckUit"></div>
         </div>
 
         <!-- Stap 3: Servicehistorie -->
-        <div style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:11px;margin-bottom:10px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx3);margin-bottom:7px">Stap 3 — Servicehistorie (optioneel)</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <label style="font-size:12px;color:var(--tx2)">
-              Serviceboekje aanwezig?
-              <select id="koopBoekje" class="api-inp" style="margin-top:3px;font-size:12px">
-                <option value="onbekend">Onbekend</option>
-                <option value="compleet">Ja — volledig bijgehouden</option>
-                <option value="deels">Ja — deels bijgehouden</option>
-                <option value="nee">Nee</option>
-              </select>
-            </label>
-            <label style="font-size:12px;color:var(--tx2)">
-              Laatste beurt bij km
-              <input id="koopLaatsteBeurt" class="api-inp" type="number" placeholder="bijv. 80000" style="margin-top:3px;font-size:12px">
-            </label>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-            <label style="font-size:12px;color:var(--tx2)">
-              Aantal sleutels
-              <select id="koopSleutels" class="api-inp" style="margin-top:3px;font-size:12px">
-                <option value="2">2 (normaal)</option>
-                <option value="1">1</option>
-                <option value="3">3+</option>
-              </select>
-            </label>
-            <label style="font-size:12px;color:var(--tx2)">
-              Vraagprijs dealer (€)
-              <input id="koopVraagprijs" class="api-inp" type="number" placeholder="bijv. 14500" style="margin-top:3px;font-size:12px">
-            </label>
+        <div class="fc-blok">
+          <div class="fc-bh"><div class="plc-nr" role="img" aria-label="Stap 3">3</div>Servicehistorie (optioneel)</div>
+          <div class="plc-twee">
+            <label class="kl-veld"><span>Serviceboekje aanwezig?</span><select id="koopBoekje"><option value="onbekend">Onbekend</option><option value="compleet">Ja — volledig bijgehouden</option><option value="deels">Ja — deels bijgehouden</option><option value="nee">Nee</option></select></label>
+            <label class="kl-veld"><span>Laatste beurt bij km</span><input id="koopLaatsteBeurt" type="number" placeholder="bijv. 80000"></label>
+            <label class="kl-veld"><span>Aantal sleutels</span><select id="koopSleutels"><option value="2">2 (normaal)</option><option value="1">1</option><option value="3">3+</option></select></label>
+            <label class="kl-veld"><span>Vraagprijs dealer (€)</span><input id="koopVraagprijs" type="number" placeholder="bijv. 14500"></label>
           </div>
         </div>
 
         <!-- Stap 4: Banden -->
-        <div style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:11px;margin-bottom:10px">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx3)">Stap 4 — Banden</div>
-            <button onclick="showBandenInfo()" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--bd);background:var(--sur2);color:var(--bl);cursor:pointer">ⓘ Hoe check ik dit?</button>
-          </div>
-          <div style="font-size:12px;color:var(--tx2);line-height:1.5;margin-bottom:7px">Doe de 1-euro-test op de banden (zie ⓘ). Wat zie je?</div>
-          <select id="koopBanden" class="api-inp" style="font-size:12px">
-            <option value="onbekend">Niet gecontroleerd</option>
-            <option value="goed">✅ Gouden rand niet zichtbaar — profiel OK</option>
-            <option value="twijfel">🟡 Gouden rand net zichtbaar — twijfelachtig</option>
-            <option value="slecht">🔴 Gouden gedeelte zichtbaar — vervangen</option>
-          </select>
+        <div class="fc-blok">
+          <div class="fc-bh"><div class="plc-nr" role="img" aria-label="Stap 4">4</div>Banden</div>
+          <div class="fc-uitleg">Doe de 1-euro-test op de banden. Wat zie je?</div>
+          <label class="kl-veld"><span>Banden</span><select id="koopBanden"><option value="onbekend">Niet gecontroleerd</option><option value="goed">Gouden rand niet zichtbaar — profiel OK</option><option value="twijfel">Gouden rand net zichtbaar — twijfelachtig</option><option value="slecht">Gouden gedeelte zichtbaar — vervangen</option></select></label>
+          <button type="button" class="fc-k" onclick="showBandenInfo()"><i data-ic="info"></i>Hoe check ik dit?</button>
         </div>
 
         <!-- Stap 5: Proefrit -->
-        <div style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:11px;margin-bottom:10px">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx3);margin-bottom:7px">Stap 5 — Proefrit</div>
-          <div style="font-size:12px;color:var(--tx2);line-height:1.5;margin-bottom:8px">Kun je een proefrit maken? Dat geeft een veel sterker oordeel — de auto wordt onder belasting gemeten.</div>
-          <div style="display:flex;gap:6px">
-            <button class="koopRitOpt" data-rit="nee" onclick="setKoopRit('nee')" style="flex:1;padding:9px;border-radius:8px;border:1.5px solid var(--bl);background:var(--bls);color:var(--bl);font-family:var(--f);font-size:13px;font-weight:700;cursor:pointer">Nee, alleen stationair</button>
-            <button class="koopRitOpt" data-rit="ja" onclick="setKoopRit('ja')" style="flex:1;padding:9px;border-radius:8px;border:1.5px solid var(--bd);background:var(--sur2);color:var(--tx2);font-family:var(--f);font-size:13px;font-weight:700;cursor:pointer">Ja, proefrit maken</button>
+        <div class="fc-blok">
+          <div class="fc-bh"><div class="plc-nr" role="img" aria-label="Stap 5">5</div>Proefrit</div>
+          <div class="fc-uitleg">Kun je een proefrit maken? Dat geeft een veel sterker oordeel — de auto wordt onder belasting gemeten.</div>
+          <div class="plc-keus" role="radiogroup">
+            <button type="button" class="plc-keus-knop aan" data-keus="koopRit" data-r="nee" role="radio" aria-checked="true" onclick="setKoopRit('nee')">Nee, alleen stationair</button>
+            <button type="button" class="plc-keus-knop" data-keus="koopRit" data-r="ja" role="radio" aria-checked="false" onclick="setKoopRit('ja')">Ja, proefrit maken</button>
           </div>
-          <div id="koopRitDuur" style="display:none;margin-top:8px">
-            <div style="font-size:12px;color:var(--tx2);margin-bottom:6px">Hoe lang wil je rijden? (technische meting, geen rijgedrag)</div>
-            <div style="display:flex;gap:6px">
-              <button class="koopRitDuurOpt" data-d="2min" onclick="setKoopRitDuur('2min')" style="flex:1;padding:8px;border-radius:7px;border:1.5px solid var(--bd);background:var(--sur2);color:var(--tx2);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer">⚡ 2 min</button>
-              <button class="koopRitDuurOpt" data-d="10min" onclick="setKoopRitDuur('10min')" style="flex:1;padding:8px;border-radius:7px;border:1.5px solid var(--bd);background:var(--sur2);color:var(--tx2);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer">🚗 10 min</button>
+          <div id="koopRitDuur" style="display:none">
+            <div class="plc-keus-t">Hoe lang wil je rijden? (technische meting, geen rijgedrag)</div>
+            <div class="plc-keus" role="radiogroup">
+              <button type="button" class="plc-keus-knop" data-keus="koopRitDuur" data-r="2min" role="radio" aria-checked="false" onclick="setKoopRitDuur('2min')">2 min</button>
+              <button type="button" class="plc-keus-knop" data-keus="koopRitDuur" data-r="10min" role="radio" aria-checked="false" onclick="setKoopRitDuur('10min')">10 min</button>
             </div>
-            <button class="btn" onclick="startKoopProefrit()" style="width:100%;margin-top:8px;padding:10px;font-size:13px;font-weight:700;background:linear-gradient(135deg,#00b4cc,#0891b2);color:#fff;border:none">▶ Start proefrit</button>
-            <div id="koopRitKlaar" style="display:none;margin-top:7px;font-size:12px;font-weight:700;color:var(--gn)">✅ Proefrit-data opgenomen — wordt meegenomen in het oordeel.</div>
+            <button type="button" class="fc-k accent" onclick="startKoopProefrit()">Start proefrit</button>
+            <div id="koopRitKlaar" class="kl-meld" data-s="ok" style="display:none">Proefrit-data opgenomen — wordt meegenomen in het oordeel.</div>
           </div>
         </div>
 
-        <!-- Momentopname-waarschuwing -->
-        <div style="background:linear-gradient(135deg,var(--yws),var(--sur));border:1px solid var(--yw);border-radius:var(--r);padding:10px 11px;margin-bottom:10px;display:flex;gap:8px;align-items:flex-start">
-          <span style="font-size:16px;flex-shrink:0">📸</span>
-          <div style="font-size:12px;color:var(--tx2);line-height:1.5"><b style="color:var(--yw)">Dit is een momentopname.</b> PidLane meet wat de auto op dít moment aangeeft. Een verborgen gebrek dat nu geen sensorafwijking geeft, blijft onzichtbaar. Vervangt geen volledige aankoopkeuring.</div>
-        </div>
+        <p class="kl-noot"><b>Dit is een momentopname.</b> PidLane meet wat de auto op dít moment aangeeft. Een verborgen gebrek dat nu geen sensorafwijking geeft, blijft onzichtbaar. Vervangt geen volledige aankoopkeuring.</p>
 
         <!-- Analyseer knop -->
         <div id="rdyKoop" class="rdy-card off"><i data-ic="zender"></i><span>Verbind adapter om sensorstatus te laden</span></div>
-        <button class="btn pri" onclick="runKoopcheck()" id="koopBtn"
-          style="width:100%;padding:13px;font-size:14px;font-weight:700;margin-bottom:12px;background:linear-gradient(135deg,#7c3aed,#4f46e5);border:none">
-          🔍 Voer Aankoopcheck uit
-        </button>
+        <button type="button" class="fc-k hoofd" onclick="runKoopcheck()" id="koopBtn">Voer Aankoopcheck uit</button>
 
         <!-- Resultaten -->
-        <div id="koopResults"></div>
+        <div id="koopResults" class="plc-resultaat"></div>
 
         <!-- Aankooprapport (PLAankoop, pidlane-aankooprapport.js) -->
-        <div id="koopAankoopBlok" style="background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:11px;margin-bottom:12px">
-          <div style="font-size:13px;font-weight:700;margin-bottom:4px">📄 Aankooprapport</div>
-          <div style="font-size:12px;color:var(--tx2);line-height:1.5;margin-bottom:8px">Foutcodes, zelftests, vers gewiste codes, kilometerstand en RDW in één PDF, met datum en tijd. Met de vragen die je de verkoper stelt. Geen keuring — wel een goede eerste stap.</div>
-          <input id="koopAankoopPlaats" class="api-inp" type="text" maxlength="80" placeholder="Plaats van de bezichtiging (optioneel), bijv. Utrecht" style="width:100%;font-size:12px;margin-bottom:8px">
-          <button class="btn-sec" id="koopAankoopBtn" style="width:100%;font-size:12px;font-weight:700" onclick="PLAankoop.draaiUI(this)">📄 Aankooprapport maken</button>
+        <div id="koopAankoopBlok" class="fc-blok">
+          <div class="fc-bh"><div class="fc-s"><i data-ic="rapport"></i></div>Aankooprapport</div>
+          <div class="fc-uitleg">Foutcodes, zelftests, vers gewiste codes, kilometerstand en RDW in één PDF, met datum en tijd. Met de vragen die je de verkoper stelt. Geen keuring — wel een goede eerste stap.</div>
+          <label class="kl-veld"><span>Plaats van de bezichtiging (optioneel)</span><input id="koopAankoopPlaats" type="text" maxlength="80" placeholder="bijv. Utrecht"></label>
+          <button type="button" class="fc-k" id="koopAankoopBtn" onclick="PLAankoop.draaiUI(this)">Aankooprapport maken</button>
           <div id="koopAankoopUit"></div>
         </div>
 
         <!-- Scan log download -->
-        <div style="display:flex;justify-content:flex-end;margin-top:8px">
-          <button onclick="downloadScanLog()" style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;border:1px solid var(--bd);background:transparent;color:var(--tx3);cursor:pointer">💾 Scan log downloaden</button>
-        </div>
-
-      </div><!-- pane-koop -->
+        <button type="button" class="fc-k" onclick="downloadScanLog()"><i data-ic="bewaar"></i>Scan log downloaden</button>
+      </div></div></div><!-- pane-koop -->
 
       <!-- AI RESULTAAT (midden) — AI-Monteur / Snelle AI renderen hier -->
       <div class="pane" id="pane-ai">

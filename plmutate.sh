@@ -2500,6 +2500,8 @@ MUTATIES=(
 "public/pidlane-berekend.js@@      if (!set){ if (gekozen) nietTeBerekenen(pid, heeftNu); return; }@@      if (!set) return;@@test-berekendbronnen.js@@een gekozen berekende PID die op deze auto niet kan blijft leeg zonder te zeggen waarom"
 "public/pidlane-berekend.js@@  if (r.weg && r.weg.length && !_bronGemeld['weg:'+pid]){\n    _bronGemeld['weg:'+pid]=true;@@  if (r.weg && r.weg.length){@@test-berekendbronnen.js@@een weigering van de sensorpoort komt elke 5 s opnieuw in het log"
 # ── de koopcheck laat jouw kenteken staan (#331) ──
+"public/pidlane-koopcheck.js@@(tellerLogisch ? 'groen' : '')@@'groen'@@test-koopcheck-kenteken.js@@Geen oordeel over de tellerstand staat er groen bij in de koopcheck"
+"public/pidlane-koopcheck.js@@  PLCheck.zetKeus('koopRitDuur', d);\n@@@@bproef-checkpaginas.js@@de gekozen proefritduur licht niet op in de koopcheck"
 "public/pidlane-koopcheck.js@@_kent: kent, _val: val };\n@@_kent: kent, _val: val };\n    localStorage.setItem('pl_kenteken', kent);\n@@test-koopcheck-kenteken.js@@een koopcheck schrijft het kenteken van de gecheckte auto in pl_kenteken: je dossier hoort dan bij een vreemde auto"
 # ── Bluetooth uit is geen "adapter niet gevonden" (#359) ──
 "public/pidlane-bt.js@@    if (await btAanVoorKeten(spp, ble) === 'uit'){@@    if (false){@@test-btuit.js@@met Bluetooth uit start de keten toch: anderhalve minuut scannen en dan Contact aan?"

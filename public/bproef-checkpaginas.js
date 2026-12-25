@@ -30,7 +30,7 @@ function toets(naam, waar, uitleg) {
     const kleur = (id) => app.ev(`(function(){ var r = getComputedStyle(document.querySelector('#${id} .fc-ring')), k = function(n){ return r.getPropertyValue(n).trim(); }, z = k('--g-k'); return z === k('--g-beeldgoed') ? 'groen' : z === k('--g-beeldlet') ? 'oranje' : z === k('--g-beeldfout') ? 'rood' : 'rust'; })()`);
     const past = async (id) => { const over = await app.ev(`(function(){ var l = [].slice.call(document.querySelectorAll('#${id} *')).filter(function(e){ return e.getClientRects().length && !e.closest('svg'); });
         l.map(function(e){ return [e, parseFloat(getComputedStyle(e).fontSize)]; }).forEach(function(p){ p[0].style.setProperty('font-size', p[1] * 1.25 + 'px', 'important'); });
-        return l.filter(function(e){ return !e.matches('.fc-land,.fc-ring,.fc-doos') && (e.getBoundingClientRect().right > innerWidth + 1 || (e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 2)); }).map(function(e){ return e.className || e.tagName; }).slice(0, 4).join(', '); })()`);
+        return l.filter(function(e){ return !e.matches('.fc-land,.fc-ring,.fc-doos,.g-in') && (e.getBoundingClientRect().right > innerWidth + 1 || (e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 2)); }).map(function(e){ return e.className || e.tagName; }).slice(0, 4).join(', '); })()`);
       toets(id + ': past op 360 px met 125% tekst', over === '', over); };
 
     console.log('\n1. Elke pagina: het kruisje vrij, alles past');
@@ -65,6 +65,14 @@ function toets(naam, waar, uitleg) {
     for (const [open, id] of [['openProefritKeuze()', 'proefritKeuzeModal'], ['openKoopKeuze()', 'koopKeuzeModal'], ['showBandenInfo()', 'bandenInfoModal'], ['showRitFocusModal()', 'ritFocusModal']]) {
       await app.ev(open + "; 'ok'"); if (id !== 'ritFocusModal') toets(id + ': het kruisje is vrij', await raak(id)); await past(id); await uit(id);
     }
+    console.log('\n4. De koopcheck in de schil');
+    await app.ev(`startChoice('lease'); 'ok'`);
+    toets('lease: eigen kop, eigen blok, eigen knop', await app.ev(`document.getElementById('koopHeaderTitle').textContent === 'Lease Teruggave' && document.getElementById('koopLeaseBlok').offsetHeight > 0 && document.getElementById('koopInkoopBlok').offsetHeight === 0 && /Lease-check/.test(document.getElementById('koopBtn').textContent) && !!document.querySelector('#koopHeaderIcon svg')`));
+    await app.ev(`setKoopRit('ja'); setKoopRitDuur('10min'); 'ok'`);
+    toets('de gekozen proefrit licht op', await app.ev(`[].slice.call(document.querySelectorAll('#pane-koop .plc-keus-knop.aan')).map(function(b){ return b.dataset.r; }).join('+') === 'ja+10min'`));
+    toets('de weg loopt niet buiten beeld: niet zijwaarts te schuiven', await app.ev(`(function(){ var t = document.querySelector('.tb'); t.scrollLeft = 50; var x = t.scrollLeft; t.scrollLeft = 0; return getComputedStyle(t).overflowX === 'hidden' && !!t.offsetWidth && x <= 50; })()`));
+    toets('de bovenbalk van de app blijft staan', await app.ev(`getComputedStyle(document.querySelector('.topbar')).visibility === 'visible'`));
+    await past('pane-koop');
     toets('geen JS-fouten', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
   } finally { await app.stop(); }
   console.log('\nbproef-checkpaginas: ' + (fouten ? fouten + ' FOUT' : 'goed'));
