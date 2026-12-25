@@ -10,6 +10,11 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 4: onderbalk, menu Meer en Alle functies
+ ═════════════════════════════════════════════════════
+   • De onderbalk zweeft nu op elk scherm, ook in Live. Liggend is hij even hoog als eerst, met het woord naast het icoon
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 3: een echte weg achter intro, inloggen en Home
  ═════════════════════════════════════════════════════
    • Het getekende landschap (bergen en zon) is weg; ervoor in de plaats een snelweg in de avond met lichtsporen, berekend met ontwerp/scene.py (drie beelden, samen 136 kB)

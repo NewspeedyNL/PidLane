@@ -4053,22 +4053,14 @@ body.pl-vis-vol .vtp-cel b { font-size:22px; } body.pl-vis-vol .vtp-rad { width:
    dat hem nodig heeft). Alles wat vast onderaan zweeft telt hem mee, anders
    ligt het er precies onder. */
 :root { --pl-nav-h:0px; }
-body.pl-nav-aan { --pl-nav-h:62px; padding-bottom:calc(var(--pl-sab) + var(--pl-nav-h)); }
+body.pl-nav-aan { --pl-nav-h:78px; padding-bottom:calc(var(--pl-sab) + var(--pl-nav-h)); }
 body.pl-nav-aan #welcomeScreen .welcome-scroll { padding-bottom:calc(24px + var(--pl-sab) + var(--pl-nav-h)); }
 #fabLane { bottom:calc(14px + var(--pl-sab) + var(--pl-nav-h)); }
 
-.pl-nav { display:none; position:fixed; left:0; right:0; bottom:0; z-index:9550;
-  grid-template-columns:repeat(4,1fr); padding:0 max(6px, env(safe-area-inset-left,0px)) var(--pl-sab);
-  background:var(--sur); border-top:1px solid var(--bd); box-shadow:0 -6px 18px rgba(0,0,0,.18); }
+/* Het uiterlijk van de balk staat in pidlane-stijl.css. */
+.pl-nav { display:none; }
 body.pl-nav-aan .pl-nav { display:grid; }
-.pl-nav-tab { position:relative; height:62px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
-  border:0; background:transparent; color:var(--tx2); font:700 12.5px var(--f); cursor:pointer; -webkit-tap-highlight-color:transparent; }
-.pl-nav-tab svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-.pl-nav-tab.aan { color:var(--bl); }
-.pl-nav-tab.aan::before { content:""; position:absolute; top:0; left:28%; right:28%; height:3px; border-radius:0 0 3px 3px; background:var(--bl); }
-.pl-nav-tab:focus-visible { outline:2px solid var(--bl); outline-offset:-4px; border-radius:10px; }
-.pl-nav-tel { position:absolute; top:7px; left:calc(50% + 7px); min-width:18px; height:18px; padding:0 5px; border-radius:9px;
-  background:var(--rd); color:#fff; font:800 11px/18px var(--f); text-align:center; }
+@media (max-height:480px) { body.pl-nav-aan { --pl-nav-h:62px; } }
 
 /* Het Meer-venster: het oude ☰-menu, nu een blad boven de balk. De schaduw
    dimt de rest zonder kliks te vangen — een tik op een andere tab werkt dus

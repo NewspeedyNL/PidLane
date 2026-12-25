@@ -160,8 +160,25 @@ body:has(#loginOv:not(.hidden)) #lgWaveBg { display:none; }
 .ov#loginOv .lg-foot { flex:none; margin:0; text-align:center; color:var(--g-beeldink); font-size:var(--g-t2); line-height:1.7; }
 .ov#loginOv .lg-site { color:inherit; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
 
+/* ══ ONDERBALK (pidlane-nav.js) ══
+   Op elk scherm dezelfde, ook in Live. De hoogte die hij inneemt is
+   --pl-nav-h in pidlane.css: balk plus lucht eronder. */
+.pl-nav { position:fixed; z-index:9550; left:10px; right:10px; bottom:calc(8px + var(--pl-sab)); grid-template-columns:repeat(4,minmax(0,1fr)); max-width:560px; margin-inline:auto; padding:5px;
+  border:1px solid var(--g-rand); border-radius:var(--g-hvol); background:var(--g-glas2); box-shadow:var(--g-schaduw); }
+.pl-nav-tab { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:0; height:58px; padding:0; border:0; border-radius:var(--g-hvol); background:none; color:var(--g-ink);
+  font:600 var(--g-t1)/1.2 var(--g-letter); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.pl-nav-tab svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.pl-nav-tab.aan { background:var(--g-accent); color:var(--g-opaccent); }
+.pl-nav-tab:focus-visible { outline:3px solid var(--g-focus); outline-offset:-4px; }
+.pl-nav-tel { position:absolute; top:4px; left:calc(50% + 7px); min-width:19px; padding:0 5px; border-radius:var(--g-hvol); background:var(--g-hoofd); color:var(--g-ophoofd); font:700 11.5px/19px var(--g-letter); text-align:center; }
+/* Liggend telt elke rij: icoon en woord naast elkaar, en de balk houdt zijn oude 62px. */
+@media (max-height:480px) {
+  .pl-nav { bottom:calc(4px + var(--pl-sab)); padding:4px; }
+  .pl-nav-tab { flex-direction:row; gap:7px; height:46px; }
+}
+
 /* ══ STARTSCHERM (pidlane-thuis.js) ══
-   De grond, de kop en de onderbalk gelden alleen zolang Home zelf in beeld is:
+   De grond en de kop gelden alleen zolang Home zelf in beeld is:
    Alle functies en Live houden hun oude uiterlijk tot ze aan de beurt zijn. */
 body:has(#welcomeScreen:not(.hidden) #wmDoors:not([style*="none"])) #welcomeScreen { background:var(--g-grond); }
 body:has(#welcomeScreen:not(.hidden) #wmDoors:not([style*="none"])) #welcomeScreen .welcome-scroll { padding-top:var(--g-a2); overflow-x:hidden; }
@@ -171,12 +188,6 @@ body:has(#welcomeScreen:not(.hidden) #wmDoors:not([style*="none"])) #welcomeScre
 body.pl-nav-aan:has(#welcomeScreen:not(.hidden) #wmDoors:not([style*="none"])) #welcomeScreen::after { content:""; position:absolute; z-index:2; left:0; right:0; bottom:0; height:calc(74px + var(--pl-sab)); background:linear-gradient(transparent,var(--g-onder) 62%); pointer-events:none; }
 body:has(#welcomeScreen:not(.hidden) #wmDoors:not([style*="none"])) #plAmbient { display:none; }
 body:has(#welcomeScreen:not(.hidden) #wmDoors:not([style*="none"])) .topbar { background:var(--g-top); border-bottom-color:transparent; box-shadow:none; }
-body.pl-nav-aan:has(#welcomeScreen:not(.hidden) #wmDoors:not([style*="none"])) { --pl-nav-h:78px; }
-body:has(#welcomeScreen:not(.hidden) #wmDoors:not([style*="none"])) .pl-nav { left:10px; right:10px; bottom:calc(8px + var(--pl-sab)); padding:5px; border:1px solid var(--g-rand);
-  border-radius:var(--g-hvol); background:var(--g-glas2); box-shadow:var(--g-schaduw); max-width:560px; margin-inline:auto; }
-body:has(#welcomeScreen:not(.hidden) #wmDoors:not([style*="none"])) .pl-nav-tab { height:58px; gap:2px; border-radius:var(--g-hvol); color:var(--g-ink); font:600 var(--g-t1)/1.2 var(--g-letter); }
-body:has(#welcomeScreen:not(.hidden) #wmDoors:not([style*="none"])) .pl-nav-tab.aan { background:var(--g-accent); color:var(--g-opaccent); }
-body:has(#welcomeScreen:not(.hidden) #wmDoors:not([style*="none"])) .pl-nav-tab.aan::before { display:none; }
 
 #plThuis [hidden], #plThuisOv[hidden] { display:none!important; }
 #plGarageKaart, #plZonderKaart, #welcomeScreen .welcome-header { display:none; }

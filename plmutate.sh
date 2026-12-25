@@ -2230,6 +2230,7 @@ MUTATIES=(
 "public/pidlane-voorkeur.js@@    var nieuw = Object.assign({}, _pref || {}); nieuw[k] = w;@@    var nieuw = {}; nieuw[k] = w;@@bproef-thuis.js@@het startscherm bewaren wist de andere voorkeuren van de klant"
 # 06-11-2026 weg: "de knoppen van Expert op afstand staan weer onder elkaar" — het blok
 # .pl-expert staat niet meer op Home (PLThuis); de knoppen zijn regels in Meer.
+"public/pidlane.css@@body.pl-nav-aan { --pl-nav-h:78px;@@body.pl-nav-aan { --pl-nav-h:62px;@@bproef-navigatie.js@@de zwevende onderbalk is hoger dan de ruimte die de rest ervoor vrijhoudt: de onderste knop in Live ligt eronder"
 "public/pidlane-datalog.js@@  if(typeof PROXY_URL!=='undefined' && PROXY_URL){ openAiUitleg(); return; }@@  if(typeof PROXY_URL!=='undefined' && PROXY_URL){ showToast('🤖 AI ✓ Actief via proxy'); return; }@@bproef-navigatie.js@@AI-uitleg in het statusmenu is weer alleen een toast"
 "public/pidlane.css@@no-repeat; contain:strict; }@@no-repeat; contain:strict; animation:softblink 2.6s ease-in-out infinite; }@@bproef-navigatie.js@@de achtergrond van het startscherm beweegt weer eindeloos: de telefoon tekent hem bij elk beeldje opnieuw (#302)"
 "public/pidlane-thuis.js@@, cfg: 'door_saving_active' }@@, cfg: 'door_saving_actief' }@@bproef-navigatie.js@@de beheerschakelaar voor Rit starten wijst naar een sleutel die er niet is: de tegel blijft staan"

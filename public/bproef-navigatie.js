@@ -106,6 +106,15 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
     toets('een andere tab sluit Meer', !(await app.ev(`document.getElementById('kebabMenu').classList.contains('open')`)));
     toets('en gaat naar Live', (await app.ev(tab)) === 'live', await app.ev(tab));
 
+    // 25-12-2026: de zwevende balk. Alles wat vast onderaan staat rekent met
+    // --pl-nav-h; is de balk hoger dan dat, dan ligt er iets onder.
+    for (const [b, h] of [[360, 740], [915, 412]]) {
+      await app.venster(b, h);
+      const m = await app.ev(`(function(){ var s=getComputedStyle(document.body), r=document.getElementById('plNav').getBoundingClientRect(); return { ruimte:parseFloat(s.getPropertyValue('--pl-nav-h')), in:innerHeight-r.top, uit:r.bottom-innerHeight, tik:Math.min.apply(null,[].map.call(document.querySelectorAll('.pl-nav-tab'),function(t){ return Math.min(t.offsetHeight,t.offsetWidth); })) }; })()`);
+      toets('de balk past in zijn ruimte en is goed te raken (' + b + '×' + h + ')', m.in <= m.ruimte && m.uit <= 0 && m.tik >= 46, JSON.stringify(m));
+    }
+    await app.venster(412, 915);
+
     // 06-11-2026: Expert op afstand staat niet meer op Home (1 % van de tikken),
     // maar in Meer en in het verbindscherm; de ids gingen mee naar Meer.
     console.log('\n4b. Expert op afstand staat in Meer en opent het goede venster');

@@ -11,7 +11,7 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | scherm | stand |
 |---|---|
 | Startscherm + Startscherm aanpassen (`pidlane-thuis.js`) | om, richting met de weg goedgekeurd op 25-12-2026 |
-| Onderbalk | om op Home; elders nog oud |
+| Onderbalk | om, op alle schermen |
 | Winterkaart (`pidlane-winter.js`) | om zolang hij op Home staat |
 | Intro (`#plIntro`) | om |
 | Inloggen (`#loginOv`) | om; aanmelden en wachtwoord vergeten (`pidlane-klant.js`) nog oud |
