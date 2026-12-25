@@ -780,7 +780,7 @@ function showToast(msg, duration=3000){
   document.getElementById('pidToast')?.remove();
   const t=document.createElement('div');
   t.id='pidToast';
-  t.style.cssText='position:fixed;bottom:calc(100px + var(--pl-sab,0px) + var(--pl-nav-h,0px));left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:12px 20px;border-radius:10px;font-family:var(--f);font-size:13px;z-index:9999;max-width:80%;text-align:center;white-space:pre-line;box-shadow:0 4px 20px rgba(0,0,0,.3);';
+  t.className='g-toast';
   t.textContent=msg;
   document.body.appendChild(t);
   setTimeout(()=>t.remove(), duration);
@@ -1184,33 +1184,19 @@ async function openBugReport(){
   const d=await _bugDiagMetVin();
   let ov=document.getElementById('bugModal');
   if(!ov){ ov=document.createElement('div'); ov.id='bugModal';
-    ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9700;display:flex;align-items:center;justify-content:center;padding:16px';
+    PLCheck.ov(ov).classList.add('plc-boven');
     document.body.appendChild(ov); }
-  ov.innerHTML=`
-    <div style="background:var(--sur);border:1px solid var(--bd);border-radius:14px;max-width:520px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--bd)">
-        <strong style="font-size:15px">🐞 Meld een bug</strong>
-        <button onclick="document.getElementById('bugModal').style.display='none'" style="border:none;background:none;color:var(--tx3);font-size:20px;cursor:pointer">✕</button>
-      </div>
-      <div style="overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px">
-        <div style="font-size:12px;color:var(--tx3);line-height:1.5;background:var(--sur2);border:1px solid var(--bd);border-radius:8px;padding:8px 10px">
-          📎 Automatisch meegestuurd: ${d.device} · app ${d.app} · ${d.voertuig} · ${d.protocol} · ${d.conn}${d.user?' · je account ('+d.user+')':''}${d.vin?' · voertuig-ID '+d.vin+' (pseudoniem van het chassisnummer, niet het nummer zelf)':''}
-        </div>
-        <div>
-          <label style="font-size:13px;font-weight:700;display:block;margin-bottom:5px">Wat ging er mis? *</label>
-          <textarea id="bugDesc" rows="3" placeholder="Beschrijf de bug…" style="width:100%;padding:10px;background:var(--sur2);border:1.5px solid var(--bd2);border-radius:8px;font-size:13px;color:var(--tx);outline:none;resize:vertical;box-sizing:border-box"></textarea>
-        </div>
-        <div>
-          <label style="font-size:13px;font-weight:700;display:block;margin-bottom:5px">Hoe kunnen we het nadoen?</label>
-          <textarea id="bugRepro" rows="3" placeholder="Stap 1… Stap 2… Wat gebeurde er, en wat verwachtte je?" style="width:100%;padding:10px;background:var(--sur2);border:1.5px solid var(--bd2);border-radius:8px;font-size:13px;color:var(--tx);outline:none;resize:vertical;box-sizing:border-box"></textarea>
-        </div>
-        <div id="bugMsg" style="font-size:12px;min-height:16px"></div>
-        <div style="display:flex;gap:8px">
-          <button onclick="submitBugReport(this)" style="flex:1;padding:11px;border-radius:9px;border:none;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font-size:14px;font-weight:800;cursor:pointer">Verstuur</button>
-          <button onclick="bugEmailFallback()" title="Open je e-mail naar support" style="padding:11px 12px;border-radius:9px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-size:13px;font-weight:700;cursor:pointer">✉ E-mail</button>
-        </div>
-      </div>
-    </div>`;
+  ov.innerHTML=PLCheck.pagina(PLCheck.kop({ ic:'kever', titel:'Meld een bug', sluit:"document.getElementById('bugModal').style.display='none'" })+`
+    <div class="fc-blok">
+      <label class="fc-bh" for="bugDesc">Wat ging er mis? *</label>
+      <textarea id="bugDesc" class="diag-ta" rows="3" placeholder="Beschrijf de bug…"></textarea>
+      <label class="fc-bh" for="bugRepro">Hoe kunnen we het nadoen?</label>
+      <textarea id="bugRepro" class="diag-ta" rows="3" placeholder="Stap 1… Stap 2… Wat gebeurde er, en wat verwachtte je?"></textarea>
+    </div>
+    <div class="fc-uitleg">Automatisch meegestuurd: ${d.device} · app ${d.app} · ${d.voertuig} · ${d.protocol} · ${d.conn}${d.user?' · je account ('+d.user+')':''}${d.vin?' · voertuig-ID '+d.vin+' (pseudoniem van het chassisnummer, niet het nummer zelf)':''}</div>
+    <div id="bugMsg" class="fc-uitleg"></div>
+    <button type="button" class="fc-k hoofd" onclick="submitBugReport(this)">Verstuur</button>
+    <button type="button" class="fc-k" onclick="bugEmailFallback()" title="Open je e-mail naar support">E-mail</button>`);
   ov.style.display='flex';
   setTimeout(()=>{ try{ document.getElementById('bugDesc').focus(); }catch(e){ /* stil: element kan al weg zijn */ } },50);
 }
@@ -1219,7 +1205,7 @@ async function submitBugReport(btn){
   const desc=(document.getElementById('bugDesc')?.value||'').trim();
   const repro=(document.getElementById('bugRepro')?.value||'').trim();
   const msgEl=document.getElementById('bugMsg');
-  if(!desc){ if(msgEl){ msgEl.style.color='var(--rd)'; msgEl.textContent='Vul eerst een korte beschrijving in.'; } return; }
+  if(!desc){ if(msgEl){ msgEl.style.color='var(--g-fout)'; msgEl.textContent='Vul eerst een korte beschrijving in.'; } return; }
   const d=await _bugDiagMetVin();
   if(btn){ btn.disabled=true; btn.textContent='Versturen…'; }
   const rec={ fields:{
@@ -1237,11 +1223,11 @@ async function submitBugReport(btn){
     }
   }catch(e){ ok=false; }
   if(ok){
-    if(msgEl){ msgEl.style.color='var(--gn)'; msgEl.textContent='✓ Bug gemeld — bedankt!'; }
+    if(msgEl){ msgEl.style.color='var(--g-goed)'; msgEl.textContent='✓ Bug gemeld — bedankt!'; }
     try{ if(typeof showToast==='function') showToast('🐞 Bug gemeld, bedankt!',3000); }catch(e){ /* stil: melding mag nooit de stroom breken */ }
     setTimeout(()=>{ try{ document.getElementById('bugModal').style.display='none'; }catch(e){ /* stil: element kan al weg zijn */ } },1200);
   }else{
-    if(msgEl){ msgEl.style.color='var(--or)'; msgEl.innerHTML='Verzenden lukte niet. Gebruik de <b>✉ E-mail</b>-knop om het naar support te sturen.'; }
+    if(msgEl){ msgEl.style.color='var(--g-let)'; msgEl.innerHTML='Verzenden lukte niet. Gebruik de <b>✉ E-mail</b>-knop om het naar support te sturen.'; }
     if(btn){ btn.disabled=false; btn.textContent='Opnieuw'; }
   }
 }

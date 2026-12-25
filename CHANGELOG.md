@@ -10,6 +10,11 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 24: privacy, voertuigoverzicht en de kleine vensters
+ ═════════════════════════════════════════════════════
+   • Privacy, rijsituatie, voertuigoverzicht, simuleren, bugmelding, opslaan, brandstofvraag en meldingen onderaan
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 23: handleiding en uitleg bij knoppen
  ═════════════════════════════════════════════════════
    • Inhoud als rustige lijst met lijniconen, het zoekveld blijft bovenaan staan, stappen als een lijn met cijfers

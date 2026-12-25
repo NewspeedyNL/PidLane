@@ -439,35 +439,19 @@ function plOpslaan(basisnaam, tekst, opties) {
 
   const ov = document.createElement('div');
   ov.id = 'plExportOv';
-  ov.style.cssText = 'position:fixed;inset:0;z-index:10010;background:rgba(8,11,17,.88);display:flex;align-items:center;justify-content:center;padding:20px';
-  ov.innerHTML =
-    '<div style="background:var(--sur);border:1px solid var(--bd);border-radius:14px;padding:18px;max-width:340px;width:100%">' +
-      '<div style="font-size:15px;font-weight:800;color:var(--tx);margin-bottom:4px">Hoe wil je dit opslaan?</div>' +
-      '<div style="font-size:12px;color:var(--tx3);margin-bottom:12px">' + (o.titel || 'Rapport') + '</div>' +
-      // Bestandsnaam (#207). Voorgevuld met wat de aanroeper koos, zodat
-      // niets doen hetzelfde bestand oplevert als voorheen. De extensie staat
-      // er als vast label naast: die volgt uit de knop die je kiest, niet uit
-      // wat je hier typt.
-      '<div style="font-size:11px;font-weight:700;color:var(--tx3);margin-bottom:4px">Bestandsnaam</div>' +
-      '<div style="display:flex;align-items:center;gap:7px;margin-bottom:12px">' +
-        '<input id="plExpNaam" type="text" value="' + String(basisnaam).replace(/"/g, '&quot;') + '" ' +
-          'style="flex:1;min-width:0;background:var(--sur2);color:var(--tx);border:1px solid var(--bd);' +
-          'border-radius:9px;padding:9px 10px;font:600 12px var(--f)">' +
-        '<span style="font-size:11px;color:var(--tx3);white-space:nowrap">.txt / .pdf</span>' +
-      '</div>' +
-      // Het opmerkingveld. Een log zonder context kost aan de andere kant een
-      // ronde vragen: was dit stationair of rijdend, wat viel er op, waarom is
-      // deze run bewaard. Dat weet je nú, niet meer als je het bestand
-      // terugkijkt. Leeg laten mag; dan verandert er niets aan het bestand.
-      '<textarea id="plExpOpm" rows="3" placeholder="Wat is dit voor log? Wat viel er op? (mag leeg)" ' +
-        'style="width:100%;box-sizing:border-box;background:var(--sur2);color:var(--tx);border:1px solid var(--bd);' +
-        'border-radius:9px;padding:9px 10px;font:400 12px var(--f);resize:vertical;margin-bottom:12px"></textarea>' +
-      '<button id="plExpPdf" style="width:100%;background:var(--ac);color:#fff;border:0;border-radius:9px;padding:12px;font:700 13px var(--f);cursor:pointer;margin-bottom:8px;text-align:left">' +
-        '📕 PDF — nette opmaak<div style="font-weight:400;font-size:11px;opacity:.85;margin-top:2px">Met kopband en voertuiggegevens. Voor als er iemand meekijkt.</div></button>' +
-      '<button id="plExpTxt" style="width:100%;background:var(--sur2);color:var(--tx2);border:1px solid var(--bd);border-radius:9px;padding:12px;font:600 13px var(--f);cursor:pointer;text-align:left">' +
-        '📄 Tekst — kaal en compleet<div style="font-weight:400;font-size:11px;color:var(--tx3);margin-top:2px">Kleinste bestand, makkelijk door te sturen.</div></button>' +
-      '<button id="plExpAf" style="width:100%;background:none;color:var(--tx3);border:0;padding:10px;font:600 12px var(--f);cursor:pointer;margin-top:6px">Annuleren</button>' +
-    '</div>';
+  PLCheck.ov(ov);
+  ov.style.cssText = 'display:flex;z-index:10010';
+  // Bestandsnaam (#207): voorgevuld met wat de aanroeper koos, zodat niets doen
+  // hetzelfde bestand oplevert. De extensie volgt uit de knop die je kiest.
+  // Het opmerkingveld: een log zonder context kost aan de andere kant een ronde
+  // vragen. Leeg laten mag; dan verandert er niets aan het bestand.
+  ov.innerHTML = PLCheck.pagina(PLCheck.kop({ ic: 'bewaar', titel: 'Hoe wil je dit opslaan?', tekst: o.titel || 'Rapport', sluit: "document.getElementById('plExpAf').click()" }) +
+    '<div class="fc-blok">' + PLCheck.veld('Bestandsnaam', '<input id="plExpNaam" type="text" value="' + String(basisnaam).replace(/"/g, '&quot;') + '">') +
+      '<textarea id="plExpOpm" class="diag-ta" rows="3" placeholder="Wat is dit voor log? Wat viel er op? (mag leeg)"></textarea></div>' +
+    '<div class="fc-rijen">' +
+      '<button type="button" class="fc-rij" id="plExpPdf"><span class="fc-s">' + PLCheck.ic('rapport') + '</span><span>PDF — nette opmaak<small>Met kopband en voertuiggegevens. Voor als er iemand meekijkt.</small></span>' + PLCheck.ic('verder') + '</button>' +
+      '<button type="button" class="fc-rij" id="plExpTxt"><span class="fc-s">' + PLCheck.ic('lijst') + '</span><span>Tekst — kaal en compleet<small>Kleinste bestand, makkelijk door te sturen.</small></span>' + PLCheck.ic('verder') + '</button>' +
+    '</div><button type="button" class="fc-k" id="plExpAf">Annuleren</button>');
   document.body.appendChild(ov);
 
   // Wat er in het veld staat op het moment dat je op een knop drukt. Apart
@@ -500,7 +484,6 @@ function plOpslaan(basisnaam, tekst, opties) {
   }
 
   const sluit = function () { try { ov.remove(); } catch(e){ /* stil: element kan al weg zijn of ondersteunt dit niet */ } };
-  ov.addEventListener('click', function (e) { if (e.target === ov) sluit(); });
   document.getElementById('plExpAf').onclick = sluit;
 
   document.getElementById('plExpTxt').onclick = function () {
@@ -516,7 +499,7 @@ function plOpslaan(basisnaam, tekst, opties) {
     const opm = _opm();
     const naam = _naam();
     knop.disabled = true;
-    knop.innerHTML = '⏳ PDF maken…';
+    knop.innerHTML = 'PDF maken…';
     try {
       const blob = await plMaakPdf(naam + '.pdf', tekst, Object.assign({}, o, { opmerking: opm }));
       sluit();

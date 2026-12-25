@@ -141,45 +141,26 @@ function openDemoCarChooser(){
   let m=document.getElementById('demoCarModal');
   if(!m){
     m=document.createElement('div'); m.id='demoCarModal';
-    m.style.cssText='position:fixed;inset:0;z-index:9750;background:rgba(10,14,23,.65);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center';
-    m.addEventListener('click',e=>{ if(e.target===m) m.style.display='none'; });
+    PLCheck.ov(m); m.style.zIndex='9750';
     document.body.appendChild(m);
   }
   const knop=(onclick,icon,titel,sub)=>`
-    <button onclick="${onclick}" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-family:var(--f);cursor:pointer;margin-bottom:8px">
-      <span style="font-size:22px">${icon}</span>
-      <span style="flex:1"><b style="font-size:14px">${titel}</b><br><span style="font-size:11px;color:var(--tx3)">${sub}</span></span>
-      <span style="color:var(--tx3)">›</span>
-    </button>`;
+    <button type="button" class="fc-rij" onclick="${onclick}"><span class="fc-s">${PLCheck.ic(icon)}</span><span>${titel}<small>${sub}</small></span>${PLCheck.ic('verder')}</button>`;
   const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const eigen=_demoEigenAutos();
   window._demoEigen=eigen;
   const eigenKaarten=eigen.map((c,i)=>c.bron==='garage'
-    ? knop(`startDemoEigen(${i})`, c.icon, esc(c.naam||[c.merk,c.model].filter(Boolean).join(' ')||'Mijn voertuig'), esc([c.merk,c.model,c.year,c.brandstof].filter(Boolean).join(' · ')||'uit Mijn voertuigen'))
-    : knop(`startDemoEigen(${i})`, '🚗', 'Mijn auto — '+esc(c.kenteken), 'Merk, model en brandstof uit het RDW')).join('');
-  const cards=DEMO_CARS.map((c,i)=>knop(`startDemoCar(${i})`, c.icon, `${c.merk} ${c.model} ${c.year}`, `${c.motortype} · ${c.brandstof} · ${c.storing?'met storing 🔧':'gezond ✅'}`)).join('');
-  const kop=t=>`<div style="font-size:11px;font-weight:800;color:var(--tx2);margin:4px 0 6px">${t}</div>`;
-  m.innerHTML=`<div style="background:var(--sur);width:100%;max-width:560px;max-height:90vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column">
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--bd)">
-      <b style="font-size:14px">▷ Simuleer verbinding</b>
-      <button onclick="document.getElementById('demoCarModal').style.display='none'" style="width:30px;height:30px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);cursor:pointer">✕</button>
-    </div>
-    <div style="overflow-y:auto;padding:14px 16px calc(14px + var(--pl-sab))">
-      <div style="font-size:12px;color:var(--tx2);line-height:1.5;margin-bottom:12px;padding:9px 11px;border-radius:10px;background:var(--pus,rgba(123,97,255,.1));border:1px solid var(--pu,#7b61ff)">
-        🧪 Alles werkt zoals met een adapter: live meters, foutcodes, rit en rapport. <b>Er wordt niets bewaard</b> — geen rapport, geen rit, geen instelling. Je eigen voertuigen, rapporten en ritten kun je intussen gewoon bekijken.
-      </div>
-      ${eigen.length?kop('Jouw auto')+eigenKaarten:''}
-      ${kop('Of een voorbeeldauto')}
-      ${cards}
-      <div style="border-top:1px solid var(--bd);margin:12px 0 10px"></div>
-      ${kop('Of een ander kenteken (RDW)')}
-      <div style="display:flex;gap:8px">
-        <input id="demoKentInput" placeholder="bv. KF660K" maxlength="8" style="flex:1;box-sizing:border-box;background:var(--sur2);border:1px solid var(--bd);border-radius:9px;color:var(--tx);font-family:var(--f);font-size:14px;padding:10px 12px;text-transform:uppercase">
-        <button onclick="startDemoKenteken()" style="padding:10px 16px;border-radius:9px;border:none;background:var(--bl);color:#fff;font-family:var(--f);font-size:13px;font-weight:800;cursor:pointer">Start</button>
-      </div>
-      ${window.PLZonder?`<button onclick="document.getElementById('demoCarModal').style.display='none';PLZonder.verder()" style="margin-top:14px;width:100%;padding:10px;border-radius:10px;border:1px dashed var(--bd);background:none;color:var(--tx2);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer">Liever niets simuleren? Kenteken-check, foutcodes en je gegevens zonder adapter →</button>`:''}
-    </div>
-  </div>`;
+    ? knop(`startDemoEigen(${i})`, 'auto', esc(c.naam||[c.merk,c.model].filter(Boolean).join(' ')||'Mijn voertuig'), esc([c.merk,c.model,c.year,c.brandstof].filter(Boolean).join(' · ')||'uit Mijn voertuigen'))
+    : knop(`startDemoEigen(${i})`, 'auto', 'Mijn auto — '+esc(c.kenteken), 'Merk, model en brandstof uit het RDW')).join('');
+  const cards=DEMO_CARS.map((c,i)=>knop(`startDemoCar(${i})`, c.storing?'sleutel':'auto', `${c.merk} ${c.model} ${c.year}`, `${c.motortype} · ${c.brandstof} · ${c.storing?'met storing':'gezond'}`)).join('');
+  const groep=(t,h)=>`<div class="fc-blok"><h3 class="fc-bh">${t}</h3>${h}</div>`;
+  const dicht="document.getElementById('demoCarModal').style.display='none'";
+  m.innerHTML=PLCheck.pagina(PLCheck.kop({ ic:'start', titel:'Simuleer verbinding', sluit:dicht })+`
+    <div class="fc-uitleg">Alles werkt zoals met een adapter: live meters, foutcodes, rit en rapport. <b>Er wordt niets bewaard</b> — geen rapport, geen rit, geen instelling. Je eigen voertuigen, rapporten en ritten kun je intussen gewoon bekijken.</div>
+    ${eigen.length?groep('Jouw auto',eigenKaarten):''}
+    ${groep('Of een voorbeeldauto',cards)}
+    ${groep('Of een ander kenteken (RDW)',PLCheck.veld('Kenteken','<input id="demoKentInput" class="kl-hoofdletters" placeholder="bv. KF660K" maxlength="8">')+'<div class="fc-knoppen"><button type="button" class="fc-k" onclick="startDemoKenteken()">Start</button></div>')}
+    ${window.PLZonder?`<button type="button" class="fc-k" onclick="${dicht};PLZonder.verder()">Liever niets simuleren? Kenteken-check, foutcodes en je gegevens zonder adapter</button>`:''}`);
   m.style.display='flex';
 }
 function startDemoEigen(i){

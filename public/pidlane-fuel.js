@@ -108,10 +108,9 @@ function aiBusyBegin(){
   if(!bar){
     bar=document.createElement('div');
     bar.id='aiBusyBar';
-    bar.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:9700;display:flex;align-items:center;gap:11px;padding:10px 14px calc(10px + var(--pl-sab));background:linear-gradient(135deg,#161b2b,#0c111c);border-top:1px solid rgba(167,139,250,.45);color:#cbd5e1;font-family:var(--f);font-size:13px;box-shadow:0 -4px 20px rgba(0,0,0,.4)';
-    bar.innerHTML='<div class="spin" style="flex-shrink:0"></div>'
-      +'<div style="flex:1;min-width:0"><b style="color:#a78bfa">AI analyseert…</b> <span id="aiBusyTime" style="color:var(--tx3)"></span>'
-      +'<div style="font-size:12px;color:var(--tx3);line-height:1.4">Even geduld — dit proces loopt door, ook terwijl je live-data of logs bekijkt.</div></div>';
+    bar.className='g-bezigbalk';
+    bar.innerHTML='<i class="g-draai" aria-hidden="true"></i><div><b>AI analyseert… <span id="aiBusyTime"></span></b>'
+      +'<small>Even geduld — dit proces loopt door, ook terwijl je live-data of logs bekijkt.</small></div>';
     document.body.appendChild(bar);
   }
   bar.style.display='flex';
@@ -313,11 +312,11 @@ function applyConfigToUI(){
     if(show){
       if(!b){
         b=document.createElement('div'); b.id='cfgBanner';
-        b.style.cssText='position:relative;z-index:9560;margin:0 12px 10px;padding:9px 12px;border-radius:10px;background:rgba(242,130,12,.12);border:1px solid rgba(242,130,12,.5);color:#ffd0a0;font-size:12.5px;font-weight:600;line-height:1.4';
+        b.className='g-omroep';
         const host=document.getElementById('wmDoors');
         if(host&&host.parentNode) host.parentNode.insertBefore(b,host);
       }
-      b.textContent='📢 '+c.banner_text;
+      b.textContent=c.banner_text;
       b.style.display='';
     } else if(b){ b.style.display='none'; }
   }catch(e){ console.warn('Configbanner niet getekend', e); }

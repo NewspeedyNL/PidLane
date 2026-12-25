@@ -211,13 +211,13 @@ function pluginStatus(){
 }
 function showNeedsUpdate(){
   const p=pluginStatus();
-  showOptResult('💾 Opslaan vereist een app-update',
+  showOptResult('Opslaan vereist een app-update',
     'Het Android-systeem laat web-apps geen bestanden opslaan zonder native hulp. '+
     'Een nieuwe APK-build (met Filesystem- en Share-plugins) lost dit definitief op.<br><br>'+
     `<span style="font-family:var(--m);font-size:12px;color:var(--tx3)">Status in deze app:<br>`+
     `Filesystem-plugin: ${p.fs?'✅ aanwezig':'❌ ontbreekt'}<br>`+
     `Share-plugin: ${p.sh?'✅ aanwezig':'❌ ontbreekt'}</span><br>`+
-    '<span style="color:var(--tx3);font-size:12px">Tot die tijd: maak een screenshot van het rapport.</span>');
+    '<span class="fc-uitleg">Tot die tijd: maak een screenshot van het rapport.</span>');
 }
 
 // ── AI VERBINDINGSOPTIMALISATIE ─────────────────────────────────
@@ -295,13 +295,13 @@ Als de verbinding al goed loopt (responstijden onder ~150ms, weinig fouten): {"o
       plan=JSON.parse(raw.slice(i0,i1+1));
     }catch(e){
       log('AI gaf geen geldig antwoord — geen wijzigingen','warn');
-      showOptResult('🤖 Optimalisatie','De AI gaf geen bruikbaar antwoord terug. Er is niets gewijzigd aan de verbinding. Probeer het later opnieuw.');
+      showOptResult('Optimalisatie','De AI gaf geen bruikbaar antwoord terug. Er is niets gewijzigd aan de verbinding. Probeer het later opnieuw.');
       return;
     }
 
     if(!plan.optimize){
       log(`🤖 AI: geen optimalisatie nodig — ${plan.reason||'verbinding loopt goed'} (${before}ms gem.)`,'ok');
-      showOptResult('✓ Verbinding is al optimaal',`${plan.reason||'De verbinding loopt goed.'}<br><br>Gemeten responstijd: <b>${before} ms</b> gemiddeld.`);
+      showOptResult('Verbinding is al optimaal',`${plan.reason||'De verbinding loopt goed.'}<br><br>Gemeten responstijd: <b>${before} ms</b> gemiddeld.`);
       return;
     }
 
@@ -309,7 +309,7 @@ Als de verbinding al goed loopt (responstijden onder ~150ms, weinig fouten): {"o
     const cmds=(plan.commands||[]).map(c=>String(c.cmd||'').toUpperCase().replace(/\s/g,'')).filter(c=>SAFE_AT.test(c)).slice(0,4);
     if(!cmds.length){
       log('AI stelde geen toegestane commando\'s voor — geen wijzigingen','warn');
-      showOptResult('🤖 Optimalisatie',`De AI adviseerde wijzigingen die buiten de veilige instellingen vallen — die zijn geweigerd. Er is niets aangepast.<br><br><span style="color:var(--tx3);font-size:12px">${plan.reason||''}</span>`);
+      showOptResult('Optimalisatie',`De AI adviseerde wijzigingen die buiten de veilige instellingen vallen — die zijn geweigerd. Er is niets aangepast.<br><br><span class="fc-uitleg">${plan.reason||''}</span>`);
       return;
     }
 
@@ -322,17 +322,17 @@ Als de verbinding al goed loopt (responstijden onder ~150ms, weinig fouten): {"o
     if(after===null||after>before*1.15){
       log(`Resultaat slechter (${before}→${after??'?'}ms) — instellingen teruggedraaid`,'warn');
       for(const c of plElmBaseline()) await sendCmd(c,1500);
-      showOptResult('↩️ Teruggedraaid',`De aanpassingen maakten de verbinding niet sneller (${before} → ${after??'?'} ms), dus alles is teruggezet naar de standaardinstellingen.<br><br><span style="color:var(--tx3);font-size:12px">Geprobeerd: ${cmds.join(', ')}</span>`);
+      showOptResult('Teruggedraaid',`De aanpassingen maakten de verbinding niet sneller (${before} → ${after??'?'} ms), dus alles is teruggezet naar de standaardinstellingen.<br><br><span class="fc-uitleg">Geprobeerd: ${cmds.join(', ')}</span>`);
       logUsage('connectie_kpi', `protocol=${selectedNetwork?.name||'?'} voor=${before}ms na=${after??'?'}ms toegepast=nee(rollback)`);
     } else {
       const pct=Math.round((1-after/before)*100);
       log(`✅ Optimalisatie geslaagd: ${before}ms → ${after}ms (${pct>0?pct+'% sneller':'gelijk'})`,'ok');
-      showOptResult(pct>2?`⚡ Verbinding ${pct}% sneller`:'✓ Instellingen bijgewerkt',`<b>${plan.reason}</b><br><br>Responstijd: ${before} ms → <b style="color:var(--gn)">${after} ms</b><br><br><span style="color:var(--tx3);font-size:12px">Toegepast: ${cmds.join(', ')}</span>`);
+      showOptResult(pct>2?`Verbinding ${pct}% sneller`:'Instellingen bijgewerkt',`<b>${plan.reason}</b><br><br>Responstijd: ${before} ms → <b class="fc-ok">${after} ms</b><br><br><span class="fc-uitleg">Toegepast: ${cmds.join(', ')}</span>`);
       logUsage('connectie_kpi', `protocol=${selectedNetwork?.name||'?'} voor=${before}ms na=${after}ms verbetering=${pct}% toegepast=ja`);
     }
   }catch(e){
     log('Optimalisatie fout: '+e.message+' — baseline hersteld','err');
-    showOptResult('⚠ Optimalisatie mislukt',`${e.message}<br><br>De standaardinstellingen zijn voor de zekerheid hersteld.`);
+    showOptResult('Optimalisatie mislukt',`${e.message}<br><br>De standaardinstellingen zijn voor de zekerheid hersteld.`);
     try{ for(const c of plElmBaseline()) await sendCmd(c,1500); }catch(_){ log('Herstel naar de standaardinstellingen mislukt: '+(_.message||_)+' — de adapter staat mogelijk nog op de geprobeerde instellingen, verbreek en verbind opnieuw','err'); }
   }finally{
     if(btn){btn.textContent=orig; btn.disabled=false;}
@@ -344,13 +344,10 @@ function showOptResult(title,html){
   let m=document.getElementById('optResultModal');
   if(!m){
     m=document.createElement('div'); m.id='optResultModal';
-    m.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:24px';
-    m.innerHTML=`<div style="background:var(--sur);border:1px solid var(--bd);border-radius:14px;padding:20px;max-width:320px;width:100%">
-      <div id="optResTitle" style="font-weight:800;font-size:15px;margin-bottom:10px"></div>
-      <div id="optResBody" style="font-size:14px;color:var(--tx2);line-height:1.55"></div>
-      <button onclick="document.getElementById('optResultModal').style.display='none'" style="margin-top:16px;width:100%;padding:10px;border-radius:9px;border:none;background:var(--bl);color:#fff;font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer">Sluiten</button>
-    </div>`;
-    m.addEventListener('click',e=>{if(e.target===m)m.style.display='none';});
+    PLCheck.ov(m).classList.add('plc-boven');
+    m.innerHTML=PLCheck.pagina(PLCheck.kop({ ic:'zender', titel:' ', sluit:"document.getElementById('optResultModal').style.display='none'" })+
+      '<div class="fc-blok"><div id="optResBody"></div></div><button type="button" class="fc-k hoofd" onclick="document.getElementById(\'optResultModal\').style.display=\'none\'">Sluiten</button>');
+    m.querySelector('.cv-t').id='optResTitle';
     document.body.appendChild(m);
   }
   document.getElementById('optResTitle').innerHTML=title;

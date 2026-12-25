@@ -56,6 +56,8 @@ function bouwOmgeving() {
 // zelf onderaan doet — dezelfde weg als in de browser.
 const bron = fs.readFileSync(path.join(__dirname, 'pidlane-export.js'), 'utf8');
 bouwOmgeving();
+eval(fs.readFileSync(path.join(__dirname, 'pidlane-checkopmaak.js'), 'utf8'));
+global.PLCheck = global.window.PLCheck;
 eval(bron);
 const plOpslaan = global.window.plOpslaan;
 

@@ -780,7 +780,7 @@ async function keurVel(app, v, waar, sluit) {
     const voor = await app.ev(`${METER}('demoCarModal')`);
     await app.ev(`(function(){
       const s = document.getElementById('demoCarModal').firstElementChild;
-      s.children[1].style.paddingBottom = '14px';
+      s.style.paddingBottom = '14px';
       return true;
     })()`);
     const na = await app.ev(`${METER}('demoCarModal')`);

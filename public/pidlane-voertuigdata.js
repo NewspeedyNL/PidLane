@@ -330,10 +330,8 @@ function plVoertuigWaarschuwingen(){
   const lijst = (window._plVoertuigLet || []);
   if(!lijst.length) return '';
   const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
-  return '<div style="background:rgba(247,127,0,.10);border:1px solid var(--or);border-radius:10px;padding:10px 12px;margin-bottom:12px">' +
-    '<div style="font:800 11px var(--f);color:var(--or);margin-bottom:5px">AANDACHTSPUNTEN</div>' +
-    lijst.map(x => '<div style="font:400 12px var(--f);color:var(--tx2);margin-bottom:3px">• ' + esc(x.tekst) + '</div>').join('') +
-    '</div>';
+  return '<div class="fc-blok" data-s="oranje"><h3 class="fc-bh"><span class="fc-s">' + PLCheck.ic('lampje') + '</span>Aandachtspunten</h3>' +
+    lijst.map(x => '<div class="fc-uitleg">' + esc(x.tekst) + '</div>').join('') + '</div>';
 }
 
 // De dot van de voertuigchip: rood = geen auto, oranje = dossier onvolledig
@@ -363,13 +361,11 @@ function openVehicleOverview(){
   let m=document.getElementById('vehOverview');
   if(!m){
     m=document.createElement('div'); m.id='vehOverview';
-    m.style.cssText='position:fixed;inset:0;z-index:9700;background:rgba(10,14,23,.65);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center';
-    m.addEventListener('click',e=>{ if(e.target===m) m.style.display='none'; });
+    PLCheck.ov(m).classList.add('plc-boven');
     document.body.appendChild(m);
   }
   const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-  const inp=(id,val,ph)=>`<input id="${id}" value="${esc(val)}" placeholder="${ph||''}" style="width:100%;box-sizing:border-box;background:var(--sur2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:var(--f);font-size:13px;padding:8px 10px">`;
-  const row=(lbl,html)=>`<div style="margin-bottom:9px"><div style="font-size:11px;font-weight:700;color:var(--tx3);margin-bottom:3px">${lbl}</div>${html}</div>`;
+  const veld=(lbl,id,val,ph)=>PLCheck.veld(lbl,`<input id="${id}" value="${esc(val)}" placeholder="${ph||''}">`);
   /* VOOR EEN KLANT GEEN TWEEDE FORMULIER (27-09-2026). Merk, model, km-stand,
      onderhoud en bijzonderheden stonden hier én in Mijn voertuigen → Profiel:
      twee plekken om hetzelfde in te vullen. Met een gekoppeld voertuig toont
@@ -378,14 +374,13 @@ function openVehicleOverview(){
   function _uvInfo(g){
     const a=(window.PLGarage&&PLGarage.actief)?PLGarage.actief():null;
     const w=a||{};
-    const r=(l,x)=>x==null||x===''?'':`<div style="display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--bd);font-size:13px"><span style="flex:1;color:var(--tx3)">${l}</span><b style="text-align:right">${esc(x)}</b></div>`;
+    const r=(l,x)=>x==null||x===''?'':`<div class="fc-rij plc-los"><span>${l}</span><span class="vo-w">${esc(x)}</span></div>`;
     const km=w.kmstand!=null?Number(w.kmstand).toLocaleString('nl')+' km':'';
-    return `<div style="background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.35);border-radius:10px;padding:10px 12px;margin-bottom:12px">
-      <div style="font-size:12px;font-weight:800;margin-bottom:4px">🔗 ${esc(g.naam)} — uit Mijn voertuigen</div>
+    return `<div class="fc-blok"><h3 class="fc-bh">${esc(g.naam)} — uit Mijn voertuigen</h3>
       ${r('Kenteken',w.kenteken)}${r('Merk en model',[w.merk,w.model].filter(Boolean).join(' '))}${r('Bouwjaar',w.bouwjaar)}
       ${r('Brandstof',w.brandstof)}${r('Motor',w.motor)}${r('Handbak of automaat',w.transmissie)}
       ${r('Kilometerstand',km)}${r('APK tot',w.apk_tot)}${r('Laatste onderhoud',w.onderhoud_laatst)}${r('Distributie',w.distributie)}${r('Notities',w.notities)}
-      <div style="font-size:11px;color:var(--tx3);margin-top:6px">Aanpassen doe je op één plek: de knop onderaan opent het profiel.</div></div>`;
+      <div class="fc-uitleg">Aanpassen doe je op één plek: de knop onderaan opent het profiel.</div></div>`;
   }
   // Tonen uit Mijn voertuigen zodra er een actief voertuig is, ook in de demo
   // of zonder akkoord; bewaren gaat daar dan via het profiel.
@@ -393,38 +388,27 @@ function openVehicleOverview(){
   const pct=dossierPct(gd);
   const kern=k=>(gd&&gd[k])||v[k]||'';
   const koppeling=gd
-    ? `<div style="background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.45);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--tx2)">🔗 Gekoppeld aan <b>${esc(gd.naam)}</b> in Mijn voertuigen. Wat je hier bewaart, staat daar ook. <a href="#" onclick="event.preventDefault();document.getElementById('vehOverview').style.display='none';PLGarage.open('${esc(gd.id)}')" style="color:var(--bl);font-weight:700">Volledig profiel →</a></div>`
+    ? `<div class="fc-uitleg kl-noot">Gekoppeld aan <b>${esc(gd.naam)}</b> in Mijn voertuigen. Wat je hier bewaart, staat daar ook. <a href="#" onclick="event.preventDefault();document.getElementById('vehOverview').style.display='none';PLGarage.open('${esc(gd.id)}')">Volledig profiel →</a></div>`
     : '';
-  m.innerHTML=`<div style="background:var(--sur);width:100%;max-width:560px;max-height:92vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column">
-    <div style="display:flex;align-items:center;gap:10px;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--bd)">
-      <b style="font-size:14px">🚗 Voertuigoverzicht</b>
-      <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:5px;background:${pct>=80?'rgba(0,168,107,.15)':'rgba(247,127,0,.15)'};color:${pct>=80?'var(--gn)':'var(--or)'}">📋 ${pct}% compleet</span>
-      <button onclick="document.getElementById('vehOverview').style.display='none'" style="width:30px;height:30px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);cursor:pointer">✕</button>
-    </div>
-    <div style="overflow-y:auto;padding:14px 16px">
-      <div style="font-size:11px;color:var(--tx3);margin-bottom:10px">Alle data die de app nu kent (RDW + VIN + eerdere invoer). Pas aan of vul aan — <b>jouw invoer is leidend</b> en weegt mee in elke AI-analyse.</div>
-      ${gd?'':koppeling}${plVoertuigWaarschuwingen()}
-      ${gd?_uvInfo(gd):`<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">
-        ${row('Merk',inp('uvMerk',kern('merk')))}${row('Model',inp('uvModel',kern('model')))}
-        ${row('Bouwjaar',inp('uvYear',kern('year')))}${row('Brandstof',inp('uvBrand',kern('brandstof'),'benzine / diesel / hybride / elektrisch'))}
-      </div>`}
-      ${row('VIN (uitgelezen)',`<div style="font-family:monospace;font-size:12px;color:var(--tx2);word-break:break-all">${esc(v.vin)||'—'}</div>`)}
-      <div style="border-top:1px solid var(--bd);margin:6px 0 12px"></div>
-      <div id="sitBlok"></div>
-      ${gd?'':`<div style="border-top:1px solid var(--bd);margin:12px 0"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">
-        ${row('KM-stand (teller)',inp('uvKm',userVehicleData.km,'bv. 142500'))}
-        ${row('Laatste onderhoudsbeurt',inp('uvBeurt',userVehicleData.beurt,'bv. 03-2026 / 135.000 km'))}
-      </div>
-      ${row('Distributieriem/-ketting',inp('uvDistr',userVehicleData.distributie,'bv. vervangen bij 120.000 km / n.v.t.'))}
-      ${row('Bijzonderheden',`<textarea id="uvBijz" rows="2" style="width:100%;box-sizing:border-box;background:var(--sur2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:var(--f);font-size:13px;padding:8px 10px;resize:vertical" placeholder="bv. schade linksvoor, nieuwe accu 2025">${esc(userVehicleData.bijz)}</textarea>`)}`}
-    </div>
-    <div style="display:flex;gap:8px;padding:12px 16px calc(12px + var(--pl-sab));border-top:1px solid var(--bd)">
-      <button onclick="document.getElementById('vehOverview').style.display='none'" style="flex:1;padding:11px;border-radius:9px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-family:var(--f);font-size:13px;font-weight:700;cursor:pointer">Sluiten</button>
-      ${gd?`<button onclick="document.getElementById('vehOverview').style.display='none';PLGarage.open('${esc(gd.id)}');PLGarage._bewerk('${esc(gd.id)}')" style="flex:2;padding:11px;border-radius:9px;border:none;background:var(--bl);color:#fff;font-family:var(--f);font-size:13px;font-weight:800;cursor:pointer">✏️ Profiel aanpassen</button>`
-        :`<button onclick="saveVehicleOverview()" style="flex:2;padding:11px;border-radius:9px;border:none;background:var(--bl);color:#fff;font-family:var(--f);font-size:13px;font-weight:800;cursor:pointer">💾 Opslaan</button>`}
-    </div>
-  </div>`;
+  const dicht="document.getElementById('vehOverview').style.display='none'";
+  m.innerHTML=PLCheck.pagina(PLCheck.kop({ getal:pct+'%', eenheid:'compleet', soort:pct>=80?'groen':'oranje', deel:pct, titel:'Voertuigoverzicht', sluit:dicht })+`
+    <div class="fc-uitleg">Alle data die de app nu kent (RDW + VIN + eerdere invoer). Pas aan of vul aan — <b>jouw invoer is leidend</b> en weegt mee in elke AI-analyse.</div>
+    ${gd?'':koppeling}${plVoertuigWaarschuwingen()}
+    ${gd?_uvInfo(gd):`<div class="fc-blok vo-velden">
+      ${veld('Merk','uvMerk',kern('merk'))}${veld('Model','uvModel',kern('model'))}
+      ${veld('Bouwjaar','uvYear',kern('year'))}${veld('Brandstof','uvBrand',kern('brandstof'),'benzine / diesel / hybride / elektrisch')}
+    </div>`}
+    <div class="fc-blok"><h3 class="fc-bh">VIN (uitgelezen)</h3><div class="fc-uitleg vo-vin">${esc(v.vin)||'—'}</div></div>
+    <div id="sitBlok" class="fc-blok"></div>
+    ${gd?'':`<div class="fc-blok vo-velden">
+      ${veld('KM-stand (teller)','uvKm',userVehicleData.km,'bv. 142500')}
+      ${veld('Laatste onderhoudsbeurt','uvBeurt',userVehicleData.beurt,'bv. 03-2026 / 135.000 km')}
+      ${veld('Distributieriem/-ketting','uvDistr',userVehicleData.distributie,'bv. vervangen bij 120.000 km / n.v.t.')}
+      <label class="fc-uitleg" for="uvBijz">Bijzonderheden</label>
+      <textarea id="uvBijz" class="diag-ta" rows="2" placeholder="bv. schade linksvoor, nieuwe accu 2025">${esc(userVehicleData.bijz)}</textarea></div>`}
+    ${gd?`<button type="button" class="fc-k hoofd" onclick="${dicht};PLGarage.open('${esc(gd.id)}');PLGarage._bewerk('${esc(gd.id)}')">Profiel aanpassen</button>`
+      :`<button type="button" class="fc-k hoofd" onclick="saveVehicleOverview()">Opslaan</button>`}
+    <button type="button" class="fc-k" onclick="${dicht}">Sluiten</button>`);
   m.style.display='flex';
   try{ renderSituatie('sitBlok'); }catch(e){ console.warn('renderSituatie mislukt:', e); }
 }
@@ -589,28 +573,15 @@ function _vraagKenteken(){
 
     const ov = document.createElement('div');
     ov.id = 'brandstofPoortOv';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:10025;background:rgba(8,11,17,.975);' +
-      'display:flex;align-items:center;justify-content:center;padding:16px';
-    ov.innerHTML =
-      '<div style="width:100%;max-width:400px;background:var(--sur,#131926);border:1px solid var(--bd,#28324a);' +
-        'border-radius:14px;padding:18px">' +
-        '<div style="font-size:16px;font-weight:800;color:var(--tx,#eef2fa);margin-bottom:4px">' +
-          'Benzine of diesel?</div>' +
-        '<div style="font-size:12px;color:var(--tx2,#9aa6bd);line-height:1.55;margin-bottom:12px">' +
-          'Deze auto geeft zijn brandstoftype niet prijs, en de VIN-database kent hem niet. ' +
-          'Met het kenteken haalt PidLane het bij de RDW op.<br><br>' +
-          'Zonder deze gegevens worden er sensoren getoond die deze auto niet heeft — ' +
-          'roetfilter op een benzinemotor, of lambdatrims op een diesel.</div>' +
-        '<input id="bpKent" placeholder="Kenteken" maxlength="8" autocomplete="off" ' +
-          'style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:9px;' +
-          'border:1px solid var(--bd,#28324a);background:var(--sur2,#1b2333);color:var(--tx,#eef2fa);' +
-          'font:600 15px var(--f);text-transform:uppercase;letter-spacing:.06em;text-align:center">' +
-        '<button id="bpOk" style="width:100%;margin-top:10px;background:var(--bl);color:#fff;border:0;' +
-          'border-radius:9px;padding:12px;font:700 14px var(--f);cursor:pointer">Opzoeken bij de RDW</button>' +
-        '<button id="bpSkip" style="width:100%;margin-top:7px;background:var(--sur2,#1b2333);' +
-          'color:var(--tx2,#9aa6bd);border:1px solid var(--bd,#28324a);border-radius:9px;padding:11px;' +
-          'font:600 13px var(--f);cursor:pointer">Overslaan — geen Nederlands kenteken</button>' +
-      '</div>';
+    PLCheck.ov(ov);
+    ov.style.cssText = 'display:flex;z-index:10025';
+    ov.innerHTML = PLCheck.pagina(PLCheck.kop({ ic: 'brandstof', titel: 'Benzine of diesel?',
+        tekst: 'Deze auto geeft zijn brandstoftype niet prijs, en de VIN-database kent hem niet. Met het kenteken haalt PidLane het bij de RDW op.' }) +
+      '<div class="fc-blok"><div class="fc-uitleg">Zonder deze gegevens worden er sensoren getoond die deze auto niet heeft — ' +
+        'roetfilter op een benzinemotor, of lambdatrims op een diesel.</div>' +
+        PLCheck.veld('Kenteken', '<input id="bpKent" class="kl-hoofdletters" maxlength="8" autocomplete="off">') + '</div>' +
+      '<button type="button" class="fc-k hoofd" id="bpOk">Opzoeken bij de RDW</button>' +
+      '<button type="button" class="fc-k" id="bpSkip">Overslaan — geen Nederlands kenteken</button>');
     document.body.appendChild(ov);
 
     const veld = ov.querySelector('#bpKent');
@@ -619,7 +590,7 @@ function _vraagKenteken(){
     };
     ov.querySelector('#bpOk').onclick = function(){
       const k = lees();
-      if(k.length < 4){ veld.style.borderColor = 'var(--rd,#ff5a5a)'; return; }
+      if(k.length < 4){ veld.closest('.kl-veld').classList.add('fout'); veld.focus(); return; }
       sluit(k);
     };
     ov.querySelector('#bpSkip').onclick = function(){ sluit(''); };
