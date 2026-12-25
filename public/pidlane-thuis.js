@@ -254,10 +254,8 @@
 
   // De opmaak staat in pidlane-stijl.css (stijl Glas, 25-12-2026). Hier geen kleuren: test-stijl.js keurt ze af.
   function ic(naam) { return window.plIcoon ? plIcoon(naam) : ''; }
-  var LAND = '<svg class="th-land" id="plThuisLand" viewBox="0 0 390 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="thLucht" x1="0" y1="0" x2="0" y2="1"><stop class="l1" offset="0"/><stop class="l2" offset=".6"/><stop class="l3" offset="1"/></linearGradient></defs>' +
-    '<rect width="390" height="182" fill="url(#thLucht)"/><circle class="zon" cx="292" cy="150" r="17"/><circle class="zon" cx="292" cy="150" r="44" opacity=".22"/>' +
-    '<path class="b1" d="M0 158L48 126L92 150L150 108L206 152L258 134L318 158L390 122V200H0z"/><path class="b2" d="M0 176Q70 152 150 170T300 168T390 160V330H0z"/>' +
-    '<path class="weg" d="M172 172H214L420 330H-40z"/><path class="str" d="M191 174h4l3 22h-10zM187 206h13l5 34h-23zM180 254h27l10 76h-47zM172 172L-40 330h16L175 172zM214 172L420 330h-16L211 172z"/></svg>';
+  // Het landschap staat één keer in index.html (#gLand), voor de intro, het inloggen en Home.
+  var LAND = '<svg class="th-land g-land" id="plThuisLand" viewBox="0 0 390 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#gLand"/></svg>';
   // Zonder foto een getekende auto, van achteren: hij rijdt de weg op.
   var WAGEN = '<svg class="th-wagen" id="plThuisWagen" viewBox="0 0 200 142" aria-hidden="true"><ellipse class="w" cx="100" cy="132" rx="92" ry="9" opacity=".45"/><rect class="w" x="22" y="98" width="30" height="36" rx="7"/><rect class="w" x="148" y="98" width="30" height="36" rx="7"/>' +
     '<path class="k2" d="M48 12Q100 2 152 12Q162 34 170 54H30Q38 34 48 12z"/><path class="r" d="M55 19Q100 11 145 19Q152 34 158 50H42Q48 34 55 19z"/><path class="rg" d="M60 22Q82 17 104 17L84 48H48Q53 34 60 22z" opacity=".35"/>' +
