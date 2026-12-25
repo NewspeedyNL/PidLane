@@ -111,6 +111,7 @@ function vindChromium() {
 
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
                '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png',
+               '.woff2':'font/woff2',
                '.webmanifest':'application/manifest+json' };
 
 // Extern verkeer gaat er in een proef NIET uit. Twee redenen, en de tweede
@@ -120,6 +121,26 @@ const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
 const GEBLOKKEERD = ['*fonts.googleapis.com*', '*fonts.gstatic.com*',
                      '*workers.dev*', '*anthropic.com*', '*airtable.com*',
                      '*google-analytics.com*'];
+
+/* ── DE LETTERS ─────────────────────────────────────────────────────
+   Google Fonts blijft dicht, maar de letters zelf komen uit letters/ (26-12-2026).
+   Zonder dat viel elke machine terug op zijn eigen systeemletter: hier smal,
+   op de runner van GitHub breed. Een kop paste dan hier wel en daar niet, en
+   geen van beide was wat de telefoon toont. */
+const LETTERS = [
+  ['Figtree', '300 700', 'figtree.woff2'],
+  ['DM Sans', '300 700', 'dmsans.woff2'],
+  ['DM Mono', '400', 'dmmono-400.woff2'],
+  ['DM Mono', '500', 'dmmono-500.woff2']
+];
+const LETTERPAD = '/__letters/';
+function lettersCode() {
+  return `(function(){ window._plLetters = Promise.all(${JSON.stringify(LETTERS)}.map(function(l){
+    var f = new FontFace(l[0], 'url(' + location.origin + '${LETTERPAD}' + l[2] + ')', { weight: l[1] });
+    document.fonts.add(f);
+    return f.load().then(function(){ return ''; }, function(e){ return l[2] + ': ' + e.message; });
+  })).then(function(u){ return u.filter(Boolean).join(', '); }); })();`;
+}
 
 /* ── DE NEP-ADAPTER ────────────────────────────────────────────────
    Vervangt _sendBTOnce(): het laagste punt in pidlane-bt.js waar één
@@ -176,8 +197,9 @@ async function startApp(opties) {
   const srv = http.createServer((rq, rs) => {
     let p = decodeURIComponent(rq.url.split('?')[0]);
     if (p === '/') p = pagina;
-    verzoeken.push(p);
-    fs.readFile(path.join(root, p), (err, data) => {
+    const letter = p.startsWith(LETTERPAD);
+    if (!letter) verzoeken.push(p);
+    fs.readFile(letter ? path.join(__dirname, 'letters', path.basename(p)) : path.join(root, p), (err, data) => {
       if (err) { gemist.push(p); rs.writeHead(404); rs.end('niet gevonden'); return; }
       rs.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' });
       rs.end(data);
@@ -325,6 +347,7 @@ async function startApp(opties) {
             { width: o.breedte || 412, height: o.hoogte || 915,
               deviceScaleFactor: 2, mobile: true });
   await cmd('Network.setBlockedURLs', { urls: GEBLOKKEERD });
+  await cmd('Page.addScriptToEvaluateOnNewDocument', { source: lettersCode() });
   // o.vooraf: een script dat vóór de eerste module draait (08-11-2026, #691).
   // bproef-rust.js telt er élke setInterval van de boot mee, ook de timers
   // die een module bij het laden zet en die een ev() achteraf niet meer ziet.
@@ -352,6 +375,11 @@ async function startApp(opties) {
         ((d.exception && d.exception.description) || d.text || 'onbekend').split('\n')[0]);
     }
     return res.result ? res.result.value : undefined;
+  }
+  const letterfout = await ev('window._plLetters');
+  if (letterfout !== '') {
+    ch.kill(); srv.close();
+    throw new Error('De letters uit letters/ laden niet (' + letterfout + '): dan meet elke machine iets anders.');
   }
 
   // De testrun laadt sinds 15-11-2026 pas bij

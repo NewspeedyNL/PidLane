@@ -485,6 +485,9 @@ MUTATIES=(
 "automerge-besluit.js@@  if (f.testsGroen !== true) {@@  if (false) {@@test-automerge.js@@via de labelroute wordt er samengevoegd zonder dat de testgate groen staat"
 "kort-besluit.js@@  const zwaar = lijst.filter(b => ZWAAR.some(r => r.test(b)));@@  const zwaar = [];@@test-kort.js@@een PR die de workflow of worker.js raakt draait toch kort"
 "kort-besluit.js@@  if (!lijst.length) return { kort: false,@@  if (false) return { kort: false,@@test-kort.js@@zonder bestandenlijst (API-fout) draait hij kort in plaats van vol"
+"kort-besluit.js@@    if (b.kort) return { sinds: groen,@@    if (true) return { sinds: groen,@@test-kort.js@@een reparatie die worker.js of de workflow raakt slaat de volle tegenproef over"
+"kort-besluit.js@@    const b = besluit([LABEL_KORT], sindsGroen);@@    const b = besluit(labels, sindsGroen);@@test-kort.js@@een reparatieronde draait zonder label weer de hele tabel"
+".github/workflows/tests.yml@@        deel: [1, 2, 3, 4]@@        deel: [1, 2, 3]@@test-testgate.js@@een kwart van de browserproeven draait nooit, en alles staat groen"
 "kort-besluit.js@@  if (!heeftLabel(labels, LABEL_KORT)) return@@  if (false) return@@test-kort.js@@elke PR draait kort, ook zonder label"
 "kort-besluit.js@@  /^public\/index\.html$/,    // bedrading@@  /^public\/index\.htm$/,    // bedrading@@test-kort.js@@een wijziging aan index.html draait kort"
 ".github/workflows/automerge.yml@@        with:\n          ref: \${{ github.event.repository.default_branch }}@@@@test-automerge.js@@de checkout pakt bij een label-event de PR-head: een PR schrijft zijn eigen mergeregels"
@@ -761,6 +764,7 @@ MUTATIES=(
 "plinhaal.js@@    if ((R.get(r) || 0) !== (O.get(r) || 0) + (H.get(r) || 0) - (B.get(r) || 0)) return r;@@    if (false) return r;@@test-plinhaal.js@@de telling kijkt niet meer: het slot van een proef komt er stil twee keer in"
 "plinhaal.js@@      if (c.status !== 0) {@@      if (false) {@@test-plinhaal.js@@na het oplossen ongeldige JS, en de merge blijft gewoon staan"
 "plinhaal.js@@  if (git(['status', '--porcelain', '--untracked-files=no']).stdout.trim()) {@@  if (false) {@@test-plinhaal.js@@inhalen begint over niet-vastgelegd werk heen"
+"plbrowser.js@@    document.fonts.add(f);@@@@bproef-letters.js@@de browserproeven meten stil met de systeemletter van de machine"
 "plbrowser.js@@.sort((x, y) => nr(y) - nr(x))@@.sort((x, y) => nr(x) - nr(y))@@test-plbrowser.js@@de browserproeven kiezen de oudste Playwright-Chromium in plaats van de nieuwste"
 "plbrowser.js@@    ...playwrightPaden(basis),@@@@test-plbrowser.js@@vindChromium zoekt weer niet in de Playwright-versiemappen"
 # ── Opnieuw verbinden uit het verbindingspaneel (#302, 26-09-2026) ──
