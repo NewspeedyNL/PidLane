@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 6: Rapporten
+ ═════════════════════════════════════════════════════
+   • Rapporten is een heel scherm met het aantal in de ring; aanvragen is de grote knop, elk rapport een rustige regel
+   • Een AI-rapport opent met het oordeel als ring in kleur; delen en downloaden blijven onderaan in beeld
+   • Een keuze maken of een rapport wissen zet de lijst niet meer terug naar boven
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 5: Check mijn auto
  ═════════════════════════════════════════════════════
    • Een heel scherm met het oordeel als ring op de weg: groen met vink, oranje of rood met waarschuwing; tijdens het uitlezen draait hij

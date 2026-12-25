@@ -21,13 +21,13 @@ let _srSeq = 0;
 
 function _srTypeMeta(type){
   return {
-    ai:  {ic:'🔬', lbl:'AI-rapport'},
-    dtc: {ic:'🔴', lbl:'Foutcode-uitlezing'},
-    uds: {ic:'🧩', lbl:'Alle stuurapparaten'},
-    m06: {ic:'📈', lbl:'Monitortests (mode 06)'},
-    txt: {ic:'📝', lbl:'TXT-rapport'},
-    pdf: {ic:'📄', lbl:'PDF-rapport'}
-  }[type] || {ic:'📄', lbl:'Rapport'};
+    ai:  {ic:'schoon', lbl:'AI-rapport'},
+    dtc: {ic:'lampje', lbl:'Foutcode-uitlezing'},
+    uds: {ic:'chip', lbl:'Alle stuurapparaten'},
+    m06: {ic:'grafiek', lbl:'Monitortests (mode 06)'},
+    txt: {ic:'rapport', lbl:'TXT-rapport'},
+    pdf: {ic:'rapport', lbl:'PDF-rapport'}
+  }[type] || {ic:'rapport', lbl:'Rapport'};
 }
 function _srAutoTitle(entry){
   try{
@@ -563,25 +563,25 @@ function _sessionReportsPromptBlock(currentPrompt){
 //   kan: de module is geladen
 //   start: wat de knop doet — dezelfde aanroep als de ingang elders in de app
 const PL_AANVRAAG=[
-  { id:'foutcodes', ic:'🩺', titel:'Foutcodes en keuringsstatus', wat:'Leest alle foutcodes, freeze frame en de zelftests (readiness) van de motorcomputer.', duur:'± 1 min', bus:true,
+  { id:'foutcodes', ic:'pols', titel:'Foutcodes en keuringsstatus', wat:'Leest alle foutcodes, freeze frame en de zelftests (readiness) van de motorcomputer.', duur:'± 1 min', bus:true,
     kan:()=>!!window.PLFoutcodes, start:()=>{ PLFoutcodes.open(); PLFoutcodes.scan(); } },
-  { id:'onderzoek', ic:'🔎', titel:'Volledig onderzoek bij een klacht', wat:'Je kiest de klacht; PidLane meet stap voor stap tot de oorzaak gevonden of uitgesloten is.', duur:'5–15 min', bus:true,
+  { id:'onderzoek', ic:'loep', titel:'Volledig onderzoek bij een klacht', wat:'Je kiest de klacht; PidLane meet stap voor stap tot de oorzaak gevonden of uitgesloten is.', duur:'5–15 min', bus:true,
     kan:()=>!!(window.PLOnderzoek&&PLOnderzoek.open), start:()=>PLOnderzoek.open({}) },
-  { id:'controle', ic:'✅', titel:'Brede controle zonder klacht', wat:'Hetzelfde onderzoek, maar over alle bekende zwakke punten: voor een check-up of na een reparatie.', duur:'5–15 min', bus:true,
+  { id:'controle', ic:'vink', titel:'Brede controle zonder klacht', wat:'Hetzelfde onderzoek, maar over alle bekende zwakke punten: voor een check-up of na een reparatie.', duur:'5–15 min', bus:true,
     kan:()=>!!(window.PLOnderzoek&&PLOnderzoek.open), start:()=>PLOnderzoek.open({ controle:true }) },
-  { id:'accu', ic:'🔋', titel:'Accu en laadsysteem', wat:'Rustspanning, start en laden onder belasting; het rapport komt als PDF.', duur:'± 3 min', bus:true,
+  { id:'accu', ic:'accu', titel:'Accu en laadsysteem', wat:'Rustspanning, start en laden onder belasting; het rapport komt als PDF.', duur:'± 3 min', bus:true,
     kan:()=>!!(window.PLAccu&&PLAccu.open), start:()=>PLAccu.open('test') },
-  { id:'mode06', ic:'🔬', titel:'Zelftests van de motorcomputer (mode 06)', wat:'De eigen metingen van de ECU per cilinder, katalysator en sonde, met zijn grenzen.', duur:'± 1 min', bus:true,
+  { id:'mode06', ic:'microscoop', titel:'Zelftests van de motorcomputer (mode 06)', wat:'De eigen metingen van de ECU per cilinder, katalysator en sonde, met zijn grenzen.', duur:'± 1 min', bus:true,
     kan:()=>!!(window.PLM06&&PLM06.open), start:()=>PLM06.open() },
-  { id:'rit', ic:'🚗', titel:'Rit-analyse', wat:'Tien minuten rijden met meting; daarna een analyse van de rit.', duur:'10 min rijden', bus:true,
+  { id:'rit', ic:'auto', titel:'Rit-analyse', wat:'Tien minuten rijden met meting; daarna een analyse van de rit.', duur:'10 min rijden', bus:true,
     kan:()=>typeof openRitAnalyse==='function', start:()=>openRitAnalyse('10min') },
-  { id:'ai', ic:'🤖', titel:'AI-analyse van de meting', wat:'Een analyse van wat er nu gemeten wordt, met oorzaken en advies. Gebruikt tegoed.', duur:'± 1 min', bus:true,
+  { id:'ai', ic:'schoon', titel:'AI-analyse van de meting', wat:'Een analyse van wat er nu gemeten wordt, met oorzaken en advies. Gebruikt tegoed.', duur:'± 1 min', bus:true,
     kan:()=>typeof runQuickAI==='function', start:()=>runQuickAI() },
-  { id:'monitor', ic:'📈', titel:'Monitorrapport', wat:'De waarschuwingen en hun onderbouwing uit de lopende meting, direct vastgelegd.', duur:'direct', bus:true,
-    kan:()=>!!(window.PLMon&&PLMon.report), start:()=>{ PLMon.report(); try{ showToast?.('Monitorrapport opgeslagen in 📄 Rapporten'); }catch(e){ console.warn('melding monitorrapport', e); } } },
-  { id:'aankoop', ic:'🏷️', titel:'Aankooprapport (occasion)', wat:'Opent de koopcheck: kenteken, RDW en de elektronica van de auto, met een stoplicht en vragen voor de verkoper.', duur:'± 5 min', bus:false,
+  { id:'monitor', ic:'grafiek', titel:'Monitorrapport', wat:'De waarschuwingen en hun onderbouwing uit de lopende meting, direct vastgelegd.', duur:'direct', bus:true,
+    kan:()=>!!(window.PLMon&&PLMon.report), start:()=>{ PLMon.report(); try{ showToast?.('Monitorrapport opgeslagen in Rapporten'); }catch(e){ console.warn('melding monitorrapport', e); } } },
+  { id:'aankoop', ic:'label', titel:'Aankooprapport (occasion)', wat:'Opent de koopcheck: kenteken, RDW en de elektronica van de auto, met een stoplicht en vragen voor de verkoper.', duur:'± 5 min', bus:false,
     kan:()=>typeof openAnalysis==='function'&&typeof setKoopMode==='function', start:()=>{ setKoopMode('koop'); openAnalysis('koop'); } },
-  { id:'brandstof', ic:'⛽', titel:'Brandstofbesparing', wat:'Opent de brandstofanalyse: waar je rijstijl en de auto brandstof laten liggen.', duur:'± 1 min', bus:false,
+  { id:'brandstof', ic:'brandstof', titel:'Brandstofbesparing', wat:'Opent de brandstofanalyse: waar je rijstijl en de auto brandstof laten liggen.', duur:'± 1 min', bus:false,
     kan:()=>typeof openAnalysis==='function', start:()=>openAnalysis('fuel') }
 ];
 function _srBusKlaar(){
@@ -603,100 +603,85 @@ function srAanvraag(id){
   catch(e){ console.warn('Rapport aanvragen: '+id+' startte niet', e); try{ showToast?.('Starten lukte niet: '+(e.message||e)); }catch(e2){ console.warn('melding aanvraag', e2); } return false; }
 }
 function srAanvraagWissel(){ window._srAanvraagOpen=!window._srAanvraagOpen; openReportsOverview(); }
+// Lijnicoon, los of in een ronde schijf; de opmaak staat in pidlane-stijl.css.
+function srIcoon(naam){ return window.plIcoon ? plIcoon(naam) : ''; }
+function srSchijf(naam){ return '<span class="fc-s">'+srIcoon(naam)+'</span>'; }
+function srKop(titel, sluit){ return '<div class="fc-kop"><div class="fc-t">'+titel+'</div><button class="fc-x" aria-label="Sluiten" onclick="'+sluit+'">'+srIcoon('kruis')+'</button></div>'; }
 function _srAanvraagBlok(){
   const esc=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const open=!!window._srAanvraagOpen;
-  let h='<button id="srAanvraagKnop" onclick="srAanvraagWissel()" aria-expanded="'+open+'" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;'+
-    'padding:12px;margin-bottom:10px;border-radius:10px;border:1px solid var(--bl);background:rgba(26,111,255,.10);color:var(--tx);font:800 14px var(--f);cursor:pointer;text-align:left">'+
-    '➕ Rapport aanvragen<span>'+(open?'▲':'▼')+'</span></button>';
+  let h='<button id="srAanvraagKnop" class="fc-k hoofd" onclick="srAanvraagWissel()" aria-expanded="'+open+'">'+srIcoon('plus')+'Rapport aanvragen</button>';
   if(!open) return h;
-  h+='<div id="srAanvraagLijst" style="border:1px solid var(--bd);border-radius:10px;padding:2px 10px;margin-bottom:12px;background:var(--sur2)">'+
-    '<div style="font-size:11px;color:var(--tx3);padding:8px 0 4px">Kies een rapport: de knop start de test die het vult. De uitslag komt hier in Rapporten.</div>';
+  h+='<div id="srAanvraagLijst" class="fc-blok"><div class="fc-uitleg">Kies een rapport: de knop start de test die het vult. De uitslag komt hier in Rapporten.</div>';
   plAanvraagLijst().forEach(a=>{
-    h+='<div class="srAanvraag" data-id="'+a.id+'" style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd)">'+
-      '<div style="font-size:20px;flex:none;line-height:1">'+a.ic+'</div>'+
-      '<div style="flex:1 1 0;min-width:0"><div style="font-size:12.5px;font-weight:800;color:var(--tx)">'+esc(a.titel)+'</div>'+
-        '<div style="font-size:11px;color:var(--tx3)">'+esc(a.wat)+' · '+esc(a.duur)+'</div>'+
-        (a.reden?'<div style="font-size:11px;color:var(--or,#f59e0b);font-weight:700">'+esc(a.reden)+'</div>':'')+'</div>'+
-      '<button class="ai-act'+(a.nu?' pri':'')+'" style="flex:none;padding:6px 12px;font-size:11px" onclick="srAanvraag(\''+a.id+'\')"'+(a.nu?'':' aria-disabled="true"')+'>▶ Start</button>'+
+    h+='<div class="srAanvraag" data-id="'+a.id+'">'+srSchijf(a.ic)+
+      '<div class="srTekst"><b>'+esc(a.titel)+'</b><small>'+esc(a.wat)+' · '+esc(a.duur)+'</small>'+
+        (a.reden?'<small class="fc-let">'+esc(a.reden)+'</small>':'')+'</div>'+
+      '<button class="fc-klein vol" onclick="srAanvraag(\''+a.id+'\')"'+(a.nu?'':' aria-disabled="true"')+'>Start</button>'+
     '</div>';
   });
   return h+'</div>';
 }
 function openReportsOverview(){
   let ov=document.getElementById('reportsOverviewSheet');
-  if(!ov){ ov=document.createElement('div'); ov.id='reportsOverviewSheet'; ov.className='ai-sheet-ov'; ov.style.zIndex='9890'; document.body.appendChild(ov);
+  if(!ov){ ov=document.createElement('div'); ov.id='reportsOverviewSheet'; ov.className='g-vol'; ov.style.zIndex='9890'; document.body.appendChild(ov);
     ov.addEventListener('click',e=>{ if(e.target===ov) closeReportsOverview(); });
   }
   const list=[...(window._sessionReports||[])].reverse(); // nieuwste boven
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   let rows='';
   if(!list.length){
-    rows='<div class="emp" style="padding:26px 0"><div class="ei">📄</div><h3>Nog geen rapporten deze sessie</h3><p>Vraag hierboven een rapport aan, of begin met Check mijn auto — de uitslag komt hier te staan.</p></div>';
+    rows='<div class="fc-blok srLeeg"><h3>Nog geen rapporten deze sessie</h3><p>Vraag hierboven een rapport aan, of begin met Check mijn auto — de uitslag komt hier te staan.</p></div>';
   }else{
     rows=list.map(r=>{
       const m=_srTypeMeta(r.type);
       const tijd=r.ts.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
       let acts='';
-      if(r.type==='pdf'){ acts='<button class="ai-act pri" style="padding:6px 12px;font-size:11px" onclick="srShare(\''+r.id+'\')">💾 Delen / Download</button>'; }
-      else { acts='<button class="ai-act pri" style="padding:6px 12px;font-size:11px" onclick="srOpen(\''+r.id+'\')">👁 Bekijk</button>'+
-                  '<button class="ai-act" style="padding:6px 12px;font-size:11px" onclick="srShare(\''+r.id+'\')">↗ Deel</button>'; }
-      acts+='<button class="ai-act" style="padding:6px 10px;font-size:11px" aria-label="Rapport wissen" title="Rapport wissen" onclick="srWis(\''+r.id+'\')">🗑</button>';
+      if(r.type==='pdf'){ acts='<button class="fc-klein vol" onclick="srShare(\''+r.id+'\')">Delen / Download</button>'; }
+      else { acts='<button class="fc-klein vol" onclick="srOpen(\''+r.id+'\')">Bekijk</button>'+
+                  '<button class="fc-klein" onclick="srShare(\''+r.id+'\')">Deel</button>'; }
+      acts+='<button class="fc-klein rond" aria-label="Rapport wissen" title="Rapport wissen" onclick="srWis(\''+r.id+'\')">'+srIcoon('bak')+'</button>';
       // De knoppen op een eigen regel (30-09-2026). Op één lijn met icoon en
       // titel hielden ze op een telefoon met grote tekst geen ruimte over: de
       // titel kromp tot een paar letters, en icoon en knoppen vielen eroverheen.
-      return '<div class="srRegel" style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--bd)">'+
-        '<div class="srIc" style="font-size:20px;flex:none;line-height:1">'+m.ic+'</div>'+
-        '<div class="srTekst" style="flex:1 1 0;min-width:0">'+
-          '<div style="font-size:12px;font-weight:800;color:var(--tx);overflow-wrap:anywhere">'+esc(r.title)+'</div>'+
-          '<div style="font-size:11px;color:var(--tx3);overflow-wrap:anywhere">'+m.lbl+' · '+tijd+(r.fname?' · '+esc(r.fname):'')+'</div>'+
-        '</div>'+
-        '<div class="srActs" style="display:flex;flex-wrap:wrap;gap:5px;flex:1 0 100%;justify-content:flex-end">'+acts+'</div>'+
-      '</div>';
+      return '<div class="srRegel"><div class="srIc">'+srSchijf(m.ic)+'</div>'+
+        '<div class="srTekst"><b>'+esc(r.title)+'</b><small>'+m.lbl+' · '+tijd+(r.fname?' · '+esc(r.fname):'')+'</small></div>'+
+        '<div class="srActs">'+acts+'</div></div>';
     }).join('');
+    rows='<div class="fc-blok srLijst">'+rows+'</div>';
   }
   const mode=window._srUseContext===true?'on':window._srUseContext===false?'off':'ask';
-  const seg=(id,lbl)=>{const act=mode===id;return '<button onclick="srSetCtxMode(\''+id+'\')" style="flex:1;padding:6px 4px;border-radius:8px;border:1px solid '+(act?'var(--bl)':'var(--bd)')+';background:'+(act?'rgba(26,111,255,.12)':'var(--sur2)')+';color:'+(act?'var(--bl)':'var(--tx3)')+';font-size:11px;font-weight:800;cursor:pointer;font-family:var(--f)">'+lbl+'</button>';};
-  ov.innerHTML='<div class="ai-sheet">'+
-    '<div class="ai-sheet-h"><b>📄 Rapporten ('+list.length+')</b><button class="ai-sheet-x" onclick="closeReportsOverview()">✕</button></div>'+
-    '<div class="ai-sheet-b">'+
+  const seg=(id,lbl)=>'<button'+(mode===id?' class="aan"':'')+' aria-pressed="'+(mode===id)+'" onclick="srSetCtxMode(\''+id+'\')">'+lbl+'</button>';
+  // Bij opnieuw tekenen (een keuze, wissen) blijft de lijst staan waar hij stond.
+  const was=ov.style.display==='flex'?ov.scrollTop:0;
+  ov.innerHTML='<div class="fc-doos"><div class="fc-land laag g-weg" aria-hidden="true"></div>'+
+    srKop('Rapporten ('+list.length+')','closeReportsOverview()')+
+    '<div class="fc-ring klein" aria-hidden="true">'+(list.length||srIcoon('rapport'))+'</div>'+
+      _srAanvraagBlok()+
+      _srBewaardRegel()+
       // Sinds 29-09-2026 is dit de tab Rapporten, niet meer een menu-item. Een
       // tab die na elke herstart leeg is terwijl de rapporten in Mijn
       // voertuigen gewoon bewaard staan, zou zeggen dat ze weg zijn.
-      _srAanvraagBlok()+
-      _srBewaardRegel()+
-      '<div style="font-size:12.5px;color:var(--tx2);margin-bottom:6px">Hieronder: deze sessie. Bewaard tot de app wordt gesloten.</div>'+
+      '<div class="srUitleg">Hieronder: deze sessie. Bewaard tot de app wordt gesloten.</div>'+
       rows+
       // De rapporten zelf eerst (29-09-2026); de twee AI-instellingen stonden
       // erboven en duwden de lijst op een telefoon half uit beeld.
-      '<div style="margin-top:14px"></div>'+
-      '<div style="border:1px solid var(--bd);border-radius:10px;padding:9px 10px;margin-bottom:10px;background:var(--sur2)">'+
-        '<div style="font-size:11px;font-weight:800;color:var(--tx2);margin-bottom:2px">🤖 Meenemen in nieuwe analyse</div>'+
-        '<div style="font-size:11px;color:var(--tx3);margin-bottom:7px">Gebruikt de AI eerdere rapporten als context bij een volgende analyse?</div>'+
-        '<div style="display:flex;gap:5px">'+seg('ask','❓ Vragen')+seg('on','✅ Altijd')+seg('off','🚫 Nooit')+'</div>'+
-      '</div>'+
+      '<div class="fc-blok srOpties"><b>Meenemen in nieuwe analyse</b><small>Gebruikt de AI eerdere rapporten als context bij een volgende analyse?</small>'+
+        '<div class="fc-keuze">'+seg('ask','Vragen')+seg('on','Altijd')+seg('off','Nooit')+'</div>'+
       // De meetcontext staat hier omdat een fout antwoord élke volgende
       // analyse vergiftigt: "start/stop staat uit" op een auto die hem wél
       // heeft, en de AI blijft afslaan melden. Zichtbaar én corrigeerbaar.
-      '<div style="border:1px solid var(--bd);border-radius:10px;padding:9px 10px;margin-bottom:10px;background:var(--sur2)">'+
-        '<div style="display:flex;align-items:center;gap:8px">'+
-          '<div style="flex:1;min-width:0">'+
-            '<div style="font-size:11px;font-weight:800;color:var(--tx2);margin-bottom:2px">🧭 Meetcontext</div>'+
-            '<div style="font-size:11px;color:var(--tx3)">'+esc(plMeetcontextKort())+'</div>'+
-          '</div>'+
-          '<button class="ai-act" style="flex:none;padding:6px 12px;font-size:11px" onclick="plMeetcontextReset()">Opnieuw vragen</button>'+
-        '</div>'+
+        '<div class="srMeet"><div class="srTekst"><b>Meetcontext</b><small>'+esc(plMeetcontextKort())+'</small></div>'+
+          '<button class="fc-klein" onclick="plMeetcontextReset()">Opnieuw vragen</button></div>'+
       '</div>'+
-    '</div>'+
   '</div>';
   ov.style.display='flex';
+  ov.scrollTop=was;
 }
 function _srBewaardRegel(){
   try{
     if(!(window.PLKlant && PLKlant.isKlant() && window.PLGarage)) return '';
-    return '<button onclick="closeReportsOverview();PLGarage.open()" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;'+
-      'padding:12px 12px;margin-bottom:10px;border-radius:10px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);'+
-      'font:700 14px var(--f);cursor:pointer;text-align:left">🚗 Bewaarde rapporten in Mijn voertuigen<span>→</span></button>';
+    return '<div class="fc-rijen"><button class="fc-rij" onclick="closeReportsOverview();PLGarage.open()">'+srSchijf('auto')+'<span>Bewaarde rapporten in Mijn voertuigen</span>'+srIcoon('verder')+'</button></div>';
   }catch(e){ console.warn('Regel naar bewaarde rapporten niet getekend', e); return ''; }
 }
 function closeReportsOverview(){ const o=document.getElementById('reportsOverviewSheet'); if(o) o.style.display='none'; }
@@ -725,16 +710,16 @@ function srOpen(id){
   if(r.type==='pdf'){ srShare(id); return; }
   // dtc / txt: eenvoudige tekstweergave
   let ov=document.getElementById('srTextSheet');
-  if(!ov){ ov=document.createElement('div'); ov.id='srTextSheet'; ov.className='ai-sheet-ov'; ov.style.zIndex='9910'; document.body.appendChild(ov);
+  if(!ov){ ov=document.createElement('div'); ov.id='srTextSheet'; ov.className='g-vol'; ov.style.zIndex='9910'; document.body.appendChild(ov);
     ov.addEventListener('click',e=>{ if(e.target===ov) ov.style.display='none'; });
   }
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const m=_srTypeMeta(r.type);
-  ov.innerHTML='<div class="ai-sheet">'+
-    '<div class="ai-sheet-h"><b>'+m.ic+' '+esc(r.title)+'</b><button class="ai-sheet-x" onclick="document.getElementById(\'srTextSheet\').style.display=\'none\'">✕</button></div>'+
-    '<div class="ai-sheet-b"><div style="white-space:pre-wrap;font-size:12px;line-height:1.55;color:var(--tx)">'+esc(r.text)+'</div></div>'+
-    '<div class="ai-sheet-f"><button class="ai-act" onclick="srShare(\''+r.id+'\')">↗ Deel</button><button class="ai-act pri" onclick="srDownloadTxt(\''+r.id+'\')">⬇ Download .txt</button></div>'+
+  ov.innerHTML='<div class="fc-doos">'+srKop(esc(r.title),"document.getElementById('srTextSheet').style.display='none'")+
+    '<div class="srSoort">'+srSchijf(m.ic)+m.lbl+'</div><div class="fc-blok srPlat">'+esc(r.text)+'</div>'+
+    '<div class="fc-voet"><button class="fc-k" onclick="srShare(\''+r.id+'\')">'+srIcoon('deel')+'Deel</button><button class="fc-k accent" onclick="srDownloadTxt(\''+r.id+'\')">'+srIcoon('laden')+'Download .txt</button></div>'+
   '</div>';
+  ov.scrollTop=0;
   ov.style.display='flex';
 }
 async function srShare(id){

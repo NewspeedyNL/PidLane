@@ -503,7 +503,7 @@
       v.push({
         soort: 'let', icoon: '📄',
         tekst: 'Eerdere rapporten zijn ' + Math.round(rap.pct) + '% van deze verzending.',
-        tip: 'Niet nodig voor een losse vraag? Zet contextgebruik uit via 📄 Rapporten.'
+        tip: 'Niet nodig voor een losse vraag? Zet contextgebruik uit via Rapporten.'
       });
     }
 

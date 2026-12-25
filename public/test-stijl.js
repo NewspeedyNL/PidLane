@@ -11,6 +11,10 @@ function eis(ok, wat) { n++; if (!ok) fouten++; console.log((ok ? '  ok    ' : '
 // Een scherm dat om is komt hierbij, in dezelfde commit.
 const OM = ['pidlane-thuis.js', 'pidlane-foutcodes.js'];
 
+// Van een gemengd bestand alleen het stuk van het scherm dat om is.
+const DEEL = [['pidlane-archief.js', 'const PL_AANVRAAG=[', 'async function srShare('], ['pidlane-fuel.js', 'function openAIReportSheet(', "window._aiReplyModel='fast';"]];
+const knip = ([f, van, tot]) => { const t = lees(f), a = t.indexOf(van), z = t.indexOf(tot, a); return a >= 0 && z > a ? t.slice(a, z) : ''; };
+
 const zonderUitleg = t => t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[\s;{}])\/\/[^\n]*/g, '$1');
 const KLEUR = /(?<!&)#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color-mix)\(|(?:color|background|border|fill|stroke|shadow)[a-z-]*\s*[:=]\s*["']?[^;"'}]*\b(?:white|black|red|green|blue|orange|yellow|gr[ae]y|navy|gold)\b/gi;
 const losse = t => zonderUitleg(t).match(KLEUR) || [];
@@ -28,6 +32,7 @@ OM.forEach(f => {
   eis(losse(t).length === 0, f + ': ' + (losse(t).join(' ') || 'geen losse kleur'));
   eis(oudeTokens(t).length === 0, f + ' gebruikt geen oude tokens: ' + (oudeTokens(t).join(' ') || 'geen'));
 });
+DEEL.forEach(d => { const t = knip(d); eis(t.length > 500 && !losse(t).length && !oudeTokens(t).length, d[0] + ' (' + d[1] + '): in de nieuwe stijl ' + losse(t).concat(oudeTokens(t)).join(' ')); });
 eis(oudeTokens(rest).length === 0, 'de onderdelen leunen niet op oude tokens: ' + (oudeTokens(rest).join(' ') || 'geen'));
 
 // Intro en inloggen staan in index.html en deels in pidlane.css. Het logo is een
@@ -81,7 +86,7 @@ console.log('5. elk icoon bestaat');
 const data = lees('pidlane-data.js'), a = data.indexOf('window.PL_ICOON = {'), z = data.indexOf('/* Staat deze PID in het tekstblok', a);
 eis(a > 0 && z > a, 'de iconen zijn te vinden in pidlane-data.js');
 const w = { console: { warn() {} } }; w.window = w; vm.runInNewContext(data.slice(a, z), w);
-const namen = new Set(OM.map(lees).join('').match(/\b(?:ic|schijf)\('[a-z]+'|\bic: '[a-z]+'/g).map(x => x.match(/'(\w+)'/)[1]));
+const namen = new Set((OM.map(lees).join('') + DEEL.map(knip).join('') + knip(['pidlane-archief.js', 'function _srTypeMeta', 'function _srAutoTitle'])).match(/\b(?:ic|schijf|srIcoon|srSchijf)\('[a-z]+'|\bic: ?'[a-z]+'/g).map(x => x.match(/'(\w+)'/)[1]));
 const nuIc = lees('pidlane-thuis.js').match(/var NU_ICOON = \{([^}]*)\}/)[1].match(/'(\w+)'/g).map(x => x.slice(1, -1));
 // In index.html als <i data-ic>, in de modules die een menuregel zetten als plIcoon('…').
 [...html.matchAll(/<i data-ic="([^"]*)"/g)].forEach(m => namen.add(m[1]));

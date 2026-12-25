@@ -47,6 +47,22 @@ function toets(naam, waar, uitleg) {
     toets('alle tien aan te vragen rapporten staan erin', alle.every((id) => v.ids.indexOf(id) >= 0), 'gevonden: ' + v.ids.join(','));
     toets('niet verbonden: de meetrapporten zeggen dat', /Verbind eerst de adapter/.test(v.tekst), v.tekst.slice(0, 200));
 
+    console.log('\n2b. Uiterlijk: past met 125% tekst op 360 px, en de ring van een AI-rapport heeft de kleur van het oordeel');
+    await app.venster(360, 740);
+    const PAST = (id) => `(function(){ const o=document.getElementById('${id}'), el=[...o.querySelectorAll('*')].filter(e=>!e.closest('svg'));
+      el.map(e=>[e,parseFloat(getComputedStyle(e).fontSize)]).forEach(([e,p])=>e.style.setProperty('font-size',p*1.25+'px','important'));
+      return el.filter(e=>e.offsetParent && !e.matches('.fc-ring,.fc-land') && (e.getBoundingClientRect().right>361 || (e.scrollWidth>e.clientWidth+2 && e.clientWidth>0))).map(e=>(e.className||e.tagName)+' '+e.textContent.slice(0,30)); })()`;
+    let uit = await app.ev(PAST('reportsOverviewSheet'));
+    toets('Rapporten met de aanvraaglijst open', uit.length === 0, uit.join(' | '));
+    for (const [tekst, kleur] of [['Conclusie: niet rijden met deze auto.', 'rood'], ['Conclusie: alles werkt zoals het hoort.', 'groen']]) {
+      const a = await app.ev(`(function(){ window._lastAIReport={ text:'x', html:_aiReportHtml(${JSON.stringify(tekst)}), ts:new Date() }; openAIReportSheet();
+        const o=document.getElementById('aiReportSheet'), k=o.querySelector('.fc-oordeel'); return { klas:k?k.className:'', kop:k?k.textContent:'', dubbel:o.querySelectorAll('.ai-verdict').length }; })()`);
+      toets('AI-rapport: ring ' + kleur + ', het oordeel staat er één keer', a.klas === 'fc-oordeel ' + kleur && a.kop.length > 10 && !a.dubbel, JSON.stringify(a));
+    }
+    uit = await app.ev(PAST('aiReportSheet'));
+    toets('het AI-rapport', uit.length === 0, uit.join(' | '));
+    await app.ev(`closeAIReportSheet(); 1`);
+
     console.log('\n3. Starten');
     const nee = await app.ev(`(function(){ return { r: srAanvraag('onderzoek'), ov: !!document.getElementById('plOzOv') }; })()`);
     toets('TEGENPROEF: niet verbonden start het onderzoek niet', nee.r === false && !nee.ov, JSON.stringify(nee));

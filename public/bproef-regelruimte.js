@@ -35,7 +35,7 @@ const MEET = `(function () {
   function over(a, b) { return a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1; }
   var ic = rect(r.querySelector('.srIc')), tx = rect(r.querySelector('.srTekst'));
   var knoppen = Array.prototype.map.call(r.querySelectorAll('.srActs button'), rect);
-  var vel = rect(document.querySelector('#reportsOverviewSheet .ai-sheet'));
+  var vel = rect(document.querySelector('#reportsOverviewSheet .fc-doos'));
   return JSON.stringify({
     icoonOverTekst: over(ic, tx),
     knopOverTekst: knoppen.some(function (k) { return over(k, tx); }),

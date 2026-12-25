@@ -18,8 +18,8 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Verbindscherm (`#connOv`) + tunnel `#lgWaveBg` | nog niet, hoort bij adapter |
 | Menu Meer (`#kebabMenu`) | om, goedgekeurd 25-12-2026; `#vkToestel` (blok in Mijn voorkeuren) nog oud |
 | Alle functies + Favorieten | om, goedgekeurd 25-12-2026; mist nog de wow-factor (zie Achteraf) |
-| Check mijn auto (`pidlane-foutcodes.js`) | om, wacht op akkoord; Alle stuurapparaten (`pidlane-uds.js`) nog oud |
-| Rapporten | nog niet |
+| Check mijn auto (`pidlane-foutcodes.js`) | om, goedgekeurd 25-12-2026; Alle stuurapparaten (`pidlane-uds.js`) nog oud |
+| Rapporten, tekstrapport en AI-rapport (`pidlane-archief.js`, `pidlane-fuel.js`) | om, wacht op akkoord; de vraag vooraf (`#srCtxAsk`) nog oud |
 | Mijn voertuigen, adapter, overige vensters | nog niet |
 | Grafiek | nog niet, als laatste |
 | Overzicht, Slim, Visueel, Hyperlane, sensorpaneel, weergaverij, pip, rijmodus | **gaat niet mee** |
@@ -39,7 +39,8 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 
 ## Zo zet je een scherm om (één commit per scherm)
 1. Kleuren, maten en onderdelen komen uit `public/pidlane-stijl.css` (`--g-…`, `.g-…`). Mist er iets, voeg het dáár toe.
-2. Zet het bestand in `OM` in `public/test-stijl.js`; die keurt losse kleuren en oude tokens af.
+   Een heel scherm of venster krijgt `class="g-vol"` met `.fc-doos`, `.fc-kop`, `.fc-blok`, `.fc-rij`, `.fc-k`, `.fc-klein`, `.fc-keuze`, `.fc-voet`: dan is het grotendeels klaar.
+2. Zet het bestand in `OM` (of het stuk in `DEEL`) in `public/test-stijl.js`; die keurt losse kleuren en oude tokens af.
    Staat het scherm in `index.html`, dan in `DEUR` in dezelfde test. De achtergrond is `class="g-weg"` met een eigen `--g-hor`; de beelden komen uit `ontwerp/scene.py`.
 3. Beperk de regels tot het eigen scherm: de oude tokens (`--bg`, `--tx` …) blijven staan, want Live gebruikt ze.
 4. Bekijk het in dag en nacht, op 100 en 125% tekst, 412 en 360 px breed.
