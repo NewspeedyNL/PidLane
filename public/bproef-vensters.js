@@ -136,14 +136,14 @@ function toets(naam, waar, uitleg) {
     }
 
     const klap = await app.ev(`(function(){
-      const k = document.getElementById('vehSecChev');
-      const voor = k ? k.textContent : '';
-      toggleVehicleSection(); const na = k ? k.textContent : '';
+      const k = document.getElementById('vehSecKnop'), staat = () => k.getAttribute('aria-expanded') + (document.getElementById('vehicleBody').style.display === 'none' ? ' dicht' : ' open');
+      const voor = staat();
+      toggleVehicleSection(); const na = staat();
       toggleVehicleSection();
       return { voor, na };
     })()`);
-    // Sinds 02-10-2026 begint het blok ingeklapt; de knop zegt dus eerst Uitklappen.
-    toets('de inklapknop bij "Voertuig" zegt wat hij doet', /Uitklappen/.test(klap.voor) && /Inklappen/.test(klap.na),
+    // Sinds 02-10-2026 begint het blok ingeklapt.
+    toets('de naam van de auto klapt de voertuiggegevens open, en de knop zegt dat', klap.voor === 'false dicht' && klap.na === 'true open',
           JSON.stringify(klap));
 
     console.log('\n1. Beide modules zijn geladen en bereikbaar vanaf hun kaart');

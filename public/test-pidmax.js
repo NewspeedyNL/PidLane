@@ -47,7 +47,7 @@ function wereld(opt) {
   if (opt.eigen) s.PLEigen = { is: p => opt.eigen.includes(p), interval: () => 2000 };
   s.PLBus = { stats: () => opt.stats || {} };
   if (opt.adapter) s.PLAdapter = opt.adapter;
-  vm.runInContext('const PID_VEEL=20;\n' + src.slice(a, b), s, { filename: 'pidlane-rijsituatie.js' });
+  vm.runInContext(src.slice(a, b), s, { filename: 'pidlane-rijsituatie.js' });
   return s;
 }
 

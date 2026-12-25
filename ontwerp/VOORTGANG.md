@@ -48,13 +48,15 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Beheer: testscenario | om via de brug |
 | Grafiek, kaartjes nieuwe versie en beoordeling | om |
 | Beheer: testrun, veldlab, SPP-proef, snelproef | nog niet (alleen beheerder) |
-| Overzicht, Slim, Visueel, Hyperlane, sensorpaneel, weergaverij, pip, rijmodus | **gaat niet mee** |
+| Sensoren kiezen (`#slPanel`, `.sk-…`): ring op de weg, doelen, groepen dicht met voorproef | om, op verzoek |
+| Overzicht, Slim, Visueel, Hyperlane, weergaverij, pip, rijmodus | **gaat niet mee** |
 
 ## Wat goed en fout viel (lees dit vóór je iets tekent)
 - **Goed:** de berekende avondweg; per groep één rustig vlak met ronde icoonknoppen (`.kb-groep`), het belangrijkste met een volle schijf (`--g-schijf`), de rest met een zachte (`--g-schijfv`). Wat je zelden nodig hebt is een regel onderaan.
 - **Wow zonder rekenlast:** één groot beeld per scherm dat de uitslag zelf ís: de ring op de weg in Check mijn auto (kegelverloop met masker).
 - **Afgekeurd:** een getekend landschap; een bruin of rood vlak achter een melding; een muur van gelijke grijze vakken met elk een rand (het eerste menu Meer, 25-12-2026). Zonder rangorde is het niet af, ook als alles past.
 - Bekijk het beeld zelf op ware grootte en vergelijk het met hoe het was. Is het niet duidelijk mooier, laat het dan niet zien maar maak het opnieuw.
+- **Rangorde (uit het gebruik, 25-12-2026):** koppen waren even groot en vet als de regels eronder. Kop van een blok `--g-kop`, kop van een groep erin `--g-kop2`, een regel `--g-t3` en niet vet. `test-stijl.js` bewaakt dat.
 - Een lijnicoon: `<i data-ic="naam"></i>` in `index.html`, `plIcoon('naam')` in een module; tekenen in `PL_ICOON` (`pidlane-data.js`). `test-stijl.js` vangt een tikfout.
 - Beelden maken: `node ontwerp/bekijk.js <map> [scherm]`. Een scherm erbij is één regel in dat bestand.
 - Een andere kleur, hoek of lettermaat voor alle omgezette schermen: één token in `pidlane-stijl.css`.

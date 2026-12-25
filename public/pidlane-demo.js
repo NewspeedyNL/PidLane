@@ -41,7 +41,7 @@ function loadDemoVehicle(key){
   updateVehicleCard({merk:dv.merk,model:dv.model,year:dv.year,vin:dv.vin||''});
   vehicleInfo.brandstof=dv.brandstof; vehicleInfo.motor=dv.motor||'';
   buildPIDList();
-  const cntEl=document.getElementById('pidCnt'); if(cntEl) cntEl.textContent=discoveredPIDDefs.length;
+  const cntEl=document.getElementById('pidCnt'); if(cntEl) cntEl.textContent=activePIDs.size;
   try{ renderGauges(); rebuildGSel(); }catch(e){ console.warn('rebuildGSel mislukt:', e); }
   showVtag('DEMO — '+dv.merk+' '+dv.model);
   log('Demo-voertuig: '+dv.merk+' '+dv.model+' ('+dv.brandstof+') — '+pids.length+' PIDs','warn');
@@ -236,7 +236,7 @@ function _startDemoCore(car, kent){
   ].filter(pid=>supportedPIDs.has(pid)).forEach(pid=>{ activePIDs.add(pid); manualPIDs.add(pid); });
 
   buildPIDList();
-  document.getElementById('pidCnt').textContent=discoveredPIDDefs.length;
+  document.getElementById('pidCnt').textContent=activePIDs.size;
   renderGauges(); rebuildGSel();
   startPoll();
   // Demo: markeer alles gezond + toon connectie-status (geen popup nodig)

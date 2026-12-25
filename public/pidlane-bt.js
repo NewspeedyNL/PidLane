@@ -3616,7 +3616,7 @@ async function rdwLookup(showOverview, opties){
         activePIDs.clear(); manualPIDs.clear();
         pids.slice(0,16).forEach(p=>{ activePIDs.add(p); manualPIDs.add(p); });
         buildDiscoveredPIDList(); buildPIDList();
-        const c=document.getElementById('pidCnt'); if(c) c.textContent=discoveredPIDDefs.length;
+        const c=document.getElementById('pidCnt'); if(c) c.textContent=activePIDs.size;
         renderGauges(); rebuildGSel(); startPoll(); initialHealthScan(); renderDemoBar();
         log('Demo: PID-lijst herbouwd naar '+(brandstof||'?')+' ('+pids.length+' PIDs)','ok');
       }catch(e){ console.warn('Demo: PID-lijst herbouwen mislukt: '+(e.message||e)); }

@@ -220,7 +220,7 @@ console.log('\n3. De app-schil zelf — issue #58 (29-08-2026)');
 
   toets('volschermlade op de telefoon gebruikt beide zones',
         /#slPanel\.lade-open, #logLade\.lade-open \{ padding-bottom:var\(--pl-sab\)/.test(css) &&
-        /#slPanel\.lade-open > \.lade-bar[^{]*\{ padding-top:calc\(9px \+ var\(--pl-sat\)\)/.test(css));
+        /#slPanel\.lade-open \.lade-bar \{[^}]*padding:calc\(var\(--g-a2\) \+ var\(--pl-sat\)\)/.test(require('fs').readFileSync(require('path').join(__dirname, 'pidlane-stijl.css'), 'utf8')));
 
   // 02-10-2026: de deel-chip staat in de topbalk zelf en zweeft niet meer.
   toets('#remPill staat in de topbalk, niet zwevend eroverheen',

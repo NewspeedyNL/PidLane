@@ -10,6 +10,15 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 33: Sensoren kiezen opnieuw ingedeeld, en koppen groter dan de regels
+ ═════════════════════════════════════════════════════
+   • Bovenaan een ring: hoeveel je koos en hoe vol je adapter zit
+   • Groepen beginnen dicht en noemen wat er aanstaat; gekozen sensoren tonen hun waarde van nu
+   • Wat de auto niet levert staat achter Toon alles; Alles uit per groep; bewaren verschijnt pas bij een eigen keuze
+   • De teller telt je keuze, niet meer het totaal; vinkjes volgen ook wat een weergave zelf aanzet
+   • Alle schermen: een blokkop is 21 px, een groepskop 18 px, een regel niet meer vet
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 32: Meer en Alle functies met het grote beeld
  ═════════════════════════════════════════════════════
    • Meer: de groep Account ligt op de avondweg

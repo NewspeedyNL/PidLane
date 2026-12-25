@@ -943,22 +943,28 @@ function closeConnOv(){
   <!-- LEFT -->
   <div class="sl" id="slPanel">
     <button class="sl-toggle" id="slToggle" onclick="toggleSL()">◀</button>
-    <div class="sl-col-label" onclick="toggleSL()">🚗 Voertuig & Sensoren</div>
-    <div class="sl-inner">
-      <div id="pidChoiceBar" style="display:flex;gap:8px;padding:9px 10px;border-bottom:1px solid var(--bd);background:var(--sur)">
-        <button onclick="pidChoiceBackHome()" style="flex:1;padding:9px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-size:12.5px;font-weight:700;cursor:pointer">← Startscherm</button>
-        <button onclick="confirmPidLive()" style="flex:1.4;padding:9px;border-radius:8px;border:none;background:var(--bl);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer">✅ Naar Live weergave</button>
+    <div class="sl-col-label" onclick="toggleSL()">Voertuig & Sensoren</div>
+    <!-- Sensorkeuze (25-12-2026 opnieuw ingedeeld, stijl in pidlane-stijl.css .sk-…).
+         Vast boven: de ring met wat je koos en hoe vol de adapter zit, zodat elk
+         vinkje meteen zijn gevolg toont. Vast onder: naar Live. Ertussen schuift
+         alles: doelen, zoeken, groepen, en wat je zelden nodig hebt. -->
+    <div class="sk-top g-weg">
+      <div class="lade-bar">
+        <div class="sk-t"><b>Sensoren</b>
+          <button type="button" class="sk-auto" id="vehSecKnop" onclick="toggleVehicleSection()" aria-expanded="false" aria-controls="vehicleBody"><span id="vehSecSam">Voertuig</span><i data-ic="verder"></i></button></div>
+        <button type="button" class="g-knop rond" onclick="pidChoiceBackHome()" aria-label="Startscherm"><i data-ic="home"></i></button>
+        <button type="button" class="g-knop rond" onclick="closeLades()" aria-label="Sluiten"><i data-ic="kruis"></i></button>
       </div>
-      <!-- VEHICLE INFO — automatisch ingevuld via VIN/scan. Inklapbaar (▾/▸):
-           op een klein scherm eet dit blok samen met de demo-balk zoveel
-           ruimte op dat de PID-lijst eronder nauwelijks nog hoogte overhoudt
-           om te scrollen. Zie toggleVehicleSection() in pidlane-uihelpers.js. -->
-      <div class="slsec" id="vehicleSection">
-        <div class="slttl" onclick="toggleVehicleSection()" style="cursor:pointer">Voertuig<span id="vehSecSam" class="sl-sam"></span><span id="vehSecChev" class="sl-klap" role="button" aria-label="Voertuiggegevens in- of uitklappen">Inklappen ▴</span></div>
-        <div id="vehicleBody">
+      <div class="sk-stand">
+        <div class="sk-ring" id="pidRing"><b id="pidCnt">0</b></div>
+        <div class="sk-uitleg" id="pidPresetTip" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="sl-inner">
+      <div id="vehicleBody" style="display:none">
         <div id="demoBar" style="display:none;margin-bottom:8px;padding:8px;background:var(--pus);border:1px solid var(--pu);border-radius:8px">
           <div onclick="toggleDemoBarBody()" style="font-size:11px;font-weight:700;color:var(--pu);margin-bottom:5px;display:flex;align-items:center;justify-content:space-between;cursor:pointer">
-            <span>🧪 DEMO — niets wordt bewaard · wissel brandstoftype</span><span id="demoBarChev">▾</span>
+            <span>DEMO — niets wordt bewaard · wissel brandstoftype</span><span id="demoBarChev">▾</span>
           </div>
           <div id="demoBarBody">
             <select id="demoVehSel" onchange="loadDemoVehicle(this.value)" style="width:100%;padding:6px;border-radius:6px;border:1px solid var(--bd);background:var(--sur);color:var(--tx);font-size:12px;font-weight:600;margin-bottom:6px">
@@ -968,43 +974,26 @@ function closeConnOv(){
               <option value="elektrisch">⚡ Elektrisch — Tesla Model 3</option>
             </select>
             <div style="display:flex;gap:6px">
-              <button onclick="demoRefresh()" style="flex:1;padding:6px;border-radius:6px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-size:12px;font-weight:700;cursor:pointer">🔄 Refresh</button>
-              <button onclick="optimizeConnectionAI(this)" style="flex:1;padding:6px;border-radius:6px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-size:12px;font-weight:700;cursor:pointer">🛠 Optimaliseer</button>
+              <button onclick="demoRefresh()" style="flex:1;padding:6px;border-radius:6px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-size:12px;font-weight:700;cursor:pointer">Refresh</button>
+              <button onclick="optimizeConnectionAI(this)" style="flex:1;padding:6px;border-radius:6px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);font-size:12px;font-weight:700;cursor:pointer">Optimaliseer</button>
             </div>
           </div>
         </div>
-        <div id="vehicleCard" style="background:var(--sur2);border:1px solid var(--bd);border-radius:6px;padding:8px 10px;">
-          <div style="font-size:12px;color:var(--tx3);text-align:center;padding:4px 0">Verbind OBD2 adapter<br>voor automatische herkenning</div>
-        </div>
-        </div>
+        <div id="vehicleCard" class="sk-vak">Verbind de adapter, dan herkent de app je auto.</div>
       </div>
-      <!-- PID LIST — dynamisch na discovery -->
-      <div class="slsec">
-        <div class="slttl">
-          Sensoren <span class="cnt" id="pidCnt">0</span>
-          <button id="showAllPidBtn" onclick="toggleShowAllPIDs()" title="Ook ongezonde/uitgegrijsde PIDs tonen" style="margin-left:auto;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);cursor:pointer">👁 Toon alles</button>
-          <button id="pidGarSens" type="button" onclick="confirmPidLive();PLGarage.openSensoren()" title="Eigen en berekende sensoren van dit voertuig, in Mijn voertuigen" style="display:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);cursor:pointer">🚗 Eigen</button>
-          <button id="pidRefreshBtn" onclick="deepRefreshPIDs()" title="Dieper zoeken + namen opzoeken" style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;border:1px solid rgba(0,212,255,.3);background:rgba(0,212,255,.08);color:#00b4cc;cursor:pointer">🔄 Diep zoeken</button>
-        </div>
-        <div id="pidRefreshStatus" style="font-size:11px;color:var(--tx3);padding:2px 2px 0;min-height:12px"></div>
-        <!-- Voorinstellingen: altijd "basis + focus", nooit een setje van drie
-             sensoren zonder context. Zie PID_PRESETS in pidlane-data.js.
-             Sinds 02-10-2026 tikbare doelen in plaats van een keuzelijst, en
-             alleen de doelen die bij deze auto passen (_pidDoelen() in
-             pidlane-rijsituatie.js); de teller zegt of het er te veel worden. -->
-        <div class="pid-preset">
-          <div class="pid-doelen" id="pidDoelen" role="group" aria-label="Wat wil je zien?"></div>
-          <div class="pid-preset-tip" id="pidPresetTip"></div>
-          <div class="pid-doelen pid-bundels" id="pidBundels" role="group" aria-label="Mijn selecties"></div>
-        </div>
-        <div class="sw"><span style="color:var(--tx3)">🔍</span><input type="text" placeholder="Zoek een sensor of PID…" oninput="filterPIDs(this.value)" id="psrch"></div>
-      </div>
-      <div class="pscr" id="pidList">
-        <div style="padding:16px;text-align:center;color:var(--tx3);font-size:12px">
-          Verbind adapter om<br>beschikbare PIDs te laden
-        </div>
+      <!-- Doelen: altijd "basis + focus", alleen wat bij deze auto past
+           (PID_PRESETS in pidlane-data.js, _pidDoelen() in pidlane-rijsituatie.js). -->
+      <div class="sk-doelen" id="pidDoelen" role="group" aria-label="Wat wil je zien?"></div>
+      <div class="sk-bundels" id="pidBundels" role="group" aria-label="Mijn selecties"></div>
+      <label class="sk-zoek"><i data-ic="loep"></i><input type="search" placeholder="Zoek een sensor of PID" oninput="filterPIDs(this.value)" id="psrch" autocomplete="off"></label>
+      <div id="pidList"></div>
+      <div class="sk-groep sk-meer">
+        <button type="button" class="sk-rij" id="showAllPidBtn" onclick="toggleShowAllPIDs()" aria-pressed="false" hidden><i data-ic="lijst"></i><span><b>Toon alles</b><small id="showAllPidSub"></small></span></button>
+        <button type="button" class="sk-rij" id="pidGarSens" onclick="confirmPidLive();PLGarage.openSensoren()" style="display:none"><i data-ic="auto"></i><span><b>Eigen sensoren</b><small>Zelf toegevoegd of berekend, in Mijn voertuigen</small></span></button>
+        <button type="button" class="sk-rij" id="pidRefreshBtn" onclick="deepRefreshPIDs()"><i data-ic="radar"></i><span><b>Diep zoeken</b><small id="pidRefreshStatus">Zoekt sensoren die de auto niet zelf meldt</small></span></button>
       </div>
     </div>
+    <div class="sk-voet"><button type="button" class="g-knop hoofd accent" onclick="confirmPidLive()">Naar Live weergave</button></div>
   </div>
 
   <!-- CENTER -->

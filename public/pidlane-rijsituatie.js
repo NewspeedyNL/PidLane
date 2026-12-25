@@ -647,7 +647,7 @@ async function deepRefreshPIDs(){
   const btn=document.getElementById('pidRefreshBtn');
   if(!connected && !demoMode){ if(st) st.textContent='⚠ Eerst verbinden'; return; }
   if(demoMode){ if(st) st.textContent='Demo: PID-lijst verversen...'; try{ demoRefresh(); }catch(e){ console.warn('demoRefresh mislukt:', e); } if(st) st.textContent='✓ Ververst (demo)'; return; }
-  if(btn){ btn.disabled=true; btn.textContent='⏳ Zoeken...'; }
+  if(btn) btn.disabled=true;
   const before=supportedPIDs.size;
   try{
     if(st) st.textContent='Bitmap-ranges opnieuw scannen...';
@@ -721,7 +721,7 @@ async function deepRefreshPIDs(){
     if(st) st.textContent='Fout: '+e.message;
     log('Diep zoeken fout: '+e.message,'err');
   }finally{
-    if(btn){ btn.disabled=false; btn.textContent='🔄 Diep zoeken'; }
+    if(btn) btn.disabled=false;
   }
 }
 
@@ -1126,17 +1126,16 @@ function selectStandardSet(){
 // Toggle "Toon alles" — ook ongezonde PIDs selecteerbaar maken
 function toggleShowAllPIDs(){
   _showAllPIDs=!_showAllPIDs;
-  const b=document.getElementById('showAllPidBtn');
-  if(b){ b.textContent=_showAllPIDs?'👁 Alles getoond':'👁 Toon alles'; b.classList.toggle('on',_showAllPIDs); }
   buildPIDList(document.getElementById('psrch')?.value||'');
 }
 
 // Activeer alle gezonde PIDs van één categorie in één klik
-function selectCategoryPIDs(cat){
+function selectCategoryPIDs(cat, uit){
   const _voor=plSelectieVoor();                 // #31
   let added=0;
   discoveredPIDDefs.forEach(p=>{
     if((p.cat||'Overig')===cat){
+      if(uit){ activePIDs.delete(p.pid); manualPIDs.delete(p.pid); return; }
       // force volgt "Toon alles": stond dat aan, dan kon je een dode sensor al
       // handmatig aanvinken maar sloeg '+ Alles' hem over. Nu consistent.
       if(!activePIDs.has(p.pid) && pidGate(p.pid,'kiesbaar',{force:_showAllPIDs})){ activePIDs.add(p.pid); manualPIDs.add(p.pid); added++; }
@@ -1202,7 +1201,7 @@ function buildDiscoveredPIDList(){
   const defIdx={}; Object.keys(ALL_PID_DEFS).forEach((pid,i)=>{ defIdx[pid]=i; });
   discoveredPIDDefs.sort((a,b)=>(catOrder[a.cat]??9)-(catOrder[b.cat]??9)||(defIdx[a.pid]??999)-(defIdx[b.pid]??999)||(a.pid>b.pid?1:-1));
   buildPIDList();
-  document.getElementById('pidCnt').textContent=discoveredPIDDefs.length;
+  document.getElementById('pidCnt').textContent=activePIDs.size;
 }
 
 // ── VOORINSTELLINGEN VOOR DE PID-KEUZE (27-07-2026) ───────────────────
@@ -1219,7 +1218,7 @@ function buildDiscoveredPIDList(){
 // sensoren er gekozen zijn, en of dat er zoveel zijn dat de meters trager
 // verversen — de bus haalt grofweg vijftien antwoorden per seconde, verdeeld
 // over álles wat aanstaat.
-const PID_VEEL = 20;
+const PID_VEEL = 20;               // vlot bij te houden, zolang de adapter niet gemeten is
 let _pidPresetNu = null;           // het laatst toegepaste doel (id)
 let _pidPresetSet = '';            // en welke PIDs dat toen waren
 function _pidMotor(){
@@ -1236,25 +1235,44 @@ function _pidDoelenBij(){
   if(!vak || !window.PID_PRESETS) return;
   const nu=(_pidPresetNu && _pidPresetSet===_pidSetSleutel()) ? _pidPresetNu : null;
   const h=_pidDoelen(PID_PRESETS, _pidMotor()).map(pr=>
-    '<button type="button" class="pid-doel'+(pr.id===nu?' aan':'')+'" data-doel="'+pr.id+'" onclick="applyPidPreset(\''+pr.id+'\')" title="'+
-      String(pr.tip||'').replace(/"/g,'&quot;')+'">'+(pr.ico||'')+' '+(pr.kort||pr.naam)+'</button>').join('');
+    '<button type="button" class="sk-doel'+(pr.id===nu?' aan':'')+'" aria-pressed="'+(pr.id===nu)+'" data-doel="'+pr.id+'" onclick="applyPidPreset(\''+pr.id+'\')" title="'+
+      String(pr.tip||'').replace(/"/g,'&quot;')+'"><i>'+plIcoon(pr.ic)+'</i>'+(pr.kort||pr.naam)+'</button>').join('');
   if(vak._h!==h){ vak.innerHTML=h; vak._h=h; }
-  const tip=document.getElementById('pidPresetTip');
-  if(tip && !tip._vast){
-    const n=activePIDs.size;
-    // Met een meting weet de app wat déze adapter haalt; anders PID_VEEL.
-    let veel=PID_VEEL;
-    try{
-      if((discoveredPIDDefs||[]).length){
-        const m=_pidMax((window.PID_PRESETS||[]).find(x=>x.max));
-        if(m.cap.bron!=='schatting') veel=m.ids.length;
-      }
-    }
-    catch(e){ console.warn('Max haalbaar niet te berekenen — drempel blijft '+PID_VEEL, e); }
-    tip.textContent = !n ? 'Kies een doel, of vink hieronder zelf sensoren aan.'
-      : n+' sensor'+(n===1?'':'en')+' gekozen'+(nu?'':' (eigen keuze)')+(n>veel?' · meer dan deze adapter vlot bijhoudt ('+veel+'): de meters verversen dan trager':'');
-    tip.classList.toggle('let', n>veel);
+  const n=activePIDs.size, tip=document.getElementById('pidPresetTip'), ring=document.getElementById('pidRing');
+  // Hoe vol zit de adapter? Dezelfde rekensom als Max haalbaar: wat de keuze
+  // per seconde vraagt tegen wat deze adapter haalt. Een aantal zegt weinig:
+  // tien temperaturen kosten minder dan één toerental. Wat een weergave
+  // zelf aanzet telt mee in de ring, maar is geen reden om de klant te waarschuwen.
+  let vol=0, zelf=0;
+  try{
+    // De kern staat altijd aan, ook boven het budget: de grens is wat Max haalbaar zelf kiest.
+    // Zonder meting van déze adapter is de som een gok: dan telt het aantal.
+    const mx=_pidMax((window.PID_PRESETS||[]).find(x=>x.max)), gok=mx.cap.bron==='schatting';
+    const budget=gok ? Math.max(PID_VEEL, mx.ids.length) : Math.max(1, mx.budget, mx.kost);
+    activePIDs.forEach(p=>{ const k=(gok ? 1 : _pidMaxKost(p))/budget; vol+=k; if(manualPIDs.has(p)) zelf+=k; });
   }
+  catch(e){ console.warn('Belasting van de adapter niet te berekenen', e); }
+  const teveel=zelf>1.05, bij=[...activePIDs].filter(p=>!manualPIDs.has(p)).length;
+  if(ring){
+    document.getElementById('pidCnt').textContent=n;
+    ring.style.setProperty('--g-deel', Math.min(100, Math.round(vol*100))+'%');
+    ring.classList.toggle('let', teveel);
+  }
+  if(!tip) return;
+  tip.classList.toggle('let', teveel);
+  // De uitleg van een doel blijft staan zolang precies die keuze staat.
+  if(tip._bij && tip._bij===_pidSetSleutel()) return;
+  tip._bij='';
+  tip.innerHTML = !n ? '<b>Nog niets gekozen</b>Kies een doel, of vink zelf sensoren aan.'
+    : '<b>'+(n===1?'sensor':'sensoren')+' gekozen</b>'+(teveel ? 'Meer dan je adapter vlot bijhoudt: de meters verversen trager.'
+      : vol>1.05 ? 'Jouw keuze past. De weergave zet er zelf '+bij+' bij.'
+      : vol>.85 ? 'Je adapter zit vol, maar houdt het vlot bij.' : 'Je adapter houdt dit makkelijk bij, er kan nog meer bij.');
+}
+/* Uitleg bij een toegepaste keuze: vet wat het is, eronder wat erbij hoort. */
+function _pidTip(kop, regel){
+  const tip=document.getElementById('pidPresetTip'); if(!tip) return;
+  tip.innerHTML='<b>'+_pidEsc(kop)+'</b>'+_pidEsc(regel||'');
+  tip._bij=_pidSetSleutel();
 }
 // ── MAX HAALBAAR (26-10-2026) ─────────────────────────────────────────
 // "Hoe beter de adapter, hoe beter de app werkt." Een vaste lijst klopt dus
@@ -1267,7 +1285,7 @@ function _pidDoelenBij(){
 //   1. de groepsproef — meet PIDs/s rechtstreeks;
 //   2. de snelheidstest — schone verzoeken/s × de groep;
 //   3. de live responstijd — 1000 / ms per verzoek × de groep;
-//   4. anders PID_MAX_STANDAARD: wat de bus grofweg haalt (zie PID_VEEL).
+//   4. anders PID_MAX_STANDAARD: wat de bus grofweg haalt.
 // Kosten per PID = 1000 / zijn grondtempo (PID_POLL_CLASS, eigen PID: het
 // tempo dat erbij gekozen is), zónder de rem van PLLoad — die volgt juist uit
 // de selectie. Budget = capaciteit × MARGE × REK: wat over is na een kwart
@@ -1330,8 +1348,7 @@ function _pidMax(pr){
   return Object.assign(_pidMaxKies(volgorde, kern, _pidMaxKost, budget), {cap:cap, budget:+budget.toFixed(1), van:volgorde.length});
 }
 function applyPidPreset(id){
-  const tip=document.getElementById('pidPresetTip');
-  if(!id){ if(tip) tip.textContent=''; return; }
+  if(!id) return;
   const pr=(window.PID_PRESETS||[]).find(x=>x.id===id);
   if(!pr) return;
   const kern=(window.KERN_PIDS||[]);
@@ -1342,10 +1359,9 @@ function applyPidPreset(id){
   // Nog geen health-controle: dat is ronde 3. Trede 'plausibel' houdt het
   // gedrag exact zoals het was.
   const bruikbaar=gewenst.filter(p=>beschikbaar.has(p) && pidGate(p,'plausibel'));
-  // Bij max is "ontbreekt" wat de adapter niet bijhoudt, niet wat de auto mist.
   const ontbreekt=mx ? mx.van-bruikbaar.length : gewenst.length-bruikbaar.length;
   if(!bruikbaar.length){
-    if(tip) tip.textContent='Geen van deze sensoren is op dit voertuig beschikbaar.';
+    _pidTip(pr.kort||pr.naam, 'Geen van deze sensoren is op dit voertuig beschikbaar.');
     return;
   }
   // Zelfde route als togglePID() gebruikt, zodat scheduler, tegels en
@@ -1359,15 +1375,10 @@ function applyPidPreset(id){
   plSelectieMeld(_voor,'preset '+(pr.naam||id));
   _pidPresetNu=id; _pidPresetSet=_pidSetSleutel();
   try{ _pidDoelenBij(); }catch(e){ console.warn('_pidDoelenBij mislukt:', e); }
-  if(tip){
-    tip.textContent = mx
-      ? bruikbaar.length+' van '+mx.van+' sensoren — de adapter haalt ±'+Math.round(mx.cap.pidsPerSec)+' PIDs/s ('+mx.cap.bron+')'
-        + (ontbreekt?'; '+ontbreekt+' laten we weg zodat de meters vlot blijven':'')
-      : pr.tip+' — '+bruikbaar.length+' sensoren actief'
-        + (ontbreekt?(', '+ontbreekt+' niet beschikbaar op deze auto'):'');
-    // Deze uitleg blijft staan tot de keuze verandert; daarna weer de teller.
-    tip._vast=true; setTimeout(function(){ tip._vast=false; }, 6000);
-  }
+  // Bij max is "ontbreekt" wat de adapter niet bijhoudt, niet wat de auto mist.
+  _pidTip(pr.kort||pr.naam, mx
+    ? 'De adapter haalt ±'+Math.round(mx.cap.pidsPerSec)+' PIDs/s ('+mx.cap.bron+')'+(ontbreekt?'; '+ontbreekt+' sensoren laten we weg zodat de meters vlot blijven.':'.')
+    : pr.tip+(ontbreekt?' '+ontbreekt+' niet beschikbaar op deze auto.':''));
   try{ showToast?.('🎚️ '+pr.naam+' — '+bruikbaar.length+' sensoren actief'); }catch(e){ /* stil: melding mag nooit de stroom breken */ }
 }
 
@@ -1419,12 +1430,14 @@ function _pidBundelsBij(){
   if(!vak) return;
   const l=_pidBundels();
   const nu=(_pidBundelNu && _pidBundelSet===_pidSetSleutel()) ? _pidBundelNu.toLowerCase() : '';
+  // Bewaren verschijnt pas als er iets te bewaren is: een keuze die nog geen naam heeft.
+  const eigen=activePIDs.size>0 && !nu && !(_pidPresetNu && _pidPresetSet===_pidSetSleutel());
   const h=l.map((b,i)=>
-    '<span class="pid-doel pid-bundel'+(b.naam.toLowerCase()===nu?' aan':'')+'">'+
-      '<button type="button" class="pid-bundel-k" onclick="pidBundelToepassen('+i+')" title="'+b.pids.length+' sensoren">📁 '+_pidEsc(b.naam)+'</button>'+
-      '<button type="button" class="pid-bundel-x" onclick="pidBundelWeg('+i+')" aria-label="'+_pidEsc(b.naam)+' weghalen">✕</button></span>').join('')+
-    '<span class="pid-bundel-nieuw"><input type="text" id="pidBundelNaam" maxlength="40" placeholder="Naam voor deze selectie" '+
-      'onkeydown="if(event.key===\'Enter\')pidBundelBewaar()"><button type="button" class="pid-doel" onclick="pidBundelBewaar()">💾 Opslaan als</button></span>';
+    '<span class="sk-chip'+(b.naam.toLowerCase()===nu?' aan':'')+'">'+
+      '<button type="button" onclick="pidBundelToepassen('+i+')" title="'+b.pids.length+' sensoren">'+_pidEsc(b.naam)+'</button>'+
+      '<button type="button" class="sk-weg" onclick="pidBundelWeg('+i+')" aria-label="'+_pidEsc(b.naam)+' weghalen">'+plIcoon('kruis')+'</button></span>').join('')+
+    (eigen ? '<details class="sk-nieuw"><summary>'+plIcoon('bewaar')+'Deze keuze bewaren</summary><span><input type="text" id="pidBundelNaam" maxlength="40" placeholder="Naam" aria-label="Naam voor deze selectie" '+
+      'onkeydown="if(event.key===\'Enter\')pidBundelBewaar()"><button type="button" class="g-knop accent" onclick="pidBundelBewaar()">Opslaan</button></span></details>' : '');
   if(vak._h!==h){
     const inv=document.getElementById('pidBundelNaam'), w=inv?inv.value:'', f=inv&&document.activeElement===inv;
     vak.innerHTML=h; vak._h=h;
@@ -1453,10 +1466,9 @@ function pidBundelWeg(i){
 function pidBundelToepassen(i){
   const b=_pidBundels()[i];
   if(!b) return;
-  const tip=document.getElementById('pidPresetTip');
   const beschikbaar=new Set((discoveredPIDDefs||[]).map(d=>d.pid));
   const bruikbaar=b.pids.filter(p=>beschikbaar.has(p) && pidGate(p,'plausibel'));
-  if(!bruikbaar.length){ if(tip) tip.textContent='Geen sensor uit "'+b.naam+'" is op dit voertuig beschikbaar.'; return; }
+  if(!bruikbaar.length){ _pidTip(b.naam, 'Geen sensor uit deze selectie is op dit voertuig beschikbaar.'); return; }
   const _voor=plSelectieVoor();
   activePIDs.clear(); manualPIDs.clear();
   bruikbaar.forEach(p=>{ activePIDs.add(p); manualPIDs.add(p); });
@@ -1468,10 +1480,7 @@ function pidBundelToepassen(i){
   _pidBundelNu=b.naam; _pidBundelSet=_pidSetSleutel();
   try{ _pidDoelenBij(); _pidBundelsBij(); }catch(e){ console.warn('_pidBundelsBij mislukt:', e); }
   const mist=b.pids.length-bruikbaar.length;
-  if(tip){
-    tip.textContent='📁 '+b.naam+' — '+bruikbaar.length+' sensoren actief'+(mist?', '+mist+' niet beschikbaar op deze auto':'');
-    tip._vast=true; setTimeout(function(){ tip._vast=false; }, 6000);
-  }
+  _pidTip(b.naam, bruikbaar.length+' sensoren actief'+(mist?', '+mist+' niet beschikbaar op deze auto':''));
   try{ showToast?.('📁 '+b.naam+' — '+bruikbaar.length+' sensoren actief'); }catch(e){ console.warn('showToast mislukt', e); }
 }
 
@@ -1482,99 +1491,111 @@ function buildPIDList(filter=''){
   // Onzin-sensoren horen niet eens in de keuzelijst: een benzineauto met een
   // AdBlue-regel erin ziet er kapot uit, ook als je hem nooit aanvinkt.
   const el=document.getElementById('pidList');
-  el.innerHTML='';
+  el.innerHTML=''; el._set=_pidSetSleutel();
 
-  // Gebruik discovery resultaten als beschikbaar, anders lege staat
-  const source=discoveredPIDDefs.length>0 ? discoveredPIDDefs : [];
-
-  if(source.length===0){
-    el.innerHTML=`<div style="padding:16px;text-align:center;color:var(--tx3);font-size:12px">Verbind adapter om<br>beschikbare PIDs te laden</div>`;
-    return;
+  const source=discoveredPIDDefs, f=filter.toLowerCase().trim();
+  // Wat deze auto niet bruikbaar levert staat niet tussen de keuzes, maar
+  // achter "Toon alles" onderaan. Wie ernaar zoekt vindt het wel, uitgegrijsd.
+  // Of een regel mee mag beslist de gate; dat is de enige plek (PIDLANE.md §15).
+  const dood=p=>!activePIDs.has(p.pid) && !pidGate(p.pid,'kiesbaar');
+  const nDood=source.filter(dood).length, alles=document.getElementById('showAllPidBtn');
+  if(alles){
+    alles.hidden=!nDood; alles.setAttribute('aria-pressed', _showAllPIDs?'true':'false');
+    document.getElementById('showAllPidSub').textContent=_showAllPIDs?'Staat aan: ook wat deze auto niet bruikbaar levert':nDood+(nDood===1?' sensor levert':' sensoren leveren')+' op deze auto niets bruikbaars';
   }
-
-  const f=filter.toLowerCase();
-  const filtered=f ? source.filter(p=>p.name.toLowerCase().includes(f)||p.pid.includes(filter.toUpperCase())) : source;
+  if(!source.length){ el.innerHTML='<p class="sk-leeg">Verbind de adapter, dan staan hier de sensoren van je auto.</p>'; return; }
+  const filtered=source.filter(p=>f ? p.name.toLowerCase().includes(f)||p.pid.includes(f.toUpperCase()) : (_showAllPIDs||!dood(p)));
 
   // Vaste volgorde per motoronderdeel; onbekende PIDs als laatste onder 'Overig'.
   const CAT_ORDER=['Motor','Temp','Brandstof','Rijden','Electrisch','Emissie','Overig'];
-  window._pidCatCollapsed=window._pidCatCollapsed||new Set();
   const present=[...new Set(filtered.map(p=>p.cat||'Overig'))];
   const cats=[...CAT_ORDER.filter(c=>present.includes(c)), ...present.filter(c=>!CAT_ORDER.includes(c))];
   cats.forEach(cat=>{
-    const items=filtered.filter(p=>(p.cat||'Overig')===cat);
-    if(!items.length) return;
-    const collapsed=window._pidCatCollapsed.has(cat) && !f;   // bij zoeken alles tonen
-    // Categorie-BALK: tikken klapt in/uit; '+ Alles' activeert alle gezonde PIDs
-    const lbl=document.createElement('div'); lbl.className='clbl';
-    lbl.style.display='flex'; lbl.style.alignItems='center'; lbl.style.justifyContent='space-between';
-    const nSel=items.filter(p=>activePIDs.has(p.pid)).length;
-    lbl.innerHTML=`<span><span class="cchev">${collapsed?'▶':'▼'}</span>${cat}<span class="ccnt">${nSel?nSel+'/':''}${items.length}</span></span>`;
-    lbl.onclick=()=>{ if(window._pidCatCollapsed.has(cat)) window._pidCatCollapsed.delete(cat); else window._pidCatCollapsed.add(cat); buildPIDList(filter); };
-    const addBtn=document.createElement('button');
-    addBtn.className='catadd'; addBtn.textContent='+ Alles';
-    addBtn.title=`Alle bruikbare ${cat}-sensoren selecteren`;
-    addBtn.onclick=(e)=>{ e.stopPropagation(); selectCategoryPIDs(cat); };
+    const items=filtered.filter(p=>(p.cat||'Overig')===cat), gekozen=items.filter(p=>activePIDs.has(p.pid));
+    const open=!!f || _pidCatOpen.has(cat);                     // bij zoeken alles open
+    const groep=document.createElement('section'); groep.className='sk-groep'; groep.dataset.cat=cat;
+    // De kop zegt dicht al genoeg: wat staat er aan, en hoeveel is er.
+    const kop=document.createElement('button'); kop.type='button'; kop.className='sk-kop'; kop.setAttribute('aria-expanded', open?'true':'false');
+    kop.innerHTML='<i>'+plIcoon(PID_CAT_IC[cat]||'punt')+'</i><span><b>'+_pidEsc(PID_CAT_NAAM[cat]||cat)+'</b><small>'+
+      (gekozen.length?_pidEsc(gekozen.map(p=>p.name).join(', ')):'Niets gekozen')+'</small></span><em'+(gekozen.length?' class="aan"':'')+'>'+gekozen.length+'/'+items.length+'</em>'+plIcoon('verder');
+    const vak=document.createElement('div'); vak.className='sk-vakje'; vak.hidden=!open;
+    kop.onclick=()=>{
+      const nu=vak.hidden; vak.hidden=!nu; kop.setAttribute('aria-expanded', nu?'true':'false');
+      if(nu) _pidCatOpen.add(cat); else _pidCatOpen.delete(cat);
+    };
+    const knoppen=document.createElement('div'); knoppen.className='sk-acties';
+    const knop=(tekst,titel,doe)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=tekst; b.title=titel; b.onclick=doe; knoppen.appendChild(b); };
     // Telemetrie: de huidige stand van de telefoon als 0° vastleggen.
-    if(cat==='Telemetrie' && window.PLTelemetrie){
-      const nulBtn=document.createElement('button');
-      nulBtn.className='catadd'; nulBtn.textContent='Nulstellen';
-      nulBtn.title='Auto stil op vlakke grond: de huidige stand wordt 0°';
-      nulBtn.onclick=(e)=>{ e.stopPropagation();
-        const ok=PLTelemetrie.nulstellen();
-        if(typeof showToast==='function') showToast(ok?'📐 Nulstand vastgelegd':'Geen meting van de telefoon — nulstellen lukte niet');
-      };
-      const knoppen=document.createElement('span');
-      knoppen.style.display='flex'; knoppen.style.gap='6px';
-      knoppen.appendChild(nulBtn); knoppen.appendChild(addBtn);
-      lbl.appendChild(knoppen);
-    } else lbl.appendChild(addBtn);
-    el.appendChild(lbl);
-    if(collapsed) return;
-    items.forEach(p=>{
-      const health=_pidHealth[p.pid]||'ok';
-      // health stuurt alleen nog het ICOON:
-      //   nodata = sensor niet aanwezig op dit voertuig (grijs, geen ⚠)
-      //   onzin  = waarde ongeldig/parse-fout (oranje ⚠)
-      // Of een regel uitgegrijsd is, vraagt de gate — die is de enige plek waar
-      // "mag deze PID mee" wordt beslist. De lijst kiest vervolgens om hem tóch
-      // te tonen; dat is het verschil tussen weergave en poort (PIDLANE.md §15).
-      const dim = !pidGate(p.pid,'kiesbaar',{force:_showAllPIDs});
-      const row=document.createElement('div');
-      row.className='pr'+(activePIDs.has(p.pid)?' sel':'')+(dim?' dim':'');
-      const tag = health==='onzin' ? '<span class="phealth bad" title="Ongeldige waarde — mogelijke meetfout">⚠</span>'
-                : health==='twijfel' ? '<span class="phealth warn" title="Twijfelachtige meting — verifieer">⚠</span>'
-                : health==='nodata' ? '' : '';   // nodata: geen icoon, gewoon grijs
-      const nodataTip = health==='nodata' ? 'Niet aanwezig op dit voertuig (NO DATA)' : '';
-      // Meet dit PID hetzelfde als een standaard-PID, maar via een ander
-      // kanaal? Dan hoort dat hier te staan — anders lijken twee net
-      // verschillende koelwatertemperaturen op een fout.
-      const altP=(window.PID_ALT_KANAAL||{})[p.pid];
-      const altTag = altP ? `<span class="palt" title="${(window.pidAltKanaalTip?pidAltKanaalTip(p.pid):'').replace(/"/g,'&quot;')}">⇄ ${altP}</span>` : '';
-      row.innerHTML=`<div class="pck"><span class="ckm">✓</span></div><span class="pn">${p.name}</span>${altTag}${tag}<span class="pu2">${p.unit||p.pid}</span>`;
-      if(dim){
-        row.title=health==='nodata'?'Niet beschikbaar op dit voertuig — zet "Toon alles" aan om toch te kiezen':'Twijfelachtige meting — zet "Toon alles" aan om toch te kiezen';
-      } else {
-        row.onclick=()=>togglePID(p.pid);
-      }
-      el.appendChild(row);
+    if(cat==='Telemetrie' && window.PLTelemetrie) knop('Nulstellen','Auto stil op vlakke grond: de huidige stand wordt 0°',()=>{
+      const ok=PLTelemetrie.nulstellen();
+      if(typeof showToast==='function') showToast(ok?'📐 Nulstand vastgelegd':'Geen meting van de telefoon — nulstellen lukte niet');
     });
+    if(!f && gekozen.length) knop('Alles uit','Alle '+cat+'-sensoren uitzetten',()=>selectCategoryPIDs(cat,true));
+    if(!f && items.some(p=>!activePIDs.has(p.pid) && pidGate(p.pid,'kiesbaar',{force:_showAllPIDs}))) knop('Alles aan','Alle bruikbare '+cat+'-sensoren selecteren',()=>selectCategoryPIDs(cat));
+    items.forEach(p=>{
+      const health=_pidHealth[p.pid]||'ok', aan=activePIDs.has(p.pid);
+      const dim=!pidGate(p.pid,'kiesbaar',{force:_showAllPIDs});
+      const waarom=health==='nodata'?'Levert deze auto niet':health==='onzin'?'Ongeldige waarde':health==='twijfel'?'Twijfelachtige meting':'';
+      // Meet dit PID hetzelfde als een standaard-PID via een ander kanaal? Dan
+      // hoort dat hier te staan, anders lijken twee net verschillende
+      // koelwatertemperaturen op een fout.
+      const altP=(window.PID_ALT_KANAAL||{})[p.pid];
+      const row=_pidRij(p.name, waarom||(altP?'Ander kanaal dan '+altP:aan&&!manualPIDs.has(p.pid)?'Aangezet door de app':''), aan, p.unit||p.pid);
+      row.dataset.pid=p.pid;
+      if(waarom) row.classList.add('let');
+      if(altP && window.pidAltKanaalTip) row.title=pidAltKanaalTip(p.pid);
+      // Een gekozen sensor kun je altijd weer uitzetten, ook als hij intussen afgekeurd is.
+      if(dim && !aan){ row.disabled=true; row.title='Zet "Toon alles" aan om hem toch te kiezen'; }
+      else row.onclick=()=>togglePID(p.pid);
+      vak.appendChild(row);
+    });
+    if(knoppen.children.length) vak.appendChild(knoppen);
+    groep.appendChild(kop); groep.appendChild(vak); el.appendChild(groep);
   });
   // De banden als één regel (#396): acht PIDs, één vraag. Het vinkje is de
   // ronde van vijf minuten van PLBanden, geen PID in activePIDs.
+  let br=null;
   try{
-    const br=(window.PLBanden && PLBanden.lijstRegel) ? PLBanden.lijstRegel(f) : null;
+    br=(window.PLBanden && PLBanden.lijstRegel) ? PLBanden.lijstRegel(f) : null;
     if(br){
-      const lbl=document.createElement('div'); lbl.className='clbl';
-      lbl.innerHTML=`<span><span class="cchev">▼</span>Banden<span class="ccnt">${br.aan?'1/':''}1</span></span>`;
-      el.appendChild(lbl);
-      const row=document.createElement('div');
-      row.className='pr pr-banden'+(br.aan?' sel':'');
+      const groep=document.createElement('section'); groep.className='sk-groep';
+      const row=_pidRij(br.naam, br.eenheid, br.aan, '', 'band'); row.classList.add('pr-banden');
       row.title='Druk en temperatuur van de vier banden, in één beurt. Aangevinkt: elke vijf minuten, ook tijdens het rijden. Het bandenvenster en ↻ vragen altijd.';
-      row.innerHTML=`<div class="pck"><span class="ckm">✓</span></div><span class="pn">${br.naam}</span><span class="pu2">${br.eenheid}</span>`;
       row.onclick=()=>{ PLBanden.zetAan(!PLBanden.aan()); buildPIDList(filter); };
-      el.appendChild(row);
+      groep.appendChild(row); el.appendChild(groep);
     }
   }catch(e){ console.warn('Bandenregel niet in de sensorlijst gezet', e); }
+  if(!cats.length && !br) el.innerHTML='<p class="sk-leeg">Geen sensor gevonden met "'+_pidEsc(filter)+'".</p>';
+  _pidWaarden();
+}
+const _pidCatOpen=new Set();       // welke groepen openstaan; dicht is de rust
+const PID_CAT_IC={Motor:'motor',Temp:'koelwater',Temperatuur:'koelwater',Mazda:'auto',Status:'info',Brandstof:'brandstof',Rijden:'route',Electrisch:'accu',Emissie:'pols',Berekend:'grafiek',Telemetrie:'kompas',Overig:'punt'};
+const PID_CAT_NAAM={Temp:'Temperatuur',Electrisch:'Elektrisch'};
+/* Eén sensorregel: naam, eventueel een bijzin, de waarde en het vinkje. */
+function _pidRij(naam, bij, aan, eenheid, ic){
+  const row=document.createElement('button'); row.type='button';
+  row.className='pr'+(aan?' sel':''); row.setAttribute('role','checkbox'); row.setAttribute('aria-checked', aan?'true':'false');
+  row.innerHTML=(ic?'<i>'+plIcoon(ic)+'</i>':'')+'<span class="pn">'+_pidEsc(naam)+(bij?'<small>'+_pidEsc(bij)+'</small>':'')+'</span><span class="sk-w" data-e="'+_pidEsc(eenheid)+'">'+_pidEsc(eenheid)+'</span><span class="sk-v">'+plIcoon('vink')+'</span>';
+  return row;
+}
+/* De waarde van nu achter elke gekozen sensor: dan zie je meteen of hij leeft. */
+function _pidWaarden(){
+  document.querySelectorAll('#pidList .pr[data-pid]').forEach(r=>{
+    const w=r.querySelector('.sk-w'), e=w.dataset.e, v=activePIDs.has(r.dataset.pid) ? pidVals[r.dataset.pid] : undefined;
+    const t=(typeof v==='number' && isFinite(v) && !pidIsTekst(r.dataset.pid)) ? fv(v, r.dataset.pid)+' '+(e===r.dataset.pid?'':e) : e;
+    if(w.textContent!==t) w.textContent=t;
+  });
+}
+/* Loopt alleen zolang het scherm open is, en stopt zichzelf. */
+let _pidTik=null;
+function plSensorTik(){
+  clearTimeout(_pidTik);
+  const p=document.getElementById('slPanel');
+  if(!p || !p.classList.contains('lade-open')) return;
+  // Een weergave zet zelf sensoren bij (pidToevoegen); de vinkjes horen dat te tonen.
+  if(document.getElementById('pidList')._set!==_pidSetSleutel()) buildPIDList(document.getElementById('psrch')?.value||'');
+  _pidWaarden();
+  _pidTik=setTimeout(plSensorTik, 1000);
 }
 
 // ── PID PARSING — gebruikt discoveredPIDDefs parse functies ──

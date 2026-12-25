@@ -100,10 +100,12 @@ const WACHT = (id, re) => `new Promise(function (klaar) { var n = 0; var i = set
     console.log('\n3. De knopjes van het sensorpaneel zijn tikbaar (360 px)');
     await app.venster(360, 740);
     await app.ev(`startDemoCar(0); 1`);
+    await app.ev(`openPidChoice(); 1`);
     let kn = [];
     for (let i = 0; i < 40; i++) {
-      kn = JSON.parse(await app.ev(`JSON.stringify([...document.querySelectorAll('#slPanel .slttl button, #slPanel .catadd')].map(function (e) { return [e.textContent.trim(), Math.round(e.getBoundingClientRect().height)]; }).filter(function (x) { return x[1] > 0; }))`));
-      if (kn.some((x) => /Alles$/.test(x[0]))) break;
+      await app.ev(`document.querySelectorAll('#pidList .sk-kop[aria-expanded="false"]').forEach(function (k) { k.click(); }); 1`);
+      kn = JSON.parse(await app.ev(`JSON.stringify([...document.querySelectorAll('#slPanel button:not(.sl-toggle)')].map(function (e) { return [e.textContent.trim(), Math.round(e.getBoundingClientRect().height)]; }).filter(function (x) { return x[1] > 0; }))`));
+      if (kn.some((x) => /^Alles (aan|uit)$/.test(x[0]))) break;
       await new Promise((r) => setTimeout(r, 200));
     }
     toets('elk knopje is minstens 32 px hoog', kn.length >= 3 && kn.every((x) => x[1] >= 32), JSON.stringify(kn.slice(0, 6)));
