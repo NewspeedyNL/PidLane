@@ -393,7 +393,7 @@ html.dark #plGarOv { color-scheme:dark; }   /* de kalender in een datumveld is a
 #plGarOv .gr-boven .gr-k { background:var(--g-beeldstil); color:var(--g-beeldink); }
 
 #plGarOv .gr-blok, #plGarOv .gr-melding { box-sizing:border-box; min-width:0; margin:0 0 var(--g-a3); padding:14px; border-radius:var(--g-h3); background:var(--g-glas); font-size:var(--g-t2); line-height:1.4; }
-#plGarOv .gr-bh { display:flex; flex-wrap:wrap; overflow-wrap:anywhere; hyphens:auto; align-items:center; gap:2px 10px; margin-bottom:var(--g-a2); font-size:var(--g-kop); font-weight:700; line-height:1.2; }
+#plGarOv .gr-bh { display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; margin-bottom:var(--g-a2); font-size:var(--g-kop); font-weight:700; line-height:1.2; }
 #plGarOv .gr-bh > .g-ic, #plGarOv .gr-gk > .g-ic { flex:none; color:var(--g-schijfink); }
 #plGarOv .gr-r { flex:0 1 auto; margin-left:auto; color:var(--g-ink2); font-size:var(--g-t2); font-weight:500; text-align:right; }
 #plGarOv .gr-dot { flex:none; width:12px; height:12px; border-radius:50%; background:var(--g-k,var(--g-ink2)); }
