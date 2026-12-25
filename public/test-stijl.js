@@ -12,7 +12,7 @@ function eis(ok, wat) { n++; if (!ok) fouten++; console.log((ok ? '  ok    ' : '
 const OM = ['pidlane-thuis.js'];
 
 const zonderUitleg = t => t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[\s;{}])\/\/[^\n]*/g, '$1');
-const KLEUR = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b(?!;)|\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color-mix)\(|(?:color|background|border|fill|stroke|shadow)[a-z-]*\s*[:=]\s*["']?[^;"'}]*\b(?:white|black|red|green|blue|orange|yellow|gr[ae]y|navy|gold)\b/gi;
+const KLEUR = /(?<!&)#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color-mix)\(|(?:color|background|border|fill|stroke|shadow)[a-z-]*\s*[:=]\s*["']?[^;"'}]*\b(?:white|black|red|green|blue|orange|yellow|gr[ae]y|navy|gold)\b/gi;
 const losse = t => zonderUitleg(t).match(KLEUR) || [];
 const oudeTokens = t => (zonderUitleg(t).match(/var\(--(?!g-|pl-|z-)[a-z0-9-]+/g) || []);
 
@@ -31,8 +31,8 @@ OM.forEach(f => {
 eis(oudeTokens(rest).length === 0, 'de onderdelen leunen niet op oude tokens: ' + (oudeTokens(rest).join(' ') || 'geen'));
 
 console.log('2. tegenproef: de zoeker ziet elke schrijfwijze');
-["'<b style=\"color:#fff\">'", '.a{background:rgba(0,0,0,.2)}', '.a{border:1px solid white}', '.a{color:hsl(1 2% 3%)}', 'fill="black"'].forEach(x => eis(losse(x).length > 0, 'afgekeurd: ' + x));
-['// zie #715', "'&#39;'", 'url(#thLucht)', '.a{color:var(--g-ink)}', '.a{white-space:nowrap}'].forEach(x => eis(losse(x).length === 0, 'goed: ' + x));
+["'<b style=\"color:#fff\">'", '.a{background:rgba(0,0,0,.2)}', '.a{border:1px solid white}', '.a{color:hsl(1 2% 3%)}', 'fill="black"', '.a{color:#c9cedb;}'].forEach(x => eis(losse(x).length > 0, 'afgekeurd: ' + x));
+['// zie #715', "'&#39;'", "'&#039;'", 'url(#thLucht)', '.a{color:var(--g-ink)}', '.a{white-space:nowrap}'].forEach(x => eis(losse(x).length === 0, 'goed: ' + x));
 
 console.log('3. de tokens zelf');
 const blokken = [...tokens.matchAll(/(:root|html\.dark)\s*\{([^}]*)\}/g)].map(m => ({ wie: m[1], wat: Object.fromEntries([...m[2].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(x => [x[1], x[2]])) }));

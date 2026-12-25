@@ -2220,7 +2220,7 @@ MUTATIES=(
 "public/pidlane-stijl.css@@  --g-staaf:#4b7fd0; --g-onder:#1c2038;@@  --g-staaf:#4b7fd0; --g-onder:#1c2038; --tx:#fff;@@test-stijl.js@@een oud token overschreven, dus heel Live verandert mee"
 "public/pidlane-thuis.js@@herinner: 'info' };@@herinner: 'bel' };@@test-stijl.js@@een melding op Home met een icoon dat niet bestaat"
 "public/pidlane-thuis.js@@    var w = el('plWinterKaart'); if (w) el('plThuisNu').appendChild(w);@@@@bproef-thuis.js@@de winterkaart blijft los boven Home staan in plaats van in Voor jou nu"
-"public/pidlane-thuis.js@@    '#plThuis [hidden],#plThuisOv[hidden]{display:none!important}' +@@@@bproef-thuis.js@@verborgen hoofdknoppen staan toch in beeld: drie knoppen tegelijk"
+"public/pidlane-stijl.css@@#plThuis [hidden], #plThuisOv[hidden] { display:none!important; }@@#plThuisOv[hidden] { display:none!important; }@@bproef-thuis.js@@verborgen hoofdknoppen staan toch in beeld: drie knoppen tegelijk"
 "public/pidlane-voorkeur.js@@    var nieuw = Object.assign({}, _pref || {}); nieuw[k] = w;@@    var nieuw = {}; nieuw[k] = w;@@bproef-thuis.js@@het startscherm bewaren wist de andere voorkeuren van de klant"
 # 06-11-2026 weg: "de knoppen van Expert op afstand staan weer onder elkaar" — het blok
 # .pl-expert staat niet meer op Home (PLThuis); de knoppen zijn regels in Meer.
