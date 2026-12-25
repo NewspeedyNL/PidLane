@@ -150,7 +150,7 @@ function toets(naam, waar, uitleg) {
     toets('de standwissel staat in het actielogboek met een reden',
           /adapterpaneel|met de hand/.test(geboekt), geboekt);
     const opScherm = await app.ev(`document.getElementById('plAdapterBody').textContent`);
-    toets('en het logboek staat op het scherm', opScherm.indexOf('WAT DE AUTOMAAT DEED') >= 0);
+    toets('en het logboek staat op het scherm', opScherm.indexOf('Wat de automaat deed') >= 0);
 
     // Terug naar de automaat, zodat de rest van de proef niet op een
     // handmatige stand meet.
@@ -224,9 +224,23 @@ function toets(naam, waar, uitleg) {
     const hand = await app.ev(`(function(){ var b=document.getElementById('plAdapterBediening');
       return { pos: getComputedStyle(b).position, tekst: b.innerText }; })()`);
     toets('het knoppenvak plakt niet meer over de getallen', hand.pos === 'static', hand.pos);
-    toets('bovenaan de knoppen: wat de wijziging doet, nu naast vóór', /EFFECT VAN: tempo 50%/.test(hand.tekst) && /was /.test(hand.tekst), hand.tekst.slice(0, 160));
+    toets('bovenaan de knoppen: wat de wijziging doet, nu naast vóór', /Effect van: tempo 50%/.test(hand.tekst) && /was /.test(hand.tekst), hand.tekst.slice(0, 160));
     await app.ev(`PLAdapter.zetModus(false); PLAdapter.teken(); 'ok'`);
     toets('bij de automaat plakt het vak weer onderaan', await app.ev(`getComputedStyle(document.getElementById('plAdapterBediening')).position`) === 'sticky');
+
+    console.log('\n── 8. de balk blijft boven de Android-knoppen, waar je ook staat ──');
+    // Uit het gebruik (Galaxy, 26-12-2026): de balk plakte achter de Android-knoppen en was pas onderaan te bedienen.
+    await app.venster(360, 780);
+    const balk = await app.ev(`(function(){
+      document.documentElement.style.setProperty('--safe-area-inset-bottom', '48px'); PLAdapter.teken();
+      const ov = document.getElementById('plAdapterOv'), b = document.getElementById('plAdapterBediening');
+      let s = b.parentElement; while (s !== ov && !(s.scrollHeight > s.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(s).overflowY))) s = s.parentElement;
+      const eind = s.scrollHeight - s.clientHeight, uit = { eind: eind, hoog: Math.round(b.getBoundingClientRect().height / innerHeight * 100) };
+      uit.ruimte = [0, eind / 2, eind].map(function (y) { s.scrollTop = y;
+        return Math.round(innerHeight - Math.max.apply(null, [...b.querySelectorAll('button')].map(function (k) { return k.getBoundingClientRect().bottom; }))); });
+      document.documentElement.style.removeProperty('--safe-area-inset-bottom'); s.scrollTop = 0; return uit; })()`);
+    toets('bovenaan, halverwege en onderaan: elke knop boven de 48 px van Android', balk.eind > 200 && balk.ruimte.every(function (x) { return x >= 48; }), JSON.stringify(balk));
+    toets('de balk laat minstens twee derde van het scherm vrij', balk.hoog <= 33, balk.hoog + '%');
 
     console.log('\n── 9. opnieuw verbinden: verbreken, hervatten, selectie blijft ──');
     /* De knop moet door de echte paneelcode heen: selectie bewaren, dan

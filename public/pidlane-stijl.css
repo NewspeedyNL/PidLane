@@ -662,7 +662,7 @@ html.dark .kl-vol { color-scheme:dark; }
 /* ── De brug: een druk technisch venster (adapter, waakronde, bulk-analyse) houdt zijn eigen indeling, maar elke
    oude kleur wijst binnen .pl-brug naar de nieuwe. Alleen voor beheer; een klantscherm zet je echt om. ── */
 .plc-ov.pl-brug { --f:var(--g-letter); --m:var(--g-letter); --sur:var(--g-glas2); --sur2:var(--g-glas2); --bd:var(--g-rand); --tx:var(--g-ink); --tx2:var(--g-ink2); --tx3:var(--g-ink2); --bl:var(--g-schijfink); --blv:var(--g-accent); --bls:var(--g-schijfv); --gn:var(--g-goed); --or:var(--g-let); --ors:var(--g-letv); --rd:var(--g-fout); --rds:var(--g-foutv); --pu:var(--g-schijfink); }
-.pl-brug button:disabled { opacity:.45; } #plAdapterBody { padding:var(--g-a3) 14px; border-radius:var(--g-h3); background:var(--g-glas); } #plAdapterBody button { min-height:44px; } .pl-brug table td { padding:3px 2px; }
+.pl-brug button:disabled { opacity:.45; } #plAdapterBody button { min-height:44px; } .pl-brug table td { padding:3px 2px; }
 .plc-ov .pl-m06 { margin:0; font-size:var(--g-t2); } .plc-ov .pl-m06-tbl { font-size:var(--g-t2); } .plc-ov .pl-m06-tbl th { overflow-wrap:anywhere; hyphens:auto; } #plM06Doos .pl-m06-kop { display:none; } .plc-ov :is(.pl-m06-tid,.pl-m06-gr,.pl-m06-note) { font-family:var(--g-letter); font-size:var(--g-t1); opacity:1; color:var(--g-ink2); } .plc-ov .pl-m06-tbl tr { background:none; } .plc-ov .pl-m06-gezakt .pl-m06-oordeel { color:var(--g-fout); } .plc-ov .pl-m06-krap .pl-m06-oordeel { color:var(--g-let); } .plc-ov .pl-m06-ok .pl-m06-oordeel { color:var(--g-goed); }
 /* Beheer: achtergrondtaken, logboek, modulecommando's, meekijken, bulk-recorder */
 .plc-ov .fc-rij > .chip { flex:none; min-width:64px; margin-left:auto; } .plc-ov .chip:disabled { opacity:.45; } #blkStat { font-size:var(--g-t3); line-height:1.8; font-variant-numeric:tabular-nums; } #lbBalk .chips { align-items:center; margin:0 0 var(--g-a2); } #lbBalk .chips > b { width:100%; color:var(--g-ink2); font-size:var(--g-t2); }
@@ -1059,8 +1059,27 @@ html.dark .th-er input { color-scheme:dark; }
 /* ══ EEN ONDERWERP IS EEN VLAK ══ — een scherm wijst zijn onderwerpen aan met een vlak dat je ziet, dus met een rand.
    Een lijn scheidt alleen de regels binnen één onderwerp. Nieuw soort vlak? Zet hem in deze lijst. */
 .g-vol :is(.fc-blok,.fc-door,.fc-melding,.fc-kort,.fc-rijen,.fc-acties,.fc-code,.ai-sec,.sc-card), .g-vol .fc-los > summary, #plGarOv :is(.gr-blok,.gr-melding,.plz-blok), .plz-vel .plz-blok, .plw-form .plw-blok, .pa-tegel,
-.kb-groep, .fav-list, .rdy-card, .vz-sh, .plh-toc-g, .plh-ond, .plh-faq, .pll-grid, #plAdapterBody, .sk-vak, .sk-groep, .wm-door-panel .welcome-choices { box-shadow:inset 0 0 0 1px var(--g-kader); }
+.kb-groep, .fav-list, .rdy-card, .vz-sh, .plh-toc-g, .plh-ond, .plh-faq, .pll-grid, .sk-vak, .sk-groep, .wm-door-panel .welcome-choices { box-shadow:inset 0 0 0 1px var(--g-kader); }
 /* Heeft een onderdeel binnen een vlak geen eigen kleur, dan ook geen rand. */
 .plc-ov .fc-blok :is(.fc-melding,.fc-rijen), .kl-vol .od-kaart .od-kost, #plGarOv .gr-ai .ai-sec { box-shadow:none; }
 .plz-vel .plz-blok + .plz-regel { margin-top:var(--g-a3); } .plz-vel .plz-blok + .plz-regel, #plGarOv :is(.gr-sec,.gr-gk) + * { border-top:0; }
 #plVkOv .fc-blok > .fc-bh { margin:var(--g-a1) 0 var(--g-a3); }
+
+/* ══ DE VERBINDING (OBD) ══ — wat je leest staat in vlakken, wat je indrukt in één balk onderaan.
+   Die balk plakt op bottom:0 en houdt zelf ruimte voor de Android-knoppen (--pl-sab): dan ligt er nooit een knop achter. */
+#plAdapterBody .fc-uitleg, #plAdapterBody .fc-leeg { overflow-wrap:anywhere; }
+#plAdapterBody .ad-tegels { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,6.6em),1fr)); gap:var(--g-a2); font-size:var(--g-t3); }
+#plAdapterBody .ad-tegel { min-width:0; padding:10px; border-radius:var(--g-h1); background:var(--g-vak); overflow-wrap:anywhere; }
+#plAdapterBody .ad-tegel b { display:block; font-size:var(--g-t4); font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums; }
+#plAdapterBody .ad-tegel span { display:block; margin-top:2px; font-size:var(--g-t2); line-height:1.25; }
+#plAdapterBody .ad-tegel small { display:block; margin:0; color:var(--g-ink2); font-size:var(--g-t1); line-height:1.3; }
+#plAdapterBody .ad-rij { display:flex; gap:var(--g-a3); padding:var(--g-a2) 0; font-size:var(--g-t3); line-height:1.3; } #plAdapterBody .ad-rij + .ad-rij { border-top:1px solid var(--g-rand); }
+#plAdapterBody .ad-rij > :first-child { flex:1; min-width:0; }
+#plAdapterBody .ad-k2 { margin:var(--g-a4) 0 var(--g-a2); font-size:var(--g-kop2); font-weight:700; line-height:1.25; } #plAdapterBody .ad-k2 small { display:block; margin:2px 0 0; color:var(--g-ink2); font-size:var(--g-t2); font-weight:500; line-height:1.4; }
+#plAdapterBody .ad-balk { position:sticky; z-index:2; bottom:0; margin:0 -14px calc(-24px - var(--pl-sab)); padding:var(--g-a3) 14px calc(var(--g-a3) + var(--pl-sab)); border-radius:var(--g-h3) var(--g-h3) 0 0; background:var(--g-nacht); box-shadow:inset 0 1px 0 var(--g-kader),var(--g-schaduw); }
+#plAdapterBody .ad-tempo { display:flex; align-items:center; gap:var(--g-a3); font-size:var(--g-t3); } #plAdapterBody .ad-tempo .plc-keus { flex:1; min-width:0; margin:0; } #plAdapterBody .ad-tempo .plc-keus-knop { flex:1 1 auto; }
+#plAdapterBody .ad-knoppen { display:flex; flex-wrap:wrap; gap:var(--g-a2); margin-top:var(--g-a2); }
+#plAdapterBody .ad-k { flex:1 1 0; min-width:min-content; min-height:48px; padding:6px var(--g-a2); border:0; border-radius:var(--g-h1); background:var(--g-glas2); color:var(--g-ink); font:600 var(--g-t2)/1.2 var(--g-letter); cursor:pointer; }
+#plAdapterBody .ad-k small { display:block; margin:2px 0 0; color:var(--g-ink2); font-size:var(--g-t1); font-weight:500; } #plAdapterBody .ad-k.rood { background:var(--g-foutv); color:var(--g-fout); }
+/* Laag scherm (telefoon dwars): dan zou de balk de getallen bedekken. */
+@media (max-height:560px) { #plAdapterBody .ad-balk { position:static; } }
