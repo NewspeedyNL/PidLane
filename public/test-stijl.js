@@ -45,7 +45,7 @@ DEUR.forEach(([naam, a, b, sel]) => {
 
 console.log('2. tegenproef: de zoeker ziet elke schrijfwijze');
 ["'<b style=\"color:#fff\">'", '.a{background:rgba(0,0,0,.2)}', '.a{border:1px solid white}', '.a{color:hsl(1 2% 3%)}', 'fill="black"', '.a{color:#c9cedb;}'].forEach(x => eis(losse(x).length > 0, 'afgekeurd: ' + x));
-['// zie #715', "'&#39;'", "'&#039;'", 'url(#thLucht)', '.a{color:var(--g-ink)}', '.a{white-space:nowrap}'].forEach(x => eis(losse(x).length === 0, 'goed: ' + x));
+['// zie #715', "'&#39;'", "'&#039;'", 'url(#pliBg)', '.a{color:var(--g-ink)}', '.a{white-space:nowrap}'].forEach(x => eis(losse(x).length === 0, 'goed: ' + x));
 
 console.log('3. de tokens zelf');
 const blokken = [...tokens.matchAll(/(:root|html\.dark)\s*\{([^}]*)\}/g)].map(m => ({ wie: m[1], wat: Object.fromEntries([...m[2].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(x => [x[1], x[2]])) }));
@@ -55,7 +55,7 @@ const eenzijdig = Object.keys(dag).filter(k => losse('x:' + dag[k]).length && !(
 eis(eenzijdig.length === 0, 'elke dagkleur heeft een nachtkleur: ' + (eenzijdig.join(' ') || 'allemaal'));
 const gebruikt = new Set([...(rest + OM.map(lees).join('')).matchAll(/var\((--g-[\w-]+)(?!\w)\s*(,)?/g)].filter(m => !m[2]).map(m => m[1]));
 // --g-k zet .g-melding zelf, per ernst.
-const zoek = [...gebruikt].filter(k => !(k in alle));
+const zoek = [...gebruikt].filter(k => !(k in alle) && !['--g-hor', '--g-w'].includes(k));   // maten van de weg, per scherm gezet
 eis(zoek.length === 0, 'elke gebruikte token bestaat: ' + (zoek.join(' ') || 'allemaal'));
 
 console.log('4. de rest van de app verandert niet mee');
@@ -66,9 +66,15 @@ const vreemd = [...rest.matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(s 
 eis(vreemd.length === 0, 'regels gelden alleen voor de onderdelen en Home: ' + (vreemd.join(' | ') || 'ja'));
 eis(!/--g-|class="[^"]*\bg-(tegel|knop|melding)/.test(oud), 'pidlane.css kent de nieuwe stijl niet');
 eis(html.indexOf('href="pidlane-stijl.css"') > html.indexOf('href="pidlane.css"') && html.indexOf('href="pidlane.css"') > 0, 'pidlane-stijl.css laadt ná pidlane.css');
-// In een <use> gelden alleen regels op het element zelf; '.g-tafereel .zon' gaf een zwart landschap.
-const vlakken = [...new Set(html.slice(html.indexOf('<g id="gLand">'), html.indexOf('</g></defs>')).match(/class="[^"]+"/g))].map(x => x.slice(7, -1));
-eis(vlakken.length === 5 && vlakken.every(k => new RegExp('(^|[}\\s])\\.' + k + ' \\{ fill:var').test(rest) && !new RegExp('\\S \\.' + k + ' \\{').test(rest.replace(/\} /g, '}'))), 'elk vlak van het landschap heeft een eigen kleurregel zonder ouder: ' + vlakken.join(' '));
+// De beelden van de weg: ze bestaan, blijven klein en de horizon staat waar het beeld hem heeft.
+const beelden = [...new Set([...rest.matchAll(/url\((beeld\/[\w-]+\.webp)\)/g)].map(m => m[1]))];
+const maat = b => { const f = path.join(__dirname, b); return fs.existsSync(f) ? fs.statSync(f).size : 0; };
+eis(beelden.length === 3 && beelden.every(b => maat(b) > 5000 && maat(b) < 120000), 'de drie beelden bestaan en blijven onder 120 kB: ' + beelden.map(b => b + ' ' + Math.round(maat(b) / 1024)).join(', '));
+const scene = fs.readFileSync(path.join(__dirname, '../ontwerp/scene.py'), 'utf8');
+const hor = { weg: /scene\(1080,2400,(\d+)/.exec(scene)[1] / 1080, plek: /scene\(1080,2090,(\d+)/.exec(scene)[1] / 1080 };
+const getal = [...rest.matchAll(/var\(--g-hor\) - var\(--g-w\)\*([\d.]+)/g)].map(m => +m[1]);
+eis(getal.length === 3 && getal.every(g => Math.abs(g - hor.weg) < .001 || Math.abs(g - hor.plek) < .001), 'de horizon in de stijl is die van het beeld: ' + getal.join(' '));
+eis(![...rest.matchAll(/--g-hor:([^;}]+)/g)].some(m => m[1].includes('%')), '--g-hor staat nooit in %: dan valt de weg buiten beeld');
 eis(!/filter\s*:(?!\s*none)/.test(rest), 'geen vervaging: dat kost te veel op een scherm dat ververst');
 
 console.log('5. elk icoon bestaat');

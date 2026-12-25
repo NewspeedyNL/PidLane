@@ -353,7 +353,7 @@ MUTATIES=(
 "public/index.html@@<button class=\"mbtn s g-knop\" id=\"btnDemoLogin\"@@<button class=\"mbtn s g-knop lg-geav\" id=\"btnDemoLogin\"@@bproef-inlogscherm.js@@de demoknop verdwijnt mee achter Geavanceerd: een Play-reviewer zonder account ziet hem niet meer"
 "public/index.html@@<a href=\"#\" class=\"lg-nieuw g-knop\" onclick@@<a href=\"#\" class=\"lg-nieuw g-knop lg-geav\" onclick@@bproef-inlogscherm.js@@Nog geen account verdwijnt weer achter Geavanceerd: nieuwe gebruikers vinden registreren niet"
 "public/pidlane-stijl.css@@body:has(#loginOv:not(.hidden)) #lgWaveBg { display:none; }@@@@bproef-inlogscherm.js@@de oude WebGL-tunnel rekent onzichtbaar door onder het nieuwe inlogscherm"
-"public/pidlane-stijl.css@@max-height:none; margin:auto 0 0; border-radius:0; background:none;@@max-height:none; margin:-60px 0 0; border-radius:0; background:none;@@bproef-inlogscherm.js@@op een lage telefoon valt het logo boven het inlogscherm weg"
+"public/pidlane-stijl.css@@max-height:none; margin:0; border-radius:0; background:none;@@max-height:none; margin:-60px 0 0; border-radius:0; background:none;@@bproef-inlogscherm.js@@op een lage telefoon valt het logo boven het inlogscherm weg"
 "public/pidlane-versie.js@@(el('plFrisTxt') || k).textContent@@k.textContent@@bproef-inlogscherm.js@@PLVersie schrijft over het lijnicoon van de versieknop heen"
 "public/pidlane-logboek.js@@        t: r.t || '',\n        ms: (typeof r.ms === 'number' ? r.ms : null),\n        bron: 'PID',@@        t: r.ts || r.tijd || '',\n        ms: (typeof r.ms === 'number' ? r.ms : null),\n        bron: 'PID',@@test-logboeksort.js@@de PID-regels lezen weer een veldnaam die de diagring niet heeft"
 # ── de vier reparaties van 03-09-2026 (#103 t/m #106) ──
@@ -1579,7 +1579,8 @@ MUTATIES=(
 "public/index.html@@<div class=\"hlg-horizon\"></div>@@<div></div>@@test-hyperlanedeur.js@@de horizon verdwijnt uit de tunnel en niemand ziet het"
 "public/pidlane-intro.js@@    if (ev && ev.type === 'pointerdown') { ev.preventDefault(); ev.stopPropagation(); }@@@@test-intro.js@@de tik die de intro overslaat drukt ook de knop eronder in, bijvoorbeeld de demo"
 "public/pidlane-intro.js@@  var DUUR_MS = 3100;@@  var DUUR_MS = 2600;@@test-intro.js@@de JS-timer ruimt de intro op midden in de doorzoom: het logo verdwijnt met een knip"
-"public/index.html@@class=\"pli-land\" viewBox=\"0 0 390 171\"@@class=\"pli-land\" viewBox=\"0 0 390 182\"@@test-intro.js@@het landschap toont zijn eigen weg: twee wegen achter elkaar in de intro"
+"public/index.html@@<div class=\"g-donker\"></div><div class=\"g-weg pli-licht\"></div>@@<div class=\"g-weg pli-licht\"></div><div class=\"g-donker\"></div>@@test-intro.js@@de donkere weg ligt over de lichtsporen: de intro blijft donker"
+"public/pidlane-stijl.css@@--g-hor:calc(var(--g-w)*1.36 - 148px);@@--g-hor:calc(100% - 252px);@@test-stijl.js@@de weg achter de auto valt buiten beeld: een % telt in background-position anders"
 "public/pidlane.css@@#plIntro .pli-gloed{ position:absolute; inset:0; opacity:0; }@@#plIntro .pli-gloed{ position:absolute; inset:0; opacity:0; background:#0b1430; }@@test-stijl.js@@een losse kleur van de intro komt terug in pidlane.css"
 "public/pidlane-intro.js@@    return { Z: t * .22, D: Math.min(1, .35 + t / 1.2), beweegt: !rust && ms < DEUR_MS };@@    return { Z: t * .22, D: Math.min(1, .35 + t / 1.2), beweegt: !rust };@@test-intro.js@@de tunnel achter inloggen blijft eindeloos bewegen en kost accu"
 "public/pidlane.css@@#plIntro:not(.pli-speel){ animation:pliNood .01s@@#plIntro:not(.pli-speel){ animation:pliKlaar .01s@@test-intro.js@@noodrem en eindregel delen één keyframe: Chromium telt de 2,85 s dan vanaf het laden en de intro valt midden in het beeld weg"
@@ -2224,6 +2225,7 @@ MUTATIES=(
 "public/pidlane-stijl.css@@  --g-staaf:#4b7fd0; --g-onder:#1c2038;@@  --g-staaf:#4b7fd0; --g-onder:#1c2038; --tx:#fff;@@test-stijl.js@@een oud token overschreven, dus heel Live verandert mee"
 "public/pidlane-thuis.js@@herinner: 'info' };@@herinner: 'bel' };@@test-stijl.js@@een melding op Home met een icoon dat niet bestaat"
 "public/pidlane-thuis.js@@    var w = el('plWinterKaart'); if (w) el('plThuisNu').appendChild(w);@@@@bproef-thuis.js@@de winterkaart blijft los boven Home staan in plaats van in Voor jou nu"
+"public/pidlane-stijl.css@@border-radius:var(--g-h3); overflow:hidden; }\n}@@border-radius:var(--g-h3); }\n}@@bproef-thuis.js@@liggend dekt de schermbrede weg de tegels in de rechterkolom af"
 "public/pidlane-stijl.css@@#plThuis [hidden], #plThuisOv[hidden] { display:none!important; }@@#plThuisOv[hidden] { display:none!important; }@@bproef-thuis.js@@verborgen hoofdknoppen staan toch in beeld: drie knoppen tegelijk"
 "public/pidlane-voorkeur.js@@    var nieuw = Object.assign({}, _pref || {}); nieuw[k] = w;@@    var nieuw = {}; nieuw[k] = w;@@bproef-thuis.js@@het startscherm bewaren wist de andere voorkeuren van de klant"
 # 06-11-2026 weg: "de knoppen van Expert op afstand staan weer onder elkaar" — het blok

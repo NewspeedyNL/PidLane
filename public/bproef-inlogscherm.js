@@ -68,7 +68,7 @@ function toets(naam, waar, uitleg) {
     toets('360 px breed: niets steekt opzij uit', await app.ev(`(function(){ var o=document.getElementById('loginOv'); return o.scrollWidth <= o.clientWidth; })()`));
     toets('laag scherm: de bovenkant valt niet boven het beeld weg', await app.ev(`(function(){ var o=document.getElementById('loginOv'); o.scrollTop=0; return o.querySelector('.lg-logo').getBoundingClientRect().top >= 0; })()`));
     toets('en Nieuwste versie laden is met scrollen te bereiken', await app.ev(`(function(){ var o=document.getElementById('loginOv'); o.scrollTop=9999; return document.getElementById('plFrisBtn').getBoundingClientRect().bottom <= innerHeight; })()`));
-    toets('het landschap staat erachter', await zie('#loginOv .lg-land'));
+    toets('de weg staat erachter', await zie('#loginOv .lg-land'));
     toets('de tunnel staat uit onder het inlogscherm', !(await zie('#lgWaveBg')));
     toets('de versieknop heeft een lijnicoon en geen emoji', await app.ev(`!!document.querySelector('#plFrisBtn svg') && document.getElementById('plFrisBtn').textContent.trim() === 'Nieuwste versie laden'`),
       await app.ev(`document.getElementById('plFrisBtn').textContent`));

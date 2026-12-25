@@ -10,6 +10,15 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 3: een echte weg achter intro, inloggen en Home
+ ═════════════════════════════════════════════════════
+   • Het getekende landschap (bergen en zon) is weg; ervoor in de plaats een snelweg in de avond met lichtsporen, berekend met ontwerp/scene.py (drie beelden, samen 136 kB)
+   • Home: de auto staat groot op het asfalt met een schaduw eronder; zonder foto zie je de weg zelf in plaats van een getekende auto. De tegels staan op een rustig donker vlak
+   • Meldingen zijn gewone tegels; alleen het icoon en het cijfer krijgen kleur, geen bruin of rood vlak meer
+   • Intro: een donkere weg waar de lichtsporen naar de horizon schieten, met het logo erboven. Even lang als eerst
+   • De witte studiovloer is uit de autofoto van de CX-5 gehaald
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 2: intro en inloggen in de stijl Glas
  ═════════════════════════════════════════════════════
    • Intro: hetzelfde landschap als Home, je rijdt de weg op naar het logo. Even lang als eerst (3 seconden), één tik slaat hem nog steeds over, en geen WebGL meer nodig

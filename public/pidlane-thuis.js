@@ -254,13 +254,6 @@
 
   // De opmaak staat in pidlane-stijl.css (stijl Glas, 25-12-2026). Hier geen kleuren: test-stijl.js keurt ze af.
   function ic(naam) { return window.plIcoon ? plIcoon(naam) : ''; }
-  // Het landschap staat één keer in index.html (#gLand), voor de intro, het inloggen en Home.
-  var LAND = '<svg class="th-land g-land" id="plThuisLand" viewBox="0 0 390 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#gLand"/></svg>';
-  // Zonder foto een getekende auto, van achteren: hij rijdt de weg op.
-  var WAGEN = '<svg class="th-wagen" id="plThuisWagen" viewBox="0 0 200 142" aria-hidden="true"><ellipse class="w" cx="100" cy="132" rx="92" ry="9" opacity=".45"/><rect class="w" x="22" y="98" width="30" height="36" rx="7"/><rect class="w" x="148" y="98" width="30" height="36" rx="7"/>' +
-    '<path class="k2" d="M48 12Q100 2 152 12Q162 34 170 54H30Q38 34 48 12z"/><path class="r" d="M55 19Q100 11 145 19Q152 34 158 50H42Q48 34 55 19z"/><path class="rg" d="M60 22Q82 17 104 17L84 48H48Q53 34 60 22z" opacity=".35"/>' +
-    '<path class="k" d="M30 52H170Q184 58 185 76V104Q185 114 175 114H25Q15 114 15 104V76Q16 58 30 52z"/><path class="k2" d="M18 96H182V104Q182 118 170 118H30Q18 118 18 104z"/>' +
-    '<path class="a" d="M17 66Q34 62 54 66L50 80H16zM183 66Q166 62 146 66L150 80H184z"/><rect class="p" x="74" y="76" width="52" height="14" rx="2.5"/></svg>';
   var PIL = { geen: 'Geen adapter', demo: 'Simulatie', verbonden: 'Live', gecheckt: 'Live · gecheckt' };
   var NU_ICOON = { rood: 'lampje', oranje: 'lampje', live: 'koelwater', info: 'info', herinner: 'info' };
 
@@ -275,9 +268,9 @@
           '<div class="th-namen"><div class="th-kop-t" id="plThuisKopT">Mijn auto</div><div class="th-naam" id="plThuisNaam">Mijn auto</div></div></div>' +
           '<button type="button" class="th-pil" id="plThuisPil" onclick="PLThuis.pil()"></button></div>' +
         '<div class="th-sub" id="plThuisSub"></div>' +
-        '<div class="th-beeld" id="plThuisBeeld">' + LAND +
+        '<div class="th-beeld" id="plThuisBeeld">' +
           '<div class="th-chips" id="plThuisChips"></div>' +
-          '<div class="th-rijder" onclick="PLThuis.auto()"><img class="th-foto" id="plThuisFoto" alt="" hidden>' + WAGEN + '</div>' +
+          '<div class="th-rijder" onclick="PLThuis.auto()"><div class="th-land" id="plThuisLand" aria-hidden="true"></div><img class="th-foto" id="plThuisFoto" alt="" hidden></div>' +
           '<button type="button" class="g-knop hoofd th-cta" id="plVerbindBtn" onclick="PLThuis.verbind()" hidden>' + ic('stekker') + 'Verbind adapter</button>' +
           '<button type="button" class="g-knop hoofd th-cta" id="plCheckBtn" onclick="PLNav.check()" hidden>Check mijn auto <small>±30 s</small></button>' +
           '<button type="button" class="g-knop hoofd th-cta" id="plLiveBtn" onclick="PLNav.tab(\'live\')" hidden>Naar Live</button>' +
@@ -326,7 +319,7 @@
     // Een eigen foto (data-URI, PLGarage) heeft een achtergrond en vult het beeld; de standaardfoto's zijn uitgeknipt.
     var eigen = /^data:/.test(c.foto || '');
     el('plThuisBeeld').dataset.foto = c.foto ? (eigen ? 'eigen' : 'los') : 'geen';
-    el('plThuisWagen').style.display = c.foto ? 'none' : ''; el('plThuisLand').style.display = eigen ? 'none' : '';
+    el('plThuisLand').style.display = eigen ? 'none' : '';
     el('plThuisChips').innerHTML = ch.map(function (x) { return '<div class="th-chip" data-k="' + x.k + '" data-n="' + x.n + '"><b>' + esc(x.w) + '</b><small>' + esc(x.l) + '</small></div>'; }).join('');
     el('plVerbindBtn').hidden = hk !== 'verbind';
     el('plCheckBtn').hidden = hk !== 'check';
