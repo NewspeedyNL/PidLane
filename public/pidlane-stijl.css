@@ -29,7 +29,7 @@
   --g-let:#7d4a00; --g-letv:rgba(255,221,158,.9);
   --g-fout:#ad1e27; --g-foutv:rgba(255,205,203,.9);
   --g-paneel:rgba(255,255,255,.84); --g-veld:#fff; --g-sluier:rgba(17,26,43,.5); --g-schaduw:0 8px 24px rgba(17,26,43,.2); --g-focus:#0b6bb0;
-  --g-staaf:#4b7fd0; --g-onder:#d6cfee;
+  --g-staaf:#4b7fd0; --g-onder:#d6cfee; --g-schijf:linear-gradient(160deg,#2f86d8,#0b5fa5); --g-schijfv:rgba(11,107,176,.14); --g-schijfink:#0b5fa5;
 }
 html.dark {
   /* nacht */
@@ -41,13 +41,13 @@ html.dark {
   --g-let:#ffc05c; --g-letv:rgba(255,192,92,.16);
   --g-fout:#ff8f87; --g-foutv:rgba(255,110,104,.2);
   --g-paneel:rgba(12,17,27,.93); --g-veld:#070b12; --g-sluier:rgba(5,8,16,.66); --g-schaduw:0 8px 26px rgba(0,0,0,.35); --g-focus:#fff;
-  --g-staaf:#4b7fd0; --g-onder:#0a0e16;
+  --g-staaf:#4b7fd0; --g-onder:#0a0e16; --g-schijf:linear-gradient(160deg,#3d8bff,#1250b8); --g-schijfv:rgba(75,140,255,.16); --g-schijfink:#9cc4ff;
 }
 :root {
   /* op een beeld: dag en nacht gelijk, want de foto eronder is dat ook */
   --g-beeldink:#fff; --g-beeldink2:#d5deec; --g-beeldschim:0 1px 8px rgba(0,0,0,.6);
   --g-beeldgoed:#5fdc9b; --g-beeldlet:#ffc05c; --g-beeldfout:#ff8f87; --g-beeldstil:rgba(8,12,20,.62);
-  --g-top:#0a1631; --g-nacht:#0a0e16; --g-band:radial-gradient(closest-side,rgba(0,0,0,.95),rgba(0,0,0,.72) 50%,transparent);
+  --g-top:#0a1631; --g-menu:#0f1f40; --g-nacht:#0a0e16; --g-band:radial-gradient(closest-side,rgba(0,0,0,.95),rgba(0,0,0,.72) 50%,transparent);
   --g-beeldboven:rgba(8,13,28,.5); --g-beeldonder:rgba(8,13,28,.6); --g-streep:rgba(255,255,255,.5);
 }
 /* ══ TOKENS — einde ══ */
@@ -176,6 +176,32 @@ body:has(#loginOv:not(.hidden)) #lgWaveBg { display:none; }
   .pl-nav { bottom:calc(4px + var(--pl-sab)); padding:4px; }
   .pl-nav-tab { flex-direction:row; gap:7px; height:46px; }
 }
+
+/* ══ MENU MEER (#kebabMenu) ══
+   Per groep één rustig vlak met ronde knoppen; de tegels zelf hebben geen rand.
+   Welke er staan hangt van de rol af, dus een groep telt nergens op een aantal
+   en is weg als hij leeg is. Wat je zelden nodig hebt is een regel onderaan. */
+.pl-meer { gap:10px; padding:var(--g-a3); border:1px solid var(--g-rand); border-radius:28px; background:linear-gradient(var(--g-menu),var(--g-onder) 60%); box-shadow:0 0 0 100vmax var(--g-sluier),var(--g-schaduw); }
+.pl-meer.open { display:flex; flex-direction:column; }
+.pl-meer > * { flex:none; }
+.kb-groep { display:flex; flex-wrap:wrap; padding:10px 6px 6px; border-radius:var(--g-h3); background:var(--g-glas); }
+.kb-groep:not(:has(.kebab-item:not([style*="none"]))) { display:none; }
+.pl-meer .kebab-kop { flex:1 0 100%; padding:0 10px var(--g-a1); color:var(--g-ink2); font:600 var(--g-t1)/1.2 var(--g-letter); }
+.pl-meer .kebab-item { display:flex; align-items:center; gap:var(--g-a3); width:auto; min-height:var(--g-raak); padding:var(--g-a1) var(--g-a3); border:0; border-radius:var(--g-h2); background:none; color:var(--g-ink); font:600 var(--g-t2)/1.2 var(--g-letter); }
+.pl-meer .kebab-item:active { transform:scale(.97); }
+.pl-meer .kebab-item:focus-visible { outline:3px solid var(--g-focus); outline-offset:-2px; }
+.pl-meer .kebab-item > i { display:grid; place-items:center; flex:none; width:30px; font-size:16px; color:var(--g-schijfink); }
+.kb-groep .kebab-item { flex:1 1 30%; flex-direction:column; justify-content:flex-start; gap:7px; min-width:min-content; padding:6px 3px; font-size:13px; text-align:center; text-wrap:balance; }
+.kb-groep .kebab-item > i { width:50px; height:50px; border-radius:50%; background:var(--g-schijf); color:var(--g-opaccent); }
+.kb-groep.licht .kebab-item > i { background:var(--g-schijfv); color:var(--g-schijfink); }
+.kb-groep .kb-versie { flex:1 0 100%; flex-direction:row; align-items:center; gap:var(--g-a3); margin-top:var(--g-a1); padding:var(--g-a1) 10px; border-top:1px solid var(--g-rand); border-radius:0; text-align:left; }
+.kb-groep.licht .kb-versie > i { width:30px; height:30px; background:none; }
+.pl-meer .kb-caret, .pl-meer .kb-versie-nr { margin-left:auto; color:var(--g-ink2); font-size:var(--g-t1); }
+.pl-meer .kb-versie.nieuw, .kb-groep.licht .kb-versie.nieuw > i { color:var(--g-goed); }
+.pl-meer .kebab-sep { display:none; }
+.pl-meer .kebab-sub { display:none; padding:var(--g-a1); border-radius:var(--g-h3); background:var(--g-glas); }
+.pl-meer .kebab-sub.open { display:block; }
+.pl-meer .kebab-sub .kebab-item { width:100%; }
 
 /* ══ STARTSCHERM (pidlane-thuis.js) ══
    De grond en de kop gelden alleen zolang Home zelf in beeld is:

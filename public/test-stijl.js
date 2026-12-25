@@ -62,7 +62,7 @@ console.log('4. de rest van de app verandert niet mee');
 const zet = [...rest.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(m => [...m[2].matchAll(/(--[\w-]+)\s*:/g)].map(x => ({ sel: m[1].trim(), naam: x[1] })));
 eis(zet.every(z => /^--g-/.test(z.naam)), 'een oude variabele wordt nergens gezet');
 const vreemd = [...rest.matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(s => !/^@|^:root|^html\.dark \.th-/.test(s))
-  .flatMap(s => s.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => !/^(button)?\.(g|gl|th)-|^\.pl-nav(-tab|-tel)?(?![\w-])|^html\.dark \.th-|#plThuis|^#plIntro( |$)|^\.ov#loginOv(?![\w-])|^body:has\(#loginOv:not\(\.hidden\)\) #lgWaveBg$|#wmDoors:not\(\[style\*="none"\]\)|^#(plGarageKaart|plZonderKaart)$|^#welcomeScreen \.welcome-header$/.test(s));
+  .flatMap(s => s.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => !/^(button)?\.(g|gl|th)-|^\.pl-nav(-tab|-tel)?(?![\w-])|^\.(pl-meer|kb-groep)(?![\w-])|^html\.dark \.th-|#plThuis|^#plIntro( |$)|^\.ov#loginOv(?![\w-])|^body:has\(#loginOv:not\(\.hidden\)\) #lgWaveBg$|#wmDoors:not\(\[style\*="none"\]\)|^#(plGarageKaart|plZonderKaart)$|^#welcomeScreen \.welcome-header$/.test(s));
 eis(vreemd.length === 0, 'regels gelden alleen voor de onderdelen en Home: ' + (vreemd.join(' | ') || 'ja'));
 eis(!/--g-|class="[^"]*\bg-(tegel|knop|melding)/.test(oud), 'pidlane.css kent de nieuwe stijl niet');
 eis(html.indexOf('href="pidlane-stijl.css"') > html.indexOf('href="pidlane.css"') && html.indexOf('href="pidlane.css"') > 0, 'pidlane-stijl.css laadt ná pidlane.css');
@@ -83,8 +83,11 @@ eis(a > 0 && z > a, 'de iconen zijn te vinden in pidlane-data.js');
 const w = { console: { warn() {} } }; w.window = w; vm.runInNewContext(data.slice(a, z), w);
 const namen = new Set(OM.map(lees).join('').match(/\bic\('[a-z]+'\)|\bic: '[a-z]+'/g).map(x => x.match(/'(\w+)'/)[1]));
 const nuIc = lees('pidlane-thuis.js').match(/var NU_ICOON = \{([^}]*)\}/)[1].match(/'(\w+)'/g).map(x => x.slice(1, -1));
+// In index.html als <i data-ic>, in de modules die een menuregel zetten als plIcoon('…').
+[...html.matchAll(/<i data-ic="([^"]*)"/g)].forEach(m => namen.add(m[1]));
+fs.readdirSync(__dirname).filter(f => /^pidlane-.*\.js$/.test(f) && f !== 'pidlane-data.js').forEach(f => [...lees(f).matchAll(/plIcoon\('([^']+)'\)/g)].forEach(m => namen.add(m[1])));
 const weg = [...namen, ...nuIc].filter(k => !w.plIcoon(k));
-eis(namen.size > 8 && weg.length === 0, namen.size + ' iconen, ontbrekend: ' + (weg.join(' ') || 'geen'));
+eis(namen.size > 30 && weg.length === 0, namen.size + ' iconen, ontbrekend: ' + (weg.join(' ') || 'geen'));
 eis(w.plIcoon('bestaatniet') === '', 'een onbekend icoon geeft niets, geen kapotte tekening');
 
 console.log('');

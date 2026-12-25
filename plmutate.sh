@@ -2230,6 +2230,10 @@ MUTATIES=(
 "public/pidlane-voorkeur.js@@    var nieuw = Object.assign({}, _pref || {}); nieuw[k] = w;@@    var nieuw = {}; nieuw[k] = w;@@bproef-thuis.js@@het startscherm bewaren wist de andere voorkeuren van de klant"
 # 06-11-2026 weg: "de knoppen van Expert op afstand staan weer onder elkaar" — het blok
 # .pl-expert staat niet meer op Home (PLThuis); de knoppen zijn regels in Meer.
+"public/pidlane-stijl.css@@gap:7px; min-width:min-content;@@gap:7px; max-width:33%; min-width:0;@@bproef-navigatie.js@@een lang woord in Meer loopt met grote letters uit zijn knop in plaats van een eigen rij te krijgen"
+"public/pidlane-stijl.css@@.kb-groep:not(:has(.kebab-item:not([style*=\"none\"]))) { display:none; }@@@@bproef-navigatie.js@@wie een groep in Meer niet mag zien, ziet een leeg vlak"
+"public/pidlane-help-inhoud.js@@<b>Meer → Logboek</b>@@<b>Meer → Logboeken</b>@@test-help.js@@de handleiding stuurt naar een menuregel die niet bestaat: zonder emoji herkende de test hem niet meer"
+"public/index.html@@<i data-ic=\"kompas\"></i>Setup-wizard@@<i data-ic=\"compas\"></i>Setup-wizard@@test-stijl.js@@een tikfout in een icoonnaam: de menuregel staat er zonder icoon"
 "public/pidlane.css@@body.pl-nav-aan { --pl-nav-h:78px;@@body.pl-nav-aan { --pl-nav-h:62px;@@bproef-navigatie.js@@de zwevende onderbalk is hoger dan de ruimte die de rest ervoor vrijhoudt: de onderste knop in Live ligt eronder"
 "public/pidlane-datalog.js@@  if(typeof PROXY_URL!=='undefined' && PROXY_URL){ openAiUitleg(); return; }@@  if(typeof PROXY_URL!=='undefined' && PROXY_URL){ showToast('🤖 AI ✓ Actief via proxy'); return; }@@bproef-navigatie.js@@AI-uitleg in het statusmenu is weer alleen een toast"
 "public/pidlane.css@@no-repeat; contain:strict; }@@no-repeat; contain:strict; animation:softblink 2.6s ease-in-out infinite; }@@bproef-navigatie.js@@de achtergrond van het startscherm beweegt weer eindeloos: de telefoon tekent hem bij elk beeldje opnieuw (#302)"

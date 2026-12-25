@@ -28,7 +28,7 @@
    ══════════════════════════════════════════════════════════════════ */
 var PL_HULP = {
 
-  gecontroleerd: { datum: '2026-12-24', app: '3.6.0' },
+  gecontroleerd: { datum: '2026-12-25', app: '3.6.0' },
 
   groepen: [
     { id: 'start', titel: 'Beginnen' },
@@ -163,7 +163,7 @@ var PL_HULP = {
     { id: 'inrichten', groep: 'start', titel: 'De setup-wizard',
       icoon: '🧭', kort: 'Eén keer per auto: de app leert je auto kennen en zet alles klaar.',
       tekst:
-        '<p>Verbind je voor het eerst met een auto, dan staat de standaardset sensoren meteen aan en kun je rijden. In de strook bovenin staat dan <b>Inrichten</b> of <b>Niet nu</b>; later kan het altijd via <b>Meer → 🧭 Setup-wizard</b>.</p>' +
+        '<p>Verbind je voor het eerst met een auto, dan staat de standaardset sensoren meteen aan en kun je rijden. In de strook bovenin staat dan <b>Inrichten</b> of <b>Niet nu</b>; later kan het altijd via <b>Meer → Setup-wizard</b>.</p>' +
         '<p>Inrichten loopt deze stappen af, eerst wat de adapter nodig heeft en daarna de vragen:</p>' +
         '<ul>' +
         '<li>🔒 <b>Toestemming</b> — het akkoord voor <b>Mijn voertuigen</b>, als je dat nog niet gaf.</li>' +
@@ -174,7 +174,7 @@ var PL_HULP = {
         '<li>🧾 <b>Bijhouden</b> — onderhoud, tankbeurten en conditie, met je laatste beurt en of de tank nu vol is. Daarna kun je het onderhoudsschema van je model opvragen; dat kost tegoed.</li>' +
         '<li>📷 <b>Foto</b> — een foto van je auto. Die blijft op je telefoon.</li>' +
         '</ul>' +
-        '<p>Elke stap kun je overslaan. Sluit je de wizard halverwege, dan gaat hij later verder waar je bleef: via <b>Meer → 🧭 Setup-wizard</b>, in <b>Mijn voorkeuren</b>, of bij je auto in <b>Mijn voertuigen</b> met <b>🧭 Opnieuw inrichten</b>.</p>' +
+        '<p>Elke stap kun je overslaan. Sluit je de wizard halverwege, dan gaat hij later verder waar je bleef: via <b>Meer → Setup-wizard</b>, in <b>Mijn voorkeuren</b>, of bij je auto in <b>Mijn voertuigen</b> met <b>🧭 Opnieuw inrichten</b>.</p>' +
         '<p><b>De leerrit.</b> Bij je volgende rit leert de app je auto rijdend kennen: de versnellingen, de normale temperaturen en de laadspanning. Na een paar minuten rijden zie je een melding.</p>',
       zie: ['verbinden', 'meer'] },
 
@@ -419,7 +419,7 @@ var PL_HULP = {
     { id: 'afsluiten', groep: 'gebruik', titel: 'Rit beëindigen en afsluiten',
       icoon: '⏏️', kort: 'Onderaan Meer: kies verbonden blijven, verbinding verbreken of de app sluiten.',
       tekst:
-        '<p>Onderaan het menu Meer staat <b>⏏ Afsluiten</b>. Loopt er een rit, dan heet de knop <b>🏁 Rit beëindigen</b>.</p>' +
+        '<p>Onderaan het menu Meer staat <b>Afsluiten</b>. Loopt er een rit, dan heet de knop <b>Rit beëindigen</b>.</p>' +
         '<p>Je kiest daarna wat er gebeurt: <b>Verbonden blijven</b>, <b>Verbinding verbreken</b> of <b>App sluiten</b>. Uitloggen zit er ook bij.</p>',
       zie: ['meer'] },
 
@@ -427,11 +427,11 @@ var PL_HULP = {
       icoon: '☰', kort: 'Account, voertuigen, voorkeuren en hulp.',
       tekst:
         '<p><b>Account</b></p>' +
-        '<ul><li><b>👤 Mijn account en tegoed</b></li><li><b>🚗 Mijn voertuigen</b></li></ul>' +
+        '<ul><li><b>Mijn account en tegoed</b></li><li><b>Mijn voertuigen</b></li></ul>' +
         '<p><b>Instellingen</b></p>' +
         '<ul>' +
-        '<li><b>🧭 Setup-wizard</b> — zie <a data-hulp="inrichten">De setup-wizard</a>.</li>' +
-        '<li><b>⚙️ Mijn voorkeuren</b> — bovenaan het blok <b>Op dit toestel</b>, dat meteen werkt:</li>' +
+        '<li><b>Setup-wizard</b> — zie <a data-hulp="inrichten">De setup-wizard</a>.</li>' +
+        '<li><b>Mijn voorkeuren</b> — bovenaan het blok <b>Op dit toestel</b>, dat meteen werkt:</li>' +
         '<li><b>🔧 Garagemodus</b> — zie <a data-hulp="garagemodus">Garagemodus</a>.</li>' +
         '<li><b>🩺 Check na verbinden</b> — opent Check mijn auto na het verbinden vanzelf, één keer per auto per dag. Standaard uit.</li>' +
         '<li><b>🚗 Open als de auto start</b> — koppel één keer de handsfree van je auto (of een BLE-adapter); dan opent PidLane vanzelf als je de auto start. Android 12 of nieuwer.</li>' +
@@ -441,7 +441,7 @@ var PL_HULP = {
         '</ul>' +
         '<p>Met een klantaccount staan daaronder je standaarden voor elke keer dat je inlogt, met <b>Bewaren</b>. De <b>⚙️ Versnellingsindicator</b> staat bij je auto in <b>Mijn voertuigen</b>.</p>' +
         '<p><b>Hulp</b></p>' +
-        '<ul><li><b>📘 Handleiding</b> — dit scherm.</li><li><b>🐞 Meld een bug</b></li><li><b>📜 Logboek</b></li><li><b>🔄 Nieuwste versie laden</b> — met rechts het versienummer. Staat er een nieuwe versie klaar, dan wordt de regel groen; op het inlogscherm staat dezelfde knop.</li></ul>' +
+        '<ul><li><b>Handleiding</b> — dit scherm.</li><li><b>Meld een bug</b></li><li><b>Logboek</b></li><li><b>Nieuwste versie laden</b> — met rechts het versienummer. Staat er een nieuwe versie klaar, dan wordt de regel groen; op het inlogscherm staat dezelfde knop.</li></ul>' +
         '<p>Onderaan: <a data-hulp="afsluiten">Afsluiten</a>. Welke regels je ziet hangt af van je account.</p>',
       zie: ['uitroeptekens', 'garagemodus'] },
 
@@ -476,7 +476,7 @@ var PL_HULP = {
     { id: 'account', groep: 'account', titel: 'Account en tegoed',
       icoon: '🪙', kort: 'Tokens zijn tegoed voor AI-analyses; uitlezen en live meten kosten niets.',
       tekst:
-        '<p><b>Meer → 👤 Mijn account en tegoed</b> toont je tokens. Tokens zijn tegoed voor AI-analyses; uitlezen en live meten gebruiken geen tokens.</p>' +
+        '<p><b>Meer → Mijn account en tegoed</b> toont je tokens. Tokens zijn tegoed voor AI-analyses; uitlezen en live meten gebruiken geen tokens.</p>' +
         '<p>Nieuw account? Je proeftegoed komt erbij zodra je op de link in de bevestigingsmail tikt. Niets gekregen? Tik hier op <b>Mail opnieuw sturen</b>.</p>' +
         '<p>Heb je een activatiecode gekregen? Tik op <b>Activatiecode invullen</b>. Staat er <b>Tokens aanvragen</b>, dan opent je mailprogramma ' +
         'met je account erin. Codes worden met de hand verstuurd.</p>' +
@@ -504,7 +504,7 @@ var PL_HULP = {
     { id: 'logboek', groep: 'hulp', titel: 'Logboek',
       icoon: '📜', kort: 'Wat de app deed, op tijd gesorteerd. Handig bij een bugmelding.',
       tekst:
-        '<p><b>Meer → 📜 Logboek</b> toont wat de app deed, op tijd gesorteerd. Handig bij een bugmelding.</p>' +
+        '<p><b>Meer → Logboek</b> toont wat de app deed, op tijd gesorteerd. Handig bij een bugmelding.</p>' +
         '<p><button type="button" data-hulp-doe="logboek">📜 Open Logboek</button></p>',
       zie: ['contact'] }
   ],

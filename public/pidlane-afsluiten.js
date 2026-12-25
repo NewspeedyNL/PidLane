@@ -283,7 +283,7 @@
   // toggleKebab() (pidlane-uihelpers.js) roept dit bij elke keer openen aan.
   function verversMenu() {
     var k = document.getElementById('kbAfsluiten');
-    if (k) k.textContent = ritNu() ? '🏁 Rit beëindigen' : '⏏ Afsluiten';
+    if (k) k.innerHTML = ritNu() ? '<i>' + plIcoon('vlag') + '</i>Rit beëindigen' : '<i>' + plIcoon('uit') + '</i>Afsluiten';
   }
 
   window.PLAfsluiten = {

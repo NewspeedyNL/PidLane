@@ -4,7 +4,7 @@
    Twee dingen:
    1. Een venster met de handleiding: inhoudsopgave, zoeken, onderwerpen en
       veelgestelde vragen. Openen met PLHelp.open() of PLHelp.open('check').
-      Menu: Meer → 📘 Handleiding; ook een link op het inlog- en verbindscherm.
+      Menu: Meer → Handleiding; ook een link op het inlog- en verbindscherm.
    2. Kleine glazen rondjes met een i op knoppen (tot 30-09-2026 een oranje !). Tik erop voor een korte uitleg;
       de knop zelf wordt niet ingedrukt. Uit te zetten in Meer.
 

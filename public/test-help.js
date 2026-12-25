@@ -136,6 +136,18 @@ const weg = [...labels].filter(l => appBron.indexOf(l) === -1);
 toets('elk knoplabel (' + labels.size + ') staat letterlijk in de app', !weg.length,
   'niet gevonden: ' + weg.join(' | ') + ' — knop hernoemd? Pas de tekst in pidlane-help-inhoud.js aan');
 
+// De regels van Meer hebben sinds 25-12-2026 een lijnicoon, dus geen emoji om
+// ze aan te herkennen: elke vette naam in "Het menu Meer" en na "Meer →" moet
+// een regel van dat menu zijn, in Mijn voorkeuren of een kop.
+const meerHtml = appBron.slice(appBron.indexOf('id="kebabMenu"'), appBron.indexOf('</div>\n    </div>\n  </div>', appBron.indexOf('id="kbAfsluiten"')));
+const inMeer = new Set([...meerHtml.matchAll(/>([^<>]+)</g)].map(m => m[1].replace(/\s+/g, ' ').trim()).filter(Boolean));
+const genoemd = [];
+H.onderwerpen.forEach(o => [...htmlVan(o).matchAll(/<li><b>([^<]+)<\/b>|<b>Meer → ([^<]+)<\/b>/g)].forEach(m => {
+  if (m[2] || o.id === 'meer') genoemd.push((m[2] || m[1]).split('→')[0].trim());
+}));
+const nietInMeer = genoemd.filter(l => !inMeer.has(l));
+toets('elke genoemde regel van Meer (' + genoemd.length + ') staat in dat menu', genoemd.length >= 14 && !nietInMeer.length, nietInMeer.join(' | '));
+
 // ── 6. media ──
 console.log('\n6. afbeeldingen en video\'s');
 const media = [];

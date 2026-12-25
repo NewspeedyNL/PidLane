@@ -120,7 +120,8 @@
     var m = el('kbVersie');
     if (m) {
       m.classList.toggle('nieuw', l.nieuw);
-      if (m.firstChild && m.firstChild.nodeType === 3) m.firstChild.nodeValue = l.menu;
+      var tekst = [].find.call(m.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); });   // vóór de tekst staat het icoon
+      if (tekst) tekst.nodeValue = l.menu.replace(/^\S+ (?=N)/, '');
     }
     var nr = el('kbVersieNr'); if (nr) nr.textContent = l.nr;
     return l;

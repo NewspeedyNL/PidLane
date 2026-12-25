@@ -2043,7 +2043,30 @@ window.HUD_LABEL_DICT ={
     verder:    '<path d="m9 5 7 7-7 7"/>',
     omhoog:    '<path d="M12 19V5M6 11l6-6 6 6"/>',
     omlaag:    '<path d="M12 5v14M6 13l6 6 6-6"/>',
-    kruis:     '<path d="M6 6l12 12M18 6 6 18"/>'
+    kruis:     '<path d="M6 6l12 12M18 6 6 18"/>',
+    // Het menu Meer (25-12-2026).
+    home:      '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    persoon:   '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.7-4 3.7-6 7.5-6s6.8 2 7.5 6"/>',
+    cadeau:    '<path d="M4 11.5h16V20H4zM3 7.5h18v4H3zM12 7.5V20"/><path d="M12 7.5C9 7.5 7 6.6 7 5s2.8-2.4 5 2.5c2.2-4.9 5-4.1 5-2.5s-2 2.5-5 2.5z"/>',
+    zender:    '<circle cx="12" cy="9" r="1.8"/><path d="M12 11v10M8.3 12.7a5.2 5.2 0 0 1 0-7.4M15.7 5.3a5.2 5.2 0 0 1 0 7.4M5.5 15.5a9.2 9.2 0 0 1 0-13M18.5 2.5a9.2 9.2 0 0 1 0 13"/>',
+    kijker:    '<circle cx="6.5" cy="16" r="3.8"/><circle cx="17.5" cy="16" r="3.8"/><path d="M10.3 15.5c1-.7 2.4-.7 3.4 0M3 14.5 5.5 6h3l1.8 8M21 14.5 18.5 6h-3l-1.8 8"/>',
+    tandwiel:  '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.3l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2.3-1.3L14 3h-4l-.3 2.5a7 7 0 0 0-2.3 1.3l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.6l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2.3 1.3L10 21h4l.3-2.5a7 7 0 0 0 2.3-1.3l2.3 1 2-3.4-2-1.5c.1-.4.1-.9.1-1.3z"/>',
+    kompas:    '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+    boek:      '<path d="M12 6.5C10 5 7 4.5 3.5 4.5V18c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2V4.5C17 4.5 14 5 12 6.5zM12 6.5V20"/>',
+    kever:     '<path d="M8 10a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0zM9 7.3 7 4.5M15 7.3l2-2.8M8 11H3.5M8 15l-3.5 2.5M16 11h4.5M16 15l3.5 2.5M12 11v8"/>',
+    lijst:     '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+    ververs:   '<path d="M19.5 9A8 8 0 0 0 5 7.5L3.5 9.5M4.5 15A8 8 0 0 0 19 16.5l1.5-2"/><path d="M3.5 4.5v5h5M20.5 19.5v-5h-5"/>',
+    schuif:    '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    sleuteltje:'<circle cx="7.5" cy="15.5" r="4"/><path d="M10.5 12.5 19.5 3.5M16 7l3 3"/>',
+    kolf:      '<path d="M9.5 3.5h5M10.5 3.5v6L5 19a1 1 0 0 0 .9 1.5h12.2A1 1 0 0 0 19 19l-5.5-9.5v-6M7.8 14.5h8.4"/>',
+    loep:      '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+    map:       '<path d="M3 19V5h6l2 2.5h10V19z"/>',
+    munt:      '<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9a3.5 3.5 0 1 0 0 6"/>',
+    koffer:    '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8.5 8V4.5h7V8M3 13.5h18M12 12v3"/>',
+    schoon:    '<path d="M11 3.5l1.8 5.7L18.5 11l-5.7 1.8L11 18.5l-1.8-5.7L3.5 11l5.7-1.8z"/><path d="M18.5 16v5M16 18.5h5"/>',
+    uit:       '<path d="M12 3.5v8M7 6.3a7.8 7.8 0 1 0 10 0"/>',
+    tablet:    '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10.5 16h3"/>',
+    vlag:      '<path d="M5.5 21V4M5.5 4.5c4-2 7 2 13 0v9c-6 2-9-2-13 0"/>'
   };
   /* Een icoon als onderdeel van de stijl (.g-ic in pidlane-stijl.css). De
      naam staat er altijd naast als tekst of aria-label, dus zelf stil. */
@@ -2052,6 +2075,10 @@ window.HUD_LABEL_DICT ={
     if(!p){ console.warn('plIcoon: onbekend icoon', naam); return ''; }
     return '<svg class="g-ic" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
   };
+  /* In index.html staat een icoon als <i data-ic="naam"></i>; hier wordt hij getekend. */
+  if(typeof document !== 'undefined' && document.addEventListener) document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('i[data-ic]').forEach(function(i){ i.innerHTML = window.plIcoon(i.getAttribute('data-ic')); });
+  });
 
   /* Staat deze PID in het tekstblok in plaats van in een tegel? */
   window.pidIsTekst = function(pid){

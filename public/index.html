@@ -874,17 +874,23 @@ function closeConnOv(){
   <div style="display:flex;align-items:center;gap:6px">
     <div class="kebab-wrap" id="kebabWrap">
       <div class="kebab-menu pl-meer" id="kebabMenu" role="dialog" aria-label="Meer">
+        <div class="kb-groep">
         <div class="kebab-kop">Account</div>
-        <button class="kebab-item" id="kbAccount" style="display:none" onclick="closeKebab();PLKlant.openMijnTokens()">👤 Mijn account en tegoed</button>
-        <button class="kebab-item" id="kbGarage" style="display:none" onclick="closeKebab();PLGarage.open()">🚗 Mijn voertuigen</button>
-        <button class="kebab-item" id="kbVriend" style="display:none" onclick="closeKebab();PLVriend.open()">🎁 Nodig een vriend uit</button>
+        <button class="kebab-item" id="kbAccount" style="display:none" onclick="closeKebab();PLKlant.openMijnTokens()"><i data-ic="persoon"></i>Mijn account en tegoed</button>
+        <button class="kebab-item" id="kbGarage" style="display:none" onclick="closeKebab();PLGarage.open()"><i data-ic="auto"></i>Mijn voertuigen</button>
+        <button class="kebab-item" id="kbVriend" style="display:none" onclick="closeKebab();PLVriend.open()"><i data-ic="cadeau"></i>Nodig een vriend uit</button>
+        </div>
+        <div class="kb-groep">
         <div class="kebab-kop">Expert op afstand</div>
-        <button class="kebab-item" id="plExpertDeel" onclick="closeKebab();PLNav.expert('deel')">📡 Laat iemand meekijken</button>
-        <button class="kebab-item" id="plExpertOntvang" onclick="closeKebab();PLNav.expert('ontvang')">🔭 Ik ben de expert</button>
+        <button class="kebab-item" id="plExpertDeel" onclick="closeKebab();PLNav.expert('deel')"><i data-ic="zender"></i>Laat iemand meekijken</button>
+        <button class="kebab-item" id="plExpertOntvang" onclick="closeKebab();PLNav.expert('ontvang')"><i data-ic="kijker"></i>Ik ben de expert</button>
+        </div>
+        <div class="kb-groep licht">
         <div class="kebab-kop">Instellingen</div>
-        <button class="kebab-item" id="kbVoorkeur" onclick="closeKebab();PLVoorkeur.open()">⚙️ Mijn voorkeuren</button>
-        <button class="kebab-item" id="kbThuis" onclick="PLThuis.aanpassen()">🏠 Startscherm aanpassen</button>
-        <button class="kebab-item" id="kbInrichten" onclick="closeKebab();PLInrichten.open()">🧭 Setup-wizard</button>
+        <button class="kebab-item" id="kbVoorkeur" onclick="closeKebab();PLVoorkeur.open()"><i data-ic="tandwiel"></i>Mijn voorkeuren</button>
+        <button class="kebab-item" id="kbThuis" onclick="PLThuis.aanpassen()"><i data-ic="home"></i>Startscherm aanpassen</button>
+        <button class="kebab-item" id="kbInrichten" onclick="closeKebab();PLInrichten.open()"><i data-ic="kompas"></i>Setup-wizard</button>
+        </div>
         <!-- 10-10-2026: Garagemodus, Check na verbinden, Uitleg bij knoppen,
              Tekstgrootte en Privacy staan in Mijn voorkeuren, blok "Op dit
              toestel" (#vkToestel hieronder; PLVoorkeur zet het in zijn venster).
@@ -905,35 +911,37 @@ function closeConnOv(){
         </div>
         <!-- De schakelaar voor de bevindingenbalk (issue #60) stond hier tot
              08-09-2026 en zit nu in het Run-venster rechtsboven (#123). -->
+        <div class="kb-groep licht">
         <div class="kebab-kop">Hulp</div>
         <!-- Handleiding (30-09-2026): pidlane-help.js, tekst in pidlane-help-inhoud.js. -->
-        <button class="kebab-item" id="kbHandleiding" onclick="closeKebab();PLHelp.open()">📘 Handleiding</button>
-        <button class="kebab-item" onclick="closeKebab();openBugReport()">🐞 Meld een bug</button>
-        <button class="kebab-item" onclick="closeKebab();openLogboek()">📜 Logboek</button>
+        <button class="kebab-item" id="kbHandleiding" onclick="closeKebab();PLHelp.open()"><i data-ic="boek"></i>Handleiding</button>
+        <button class="kebab-item" onclick="closeKebab();openBugReport()"><i data-ic="kever"></i>Meld een bug</button>
+        <button class="kebab-item" onclick="closeKebab();openLogboek()"><i data-ic="lijst"></i>Logboek</button>
         <!-- Versie en verversen (24-11-2026): hetzelfde als op het inlogscherm. -->
-        <button class="kebab-item kb-versie" id="kbVersie" onclick="plHardReload(this)">🔄 Nieuwste versie laden<span class="kb-versie-nr" id="kbVersieNr"></span></button>
+        <button class="kebab-item kb-versie" id="kbVersie" onclick="plHardReload(this)"><i data-ic="ververs"></i>Nieuwste versie laden<span class="kb-versie-nr" id="kbVersieNr"></span></button>
+        </div>
         <div class="kebab-sep"></div>
         <!-- 🛠️ ADMIN — één uitklapbare regel (2026-07-26). "Live view" stond
              hier los voor beheer; dat is sinds 29-09 de tab Live. -->
-        <button class="kebab-item kebab-group" id="admGroupBtn" style="display:none" onclick="toggleAdmGroup(event)" aria-expanded="false" aria-controls="admGroup">🛠️ Admin<span class="kb-caret" id="admCaret">▸</span></button>
+        <button class="kebab-item kebab-group" id="admGroupBtn" style="display:none" onclick="toggleAdmGroup(event)" aria-expanded="false" aria-controls="admGroup"><i data-ic="schuif"></i>Admin<span class="kb-caret" id="admCaret">▸</span></button>
         <div class="kebab-sub" id="admGroup">
-          <button class="kebab-item" id="kbMeekijk" onclick="closeKebab();PLMeekijk.open()">🔑 Voertuigen van een klant</button>
-          <button class="kebab-item" id="scenarioBtn" onclick="closeKebab();openScenarioModal()">🧪 Test-scenario</button>
-          <button class="kebab-item" id="testrunBtn" onclick="closeKebab();openTestrun()">🔬 Testrun</button>
-          <button class="kebab-item" id="kbLogImport" onclick="closeKebab();PLLogImport.open()">📂 Log inlezen</button>
-          <button class="kebab-item" id="kbSessie" onclick="closeKebab();showTokenDetail()">🪙 AI-kosten deze sessie</button>
-          <button class="kebab-item" id="kbMeeluister" onclick="closeKebab();PLMeeluister.knop()">📻 Meeluisteren op CAN</button>
-          <button class="kebab-item" id="kbModuleCmd" onclick="closeKebab();PLModuleCmd.open()">🧰 Modulecommando's</button>
-          <button class="kebab-item adminOnly" id="surveyBtn" onclick="closeKebab();vlFullSurvey()">🧪 Full function test</button>
+          <button class="kebab-item" id="kbMeekijk" onclick="closeKebab();PLMeekijk.open()"><i data-ic="sleuteltje"></i>Voertuigen van een klant</button>
+          <button class="kebab-item" id="scenarioBtn" onclick="closeKebab();openScenarioModal()"><i data-ic="kolf"></i>Test-scenario</button>
+          <button class="kebab-item" id="testrunBtn" onclick="closeKebab();openTestrun()"><i data-ic="loep"></i>Testrun</button>
+          <button class="kebab-item" id="kbLogImport" onclick="closeKebab();PLLogImport.open()"><i data-ic="map"></i>Log inlezen</button>
+          <button class="kebab-item" id="kbSessie" onclick="closeKebab();showTokenDetail()"><i data-ic="munt"></i>AI-kosten deze sessie</button>
+          <button class="kebab-item" id="kbMeeluister" onclick="closeKebab();PLMeeluister.knop()"><i data-ic="zender"></i>Meeluisteren op CAN</button>
+          <button class="kebab-item" id="kbModuleCmd" onclick="closeKebab();PLModuleCmd.open()"><i data-ic="koffer"></i>Modulecommando's</button>
+          <button class="kebab-item adminOnly" id="surveyBtn" onclick="closeKebab();vlFullSurvey()"><i data-ic="kolf"></i>Full function test</button>
         </div>
         <!-- Nieuwe auto, schone start (29-10-2026): buiten de inklapgroep, zodat hij
              direct in beeld staat. Zichtbaar als het ontwikkelmenu dat is (pasMenuAan). -->
-        <button class="kebab-item" id="kbSchoon" style="display:none" onclick="closeKebab();PLSchoon.start()">🧽 Nieuwe auto — schone start</button>
+        <button class="kebab-item" id="kbSchoon" style="display:none" onclick="closeKebab();PLSchoon.start()"><i data-ic="schoon"></i>Nieuwe auto — schone start</button>
         <div class="kebab-sep"></div>
         <!-- Rit beëindigen (29-09-2026) vervangt "Uitloggen" en "Sluit de app": één
              venster dat de rit afrondt en vraagt wat er daarna gebeurt, met
              uitloggen en afsluiten als keuze. Zie pidlane-afsluiten.js. -->
-        <button class="kebab-item" id="kbAfsluiten" onclick="closeKebab();PLAfsluiten.open()">⏏ Afsluiten</button>
+        <button class="kebab-item" id="kbAfsluiten" onclick="closeKebab();PLAfsluiten.open()"><i data-ic="uit"></i>Afsluiten</button>
       </div>
     </div>
   </div>

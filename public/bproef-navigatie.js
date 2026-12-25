@@ -102,6 +102,21 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
     await app.ev(`document.querySelector('.pl-nav-tab[data-tab="meer"]').click(); 'ok'`);
     toets('Meer staat open', await app.ev(`document.getElementById('kebabMenu').classList.contains('open')`));
     toets('Meer licht op', (await app.ev(tab)) === 'meer', await app.ev(tab));
+    // 25-12-2026: ronde knoppen. Smalste telefoon met 25% grotere letters: elk woord past en elke knop heeft zijn icoon.
+    await app.venster(360, 740);
+    const meer = await app.ev(`(function(){
+      var alle=[].slice.call(document.querySelectorAll('#kebabMenu .kebab-item')).filter(function(e){ return !e.closest('#vkToestel'); });
+      var was=alle.map(function(e){ return [e, e.style.display]; }); alle.forEach(function(e){ e.style.display=''; }); document.getElementById('admGroup').classList.add('open');
+      alle.forEach(function(e){ e.style.fontSize=(14*1.25)+'px'; });
+      var breed=alle.filter(function(e){ return e.scrollWidth>e.clientWidth; }).map(function(e){ return e.id||e.textContent; });
+      var kaal=alle.filter(function(e){ return !e.querySelector('i > svg.g-ic path, i > svg.g-ic circle'); }).map(function(e){ return e.id||e.textContent; });
+      was.forEach(function(w){ w[0].style.display=w[1]; w[0].style.fontSize=''; }); document.getElementById('admGroup').classList.remove('open');
+      return { n:alle.length, breed:breed, kaal:kaal }; })()`);
+    toets('elke knop in Meer past, ook met grote letters', meer.n > 20 && !meer.breed.length, JSON.stringify(meer));
+    const leeg = await app.ev(`(function(){ var g=document.getElementById('plExpertDeel').closest('.kb-groep'), k=[].slice.call(g.querySelectorAll('.kebab-item')), vol=g.offsetHeight; k.forEach(function(e){ e.style.display='none'; }); var weg=g.offsetHeight; k.forEach(function(e){ e.style.display=''; }); return [vol, weg]; })()`);
+    toets('een groep zonder knoppen is weg, geen leeg vlak', leeg[0] > 60 && leeg[1] === 0, leeg.join('/'));
+    toets('elke knop in Meer heeft een lijnicoon', !meer.kaal.length, meer.kaal.join(', '));
+    await app.venster(412, 915);
     await app.ev(`document.querySelector('.pl-nav-tab[data-tab="live"]').click(); 'ok'`);
     toets('een andere tab sluit Meer', !(await app.ev(`document.getElementById('kebabMenu').classList.contains('open')`)));
     toets('en gaat naar Live', (await app.ev(tab)) === 'live', await app.ev(tab));

@@ -16,7 +16,8 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Intro (`#plIntro`) | om |
 | Inloggen (`#loginOv`) | om; aanmelden en wachtwoord vergeten (`pidlane-klant.js`) nog oud |
 | Verbindscherm (`#connOv`) + tunnel `#lgWaveBg` | nog niet, hoort bij adapter |
-| Menu Meer, Alle functies | nog niet |
+| Menu Meer (`#kebabMenu`) | om; `#vkToestel` (blok in Mijn voorkeuren) nog oud |
+| Alle functies | nog niet |
 | Rapporten en foutcodes | nog niet |
 | Mijn voertuigen, adapter, overige vensters | nog niet |
 | Grafiek | nog niet, als laatste |
