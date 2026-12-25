@@ -103,7 +103,7 @@
   function html(ev) {
     if (!ev) return '';
     const nl = x => String(x).replace('.', ',');
-    let h = '<div class="plz-blok"><b>🔋 Accu en bereik</b>';
+    let h = '<div class="plz-blok"><b>Accu en bereik</b>';
     h += '<div class="plz-klein">' + esc(ev.merk + ' ' + ev.model + (ev.uitvoering ? ' ' + ev.uitvoering : '')) + ' (' + ev.jaar + ')' + (ev.hybride ? ' — plug-in hybride' : '') + '</div>';
     if (ev.kwh) h += '<div>Accu: <b>' + nl(ev.kwh) + ' kWh</b> bruikbaar' + (ev.zeker === 'RDW-actieradius' ? ' <span class="plz-klein">(gekozen op de WLTP-actieradius van dit kenteken)</span>' : '') + '</div>';
     else h += '<div>Accu: ' + ev.kwhOpties.map(nl).join(', ').replace(/, ([^,]*)$/, ' of $1') + ' kWh — welke uitvoering dit is, zegt het RDW niet</div>';

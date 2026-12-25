@@ -98,6 +98,8 @@ const ADAPTER = { '010C': '41 0C 1C 20', '010D': '41 0D 32', '0105': '41 05 7B',
     toets('met labels om uit te kiezen', await app.ev(`[...document.querySelectorAll('#plAfOv .af-lab')].some(b => b.textContent === 'Woon-werk')`));
     toets('in de browser geen "App sluiten"', !/App sluiten/.test(body));
     toets('standaard: verbinding verbreken', await app.ev(`document.querySelector('#plAfOv input[name=plAfNa]:checked').value === 'verbreek'`));
+    // De preview-balk (alleen buiten pidlane.nl) ligt bewust boven alles, ook boven het kruisje.
+    await app.ev(`(document.getElementById('bronBanner') || { style: {} }).style.display = 'none'; 'ok'`);
     await app.ev(`appBack(); 'ok'`);
     toets('de terugknop sluit het venster', !(await app.ev(zichtbaar('plAfOv'))));
     toets('en laat de verbinding en de rit staan', await app.ev(`connected === true && !!PLGarage.ritNu()`));

@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 25: zonder adapter, lampjes, inrichten en afsluiten
+ ═════════════════════════════════════════════════════
+   • Kenteken-check, foutcode, klachtenwijzer, winterprofiel en de andere vellen zonder adapter in één nieuw vel
+   • Lampjesgids: het lampje zelf staat groot in de ring, in zijn eigen kleur
+   • Setup-wizard: de ring toont de stap; Afsluiten: de ring toont de gereden kilometers
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 24: privacy, voertuigoverzicht en de kleine vensters
  ═════════════════════════════════════════════════════
    • Privacy, rijsituatie, voertuigoverzicht, simuleren, bugmelding, opslaan, brandstofvraag en meldingen onderaan

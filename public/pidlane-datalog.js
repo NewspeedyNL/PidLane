@@ -318,7 +318,7 @@ function saveApiKey(){
   let val=document.getElementById('apiKeyInput').value.trim();
   if(val==='••••••••••••••••') val=window.anthropicKey;
   if(val&&!val.startsWith('sk-ant-')){
-    document.getElementById('apiStatus').innerHTML='<span style="color:var(--rd)">⚠ Moet beginnen met sk-ant-</span>';
+    document.getElementById('apiStatus').innerHTML='<span class="fc-rood">Moet beginnen met sk-ant-</span>';
     return;
   }
   window.anthropicKey=val;
@@ -342,7 +342,7 @@ function openApiDialog(){
   }
   const hasKey=window.anthropicKey?.startsWith('sk-ant-');
   document.getElementById('apiKeyInput').value=hasKey?'••••••••••••••••':'';
-  document.getElementById('apiStatus').innerHTML=hasKey?'<span style="color:var(--gn)">✅ Key actief</span>':'<span style="color:var(--or)">Geen key</span>';
+  document.getElementById('apiStatus').innerHTML=hasKey?'<span class="fc-ok">Key actief</span>':'<span class="fc-let">Geen key</span>';
   document.getElementById('apiDialog').classList.add('open');
 }
 function closeApiDialog(){document.getElementById('apiDialog').classList.remove('open');}

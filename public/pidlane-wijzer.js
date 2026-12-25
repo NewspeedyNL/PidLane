@@ -273,10 +273,10 @@
   /* Blokken onder de kenteken-check: milieuklasse, kosten, onderhoudsschema, adapter. */
   function blokken(rij, bs) {
     var z = milieuklasse(rij, bs), k = kosten(rij, bs), a = adapter(rij, bs);
-    var h = '<div class="plz-blok" data-plw="zones"><b>🏙️ Milieuklasse</b>' + regel('info', 'Brandstof en emissieklasse', z.kop, z.uitleg) +
-      '<div class="plz-klein" style="margin-top:6px">Mag hij een stad in? Vul het kenteken in op <a href="' + MILIEUZONES_URL + '" target="_blank" rel="noopener" style="color:var(--bl)">milieuzones.nl</a>.</div></div>';
+    var h = '<div class="plz-blok" data-plw="zones"><b>Milieuklasse</b>' + regel('info', 'Brandstof en emissieklasse', z.kop, z.uitleg) +
+      '<div class="plz-klein" style="margin-top:6px">Mag hij een stad in? Vul het kenteken in op <a href="' + MILIEUZONES_URL + '" target="_blank" rel="noopener">milieuzones.nl</a>.</div></div>';
 
-    h += '<div class="plz-blok" data-plw="kosten"><b>💶 Wat kost hij per maand?</b>';
+    h += '<div class="plz-blok" data-plw="kosten"><b>Wat kost hij per maand?</b>';
     if (k.mrb.perMaand != null) h += regel('info', 'Wegenbelasting (indicatie)', euro(k.mrb.laag) + ' – ' + euro(k.mrb.hoog) + ' per maand', k.mrb.uitleg);
     else h += regel('', 'Wegenbelasting', 'niet te schatten', k.mrb.onbekend);
     if (k.brandstof.perMaand != null) h += regel('info', 'Brandstof of stroom', '± ' + euro(k.brandstof.perMaand) + ' per maand', k.brandstof.uitleg);
@@ -286,10 +286,10 @@
 
     // Het onderhoudsschema (#490): op een tik, via de AI (pidlane-schema.js).
     _schemaAuto = { merk: rij && rij.merk, model: rij && rij.handelsbenaming, jaar: String((rij && rij.datum_eerste_toelating) || '').slice(0, 4), brandstof: z.soort, cc: rij && rij.cilinderinhoud, kent: rij && rij.kenteken };
-    if (window.PLSchema) h += '<div class="plz-blok" data-plw="schema"><b>🔧 Onderhoudsschema</b><div class="plz-klein" style="margin-top:4px">Wanneer olie, filters, distributieriem en remvloeistof? De AI zoekt het op voor dit model (kost tegoed, niet geverifieerd).</div>' +
-      '<div class="plz-knoppen" style="margin-top:8px"><button type="button" class="plz-kn" onclick="PLWijzer._schema()">🔧 Bekijk het schema</button></div></div>';
+    if (window.PLSchema) h += '<div class="plz-blok" data-plw="schema"><b>Onderhoudsschema</b><div class="plz-klein" style="margin-top:4px">Wanneer olie, filters, distributieriem en remvloeistof? De AI zoekt het op voor dit model (kost tegoed, niet geverifieerd).</div>' +
+      '<div class="plz-knoppen" style="margin-top:8px"><button type="button" class="plz-kn" onclick="PLWijzer._schema()">Bekijk het schema</button></div></div>';
 
-    h += '<div class="plz-blok" data-plw="adapter"><b>🔌 Past een adapter?</b>' +
+    h += '<div class="plz-blok" data-plw="adapter"><b>Past een adapter?</b>' +
       regel(a.past === 'ja' ? 'groen' : a.past === 'nee' ? 'rood' : 'oranje', a.kop, a.tekst);
     if (a.kan.length) h += '<div class="plz-klein" style="margin-top:6px"><b>Daarmee kun je:</b><br>• ' + a.kan.map(esc).join('<br>• ') + '</div>';
     if (a.tips.length) h += '<div class="plz-klein" style="margin-top:6px">' + a.tips.map(esc).join('<br>') + '</div>';
@@ -299,7 +299,7 @@
   // ── Klachtenwijzer ─────────────────────────────────────────────────
   var _w = { st: null, gekozen: [] };
   function blad(titel, inhoud) {
-    if (window.PLZonder && PLZonder._blad) return PLZonder._blad(titel, inhoud);
+    if (window.PLZonder && PLZonder._blad) return PLZonder._blad(titel, inhoud, 'loep');
     return null;
   }
   function mijnAuto() {
@@ -321,10 +321,10 @@
     Object.keys(O.KLACHTEN).forEach(function (k) {
       if (k === 'controle') return;
       var aan = _w.gekozen.indexOf(k) >= 0;
-      h += '<button type="button" class="plz-kn' + (aan ? ' hoofd' : '') + '" data-plw-k="' + k + '" onclick="PLWijzer._kies(\'' + k + '\')">' + O.KLACHTEN[k].icoon + ' ' + esc(O.KLACHTEN[k].naam) + '</button>';
+      h += '<button type="button" class="plz-kn' + (aan ? ' hoofd' : '') + '" data-plw-k="' + k + '" onclick="PLWijzer._kies(\'' + k + '\')">' + esc(O.KLACHTEN[k].naam) + '</button>';
     });
     h += '</div><div class="plz-knoppen"><button type="button" class="plz-kn hoofd" onclick="PLWijzer._verder()"' + (_w.gekozen.length ? '' : ' disabled') + '>Verder →</button></div>';
-    blad('🩺 Wat is er mis?', h);
+    blad('Wat is er mis?', h);
   }
   function kies(k) {
     var i = _w.gekozen.indexOf(k);
@@ -340,26 +340,26 @@
   function tekenVraag() {
     var v = wijzerVragen(_w.st)[0];
     if (!v || _w.st.gedaan.length >= 3) { tekenUitkomst(); return; }
-    var h = '<div class="plz-st">Vraag ' + (_w.st.gedaan.length + 1) + ' · ' + esc(v.waarom) + '</div><div class="plz-naam">' + v.icoon + ' ' + esc(v.titel) + '</div><div class="plz-knoppen" style="flex-direction:column">';
+    var h = '<div class="plz-st">Vraag ' + (_w.st.gedaan.length + 1) + ' · ' + esc(v.waarom) + '</div><div class="plz-naam">' + esc(v.titel) + '</div><div class="plz-knoppen" style="flex-direction:column">';
     v.opties.forEach(function (o) { h += '<button type="button" class="plz-kn" data-plw-a="' + o.w + '" onclick="PLWijzer._antwoord(\'' + v.id + '\',\'' + o.w + '\')">' + esc(o.t) + '</button>'; });
     h += '<button type="button" class="plz-kn" style="opacity:.7" onclick="PLWijzer._uitkomst()">Overslaan — toon wat je nu weet</button></div>';
-    blad('🩺 Klachtenwijzer', h);
+    blad('Klachtenwijzer', h);
   }
   function antwoord(id, w) { wijzerAntwoord(_w.st, id, w); tekenVraag(); }
   function tekenUitkomst() {
     var u = wijzerUitkomst(_w.st); if (!u) return;
     var h = '<div class="plz-st">Zonder meting is dit een rangorde, geen diagnose.</div>';
-    if (u.nietObd) h += '<div class="plz-blok">👂 Een geluid of trilling van buiten de motor ziet geen sensor. Daarvoor is een proefrit met een monteur de juiste weg.</div>';
+    if (u.nietObd) h += '<div class="plz-blok">Een geluid of trilling van buiten de motor ziet geen sensor. Daarvoor is een proefrit met een monteur de juiste weg.</div>';
     h += '<div class="plz-blok" data-plw="kandidaten"><b>Waarschijnlijke oorzaken</b>' + u.kandidaten.map(function (x) {
       return regel(x.status === 'waarschijnlijk' || x.status === 'bevestigd' ? 'oranje' : 'info', x.status === 'open' ? 'mogelijk' : x.status, x.naam, x.bekend ? 'Bekend bij dit merk: ' + x.bekend : x.vervolg);
     }).join('') + '</div>';
     if (u.uitgesloten.length) h += '<div class="plz-klein" style="margin-top:6px">Minder waarschijnlijk na je antwoorden: ' + esc(u.uitgesloten.join(', ')) + '.</div>';
-    if (u.meet.length) h += '<div class="plz-blok" data-plw="meet"><b>🔌 Met een adapter meet PidLane dit</b>' + u.meet.map(function (x) {
-      return '<div style="margin-top:6px">' + x.icoon + ' <b>' + esc(x.titel) + '</b><div class="plz-klein">' + esc(x.waarom) + '</div></div>';
+    if (u.meet.length) h += '<div class="plz-blok" data-plw="meet"><b>Met een adapter meet PidLane dit</b>' + u.meet.map(function (x) {
+      return '<div style="margin-top:6px">' + '<b>' + esc(x.titel) + '</b><div class="plz-klein">' + esc(x.waarom) + '</div></div>';
     }).join('') + '<div class="plz-klein" style="margin-top:8px">Zo wordt "mogelijk" bevestigd of uitgesloten — met de meetwaarde erbij.</div></div>';
     h += '<div class="plz-knoppen"><button type="button" class="plz-kn" onclick="PLWijzer.klacht()">Opnieuw</button>' +
-      '<button type="button" class="plz-kn" onclick="PLLampjes.open()">💡 Brandt er een lampje?</button></div>';
-    blad('🩺 Klachtenwijzer', h);
+      '<button type="button" class="plz-kn" onclick="PLLampjes.open()">Brandt er een lampje?</button></div>';
+    blad('Klachtenwijzer', h);
   }
 
   window.PLWijzer = {

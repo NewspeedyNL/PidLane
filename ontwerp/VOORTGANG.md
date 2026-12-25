@@ -39,6 +39,7 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Mijn voorkeuren met `#vkToestel` | om |
 | Handleiding en uitleg bij knoppen | om |
 | Privacy (2x), rijsituatie, voertuigoverzicht, brandstofvraag, simuleren, bugmelding, opslaan, optimalisatie-uitslag, toast, balk AI analyseert, omroepbalk | om |
+| Zonder adapter (`PLZonder._blad`: kenteken, foutcode, klacht, papieren, winter, schema), lampjes, setup-wizard, afsluiten, "Klaar voor gebruik!", sleutelvenster | om |
 | Overige vensters | nog niet |
 | Grafiek | nog niet, als laatste |
 | Overzicht, Slim, Visueel, Hyperlane, sensorpaneel, weergaverij, pip, rijmodus | **gaat niet mee** |

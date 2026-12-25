@@ -1589,7 +1589,6 @@
   function tekenKenteken(c) {
     if (c.rdwFout) return '<div class="gr-melding">' + gi('lampje') + esc(c.rdwFout) + '</div><div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._rdwOpnieuw()">Opnieuw</button></div>';
     if (!c.rdw) return '<div class="gr-klein"><span class="gr-wacht" role="img" aria-label="Laden"></span> RDW opzoeken…</div>';
-    try { PLZonder.zorgCss(); } catch (e) { console.warn('PLGarage: opmaak van de kenteken-check', e); }
     var o = c.rdw.overzicht;
     return '<div class="gr-blok plz-los"><div class="gr-klein">' + (o.aandacht ? gi('lampje') + o.aandacht + ' punt' + (o.aandacht === 1 ? '' : 'en') + ' die aandacht vragen' : gi('vink') + 'Niets gevonden dat aandacht vraagt') + '</div>' +
       PLZonder.checkHtml(c.rdw, 'grRecall').replace('<div id="grRecall"></div>', '<div id="grRecall">' + (c.rdwRecall || '') + '</div>') + (PLZonder.evHtml ? PLZonder.evHtml(c.rdw) : '') + PLZonder.BRON + '</div>';

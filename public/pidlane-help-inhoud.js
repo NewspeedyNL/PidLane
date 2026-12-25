@@ -122,7 +122,7 @@ var PL_HULP = {
       icoon: 'sneeuw', kort: 'Van oktober tot en met maart: het weer voor je plaats en hoogstens één advies.',
       tekst:
         '<p>Van oktober tot en met maart staat op het startscherm onder <b>Voor jou nu</b> een kaart voor de winter. De eerste keer vraagt hij je <b>profiel aan te passen voor de winterperiode</b>. Met <b>Later</b> komt die vraag dit seizoen niet meer terug.</p>' +
-        '<p>Daarna zie je het weer van vandaag, morgen en overmorgen voor je plaats, en hoogstens één advies. Onder het weer staat hoe laat de verwachting is opgehaald; met <b>↻ Verversen</b> haal je hem meteen opnieuw. Met ✕ tik je een advies weg; een advies over het weer komt na een week terug als het dan nog geldt.</p>' +
+        '<p>Daarna zie je het weer van vandaag, morgen en overmorgen voor je plaats, en hoogstens één advies. Onder het weer staat hoe laat de verwachting is opgehaald; met <b>Verversen</b> haal je hem meteen opnieuw. Met ✕ tik je een advies weg; een advies over het weer komt na een week terug als het dan nog geldt.</p>' +
         '<p>In het <b>winterprofiel</b> zet je:</p>' +
         '<ul>' +
         '<li><b>Plaats voor het weer</b> — een stad uit de lijst, de dichtstbijzijnde. Niet je adres: je telefoon geeft geen locatie door.</li>' +
@@ -249,7 +249,7 @@ var PL_HULP = {
         '<p>Je ziet steeds de stap waar het onderzoek mee bezig is, en aan het eind de conclusie: wat bevestigd is, wat uitgesloten is en wat er nog openstaat.</p>' +
         '<p>Daaronder staat het <b>oorzakenbord</b>: elke verdenking met een balk, het aantal aanwijzingen ervoor (▲) en ertegen (▼), en het zwaarste bewijs met de gemeten waarde. Tik voor al het bewijs. Bij elke stap staat welke oorzaken hij <b>scheidt</b>; het plan van aanpak staat eronder als tijdlijn. ' +
         'Alleen in de <a data-hulp="garagemodus">garagemodus</a> komt de laaddrukproef, die tijdens het rijden vol optrekken vraagt.</p>' +
-        '<p><b>💾 Bewaren</b> legt het hele verloop vast; ' +
+        '<p><b>Bewaren</b> legt het hele verloop vast; ' +
         '<b>Tweede mening</b> laat de AI-uitleg ernaar kijken.</p>' +
         '<p>Het onderzoek wijst aan, het vervangt geen monteur: laat een bevinding bevestigen voordat je onderdelen koopt.</p>',
       zie: ['check'] },

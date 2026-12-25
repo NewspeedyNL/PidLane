@@ -373,7 +373,7 @@
 
   function strook(ctx) {
     var p = ctx.profiel, w = ctx.weer;
-    if (!p.plaats) return '<button type="button" class="plw-leeg" onclick="PLWinter.open()">📍 Kies je plaats voor het weer <span aria-hidden="true">→</span></button>';
+    if (!p.plaats) return '<button type="button" class="plw-leeg" onclick="PLWinter.open()">Kies je plaats voor het weer <span aria-hidden="true">→</span></button>';
     if (!w) return '<div class="plw-leeg stil">Geen verwachting voor ' + esc(ctx.plaatsNaam) + ' — ' + (isDemo() ? 'niet in de demo.' : 'log in, of probeer het straks.') + '</div>';
     var K = PLWeer._kern;
     return '<div class="plw-dagen">' + w.dagen.map(function (d) {
@@ -404,12 +404,12 @@
       return;
     }
     var ctx = st.ctx, a = st.advies;
-    var h = '<section class="plw" aria-labelledby="plwT"><div class="plw-rij1"><div class="plw-kop" id="plwT">❄️ Winter</div>' +
-      '<button type="button" class="plw-plaats" onclick="PLWinter.open()">' + (ctx.plaatsNaam ? '📍 ' + esc(ctx.plaatsNaam) : 'Winterprofiel') + '</button></div>' + strook(ctx);
+    var h = '<section class="plw" aria-labelledby="plwT"><div class="plw-rij1"><div class="plw-kop" id="plwT">Winter</div>' +
+      '<button type="button" class="plw-plaats" onclick="PLWinter.open()">' + (ctx.plaatsNaam ? '' + esc(ctx.plaatsNaam) : 'Winterprofiel') + '</button></div>' + strook(ctx);
     // Verversen (20-10-2026): de verwachting is een uur geldig, en wie 's
     // ochtends kijkt wil niet wachten tot het kwartier om is.
     if (ctx.profiel.plaats) h += '<div class="plw-bij"><span>' + (bij && bij.t ? 'Bijgewerkt om ' + new Date(bij.t).toLocaleTimeString('nl', { hour: '2-digit', minute: '2-digit' }) : 'Nog geen verwachting') + '</span>' +
-      '<button type="button" class="plw-ver" onclick="PLWinter._ververs()"' + (_vers ? ' disabled' : '') + ' aria-label="Weer verversen">' + (_vers ? 'Bezig…' : '↻ Verversen') + '</button></div>';
+      '<button type="button" class="plw-ver" onclick="PLWinter._ververs()"' + (_vers ? ' disabled' : '') + ' aria-label="Weer verversen">' + (_vers ? 'Bezig…' : 'Verversen') + '</button></div>';
     if (a) h += '<div class="plw-adv ' + a.ernst + '"><div class="plw-adv-tx"><b>' + esc(a.titel) + '</b><div>' + esc(a.tekst) + '</div>' +
       '<small>Op basis van ' + esc(a.bron) + (st.meer ? ' · nog ' + st.meer + ' ' + (st.meer === 1 ? 'advies' : 'adviezen') + ' in je winterprofiel' : '') + '</small></div>' +
       '<button type="button" class="plw-x" aria-label="Dit advies wegtikken" title="Wegtikken" onclick="PLWinter._weg(\'' + esc(a.id) + '\',\'' + esc(a.duur) + '\')">✕</button></div>';
@@ -437,18 +437,18 @@
     var adv = adviezen({ nu: nu, profiel: p, weer: w, opwarmMin: opwarm(), plaatsNaam: p.plaats && window.PLWeer ? PLWeer.naam(p.plaats) : null });
     return '<div class="plw-form">' +
       '<div class="plw-w">' + (p._waar === 'voertuig' ? 'Hoort bij <b>' + esc(p._naam) + '</b> in Mijn voertuigen.' : 'Staat op dit toestel.') + '</div>' +
-      '<div class="plw-blok"><div class="plw-bh">📍 Plaats voor het weer</div>' +
+      '<div class="plw-blok"><div class="plw-bh">Plaats voor het weer</div>' +
       '<select id="plw_plaats" onchange="PLWinter._wijzig()"><option value="">— kies de dichtstbijzijnde stad —</option>' +
       plaatsen.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (p.plaats === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select>' +
       '<div class="plw-klein">Een stad, niet je adres. Je telefoon geeft geen locatie door; het weer komt van Open-Meteo, via onze server.</div></div>' +
-      '<div class="plw-blok"><div class="plw-bh">🛞 Banden</div>' + keuzeRij('banden', p.banden) +
+      '<div class="plw-blok"><div class="plw-bh">Banden</div>' + keuzeRij('banden', p.banden) +
       '<div class="plw-l">Symbool op de zijkant</div>' + keuzeRij('banden_alpine', p.banden_alpine) +
       '<div class="plw-2"><label>DOT (week + jaar)<input id="plw_banden_dot" inputmode="numeric" maxlength="4" placeholder="4521" value="' + esc(p.banden_dot || '') + '"></label>' +
       '<label>Profiel (mm)<input id="plw_banden_mm" type="number" step="0.5" min="0" max="15" placeholder="6" value="' + esc(p.banden_mm == null ? '' : p.banden_mm) + '"></label></div>' +
       '<div class="plw-klein">De DOT-code staat in een ovaal op de zijkant: de laatste vier cijfers. 4521 = week 45 van 2021.</div>' +
       '<div id="plwTabel">' + bandenTabel(p.banden, w ? w.dagen : null) + '</div>' +
       '<div class="plw-klein">Een model op basis van bandentests (ADAC, TÜV): de richting en de orde van grootte, geen meting. OBD ziet je banden niet. Het omslagpunt van 7 °C is een vuistregel.</div></div>' +
-      '<div class="plw-blok"><div class="plw-bh">💧 Ruitensproeiervloeistof</div>' + keuzeRij('sproeier', p.sproeier) +
+      '<div class="plw-blok"><div class="plw-bh">Ruitensproeiervloeistof</div>' + keuzeRij('sproeier', p.sproeier) +
       '<div class="plw-2" id="plwSproeierWinter"' + (p.sproeier === 'winter' ? '' : ' hidden') + '><label>Beschermd tot (°C)<input id="plw_sproeier_tot" type="number" min="-60" max="0" placeholder="−20" value="' + esc(p.sproeier_tot == null ? '' : p.sproeier_tot) + '"></label>' +
       '<label>Bijgevuld op<input id="plw_sproeier_datum" type="date" value="' + esc(p.sproeier_datum || '') + '"></label></div>' +
       '<div class="plw-klein">OBD kan de vloeistof niet meten. Met wat je hier invult en de verwachting waarschuwt de app vóór het gaat vriezen.</div></div>' +
@@ -472,7 +472,7 @@
     if (!window.PLZonder || typeof PLZonder._blad !== 'function') { console.warn('PLWinter: PLZonder._blad ontbreekt — geen venster'); return; }
     var nu = Date.now();
     zorgCss();
-    PLZonder._blad('❄️ Winterprofiel', formulier(profiel(), nu));
+    PLZonder._blad('Winterprofiel', formulier(profiel(), nu), 'sneeuw');
   }
   // Bij een keuze: de bandentabel en het sproeierdeel meteen bij.
   function wijzig() {
@@ -549,26 +549,7 @@
       '.plw-knoppen{display:flex;gap:8px;flex-wrap:wrap}' +
       '.plw-k{padding:8px 13px;border-radius:10px;border:1px solid var(--bd);background:var(--sur);color:var(--tx);font:700 13px var(--f);cursor:pointer}' +
       '.plw-k.hoofd{background:var(--blv);border-color:var(--blv);color:#fff}' +
-      '.plw-form{font-family:var(--f);color:var(--tx)}.plw-w{font-size:12.5px;color:var(--tx2);margin-bottom:10px}' +
-      '.plw-blok{padding:11px 12px;border-radius:12px;background:var(--sur);border:1px solid var(--bd);margin-bottom:10px}' +
-      '.plw-bh{font-size:13px;font-weight:800;margin-bottom:8px}.plw-l{font-size:12px;font-weight:700;color:var(--tx2);margin:9px 0 5px}' +
-      '.plw-klein{font-size:11.5px;color:var(--tx3);margin-top:6px;line-height:1.4}' +
-      '.plw-form select,.plw-form input[type=number],.plw-form input[type=date],.plw-form input:not([type]){width:100%;box-sizing:border-box;padding:8px 9px;border-radius:9px;border:1px solid var(--bd2);background:var(--sur2);color:var(--tx);font:500 14px var(--f)}' +
-      '.plw-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.plw-2[hidden]{display:none}.plw-2 label{font-size:12px;font-weight:700;color:var(--tx2);display:flex;flex-direction:column;gap:4px}' +
-      '.plw-chips{display:flex;flex-wrap:wrap;gap:6px}.plw-chip{position:relative}' +
-      '.plw-chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}' +
-      '.plw-chip span{display:inline-block;padding:7px 11px;border-radius:999px;border:1px solid var(--bd2);background:var(--sur2);font-size:12.5px;font-weight:700;color:var(--tx2)}' +
-      '.plw-chip input:checked+span{background:var(--blv);border-color:var(--blv);color:#fff}.plw-chip input:focus-visible+span{outline:2px solid var(--bl);outline-offset:2px}' +
-      '.plw-fout{margin:0 0 10px;padding:9px 10px;border-radius:10px;background:var(--rds);border:1px solid var(--rd);font-size:12.5px;color:var(--tx)}' +
-      '.plw-bt{margin-top:11px}.plw-bt-rij{display:grid;grid-template-columns:78px 1fr;gap:8px;align-items:center;margin-bottom:6px}' +
-      '.plw-bt-l{font-size:11.5px;font-weight:700;color:var(--tx2);line-height:1.15}.plw-bt-l small{display:block;font-size:10px;color:var(--bl);font-weight:800}' +
-      '.plw-bt-balk{position:relative;height:14px;border-radius:7px;opacity:.55}.plw-bt-rij.mijn .plw-bt-balk{opacity:1;height:18px;border-radius:9px;box-shadow:0 0 0 2px var(--bl)}' +
-      '.plw-bt-7{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--tx)}' +
-      '.plw-bt-dot{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;border:2px solid var(--tx)}' +
-      '.plw-bt-as{position:relative;height:16px;margin-left:86px;font-size:10.5px;color:var(--tx3)}.plw-bt-as span{position:absolute;transform:translateX(-50%)}' +
-      '.plw-bt-as span:first-child{left:0;transform:none}.plw-bt-as .r{right:0;transform:none}.plw-bt-as .o{font-weight:800;color:var(--tx)}' +
-      '.plw-bt-leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-size:11px;color:var(--tx3)}' +
-      '.plw-bt-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:-6px}.plw-bt-leg i.d{border-radius:50%;background:#fff;border:2px solid var(--tx);width:7px;height:7px}';
+      '';
     document.head.appendChild(s);
   }
 

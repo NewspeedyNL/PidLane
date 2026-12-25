@@ -747,27 +747,19 @@ function closeConnOv(){
 </div><!-- /welcomeScreen -->
 
 <!-- ══ API KEY DIALOG ══ -->
-<div class="api-dialog-ov" id="apiDialog" onclick="closeApiDialog()">
-  <div class="modal" style="max-width:380px" onclick="event.stopPropagation()">
-    <div class="modal-scroll">
-      <div class="mh">
-        <div class="mlogo" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">🤖</div>
-        <div class="mttl">Anthropic API Key</div>
-        <div class="msub">Optioneel — voor onbeperkt AI gebruik</div>
-      </div>
-      <div style="padding:0 20px 14px">
-        <input type="password" id="apiKeyInput" placeholder="sk-ant-api03-..."
-          style="width:100%;padding:10px 12px;background:var(--sur2);border:1.5px solid var(--bd2);border-radius:8px;font-family:var(--m);font-size:13px;color:var(--tx);outline:none;margin-bottom:8px;"
-          onkeydown="if(event.key==='Enter')saveApiKey()">
-        <div style="font-size:12px;color:var(--tx3);margin-bottom:8px;line-height:1.5">Via <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color:var(--bl)">console.anthropic.com</a> ($5 gratis). Alleen lokaal opgeslagen.</div>
-        <div id="apiStatus" style="font-size:12px;min-height:16px;"></div>
-      </div>
+<div class="plc-ov g-vol kl-vol plc-boven" id="apiDialog">
+  <div class="fc-doos">
+    <div class="fc-land laag g-weg" aria-hidden="true"></div>
+    <div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div><button type="button" class="fc-x" onclick="closeApiDialog()" aria-label="Sluiten"><i data-ic="kruis"></i></button></div>
+    <div class="cv-kop"><div class="fc-ring klein" aria-hidden="true"><i data-ic="sleuteltje"></i></div><h2 class="cv-t">Anthropic API Key</h2><div class="cv-sub">Optioneel — voor onbeperkt AI gebruik</div></div>
+    <div class="fc-blok">
+      <label class="kl-veld"><span>API Key</span><input type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." onkeydown="if(event.key==='Enter')saveApiKey()"></label>
+      <div class="fc-uitleg">Via <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a> ($5 gratis). Alleen lokaal opgeslagen.</div>
+      <div id="apiStatus" class="fc-uitleg"></div>
     </div>
-    <div class="mact">
-      <button class="mbtn p" onclick="saveApiKey()">✓ Opslaan</button>
-      <button class="mbtn s" onclick="clearApiKey()" style="color:var(--rd)">🗑 Verwijderen</button>
-      <button class="mbtn s" onclick="closeApiDialog()">Annuleren</button>
-    </div>
+    <button type="button" class="fc-k hoofd" onclick="saveApiKey()">Opslaan</button>
+    <button type="button" class="fc-k gevaar" onclick="clearApiKey()">Verwijderen</button>
+    <button type="button" class="fc-k" onclick="closeApiDialog()">Annuleren</button>
   </div>
 </div>
 
@@ -935,19 +927,14 @@ function closeConnOv(){
      stap is dit: de stappenbalk (12 divs) en stap 1 t/m 5 (42 divs) zijn er op
      21-08 uit. Wat overblijft is de samenvatting, die echt werk doet
      (selectStandardSet). Zie pidlane-motortype.js. -->
-<div id="wizardOv" class="wiz-ov hidden">
-  <div class="wiz-panel">
-    <div class="wiz-body" id="wizBody">
-
-      <div id="wizS6" class="wiz-s hidden">
-        <div class="wiz-icon" style="font-size:48px">🚀</div>
-        <div class="wiz-title">Klaar voor gebruik!</div>
-        <div class="wiz-summary" id="wizSummary"></div>
-        <button class="wiz-btn-pri" style="width:100%;margin-top:16px;font-size:14px;padding:13px" onclick="wizFinish();try{PLNav.naVerbinding()}catch(e){console.warn('Automatische check niet gestart:',e)}">Verder →</button>
-      </div>
-
-    </div>
-  </div>
+<div id="wizardOv" class="plc-ov g-vol kl-vol plc-boven hidden">
+  <div class="fc-doos" id="wizBody"><div id="wizS6" class="hidden">
+    <div class="fc-land laag g-weg" aria-hidden="true"></div>
+    <div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div></div>
+    <div class="cv-kop"><div class="fc-ring klein groen" aria-hidden="true"><i data-ic="vink"></i></div><h2 class="cv-t">Klaar voor gebruik!</h2></div>
+    <div class="fc-blok"><div id="wizSummary"></div></div>
+    <button type="button" class="fc-k hoofd" onclick="wizFinish();try{PLNav.naVerbinding()}catch(e){console.warn('Automatische check niet gestart:',e)}">Verder →</button>
+  </div></div>
 </div>
 
 <!-- ══ APP ══ -->
