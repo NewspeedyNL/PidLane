@@ -66,7 +66,7 @@ for (const sel of ['.hlg-vlak i', '.hlg-horizon', '.hlg-strepen b'])
 //    in beeld: het verbindscherm zet hem uit en is zelf dekkend.
 const stijl = fs.readFileSync(path.join(__dirname, 'pidlane-stijl.css'), 'utf8');
 toets('het verbindscherm zet de tunnel uit', stijl.includes('body:has(#connOv:not(.hidden)) #lgWaveBg { display:none; }'));
-toets('het verbindscherm is dekkend', /\n\.g-vol \{[^}]*background:var\(--g-nacht\)/.test(stijl) && !/#connOv[^{,]*\{[^}]*opacity:0?\.\d/.test(stijl.match(/\.ov#connOv \{[^}]*\}/)[0]));
+toets('het verbindscherm is dekkend', /\n\.g-vol \{[^}]*background:var\(--g-nacht\)/.test(stijl) && !/#connOv[^{,]*\{[^}]*opacity:0?\.\d/.test(stijl.match(/\n\.ov\.g-vol \{[^}]*\}/)[0]));
 
 console.log(fouten ? '\n' + fouten + ' FOUT' : '\nAlles goed');
 process.exit(fouten ? 1 : 0);

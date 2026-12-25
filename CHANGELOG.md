@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 9: aanmelden en wachtwoord vergeten
+ ═════════════════════════════════════════════════════
+   • Gratis account, het akkoord, wachtwoord vergeten, nieuw wachtwoord en e-mail bevestigen zijn hele schermen met de ring op de weg
+   • De ring toont de stand: draaien tijdens het versturen, groen als het gelukt is, oranje of rood bij een melding
+   • De naam van een veld blijft staan terwijl je typt; de teksten en de vinkjes zijn gelijk gebleven
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 8: het verbindscherm
  ═════════════════════════════════════════════════════
    • Een heel scherm met een ring op de weg die de stand toont: draaien tijdens het zoeken, groen bij een vondst, oranje als jij iets moet doen

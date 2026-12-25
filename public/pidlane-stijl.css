@@ -478,16 +478,37 @@ html.dark #plGarOv { color-scheme:dark; }   /* de kalender in een datumveld is a
 @media (min-width:900px) { #plGarOv [data-view="vergelijk"] { max-width:980px; } #plGarOv [data-view="vergelijk"] .gr-vgl2 { display:grid; grid-template-columns:1fr 1fr; gap:var(--g-a3); } }
 @media (prefers-reduced-motion:reduce) { #plGarOv .gr-wacht { animation:none; } }
 
+/* ══ AANMELDEN, AKKOORD EN WACHTWOORD (.kl-vol, pidlane-klant.js) ══
+   De ring is de stand: hij draait zolang de server bezig is, wordt groen als het
+   gelukt is (of als beide verplichte vinkjes aan staan) en oranje of rood bij een
+   melding. Hij leest dat uit .kl-meld, dus de code hoeft hem niet te zetten. */
+html.dark .kl-vol { color-scheme:dark; }
+.kl-vol .fc-kop { min-height:var(--g-raak); } .kl-vol .fc-ring { --g-k:var(--g-schijfink); --g-kv:var(--g-schijfv); color:var(--g-beeldink); }
+.kl-vol .fc-ring b { font-size:44px; font-weight:700; line-height:1; } .kl-vol .fc-ring small { color:inherit; font-size:var(--g-t2); font-weight:600; line-height:1; } .kl-vol .fc-ring:has(b) { align-content:center; }
+.kl-vol .fc-blok { display:flex; flex-direction:column; gap:10px; padding-block:14px; } .kl-vol .fc-blok p { margin:0 0 var(--g-a1); color:var(--g-ink2); font-size:var(--g-t2); line-height:1.5; } .kl-vol .fc-blok p b { color:var(--g-ink); } .kl-vol .fc-blok > small { margin:0 var(--g-a1) var(--g-a1); }
+.kl-vol .kl-veld { display:block; padding:9px 16px 0; border:1px solid var(--g-lijn); border-radius:var(--g-h2); background:var(--g-veld); color:var(--g-ink2); font-size:var(--g-t1); font-weight:600; line-height:1.25; cursor:text; }
+.kl-vol .kl-veld input { display:block; box-sizing:border-box; width:100%; min-height:38px; padding:0 0 4px; border:0; outline:none; background:none; color:var(--g-ink); font:500 var(--g-t3)/1.2 var(--g-letter); }
+.kl-vol .kl-veld:focus-within { border-color:var(--g-focus); box-shadow:0 0 0 2px var(--g-accent); }
+.kl-vol .kl-vinken { gap:0; padding-block:0; } .kl-vol .fc-vink { margin:0; padding:14px 0; cursor:pointer; } .kl-vol .fc-vink + .fc-vink { border-top:1px solid var(--g-rand); }
+.kl-vol .fc-vink span { min-width:0; } .kl-vol .fc-vink i { color:var(--g-ink2); font-style:normal; font-weight:400; }
+.kl-vol .kl-meld { margin:0 var(--g-a1) var(--g-a3); font-size:var(--g-t3); font-weight:600; line-height:1.4; text-align:center; white-space:pre-wrap; overflow-wrap:anywhere; } .kl-vol .kl-meld:empty { display:none; }
+.kl-vol .kl-meld[data-s="ok"] { color:var(--g-goed); } .kl-vol .kl-meld[data-s="warn"] { color:var(--g-let); } .kl-vol .kl-meld[data-s="err"] { color:var(--g-fout); }
+.kl-vol .fc-k { width:100%; }
+.kl-vol:has(.kl-meld[data-s="ok"]) .fc-ring, .kl-vol:has(#onbSurvey:checked):has(#onbAnon:checked):not(:has([data-s="err"], [data-s="bezig"])) .fc-ring { --g-k:var(--g-beeldgoed); --g-kv:var(--g-goedv); }
+.kl-vol:has(.kl-meld[data-s="warn"]) .fc-ring { --g-k:var(--g-beeldlet); --g-kv:var(--g-letv); } .kl-vol:has(.kl-meld[data-s="err"]) .fc-ring { --g-k:var(--g-beeldfout); --g-kv:var(--g-foutv); }
+.kl-vol:has(.kl-meld[data-s="bezig"]) .fc-ring { --g-k:var(--g-schijfink); --g-kv:var(--g-schijfv); } .kl-vol:has(.kl-meld[data-s="bezig"]) .fc-ring::after { border-color:var(--g-streep) transparent transparent; animation:plFcDraai 1.6s linear infinite; }
+@media (prefers-reduced-motion:reduce) { .kl-vol .fc-ring::after { animation:none!important; } }
+
 /* ══ VERBINDSCHERM (#connOv in index.html; pidlane-start.js, -bt.js, -btflow.js) ══
    Een heel scherm (.g-vol). De ring op de weg is de stand: hij draait zolang de
    app zoekt, wordt groen bij een vondst en oranje als jij iets moet doen. Dat
    leest hij uit wat eronder staat, dus geen stap hoeft hem zelf te zetten. */
-.ov#connOv { display:flex; padding:0; animation:none; } .ov#connOv.hidden { display:none; }
+.ov.g-vol { display:flex; padding:0; animation:none; } .ov.g-vol.hidden { display:none; }
 body:has(#connOv:not(.hidden)) #lgWaveBg { display:none; }
-#connOv .cv-merk span { font-weight:300; }
-#connOv .cv-kop { padding-bottom:var(--g-a4); color:var(--g-beeldink); text-align:center; text-shadow:var(--g-beeldschim); }
+.g-vol .cv-merk span { font-weight:300; }
+.g-vol .cv-kop { padding-bottom:var(--g-a4); color:var(--g-beeldink); text-align:center; text-shadow:var(--g-beeldschim); }
 #connOv .fc-ring { --g-k:var(--g-schijfink); --g-kv:var(--g-schijfv); color:var(--g-beeldink); }
-#connOv .cv-t { font-size:var(--g-t5); font-weight:700; line-height:1.2; } #connOv .cv-sub { margin-top:var(--g-a1); font-size:var(--g-t3); line-height:1.4; }
+.g-vol .cv-t { font-size:var(--g-t5); font-weight:700; line-height:1.2; } .g-vol .cv-sub { margin-top:var(--g-a1); font-size:var(--g-t3); line-height:1.4; }
 #connOv .cv-t2 { margin:0 0 var(--g-a3); font-size:var(--g-t3); font-weight:600; text-align:center; }
 #connOv :is(#step1:has(.pls-p[data-s="ok"]), #step2:has(.nb-ok)) .fc-ring { --g-k:var(--g-beeldgoed); --g-kv:var(--g-goedv); }
 #connOv :is(#step1:has(.pls-p[data-s="fout"]):not(:has(.pls-p:is([data-s="bezig"], [data-s="ok"]))), #step2:has(#protoContactHint, .cv-geen, #networkList:empty)) .fc-ring { --g-k:var(--g-beeldlet); --g-kv:var(--g-letv); }

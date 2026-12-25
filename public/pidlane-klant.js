@@ -197,6 +197,26 @@
   }
   function _sluit(id) { const o = document.getElementById(id); if (o) o.classList.add('hidden'); }
 
+  /* Aanmelden, akkoord en wachtwoord (stijl Glas): een heel scherm met de ring
+     op de weg. De ring leest zijn stand uit de melding (.kl-meld) eronder. */
+  function _scherm(id, w) {
+    const o = _ov(id);
+    o.className = 'ov g-vol kl-vol hidden';
+    o.innerHTML = '<div class="fc-doos"><div class="fc-land laag g-weg" aria-hidden="true"></div>' +
+      '<div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div></div>' +
+      '<div class="cv-kop"><div class="fc-ring klein" aria-hidden="true">' + w.ring + '</div>' +
+        '<div class="cv-t">' + _esc(w.titel) + '</div><div class="cv-sub">' + _esc(w.sub) + '</div></div>' +
+      (w.binnen || '') +
+      '<div class="kl-meld" id="' + w.meld + '" role="status"></div>' + w.knoppen + '</div>';
+    return o;
+  }
+  const _ic = (naam) => (typeof plIcoon === 'function' ? plIcoon(naam) : '');
+  const _hoofdknop = (id, tekst) => '<button class="fc-k hoofd" id="' + id + '">' + tekst + '</button>';
+  const _terugknop = (id) => '<button class="fc-k kl-terug" id="' + id + '">Terug</button>';
+  // De naam staat in het veld boven de invoer: met grote letters mag hij afbreken, en hij blijft staan als je typt.
+  const _invoer = (id, type, naam, autoc) => '<label class="kl-veld"><span>' + _esc(naam) + '</span>' +
+    '<input id="' + id + '" type="' + type + '" autocomplete="' + (autoc || 'off') + '"></label>';
+
   function _veld(id, type, ph, autoc) {
     return '<div class="lg-field" style="margin-bottom:10px">' +
       '<input class="api-inp" id="' + id + '" type="' + type + '" placeholder="' + _esc(ph) + '" ' +
@@ -211,33 +231,23 @@
   // ── Registratie ──────────────────────────────────────────────────────
   function openRegistratie() {
     const gratis = CFG.startTokens;
-    const o = _ov('klantRegOv');
-    o.innerHTML =
-      '<div class="modal"><div class="modal-scroll">' +
-        _kop('Gratis account', 'Proeftegoed, geen abonnement, geen betaalgegevens') +
-        '<div class="lg-form">' +
-          '<div style="font-size:12px;color:var(--tx2);line-height:1.6;margin-bottom:14px">' +
-            'Je krijgt <b style="color:var(--tx)">' + gratis + ' tokens</b> om de AI-analyses uit te ' +
-            'proberen, zodra je je e-mailadres hebt bevestigd. Daarna kun je bijkopen ' +
-            'als je wilt. Je hoeft niets.' +
-          '</div>' +
-          _veld('regEmail', 'email', 'E-mailadres', 'email') +
-          _veld('regNaam', 'text', 'Naam of bedrijf (optioneel)', 'name') +
-          _veld('regPass', 'password', 'Wachtwoord (min. 10 tekens)', 'new-password') +
-          _veld('regPass2', 'password', 'Wachtwoord herhalen', 'new-password') +
+    const o = _scherm('klantRegOv', {
+      ring: '<b>' + gratis + '</b><small>tokens</small>', titel: 'Gratis account', sub: 'Proeftegoed, geen abonnement, geen betaalgegevens',
+      binnen:
+        '<div class="fc-blok"><p>Je krijgt <b>' + gratis + ' tokens</b> om de AI-analyses uit te ' +
+          'proberen, zodra je je e-mailadres hebt bevestigd. Daarna kun je bijkopen ' +
+          'als je wilt. Je hoeft niets.</p>' +
+          _invoer('regEmail', 'email', 'E-mailadres', 'email') +
+          _invoer('regNaam', 'text', 'Naam of bedrijf (optioneel)', 'name') +
+          _invoer('regPass', 'password', 'Wachtwoord (min. 10 tekens)', 'new-password') +
+          _invoer('regPass2', 'password', 'Wachtwoord herhalen', 'new-password') +
+          '<small>Tip: een korte zin van een paar woorden is veiliger dan een kort ' +
+            'wachtwoord met tekens, en makkelijker te onthouden.</small>' +
           // Nodig een vriend uit (14-11-2026): voorgevuld uit de link (?u=…).
-          _veld('regUitnodiging', 'text', 'Uitnodigingscode (optioneel)', 'off') +
-          '<div style="font-size:11px;color:var(--tx3,#7c8aa5);line-height:1.5;margin-bottom:4px">' +
-            'Tip: een korte zin van een paar woorden is veiliger dan een kort ' +
-            'wachtwoord met tekens, en makkelijker te onthouden.' +
-          '</div>' +
-          '<div id="regErr" style="font-size:12px;min-height:18px;text-align:center;margin-top:6px"></div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="mact">' +
-        '<button class="mbtn" id="regTerug">Terug</button>' +
-        '<button class="mbtn p" id="regGo">Account aanmaken</button>' +
-      '</div></div>';
+          _invoer('regUitnodiging', 'text', 'Uitnodigingscode (optioneel)', 'off') +
+        '</div>',
+      meld: 'regErr', knoppen: _hoofdknop('regGo', 'Account aanmaken') + _terugknop('regTerug')
+    });
 
     o.querySelector('#regTerug').onclick = () => _sluit('klantRegOv');
     o.querySelector('#regGo').onclick = _doeRegistratie;
@@ -249,6 +259,9 @@
   }
 
   function _zetMelding(el, soort, tekst) {
+    // De schermen in de nieuwe stijl kleuren de melding én de ring vanuit de CSS.
+    el.dataset.s = soort;
+    if (el.classList.contains('kl-meld')) { el.textContent = tekst; return; }
     const kleur = soort === 'ok' ? 'var(--gn,#22c55e)' : soort === 'warn' ? 'var(--or,#f59e0b)' : 'var(--rd,#ef4444)';
     el.style.color = kleur;
     el.style.whiteSpace = 'pre-wrap';
@@ -267,7 +280,7 @@
     if (p1.length < 10) return _zetMelding(err, 'warn', 'Wachtwoord moet minstens 10 tekens zijn.');
     if (p1 !== p2) return _zetMelding(err, 'warn', 'De twee wachtwoorden zijn niet gelijk.');
 
-    _zetMelding(err, 'ok', 'Account aanmaken\u2026');
+    _zetMelding(err, 'bezig', 'Account aanmaken\u2026');
     o.querySelector('#regGo').disabled = true;
     try {
       const uitn = ((o.querySelector('#regUitnodiging') || {}).value || '').trim();
@@ -366,15 +379,12 @@
   // beloven.
   function openOnboarding(saldoNu, heraccorderen) {
     const gratis = CFG.startTokens;
-    const o = _ov('klantOnbOv');
-    o.dataset.heraccorderen = heraccorderen ? '1' : '';
-    o.innerHTML =
-      '<div class="modal"><div class="modal-scroll">' +
-        (heraccorderen
-          ? _kop('Onze voorwaarden zijn aangescherpt', 'Je tokens blijven gewoon staan \u2014 lees de bijgewerkte tekst en ga opnieuw akkoord')
-          : _kop('Nog \u00e9\u00e9n stap', 'Daarna mailen we je een link voor je ' + gratis + ' tokens')) +
-        '<div class="lg-form">' +
-
+    const o = _scherm('klantOnbOv', {
+      ring: _ic('schild'),
+      titel: heraccorderen ? 'Onze voorwaarden zijn aangescherpt' : 'Nog \u00e9\u00e9n stap',
+      sub: heraccorderen ? 'Je tokens blijven gewoon staan \u2014 lees de bijgewerkte tekst en ga opnieuw akkoord'
+        : 'Daarna mailen we je een link voor je ' + gratis + ' tokens',
+      binnen: '<div class="fc-blok kl-vinken">' +
           _vink('onbSurvey', 'Uitlezen van mijn voertuig',
             'Na het verbinden voert PidLane een volledige uitlezing uit: foutcodes, ' +
             'sensorwaarden en ECU-gegevens. Daar draait de diagnose op.') +
@@ -392,35 +402,23 @@
             'jouw chassisnummer al kent, kan die code narekenen. Onder de AVG ' +
             'blijven het dus persoonsgegevens \u2014 je kunt ze laten verwijderen.') +
 
-          '<div style="height:8px"></div>' +
           _vink('onbNieuws', 'Updates en nieuws per mail',
             'Af en toe bericht over nieuwe functies. Optioneel \u2014 je tokens ' +
             'krijg je hoe dan ook.', true) +
-
-          '<div id="onbErr" style="font-size:12px;min-height:18px;text-align:center;margin-top:8px"></div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="mact"><button class="mbtn p" id="onbGo" style="width:100%">' +
-        (heraccorderen ? 'Ga akkoord met de bijgewerkte tekst' : 'Akkoord \u2014 stuur mij de link') +
-      '</button></div></div>';
+        '</div>',
+      meld: 'onbErr',
+      knoppen: _hoofdknop('onbGo', heraccorderen ? 'Ga akkoord met de bijgewerkte tekst' : 'Akkoord \u2014 stuur mij de link')
+    });
+    o.dataset.heraccorderen = heraccorderen ? '1' : '';
 
     o.querySelector('#onbGo').onclick = _doeOnboarding;
     o.classList.remove('hidden');
   }
 
-  // Vinkje met uitleg eronder. `los` = optioneel, visueel afgezonderd.
+  // Vinkje met uitleg eronder. `los` = optioneel.
   function _vink(id, titel, uitleg, los) {
-    return '<label style="display:flex;gap:10px;align-items:flex-start;padding:11px 12px;margin-bottom:9px;' +
-      'border-radius:9px;cursor:pointer;background:var(--sur2,#1b2333);' +
-      'border:1px solid ' + (los ? 'var(--bd,#28324a)' : 'var(--bd2,#3a4663)') + '">' +
-      '<input type="checkbox" id="' + id + '" style="margin-top:2px;flex:none;width:17px;height:17px;' +
-      'accent-color:var(--bl,#4d82ff)">' +
-      '<span style="min-width:0">' +
-        '<span style="display:block;font-size:13px;font-weight:700;color:var(--tx,#eef2fa)">' + _esc(titel) +
-          (los ? ' <span style="font-weight:400;color:var(--tx3,#5b6783)">(optioneel)</span>' : '') + '</span>' +
-        '<span style="display:block;font-size:11.5px;color:var(--tx2,#9aa6bd);line-height:1.55;margin-top:3px">' +
-          _esc(uitleg) + '</span>' +
-      '</span></label>';
+    return '<label class="fc-vink"><input type="checkbox" id="' + id + '"><span><b>' + _esc(titel) +
+      (los ? ' <i>(optioneel)</i>' : '') + '</b><small>' + _esc(uitleg) + '</small></span></label>';
   }
 
   async function _doeOnboarding() {
@@ -433,7 +431,7 @@
     if (!survey || !anon)
       return _zetMelding(err, 'warn', 'De eerste twee zijn nodig om PidLane te kunnen gebruiken.');
 
-    _zetMelding(err, 'ok', 'Bezig\u2026');
+    _zetMelding(err, 'bezig', 'Bezig\u2026');
     o.querySelector('#onbGo').disabled = true;
     try {
       const r = await _post('/klant/onboarding', { survey, anon, nieuwsbrief }, true);
@@ -465,26 +463,18 @@
 
   // ── Wachtwoord vergeten ──────────────────────────────────────────────
   function openHerstelAanvraag() {
-    const o = _ov('klantHerstelOv');
-    o.innerHTML =
-      '<div class="modal"><div class="modal-scroll">' +
-        _kop('Wachtwoord vergeten', 'We mailen je een link om een nieuw wachtwoord te kiezen') +
-        '<div class="lg-form">' +
-          _veld('hstEmail', 'email', 'E-mailadres van je account', 'email') +
-          '<div id="hstErr" style="font-size:12px;min-height:18px;text-align:center;margin-top:6px"></div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="mact">' +
-        '<button class="mbtn" id="hstTerug">Terug</button>' +
-        '<button class="mbtn p" id="hstGo">Stuur link</button>' +
-      '</div></div>';
+    const o = _scherm('klantHerstelOv', {
+      ring: _ic('mail'), titel: 'Wachtwoord vergeten', sub: 'We mailen je een link om een nieuw wachtwoord te kiezen',
+      binnen: '<div class="fc-blok">' + _invoer('hstEmail', 'email', 'E-mailadres van je account', 'email') + '</div>',
+      meld: 'hstErr', knoppen: _hoofdknop('hstGo', 'Stuur link') + _terugknop('hstTerug')
+    });
 
     o.querySelector('#hstTerug').onclick = () => _sluit('klantHerstelOv');
     o.querySelector('#hstGo').onclick = async () => {
       const err = o.querySelector('#hstErr');
       const email = (o.querySelector('#hstEmail').value || '').trim().toLowerCase();
       if (!email) return _zetMelding(err, 'warn', 'Vul je e-mailadres in.');
-      _zetMelding(err, 'ok', 'Versturen\u2026');
+      _zetMelding(err, 'bezig', 'Versturen\u2026');
       try {
         const r = await _post('/klant/reset-aanvraag', { email });
         if (r.data && r.data.error === 'mail_not_configured') {
@@ -514,17 +504,12 @@
     try { token = new URLSearchParams(location.search).get('herstel') || ''; } catch(e){ /* stil: browser-API kan ontbreken of geweigerd worden */ }
     if (!/^[0-9a-f]{64}$/.test(token)) return;
 
-    const o = _ov('klantNieuwPwOv');
-    o.innerHTML =
-      '<div class="modal"><div class="modal-scroll">' +
-        _kop('Nieuw wachtwoord', 'Kies een nieuw wachtwoord voor je account') +
-        '<div class="lg-form">' +
-          _veld('npPass', 'password', 'Nieuw wachtwoord (min. 10 tekens)', 'new-password') +
-          _veld('npPass2', 'password', 'Herhaal het wachtwoord', 'new-password') +
-          '<div id="npErr" style="font-size:12px;min-height:18px;text-align:center;margin-top:6px"></div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="mact"><button class="mbtn p" id="npGo" style="width:100%">Opslaan</button></div></div>';
+    const o = _scherm('klantNieuwPwOv', {
+      ring: _ic('slot'), titel: 'Nieuw wachtwoord', sub: 'Kies een nieuw wachtwoord voor je account',
+      binnen: '<div class="fc-blok">' + _invoer('npPass', 'password', 'Nieuw wachtwoord (min. 10 tekens)', 'new-password') +
+        _invoer('npPass2', 'password', 'Herhaal het wachtwoord', 'new-password') + '</div>',
+      meld: 'npErr', knoppen: _hoofdknop('npGo', 'Opslaan')
+    });
 
     o.querySelector('#npGo').onclick = async () => {
       const err = o.querySelector('#npErr');
@@ -532,7 +517,7 @@
       const p2 = o.querySelector('#npPass2').value;
       if (p1.length < 10) return _zetMelding(err, 'warn', 'Minstens 10 tekens.');
       if (p1 !== p2) return _zetMelding(err, 'warn', 'De twee wachtwoorden zijn niet gelijk.');
-      _zetMelding(err, 'ok', 'Opslaan\u2026');
+      _zetMelding(err, 'bezig', 'Opslaan\u2026');
       try {
         const r = await _post('/klant/reset-uitvoeren', { token, pass: p1 });
         if (!r.ok) return _zetMelding(err, 'err', r.data.error || 'Opslaan mislukt.');
@@ -555,16 +540,14 @@
     let token = '';
     try { token = new URLSearchParams(location.search).get('bevestig') || ''; } catch(e){ /* stil: browser-API kan ontbreken of geweigerd worden */ }
     if (!token) return;
-    const o = _ov('klantBevestigOv');
-    o.innerHTML =
-      '<div class="modal"><div class="modal-scroll">' +
-        _kop('E-mailadres bevestigen', 'Voor je proeftegoed') +
-        '<div class="lg-form"><div id="bvMeld" style="font-size:13px;min-height:18px;text-align:center"></div></div>' +
-      '</div><div class="mact"><button class="mbtn p" id="bvSluit" style="width:100%">Verder</button></div></div>';
+    const o = _scherm('klantBevestigOv', {
+      ring: _ic('mail'), titel: 'E-mailadres bevestigen', sub: 'Voor je proeftegoed',
+      meld: 'bvMeld', knoppen: _hoofdknop('bvSluit', 'Verder')
+    });
     o.querySelector('#bvSluit').onclick = () => _sluit('klantBevestigOv');
     o.classList.remove('hidden');
     const meld = o.querySelector('#bvMeld');
-    _zetMelding(meld, 'ok', 'Bezig\u2026');
+    _zetMelding(meld, 'bezig', 'Bezig\u2026');
     try {
       const r = await _post('/klant/bevestig', { token });
       if (!r.ok) return _zetMelding(meld, 'err', r.data.error || 'Bevestigen mislukt.');

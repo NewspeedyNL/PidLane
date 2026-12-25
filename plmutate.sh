@@ -651,6 +651,9 @@ MUTATIES=(
 "worker.js@@    if (!email || !safeEqual(m[3], await bevestigTeken(env, m[1], m[2], email))) return ongeldig();@@    if (!email) return ongeldig();@@test-onboarding-tegoed.js@@een zelfgemaakte bevestigingslink geeft proeftegoed"
 "worker.js@@  if (rl.limited) return { ok: false, code: \"te_vaak\", rl };@@@@test-onboarding-tegoed.js@@de bevestigingsmail is onbeperkt te versturen"
 "public/pidlane-credits.js@@    creditPer1kOut: 1.75,@@    creditPer1kOut: 3.50,@@test-kasboek.js@@het kostenvenster rekent met een ander tarief dan de afboeking"
+"public/pidlane-stijl.css@@.kl-vol:has(.kl-meld[data-s=\"err\"]) .fc-ring@@.kl-vol:has(.kl-meld[data-s=\"fout\"]) .fc-ring@@bproef-bevestig.js@@versturen mislukt, maar de ring op het wachtwoordscherm blijft blauw"
+"public/pidlane-klant.js@@_zetMelding(err, 'bezig', 'Versturen@@_zetMelding(err, 'ok', 'Versturen@@bproef-bevestig.js@@de ring staat al op groen terwijl de herstelmail nog verstuurd wordt"
+"public/pidlane-stijl.css@@:has(#onbSurvey:checked):has(#onbAnon:checked)@@:has(#onbSurvey:checked)@@bproef-bevestig.js@@het akkoordscherm wordt groen terwijl een verplicht vinkje ontbreekt"
 "public/pidlane-klant.js@@    if (k.akkoordActueel !== true) {@@    if (k.startTegoed !== true || k.akkoordActueel !== true) {@@bproef-bevestig.js@@wie zijn mail nog niet bevestigde moet bij elke login opnieuw akkoord geven"
 
 # ── FILTERED_PIDS op de vorm die de meetketen doorgeeft (#158, 09-09-2026) ──

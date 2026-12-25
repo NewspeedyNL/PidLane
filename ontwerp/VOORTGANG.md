@@ -14,7 +14,7 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Onderbalk | om, op alle schermen |
 | Winterkaart (`pidlane-winter.js`) | om zolang hij op Home staat |
 | Intro (`#plIntro`) | om |
-| Inloggen (`#loginOv`) | om; aanmelden en wachtwoord vergeten (`pidlane-klant.js`) nog oud |
+| Inloggen (`#loginOv`) | om |
 | Verbindscherm (`#connOv`) + tunnel `#lgWaveBg` | nog niet, hoort bij adapter |
 | Menu Meer (`#kebabMenu`) | om, goedgekeurd 25-12-2026; `#vkToestel` (blok in Mijn voorkeuren) nog oud |
 | Alle functies + Favorieten | om, goedgekeurd 25-12-2026; mist nog de wow-factor (zie Achteraf) |
@@ -22,8 +22,9 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Alle stuurapparaten (`pidlane-uds.js`) | om, wacht op akkoord |
 | Rapporten, tekstrapport en AI-rapport (`pidlane-archief.js`, `pidlane-fuel.js`) | om, wacht op akkoord; de vraag vooraf (`#srCtxAsk`) nog oud |
 | Mijn voertuigen met conditie, tankbeurten en RR (`pidlane-garage.js`, `-conditie.js`, `-tank.js`, `-rr.js`) | om, goedgekeurd |
-| Verbindscherm (`#connOv`, `pidlane-start.js`, stukken van `-bt.js` en `-btflow.js`) | om, wacht op akkoord; de verbindstrook (`.pl-strook`) nog oud |
-| Aanmelden, wachtwoord vergeten, overige vensters | nog niet |
+| Verbindscherm (`#connOv`, `pidlane-start.js`, stukken van `-bt.js` en `-btflow.js`) | om, goedgekeurd; de verbindstrook (`.pl-strook`) nog oud |
+| Aanmelden, akkoord, wachtwoord vergeten/nieuw, e-mail bevestigen (`_scherm()` in `pidlane-klant.js`) | om, wacht op akkoord |
+| Mijn tokens, kopen, donatie, account resetten/verwijderen (zelfde bestand), overige vensters | nog niet; gebruik `_scherm()` |
 | Grafiek | nog niet, als laatste |
 | Overzicht, Slim, Visueel, Hyperlane, sensorpaneel, weergaverij, pip, rijmodus | **gaat niet mee** |
 
