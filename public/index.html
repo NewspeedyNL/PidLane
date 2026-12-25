@@ -1210,18 +1210,21 @@ function closeConnOv(){
       <!-- GRAPH -->
       <div class="pane" id="pane-graph">
         <!-- Grafiek: hoogstens drie sensoren, elk een eigen baan (pidlane-graph.js) -->
+        <div class="plc-ov g-vol kl-vol g-in"><div class="fc-doos">
+        <div class="fc-land laag g-weg" aria-hidden="true"></div>
+        <div id="grLeeg" class="cv-kop"><div class="fc-ring klein" aria-hidden="true"><i data-ic="grafiek"></i></div><h2 class="cv-t">Kies wat je wilt volgen</h2><div class="cv-sub">Een groep of hoogstens drie sensoren. Elke sensor krijgt een eigen baan met zijn eigen schaal; de groene band is het normale bereik.</div></div>
         <div class="gr-kop">
-          <button type="button" class="gr-groep" data-groep="fuel" onclick="grKiesGroep('fuel')">⛽ Brandstof</button>
-          <button type="button" class="gr-groep" data-groep="power" onclick="grKiesGroep('power')">⚡ Vermogen</button>
-          <button type="button" class="gr-groep" data-groep="accu" onclick="grKiesGroep('accu')">🔋 Accu</button>
-          <button type="button" class="gr-groep" data-groep="temp" onclick="grKiesGroep('temp')">🌡️ Temperatuur</button>
-        </div>
-        <div class="gr-kop">
-          <select class="fsel" id="gsel" onchange="grVoegToe(this.value)"><option value="">＋ Sensor toevoegen…</option></select>
-          <span class="gr-tel" id="grTel">0/3</span>
+          <button type="button" class="gr-groep" data-groep="fuel" onclick="grKiesGroep('fuel')"><i data-ic="brandstof"></i>Brandstof</button>
+          <button type="button" class="gr-groep" data-groep="power" onclick="grKiesGroep('power')"><i data-ic="motor"></i>Vermogen</button>
+          <button type="button" class="gr-groep" data-groep="accu" onclick="grKiesGroep('accu')"><i data-ic="accu"></i>Accu</button>
+          <button type="button" class="gr-groep" data-groep="temp" onclick="grKiesGroep('temp')"><i data-ic="koelwater"></i>Temperatuur</button>
         </div>
         <div id="grBanen"></div>
-        <div id="grLeeg" class="emp"><div class="ei">📈</div><h3>Kies wat je wilt volgen</h3><p>Een groep of hoogstens drie sensoren. Elke sensor krijgt een eigen baan met zijn eigen schaal; de groene band is het normale bereik.</p></div>
+        <div class="gr-kies">
+          <select id="gsel" aria-label="Sensor toevoegen" onchange="grVoegToe(this.value)"><option value="">＋ Sensor toevoegen…</option></select>
+          <span class="gr-tel" id="grTel">0/3</span>
+        </div>
+        </div></div>
       </div>
 
       <!-- DTC -->

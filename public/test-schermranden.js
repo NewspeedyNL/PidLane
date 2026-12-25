@@ -205,9 +205,10 @@ console.log('\n3. De app-schil zelf — issue #58 (29-08-2026)');
         'drie vellen (Rapporten #134, Bevindingen, PID-recorder) bouwen alleen een kop en een romp; ' +
         'zonder deze regel hangt hun onderste knop achter de knoppenbalk');
 
-  toets('.rem-card (de twee deel-vellen) gebruikt --pl-sab',
-        /\.rem-card\{[^}]*calc\(22px \+ var\(--pl-sab\)\)/.test(html),
-        'deze twee staan in index.html en droegen geen enkele klasse uit de #58-ronde');
+  toets('.rem-card (de drie deelschermen) gebruikt --pl-sab',
+        (html.match(/g-vol[^>]*rem-ov[^>]*>\s*<div class="fc-doos rem-card"/g) || []).length === 3 &&
+        /\.g-vol \.fc-doos \{[^}]*calc\(24px \+ var\(--pl-sab\)\)/.test(fs.readFileSync(path.join(__dirname, 'pidlane-stijl.css'), 'utf8')),
+        'delen, meekijkscherm en expert zijn hele schermen; hun marge komt van .g-vol .fc-doos');
 
   toets('de scrollinhoud van het keuzescherm houdt de knoppenbalk vrij (#135)',
         /#welcomeScreen \.welcome-scroll \{ padding-bottom:calc\(24px \+ var\(--pl-sab\)\)/.test(css),

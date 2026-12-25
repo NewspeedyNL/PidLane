@@ -102,7 +102,7 @@
     k.innerHTML =
       '<div class="pl-versie-kop"><b>Nieuwe versie van PidLane</b><span>Bijwerken duurt een paar seconden.</span></div>' +
       '<div class="pl-versie-knoppen">' +
-        '<button type="button" class="pl-versie-k p" id="plVersieNu" onclick="PLVersie.nu(this)">🔄 Nu bijwerken</button>' +
+        '<button type="button" class="pl-versie-k p" id="plVersieNu" onclick="PLVersie.nu(this)">Nu bijwerken</button>' +
         '<button type="button" class="pl-versie-k" id="plVersieLater" onclick="PLVersie.later()">Later</button>' +
       '</div>';
     document.body.appendChild(k);

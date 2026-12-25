@@ -46,6 +46,7 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Delen, meekijken, expertwerkplek, QR-scanner | om (werkplek via de brug) |
 | Banden, versnellingsindicator | om |
 | Beheer: testscenario | om via de brug |
+| Grafiek, kaartjes nieuwe versie en beoordeling | om |
 | Overige vensters | nog niet |
 | Grafiek | nog niet, als laatste |
 | Overzicht, Slim, Visueel, Hyperlane, sensorpaneel, weergaverij, pip, rijmodus | **gaat niet mee** |

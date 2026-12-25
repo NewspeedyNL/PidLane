@@ -46,7 +46,8 @@ while ((m = re.exec(BLOK))) {
   if (/^none/.test(w)) continue;
   anims.push(w);
 }
-toets('het blok heeft bewegingen', anims.length >= 6, anims.length + ' gevonden');
+// De twee kaartjes (nieuwe versie, beoordeling) staan sinds 25-12-2026 in pidlane-stijl.css.
+toets('het blok heeft bewegingen', anims.length >= 4, anims.length + ' gevonden');
 for (const w of anims) {
   const duur = parseFloat((/([\d.]+)s/.exec(w) || [])[1]);
   const delen = w.replace(/!important/, '').trim().split(/\s+/);

@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 30: de grafiek en de kaartjes onderin
+ ═════════════════════════════════════════════════════
+   • Grafiek: hoogstens drie grote banen, de waarde groot erboven
+   • De kaartjes voor een nieuwe versie en een beoordeling
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 29: banden, versnelling en scenario
  ═════════════════════════════════════════════════════
    • Banden met de auto als beeld, de versnellingsindicator met de versnelling in de ring, het testscenario voor de beheerder

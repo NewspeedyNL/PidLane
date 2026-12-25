@@ -87,12 +87,12 @@ function _grBaan(pid){
   const id='grBaan-'+pid;
   let b=document.getElementById(id);
   if(b) return b;
-  b=document.createElement('div'); b.id=id; b.className='gr-baan'; b.dataset.pid=pid;
+  b=document.createElement('div'); b.id=id; b.className='gr-baan fc-blok'; b.dataset.pid=pid;
   b.innerHTML=
     '<div class="gr-baan-kop">'+
       '<span class="gr-naam"></span>'+
       '<span class="gr-waarde"></span>'+
-      '<button type="button" class="gr-weg" aria-label="Sensor uit de grafiek halen" onclick="grWeg(\''+pid+'\')">✕</button>'+
+      '<button type="button" class="gr-weg" aria-label="Sensor uit de grafiek halen" onclick="grWeg(\''+pid+'\')">'+plIcoon('kruis')+'</button>'+
     '</div>'+
     '<canvas class="gr-doek"></canvas>'+
     '<div class="gr-zin"></div>';
@@ -112,16 +112,16 @@ function _grTekenBaan(b, pid, nu){
   const z=b.querySelector('.gr-zin'); z.textContent=s.tekst; z.classList.toggle('buiten', s.buiten>0);
 
   const c=b.querySelector('canvas'), dpr=window.devicePixelRatio||1;
-  const W=c.clientWidth||300, H=c.clientHeight||96;
+  const W=c.clientWidth||300, H=c.clientHeight||140;
   c.width=Math.round(W*dpr); c.height=Math.round(H*dpr);
   const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
-  const pad={l:40,r:8,t:6,b:16}, gw=W-pad.l-pad.r, gh=H-pad.t-pad.b;
-  const tx=_grKleur('--tx3','#8a97a8'), rand=_grKleur('--bd','#2a3347');
-  const lijn=_grKleur('--bl','#1a6fff'), rood=_grKleur('--rd','#e53e3e'), groen=_grKleur('--gn','#16a34a');
+  const pad={l:46,r:8,t:8,b:22}, gw=W-pad.l-pad.r, gh=H-pad.t-pad.b;
+  const tx=_grKleur('--g-ink2','gray'), rand=_grKleur('--g-lijn','gray');
+  const lijn=_grKleur('--g-schijfink','gray'), rood=_grKleur('--g-fout','gray'), groen=_grKleur('--g-goed','gray');
   // Tijdas: -2 min, -1 min, nu
-  g.font='9px DM Mono, monospace'; g.fillStyle=tx; g.textAlign='center';
+  g.font='12px '+_grKleur('--g-letter','sans-serif'); g.fillStyle=tx; g.textAlign='center';
   [[0,'-2 min'],[0.5,'-1 min'],[1,'nu']].forEach(([f,l])=>{
-    const x=pad.l+f*gw; g.fillText(l, Math.min(Math.max(x,pad.l+14), W-pad.r-8), H-3);
+    const x=pad.l+f*gw; g.fillText(l, Math.min(Math.max(x,pad.l+18), W-pad.r-8), H-5);
     g.strokeStyle=rand; g.lineWidth=1; g.beginPath(); g.moveTo(x,pad.t); g.lineTo(x,pad.t+gh); g.stroke();
   });
   if(data.length<2){
@@ -149,16 +149,16 @@ function _grTekenBaan(b, pid, nu){
   }
   // Y-labels: boven en onder
   g.fillStyle=tx; g.textAlign='right';
-  g.fillText(fv(hi-marge), pad.l-4, pad.t+8); g.fillText(fv(lo+marge), pad.l-4, pad.t+gh);
+  g.fillText(fv(hi-marge), pad.l-6, pad.t+10); g.fillText(fv(lo+marge), pad.l-6, pad.t+gh);
   // De lijn, per stuk gekleurd: rood waar hij buiten normaal ligt
-  g.lineWidth=2; g.lineJoin='round';
+  g.lineWidth=3; g.lineCap='round'; g.lineJoin='round';
   for(let i=1;i<data.length;i++){
     const a=data[i-1], z=data[i];
     g.strokeStyle=(_grBinnen(n,a.v)&&_grBinnen(n,z.v))?lijn:rood;
     g.beginPath(); g.moveTo(X(a.t),Y(a.v)); g.lineTo(X(z.t),Y(z.v)); g.stroke();
   }
   const e=data[data.length-1];
-  g.fillStyle=ok?lijn:rood; g.beginPath(); g.arc(X(e.t),Y(e.v),3,0,Math.PI*2); g.fill();
+  g.fillStyle=ok?lijn:rood; g.beginPath(); g.arc(X(e.t),Y(e.v),5,0,Math.PI*2); g.fill();
 }
 
 function drawGraph(){
