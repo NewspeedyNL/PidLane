@@ -60,9 +60,14 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
     // Het startscherm hertekende zich bij elk beeldje (01-10-2026, #302): de
     // achtergrond had drie oneindige animaties. Nu een vast plaatje; een
     // animatie die toch weer in het startscherm loopt, is hier rood.
+    // Sinds 25-12-2026 heeft Home een eigen grond en hoort #plAmbient alleen nog
+    // bij Alle functies: daar meten, want op display:none loopt geen animatie.
+    await app.ev(`openDoor('alle'); 'ok'`);
+    toets('Alle functies heeft de achtergrond in beeld', await app.ev(`document.getElementById('plAmbient').getClientRects().length > 0`));
     const bewegend = await app.ev(`document.getAnimations().filter(function(a){ var t=a.effect&&a.effect.target; return a.playState==='running' && a.effect.getTiming().iterations===Infinity && t && document.getElementById('welcomeScreen').contains(t); }).map(function(a){ return a.animationName; })`);
     toets('het startscherm heeft geen eindeloos bewegende achtergrond', bewegend.length === 0, bewegend.join(', '));
     toets('de achtergrond is een vast plaatje', /pidlane-start-achtergrond/.test(await app.ev(`getComputedStyle(document.getElementById('plAmbient')).backgroundImage`)));
+    await app.ev(`backToDoors(); 'ok'`);
     toets('Admin staat niet in Meer voor de demo', !(await app.ev(toon('admGroupBtn'))));
 
     console.log('\n3. De tabs gaan waar ze zeggen');
