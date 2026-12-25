@@ -2,7 +2,7 @@
 // Laadt de echte functie. Tegenproef: de mutaties in plmutate.sh.
 'use strict';
 const path = require('path');
-const { besluit, MAX_BESTANDEN } = require(path.join(__dirname, '..', 'kort-besluit.js'));
+const { besluit, bepaalSinds, MAX_BESTANDEN } = require(path.join(__dirname, '..', 'kort-besluit.js'));
 let fout = 0;
 function toets(naam, waar, uitleg) {
   if (waar) console.log('  ok  ' + naam);
@@ -24,6 +24,15 @@ toets('net onder de pagina: kort', k(['kort'], Array.from({ length: MAX_BESTANDE
 ].forEach(z => toets('raakt ' + z + ': vol', k(['kort'], klein.concat([z])) === false, besluit(['kort'], klein.concat([z])).reden));
 toets('een gewone module met "worker" in de naam blijft kort', k(['kort'], ['public/pidlane-worker-hulp.js']) === true);
 toets('een test met "index" in de naam blijft kort', k(['kort'], ['public/test-index.js']) === true);
+
+// Reparatieronde: na een groene tegenproef op dezelfde PR alleen wat daarna veranderde.
+const G = 'a'.repeat(40), zwaarPR = ['worker.js'];
+const s = (l, b, g, na) => bepaalSinds(l, b, g, na).sinds;
+toets('reparatie na groen: alleen sinds die commit, ook zonder label', s([], zwaarPR, G, klein) === G);
+toets('reparatie raakt zelf iets zwaars: vol', s([], klein, G, klein.concat(['worker.js'])) === '');
+toets('nog geen groene tegenproef: vol', s([], klein, '', []) === '');
+toets('groen maar geen verschil te lezen: vol', s([], klein, G, []) === '');
+toets('geen groene ronde maar wel label kort: sinds de basis', s(['kort'], klein, '', []) === 'HEAD^1');
 
 console.log(fout ? '\ntest-kort: ' + fout + ' FOUT' : '\ntest-kort: alles goed');
 process.exit(fout ? 1 : 0);

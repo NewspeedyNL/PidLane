@@ -16,7 +16,8 @@
 // voorkomt vergissingen, geen opzet.
 //
 // Gebruik in de workflow:  node kort-besluit.js labels.txt bestanden.txt
-//   (één naam per regel) → schrijft kort=true of kort=false op stdout.
+//        <groene commit of leeg> sindsgroen.txt
+//   (één naam per regel) → schrijft sinds=<commit> op stdout; leeg is vol.
 // Getoetst door public/test-kort.js; mutaties in plmutate.sh.
 // ══════════════════════════════════════════════════════════════════
 'use strict';
@@ -53,12 +54,25 @@ function besluit(labels, bestanden) {
   return { kort: true, reden: 'label kort, ' + lijst.length + ' bestand(en), niets zwaars' };
 }
 
-module.exports = { besluit, LABEL_KORT, ZWAAR, MAX_BESTANDEN };
+// REPARATIERONDE (26-12-2026). `groen` is de jongste commit van deze PR waarop
+// de hele tegenproef groen was; `sindsGroen` wat er daarna veranderde. Is dat
+// niets zwaars, dan hoeft alleen dát over — ook zonder label. Anders telt het
+// label. Geeft { sinds: commit of '' (= vol), reden }.
+function bepaalSinds(labels, bestanden, groen, sindsGroen) {
+  if (/^[0-9a-f]{40}$/.test(groen || '')) {
+    const b = besluit([LABEL_KORT], sindsGroen);
+    if (b.kort) return { sinds: groen, reden: 'reparatie sinds groene ' + groen.slice(0, 7) + ', ' + sindsGroen.filter(x => String(x).trim()).length + ' bestand(en)' };
+  }
+  const b = besluit(labels, bestanden);
+  return { sinds: b.kort ? 'HEAD^1' : '', reden: b.reden };
+}
+
+module.exports = { besluit, bepaalSinds, LABEL_KORT, ZWAAR, MAX_BESTANDEN };
 
 if (require.main === module) {
   const fs = require('fs');
   const lees = (p) => { try { return fs.readFileSync(p, 'utf8').split('\n'); } catch (e) { console.error('kort-besluit: ' + p + ' onleesbaar: ' + e.message); return []; } };
-  const b = besluit(lees(process.argv[2]), lees(process.argv[3]));
-  console.error('kort-besluit: ' + (b.kort ? 'KORT' : 'VOL') + ' — ' + b.reden);
-  console.log('kort=' + b.kort);
+  const b = bepaalSinds(lees(process.argv[2]), lees(process.argv[3]), process.argv[4], lees(process.argv[5]));
+  console.error('kort-besluit: ' + (b.sinds ? 'KORT' : 'VOL') + ' — ' + b.reden);
+  console.log('sinds=' + b.sinds);
 }

@@ -79,8 +79,66 @@ jobs:
       - name: Draai plcheck
         run: bash plcheck.sh .
 
+  soort:
+    name: kort of vol
+    runs-on: ubuntu-latest
+    # Eén besluit voor alle acht de delen (26-12-2026). Als stap in elk deel kon
+    # deel 1 door een API-hapering "vol" zeggen en de rest "kort": dan draaide
+    # niemand de andere zeven achtsten en stond het toch groen.
+    #
+    # REPARATIERONDE. Was de tegenproef eerder op deze PR al helemaal groen, dan
+    # draait hij alleen nog wat sinds die commit veranderde: na een rode
+    # browserproef hoeven niet 2300 mutaties opnieuw. Dezelfde grens als het
+    # label `kort` (kort-besluit.js). plcheck en de browserproeven draaien
+    # altijd volledig, en op `main` is de tegenproef altijd vol.
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      sinds: ${{ steps.soort.outputs.sinds }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4.4.0
+        with:
+          node-version: '24'
+
+      - name: Kort of vol
+        id: soort
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NR: ${{ github.event.pull_request.number }}
+          TAK: ${{ github.event.pull_request.head.ref }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "geen pull request: vol"; echo "sinds=" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          gh api "repos/$REPO/issues/$NR/labels" --jq '.[].name' > /tmp/labels.txt || : > /tmp/labels.txt
+          git diff --name-only HEAD^1 HEAD > /tmp/bestanden.txt || : > /tmp/bestanden.txt
+          # De jongste commit van deze PR waarop de verplichte tegenproef groen was.
+          groen=""
+          gh api -X GET "repos/$REPO/actions/workflows/tests.yml/runs" -f event=pull_request -f branch="$TAK" -f per_page=15 \
+            --jq ".workflow_runs[] | select(.id != ${{ github.run_id }}) | select(any(.pull_requests[]; .number == $NR)) | [.id, .head_sha] | @tsv" \
+            > /tmp/runs.txt || : > /tmp/runs.txt
+          while read -r id sha; do
+            uit=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=50" \
+              --jq '.jobs[] | select(.name | startswith("tegenproef (")) | .conclusion') || uit=""
+            if [ "$uit" = "success" ] && git merge-base --is-ancestor "$sha" HEAD; then groen="$sha"; break; fi
+          done < /tmp/runs.txt
+          : > /tmp/sinds.txt
+          [ -n "$groen" ] && git diff --name-only "$groen" HEAD > /tmp/sinds.txt
+          node kort-besluit.js /tmp/labels.txt /tmp/bestanden.txt "$groen" /tmp/sinds.txt >> "$GITHUB_OUTPUT" \
+            || echo "sinds=" >> "$GITHUB_OUTPUT"
+
   tegenproef-deel:
     name: tegenproef deel ${{ matrix.deel }}/8
+    needs: soort
     runs-on: ubuntu-latest
     # Apart van plcheck en niet ervoor: plcheck is de poort, dit is de vraag of
     # die poort iets voorstelt. Draait ook als plcheck faalt, want juist dan wil
@@ -94,58 +152,33 @@ jobs:
     # Acht delen sinds 10-11-2026: de tabel groeide van 732 (29-09) naar 2037
     # mutaties en het traagste van vier delen kostte 15 min — de wandtijd van
     # elke run. Acht halveert dat; het kost wel twee keer zoveel runnertijd.
-    #  KORT OF VOL — 06-12-2026. Met het label `kort` op de PR draait alleen
-    #  deel 1, en dan alleen de mutaties van wat de PR raakt (zoals lokaal met
-    #  --sinds). Wanneer dat mag beslist kort-besluit.js (test-kort.js); raakt
-    #  de PR de workflow, worker.js, index.html, de css of het testgereedschap,
-    #  dan is het vol. Een stap en geen eigen job: de jobs moeten gelijk lopen
-    #  met de ruleset (test-testgate.js). Labels komen via de API en niet uit
-    #  de gebeurtenis, zodat ook een label vlak na het openen telt. Faalt er
-    #  iets, dan is het vol.
-    permissions:
-      contents: read
-      pull-requests: read
+    # Kort of vol beslist de job `soort` hierboven, voor alle delen tegelijk.
     strategy:
       fail-fast: false
       matrix:
         deel: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
-      # Diepte 2: bij een PR is HEAD de samenvoegcommit en HEAD^1 de basis.
-      # Kort draait --sinds HEAD^1, dus precies wat de PR raakt.
+      # Hele historie: --sinds zoekt de splitsing met een eerdere commit.
       - name: Checkout
         uses: actions/checkout@v4.2.2
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Setup Node.js 24
         uses: actions/setup-node@v4.4.0
         with:
           node-version: '24'
 
-      - name: Kort of vol
-        id: soort
-        env:
-          GH_TOKEN: ${{ github.token }}
-          NR: ${{ github.event.pull_request.number }}
-        run: |
-          if [ "${{ github.event_name }}" != "pull_request" ]; then
-            echo "geen pull request: vol"; echo "kort=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          if ! gh api "repos/${{ github.repository }}/issues/$NR/labels" --jq '.[].name' > /tmp/labels.txt \
-             || ! gh api "repos/${{ github.repository }}/pulls/$NR/files?per_page=100" --jq '.[].filename' > /tmp/bestanden.txt; then
-            echo "API onbereikbaar: vol"; echo "kort=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          node kort-besluit.js /tmp/labels.txt /tmp/bestanden.txt >> "$GITHUB_OUTPUT" || echo "kort=false" >> "$GITHUB_OUTPUT"
-
       # plmutate.sh toetst HEAD, in een eigen git worktree per werker, en
       # weigert op een werkmap met niet-vastgelegde wijzigingen; na een verse
       # checkout is die schoon. Nooit --sinds hier: dat is voor lokaal.
       # Vier tegelijk, zoveel kernen heeft de runner.
       - name: Draai plmutate
+        env:
+          SINDS: ${{ needs.soort.outputs.sinds }}
         run: |
-          if [ "${{ steps.soort.outputs.kort }}" = "true" ]; then
-            if [ "${{ matrix.deel }}" != "1" ]; then echo "kort: deel 1 draait wat deze PR raakte"; exit 0; fi
-            bash plmutate.sh . --parallel 4 --sinds HEAD^1
+          if [ -n "$SINDS" ]; then
+            bash plmutate.sh . --parallel 4 --sinds "$SINDS" --deel ${{ matrix.deel }}/8
           else
             bash plmutate.sh . --parallel 4 --deel ${{ matrix.deel }}/8
           fi
@@ -165,9 +198,16 @@ jobs:
           echo "uitslag van de delen: ${{ needs.tegenproef-deel.result }}"
           [ "${{ needs.tegenproef-deel.result }}" = "success" ]
 
-  browserproeven:
-    name: browserproeven (de echte app in een echte browser)
+  browserproeven-deel:
+    name: browserproeven deel ${{ matrix.deel }}/4
     runs-on: ubuntu-latest
+    # In vier delen sinds 26-12-2026: op één runner was dit met 7,3 minuut de
+    # traagste job, en de enige die in de laatste twaalf rode runs altijd rood
+    # was. fail-fast uit: zie in één ronde alles wat stuk is.
+    strategy:
+      fail-fast: false
+      matrix:
+        deel: [1, 2, 3, 4]
     # Apart van plcheck, om dezelfde reden als de tegenproef: plcheck moet op
     # Termux kunnen draaien en daar staat geen Chromium. plbrowser.sh slaat
     # daar netjes over met exit 0 — hier niet, want de runner heeft Chrome.
@@ -197,7 +237,19 @@ jobs:
 
       # Vier tegelijk sinds 14-10-2026: na elkaar kostte dit 8,5 minuut.
       - name: Draai de browserproeven
-        run: bash plbrowser.sh . --parallel 4
+        run: bash plbrowser.sh . --parallel 4 --deel ${{ matrix.deel }}/4
+
+  browserproeven:
+    name: browserproeven (de echte app in een echte browser)
+    runs-on: ubuntu-latest
+    # De naam waar de ruleset op wacht; zie bij `tegenproef` waarom always().
+    needs: browserproeven-deel
+    if: always()
+    steps:
+      - name: Alle vier de delen groen?
+        run: |
+          echo "uitslag van de delen: ${{ needs.browserproeven-deel.result }}"
+          [ "${{ needs.browserproeven-deel.result }}" = "success" ]
 
   geheimen:
     name: Geen sleutels in de repo

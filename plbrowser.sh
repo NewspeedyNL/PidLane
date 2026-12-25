@@ -23,6 +23,7 @@
 #
 # Draaien:  bash plbrowser.sh .
 #           bash plbrowser.sh . --parallel 4   vier proeven tegelijk
+#           bash plbrowser.sh . --deel 2/4     het tweede kwart (CI-matrix)
 #
 # PARALLEL SINDS 14-10-2026. 49 proeven na elkaar kostten in CI 8,5 minuut,
 # bijna allemaal wachten op Chromium en de app-boot. plbrowser.js kiest per
@@ -31,12 +32,13 @@
 # Standaard: het aantal kernen, hoogstens 4.
 # ══════════════════════════════════════════════════════════════════
 
-REPO=""; PARALLEL=""
+REPO=""; PARALLEL=""; DEEL=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --parallel|-j) PARALLEL="$2"; shift 2 ;;
     --parallel=*)  PARALLEL="${1#*=}"; shift ;;
-    -*)            echo "Onbekende optie: $1 (bekend: --parallel N)"; exit 2 ;;
+    --deel)        DEEL="$2"; shift 2 ;;
+    -*)            echo "Onbekende optie: $1 (bekend: --parallel N, --deel K/N)"; exit 2 ;;
     *)             REPO="$1"; shift ;;
   esac
 done
@@ -72,7 +74,16 @@ echo
 
 cd "$PUB" || exit 2
 PROEVEN=(); for f in bproef-*.js; do [ -e "$f" ] && PROEVEN+=("$f"); done
-n=${#PROEVEN[@]}; stuk=0
+# --deel K/N: om en om, alle delen samen draaien elke proef precies één keer.
+if [ -n "$DEEL" ]; then
+  [[ "$DEEL" =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] && [ "${BASH_REMATCH[1]}" -le "${BASH_REMATCH[2]}" ] \
+    || { echo "--deel verwacht K/N met 1 ≤ K ≤ N, niet '$DEEL'"; exit 2; }
+  DK=$(( BASH_REMATCH[1] - 1 )); DN=${BASH_REMATCH[2]}; DEZE=()
+  for i in "${!PROEVEN[@]}"; do [ $(( i % DN )) -eq "$DK" ] && DEZE+=("${PROEVEN[$i]}"); done
+  echo "  deel $DEEL: ${#DEZE[@]} van ${#PROEVEN[@]} proeven"
+  PROEVEN=("${DEZE[@]}")
+fi
+n=${#PROEVEN[@]}; stuk=0; RODE=()
 UITMAP="$(mktemp -d "${TMPDIR:-/tmp}/plbrowser.XXXXXX")"
 trap 'rm -rf "$UITMAP"' EXIT
 echo "  ${#PROEVEN[@]} proeven, $PARALLEL tegelijk"
@@ -80,7 +91,7 @@ echo
 
 # Elke proef schrijft naar zijn eigen bestand; de exitcode komt als laatste
 # in <naam>.exit, dus "bestaat .exit" betekent "klaar".
-draai() { node "$1" > "$UITMAP/$1.uit" 2>&1; echo $? > "$UITMAP/$1.exit"; }
+draai() { local t=$SECONDS c; node "$1" > "$UITMAP/$1.uit" 2>&1; c=$?; echo $((SECONDS-t)) > "$UITMAP/$1.duur"; echo $c > "$UITMAP/$1.exit"; }
 lopend=0
 for f in "${PROEVEN[@]}"; do
   if [ "$lopend" -ge "$PARALLEL" ]; then wait -n; lopend=$((lopend-1)); fi
@@ -90,12 +101,12 @@ done
 wait
 
 for f in "${PROEVEN[@]}"; do
-  echo "── $f"
+  echo "── $f ($(cat "$UITMAP/$f.duur" 2>/dev/null || echo "?") s)"
   cat "$UITMAP/$f.uit"
   code=$(cat "$UITMAP/$f.exit" 2>/dev/null || echo "?")
   if [ "$code" != "0" ]; then
     echo "${ROOD}  ROOD${UIT}  $f gaf exit $code"
-    stuk=$((stuk+1))
+    stuk=$((stuk+1)); RODE+=("$f")
   fi
   echo
 done
@@ -110,4 +121,9 @@ if [ "$stuk" -eq 0 ]; then
   exit 0
 fi
 echo "${ROOD}$stuk van $n browserproeven staat rood.${UIT}"
+# Onderaan nog eens alleen wat stuk is, met de opdracht om die ene over te doen.
+for f in "${RODE[@]}"; do
+  echo; echo "  $f — opnieuw: (cd public && node $f)"
+  grep -E '^ *FOUT ' "$UITMAP/$f.uit" || tail -5 "$UITMAP/$f.uit"
+done
 exit 1

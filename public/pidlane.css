@@ -1111,6 +1111,8 @@ body.uiL #vtag{ font-size:10px; padding:1px 5px; }
 .rond-dia.dicht2 .rs-buis { height:44px; }
 /* Nog te hoog (twee samenhangmeldingen erboven): de uitleg staat dan al daar. */
 .rond-dia.dicht3 .rond-duid { display:none; }
+.rond-dia.dicht3 .rond-titel { font-size:13px; }   /* met de echte letters liep de titel in twee regels (26-12-2026) */
+.rond-dia.dicht3 .rr { padding:2px 0; }
 /* Een arm mengsel: twee blokken balken plus een lange uitleg (24-12-2026). */
 .rond-dia.dicht2 { gap:5px; }
 .rond-dia.dicht2 .rond-duid { line-height:1.3; padding:4px 10px; }
@@ -1977,7 +1979,7 @@ body.pl-vis-vol .vpf-lcd-rij .vpf-w { font-size:min(6vh, 7vw, 44px); }
 /* Volledig scherm, liggend (06-11-2026): de lampjesbalk staat onder de
    statusbalk van de telefoon (--pl-sat). Het midden telde die rand niet mee,
    en dan schoven de schakellampjes er half onder. Staand heeft eigen maten. */
-body.pl-vis-vol .vhl-mid { padding-top:calc(5cqh + var(--pl-sat, 0px)); }
+body.pl-vis-vol .vhl-mid { padding-top:calc(8cqh + var(--pl-sat, 0px)); }
 /* De schakellampjes als losse ronde lampjes (01-11-2026): op verzoek terug
    zoals ze vóór 2bb846a (28-10-2026) waren, toen ze een lichtstreep werden.
    Het midden is sindsdien smaller (de ringen en de strook kwamen erbij):

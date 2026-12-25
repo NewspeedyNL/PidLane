@@ -299,9 +299,14 @@ function toets(naam, waar, uitleg) {
       PLVisProfiel.bewaar('hyperlane'); setPidView('visueel');
       for (let i = 0; i < 8 && PLVisueel.profiel() !== 'hyperlane'; i++) PLVisueel.volgende();
       PLVisThema.aan(); await wacht(1200);
-      const m = document.getElementById('visMeld');
-      m.innerHTML = '<div class="vis-meld bev"><span class="vis-meld-tx"><b>Proefbevinding</b><small>staat er niet overheen</small></span></div>';
-      await wacht(400);
+      // De app tekent dit vak soms zelf opnieuw en wist de proefmelding dan
+      // (26-12-2026): terugzetten tot hij een hele wachtbeurt blijft staan.
+      const vak = () => document.getElementById('visMeld'); let m;
+      for (let i = 0; i < 10; i++) {
+        m = vak(); m.innerHTML = '<div class="vis-meld bev"><span class="vis-meld-tx"><b>Proefbevinding</b><small>staat er niet overheen</small></span></div>';
+        await wacht(400);
+        if (vak() === m && m.querySelector('.vis-meld b') && m.textContent.indexOf('Proefbevinding') >= 0) break;
+      }
       const R = e => { const q = e.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom, w: q.width }; };
       const over = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
       const meld = R(m.querySelector('.vis-meld')), mid = R(document.querySelector('.vhl-mid'));

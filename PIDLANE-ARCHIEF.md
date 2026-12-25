@@ -14,6 +14,23 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 26-12-2026 — de browserproeven maten met de letters van de machine
+
+Van de laatste zestig PR-runs waren er twaalf rood, alle twaalf (ook) op de browserproeven. Een deel
+was echt, een deel kwam doordat Google Fonts in het harnas dicht staat: elke machine viel terug op
+zijn eigen systeemletter, lokaal smal en op de runner breed. Geen van beide was wat de telefoon toont.
+De letters staan nu in `letters/` (OFL) en `bproef-letters.js` bewaakt dat ze echt laden. Symbolen en
+emoji komen nog wel van de machine.
+
+Met de echte letters kwamen drie proeven rood die groen stonden. Twee waren echt: de titel van de
+mengsel-dia liep in twee regels (20 px achter de menubalk) en de schakellampjes van Hyperlane stonden
+1 px te dicht op de lampjesbalk. De derde was de proef: `getBBox()` geeft het regelvak en niet de
+cijfers, dus "km/h raakt het getal" was een botsing die niemand ziet. Die meet nu de inkt.
+
+De tegenproef draait na een groene ronde op dezelfde PR alleen nog wat daarna veranderde. De prijs:
+een wijziging in A die een test op B tandeloos maakt, valt dan pas op bij de volle run op `main`. Dat
+raakt de scherpte van een test, niet de app; `plcheck` en de browserproeven blijven altijd volledig.
+
 ## 24-12-2026 — drie namen die nergens bestonden
 
 Een statische controle (`no-undef`, eenmalig buiten de repo, met de globals van alle modules bij

@@ -92,6 +92,19 @@ hele uitvoer** — niet `| tail`. Op 10-11-2026 stond "1 ontsnapt" boven de
 laatste zes regels en ging de PR rood naar CI: een smallere chip maakte een
 browserproef tandeloos, en dat zie je alleen met de browser erbij.
 
+**Rood op GitHub: eerst die ene, dan pushen (26-12-2026).** Alle twaalf laatste
+rode runs waren rood op de browserproeven, meestal door letters: elke machine
+gebruikte zijn eigen systeemletter. De proeven laden nu de echte letters uit
+`letters/`, dus lokaal en GitHub meten hetzelfde.
+- Onderaan de log van een rood deel staat welke proef stuk is en hoe je alleen
+  die overdoet: `cd public && node bproef-<naam>.js`.
+- Push je de reparatie, dan draait de tegenproef alleen nog wat sinds de laatste
+  groene tegenproef op die PR veranderde (`bepaalSinds` in `kort-besluit.js`),
+  zonder label. `plcheck` en de browserproeven draaien altijd helemaal: een
+  reparatie op scherm A kan scherm B breken. Op `main` is alles vol.
+- *Re-run failed jobs* op GitHub doet dezelfde commit over: alleen zinnig bij een
+  hapering, niet na een reparatie.
+
 **Een vraag die een rit moet beantwoorden is een ritvraag (sinds 06-12-2026).**
 Meetopdrachten, meetcoach, meetkamer, `CAMPAGNE` en de begeleide rit zijn weg.
 De app neemt elke beheerdersrit op (`pidlane-ritverslag.js`) en stuurt hem naar
