@@ -317,24 +317,27 @@ function closeConnOv(){
   try{ document.getElementById('lgWaveBg').classList.add('off'); }catch(e){ /* stil: element kan al weg zijn */ }
 }
 </script>
-<!-- ══ VERBINDSCHERM — zelfde vormtaal als het inlogscherm ══ -->
-<div class="ov hidden" id="connOv">
-  <div class="modal" style="position:relative">
-    <button onclick="closeConnOv()" title="Sluiten (verbinding blijft actief)" style="position:absolute;top:12px;right:12px;z-index:10;width:32px;height:32px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--tx2);font-size:14px;font-weight:700;cursor:pointer;line-height:1">✕</button>
-    <div class="modal-scroll">
+<!-- ══ VERBINDSCHERM — stijl Glas (pidlane-stijl.css); de ring op de weg is de stand van het verbinden ══ -->
+<div class="ov g-vol hidden" id="connOv">
+  <div class="fc-doos">
+    <div class="fc-land laag g-weg" aria-hidden="true"></div>
+    <div class="fc-kop">
+      <div class="fc-t cv-merk">Pid<span>Lane</span></div>
+      <button class="fc-x" onclick="closeConnOv()" title="Sluiten (verbinding blijft actief)" aria-label="Sluiten"><i data-ic="kruis"></i></button>
+    </div>
+    <div class="cv-stappen">
 
       <!-- Snel verbinden (19-10-2026): bekende adapter en auto, alleen deze regel -->
-      <div id="snelStatus"><div class="ai-ld" style="justify-content:center"><div class="spin"></div> 🚗 Verbinden met voertuig…</div></div>
+      <div id="snelStatus"><div class="cv-kop"><div class="fc-ring klein bezig"><i data-ic="auto"></i></div><div class="cv-t">Verbinden met voertuig…</div></div></div>
 
       <!-- STAP 1: Start -->
       <div id="step1">
-        <div class="mh">
-          <div class="mlogo lg-logo" style="background:transparent;box-shadow:0 10px 30px rgba(0,255,136,.32)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="width:100%;height:100%"><defs><linearGradient id="bgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#11161F"/><stop offset="1" stop-color="#0A0E14"/></linearGradient><linearGradient id="grB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00FF88"/><stop offset="1" stop-color="#00D4FF"/></linearGradient><linearGradient id="spB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9D8CFF"/><stop offset="0.5" stop-color="#7B61FF"/><stop offset="1" stop-color="#00D4FF"/></linearGradient><filter id="glB" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="sgB" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="512" height="512" rx="112" fill="url(#bgB)"/><path d="M 84 480 L 198 314" stroke="#222D3B" stroke-width="13" stroke-linecap="round"/><path d="M 428 480 L 314 314" stroke="#222D3B" stroke-width="13" stroke-linecap="round"/><g stroke="#222D3B" stroke-linecap="round"><line x1="256" y1="474" x2="256" y2="442" stroke-width="13"/><line x1="256" y1="422" x2="256" y2="396" stroke-width="11.5"/><line x1="256" y1="380" x2="256" y2="360" stroke-width="10"/><line x1="256" y1="347" x2="256" y2="332" stroke-width="8.5"/><line x1="256" y1="321" x2="256" y2="310" stroke-width="7"/></g><path d="M 256 294 C 256 294 220 294 170 294 C 126 294 100 268 100 226 L 100 154 C 100 112 126 86 170 86 L 342 86 C 386 86 412 112 412 154 L 412 226 C 412 268 386 294 342 294 L 296 294 Z" fill="none" stroke="url(#grB)" stroke-width="17" stroke-linejoin="round" filter="url(#glB)"/><path d="M 138 190 L 192 190 L 212 148 L 244 236 L 272 164 L 290 190 L 372 190" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="404" cy="96" r="52" fill="#0E1320"/><g filter="url(#sgB)"><path d="M 404 52 C 409 79 417 88 446 96 C 417 104 409 113 404 140 C 399 113 391 104 362 96 C 391 88 399 79 404 52 Z" fill="url(#spB)"/><path d="M 452 132 C 454 143 458 148 470 151 C 458 154 454 159 452 170 C 450 159 446 154 434 151 C 446 148 450 143 452 132 Z" fill="#00D4FF"/></g></svg></div>
-          <div class="mttl">Pid<span style="color:var(--bl)">Lane</span></div>
-          <div class="msub">Your car talks. We translate.</div>
+        <div class="cv-kop">
+          <div class="fc-ring klein"><i data-ic="stekker"></i></div>
+          <div class="cv-sub">Your car talks. We translate.</div>
         </div>
-        <div style="padding:0 20px 10px;display:none" id="connApiRow">
-          <div class="api-lbl">🤖 API Key <a href="mailto:nico@pidlane.nl?subject=PidLane%20API-key%20aanvraag">Aanvragen bij admin →</a></div>
+        <div class="fc-blok" style="display:none" id="connApiRow">
+          <div class="api-lbl">API Key <a href="mailto:nico@pidlane.nl?subject=PidLane%20API-key%20aanvraag">Aanvragen bij admin →</a></div>
           <input class="api-inp" id="startApiKey" type="password" placeholder="sk-ant-api03-... (handmatig invoeren)" autocomplete="off">
         </div>
         <!-- 20-08-2026 — pidlane-start.js VERVANGT deze div zodra hij laadt, en
@@ -351,30 +354,24 @@ function closeConnOv(){
           <div class="mstep"><div class="sn">5</div><span>Klik daarna op Verbinden; PidLane doet de rest</span></div>
         </div>
 
-        <div style="padding:0 16px 10px">
-          <button id="connDetailsBtn" onclick="toggleConnDetails()" style="width:100%;padding:9px;font-size:12px;font-weight:700;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx2);cursor:pointer">📡 Verbindingsdetails tonen</button>
-        </div>
+        <button id="connDetailsBtn" class="cv-link" onclick="toggleConnDetails()">Verbindingsdetails tonen</button>
         <!-- BT DIAGNOSTIEK LOG -->
-        <div id="btDiagBox" style="display:none;margin:0 16px 10px">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
-            <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--tx3)">📡 Bluetooth Diagnostiek</div>
-            <div style="display:flex;gap:2px">
-              <button onclick="copyBtLog(this)" style="font-size:11px;color:#00D4FF;background:none;border:none;cursor:pointer;padding:2px 6px;font-weight:600">📋 Kopieer</button>
-              <button onclick="exportAllLogs()" style="font-size:11px;color:#00FF88;background:none;border:none;cursor:pointer;padding:2px 6px;font-weight:600">📦 Exporteer alle logs</button>
-              <button onclick="liveLogShare()" style="font-size:11px;color:#00D4FF;background:none;border:none;cursor:pointer;padding:2px 6px;font-weight:600">📤 Deel live-log</button>
-              <button onclick="clearBtLog()" style="font-size:11px;color:var(--tx3);background:none;border:none;cursor:pointer;padding:2px 6px">wis</button>
-            </div>
-          </div>
+        <div id="btDiagBox" class="fc-blok" style="display:none">
+          <div class="fc-bh"><i data-ic="stekker"></i>Bluetooth Diagnostiek</div>
           <!-- Status badges -->
-          <div id="btStatusRow" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px"></div>
+          <div id="btStatusRow"></div>
           <!-- Gevonden apparaten -->
-          <div id="btDeviceList" style="display:none;margin-bottom:6px">
-            <div style="font-size:11px;font-weight:700;color:var(--tx3);margin-bottom:3px">GEVONDEN APPARATEN</div>
-            <div id="btDevices" style="display:flex;flex-direction:column;gap:2px"></div>
+          <div id="btDeviceList" style="display:none">
+            <div class="cv-kopje">Gevonden apparaten</div>
+            <div id="btDevices"></div>
           </div>
           <!-- Log regels -->
-          <div id="btLog" style="background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:6px 8px;max-height:140px;overflow-y:auto;font-family:var(--m);font-size:12px;line-height:1.6;color:var(--tx3)">
-            <span style="color:var(--tx3);font-style:italic">Klik Verbinden om te starten...</span>
+          <div id="btLog"><span class="cv-leeg">Klik Verbinden om te starten...</span></div>
+          <div class="fc-knoppen">
+            <button class="fc-klein" onclick="copyBtLog(this)">Kopieer</button>
+            <button class="fc-klein" onclick="exportAllLogs()">Exporteer alle logs</button>
+            <button class="fc-klein" onclick="liveLogShare()">Deel live-log</button>
+            <button class="fc-klein" onclick="clearBtLog()">wis</button>
           </div>
         </div>
       </div>
@@ -389,22 +386,21 @@ function closeConnOv(){
            Het invoerveld heet BEWUST kentWizInput en niet kentInput: dat tweede
            staat op de voertuigkaart en moet uniek blijven. -->
       <div id="stepKent" style="display:none">
-        <div class="mh">
-          <div class="mlogo">🇳🇱</div>
-          <div class="mttl">Welk voertuig is dit?</div>
-          <div class="msub">Kenteken bepaalt merk, model, bouwjaar en brandstof</div>
+        <div class="cv-kop">
+          <div class="fc-ring klein"><i data-ic="auto"></i></div>
+          <div class="cv-t">Welk voertuig is dit?</div>
+          <div class="cv-sub">Kenteken bepaalt merk, model, bouwjaar en brandstof</div>
         </div>
-        <div style="padding:0 20px 14px">
-          <input id="kentWizInput" placeholder="12-ABC-3" maxlength="8" autocomplete="off"
-            autocapitalize="characters" spellcheck="false"
-            style="width:100%;box-sizing:border-box;padding:13px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font-size:20px;font-weight:700;letter-spacing:2px;text-align:center;text-transform:uppercase">
-          <div id="kentWizStatus" style="font-size:12px;color:var(--tx3);margin-top:8px;min-height:16px;text-align:center"></div>
-          <div style="font-size:11px;color:var(--tx3);margin-top:10px;line-height:1.5">
+        <div class="fc-blok">
+          <div class="cv-plaat"><input id="kentWizInput" placeholder="12-ABC-3" maxlength="8" autocomplete="off"
+            autocapitalize="characters" spellcheck="false"></div>
+          <div id="kentWizStatus" role="status"></div>
+          <div class="cv-uitleg">
             Zonder kenteken werkt de diagnose gewoon, maar mist de app merk, model,
             bouwjaar en brandstof. Merkspecifieke foutcodes en de brandstoffilters
             vallen dan terug op algemene teksten.
           </div>
-          <div id="kentWizBuiten" style="font-size:11px;color:var(--tx3);margin-top:8px;line-height:1.5">
+          <div id="kentWizBuiten" class="cv-uitleg">
             Buitenlands kenteken of geen internet? Kies <strong>Overslaan</strong> —
             de VIN wordt straks alsnog uitgelezen.
           </div>
@@ -413,48 +409,44 @@ function closeConnOv(){
 
       <!-- STAP 2: Netwerk scan resultaten -->
       <div id="step2" style="display:none">
-        <div class="mh">
-          <div class="mlogo">📡</div>
-          <div class="mttl" id="step2Title">Netwerken gevonden</div>
-          <div class="msub" id="step2Sub">Scanning your car's nervous system...</div>
+        <div class="cv-kop">
+          <div class="fc-ring klein"><i data-ic="radar"></i></div>
+          <div class="cv-t" id="step2Title">Netwerken gevonden</div>
+          <div class="cv-sub" id="step2Sub">Scanning your car's nervous system...</div>
         </div>
-        <div style="padding:0 20px 14px">
-          <div id="networkList" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </div>
+        <div id="networkList" class="fc-blok"></div>
       </div>
 
       <!-- STAP 3: PID discovery -->
       <div id="step3" style="display:none">
-        <div class="mh">
-          <div class="mlogo">🔍</div>
-          <div class="mttl">PIDs ophalen...</div>
-          <div class="msub" id="step3Sub">Reading every sensor your car has to offer...</div>
+        <div class="cv-kop">
+          <div class="fc-ring klein"><i data-ic="pols"></i></div>
+          <div class="cv-t">PIDs ophalen...</div>
+          <div class="cv-sub" id="step3Sub">Reading every sensor your car has to offer...</div>
         </div>
-        <div style="padding:0 20px 14px">
-          <div class="ai-ld" style="justify-content:center"><div class="spin"></div> <span id="step3Msg">Verbonden — data ophalen...</span></div>
-          <div id="step3Progress" style="margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--tx3);"></div>
-        </div>
+        <div class="cv-t2" id="step3Msg">Verbonden — data ophalen...</div>
+        <div id="step3Progress" class="fc-blok"></div>
       </div>
 
     </div>
-    <div class="mact" id="connActions">
-      <button class="mbtn p" id="btnConnect" onclick="connectSerial()">⚡ Plug in. Let's go.</button>
+    <div id="connActions">
+      <button class="mbtn p" id="btnConnect" onclick="connectSerial()"><i data-ic="stekker"></i>Plug in. Let's go.</button>
       <!-- 29-09-2026: de demo heet hier wat hij doet. Het loginscherm houdt
            "Try demo — no adapter needed": dat is de tekst die de Play-
            reviewnotitie letterlijk belooft (test-demo-toegang.js). De knop
            zonder id eronder bestaat ook in de template van resetToStep1();
            zonder id kan hij daar geen dubbel id worden (test-dubbele-ids.js). -->
-      <button class="mbtn s" id="btnDemo" onclick="startDemo()">▷ Simuleer verbinding</button>
-      <button class="mbtn s" data-pl="zonder" onclick="PLZonder.verder()">🚗 Zonder adapter</button>
+      <button class="mbtn s" id="btnDemo" onclick="startDemo()"><i data-ic="start"></i>Simuleer verbinding</button>
+      <button class="mbtn s" data-pl="zonder" onclick="PLZonder.verder()"><i data-ic="auto"></i>Zonder adapter</button>
       <!-- Expert op afstand (06-11-2026, van Home hierheen): meekijken hoort bij verbinden. -->
-      <button class="mbtn s" id="btnExpertDeel" onclick="PLNav.expert('deel')">📡 Laat iemand meekijken</button>
-      <button class="mbtn s" id="btnExpertJoin" onclick="PLRemote.openExpert()">🔭 Meekijken met een sessie (voor de expert)</button>
+      <button class="mbtn s" id="btnExpertDeel" data-pl="expertdeel" onclick="PLNav.expert('deel')"><i data-ic="zender"></i>Laat iemand meekijken</button>
+      <button class="mbtn s" id="btnExpertJoin" data-pl="expertjoin" onclick="PLRemote.openExpert()"><i data-ic="kijker"></i>Meekijken met een sessie (voor de expert)</button>
     </div>
-  </div>
-  <div class="lg-foot">
+    <div class="cv-voet">
     Niet in de auto? Kenteken, APK en foutcodes werken ook zonder adapter.<br>
-    <a href="https://www.pidlane.nl" target="_blank" rel="noopener" class="lg-site">🌐 www.pidlane.nl</a>
-    · <a href="#" class="lg-site" onclick="event.preventDefault();PLHelp.open('verbinden')">📘 Hulp bij verbinden</a>
+    <a href="https://www.pidlane.nl" target="_blank" rel="noopener" class="cv-link">www.pidlane.nl</a>
+    · <a href="#" class="cv-link" onclick="event.preventDefault();PLHelp.open('verbinden')">Hulp bij verbinden</a>
+    </div>
   </div>
 </div>
 

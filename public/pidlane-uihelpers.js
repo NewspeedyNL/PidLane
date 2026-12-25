@@ -106,7 +106,7 @@ function setConnectingUI(busy){
   const mbtns = document.querySelectorAll('[id="btnConnect"]');
   if(busy){
     if(cbtn){ cbtn.textContent='⏳ Verbinden…'; cbtn.className='btn-t busy'; cbtn.disabled=true; }
-    mbtns.forEach(b=>{ b.textContent='⏳ Verbinden… (±12 sec)'; b.disabled=true; });
+    mbtns.forEach(b=>{ b.textContent='Verbinden… (±12 sec)'; b.disabled=true; });
   } else {
     // Niet-bezig: laat setConn de juiste eindstaat bepalen (verbonden/niet).
     if(cbtn){ cbtn.disabled=false; }
@@ -125,7 +125,7 @@ function setConn(on){
   document.getElementById('sysChip')?.classList.remove('attn');
   _btQual.length=0; _qualWarned=false;
   // Bezig-staat opheffen — verbinding heeft nu een eindstaat bereikt.
-  document.querySelectorAll('[id="btnConnect"]').forEach(b=>{ b.disabled=false; if(on) b.textContent='✅ Verbonden'; });
+  document.querySelectorAll('[id="btnConnect"]').forEach(b=>{ b.disabled=false; if(on) b.textContent='Verbonden'; });
   if(btn){ btn.disabled=false; }
   if(on){dot.className='dot '+(demoMode?'demo':'on');txt.textContent=demoMode?'Demo modus':'Verbonden';if(btn){btn.textContent='Verbreken';btn.className='btn-t off';}}
   else{dot.className='dot';txt.textContent='Niet verbonden';if(btn){btn.textContent='Verbinden';btn.className='btn-t';}_connSpeed=null;_connStrategy=null;_pollMult=1.0;window._connReady=false;}

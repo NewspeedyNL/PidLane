@@ -180,35 +180,34 @@
   // stijl: het scherm was een blok tekst tussen strakke schermen. De uitleg
   // is niet weg, hij staat één tik verder (de tip achter "Lukt het niet?",
   // de volle WiFi-zin als title).
+  function ic(n) { return typeof plIcoon === 'function' ? plIcoon(n) : ''; }
   const CHIP = { mxplus:'MX+', elm327:'ELM', ble:'BLE', onbekend:'?' };
   function tekenKiezer() {
     const keys = ['mxplus', 'elm327', 'ble', 'onbekend'];
     VAK.innerHTML =
       '<div class="pls">' +
         '<div class="pls-kop">Welke adapter heb je?</div>' +
-        '<div class="pls-tegels">' +
+        '<div class="fc-rijen">' +
           keys.map(function (k) {
             const a = ADAPTERS[k];
-            return '<button class="pls-tegel" onclick="PLStart.kies(\'' + k + '\')" title="' + _esc(a.merk) + '">' +
-              '<span class="pls-chip">' + _esc(CHIP[k]) + '</span>' +
-              '<span class="pls-naam">' + _esc(a.naam) + '</span>' +
-              '<span class="pls-sub">' + _esc(a.sub) + '</span>' +
+            return '<button class="fc-rij" onclick="PLStart.kies(\'' + k + '\')" title="' + _esc(a.merk) + '">' +
+              '<span class="fc-s pls-chip">' + _esc(CHIP[k]) + '</span>' +
+              '<span>' + _esc(a.naam) + '<small>' + _esc(a.sub) + '</small></span>' + ic('verder') +
               '</button>';
           }).join('') +
         '</div>' +
-        '<div class="pls-let" title="' + _esc(WIFI_WAARSCHUWING) + '">⚠ WiFi-adapters werken niet — PidLane gebruikt Bluetooth</div>' +
+        '<div class="pls-let" title="' + _esc(WIFI_WAARSCHUWING) + '">WiFi-adapters werken niet — PidLane gebruikt Bluetooth</div>' +
       '</div>';
   }
 
   function tekenStappen(type) {
     const k = ADAPTERS[type] ? type : 'onbekend', a = ADAPTERS[k];
     VAK.innerHTML =
-      '<div class="pls">' +
+      '<div class="pls fc-blok">' +
         '<div class="pls-rij">' +
-          '<span class="pls-chip">' + _esc(CHIP[k]) + '</span>' +
-          '<span class="pls-naam">' + _esc(a.naam) + '</span>' +
-          '<span class="pls-sub">' + _esc(a.transport) + '</span>' +
-          '<button class="pls-link" onclick="PLStart.terugNaarKiezer()">Ander type</button>' +
+          '<span class="fc-s pls-chip">' + _esc(CHIP[k]) + '</span>' +
+          '<span class="pls-kol"><b>' + _esc(a.naam) + '</b><small>' + _esc(a.transport) + '</small></span>' +
+          '<button class="fc-klein" onclick="PLStart.terugNaarKiezer()">Ander type</button>' +
         '</div>' +
         // Genummerd, want hier is de volgorde echte informatie: de pair-knop
         // moet vóór het koppelen, niet erna.
@@ -227,20 +226,18 @@
     const naam = laatsteAdapterNaam() || a.naam;
     const wanneer = geledenTekst();
     VAK.innerHTML =
-      '<div class="pls">' +
-        '<div class="pls-kaart">' +
-          '<span class="pls-stip"></span>' +
-          '<span class="pls-kol">' +
-            '<span class="pls-naam">' + _esc(naam) + '</span>' +
-            '<span class="pls-sub">' + (wanneer ? 'laatst verbonden ' + _esc(wanneer) : _esc(a.transport)) + '</span>' +
-          '</span>' +
+      '<div class="pls fc-blok">' +
+        '<div class="pls-rij">' +
+          '<span class="fc-s pls-chip">' + _esc(CHIP[type] || CHIP.onbekend) + '</span>' +
+          '<span class="pls-kol"><b>' + _esc(naam) + '</b>' +
+            '<small>' + (wanneer ? 'laatst verbonden ' + _esc(wanneer) : _esc(a.transport)) + '</small></span>' +
         '</div>' +
         // Gecentreerd, en de verbindingsdetails staan op dezelfde regel
         // (02-10-2026): drie kleine links in plaats van twee plus een knop.
         '<div class="pls-links">' +
-          '<button class="pls-link" onclick="PLStart.terugNaarKiezer()">Andere adapter</button>' +
-          '<button class="pls-link pls-stil" onclick="PLStart.toonHulp()">Uitleg</button>' +
-          '<button class="pls-link pls-stil" onclick="toggleConnDetails()">Verbindingsdetails</button>' +
+          '<button class="fc-klein" onclick="PLStart.terugNaarKiezer()">Andere adapter</button>' +
+          '<button class="fc-klein" onclick="PLStart.toonHulp()">Uitleg</button>' +
+          '<button class="fc-klein" onclick="toggleConnDetails()">Verbindingsdetails</button>' +
         '</div>' +
       '</div>';
   }
@@ -251,29 +248,17 @@
   // samengesteld: welke transports erin zitten en in welke volgorde hangt
   // af van wat de vorige keer werkte.
   let _pogingen = [];
-  const _rustig = (function () {
-    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
-    catch (e) { return false; }
-  })();
-
   function tekenCascade() {
+    // De ring erboven leest data-s mee (pidlane-stijl.css): draaien, groen of oranje.
+    const TEKEN = { ok: 'vink', fout: 'kruis' };
     const rij = function (p) {
-      const kleur = p.staat === 'bezig' ? 'var(--bl)' : p.staat === 'ok' ? 'var(--gn)' : p.staat === 'fout' ? 'var(--rd)' : 'var(--tx3)';
-      const teken = p.staat === 'bezig' ? '•' : p.staat === 'ok' ? '✓' : p.staat === 'fout' ? '✕' : '·';
-      const puls = (p.staat === 'bezig' && !_rustig) ? ';animation:plStartPuls 1.1s ease-in-out infinite' : '';
-      return '<div style="display:flex;gap:9px;align-items:baseline;padding:5px 0;font-size:12.5px;color:' + kleur + puls + '">' +
-        '<span style="flex:none;width:13px;text-align:center;font-weight:700">' + teken + '</span>' +
-        '<span style="min-width:0">' + _esc(p.label) +
-          (p.detail ? '<span style="display:block;font-size:10.5px;color:var(--tx3);margin-top:1px">' + _esc(p.detail) + '</span>' : '') +
-        '</span></div>';
+      return '<div class="pls-p" data-s="' + _esc(p.staat) + '"><span class="pls-pt">' + (TEKEN[p.staat] ? ic(TEKEN[p.staat]) : '') + '</span>' +
+        '<span>' + _esc(p.label) + (p.detail ? '<small>' + _esc(p.detail) + '</small>' : '') + '</span></div>';
     };
     VAK.innerHTML =
-      '<div style="padding:0 20px 4px">' +
-        '<div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;' +
-          'color:var(--tx3);margin-bottom:5px">Verbinding zoeken</div>' +
+      '<div class="pls fc-blok"><div class="fc-bh">Verbinding zoeken</div>' +
         _pogingen.map(rij).join('') +
-        '<div style="font-size:10.5px;color:var(--tx3);line-height:1.5;margin-top:7px">' +
-          'PidLane probeert de manieren achter elkaar. Dit kan tot een halve minuut duren.</div>' +
+        '<small>PidLane probeert de manieren achter elkaar. Dit kan tot een halve minuut duren.</small>' +
       '</div>';
   }
 
@@ -310,25 +295,19 @@
     if (ov) ov.remove();
     ov = document.createElement('div');
     ov.id = 'startHulpOv';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:10010;background:rgba(8,11,17,.97);' +
-      'display:flex;align-items:center;justify-content:center;padding:16px';
+    ov.className = 'g-vol';
+    ov.style.cssText = 'display:flex;z-index:10010';
     ov.innerHTML =
-      '<div style="width:100%;max-width:420px;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;' +
-        'background:var(--sur);border:1px solid var(--bd);border-radius:14px;padding:17px">' +
-        '<div style="display:flex;align-items:center;gap:9px;margin-bottom:11px">' +
-          '<span style="font-size:15px;font-weight:800;color:var(--tx)">' + _esc(a.naam) + '</span>' +
-          '<button onclick="document.getElementById(\'startHulpOv\').remove()" style="margin-left:auto;' +
-            'background:var(--sur2);color:var(--tx2);border:1px solid var(--bd);border-radius:8px;' +
-            'padding:6px 13px;font:600 12px var(--f);cursor:pointer">Sluiten</button>' +
-        '</div>' +
-        '<ol style="margin:0 0 11px;padding-left:20px">' +
-          a.stappen.map(function (s) {
-            return '<li style="font-size:12.5px;color:var(--tx2);line-height:1.5;margin-bottom:6px">' + _esc(s) + '</li>';
+      '<div class="fc-doos">' +
+        '<div class="fc-kop"><div class="fc-t">' + _esc(a.naam) + '</div>' +
+          '<button class="fc-x" aria-label="Sluiten" onclick="document.getElementById(\'startHulpOv\').remove()">' + ic('kruis') + '</button></div>' +
+        '<div class="fc-blok"><ol class="pls-stappen">' +
+          a.stappen.map(function (s, i) {
+            return '<li><span class="pls-nr">' + (i + 1) + '</span><span>' + _esc(s) + '</span></li>';
           }).join('') +
-        '</ol>' +
-        '<div style="font-size:11.5px;color:var(--tx3);line-height:1.55;padding:9px 11px;background:var(--sur2);' +
-          'border-radius:8px;border:1px solid var(--bd);margin-bottom:9px">' + _esc(a.tip) + '</div>' +
-        '<div style="font-size:11px;color:var(--tx3);line-height:1.55">⚠ ' + _esc(WIFI_WAARSCHUWING) + '</div>' +
+        '</ol></div>' +
+        '<div class="fc-melding">' + ic('lampje') + '<span>' + _esc(a.tip) + '</span></div>' +
+        '<div class="fc-melding">' + ic('info') + '<span>' + _esc(WIFI_WAARSCHUWING) + '</span></div>' +
       '</div>';
     document.body.appendChild(ov);
   }
@@ -373,12 +352,6 @@
 
   function init() {
     if (!plaats()) return;
-    if (!document.getElementById('plStartCss')) {
-      const st = document.createElement('style');
-      st.id = 'plStartCss';
-      st.textContent = '@keyframes plStartPuls{0%,100%{opacity:1}50%{opacity:.45}}';
-      document.head.appendChild(st);
-    }
     try { if (typeof btDiag === 'function') btDiag('pidlane-start.js geladen — ' + START_VERSIE, 'info'); } catch(e){ /* stil: melding mag nooit de stroom breken */ }
   }
 

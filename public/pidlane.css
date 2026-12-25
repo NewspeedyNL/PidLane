@@ -2930,19 +2930,6 @@ body.pl-visueel:has(#pane-live.active) #blkChipFab { display:none !important; }
 .api-dialog-ov { position:fixed; inset:0; background:rgba(15,20,35,.5); backdrop-filter:blur(6px); z-index:9600; display:none; align-items:center; justify-content:center; padding:20px; }
 .api-dialog-ov.open { display:flex; }
 /* ══ NETWORK CARDS ══ */
-.network-card{margin-bottom:1px;}
-.step-prog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2);padding:2px 0;}
-.sp-icon{font-size:14px;flex-shrink:0;}
-/* ══ VEHICLE INFO CARD ══ */
-/* ══ NETWORK CARDS ══ */
-.network-card{background:var(--sur2);border:1.5px solid var(--bd);border-radius:9px;padding:11px 13px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:11px;}
-.network-card:hover{border-color:var(--bl);background:var(--bls);}
-.network-card.sel{border-color:var(--gn);background:var(--gns);}
-.network-icon{font-size:20px;flex-shrink:0;}
-.network-name{font-size:14px;font-weight:700;margin-bottom:1px;}
-.network-desc{font-size:12px;color:var(--tx2);}
-.network-badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;white-space:nowrap;margin-left:auto;flex-shrink:0;}
-.nb-ok{background:var(--gns);color:var(--gn);}
 .nb-none{background:var(--sur2);color:var(--tx3);}
 /* ══ VEHICLE INFO CARD ══ */
 .vic-row{display:flex;align-items:baseline;gap:6px;padding:2px 0;}
@@ -3014,116 +3001,9 @@ body:has(#loginOv.hidden):has(#connOv.hidden) #lgWaveBg{ display:none; }
 .lg-field .api-inp:focus + .lg-ico{ color:var(--bl); }
 
 
-/* ══════════════════════════════════════════════════════════════════
-   VERBINDSCHERM IN DE VORMTAAL VAN HET INLOGSCHERM (26-07-2026)
-   Het inlogscherm is een glazen kaart op het golflint; het verbindscherm
-   dat er direct op volgt was een gewone donkere modal met een grijze
-   sluier. Daardoor viel de overgang uit elkaar in twee losse schermen.
-   Nu deelt het verbindscherm hetzelfde materiaal (blur + rand + schaduw),
-   dezelfde koptypografie en dezelfde knopstijl. De golfachtergrond blijft
-   staan tot het verbindscherm sluit — dát maakt het één beweging.
-   Geen cirkel: hier moet veel meer in dan twee invoervelden.
-   ══════════════════════════════════════════════════════════════════ */
-
 /* Inlogscherm vervaagt in plaats van hard te verdwijnen. */
 .ov#loginOv{ transition:opacity .26s ease, transform .26s ease; }
 .ov#loginOv.lg-leave{ opacity:0; transform:scale(.985); pointer-events:none; }
-
-.ov#connOv{
-  /* Verticaal centreren in een scrollbare flexbox kapt bij te hoge inhoud
-     ZOWEL de boven- als de onderkant af — daardoor viel de voettekst weg.
-     flex-start is de veilige basis; browsers die 'safe center' kennen
-     centreren alsnog zolang het past. */
-  justify-content:flex-start;
-  justify-content:safe center;
-  /* Bewust NIET volledig doorzichtig: het verbindscherm hangt over de app en
-     die mag er niet doorheen schemeren. Deze laag is donker genoeg om alles
-     erachter onleesbaar te maken, en licht genoeg om het golflint eronder nog
-     te laten meespelen — zodat het inlogscherm er vloeiend in overgaat. */
-  background:rgba(6,9,15,.90);
-  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
-  flex-direction:column; align-items:center; justify-content:center;
-  padding:calc(12px + var(--pl-sat)) 10px calc(14px + var(--pl-sab));
-  overflow-y:auto;
-}
-.ov#connOv .modal{
-  position:relative; z-index:1; flex:0 0 auto;
-  width:min(94vw,440px); max-width:none;
-  margin:0; border-radius:24px;
-  background:rgba(19,25,38,.40);
-  backdrop-filter:blur(16px) saturate(135%);
-  -webkit-backdrop-filter:blur(16px) saturate(135%);
-  border:1px solid rgba(255,255,255,.13);
-  box-shadow:0 26px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.07);
-}
-.ov#connOv .mh{ text-align:center; }
-.ov#connOv .mttl{ font-weight:800; line-height:1.12; letter-spacing:.2px; margin:0; }
-.ov#connOv .msub{ color:var(--tx3); margin-top:4px; }
-
-/* Stappen als glazen regels i.p.v. streepjeslijst */
-.ov#connOv .msteps{ padding:4px 18px 12px; display:flex; flex-direction:column; }
-.ov#connOv .mstep{
-  border-bottom:none; align-items:center; gap:11px;
-  background:rgba(255,255,255,.045);
-  border:1px solid rgba(255,255,255,.10);
-  border-radius:12px;
-  font-size:12.5px; color:var(--tx2); line-height:1.45;
-}
-.ov#connOv .mstep > span{ flex:1 1 auto; min-width:0; }
-.ov#connOv .mstep strong{ color:var(--tx); font-weight:800; }
-.ov#connOv .mstep .sn{
-  flex:0 0 auto; width:22px; height:22px; border-radius:50%;
-  display:flex; align-items:center; justify-content:center;
-  font-size:11.5px; font-weight:800; color:#0a0e14;
-  background:linear-gradient(120deg,#00ff88,#00d4ff);
-}
-
-/* Knoppen: dezelfde verloopomlijning als 'Inloggen' */
-.ov#connOv .mact{ background:transparent; border:0; padding:4px 18px 20px; flex-direction:column; }
-.ov#connOv .mbtn{
-  width:100%; padding:13px 0; border-radius:14px;
-  font-weight:800; letter-spacing:1.1px; text-transform:uppercase; font-size:13px;
-}
-.ov#connOv .mbtn.p{
-  border:1.6px solid transparent; color:var(--tx);
-  background:
-    linear-gradient(rgba(255,255,255,.03),rgba(255,255,255,.03)) padding-box,
-    linear-gradient(100deg,#00ff88,#22d3ee 55%,#3b82f6) border-box;
-  box-shadow:0 0 26px rgba(0,255,136,.14);
-}
-.ov#connOv .mbtn.s{
-  background:rgba(255,255,255,.045);
-  border:1px solid rgba(255,255,255,.14);
-  color:var(--tx2); text-transform:none; letter-spacing:.2px; font-weight:700;
-}
-.ov#connOv .mbtn:active{ transform:scale(.985); }
-
-/* Voettekst los onder de kaart, net als bij inloggen */
-.ov#connOv .lg-foot{
-  position:relative; z-index:1; flex:0 0 auto; text-align:center; color:var(--tx3);
-}
-.ov#connOv .lg-site{ color:#00D4FF; text-decoration:none; font-weight:600; }
-
-/* ── RUSTIGER (02-10-2026, uit het gebruik: "minder vol, gewoon netjes") ──
-   Eén hoofdknop valt op; de rest is kleiner en staat naast elkaar. Het logo
-   en de titel staan er voor de herkenning, niet als hoofdzaak. De
-   verbindingsdetails zijn voor wie iets zoekt: een tekstlink, geen knop. */
-.ov#connOv .mh{ padding:18px 20px 4px; }
-.ov#connOv .lg-logo{ width:52px; height:52px; border-radius:14px; margin:0 auto 8px; box-shadow:0 6px 18px rgba(0,255,136,.18) !important; }
-.ov#connOv .mttl{ font-size:21px; }
-.ov#connOv .msub{ font-size:12px; }
-.ov#connOv .msteps{ gap:5px; }
-.ov#connOv .mstep{ padding:8px 11px; }
-.ov#connOv #connDetailsBtn{ width:auto !important; display:block; margin:0 auto; padding:6px 8px !important; border:0 !important;
-  background:none !important; color:var(--tx3) !important; font-size:11.5px !important; font-weight:600 !important; text-decoration:underline; text-underline-offset:3px; }
-/* In de compacte kaart staat de link al op de regel met de andere twee. */
-.ov#connOv #step1:has(#startVak [onclick="toggleConnDetails()"]) #connDetailsBtn{ display:none; }
-.ov#connOv .mact{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-.ov#connOv .mact > .mbtn.p{ grid-column:1 / -1; }
-.ov#connOv .mact > .mbtn.s{ padding:10px 6px; border-radius:12px; font-size:12.5px; }
-/* Meekijken is voor de expert, niet voor de bestuurder: een regel eronder. */
-.ov#connOv .mact > #btnExpertJoin{ grid-column:1 / -1; background:none; border:0; padding:4px; color:var(--tx3); font-size:12px; font-weight:600; }
-.ov#connOv .lg-foot{ margin-top:12px; font-size:11.5px; line-height:1.6; }
 
 /* ── Het rit-monitorvenster (19-11-2026): vervangt pane-monitor ── */
 .mv-ov { position:fixed; inset:0; z-index:var(--z-modal); display:none; align-items:flex-end; justify-content:center;
@@ -4245,14 +4125,6 @@ body[data-rijvorm="compact"] #rijModus .rij-tip { grid-column:1 / 3; }
 #rijModus .rij-p-geen .rij-klein { font-size:14px; font-weight:400; max-width:320px; }
 #rijModus .rij-uit { align-self:flex-end; background:none; border:0; color:var(--tx3); font-size:13px; padding:6px 4px; cursor:pointer; }
 
-/* Protocol niet herkend (15-10-2026): de waarschijnlijke oorzaak als kaart
-   bovenaan de lijst, niet als grijze ondertitel. pidlane-bt.js. */
-.proto-hint { display:flex; flex-direction:column; gap:4px; margin:0 0 12px; padding:12px 14px; border-radius:12px;
-  border:1.5px solid var(--or); background:var(--ors); color:var(--tx); text-align:left; }
-.proto-hint b { font-size:15px; font-weight:800; }
-.proto-hint span { font-size:13px; line-height:1.4; }
-.proto-hint small { font-size:12px; color:var(--tx2); }
-
 /* ── De werkplek van de expert op een laptop (18-10-2026, pidlane-expertwerk.js) ──
    Het meekijkvenster wordt schermvullend als PLExpertWerk.actief() — gemeten
    laptop of met de hand aangezet — en krijgt drie kolommen: auto en wat nu
@@ -4314,9 +4186,9 @@ body[data-rijvorm="compact"] #rijModus .rij-tip { grid-column:1 / 3; }
 /* Snel verbinden (19-10-2026): bij een bekende adapter en auto alleen één
    regel. _snelScherm() in pidlane-bt.js zet de class; elk punt waar de app
    iets moet vragen haalt hem weg. */
-#snelStatus{display:none;padding:28px 20px;font-size:15px}
+#snelStatus{display:none}
 #connOv.pl-snel #snelStatus{display:block}
-#connOv.pl-snel .modal-scroll > div:not(#snelStatus),
+#connOv.pl-snel .cv-stappen > div:not(#snelStatus),
 #connOv.pl-snel #connActions{display:none!important}
 
 /* ── Meetcoach (24-10-2026): de balk boven Live, alleen admin ── */
@@ -4429,115 +4301,8 @@ body[data-rijvorm="compact"] #rijModus .rij-tip { grid-column:1 / 3; }
   20%{ opacity:.9; }
   100%{ opacity:0; transform:rotate(var(--a)) translateX(70vmax) scaleX(1); } }
 
-/* ── Glas met een neonrand, voor het verbindscherm ── */
-.ov#connOv .modal{
-  background:linear-gradient(160deg, rgba(14,24,52,.62), rgba(4,6,16,.72));
-  backdrop-filter:blur(18px) saturate(150%); -webkit-backdrop-filter:blur(18px) saturate(150%);
-  border:1px solid rgba(90,200,255,.22);
-  box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 50px rgba(90,200,255,.10), inset 0 1px 0 rgba(255,255,255,.08); }
-.ov#connOv .modal::before{ content:""; position:absolute; inset:-1px; border-radius:inherit; padding:1.5px;
-  pointer-events:none; z-index:0;
-  background:conic-gradient(from var(--hlg-hoek), transparent 0deg, var(--hlg-ijs) 40deg, var(--hlg-violet) 90deg, transparent 150deg, transparent 200deg, var(--hlg-cyaan) 250deg, transparent 310deg);
-  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
-  mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite:exclude;
-  animation:hlgRand 7s linear 10; opacity:.9; }
-@keyframes hlgRand{ to{ --hlg-hoek:360deg; } }
-.ov#connOv .modal > *{ position:relative; z-index:1; }
-.ov#connOv .modal > button[onclick="closeConnOv()"]{ position:absolute; z-index:10; }
-
-/* ── Woordmerk en kop ── */
-.ov#connOv .mttl{ color:#e8f4ff; letter-spacing:.06em; text-shadow:0 0 18px rgba(90,200,255,.35); }
-.ov#connOv .mttl span{ color:var(--hlg-ijs) !important;
-  background:linear-gradient(90deg, var(--hlg-ijs), var(--hlg-violet)); -webkit-background-clip:text; background-clip:text;
-  -webkit-text-fill-color:transparent; filter:drop-shadow(0 0 10px rgba(90,200,255,.55)); }
-.ov#connOv .msub{ text-transform:uppercase; letter-spacing:.28em; font-size:10.5px !important; font-weight:600; color:#8fb4d8 !important; }
-.ov#connOv .lg-logo{ box-shadow:0 0 0 1px rgba(90,200,255,.35), 0 0 30px rgba(90,200,255,.35), 0 0 60px rgba(138,92,255,.22) !important; }
-/* De stap-iconen (kenteken, netwerk, PIDs) als neonchip. */
-.ov#connOv .mh .mlogo:not(.lg-logo){ width:56px; height:56px; border-radius:16px; margin:0 auto 10px; display:flex; align-items:center; justify-content:center;
-  font-size:26px; background:radial-gradient(circle at 50% 35%, rgba(90,200,255,.22), rgba(4,6,16,.8));
-  box-shadow:0 0 0 1px rgba(90,200,255,.40), 0 0 24px rgba(90,200,255,.30), inset 0 0 14px rgba(138,92,255,.25); }
-
-/* ── Velden ── */
-.ov#connOv .api-inp, .ov#connOv #kentWizInput{
-  background:rgba(2,6,20,.55) !important; border:1px solid rgba(90,200,255,.22) !important; color:#e8f4ff !important;
-  transition:border-color .15s, box-shadow .15s; }
-.ov#connOv .api-inp:focus, .ov#connOv #kentWizInput:focus{ outline:none;
-  border-color:var(--hlg-ijs) !important; box-shadow:0 0 0 3px rgba(90,200,255,.16), 0 0 22px rgba(90,200,255,.25); }
-.ov#connOv #kentWizInput{ font-family:var(--m); letter-spacing:.32em !important; text-shadow:0 0 10px rgba(90,200,255,.5); }
-
-/* ── Knoppen: de hoofdknop is een lichtbalk met een glans die eroverheen trekt ── */
-.ov#connOv .mbtn.p{ position:relative; overflow:hidden; color:#fff;
-  border:1px solid rgba(255,255,255,.18);
-  background:linear-gradient(100deg, #1f6bff, var(--hlg-ijs) 45%, var(--hlg-violet));
-  text-shadow:0 1px 8px rgba(2,3,10,.45);
-  box-shadow:0 0 0 1px rgba(90,200,255,.30), 0 10px 30px rgba(90,200,255,.28), 0 0 40px rgba(138,92,255,.25); }
-.ov#connOv .mbtn.p:hover{ background:linear-gradient(100deg, #2b78ff, #7fd6ff 45%, #9b72ff); }
-.ov#connOv .mbtn.p::after{ content:""; position:absolute; top:0; bottom:0; left:-40%; width:30%;
-  background:linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform:skewX(-18deg) translateX(0);
-  animation:hlgGlans 3.6s ease-in-out 1.2s 12; pointer-events:none; }
-@keyframes hlgGlans{ 0%,55%{ transform:skewX(-18deg) translateX(0); } 100%{ transform:skewX(-18deg) translateX(560%); } }
-.ov#connOv .mbtn.s{ background:rgba(10,20,46,.55); border:1px solid rgba(90,200,255,.20); color:#cfe3f7; }
-.ov#connOv .mbtn.s:hover{ border-color:rgba(90,200,255,.55); box-shadow:0 0 18px rgba(90,200,255,.18); }
-.ov#connOv .mact > #btnExpertJoin{ background:none; border:0; box-shadow:none; }
-.ov#connOv .lg-site{ color:var(--hlg-ijs); }
-
-/* ── Verbindscherm: stappen, adapterkaart, netwerken, voortgang ──
-   Het startvak (pidlane-start.js) en de netwerkkaarten (pidlane-bt.js)
-   tekenen met inline stijlen op var(--sur2)/var(--bd)/var(--bl); door die
-   variabelen hier te zetten krijgen ze de look zonder dat die code meedoet. */
-.ov#connOv{ --bl:var(--hlg-ijs); --bls:rgba(90,200,255,.14); --sur2:rgba(10,20,46,.55); --bd:rgba(90,200,255,.18);
-  --gn:#2dff9a; --gns:rgba(45,255,154,.10);
-  background:radial-gradient(ellipse at 50% 45%, rgba(11,20,48,.94), rgba(2,3,10,.97) 75%); }
-/* Staat de tunnel eronder aan (meteen na het inloggen), dan schemert hij door. */
-body:has(#lgWaveBg:not(.off)) .ov#connOv{ background:rgba(2,3,10,.30); backdrop-filter:none; -webkit-backdrop-filter:none; }
-.ov#connOv .mstep{ background:rgba(10,20,46,.50); border-color:rgba(90,200,255,.16); }
-.ov#connOv .mstep .sn, .ov#connOv #startVak li > span:first-child{ color:#02030a !important;
-  background:linear-gradient(135deg, var(--hlg-ijs), var(--hlg-violet)) !important; border-radius:50% !important;
-  box-shadow:0 0 12px rgba(90,200,255,.55); }
-.ov#connOv .network-card{ background:rgba(10,20,46,.55); border:1px solid rgba(90,200,255,.18); border-radius:14px; }
-.ov#connOv .network-card:hover{ border-color:var(--hlg-ijs); box-shadow:0 0 22px rgba(90,200,255,.22); background:rgba(90,200,255,.08); }
-.ov#connOv .network-card.sel{ border-color:var(--hlg-cyaan); background:rgba(0,255,215,.08);
-  box-shadow:0 0 0 1px rgba(0,255,215,.35), 0 0 26px rgba(0,255,215,.25); }
-.ov#connOv .spin{ border-color:rgba(90,200,255,.18); border-top-color:var(--hlg-ijs); box-shadow:0 0 14px rgba(90,200,255,.35); }
-.ov#connOv #snelStatus{ color:#e8f4ff; letter-spacing:.04em; }
-.ov#connOv #btLog{ background:rgba(2,3,10,.7) !important; border-color:rgba(90,200,255,.16) !important; }
-
-/* ── Adapterkeuze #startVak (18-11-2026, pidlane-start.js) ──
-   Tegels en een stappenlijst in de stijl van de rest; de tip achter een tik. */
-#startVak .pls{ padding:0 20px 4px; }
-#startVak .pls-kop{ font:700 13px var(--f); color:#e8f4ff; letter-spacing:.02em; margin-bottom:10px; text-align:center; }
-#startVak .pls-tegels{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-#startVak .pls-tegel{ display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:0; text-align:left; cursor:pointer;
-  padding:11px 12px; border-radius:14px; font-family:var(--f); background:rgba(10,20,46,.55); border:1px solid rgba(90,200,255,.18);
-  transition:border-color .15s, box-shadow .15s, background .15s; }
-#startVak .pls-tegel:hover, #startVak .pls-tegel:focus-visible{ border-color:var(--hlg-ijs, #5ac8ff); box-shadow:0 0 22px rgba(90,200,255,.22); background:rgba(90,200,255,.08); outline:none; }
-#startVak .pls-chip{ display:inline-flex; align-items:center; justify-content:center; min-width:30px; height:20px; padding:0 7px; border-radius:10px;
-  font:800 10px var(--f); letter-spacing:.06em; color:#02030a; background:linear-gradient(135deg, var(--hlg-ijs, #5ac8ff), var(--hlg-violet, #8a5cff));
-  box-shadow:0 0 10px rgba(90,200,255,.4); flex:none; }
-#startVak .pls-naam{ font:700 13px var(--f); color:#e8f4ff; }
-#startVak .pls-sub{ font-size:10.5px; color:#8fb4d8; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
-#startVak .pls-let{ margin-top:10px; text-align:center; font-size:10.5px; color:#8fb4d8; }
-#startVak .pls-rij{ display:flex; align-items:center; gap:8px; margin-bottom:6px; }
-#startVak .pls-rij .pls-sub{ flex:1; }
-#startVak .pls-link{ background:none; border:none; padding:2px 0; cursor:pointer; font:600 11.5px var(--f); color:var(--hlg-ijs, #5ac8ff); }
-#startVak .pls-link.pls-stil{ color:#8fb4d8; }
-#startVak .pls-stappen{ list-style:none; margin:0; padding:0; }
-#startVak .pls-stappen li{ display:flex; gap:10px; align-items:flex-start; padding:6px 0; font-size:12.5px; color:#cfe0f2; line-height:1.4; }
-#startVak .pls-stappen li + li{ border-top:1px solid rgba(90,200,255,.10); }
-#startVak .pls-nr{ flex:none; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-top:-1px;
-  font:800 10.5px var(--f); color:#02030a; background:linear-gradient(135deg, var(--hlg-ijs, #5ac8ff), var(--hlg-violet, #8a5cff)); box-shadow:0 0 10px rgba(90,200,255,.45); }
-#startVak .pls-tip{ margin-top:6px; font-size:11.5px; color:#8fb4d8; }
-#startVak .pls-tip summary{ cursor:pointer; font-weight:600; color:var(--hlg-ijs, #5ac8ff); list-style:none; }
-#startVak .pls-tip summary::-webkit-details-marker{ display:none; }
-#startVak .pls-tip > div{ margin-top:6px; padding:8px 10px; line-height:1.5; border-radius:10px; background:rgba(10,20,46,.55); border:1px solid rgba(90,200,255,.14); }
-#startVak .pls-kaart{ display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:14px; background:rgba(10,20,46,.55); border:1px solid rgba(90,200,255,.18); }
-#startVak .pls-stip{ width:8px; height:8px; border-radius:50%; flex:none; background:var(--hlg-cyaan, #00ffd7); box-shadow:0 0 10px var(--hlg-cyaan, #00ffd7); }
-#startVak .pls-kol{ display:flex; flex-direction:column; min-width:0; }
-#startVak .pls-links{ display:flex; justify-content:center; flex-wrap:wrap; gap:6px 16px; margin-top:8px; }
-
 @media (prefers-reduced-motion:reduce){
-  .hlg-vlak i, .hlg-horizon, .hlg-strepen b, .ov#connOv .modal::before,
-  .ov#connOv .mbtn.p::after{ animation:none !important; }
+  .hlg-vlak i, .hlg-horizon, .hlg-strepen b{ animation:none !important; }
   .hlg-strepen{ display:none; }
 }
 

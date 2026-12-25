@@ -73,7 +73,7 @@ function toets(naam, waar, uitleg) {
     toets('de versieknop heeft een lijnicoon en geen emoji', await app.ev(`!!document.querySelector('#plFrisBtn svg') && document.getElementById('plFrisBtn').textContent.trim() === 'Nieuwste versie laden'`),
       await app.ev(`document.getElementById('plFrisBtn').textContent`));
     await app.ev(`document.getElementById('loginOv').classList.add('hidden'); document.getElementById('connOv').classList.remove('hidden'); true`);
-    toets('en komt terug achter het verbindscherm', await zie('#lgWaveBg'));
+    toets('en ook onder het verbindscherm (25-12-2026)', !(await zie('#lgWaveBg')) && await zie('#connOv .fc-land'));
     toets('geen JS-fouten', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
   } finally {
     await app.stop();

@@ -139,7 +139,7 @@ var PL_HULP = {
         { i: '🔌', t: 'Steek de adapter in de OBD-poort', u: 'meestal onder het dashboard, aan de bestuurderskant' },
         { i: '🔑', t: 'Zet het contact aan' },
         { i: '📶', t: 'Zet Bluetooth aan op je telefoon' },
-        { i: '⚡', t: 'Tik op <b>⚡ Plug in. Let\'s go.</b>' },
+        { i: '⚡', t: 'Tik op <b>Plug in. Let\'s go.</b>' },
         { i: '⏱️', t: 'PidLane zoekt de adapter en de auto', u: 'daarna zie je de sensoren van jouw auto' }],
       tip: 'Al eens verbonden met deze adapter en auto? Dan stelt PidLane geen vragen meer.',
       tekst:
@@ -147,7 +147,7 @@ var PL_HULP = {
         '<li>Steek de adapter in de OBD-poort. Die zit meestal onder het dashboard aan de bestuurderskant.</li>' +
         '<li>Zet het contact aan.</li>' +
         '<li>Zet Bluetooth aan op je telefoon.</li>' +
-        '<li>Tik op <b>⚡ Plug in. Let\'s go.</b> De eerste keer legt PidLane eerst uit waarvoor Bluetooth nodig is.</li>' +
+        '<li>Tik op <b>Plug in. Let\'s go.</b> De eerste keer legt PidLane eerst uit waarvoor Bluetooth nodig is.</li>' +
         '<li>PidLane zoekt de adapter en daarna de auto. Bij <b>Verbinding inmeten…</b> meet hij hoe snel jouw auto antwoordt; dat duurt meestal minder dan een seconde. Een nieuwe adapter wordt daarna één keer gekeurd (<b>Adapter keuren…</b>, een paar seconden): kan hij alleen de motor lezen, of ook losse stuurapparaten? Bandenspanning, ABS en airbag lukken niet met elke goedkope adapter; live meten en motorfoutcodes meestal wel. De uitslag staat bij een tik op de OBD-chip onder <b>Wat deze adapter kan</b>. Na afloop zie je de sensoren van jouw auto.</li>' +
         '</ol>' +
         '<p><b>Verbinden zonder vensters.</b> Na het inloggen kom je in het hoofdmenu; de app werkt ook zonder auto. Verbinden stelt geen vragen: bovenin staat een strook met vijf regels, <b>Adapter</b>, <b>Protocol</b>, <b>Auto</b>, <b>Klaarzetten</b> en <b>Foutcodes</b>, die elk een vinkje krijgen. Zolang het verbinden loopt, dekt de strook de app eronder af; met <b>Stoppen</b> breek je het af en werk je verder zonder adapter. Staat alles goed, dan verdwijnt hij vanzelf. ' +
@@ -184,17 +184,17 @@ var PL_HULP = {
         { i: '📶', t: 'Bluetooth aan, contact aan?', u: 'brandt er een lampje op de adapter?' },
         { i: '📱', t: 'Sluit andere apps die de adapter gebruiken' },
         { i: '🔁', t: 'Adapter tien seconden los, dan terug' },
-        { i: '⚡', t: 'Opnieuw met <b>⚡ Plug in. Let\'s go.</b>' }],
-      let: 'Zegt het scherm <b>Adapter reageert niet</b>? Zet de adapter op pair en tik op <b>🔌 Opnieuw verbinden</b>. Een protocol kiezen helpt dan niet.',
+        { i: '⚡', t: 'Opnieuw met <b>Plug in. Let\'s go.</b>' }],
+      let: 'Zegt het scherm <b>Adapter reageert niet</b>? Zet de adapter op pair en tik op <b>Opnieuw verbinden</b>. Een protocol kiezen helpt dan niet.',
       tekst:
         '<ul>' +
         '<li>Staat Bluetooth aan? Staat het contact aan? Brandt er een lampje op de adapter?</li>' +
         '<li>Gebruikt een andere app de adapter? Sluit die eerst.</li>' +
         '<li>Trek de adapter even los, wacht tien seconden en steek hem terug.</li>' +
-        '<li>Probeer opnieuw met <b>⚡ Plug in. Let\'s go.</b></li>' +
+        '<li>Probeer opnieuw met <b>Plug in. Let\'s go.</b></li>' +
         '</ul>' +
         '<p>Zegt het verbindscherm <b>Adapter reageert niet</b>, dan is de verbinding er wel maar antwoordt de adapter niet. Meestal staat hij niet op pair of nog half uit. ' +
-        'Zet hem aan of op pair en tik op <b>🔌 Opnieuw verbinden</b>. Een protocol kiezen helpt dan niet.</p>' +
+        'Zet hem aan of op pair en tik op <b>Opnieuw verbinden</b>. Een protocol kiezen helpt dan niet.</p>' +
         '<p>Lukt het nog steeds niet? <button type="button" data-hulp-doe="bug">🐞 Meld een bug</button> — ' +
         'de melding neemt je toestel, appversie en de laatste foutmeldingen van de verbinding vanzelf mee.</p>',
       zie: ['verbinden', 'contact'] },

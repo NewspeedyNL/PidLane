@@ -304,7 +304,7 @@ function laadScherm(vervangRender) {
   ctx.window = ctx;
   vm.createContext(ctx);
   vm.runInContext(
-    'function updateNetworkBtn(net){ laatsteKnopNet = net; }\n' + toggle + '\n' + render,
+    'function _btIc(){ return ""; }\nfunction updateNetworkBtn(net){ laatsteKnopNet = net; }\n' + toggle + '\n' + render,
     ctx, { filename: 'renderNetworkCards' });
   ctx.reg = dom.reg;
   return ctx;

@@ -188,7 +188,7 @@ function btDiag(msg, type='info'){
   // Badge in statusrij
   const row=document.getElementById('btStatusRow'); if(!row) return;
   const badge=document.createElement('div');
-  badge.style.cssText=`font-size:11px;font-weight:600;padding:1px 6px;border-radius:3px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(${type==='ok'?'0,168,107':type==='err'?'229,62,62':type==='warn'?'247,127,0':type==='proto'?'124,58,237':type==='device'?'0,245,255':'100,100,100'},.12);color:${colors[type]||'var(--tx3)'}`;
+  badge.className='cv-merk1'; badge.dataset.s=type==='ok'||type==='device'?'goed':type==='err'?'fout':type==='warn'?'let':'';
   badge.textContent=msg.slice(0,24)+(msg.length>24?'…':''); badge.title=msg;
   row.appendChild(badge);
   // Max 6 badges
@@ -690,8 +690,8 @@ function btDiagDevice(name, address, rssi){
   const isOBD=isObdNaam(name);
   const dev=document.createElement('div');
   dev.setAttribute('data-key',key);
-  dev.style.cssText=`display:flex;align-items:center;gap:6px;padding:3px 7px;background:var(--bg);border:1px solid ${isOBD?'var(--gn)':'var(--bd)'};border-radius:5px;font-size:12px;`;
-  dev.innerHTML=`<div style="width:7px;height:7px;border-radius:50%;background:${isOBD?'var(--gn)':'var(--tx3)'}"></div><span style="flex:1;font-weight:${isOBD?700:400};color:${isOBD?'var(--gn)':'var(--tx2)'}">${name||'Onbekend'}</span><span style="color:var(--tx3);font-size:11px">${address||''}</span>${rssi?`<span style="color:var(--tx3);font-size:11px">${rssi}dBm</span>`:''} ${isOBD?'<span style="font-size:11px;font-weight:700;background:var(--gns);color:var(--gn);padding:1px 5px;border-radius:3px">OBD2 ✓</span>':''}`;
+  dev.className='cv-app'; if(isOBD) dev.dataset.s='goed';
+  dev.innerHTML=`<b>${name||'Onbekend'}</b><span>${address||''}</span>${rssi?`<span>${rssi}dBm</span>`:''}${isOBD?'<i>OBD2</i>':''}`;
   devEl.appendChild(dev);
   btDiag(`${isOBD?'OBD2 adapter':'Apparaat'}: ${name||address}${rssi?` (${rssi}dBm)`:''}`, isOBD?'device':'info');
 }
@@ -706,7 +706,7 @@ function clearBtLog(){
   try{ sessionStorage.removeItem('pl_btlog'); }catch(e){ /* stil: opslag kan geblokkeerd zijn */ }
   try{ localStorage.removeItem('pl_btlog'); }catch(e){ /* stil: opslag kan geblokkeerd zijn */ }
   const logEl=document.getElementById('btLog');
-  if(logEl) logEl.innerHTML='<span style="color:var(--tx3);font-style:italic">Klik Verbinden om te starten...</span>';
+  if(logEl) logEl.innerHTML='<span class="cv-leeg">Klik Verbinden om te starten...</span>';
   const row=document.getElementById('btStatusRow'); if(row) row.innerHTML='';
   const devEl=document.getElementById('btDevices'); if(devEl) devEl.innerHTML='';
   const listEl=document.getElementById('btDeviceList'); if(listEl) listEl.style.display='none';

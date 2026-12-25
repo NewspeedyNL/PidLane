@@ -832,7 +832,7 @@ function toggleConnDetails(){
   var b=document.getElementById('btDiagBox'), btn=document.getElementById('connDetailsBtn');
   window._connDetails=!window._connDetails;
   if(b) b.style.display=window._connDetails?'block':'none';
-  if(btn) btn.textContent=window._connDetails?'📡 Verbindingsdetails verbergen':'📡 Verbindingsdetails tonen';
+  if(btn) btn.textContent=window._connDetails?'Verbindingsdetails verbergen':'Verbindingsdetails tonen';
 }
 function setAiReplyModel(m){
   window._aiReplyModel=(m==='deep')?'deep':'fast';

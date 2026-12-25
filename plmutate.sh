@@ -352,6 +352,8 @@ MUTATIES=(
 "public/pidlane.css@@.ov#loginOv:not(.lg-open) .lg-geav{ display:none; }@@.ov#loginOv:not(.lg-open) .lg-geav{ }@@bproef-inlogscherm.js@@het inlogscherm toont account, versie en Nieuwste versie laden weer zonder dat je Geavanceerd opent"
 "public/index.html@@<button class=\"mbtn s g-knop\" id=\"btnDemoLogin\"@@<button class=\"mbtn s g-knop lg-geav\" id=\"btnDemoLogin\"@@bproef-inlogscherm.js@@de demoknop verdwijnt mee achter Geavanceerd: een Play-reviewer zonder account ziet hem niet meer"
 "public/index.html@@<a href=\"#\" class=\"lg-nieuw g-knop\" onclick@@<a href=\"#\" class=\"lg-nieuw g-knop lg-geav\" onclick@@bproef-inlogscherm.js@@Nog geen account verdwijnt weer achter Geavanceerd: nieuwe gebruikers vinden registreren niet"
+"public/pidlane-stijl.css@@#step2:has(#protoContactHint, .cv-geen,@@#step2:has(.cv-geen,@@bproef-verbindscherm.js@@niets herkend, maar de ring op het verbindscherm blijft blauw alsof alles goed gaat"
+"public/pidlane-stijl.css@@#connOv .cv-merk1 { box-sizing:border-box; max-width:100%;@@#connOv .cv-merk1 { box-sizing:border-box; min-width:400px;@@bproef-verbindscherm.js@@met 125% tekst lopen de verbindingsdetails uit beeld"
 "public/pidlane-stijl.css@@body:has(#loginOv:not(.hidden)) #lgWaveBg { display:none; }@@@@bproef-inlogscherm.js@@de oude WebGL-tunnel rekent onzichtbaar door onder het nieuwe inlogscherm"
 "public/pidlane-stijl.css@@max-height:none; margin:0; border-radius:0; background:none;@@max-height:none; margin:-60px 0 0; border-radius:0; background:none;@@bproef-inlogscherm.js@@op een lage telefoon valt het logo boven het inlogscherm weg"
 "public/pidlane-versie.js@@(el('plFrisTxt') || k).textContent@@k.textContent@@bproef-inlogscherm.js@@PLVersie schrijft over het lijnicoon van de versieknop heen"

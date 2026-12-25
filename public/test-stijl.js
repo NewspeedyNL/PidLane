@@ -9,10 +9,11 @@ let fouten = 0, n = 0;
 function eis(ok, wat) { n++; if (!ok) fouten++; console.log((ok ? '  ok    ' : '  FOUT  ') + wat); }
 
 // Een scherm dat om is komt hierbij, in dezelfde commit.
-const OM = ['pidlane-thuis.js', 'pidlane-foutcodes.js', 'pidlane-uds.js', 'pidlane-garage.js', 'pidlane-conditie.js', 'pidlane-tank.js', 'pidlane-rr.js'];
+const OM = ['pidlane-thuis.js', 'pidlane-foutcodes.js', 'pidlane-uds.js', 'pidlane-garage.js', 'pidlane-conditie.js', 'pidlane-tank.js', 'pidlane-rr.js', 'pidlane-start.js'];
 
 // Van een gemengd bestand alleen het stuk van het scherm dat om is.
-const DEEL = [['pidlane-archief.js', 'const PL_AANVRAAG=[', 'async function srShare('], ['pidlane-fuel.js', 'function openAIReportSheet(', "window._aiReplyModel='fast';"]];
+const DEEL = [['pidlane-archief.js', 'const PL_AANVRAAG=[', 'async function srShare('], ['pidlane-fuel.js', 'function openAIReportSheet(', "window._aiReplyModel='fast';"],
+  ['pidlane-bt.js', 'function showConnError(', '// ── PROTOCOLGEHEUGEN'], ['pidlane-bt.js', 'function toonKentekenStap(', 'async function kentekenBevestig('], ['pidlane-bt.js', 'function toonAdapterStil(', 'function adapterTochKiezen('], ['pidlane-bt.js', 'function renderNetworkCards(){', '// ── STAP 3: PID DISCOVERY'], ['pidlane-btflow.js', 'function btDiagDevice(', 'function clearBtLog(']];
 const knip = ([f, van, tot]) => { const t = lees(f), a = t.indexOf(van), z = t.indexOf(tot, a); return a >= 0 && z > a ? t.slice(a, z) : ''; };
 
 // '(#695)' in een logregel is een issuenummer, geen kleur.
@@ -40,7 +41,8 @@ eis(oudeTokens(rest).length === 0, 'de onderdelen leunen niet op oude tokens: ' 
 // merkteken met eigen kleuren en telt niet mee.
 const logoWeg = t => t.replace(/<svg[^>]*viewBox="0 0 512 512"[\s\S]*?<\/svg>/g, '').replace(/<!--[\s\S]*?-->/g, '');
 const DEUR = [['intro', '<div id="plIntro"', '<script src="pidlane-intro.js">', '#plIntro'],
-  ['inloggen', '<div class="ov" id="loginOv">', '<!-- Versie op het loginscherm.', '#loginOv']];
+  ['inloggen', '<div class="ov" id="loginOv">', '<!-- Versie op het loginscherm.', '#loginOv'],
+  ['verbinden', '<div class="ov g-vol hidden" id="connOv">', '<!-- ══ WELCOME SCREEN', '#connOv']];
 DEUR.forEach(([naam, a, b, sel]) => {
   const i = html.indexOf(a), stuk = logoWeg(html.slice(i, html.indexOf(b, i)));
   eis(i > 0 && stuk.length > 200 && !losse(stuk).length && !oudeTokens(stuk).length, 'index.html, ' + naam + ': ' + (losse(stuk).concat(oudeTokens(stuk)).join(' ') || 'geen losse kleur'));
@@ -68,7 +70,7 @@ console.log('4. de rest van de app verandert niet mee');
 const zet = [...rest.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(m => [...m[2].matchAll(/(--[\w-]+)\s*:/g)].map(x => ({ sel: m[1].trim(), naam: x[1] })));
 eis(zet.every(z => /^--g-/.test(z.naam)), 'een oude variabele wordt nergens gezet');
 const vreemd = [...rest.matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(s => !/^@|^\d+%$|^:root|^html\.dark \.th-/.test(s))
-  .flatMap(s => s.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => !/^(button)?\.(g|gl|th)-|^\.pl-nav(-tab|-tel)?(?![\w-])|^\.(pl-meer|kb-groep|wm-door-panel|wm-door-h|fav-(ov|sheet|list)(-[hx])?|favchip|fc-(ic|t))(?![\w-])|^html\.dark \.th-|^(html\.dark )?#plGarOv(?![\w-])|#plThuis|^#plIntro( |$)|^\.ov#loginOv(?![\w-])|^body:has\(#loginOv:not\(\.hidden\)\) #lgWaveBg$|^(body(\.pl-nav-aan)?:has\(#welcomeScreen:not\(\.hidden\)\)|#welcomeScreen(\.pl-alle)?)|^body\.pl-zonder-auto \.wm-door-panel |^#(plGarageKaart|plZonderKaart)$|^#welcomeScreen \.welcome-header$/.test(s));
+  .flatMap(s => s.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => !/^(button)?\.(g|gl|th)-|^\.pl-nav(-tab|-tel)?(?![\w-])|^\.(pl-meer|kb-groep|wm-door-panel|wm-door-h|fav-(ov|sheet|list)(-[hx])?|favchip|fc-(ic|t))(?![\w-])|^html\.dark \.th-|^(html\.dark )?#plGarOv(?![\w-])|#plThuis|^#plIntro( |$)|^\.ov#loginOv(?![\w-])|^(\.ov)?#connOv(?![\w-])|^#step2:has|^body:has\(#(loginOv|connOv):not\(\.hidden\)\) #lgWaveBg$|^(body(\.pl-nav-aan)?:has\(#welcomeScreen:not\(\.hidden\)\)|#welcomeScreen(\.pl-alle)?)|^body\.pl-zonder-auto \.wm-door-panel |^#(plGarageKaart|plZonderKaart)$|^#welcomeScreen \.welcome-header$/.test(s));
 eis(vreemd.length === 0, 'regels gelden alleen voor de onderdelen en Home: ' + (vreemd.join(' | ') || 'ja'));
 eis(!/--g-|class="[^"]*\bg-(tegel|knop|melding)/.test(oud), 'pidlane.css kent de nieuwe stijl niet');
 eis(html.indexOf('href="pidlane-stijl.css"') > html.indexOf('href="pidlane.css"') && html.indexOf('href="pidlane.css"') > 0, 'pidlane-stijl.css laadt ná pidlane.css');
@@ -87,7 +89,7 @@ console.log('5. elk icoon bestaat');
 const data = lees('pidlane-data.js'), a = data.indexOf('window.PL_ICOON = {'), z = data.indexOf('/* Staat deze PID in het tekstblok', a);
 eis(a > 0 && z > a, 'de iconen zijn te vinden in pidlane-data.js');
 const w = { console: { warn() {} } }; w.window = w; vm.runInNewContext(data.slice(a, z), w);
-const namen = new Set((OM.map(lees).join('') + DEEL.map(knip).join('') + knip(['pidlane-archief.js', 'function _srTypeMeta', 'function _srAutoTitle'])).match(/\b(?:ic|gi|schijf|srIcoon|srSchijf)\('[a-z]+'|\bic: ?'[a-z]+'/g).map(x => x.match(/'(\w+)'/)[1]));
+const namen = new Set((OM.map(lees).join('') + DEEL.map(knip).join('') + knip(['pidlane-archief.js', 'function _srTypeMeta', 'function _srAutoTitle'])).match(/\b(?:ic|_btIc|gi|schijf|srIcoon|srSchijf)\('[a-z]+'|\bic: ?'[a-z]+'/g).map(x => x.match(/'(\w+)'/)[1]));
 const nuIc = lees('pidlane-thuis.js').match(/var NU_ICOON = \{([^}]*)\}/)[1].match(/'(\w+)'/g).map(x => x.slice(1, -1));
 // In index.html als <i data-ic>, in de modules die een menuregel zetten als plIcoon('…').
 [...html.matchAll(/<i data-ic="([^"]*)"/g)].forEach(m => namen.add(m[1]));

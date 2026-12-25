@@ -10,6 +10,14 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 8: het verbindscherm
+ ═════════════════════════════════════════════════════
+   • Een heel scherm met een ring op de weg die de stand toont: draaien tijdens het zoeken, groen bij een vondst, oranje als jij iets moet doen
+   • De adapterkeuze zijn vier rustige regels; het kentekenveld is een gele plaat; protocollen kies je met een rondje
+   • Verbindingsdetails, foutmelding en uitleg per adapter volgen dezelfde stijl, met lijniconen
+   • De volgorde van de stappen en het verbinden zelf zijn gelijk gebleven
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 7: Mijn voertuigen
  ═════════════════════════════════════════════════════
    • Een heel scherm met je auto op de weg; zonder foto een ring in de kleur van de status
