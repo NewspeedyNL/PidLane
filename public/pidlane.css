@@ -355,13 +355,11 @@ body:has(#welcomeScreen:not(.hidden)) .cc { visibility:hidden; }
   #slPanel.lade-open .sl-inner { opacity:1 !important; pointer-events:auto !important; width:100% !important; flex:1 1 auto !important; min-height:0 !important; }
   /* Deze lade IS het volledige scherm en heeft dus zelf de veilige zones nodig.
      De kopregel is sticky op top:0 en dekt met zijn eigen achtergrond de strook
-     onder de statusbalk af — vandaar padding-tóp op de balk en niet op de lade,
+     onder de statusbalk af — vandaar padding-tóp op de balk (pidlane-stijl.css),
      anders schuift hij bij het scrollen alsnog onder de klok. De onderkant
-     krijgt padding op de lade zelf: die scrollt niet (.pscr doet dat), dus dit
+     krijgt padding op de lade zelf: die scrollt niet (.sl-inner doet dat), dus dit
      is gewone doosruimte en geen scroll-overloop. */
   #slPanel.lade-open, #logLade.lade-open { padding-bottom:var(--pl-sab) !important; }
-  #slPanel.lade-open > .lade-bar, #logLade.lade-open > .lade-bar { padding-top:calc(9px + var(--pl-sat)); }
-  #slPanel.lade-open .slsec, #slPanel.lade-open .pscr { width:100% !important; box-sizing:border-box; }
   #slPanel.lade-open .sl-col-label, #slPanel.lade-open .sl-toggle { display:none !important; }
 }
 #logbar { display:none; }                       /* log niet in de live view; logs via ⋯-menu + export */
@@ -838,43 +836,10 @@ body.uiL #vtag{ font-size:10px; padding:1px 5px; }
 .sl-toggle:hover { background:var(--bls); color:var(--bl); border-color:var(--bl); }
 .sl-col-label { display:none; writing-mode:vertical-lr; font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--tx3); padding:12px 0; cursor:pointer; align-items:center; justify-content:center; flex:1; }
 .app.sl-col .sl-col-label { display:flex; }
-.slsec { border-bottom:1px solid var(--bd); padding:5px 10px; }
-.slttl { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--tx3); margin-bottom:6px; display:flex; align-items:center; justify-content:space-between; }
-/* De in-/uitklapknop naast een kopje (#286): een los ▾ van 11 px werd niet als knop gezien. */
-.sl-klap { font-size:12px; letter-spacing:0; text-transform:none; font-weight:700; color:var(--tx2); border:1px solid var(--bd); border-radius:8px; padding:5px 10px; background:var(--sur2); }
-.cnt { font-size:12px; font-weight:600; background:var(--bl); color:#fff; padding:1px 6px; border-radius:999px; }
 .vg { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
 .vs { font-family:var(--f); font-size:12px; background:var(--sur2); border:1px solid var(--bd); border-radius:5px; padding:4px 6px; color:var(--tx); outline:none; cursor:pointer; width:100%; }
 .vs:focus { border-color:var(--bl); }
 
-.sw { display:flex; align-items:center; gap:6px; background:var(--sur2); border:1px solid var(--bd); border-radius:5px; padding:5px 7px; }
-.sw input { border:none; background:transparent; font-family:var(--f); font-size:12px; color:var(--tx); outline:none; width:100%; }
-.pscr { flex:1; min-height:0; overflow-y:auto; padding:4px 0 8px; }
-.pscr::-webkit-scrollbar { width:3px; }
-.pscr::-webkit-scrollbar-thumb { background:var(--bd2); border-radius:3px; }
-.clbl { font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--tx); background:var(--sur2); border:1px solid var(--bd); border-radius:8px; padding:8px 10px; margin:8px 2px 4px; cursor:pointer; user-select:none; }
-.clbl .ccnt { font-size:11px; font-weight:800; color:var(--tx3); background:var(--sur); border:1px solid var(--bd); border-radius:8px; padding:1px 7px; margin-left:7px; }
-.clbl .cchev { color:var(--tx3); font-size:11px; margin-right:6px; display:inline-block; width:13px; }
-.pr { display:flex; align-items:center; padding:4px 10px; cursor:pointer; border-left:2px solid transparent; transition:all .12s; gap:7px; }
-.pr:hover { background:var(--sur2); }
-.pr.sel { border-left-color:var(--bl); background:var(--bls); }
-.pck { width:13px; height:13px; border:1.5px solid var(--bd2); border-radius:3px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
-.pr.sel .pck { background:var(--bl); border-color:var(--bl); }
-.ckm { display:none; color:#fff; font-size:11px; font-weight:700; }
-.pr.sel .ckm { display:block; }
-.pn { font-size:12px; font-weight:500; flex:1; }
-.pu2 { font-family:var(--m); font-size:11px; color:var(--tx3); background:var(--sur2); padding:1px 4px; border-radius:3px; }
-.pr.sel .pu2 { background:rgba(26,111,255,.12); color:var(--bl); }
-/* PID-gezondheid: uitgegrijsde (ongezonde) rijen */
-.pr.dim { opacity:.4; cursor:not-allowed; filter:grayscale(.7); }
-.pr.dim:hover { background:transparent; }
-.phealth { font-size:12px; margin:0 2px; }
-.phealth.bad { color:var(--rd); }
-.phealth.warn { color:var(--or); }
-.catadd { font-size:11px; font-weight:700; padding:2px 7px; border-radius:5px; border:1px solid var(--bd); background:var(--sur2); color:var(--bl); cursor:pointer; }
-/* Tikbaar in de auto: deze knopjes waren 18–21 px hoog (24-12-2026). */
-#slPanel .slttl button, .catadd { min-height:32px; }
-.catadd:hover { background:var(--bls); border-color:var(--bl); }
 #showAllPidBtn.on { background:rgba(26,111,255,.12); color:var(--bl); border-color:var(--bl); }
 /* Connectie-optimalisatie strategie-overlay */
 
@@ -2693,42 +2658,11 @@ body:has(#loginOv.hidden):has(#connOv.hidden) #lgWaveBg{ display:none; }
 /* ── "Ander kanaal": dit PID meet hetzelfde als een standaard-PID, maar via
       een andere sensor of uitleesweg. Zonder deze markering lijken twee net
       verschillende koelwatertemperaturen op een meetfout. ── */
-.palt{
-  flex:0 0 auto; margin-left:6px; padding:1px 5px; border-radius:4px;
-  font-size:9.5px; font-weight:800; letter-spacing:.2px; white-space:nowrap;
-  background:rgba(124,77,255,.16); border:1px solid rgba(124,77,255,.42); color:#a78bfa;
-}
 .gc-alt{
   display:inline-block; margin-left:4px; padding:0 4px; border-radius:3px;
   font-size:8px; font-weight:800; vertical-align:middle; white-space:nowrap;
   background:rgba(124,77,255,.18); color:#a78bfa;
 }
-
-/* ── Voorinstellingen boven de PID-lijst ── */
-.pid-preset{ padding:6px 2px 2px; display:flex; flex-direction:column; gap:4px; }
-.pid-preset select{
-  width:100%; padding:8px 9px; border-radius:8px;
-  border:1px solid var(--bd); background:var(--sur2); color:var(--tx);
-  font-family:var(--f); font-size:12.5px; font-weight:700; cursor:pointer;
-}
-.pid-preset-tip{ font-size:11px; line-height:1.45; color:var(--tx3); min-height:14px; }
-/* 15-10-2026: kleiner, uit het gebruik — zes doelen namen bij tekstgrootte L
-   een derde van het keuzescherm. */
-.pid-doelen{ display:flex; flex-wrap:wrap; gap:4px; padding:2px 0 4px; }
-.pid-doelen::-webkit-scrollbar{ display:none; }
-.pid-doel{ flex:none; padding:3px 9px; min-height:28px; border-radius:999px; border:1px solid var(--bd); background:var(--sur2); color:var(--tx2);
-  font:700 11px var(--f); white-space:nowrap; cursor:pointer; }
-.pid-doel.aan{ border-color:var(--bl); background:var(--bls); color:var(--tx); }
-.pid-doel:active{ transform:scale(.96); }
-.pid-preset-tip.let{ color:var(--or); font-weight:700; }
-/* Eigen selecties op naam (26-10-2026): chip = toepassen, ✕ = weghalen. */
-.pid-bundel{ display:inline-flex; align-items:center; gap:2px; padding:0 4px 0 0; }
-.pid-bundel-k,.pid-bundel-x{ background:none; border:0; color:inherit; font:inherit; cursor:pointer; padding:3px 4px 3px 9px; }
-.pid-bundel-x{ padding:3px 5px; color:var(--tx3); }
-.pid-bundel-nieuw{ display:flex; gap:4px; flex:1 1 100%; min-width:0; }
-.pid-bundel-nieuw input{ flex:1; min-width:0; min-height:28px; padding:3px 9px; border-radius:999px; border:1px solid var(--bd); background:var(--sur2); color:var(--tx); font:600 12px var(--f); }
-.sl-sam{ flex:1; min-width:0; margin:0 8px; font-size:12px; font-weight:600; color:var(--tx2); text-transform:none; letter-spacing:0;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:right; }
 
 /* ══════════════════════════════════════════════════════════════════
    WIZARD (27-07-2026)

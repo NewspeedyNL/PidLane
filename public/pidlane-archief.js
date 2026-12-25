@@ -981,13 +981,6 @@ document.addEventListener('DOMContentLoaded', setupBackButton);
 // blijven boven het werkscherm (niets cancelt) en zijn uitvouwbaar naar boven.
 function initLades(){
   const sl=document.getElementById('slPanel');
-  if(sl && !sl.querySelector('.lade-bar')){
-    const bar=document.createElement('div'); bar.className='lade-bar';
-    bar.innerHTML='<b style="font-size:13px">🚗 Sensoren &amp; PIDs</b><div class="sp"></div>'
-      +'<button class="lade-x" title="Vergroten/verkleinen" onclick="toggleLadeTall(\'slPanel\')">⤢</button>'
-      +'<button class="lade-x" title="Sluiten" onclick="closeLades()">✕</button>';
-    sl.insertBefore(bar, sl.firstChild);
-  }
   // Portal: #slPanel naar <body>. #appScale krijgt transform:scale() (zoom)
   // en een transform maakt de voorouder het referentiepunt voor position:fixed-
   // kinderen — daardoor belandde de lade zwevend/half zichtbaar in de content
@@ -1009,7 +1002,7 @@ function toggleLade(id){
   // gezegd. Met 🧠 Slim als standaard was dat elke sessie raak, want sensoren
   // kiezen is nou juist het eerste wat je doet. De lade ligt bovendien
   // óver het rooster heen — wat eronder staat hoeft niet te veranderen.
-  if(!open){ el.classList.add('lade-open'); if(id==='slPanel'){ el.classList.add('lade-tall'); } }
+  if(!open){ el.classList.add('lade-open'); if(id==='slPanel'){ el.classList.add('lade-tall'); try{ plSensorTik(); }catch(e){ console.warn('plSensorTik mislukt:', e); } } }
 }
 function closeLades(){ ['slPanel','logLade'].forEach(id=>{ const el=document.getElementById(id); if(el) el.classList.remove('lade-open'); }); }
 function toggleLadeTall(id){ const el=document.getElementById(id); if(el) el.classList.toggle('lade-tall'); }

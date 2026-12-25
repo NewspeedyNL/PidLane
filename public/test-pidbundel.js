@@ -39,7 +39,7 @@ function wereld(beschikbaar) {
   s.plSelectieVoor = () => 'voor'; s.plSelectieMeld = (v, w) => meld.push(w);
   s.buildPIDList = () => { }; s.renderGauges = () => { }; s.rebuildGSel = () => { };
   s._pidDoelenBij = () => { }; s.showToast = t => toasts.push(t);
-  s.confirm = () => true;
+  s.confirm = () => true; s.plIcoon = () => ''; s._pidTip = (k, r) => { s.document.getElementById('pidPresetTip').textContent = k + ' ' + r; };
   vm.createContext(s);
   vm.runInContext('let _pidPresetNu=null;\n' + sleutelSrc + src.slice(a, b) +
     '\nthis._f={_pidBundelsSchoon,_pidBundelZet,_pidBundelWeg,_pidBundels,pidBundelBewaar,pidBundelToepassen,pidBundelWeg};', s, { filename: 'pidlane-rijsituatie.js' });

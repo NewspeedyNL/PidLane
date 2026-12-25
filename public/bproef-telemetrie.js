@@ -49,7 +49,7 @@ function toets(naam, waar, uitleg) {
     const met = await app.ev(`(function(){
       for (let i = 0; i < 60; i++) window.dispatchEvent(Object.assign(new Event('deviceorientation'), { alpha: 0, beta: 90, gamma: 0 }));
       buildDiscoveredPIDList();
-      const lbl = [...document.querySelectorAll('#pidList .clbl')].find(x => /Telemetrie/.test(x.textContent));
+      const lbl = document.querySelector('#pidList [data-cat="Telemetrie"]');
       const knop = lbl && [...lbl.querySelectorAll('button')].find(b => b.textContent === 'Nulstellen');
       const ids = discoveredPIDDefs.map(d=>d.pid);
       return { ids: ids, groep: !!lbl, knop: !!knop, inSupported: [...supportedPIDs].filter(p=>/^TL/.test(p)),
