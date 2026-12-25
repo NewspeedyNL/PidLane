@@ -14,6 +14,7 @@
  ═════════════════════════════════════════════════════
    • Rapporten is een heel scherm met het aantal in de ring; aanvragen is de grote knop, elk rapport een rustige regel
    • Een AI-rapport opent met het oordeel als ring in kleur; delen en downloaden blijven onderaan in beeld
+   • Alle stuurapparaten heeft hetzelfde scherm: de ring draait tijdens het lezen
    • Een keuze maken of een rapport wissen zet de lijst niet meer terug naar boven
 
  ═════════════════════════════════════════════════════

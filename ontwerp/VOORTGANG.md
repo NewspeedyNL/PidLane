@@ -18,7 +18,8 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Verbindscherm (`#connOv`) + tunnel `#lgWaveBg` | nog niet, hoort bij adapter |
 | Menu Meer (`#kebabMenu`) | om, goedgekeurd 25-12-2026; `#vkToestel` (blok in Mijn voorkeuren) nog oud |
 | Alle functies + Favorieten | om, goedgekeurd 25-12-2026; mist nog de wow-factor (zie Achteraf) |
-| Check mijn auto (`pidlane-foutcodes.js`) | om, goedgekeurd 25-12-2026; Alle stuurapparaten (`pidlane-uds.js`) nog oud |
+| Check mijn auto (`pidlane-foutcodes.js`) | om, goedgekeurd 25-12-2026 |
+| Alle stuurapparaten (`pidlane-uds.js`) | om, wacht op akkoord |
 | Rapporten, tekstrapport en AI-rapport (`pidlane-archief.js`, `pidlane-fuel.js`) | om, wacht op akkoord; de vraag vooraf (`#srCtxAsk`) nog oud |
 | Mijn voertuigen, adapter, overige vensters | nog niet |
 | Grafiek | nog niet, als laatste |

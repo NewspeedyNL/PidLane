@@ -296,6 +296,7 @@ body.pl-zonder-auto .wm-door-panel .choice-card .choice-head::after { content:'a
 .g-vol .fc-uitleg, .g-vol .fc-cb, .g-vol .fc-leeg, .g-vol .fc-plan, .g-vol .fc-mon, .g-vol .fc-ff { color:var(--g-ink2); font-size:var(--g-t2); line-height:1.4; }
 .g-vol .fc-uitleg { margin-bottom:6px; }
 .g-vol .fc-code { padding:var(--g-a3) 0; } .g-vol .fc-cc { font-size:var(--g-t4); font-weight:700; } .g-vol .fc-cd { font-size:var(--g-t3); line-height:1.35; }
+.g-vol .fc-code .fc-bh { margin-bottom:var(--g-a1); font-size:var(--g-t3); }
 .g-vol .fc-ok { color:var(--g-goed); } .g-vol .fc-let { color:var(--g-let); } .g-vol .fc-rood { color:var(--g-fout); } .g-vol .fc-nvt { color:var(--g-ink2); }
 .g-vol .fc-plan summary, .g-vol .fc-kost { display:flex; align-items:center; gap:10px; min-height:44px; padding:0; border:0; background:none; color:var(--g-ink); font:600 var(--g-t2)/1.3 var(--g-letter); text-align:left; cursor:pointer; }
 .g-vol .fc-plan .g-ic, .g-vol .fc-kost .g-ic { color:var(--g-schijfink); } .g-vol .fc-kost { color:var(--g-schijfink); }

@@ -294,23 +294,23 @@
 
   function render(res) {
     if (!res) return '';
-    if (res.nietCan || res.kanNiet) return '<div style="color:var(--tx2)">' + esc(alsTekst(res)[0]) + '</div>';
-    var h = (res.verdacht || []).map(function (v) { return '<div style="padding:8px 0;color:var(--am,#f59e0b)">⚠ ' + esc(verdachtTekst(v)) + '</div>'; }).join('');
+    if (res.nietCan || res.kanNiet) return '<div class="fc-leeg">' + esc(alsTekst(res)[0]) + '</div>';
+    var h = (res.verdacht || []).map(function (v) { return '<div class="fc-code fc-let">' + esc(verdachtTekst(v)) + '</div>'; }).join('');
     res.modules.filter(function (m) { return m.staat !== 'stil' && m.staat !== 'onzeker'; }).forEach(function (m) {
-      h += '<div style="padding:8px 0;border-top:1px solid var(--bd)"><div style="font-weight:700">' + esc(m.naam) + ' <span style="color:var(--tx3);font-weight:500">' + esc(m.hdr) + '</span></div>';
-      if (m.staat === 'geweigerd') h += '<div style="color:var(--tx2)">' + esc(m.tekst) + '</div>';
-      else if (!m.codes.length) h += '<div style="color:var(--gn)">Geen foutcodes</div>';
+      h += '<div class="fc-code"><div class="fc-bh">' + esc(m.naam) + '<span class="fc-n">' + esc(m.hdr) + '</span></div>';
+      if (m.staat === 'geweigerd') h += '<div class="fc-leeg">' + esc(m.tekst) + '</div>';
+      else if (!m.codes.length) h += '<div class="fc-cd fc-ok">Geen foutcodes</div>';
       else m.codes.forEach(function (c) {
         var oms = omschrijving(c.code);
-        h += '<div style="color:' + (c.lamp || c.actief ? 'var(--rd,#ef4444)' : 'var(--tx)') + '"><b>' + esc(c.code) + '</b>-' + esc(c.ftb) +
-          (oms ? ' · ' + esc(oms) : '') + ' <span style="color:var(--tx2)">(' + esc(statusTekst(c)) + ')</span></div>';
+        h += '<div class="fc-cd' + (c.lamp || c.actief ? ' fc-rood' : '') + '"><b>' + esc(c.code) + '</b>-' + esc(c.ftb) +
+          (oms ? ' · ' + esc(oms) : '') + ' <span class="fc-soort">(' + esc(statusTekst(c)) + ')</span></div>';
       });
       h += '</div>';
     });
-    if (res.rond) h += '<div style="color:var(--tx2);margin-top:6px;font-size:12px">' + esc(ROND) + '</div>';
+    if (res.rond) h += '<div class="fc-code fc-leeg">' + esc(ROND) + '</div>';
     var stil = res.modules.filter(function (m) { return m.staat === 'stil'; });
-    if (stil.length === res.modules.length) h += '<div style="color:var(--tx2)">Geen enkel stuurapparaat antwoordde apart. Dat is geen "geen codes".</div>';
-    else if (stil.length) h += '<div style="color:var(--tx3);margin-top:6px;font-size:12px">Geen antwoord op ' + esc(stil.map(function (m) { return m.hdr; }).join(', ')) + ' — dat adres bestaat niet op deze auto, of het stuurapparaat zit op een ander adres.</div>';
+    if (stil.length === res.modules.length) h += '<div class="fc-leeg">Geen enkel stuurapparaat antwoordde apart. Dat is geen "geen codes".</div>';
+    else if (stil.length) h += '<div class="fc-code fc-leeg">Geen antwoord op ' + esc(stil.map(function (m) { return m.hdr; }).join(', ')) + ' — dat adres bestaat niet op deze auto, of het stuurapparaat zit op een ander adres.</div>';
     return h;
   }
 
@@ -324,26 +324,25 @@
       // de veilige rand onderaan: los onderin viel Sluiten achter de
       // systeembalk van Android (15-10-2026).
       v = document.createElement('div');
-      v.id = 'plUdsPaneel';
-      v.style.cssText = 'position:fixed;inset:0;z-index:var(--z-modal-hoog,9800);background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;' +
-        'padding:calc(12px + var(--pl-sat,0px)) 12px calc(12px + var(--pl-sab,0px))';
-      v.innerHTML = '<div id="plUdsDoos" style="width:100%;max-width:640px;max-height:100%;overflow:auto;background:var(--sur);color:var(--tx);' +
-        'border:1px solid var(--bd);border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);font:500 13px/1.45 var(--f)"></div>';
+      v.id = 'plUdsPaneel'; v.className = 'g-vol';
+      v.style.cssText = 'display:flex;z-index:var(--z-modal-hoog,9800)';
+      v.innerHTML = '<div id="plUdsDoos" class="fc-doos"></div>';
       v.addEventListener('click', function (e) {
         if (e.target === v) return sluit();
-        var a = e.target && e.target.getAttribute && e.target.getAttribute('data-uds');
+        var k = e.target.closest && e.target.closest('[data-uds]'), a = k && k.getAttribute('data-uds');
         if (a === 'scan') open(); else if (a === 'sluit') sluit();
       });
       document.body.appendChild(v);
     }
-    var knop = 'flex:1;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font:700 13px var(--f)';
-    var h = '<div style="font-weight:800;font-size:15px;margin-bottom:2px">🧩 Alle stuurapparaten</div>' +
-      '<div style="color:var(--tx2);margin-bottom:8px">ABS, airbag, versnellingsbak, instrumentenpaneel — wat de gewone uitlezing niet ziet.</div>';
-    if (_p.bezig) h += '<div style="color:var(--tx2)">Bezig met uitlezen, één stuurapparaat per keer…</div>';
-    else if (_p.fout) h += '<div style="color:var(--or)">' + esc(_p.fout) + '</div>';
+    var h = '<div class="fc-land laag g-weg" aria-hidden="true"></div><div class="fc-kop"><div class="fc-t">Alle stuurapparaten</div></div>' +
+      '<div class="fc-sub">ABS, airbag, versnellingsbak, instrumentenpaneel — wat de gewone uitlezing niet ziet.</div>' +
+      '<div class="fc-ring klein' + (_p.bezig ? ' bezig' : '') + '" aria-hidden="true">' + (window.plIcoon ? plIcoon('chip') : '') + '</div>' +
+      '<div class="fc-blok">';
+    if (_p.bezig) h += '<div class="fc-leeg">Bezig met uitlezen, één stuurapparaat per keer…</div>';
+    else if (_p.fout) h += '<div class="fc-leeg fc-let">' + esc(_p.fout) + '</div>';
     else h += render(_p.res);
-    h += '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-uds="scan" style="' + knop + '"' + (_p.bezig ? ' disabled' : '') + '>Opnieuw lezen</button>' +
-      '<button type="button" data-uds="sluit" style="' + knop + '">Sluiten</button></div>';
+    h += '</div><div class="fc-voet"><button type="button" class="fc-k accent" data-uds="scan"' + (_p.bezig ? ' disabled' : '') + '>Opnieuw lezen</button>' +
+      '<button type="button" class="fc-k" data-uds="sluit">Sluiten</button></div>';
     document.getElementById('plUdsDoos').innerHTML = h;
   }
   async function open() {

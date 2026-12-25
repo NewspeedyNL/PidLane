@@ -9,7 +9,7 @@ let fouten = 0, n = 0;
 function eis(ok, wat) { n++; if (!ok) fouten++; console.log((ok ? '  ok    ' : '  FOUT  ') + wat); }
 
 // Een scherm dat om is komt hierbij, in dezelfde commit.
-const OM = ['pidlane-thuis.js', 'pidlane-foutcodes.js'];
+const OM = ['pidlane-thuis.js', 'pidlane-foutcodes.js', 'pidlane-uds.js'];
 
 // Van een gemengd bestand alleen het stuk van het scherm dat om is.
 const DEEL = [['pidlane-archief.js', 'const PL_AANVRAAG=[', 'async function srShare('], ['pidlane-fuel.js', 'function openAIReportSheet(', "window._aiReplyModel='fast';"]];
