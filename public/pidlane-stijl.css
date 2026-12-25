@@ -654,6 +654,41 @@ html.dark .kl-vol { color-scheme:dark; }
 .mc-recept { padding:var(--g-a3) 0; border-top:1px solid var(--g-rand); overflow-wrap:anywhere; } .mc-knoppen { display:flex; gap:var(--g-a2); margin-top:var(--g-a2); } .mc-knoppen .fc-k { flex:1; margin:0; } #mcUit { max-height:30vh; overflow:auto; font-size:var(--g-t1); white-space:pre-wrap; overflow-wrap:anywhere; } #mcUit:empty { display:none; } .plc-ov details.fc-blok > summary { margin:0; cursor:pointer; }
 .mk-v ul { margin:0; padding-left:18px; font-size:var(--g-t2); line-height:1.5; } .mk-bh { margin-top:var(--g-a2); font-size:var(--g-t2); font-weight:700; } .mc-veld.mk-code { font-size:var(--g-t4); font-weight:700; letter-spacing:.18em; text-transform:uppercase; } #plMkBody > .fc-uitleg { margin:0 var(--g-a1) var(--g-a3); }
 
+/* ── Wat kost dit? (#plKostOv): het schema van de auto is het beeld, het onderdeel licht erin op ── */
+#plKostOv { z-index:var(--z-modal-hoog); } #onderdeelOv, #plOpWek, #plOpKent { z-index:9750; }
+.pk-schema { display:block; width:100%; height:auto; margin:var(--g-a3) 0; } #plKostOv .fc-t { color:var(--g-beeldink); } #plKostOv .cv-t { margin:0; text-align:center; } .pk-code { color:var(--g-ink2); font-size:var(--g-t3); font-weight:600; white-space:nowrap; }
+.pk-bedrag { margin-top:var(--g-a1); font-size:var(--g-t6); font-weight:700; line-height:1.15; text-align:center; font-variant-numeric:tabular-nums; } .pk-uit, .pk-alt { margin:var(--g-a1) var(--g-a2) var(--g-a4); color:var(--g-ink2); font-size:var(--g-t2); line-height:1.45; text-align:center; } .pk-alt { margin-top:calc(-1 * var(--g-a2)); color:var(--g-goed); }
+.pk-eigen { display:flex; flex-direction:column; gap:var(--g-a2); margin-top:var(--g-a2); } .plc-ov .fc-blok.fc-plan { padding-block:var(--g-a1); } .od-kaart .od-kost { margin:0; padding:0; border-top:1px solid var(--g-rand); border-radius:0; background:none; } .od-kaart li { color:var(--g-ink); } .od-kaart li span { color:var(--g-ink2); } .kl-vol .od-kaart .fc-bh small { margin-top:2px; font-weight:600; } .g-vol small.fc-rood { color:var(--g-fout); }
+.pk-schema .pk-sg1{stop-color:var(--g-schijfink);stop-opacity:.28}.pk-schema .pk-sg2{stop-color:var(--g-schijfink);stop-opacity:.1}.pk-schema .pk-sg3{stop-color:var(--g-schijfink);stop-opacity:.3}
+.pk-sbody{stroke:var(--g-schijfink);stroke-width:1.4}
+.pk-sschaduw{fill:var(--g-ink);opacity:.12}
+.pk-sglans{fill:none;stroke:var(--g-ink);stroke-opacity:.18;stroke-width:1.5}
+.pk-sraam{fill:var(--g-schijfink);fill-opacity:.07;stroke:var(--g-schijfink);stroke-opacity:.7}
+.pk-slijn,.pk-swiel,.pk-sspaak{fill:none;stroke:var(--g-schijfink);stroke-opacity:.45}
+.pk-swiel{stroke-width:2;stroke-opacity:.75}
+.pk-sdeel{fill:var(--g-schijfink);fill-opacity:.12;stroke:var(--g-schijfink);stroke-opacity:.6;stroke-width:.7}
+.pk-szuiger{fill:none;stroke:var(--g-schijfink);stroke-opacity:.6;animation:pkZuiger .5s ease-in-out infinite alternate;transform-box:fill-box}
+.pk-suit{fill:none;stroke:var(--g-let);stroke-opacity:.45;stroke-width:4;stroke-linecap:round}
+.pk-slucht{fill:none;stroke:var(--g-schijfink);stroke-opacity:.35;stroke-width:3}
+.pk-sdlucht{fill:var(--g-schijfink)}.pk-sduit{fill:var(--g-let);opacity:.85}
+.pk-szone{font-size:9px;letter-spacing:1px;fill:var(--g-ink2);opacity:.75}
+.pk-schema .pk-aan{fill:var(--g-let);fill-opacity:.9;stroke:var(--g-let);stroke-width:1.5;animation:pkPuls 1.4s ease-in-out infinite}
+.pk-sring{fill:none;stroke:var(--g-let);stroke-width:1.2;animation:pkRing 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.pk-sleider{fill:none;stroke:var(--g-let);stroke-width:1}.pk-spunt,.pk-spil{fill:var(--g-let)}
+.pk-slabel{font-size:12px;font-weight:800;fill:var(--g-nacht)}
+.pk-scallout{animation:pkIn .5s .2s ease-out both}
+@keyframes pkZuiger{to{transform:translateY(5px)}}
+@keyframes pkPuls{50%{fill-opacity:.45}}
+@keyframes pkRing{from{transform:scale(1);opacity:.9}to{transform:scale(2.2);opacity:0}}
+@keyframes pkIn{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.pk-szuiger,.pk-schema .pk-aan,.pk-sring,.pk-scallout{animation:none}.pk-sring{display:none}}
+/* ── Kentekenvraag en wekker (pidlane-opstart.js); de vraag om te bevestigen (plBevestig) ligt als blad over elk scherm ── */
+.kl-vol .fc-blok .pl-opk-st { margin:0 var(--g-a1); } .pl-opk-st:empty { display:none; } #plOpWek .fc-k, #plOpKent .fc-k { margin-bottom:var(--g-a2); }
+.plBevestigOv { position:fixed; inset:0; z-index:9990; display:flex; align-items:flex-end; justify-content:center; padding:14px 14px calc(14px + var(--pl-sab)); background:var(--g-sluier); font-family:var(--g-letter); animation:pidFadeUp .2s ease both; } @media (min-width:640px) { .plBevestigOv { align-items:center; } }
+.plBevestigBox { box-sizing:border-box; width:100%; max-width:440px; max-height:100%; padding:22px 18px 18px; overflow:auto; border:1px solid var(--g-rand); border-radius:var(--g-h3); background:var(--g-nacht); color:var(--g-ink); box-shadow:var(--g-schaduw); } .plBevestigTitel { margin-bottom:var(--g-a2); font-size:var(--g-t4); font-weight:700; line-height:1.25; } .plBevestigTxt { color:var(--g-ink2); font-size:var(--g-t3); line-height:1.45; white-space:pre-line; overflow-wrap:anywhere; }
+.plBevestigRij { display:flex; flex-wrap:wrap; gap:var(--g-a2); margin-top:20px; } .plBevestigBtn { flex:1 1 120px; min-width:min-content; min-height:56px; padding:var(--g-a2) 14px; border:0; border-radius:var(--g-h2); background:var(--g-glas2); color:var(--g-ink); font:600 var(--g-t3)/1.2 var(--g-letter); cursor:pointer; } .plBevestigBtn.ja { background:var(--g-hoofd); color:var(--g-ophoofd); } .plBevestigBtn:focus-visible { outline:3px solid var(--g-focus); outline-offset:2px; }
+@media (prefers-reduced-motion:reduce) { .plBevestigOv { animation:none!important; } }
+
 /* ══ RIT-ANALYSE (#ritDash, pidlane-rit.js) ══
    De ring heeft één boog per fase; de tijd in het midden is de rit zelf. */
 .rit-ov .fc-land { --g-hor:calc(var(--pl-sat) + 300px); } .rit-ov .cv-t { margin-block-end:0; }

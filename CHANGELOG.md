@@ -10,6 +10,11 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 27: kosten, onderdeel en bevestigen
+ ═════════════════════════════════════════════════════
+   • Wat kost dit?, Welk onderdeel?, de kentekenvraag, de wekker en elk bevestigingsvenster
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 26: de beheervensters
  ═════════════════════════════════════════════════════
    • Wat draait er nu, logboek, adapter, waakronde, bulk-recorder en -analyse, mode 06, modulecommando's, meekijken met een klant

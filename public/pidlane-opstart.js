@@ -164,14 +164,14 @@
     _vraagOpen = true;
     var ov = document.createElement('div');
     ov.id = 'plOpKent';
-    ov.className = 'pl-opk';
-    ov.innerHTML = '<div class="pl-opk-doos" role="dialog" aria-labelledby="plOpKentT">' +
-      '<div class="pl-opk-t" id="plOpKentT">Welke auto is dit?</div>' +
-      '<div class="pl-opk-s">PidLane herkent deze auto nog niet. Met het kenteken haalt hij merk, model en brandstof bij de RDW op; de volgende keer weet hij het vanzelf.</div>' +
-      '<input id="plOpKentIn" placeholder="Kenteken" maxlength="8" autocomplete="off">' +
-      '<div class="pl-opk-st" id="plOpKentSt"></div>' +
-      '<button class="pl-opk-ok" id="plOpKentOk" type="button">Opzoeken bij de RDW</button>' +
-      '<button class="pl-opk-n" id="plOpKentNee" type="button">Later</button></div>';
+    PLCheck.ov(ov).style.display = 'flex';
+    ov.setAttribute('role', 'dialog');
+    ov.innerHTML = PLCheck.pagina(PLCheck.kop({ ic: 'kaartje', titel: 'Welke auto is dit?',
+      tekst: 'PidLane herkent deze auto nog niet. Met het kenteken haalt hij merk, model en brandstof bij de RDW op; de volgende keer weet hij het vanzelf.' }) +
+      '<div class="fc-blok">' + PLCheck.veld('Kenteken', '<input id="plOpKentIn" class="kl-hoofdletters" maxlength="8" autocomplete="off">') +
+      '<p id="plOpKentSt" class="pl-opk-st" role="status"></p></div>' +
+      '<button class="fc-k hoofd" id="plOpKentOk" type="button">Opzoeken bij de RDW</button>' +
+      '<button class="fc-k" id="plOpKentNee" type="button">Later</button>');
     document.body.appendChild(ov);
     var sluit = function () { _vraagOpen = false; try { ov.remove(); } catch (e) { console.warn('PLOpstart: blad niet weg', e); } };
     ov.querySelector('#plOpKentNee').onclick = sluit;
@@ -204,17 +204,17 @@
   function tekenWekker(doos, st) {
     var t = wekkerTekst(st);
     var n = (st && st.gekoppeld) ? st.gekoppeld.length : 0;
-    var h = '<div class="pl-opk-t">🚗 Open als de auto start</div>' +
-      '<div class="pl-opk-s">Koppel één keer een Bluetooth-apparaat dat vanzelf verbindt als je de auto start: ' +
+    var h = PLCheck.kop({ ic: 'startstop', soort: t.aan && n ? 'groen' : '', titel: 'Open als de auto start',
+      tekst: 'Koppel één keer een Bluetooth-apparaat dat vanzelf verbindt als je de auto start: ' +
       '<b>de handsfree of het multimediasysteem van je auto</b>. Een adapter werkt alleen als hij Bluetooth Low Energy (BLE) gebruikt; ' +
-      'een gewone Bluetooth-adapter meldt zich niet vanzelf. Android toont zijn eigen keuzelijst.</div>' +
-      '<div class="pl-opk-st">' + t.regel + '</div>';
+      'een gewone Bluetooth-adapter meldt zich niet vanzelf. Android toont zijn eigen keuzelijst.' }) +
+      '<div class="fc-blok"><p class="pl-opk-st">' + t.regel + '</p></div>';
     if (t.kan) {
-      h += '<button class="pl-opk-ok" type="button" data-w="koppel">' + (n ? 'Ander apparaat kiezen' : 'Apparaat kiezen') + '</button>';
-      if (n) h += '<button class="pl-opk-n" type="button" data-w="' + (t.aan ? 'uit' : 'aan') + '">' + (t.aan ? 'Uitzetten' : 'Weer aanzetten') + '</button>' +
-        '<button class="pl-opk-n" type="button" data-w="los">Ontkoppelen</button>';
+      h += '<button class="fc-k hoofd" type="button" data-w="koppel">' + (n ? 'Ander apparaat kiezen' : 'Apparaat kiezen') + '</button>';
+      if (n) h += '<button class="fc-k" type="button" data-w="' + (t.aan ? 'uit' : 'aan') + '">' + (t.aan ? 'Uitzetten' : 'Weer aanzetten') + '</button>' +
+        '<button class="fc-k" type="button" data-w="los">Ontkoppelen</button>';
     }
-    h += '<button class="pl-opk-n" type="button" data-w="dicht">Sluiten</button>';
+    h += '<button class="fc-k" type="button" data-w="dicht">Sluiten</button>';
     doos.innerHTML = h;
   }
   function wekker() {
@@ -222,8 +222,8 @@
     if (!ov) {
       ov = document.createElement('div');
       ov.id = 'plOpWek';
-      ov.className = 'pl-opk';
-      ov.innerHTML = '<div class="pl-opk-doos" role="dialog"></div>';
+      PLCheck.ov(ov).setAttribute('role', 'dialog');
+      ov.innerHTML = PLCheck.pagina('');
       document.body.appendChild(ov);
       ov.addEventListener('click', function (e) {
         var w = e.target && e.target.getAttribute && e.target.getAttribute('data-w');
@@ -233,7 +233,7 @@
     }
     ov.style.display = 'flex';
     var doos = ov.firstChild;
-    doos.innerHTML = '<div class="pl-opk-s">Even kijken…</div>';
+    doos.innerHTML = PLCheck.kop({ ic: 'startstop', soort: 'bezig', titel: 'Even kijken…' });
     return wekkerStatus().then(function (st) { tekenWekker(doos, st); return st; });
   }
   function doeWekker(w, doos) {
