@@ -2222,7 +2222,7 @@ MUTATIES=(
 "public/pidlane-thuis.js@@  var GEWICHT = { rood: 30, oranje: 20, live: 16, winter: 15, info: 5, vraag: 4, herinner: 3 };@@  var GEWICHT = { rood: 30, oranje: 20, live: 12, winter: 15, info: 5, vraag: 4, herinner: 3 };@@test-thuis.js@@het winteradvies duwt de koude motor van nu weg"
 "public/pidlane-stijl.css@@.th-sub:empty { display:none; }@@.th-sub:empty { display:none; } .th-sub { color:#c9cedb; }@@test-stijl.js@@een losse kleur buiten het tokenblok: in de dagstand onleesbaar"
 "public/pidlane-stijl.css@@#plThuisNuKaart:empty { display:none; }@@#plThuisNuKaart:empty { display:none; } .tab { color:var(--g-ink); }@@test-stijl.js@@de nieuwe stijl kleurt een onderdeel van Live mee"
-"public/pidlane-stijl.css@@  --g-staaf:#4b7fd0; --g-onder:#1c2038;@@  --g-staaf:#4b7fd0; --g-onder:#1c2038; --tx:#fff;@@test-stijl.js@@een oud token overschreven, dus heel Live verandert mee"
+"public/pidlane-stijl.css@@  --g-staaf:#4b7fd0; --g-onder:#0a0e16;@@  --g-staaf:#4b7fd0; --g-onder:#0a0e16; --tx:#fff;@@test-stijl.js@@een oud token overschreven, dus heel Live verandert mee"
 "public/pidlane-thuis.js@@herinner: 'info' };@@herinner: 'bel' };@@test-stijl.js@@een melding op Home met een icoon dat niet bestaat"
 "public/pidlane-thuis.js@@    var w = el('plWinterKaart'); if (w) el('plThuisNu').appendChild(w);@@@@bproef-thuis.js@@de winterkaart blijft los boven Home staan in plaats van in Voor jou nu"
 "public/pidlane-stijl.css@@border-radius:var(--g-h3); overflow:hidden; }\n}@@border-radius:var(--g-h3); }\n}@@bproef-thuis.js@@liggend dekt de schermbrede weg de tegels in de rechterkolom af"
