@@ -1269,7 +1269,7 @@ MUTATIES=(
 # Hartslag staat niet meer in VORMEN, dus die regel bouwt niets meer na.
 "public/pidlane-hyperlane.js@@const VORMEN = ['aurora','pulsen','sterren','stil','tunnel'];@@const VORMEN = ['aurora','hartslag','pulsen','sterren','stil','tunnel'];@@test-hyperlane.js@@Hartslag staat weer in de keuze van de achtergrond"
 "public/pidlane.css@@.vhl-kop .vhl-modus { font-size:min(3.4cqh, 1.05cqw);@@.vhl-kop .vhl-modus { font-size:3.4cqh;@@bproef-hyperlane.js@@MOTOR KOUD en KOELWATER HEET worden afgekapt naast het versnellingslabel"
-"public/pidlane.css@@body.pl-vis-vol .vhl-mid { padding-top:calc(5cqh + var(--pl-sat, 0px)); }@@body.pl-vis-vol .vhl-mid { }@@bproef-hyperlane.js@@liggend met statusbalk en grote tekst schuiven de schakellampjes onder de lampjesbalk"
+"public/pidlane.css@@body.pl-vis-vol .vhl-mid { padding-top:calc(8cqh + var(--pl-sat, 0px)); }@@body.pl-vis-vol .vhl-mid { }@@bproef-hyperlane.js@@liggend met statusbalk en grote tekst schuiven de schakellampjes onder de lampjesbalk"
 "public/pidlane-hyperlane.js@@const VS_VENSTER = 1.5, VS_MIN = 0.6;@@const VS_VENSTER = 0.15, VS_MIN = 0;@@test-hyperlane.js@@de versnelling komt weer uit twee metingen: constant 80 km/h geeft ACCELERATIE en REMMEN van 0,4 g"
 "public/pidlane-hyperlane.js@@(vorig==='ACCELERATIE' ? ACC_UIT_KMHS : ACC_KMHS)@@ACC_KMHS@@test-hyperlane.js@@het hoofdgetal knippert rond 4 km/h/s tussen ACCELERATIE en verbruik"
 "public/pidlane.css@@  body.pl-vis-vol .vhl-pod { width:min(46cqw, 27cqh); }@@  body.pl-vis-vol .vhl-pod { width:74cqw; }@@bproef-hyperlane.js@@staand lopen de ringen over elkaar en van het scherm af"
@@ -1396,6 +1396,7 @@ MUTATIES=(
 "public/pidlane-rondgang.js@@        if(d.tegels.length>=VUL_TOT) return;@@        void 0;@@test-rondgang.js@@het aanvullen houdt niet op: een volle dia krijgt er nog verwante rijen bij"
 "public/pidlane-rondgang.js@@ && hier.indexOf(p)<0 && inKop@@ && inKop@@test-rondgang.js@@een verwante sensor komt dubbel op een dia waar hij al staat"
 "public/pidlane-rondgang.js@@  pasIn(); volgMaat(r); voortBij(); startKlok();@@  voortBij(); startKlok();@@bproef-rondgang.js@@een volle dia steekt onder de navigatie uit: niet alles is af te lezen"
+"public/pidlane.css@@.rond-dia.dicht3 .rond-titel { font-size:13px; }@@@@bproef-rondgang.js@@de volste dia steekt met de echte letters weer onder de menubalk uit"
 "public/pidlane.css@@.rond-dia.dicht2 .rk { padding:5px 12px; }\n.rond-dia.dicht2 .rk h4 { margin-bottom:2px; }\n.rond-dia.dicht2 .rm { padding:0; line-height:1.15; }\n.rond-dia.dicht2 .rm-w b { font-size:14px; }\n@@@@bproef-rondgang.js@@bij een arm mengsel past de dia ook op de dichtste stand niet"
 "public/pidlane-rondgang.js@@  _maat.observe(r);@@@@bproef-rondgang.js@@een dia die na het tekenen groeit loopt onder de navigatie door"
 "public/pidlane-rondgang.js@@    _maatBeeld=requestAnimationFrame(function(){ _maatBeeld=0; pasIn(); });@@    pasIn();@@bproef-rondgang.js@@de dia past zich aan binnen zijn eigen meting: ResizeObserver loop"

@@ -10,6 +10,14 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 26-12-2026 — Tests sneller en eerlijker, en twee randjes in Live
+ ═════════════════════════════════════════════════════
+   • Browserproeven gebruiken de echte letters van de app en draaien in vier delen naast elkaar
+   • Na een reparatie draait de tegenproef alleen wat sinds de laatste groene ronde veranderde
+   • Slim: de dia over het mengsel valt met de langste uitleg niet meer achter de menubalk
+   • Hyperlane liggend: de schakellampjes staan vrij van de lampjesbalk
+
+ ═════════════════════════════════════════════════════
  26-12-2026 — Nieuw uiterlijk, stap 35: de OBD-pagina: knoppen boven de Android-balk
  ═════════════════════════════════════════════════════
    • De knoppenbalk onderaan plakte achter de Android-knoppen en was pas te bedienen als je helemaal naar beneden schoof. Hij blijft er nu altijd boven, en is de helft lager.

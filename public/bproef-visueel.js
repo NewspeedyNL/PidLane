@@ -52,7 +52,14 @@ const MEET = `(function(){
     if (e.closest('.afwezig') || e.closest('[style*="display: none"], [style*="display:none"]')) return;
     let b;
     if (e.tagName.toLowerCase() === 'svg') b = { x:+e.getAttribute('x'), y:+e.getAttribute('y'), width:+e.getAttribute('width'), height:+e.getAttribute('height') };
-    else b = e.getBBox();
+    else {
+      // De inkt, niet het regelvak: dat is bij DM Sans hoger dan de cijfers en
+      // gaf een botsing die niemand ziet (26-12-2026, met de echte letters).
+      const k = e.getBBox(), s = getComputedStyle(e), c = document.createElement('canvas').getContext('2d');
+      c.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
+      const t = c.measureText(e.textContent), basis = k.y + k.height * t.fontBoundingBoxAscent / (t.fontBoundingBoxAscent + t.fontBoundingBoxDescent);
+      b = { x:k.x, width:k.width, y:basis - t.actualBoundingBoxAscent, height:t.actualBoundingBoxAscent + t.actualBoundingBoxDescent };
+    }
     if (!b.width) return;
     uit.push({ naam: e.id || (e.classList.contains('vis-logo') ? 'embleem' : e.textContent), x0:b.x, y0:b.y, x1:b.x+b.width, y1:b.y+b.height });
   });
