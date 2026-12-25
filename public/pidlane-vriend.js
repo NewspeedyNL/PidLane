@@ -130,41 +130,42 @@
     if (o) return o;
     o = document.createElement('div');
     o.id = 'plVriendOv';
-    o.className = 'ov hidden';
+    o.className = 'ov g-vol kl-vol hidden';
     o.style.zIndex = '9960';
-    o.addEventListener('click', function (e) { if (e.target === o) sluit(); });
     document.body.appendChild(o);
     return o;
   }
+  function ic(naam) { return typeof plIcoon === 'function' ? plIcoon(naam) : ''; }
+  function uitleg(html) { return '<div class="fc-blok"><p>' + html + '</p></div>'; }
   function teken(inhoud) {
     venster().innerHTML =
-      '<div class="modal pl-vriend" role="dialog" aria-label="Nodig een vriend uit"><div class="modal-scroll">' +
-        '<div class="mh"><div class="mttl">🎁 Nodig een vriend uit</div></div>' + inhoud +
-      '</div><div class="mact"><button class="mbtn" id="plVriendSluit" onclick="PLVriend.sluit()">Sluiten</button></div></div>';
+      '<div class="fc-doos" role="dialog" aria-label="Nodig een vriend uit"><div class="fc-land laag g-weg" aria-hidden="true"></div>' +
+        '<div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div>' +
+          '<button class="fc-x" id="plVriendSluit" onclick="PLVriend.sluit()" aria-label="Sluiten">' + ic('kruis') + '</button></div>' +
+        '<div class="cv-kop"><div class="fc-ring klein" aria-hidden="true">' + ic('cadeau') + '</div><div class="cv-t">Nodig een vriend uit</div></div>' +
+        inhoud + '</div>';
   }
   function open() {
-    teken('<div class="pl-vriend-uitleg">Even je code ophalen…</div>');
+    teken(uitleg('Even je code ophalen…'));
     venster().classList.remove('hidden');
     if (!(window.PLKlant && PLKlant.isKlant && PLKlant.isKlant())) {
-      teken('<div class="pl-vriend-uitleg">Uitnodigen kan met een gratis klantaccount. Log uit en kies op het inlogscherm <b>Gratis account</b>.</div>');
+      teken(uitleg('Uitnodigen kan met een gratis klantaccount. Log uit en kies op het inlogscherm <b>Gratis account</b>.'));
       return Promise.resolve(null);
     }
-    if (typeof plFetch !== 'function') { teken('<div class="pl-vriend-uitleg">Geen verbinding met de server.</div>'); return Promise.resolve(null); }
+    if (typeof plFetch !== 'function') { teken(uitleg('Geen verbinding met de server.')); return Promise.resolve(null); }
     return vraagStand().then(function (d) {
       _d = d;
       if (d.beloning && d.beloning.beloond) beloond(d.beloning);
       teken(
-        '<div class="pl-vriend-uitleg">Jij krijgt <b>' + esc(d.voorJou) + ' AI-credits</b>, je vriend <b>' + esc(d.voorVriend) + ' extra</b> bovenop het welkomsttegoed. ' +
-          'Dat gaat vanzelf zodra je vriend een account maakt met jouw code en daarna voor het eerst een auto verbindt en in Mijn voertuigen zet.</div>' +
-        '<div class="pl-vriend-code" id="plVriendCode">' + esc(d.mijnCode) + '</div>' +
-        '<div class="pl-vriend-knoppen">' +
-          '<button class="mbtn p" id="plVriendDeel" onclick="PLVriend.deel()">📤 Delen</button>' +
-          '<button class="mbtn" id="plVriendKopie" onclick="PLVriend.kopieer()">Link kopiëren</button>' +
-        '</div>' +
-        '<div class="pl-vriend-stand" id="plVriendStand">' + esc(voortgang(d)) + '</div>');
+        '<div class="kl-code" id="plVriendCode">' + esc(d.mijnCode) + '</div>' +
+        '<button class="fc-k hoofd" id="plVriendDeel" onclick="PLVriend.deel()">' + ic('deel') + 'Delen</button>' +
+        '<button class="fc-k" id="plVriendKopie" onclick="PLVriend.kopieer()">Link kopiëren</button>' +
+        '<p class="kl-noot kl-stand" id="plVriendStand">' + esc(voortgang(d)) + '</p>' +
+        uitleg('Jij krijgt <b>' + esc(d.voorJou) + ' AI-credits</b>, je vriend <b>' + esc(d.voorVriend) + ' extra</b> bovenop het welkomsttegoed. ' +
+          'Dat gaat vanzelf zodra je vriend een account maakt met jouw code en daarna voor het eerst een auto verbindt en in Mijn voertuigen zet.'));
       return d;
     }).catch(function (e) {
-      teken('<div class="pl-vriend-uitleg">Je code kon niet worden opgehaald: ' + esc((e && e.message) || e) + '</div>');
+      teken(uitleg('Je code kon niet worden opgehaald: ' + esc((e && e.message) || e)));
       return null;
     });
   }
@@ -194,11 +195,11 @@
   function bewaardeCode() { return codeNorm(lees()); }
   function naRegistratie(u, ingevuld) {
     schrijf('');
-    if (u && u.gekoppeld) toast('🎁 Uitnodiging gekoppeld: je krijgt extra AI-credits zodra je je auto verbindt en in Mijn voertuigen zet', 6000);
+    if (u && u.gekoppeld) toast('Uitnodiging gekoppeld: je krijgt extra AI-credits zodra je je auto verbindt en in Mijn voertuigen zet', 6000);
     else if (ingevuld) toast('Die uitnodigingscode werd niet herkend. Je account is wel aangemaakt.', 6000);
   }
   function beloond(b) {
-    toast('🎁 ' + b.credits + ' AI-credits erbij: welkom via een uitnodiging', 6000);
+    toast(b.credits + ' AI-credits erbij: welkom via een uitnodiging', 6000);
     try { if (window.PLKlant && PLKlant.verversSaldo) PLKlant.verversSaldo(); }
     catch (e) { console.warn('PLVriend: saldo niet ververst', e); }
   }

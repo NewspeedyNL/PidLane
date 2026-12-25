@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 10: Mijn tokens en de accountvensters
+ ═════════════════════════════════════════════════════
+   • Mijn tokens: je saldo staat in de ring op de weg, oranje als het bijna op is en rood als het op is
+   • Wat kost deze analyse: de prijs in de ring, met in de rand waar die kosten in zitten
+   • Activatiecode, kopen, trakteren, resetten, verwijderen en Nodig een vriend uit volgen dezelfde stijl
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 9: aanmelden en wachtwoord vergeten
  ═════════════════════════════════════════════════════
    • Gratis account, het akkoord, wachtwoord vergeten, nieuw wachtwoord en e-mail bevestigen zijn hele schermen met de ring op de weg

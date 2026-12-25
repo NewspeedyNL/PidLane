@@ -9,12 +9,11 @@ let fouten = 0, n = 0;
 function eis(ok, wat) { n++; if (!ok) fouten++; console.log((ok ? '  ok    ' : '  FOUT  ') + wat); }
 
 // Een scherm dat om is komt hierbij, in dezelfde commit.
-const OM = ['pidlane-thuis.js', 'pidlane-foutcodes.js', 'pidlane-uds.js', 'pidlane-garage.js', 'pidlane-conditie.js', 'pidlane-tank.js', 'pidlane-rr.js', 'pidlane-start.js'];
+const OM = ['pidlane-thuis.js', 'pidlane-foutcodes.js', 'pidlane-uds.js', 'pidlane-garage.js', 'pidlane-conditie.js', 'pidlane-tank.js', 'pidlane-rr.js', 'pidlane-start.js', 'pidlane-klant.js', 'pidlane-vriend.js'];
 
 // Van een gemengd bestand alleen het stuk van het scherm dat om is.
 const DEEL = [['pidlane-archief.js', 'const PL_AANVRAAG=[', 'async function srShare('], ['pidlane-fuel.js', 'function openAIReportSheet(', "window._aiReplyModel='fast';"],
-  ['pidlane-bt.js', 'function showConnError(', '// ── PROTOCOLGEHEUGEN'], ['pidlane-bt.js', 'function toonKentekenStap(', 'async function kentekenBevestig('], ['pidlane-bt.js', 'function toonAdapterStil(', 'function adapterTochKiezen('], ['pidlane-bt.js', 'function renderNetworkCards(){', '// ── STAP 3: PID DISCOVERY'], ['pidlane-btflow.js', 'function btDiagDevice(', 'function clearBtLog('],
-  ['pidlane-klant.js', 'function _scherm(', 'function _veld('], ['pidlane-klant.js', 'function openRegistratie(', 'function _zetMelding('], ['pidlane-klant.js', 'function openOnboarding(', 'async function _bevestigOpnieuw(']];
+  ['pidlane-credits.js', '  // ── Preview-sheet ─', '  async function verzilver('], ['pidlane-bt.js', 'function showConnError(', '// ── PROTOCOLGEHEUGEN'], ['pidlane-bt.js', 'function toonKentekenStap(', 'async function kentekenBevestig('], ['pidlane-bt.js', 'function toonAdapterStil(', 'function adapterTochKiezen('], ['pidlane-bt.js', 'function renderNetworkCards(){', '// ── STAP 3: PID DISCOVERY'], ['pidlane-btflow.js', 'function btDiagDevice(', 'function clearBtLog(']];
 const knip = ([f, van, tot]) => { const t = lees(f), a = t.indexOf(van), z = t.indexOf(tot, a); return a >= 0 && z > a ? t.slice(a, z) : ''; };
 
 // '(#695)' in een logregel is een issuenummer, geen kleur.
@@ -64,7 +63,7 @@ const eenzijdig = Object.keys(dag).filter(k => losse('x:' + dag[k]).length && !(
 eis(eenzijdig.length === 0, 'elke dagkleur heeft een nachtkleur: ' + (eenzijdig.join(' ') || 'allemaal'));
 const gebruikt = new Set([...(rest + OM.map(lees).join('')).matchAll(/var\((--g-[\w-]+)(?!\w)\s*(,)?/g)].filter(m => !m[2]).map(m => m[1]));
 // --g-k zet .g-melding zelf, per ernst.
-const zoek = [...gebruikt].filter(k => !(k in alle) && !['--g-hor', '--g-w', '--g-k', '--g-kv'].includes(k));   // maten van de weg, per scherm gezet
+const zoek = [...gebruikt].filter(k => !(k in alle) && !['--g-hor', '--g-w', '--g-k', '--g-kv', '--g-taart', '--g-kl'].includes(k));   // maten van de weg, per scherm gezet
 eis(zoek.length === 0, 'elke gebruikte token bestaat: ' + (zoek.join(' ') || 'allemaal'));
 
 console.log('4. de rest van de app verandert niet mee');

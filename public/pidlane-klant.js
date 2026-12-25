@@ -203,30 +203,25 @@
     const o = _ov(id);
     o.className = 'ov g-vol kl-vol hidden';
     o.innerHTML = '<div class="fc-doos"><div class="fc-land laag g-weg" aria-hidden="true"></div>' +
-      '<div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div></div>' +
-      '<div class="cv-kop"><div class="fc-ring klein" aria-hidden="true">' + w.ring + '</div>' +
+      '<div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div>' +
+        (w.kruis ? '<button class="fc-x" id="' + w.kruis + '" aria-label="Sluiten">' + _ic('kruis') + '</button>' : '') + '</div>' +
+      '<div class="cv-kop"><div class="fc-ring klein ' + (w.stand || '') + '" aria-hidden="true">' + w.ring + '</div>' +
         '<div class="cv-t">' + _esc(w.titel) + '</div><div class="cv-sub">' + _esc(w.sub) + '</div></div>' +
       (w.binnen || '') +
-      '<div class="kl-meld" id="' + w.meld + '" role="status"></div>' + w.knoppen + '</div>';
+      '<div class="kl-meld" id="' + w.meld + '" role="status"></div>' + (w.knoppen || '') + '</div>';
     return o;
   }
   const _ic = (naam) => (typeof plIcoon === 'function' ? plIcoon(naam) : '');
+  /* Rustige regel: icoon, tekst, pijltje. `kop` = het begin van de knop of link. */
+  const _regel = (kop, ic, tekst, soort) => kop + ' class="fc-rij' + (soort ? ' ' + soort : '') + '"><span class="fc-s">' + _ic(ic) + '</span><span>' + tekst + '</span>' + _ic('verder');
   const _hoofdknop = (id, tekst) => '<button class="fc-k hoofd" id="' + id + '">' + tekst + '</button>';
   const _terugknop = (id) => '<button class="fc-k kl-terug" id="' + id + '">Terug</button>';
   // De naam staat in het veld boven de invoer: met grote letters mag hij afbreken, en hij blijft staan als je typt.
+  const _gevaarknoppen = (nee, ja, tekst) => '<div class="fc-knoppen"><button class="fc-k" id="' + nee + '">Annuleren</button>' +
+    '<button class="fc-k gevaar" id="' + ja + '">' + tekst + '</button></div>';
+  const _linkknop = (url, tekst) => '<a class="fc-k hoofd" href="' + _esc(url) + '" target="_blank" rel="noopener">' + tekst + '</a>';
   const _invoer = (id, type, naam, autoc) => '<label class="kl-veld"><span>' + _esc(naam) + '</span>' +
     '<input id="' + id + '" type="' + type + '" autocomplete="' + (autoc || 'off') + '"></label>';
-
-  function _veld(id, type, ph, autoc) {
-    return '<div class="lg-field" style="margin-bottom:10px">' +
-      '<input class="api-inp" id="' + id + '" type="' + type + '" placeholder="' + _esc(ph) + '" ' +
-      'autocomplete="' + (autoc || 'off') + '"></div>';
-  }
-
-  function _kop(titel, sub) {
-    return '<div class="mh"><div class="mttl">' + _esc(titel) + '</div>' +
-      '<div class="msub">' + _esc(sub) + '</div></div>';
-  }
 
   // ── Registratie ──────────────────────────────────────────────────────
   function openRegistratie() {
@@ -259,12 +254,8 @@
   }
 
   function _zetMelding(el, soort, tekst) {
-    // De schermen in de nieuwe stijl kleuren de melding én de ring vanuit de CSS.
+    // De kleur van de melding én van de ring komt uit de CSS.
     el.dataset.s = soort;
-    if (el.classList.contains('kl-meld')) { el.textContent = tekst; return; }
-    const kleur = soort === 'ok' ? 'var(--gn,#22c55e)' : soort === 'warn' ? 'var(--or,#f59e0b)' : 'var(--rd,#ef4444)';
-    el.style.color = kleur;
-    el.style.whiteSpace = 'pre-wrap';
     el.textContent = tekst;
   }
 
@@ -610,17 +601,14 @@
 
   // ── Scherm "Mijn tokens" ─────────────────────────────────────────────
   async function openMijnTokens() {
-    const o = _ov('klantTokenOv');
-    o.innerHTML =
-      '<div class="modal"><div class="modal-scroll">' +
-        _kop('Mijn tokens', 'Tegoed voor AI-analyses') +
-        '<div class="lg-form" id="mtBody">' +
-          '<div style="font-size:12px;color:var(--tx2)">Saldo ophalen\u2026</div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="mact"><button class="mbtn" id="mtSluit" style="width:100%">Sluiten</button></div></div>';
+    const o = _scherm('klantTokenOv', {
+      kruis: 'mtSluit', ring: _ic('munt'), titel: 'Mijn tokens', sub: 'Tegoed voor AI-analyses',
+      binnen: '<div id="mtBody"></div>', meld: 'mtMeld'
+    });
     o.querySelector('#mtSluit').onclick = () => _sluit('klantTokenOv');
     o.classList.remove('hidden');
+    const meld = o.querySelector('#mtMeld');
+    _zetMelding(meld, 'bezig', 'Saldo ophalen\u2026');
 
     const body = o.querySelector('#mtBody');
 
@@ -631,11 +619,12 @@
     // verborgen voor niet-klanten (pasMenuAan hieronder); dit blijft staan
     // voor het geval het scherm langs een andere weg wordt geopend.
     if (!isKlant()) {
+      _zetMelding(meld, '', '');
       body.innerHTML =
-        '<div style="font-size:12.5px;color:var(--tx2);line-height:1.65">' +
+        '<div class="fc-blok"><p>' +
           'Dit is een beheeraccount, geen klantaccount. Er hoort geen tegoed bij: ' +
           'analyses lopen op de sleutel van de beheerder.' +
-        '</div>';
+        '</p></div>';
       return;
     }
 
@@ -644,70 +633,61 @@
     if (k && window.PLCredits && PLCredits.zetServerSaldo) PLCredits.zetServerSaldo(k.saldo);
 
     const euro = (saldo * CFG.euroPerToken);
+    // De ring is het saldo: blauw, oranje als het bijna op is, rood als het op is.
+    const ring = o.querySelector('.fc-ring'), getal = _nl(saldo);
+    ring.classList.add(saldo <= 0 ? 'rood' : saldo <= 5 ? 'oranje' : 'vol');
+    ring.innerHTML = '<b' + (getal.length > 3 ? ' class="lang"' : getal.length > 2 ? ' class="mid"' : '') + '>' + getal + '</b><small>tokens</small>';
+    _zetMelding(meld, '', '');
     body.innerHTML =
-      '<div style="text-align:center;padding:14px 0 4px">' +
-        '<div style="font-size:40px;line-height:1">\u26A1</div>' +
-        '<div style="font-size:34px;font-weight:800;line-height:1.1;color:var(--bl,#6366f1)">' + _nl(saldo) + '</div>' +
-        '<div style="font-size:11.5px;color:var(--tx3,#7c8aa5);margin-top:3px">tokens beschikbaar' +
-          (saldo > 0 ? ' \u00b7 ongeveer \u20ac' + euro.toFixed(2).replace('.', ',') + ' waarde' : '') + '</div>' +
-      '</div>' +
-
-      (k ? '<div style="font-size:11.5px;color:var(--tx3,#7c8aa5);text-align:center;margin-bottom:14px">' +
-        _esc(k.email) + (k.totaal ? ' \u00b7 ooit bijgekocht: ' + _nl(k.totaal) : '') + '</div>' : '') +
+      '<p class="kl-saldo"><b>' + getal + ' tokens beschikbaar</b>' +
+          (saldo > 0 ? ' \u00b7 ongeveer \u20ac' + euro.toFixed(2).replace('.', ',') + ' waarde' : '') +
+        (k ? '<br>' + _esc(k.email) + (k.totaal ? ' \u00b7 ooit bijgekocht: ' + _nl(k.totaal) : '') : '') + '</p>' +
 
       (k && k.startTegoed !== true
-        ? '<div style="font-size:11.5px;color:var(--tx2);line-height:1.55;margin-bottom:14px">' +
-            'Bevestig je e-mailadres via de link in je mail, dan krijg je ' + CFG.startTokens + ' tokens.' +
-            '<button class="mbtn" id="mtBevestig" style="width:100%;margin-top:9px">Mail opnieuw sturen</button>' +
-            '<div id="mtBevMeld" style="min-height:18px;text-align:center;margin-top:6px"></div></div>'
+        ? '<div class="fc-blok"><p>' +
+            'Bevestig je e-mailadres via de link in je mail, dan krijg je ' + CFG.startTokens + ' tokens.</p>' +
+            '<button class="fc-k" id="mtBevestig">Mail opnieuw sturen</button>' +
+            '<div class="kl-meld" id="mtBevMeld" role="status"></div></div>'
         : '') +
 
       (saldo <= 5
-        ? '<div style="background:var(--ors,rgba(245,158,11,.12));border-left:3px solid var(--or,#f59e0b);' +
-          'padding:10px 12px;border-radius:8px;font-size:11.5px;color:var(--tx2);line-height:1.55;margin-bottom:14px">' +
+        ? '<div class="fc-melding ' + (saldo <= 0 ? 'rood' : 'oranje') + '">' + _ic('info') + '<span>' +
           (saldo <= 0 ? 'Je tegoed is op. ' : 'Je tegoed is bijna op. ') +
-          'Vul een activatiecode in om verder te kunnen.</div>'
+          'Vul een activatiecode in om verder te kunnen.</span></div>'
         : '') +
 
-      '<button class="mbtn p" id="mtCode" style="width:100%;margin-bottom:9px">Activatiecode invullen</button>' +
+      _hoofdknop('mtCode', 'Activatiecode invullen') +
 
+      '<div class="fc-rijen">' +
       (CFG.tikkieKopen
-        ? '<button class="mbtn" id="mtKoop" style="width:100%;margin-bottom:9px">' +
-            CFG.pakketTokens + ' tokens kopen \u2014 \u20ac' +
-            CFG.pakketPrijs.toFixed(2).replace('.', ',') + '</button>'
+        ? _regel('<button id="mtKoop"', 'munt', CFG.pakketTokens + ' tokens kopen \u2014 \u20ac' +
+            CFG.pakketPrijs.toFixed(2).replace('.', ',')) + '</button>'
         // GEEN koopknop in de app: dat is de stand van de eerste fase (#42).
         // Zolang `tikkie_kopen` leeg is in de Config-tabel gaat het aanvragen
         // per mail en verstuurt de beheerder de code met de hand. Die mail
         // draagt daarom het account waar de tokens op moeten — zonder dat
         // begint elke aanvraag met "en wie ben jij?" en duurt hij een dag
         // langer. Zie _aanvraagMail() hierboven voor wat erin staat.
-        : '<a class="mbtn" style="width:100%;display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:9px" ' +
-            'href="' + _esc(_aanvraagMail(k)) + '">Tokens aanvragen</a>' +
-          '<div style="font-size:11px;color:var(--tx3,#7c8aa5);line-height:1.55;margin-bottom:9px">' +
+        : _regel('<a href="' + _esc(_aanvraagMail(k)) + '"', 'mail', 'Tokens aanvragen<small>' +
             'Codes worden met de hand verstuurd, meestal binnen een dag. ' +
-            'Je mailprogramma opent met je account er al in.</div>') +
+            'Je mailprogramma opent met je account er al in.</small>') + '</a>') +
 
-      (CFG.tikkieDonatie
-        ? '<button class="mbtn" id="mtDonatie" style="width:100%;font-weight:400">' +
-            '\u2615 Ontwikkelaar trakteren</button>'
-        : '') +
+      (CFG.tikkieDonatie ? _regel('<button id="mtDonatie"', 'koffie', 'Ontwikkelaar trakteren') + '</button>' : '') +
+      '</div>' +
 
-      '<div style="font-size:11px;color:var(--tx3,#7c8aa5);line-height:1.6;margin-top:14px;' +
-        'padding-top:12px;border-top:1px solid var(--bd,#26304a)">' +
+      '<p class="kl-noot">' +
         'Een analyse kost meestal 5 tot 10 tokens, afhankelijk van hoeveel meetdata je ' +
         'meestuurt. Vóór elke analyse zie je precies wat het kost en waarom.' +
-      '</div>' +
+      '</p>' +
 
       // Account verwijderen (#41). Hij hoort hier omdat privacy.html al naar
       // "Mijn account" wees voor precies dit, en dat was tot 29-08-2026 een
       // belofte zonder knop. Bewust onderaan en zonder nadruk: dit is niets
       // wat je per ongeluk aanraakt, maar het moet wel vindbaar zijn — Google
       // eist een verwijderoptie in de app zelf.
-      '<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--bd,#26304a)">' +
-        '<button class="mbtn" id="mtReset" style="width:100%;font-weight:400;margin-bottom:8px">' +
-          'Account resetten</button>' +
-        '<button class="mbtn" id="mtWeg" style="width:100%;font-weight:400;color:var(--rd,#ef4444)">' +
-          'Account verwijderen</button>' +
+      '<div class="fc-rijen">' +
+        _regel('<button id="mtReset"', 'ververs', 'Account resetten') + '</button>' +
+        _regel('<button id="mtWeg"', 'bak', 'Account verwijderen', 'rood') + '</button>' +
       '</div>';
 
     const cb = body.querySelector('#mtCode');
@@ -734,30 +714,15 @@
   // tegoed, akkoord, uitnodigcode, adapter en weergave blijven. Tijdens een
   // verbinding niet: dan schrijft de meetlus de auto meteen weer terug.
   function openResetAccount() {
-    const o = _ov('klantResetOv');
-    o.innerHTML =
-      '<div class="modal"><div class="modal-scroll">' +
-        _kop('Account resetten', 'Alles van je auto\'s gaat weg, je account blijft') +
-        '<div class="lg-form">' +
-          '<div style="background:var(--rds,rgba(239,68,68,.12));border-left:3px solid var(--rd,#ef4444);' +
-            'padding:11px 13px;border-radius:8px;font-size:12px;color:var(--tx2,#9aa6bd);line-height:1.6">' +
-            'Weg gaan: je voertuigen, rapporten, ritten, tankbeurten, open punten, voorkeuren, ' +
+    const o = _scherm('klantResetOv', {
+      ring: _ic('ververs'), stand: 'rood', titel: 'Account resetten', sub: 'Alles van je auto\'s gaat weg, je account blijft',
+      binnen: '<div class="fc-blok"><p><b>Weg gaan:</b> je voertuigen, rapporten, ritten, tankbeurten, open punten, voorkeuren, ' +
             'meekijk- en expertkoppelingen, en op dit toestel de sensoren, profielen en geschiedenis ' +
-            'van eerdere auto\'s. Dit kun je niet terugdraaien.' +
-          '</div>' +
-          '<div style="font-size:11.5px;color:var(--tx3,#7c8aa5);line-height:1.6;margin:12px 0 4px">' +
-            'Je login, tegoed, adapter en weergave blijven. De app start daarna opnieuw.' +
-          '</div>' +
-          '<label style="display:block;font-size:11.5px;color:var(--tx2,#9aa6bd);margin:12px 0 5px">' +
-            'Vul je wachtwoord in om te bevestigen</label>' +
-          '<input type="password" id="rsPass" autocomplete="current-password" class="lg-in" placeholder="Wachtwoord">' +
-          '<div id="rsErr" style="min-height:16px;font-size:11.5px;margin-top:8px"></div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="mact">' +
-        '<button class="mbtn" id="rsNee" style="flex:1">Annuleren</button>' +
-        '<button class="mbtn" id="rsJa" style="flex:1;color:var(--rd,#ef4444)">Resetten</button>' +
-      '</div></div>';
+            'van eerdere auto\'s. Dit kun je niet terugdraaien.</p>' +
+          '<p>Je login, tegoed, adapter en weergave blijven. De app start daarna opnieuw.</p>' +
+          _invoer('rsPass', 'password', 'Vul je wachtwoord in om te bevestigen', 'current-password') + '</div>',
+      meld: 'rsErr', knoppen: _gevaarknoppen('rsNee', 'rsJa', 'Resetten')
+    });
     o.classList.remove('hidden');
     const err = o.querySelector('#rsErr');
     o.querySelector('#rsNee').onclick = () => _sluit('klantResetOv');
@@ -769,7 +734,7 @@
       if (verbonden) return _zetMelding(err, 'err', 'Verbreek eerst de verbinding met de auto.');
       if (!window.PLSchoon || typeof PLSchoon.naReset !== 'function') return _zetMelding(err, 'err', 'De app is niet volledig geladen — herstart hem en probeer opnieuw.');
       o.querySelector('#rsJa').disabled = true;
-      _zetMelding(err, 'ok', 'Bezig…');
+      _zetMelding(err, 'bezig', 'Bezig…');
       try {
         const r = await _post('/klant/reset', { pass: pass }, true);
         if (!r.ok) {
@@ -799,35 +764,19 @@
   // Dat staat er dus letterlijk bij. "Direct en voorgoed verwijderd" zou korter
   // zijn en niet waar.
   function openVerwijderAccount(k) {
-    const o = _ov('klantWegOv');
     const saldo = (k && Number(k.saldo)) || 0;
-    o.innerHTML =
-      '<div class="modal"><div class="modal-scroll">' +
-        _kop('Account verwijderen', 'Dit kun je niet zelf terugdraaien') +
-        '<div class="lg-form">' +
-          '<div style="background:var(--rds,rgba(239,68,68,.12));border-left:3px solid var(--rd,#ef4444);' +
-            'padding:11px 13px;border-radius:8px;font-size:12px;color:var(--tx2,#9aa6bd);line-height:1.6">' +
-            'Je kunt hierna niet meer inloggen en je opgeslagen rapporten zijn niet meer op te vragen.' +
+    const o = _scherm('klantWegOv', {
+      ring: _ic('bak'), stand: 'rood', titel: 'Account verwijderen', sub: 'Dit kun je niet zelf terugdraaien',
+      binnen: '<div class="fc-blok"><p>Je kunt hierna niet meer inloggen en je opgeslagen rapporten zijn niet meer op te vragen.' +
             (saldo > 0
-              ? ' Je hebt nog <b style="color:var(--tx,#eef2fa)">' + _nl(saldo) + ' tokens</b> — ' +
+              ? ' Je hebt nog <b>' + _nl(saldo) + ' tokens</b> — ' +
                 'die vervallen en worden niet terugbetaald.'
-              : '') +
-          '</div>' +
-          '<div style="font-size:11.5px;color:var(--tx3,#7c8aa5);line-height:1.6;margin:12px 0 4px">' +
-            'Je gegevens worden binnen 30 dagen definitief gewist. In die periode kun je ze nog ' +
-            'terug laten zetten via ' + _esc(CFG.supportMail) + '; daarna is dat niet meer mogelijk.' +
-          '</div>' +
-          '<label style="display:block;font-size:11.5px;color:var(--tx2,#9aa6bd);margin:12px 0 5px">' +
-            'Vul je wachtwoord in om te bevestigen</label>' +
-          '<input type="password" id="wgPass" autocomplete="current-password" class="lg-in" ' +
-            'placeholder="Wachtwoord">' +
-          '<div id="wgErr" style="min-height:16px;font-size:11.5px;margin-top:8px"></div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="mact">' +
-        '<button class="mbtn" id="wgNee" style="flex:1">Annuleren</button>' +
-        '<button class="mbtn" id="wgJa" style="flex:1;color:var(--rd,#ef4444)">Verwijderen</button>' +
-      '</div></div>';
+              : '') + '</p>' +
+          '<p>Je gegevens worden binnen 30 dagen definitief gewist. In die periode kun je ze nog ' +
+            'terug laten zetten via ' + _esc(CFG.supportMail) + '; daarna is dat niet meer mogelijk.</p>' +
+          _invoer('wgPass', 'password', 'Vul je wachtwoord in om te bevestigen', 'current-password') + '</div>',
+      meld: 'wgErr', knoppen: _gevaarknoppen('wgNee', 'wgJa', 'Verwijderen')
+    });
     o.classList.remove('hidden');
 
     const err = o.querySelector('#wgErr');
@@ -837,7 +786,7 @@
       const pass = o.querySelector('#wgPass').value || '';
       if (!pass) return _zetMelding(err, 'err', 'Vul je wachtwoord in.');
       o.querySelector('#wgJa').disabled = true;
-      _zetMelding(err, 'ok', 'Bezig…');
+      _zetMelding(err, 'bezig', 'Bezig…');
       try {
         const r = await _post('/klant/verwijder', { pass: pass }, true);
         if (!r.ok) {
@@ -865,55 +814,32 @@
   // ziet dat in je Tikkie-app en stuurt een code. Eerlijk zo opgeschreven,
   // zodat niemand op een automatische levering zit te wachten.
   function openKoop(k) {
-    const o = _ov('klantKoopOv');
     const mail = (k && k.email) || '';
-    o.innerHTML =
-      '<div class="modal"><div class="modal-scroll">' +
-        _kop(CFG.pakketTokens + ' tokens', '\u20ac' + CFG.pakketPrijs.toFixed(2).replace('.', ',') +
-          ' \u2014 ongeveer ' + Math.floor(CFG.pakketTokens / 4) + ' analyses') +
-        '<div class="lg-form">' +
-          '<ol style="font-size:12.5px;color:var(--tx2,#9aa6bd);line-height:1.75;padding-left:20px;margin:4px 0 14px">' +
-            '<li>Betaal met Tikkie</li>' +
-            '<li>Zet <b style="color:var(--tx,#eef2fa)">' + _esc(mail || 'je e-mailadres') +
-              '</b> in de omschrijving</li>' +
-            '<li>Je activatiecode komt per mail</li>' +
-          '</ol>' +
-          '<div style="background:var(--sur2,#1b2333);border-left:3px solid var(--bl,#4d82ff);' +
-            'padding:10px 12px;border-radius:8px;font-size:11.5px;color:var(--tx2,#9aa6bd);line-height:1.55">' +
-            'Codes worden met de hand verstuurd, meestal binnen een dag. ' +
-            'Duurt het langer? Mail ' + CFG.supportMail + '.' +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="mact">' +
-        '<button class="mbtn" id="kpTerug">Terug</button>' +
-        '<a class="mbtn p" href="' + _esc(CFG.tikkieKopen) + '" target="_blank" rel="noopener" ' +
-          'style="text-align:center;text-decoration:none;box-sizing:border-box">Betalen met Tikkie</a>' +
-      '</div></div>';
+    const o = _scherm('klantKoopOv', {
+      ring: '<b' + (CFG.pakketTokens > 999 ? ' class="lang"' : CFG.pakketTokens > 99 ? ' class="mid"' : '') + '>' + _nl(CFG.pakketTokens) + '</b><small>tokens</small>',
+      titel: CFG.pakketTokens + ' tokens', sub: '\u20ac' + CFG.pakketPrijs.toFixed(2).replace('.', ',') +
+          ' \u2014 ongeveer ' + Math.floor(CFG.pakketTokens / 4) + ' analyses',
+      binnen: '<ol class="fc-blok pls-stappen">' +
+          ['Betaal met Tikkie', 'Zet <b>' + _esc(mail || 'je e-mailadres') + '</b> in de omschrijving', 'Je activatiecode komt per mail']
+            .map((t, n) => '<li><span class="pls-nr">' + (n + 1) + '</span><span>' + t + '</span></li>').join('') + '</ol>' +
+          '<p class="kl-noot">Codes worden met de hand verstuurd, meestal binnen een dag. ' +
+            'Duurt het langer? Mail ' + CFG.supportMail + '.</p>',
+      meld: 'kpMeld', knoppen: _linkknop(CFG.tikkieKopen, 'Betalen met Tikkie') + _terugknop('kpTerug')
+    });
     o.querySelector('#kpTerug').onclick = () => _sluit('klantKoopOv');
     o.classList.remove('hidden');
   }
 
   // ── Donatie ──────────────────────────────────────────────────────────
   function openDonatie() {
-    const o = _ov('klantDonOv');
-    o.innerHTML =
-      '<div class="modal"><div class="modal-scroll">' +
-        _kop('\u2615 Bedankt', 'PidLane wordt in de avonduren gebouwd') +
-        '<div class="lg-form">' +
-          '<div style="font-size:12.5px;color:var(--tx2,#9aa6bd);line-height:1.7">' +
-            'PidLane is een eenmansproject. Heb je er iets aan gehad en wil je ' +
+    const o = _scherm('klantDonOv', {
+      ring: _ic('koffie'), titel: 'Bedankt', sub: 'PidLane wordt in de avonduren gebouwd',
+      binnen: '<div class="fc-blok"><p>PidLane is een eenmansproject. Heb je er iets aan gehad en wil je ' +
             'iets terugdoen, dan is een bijdrage welkom \u2014 maar het hoeft ' +
             'echt niet. Je krijgt er ook geen tokens voor; gebruik daarvoor de ' +
-            'gewone koopknop.' +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="mact">' +
-        '<button class="mbtn" id="dnTerug">Terug</button>' +
-        '<a class="mbtn p" href="' + _esc(CFG.tikkieDonatie) + '" target="_blank" rel="noopener" ' +
-          'style="text-align:center;text-decoration:none;box-sizing:border-box">Bijdragen</a>' +
-      '</div></div>';
+            'gewone koopknop.</p></div>',
+      meld: 'dnMeld', knoppen: _linkknop(CFG.tikkieDonatie, 'Bijdragen') + _terugknop('dnTerug')
+    });
     o.querySelector('#dnTerug').onclick = () => _sluit('klantDonOv');
     o.classList.remove('hidden');
   }

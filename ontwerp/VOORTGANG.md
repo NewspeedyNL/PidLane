@@ -23,8 +23,9 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Rapporten, tekstrapport en AI-rapport (`pidlane-archief.js`, `pidlane-fuel.js`) | om, wacht op akkoord; de vraag vooraf (`#srCtxAsk`) nog oud |
 | Mijn voertuigen met conditie, tankbeurten en RR (`pidlane-garage.js`, `-conditie.js`, `-tank.js`, `-rr.js`) | om, goedgekeurd |
 | Verbindscherm (`#connOv`, `pidlane-start.js`, stukken van `-bt.js` en `-btflow.js`) | om, goedgekeurd; de verbindstrook (`.pl-strook`) nog oud |
-| Aanmelden, akkoord, wachtwoord vergeten/nieuw, e-mail bevestigen (`_scherm()` in `pidlane-klant.js`) | om, wacht op akkoord |
-| Mijn tokens, kopen, donatie, account resetten/verwijderen (zelfde bestand), overige vensters | nog niet; gebruik `_scherm()` |
+| Aanmelden, akkoord, wachtwoord vergeten/nieuw, e-mail bevestigen (`_scherm()` in `pidlane-klant.js`) | om, goedgekeurd |
+| Mijn tokens, kopen, trakteren, resetten, verwijderen, kosten (`pidlane-credits.js`), vriend (`pidlane-vriend.js`) | om |
+| Overige vensters | nog niet |
 | Grafiek | nog niet, als laatste |
 | Overzicht, Slim, Visueel, Hyperlane, sensorpaneel, weergaverij, pip, rijmodus | **gaat niet mee** |
 

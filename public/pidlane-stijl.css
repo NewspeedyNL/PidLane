@@ -47,6 +47,7 @@ html.dark {
   /* op een beeld: dag en nacht gelijk, want de foto eronder is dat ook */
   --g-beeldink:#fff; --g-beeldink2:#d5deec; --g-beeldschim:0 1px 8px rgba(0,0,0,.6);
   --g-beeldgoed:#5fdc9b; --g-beeldlet:#ffc05c; --g-beeldfout:#ff8f87; --g-beeldstil:rgba(8,12,20,.62);
+  --g-d1:#9b7bff; --g-d2:#38b6f1; --g-d3:#2dc7b4; --g-d4:#dcc48a; --g-d5:#4b8dff; --g-d6:#ff7ac6; --g-d7:#cdbbff; --g-d8:#8fa0b8;   /* verdeling: bewust geen goed-, let-op- of foutkleur */
   --g-plaat:#f5c518; --g-opplaat:#111; --g-plaatrand:#1d4ed8;
   --g-top:#0a1631; --g-menu:#0f1f40; --g-nacht:#0a0e16; --g-band:radial-gradient(closest-side,rgba(0,0,0,.95),rgba(0,0,0,.72) 50%,transparent);
   --g-beeldboven:rgba(8,13,28,.5); --g-beeldonder:rgba(8,13,28,.6); --g-streep:rgba(255,255,255,.5);
@@ -483,7 +484,7 @@ html.dark #plGarOv { color-scheme:dark; }   /* de kalender in een datumveld is a
    gelukt is (of als beide verplichte vinkjes aan staan) en oranje of rood bij een
    melding. Hij leest dat uit .kl-meld, dus de code hoeft hem niet te zetten. */
 html.dark .kl-vol { color-scheme:dark; }
-.kl-vol .fc-kop { min-height:var(--g-raak); } .kl-vol .fc-ring { --g-k:var(--g-schijfink); --g-kv:var(--g-schijfv); color:var(--g-beeldink); }
+.kl-vol .fc-kop { min-height:var(--g-raak); } .kl-vol .fc-ring { --g-k:var(--g-schijfink); --g-kv:var(--g-schijfv); }
 .kl-vol .fc-ring b { font-size:44px; font-weight:700; line-height:1; } .kl-vol .fc-ring small { color:inherit; font-size:var(--g-t2); font-weight:600; line-height:1; } .kl-vol .fc-ring:has(b) { align-content:center; }
 .kl-vol .fc-blok { display:flex; flex-direction:column; gap:10px; padding-block:14px; } .kl-vol .fc-blok p { margin:0 0 var(--g-a1); color:var(--g-ink2); font-size:var(--g-t2); line-height:1.5; } .kl-vol .fc-blok p b { color:var(--g-ink); } .kl-vol .fc-blok > small { margin:0 var(--g-a1) var(--g-a1); }
 .kl-vol .kl-veld { display:block; padding:9px 16px 0; border:1px solid var(--g-lijn); border-radius:var(--g-h2); background:var(--g-veld); color:var(--g-ink2); font-size:var(--g-t1); font-weight:600; line-height:1.25; cursor:text; }
@@ -493,10 +494,17 @@ html.dark .kl-vol { color-scheme:dark; }
 .kl-vol .fc-vink span { min-width:0; } .kl-vol .fc-vink i { color:var(--g-ink2); font-style:normal; font-weight:400; }
 .kl-vol .kl-meld { margin:0 var(--g-a1) var(--g-a3); font-size:var(--g-t3); font-weight:600; line-height:1.4; text-align:center; white-space:pre-wrap; overflow-wrap:anywhere; } .kl-vol .kl-meld:empty { display:none; }
 .kl-vol .kl-meld[data-s="ok"] { color:var(--g-goed); } .kl-vol .kl-meld[data-s="warn"] { color:var(--g-let); } .kl-vol .kl-meld[data-s="err"] { color:var(--g-fout); }
-.kl-vol .fc-k { width:100%; }
-.kl-vol:has(.kl-meld[data-s="ok"]) .fc-ring, .kl-vol:has(#onbSurvey:checked):has(#onbAnon:checked):not(:has([data-s="err"], [data-s="bezig"])) .fc-ring { --g-k:var(--g-beeldgoed); --g-kv:var(--g-goedv); }
-.kl-vol:has(.kl-meld[data-s="warn"]) .fc-ring { --g-k:var(--g-beeldlet); --g-kv:var(--g-letv); } .kl-vol:has(.kl-meld[data-s="err"]) .fc-ring { --g-k:var(--g-beeldfout); --g-kv:var(--g-foutv); }
-.kl-vol:has(.kl-meld[data-s="bezig"]) .fc-ring { --g-k:var(--g-schijfink); --g-kv:var(--g-schijfv); } .kl-vol:has(.kl-meld[data-s="bezig"]) .fc-ring::after { border-color:var(--g-streep) transparent transparent; animation:plFcDraai 1.6s linear infinite; }
+.kl-vol .fc-k { box-sizing:border-box; width:100%; text-decoration:none; } .kl-vol .fc-knoppen .fc-k { width:auto; } .kl-vol .fc-k.hoofd + .fc-rijen { margin-top:var(--g-a1); }
+.kl-vol .fc-rij { text-decoration:none; } .kl-vol .fc-rij.rood { color:var(--g-fout); } .kl-vol .fc-rij.rood .fc-s { background:var(--g-foutv); } .kl-vol .fc-rij small { font-weight:500; }
+.kl-vol .kl-saldo, .kl-vol .kl-noot { margin:0 var(--g-a1) var(--g-a4); color:var(--g-ink2); font-size:var(--g-t2); line-height:1.5; text-align:center; overflow-wrap:anywhere; } .kl-vol .kl-saldo b { color:var(--g-ink); } .kl-vol .kl-noot { text-align:left; }
+.kl-vol .kl-code { margin:0 0 var(--g-a3); padding:14px var(--g-a2); border-radius:var(--g-h3); background:var(--g-glas); font-size:var(--g-t6); font-weight:700; line-height:1.2; letter-spacing:.14em; text-align:center; overflow-wrap:anywhere; user-select:all; } .kl-vol .kl-stand { margin-top:var(--g-a3); text-align:center; }
+.kl-vol .fc-ring.kl-taart { color:var(--g-beeldink); } .kl-vol .fc-ring.kl-taart::before { inset:-3px; background:var(--g-taart); } .kl-vol .fc-ring.kl-taart::after { border-width:1px; border-color:var(--g-streep); } .kl-vol .fc-ring.kl-taart.rood { color:var(--g-beeldfout); } .kl-vol .kl-tekort { color:var(--g-beeldfout); }
+.kl-vol .kl-posten { gap:0; padding-block:var(--g-a1); } .kl-vol .kl-post { display:grid; grid-template-columns:10px 24px minmax(0,1fr); gap:2px 10px; align-items:center; padding:10px 0; font-size:var(--g-t3); font-weight:600; line-height:1.3; } .kl-vol .kl-post + .kl-post { border-top:1px solid var(--g-rand); } .kl-vol .kl-post i { width:10px; height:10px; border-radius:50%; background:var(--g-kl); } .kl-vol .kl-post small { grid-column:3; margin:0; font-weight:500; } .kl-vol .kl-post .g-ic { color:var(--g-ink2); }
+.kl-vol .fc-vink.kl-stil { margin:var(--g-a2) var(--g-a1) 0; padding:var(--g-a2) 0; font-size:var(--g-t2); } .kl-vol .fc-bh { margin:0; } .kl-vol .fc-bh .g-ic { color:var(--g-k); } .kl-vol .kl-hoofdletters { text-transform:uppercase; } .kl-vol .kl-noot a { color:var(--g-schijfink); font-weight:600; } .kl-vol .kl-veld b { color:var(--g-ink); }
+.kl-vol .fc-ring.vol { color:var(--g-beeldink); } .kl-vol .fc-ring .mid { font-size:34px; } .kl-vol .fc-ring .lang { font-size:22px; } .kl-vol .fc-blok > .fc-k { flex:none; } .kl-vol .fc-ring.oranje { --g-k:var(--g-beeldlet); --g-kv:var(--g-letv); } .kl-vol .fc-ring.rood { --g-k:var(--g-beeldfout); --g-kv:var(--g-foutv); }
+.kl-vol:has(> .fc-doos > .kl-meld[data-s="ok"]) .fc-ring, .kl-vol:has(#onbSurvey:checked):has(#onbAnon:checked):not(:has(> .fc-doos > .kl-meld:is([data-s="err"], [data-s="bezig"]))) .fc-ring { --g-k:var(--g-beeldgoed); --g-kv:var(--g-goedv); }
+.kl-vol:has(> .fc-doos > .kl-meld[data-s="warn"]) .fc-ring { --g-k:var(--g-beeldlet); --g-kv:var(--g-letv); } .kl-vol:has(> .fc-doos > .kl-meld[data-s="err"]) .fc-ring { --g-k:var(--g-beeldfout); --g-kv:var(--g-foutv); }
+.kl-vol:has(> .fc-doos > .kl-meld[data-s="bezig"]) .fc-ring { --g-k:var(--g-schijfink); --g-kv:var(--g-schijfv); } .kl-vol:has(> .fc-doos > .kl-meld[data-s="bezig"]) .fc-ring::after { border-color:var(--g-streep) transparent transparent; animation:plFcDraai 1.6s linear infinite; }
 @media (prefers-reduced-motion:reduce) { .kl-vol .fc-ring::after { animation:none!important; } }
 
 /* ══ VERBINDSCHERM (#connOv in index.html; pidlane-start.js, -bt.js, -btflow.js) ══
