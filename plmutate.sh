@@ -2640,6 +2640,7 @@ MUTATIES=(
 # De beeldtaal (22-10-2026): een knoplabel in een stappenkaart veroudert net zo
 # stil als een in de tekst, en de weergave kan het beeld laten vallen.
 "public/pidlane-help-inhoud.js@@<b>● Start opname</b>' }@@<b>● Begin opname</b>' }@@test-help.js@@een knoplabel in een stappenkaart is verouderd en de test leest alleen de tekst"
+"public/pidlane-help-inhoud.js@@icoon: 'motor'@@icoon: 'verkeerslicht'@@test-help.js@@een onderwerp in de handleiding krijgt een leeg rondje in plaats van een icoon"
 "public/pidlane-help.js@@(beeld ? '<details class=\"plh-meer\">@@(false ? '<details class=\"plh-meer\">@@test-help.js@@de lange tekst staat weer open onder de stappen in plaats van onder Meer uitleg"
 "public/pidlane-help.js@@    return svg ? svg.outerHTML : '';@@    return '';@@test-help.js@@het balkschema tekent zonder de echte iconen van de onderbalk"
 # ── berekende PIDs uit bronnen van één moment (#337, 01-10-2026) ──

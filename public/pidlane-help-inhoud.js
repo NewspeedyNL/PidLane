@@ -41,8 +41,8 @@ var PL_HULP = {
 
     /* ─────────────── BEGINNEN ─────────────── */
     { id: 'wat', groep: 'start', titel: 'Wat doet PidLane?',
-      icoon: '🚗', kort: 'Je auto uitlezen met een OBD2-adapter, of zonder adapter een kenteken, foutcode of lampje opzoeken.',
-      schema: { soort: 'stroom', delen: [{ i: '🚗', t: 'Auto' }, { i: '🔌', t: 'OBD2-adapter' }, { i: '📶', t: 'Bluetooth' }, { i: '📱', t: 'PidLane' }] },
+      icoon: 'auto', kort: 'Je auto uitlezen met een OBD2-adapter, of zonder adapter een kenteken, foutcode of lampje opzoeken.',
+      schema: { soort: 'stroom', delen: [{ i: 'auto', t: 'Auto' }, { i: 'stekker', t: 'OBD2-adapter' }, { i: 'zender', t: 'Bluetooth' }, { i: 'tablet', t: 'PidLane' }] },
       tip: 'Nog geen adapter? Probeer alles met de demo. In de demo wordt niets bewaard.',
       tekst:
         '<p>PidLane leest je auto uit via een OBD2-adapter in de diagnosepoort: foutcodes, keuringsstatus en live metingen. ' +
@@ -52,7 +52,7 @@ var PL_HULP = {
       zie: ['verbinden', 'zonder'] },
 
     { id: 'navigatie', groep: 'start', titel: 'De onderbalk',
-      icoon: '🧭', kort: 'Vier tabs onderin brengen je overal.',
+      icoon: 'kompas', kort: 'Vier tabs onderin brengen je overal.',
       schema: { soort: 'balk', delen: [
         { tab: 'auto', t: 'Home', u: 'het startscherm met Check mijn auto' },
         { tab: 'live', t: 'Live', u: 'de metingen van nu' },
@@ -69,12 +69,12 @@ var PL_HULP = {
       zie: ['startscherm', 'meer'] },
 
     { id: 'startscherm', groep: 'start', titel: 'Het startscherm',
-      icoon: '🏠', kort: 'Je auto met één hoofdknop, daaronder wat er nu speelt en Snel naar. Zelf in te delen.',
+      icoon: 'home', kort: 'Je auto met één hoofdknop, daaronder wat er nu speelt en Snel naar. Zelf in te delen.',
       schema: { soort: 'tegels', delen: [
-        { i: '🔧', t: 'Er is iets mis', u: 'Klacht, lampje of geluid' },
-        { i: '🚗', t: 'Kopen of verkopen', u: 'Staat, historie en waarde' },
-        { i: '🛣️', t: 'Rit starten', u: 'Ritmonitor, zuinig, caravan' },
-        { i: '📅', t: 'Voorbereiden', u: 'Winter, lange rit, onderhoud' }] },
+        { i: 'sleutel', t: 'Er is iets mis', u: 'Klacht, lampje of geluid' },
+        { i: 'auto', t: 'Kopen of verkopen', u: 'Staat, historie en waarde' },
+        { i: 'route', t: 'Rit starten', u: 'Ritmonitor, zuinig, caravan' },
+        { i: 'kalender', t: 'Voorbereiden', u: 'Winter, lange rit, onderhoud' }] },
       tip: 'Via <b>Meer → Startscherm aanpassen</b> zet je blokken aan of uit, kies je je eigen Snel naar en de volgorde.',
       tekst:
         '<p>Bovenaan staat <b>je auto</b>: de naam, of de adapter verbonden is, en drie waarden. Zonder verbinding zijn dat open punten, de APK en wanneer de auto voor het laatst is uitgelezen; verbonden de foutcodes, de spanning en het koelwater van nu. Een streep betekent dat die waarde er (nog) niet is.</p>' +
@@ -94,13 +94,13 @@ var PL_HULP = {
       zie: ['check', 'zonder'] },
 
     { id: 'zonder', groep: 'start', titel: 'Zonder adapter',
-      icoon: '🔎', kort: 'Kenteken, lampjes en foutcodes opzoeken werkt ook zonder adapter.',
+      icoon: 'loep', kort: 'Kenteken, lampjes en foutcodes opzoeken werkt ook zonder adapter.',
       schema: { soort: 'tegels', delen: [
-        { i: '🪪', t: 'Kenteken-check', u: 'APK, verzekering, NAP, terugroepacties' },
-        { i: '🤔', t: 'Er is iets mis', u: 'wat het waarschijnlijk is' },
-        { i: '💡', t: 'Lampje brandt?', u: 'mag je doorrijden?' },
-        { i: '🔢', t: 'Foutcode opzoeken', u: 'bijvoorbeeld P0301' },
-        { i: '🎮', t: 'Simuleer verbinding', u: 'proberen, niets bewaard' }] },
+        { i: 'kaartje', t: 'Kenteken-check', u: 'APK, verzekering, NAP, terugroepacties' },
+        { i: 'loep', t: 'Er is iets mis', u: 'wat het waarschijnlijk is' },
+        { i: 'lampje', t: 'Lampje brandt?', u: 'mag je doorrijden?' },
+        { i: 'boek', t: 'Foutcode opzoeken', u: 'bijvoorbeeld P0301' },
+        { i: 'start', t: 'Simuleer verbinding', u: 'proberen, niets bewaard' }] },
       tekst:
         '<p>Zonder adapter staan onder <b>Verbind adapter</b> op het startscherm Kenteken-check, Foutcode opzoeken en Probeer demo; Er is iets mis en Lampje brandt? kies je onder Snel naar. In het venster Zonder adapter staat alles bij elkaar:</p>' +
         '<ul>' +
@@ -119,7 +119,7 @@ var PL_HULP = {
       zie: ['wat', 'verbinden'] },
 
     { id: 'winter', groep: 'start', titel: 'De winterkaart',
-      icoon: '❄️', kort: 'Van oktober tot en met maart: het weer voor je plaats en hoogstens één advies.',
+      icoon: 'sneeuw', kort: 'Van oktober tot en met maart: het weer voor je plaats en hoogstens één advies.',
       tekst:
         '<p>Van oktober tot en met maart staat op het startscherm onder <b>Voor jou nu</b> een kaart voor de winter. De eerste keer vraagt hij je <b>profiel aan te passen voor de winterperiode</b>. Met <b>Later</b> komt die vraag dit seizoen niet meer terug.</p>' +
         '<p>Daarna zie je het weer van vandaag, morgen en overmorgen voor je plaats, en hoogstens één advies. Onder het weer staat hoe laat de verwachting is opgehaald; met <b>↻ Verversen</b> haal je hem meteen opnieuw. Met ✕ tik je een advies weg; een advies over het weer komt na een week terug als het dan nog geldt.</p>' +
@@ -134,13 +134,13 @@ var PL_HULP = {
       zie: ['startscherm', 'privacy'] },
 
     { id: 'verbinden', groep: 'start', titel: 'Verbinden met de auto',
-      icoon: '🔌', kort: 'Adapter erin, contact aan, Bluetooth aan. PidLane doet de rest.',
+      icoon: 'stekker', kort: 'Adapter erin, contact aan, Bluetooth aan. PidLane doet de rest.',
       stappen: [
-        { i: '🔌', t: 'Steek de adapter in de OBD-poort', u: 'meestal onder het dashboard, aan de bestuurderskant' },
-        { i: '🔑', t: 'Zet het contact aan' },
-        { i: '📶', t: 'Zet Bluetooth aan op je telefoon' },
-        { i: '⚡', t: 'Tik op <b>Plug in. Let\'s go.</b>' },
-        { i: '⏱️', t: 'PidLane zoekt de adapter en de auto', u: 'daarna zie je de sensoren van jouw auto' }],
+        { i: 'stekker', t: 'Steek de adapter in de OBD-poort', u: 'meestal onder het dashboard, aan de bestuurderskant' },
+        { i: 'sleuteltje', t: 'Zet het contact aan' },
+        { i: 'zender', t: 'Zet Bluetooth aan op je telefoon' },
+        { i: 'laden', t: 'Tik op <b>Plug in. Let\'s go.</b>' },
+        { i: 'klok', t: 'PidLane zoekt de adapter en de auto', u: 'daarna zie je de sensoren van jouw auto' }],
       tip: 'Al eens verbonden met deze adapter en auto? Dan stelt PidLane geen vragen meer.',
       tekst:
         '<ol>' +
@@ -161,7 +161,7 @@ var PL_HULP = {
       zie: ['verbinden-mislukt', 'status'] },
 
     { id: 'inrichten', groep: 'start', titel: 'De setup-wizard',
-      icoon: '🧭', kort: 'Eén keer per auto: de app leert je auto kennen en zet alles klaar.',
+      icoon: 'kompas', kort: 'Eén keer per auto: de app leert je auto kennen en zet alles klaar.',
       tekst:
         '<p>Verbind je voor het eerst met een auto, dan staat de standaardset sensoren meteen aan en kun je rijden. In de strook bovenin staat dan <b>Inrichten</b> of <b>Niet nu</b>; later kan het altijd via <b>Meer → Setup-wizard</b>.</p>' +
         '<p>Inrichten loopt deze stappen af, eerst wat de adapter nodig heeft en daarna de vragen:</p>' +
@@ -179,12 +179,12 @@ var PL_HULP = {
       zie: ['verbinden', 'meer'] },
 
     { id: 'verbinden-mislukt', groep: 'start', titel: 'Verbinden lukt niet',
-      icoon: '🛟', kort: 'Loop deze vier punten na, in deze volgorde.',
+      icoon: 'koffer', kort: 'Loop deze vier punten na, in deze volgorde.',
       stappen: [
-        { i: '📶', t: 'Bluetooth aan, contact aan?', u: 'brandt er een lampje op de adapter?' },
-        { i: '📱', t: 'Sluit andere apps die de adapter gebruiken' },
-        { i: '🔁', t: 'Adapter tien seconden los, dan terug' },
-        { i: '⚡', t: 'Opnieuw met <b>Plug in. Let\'s go.</b>' }],
+        { i: 'zender', t: 'Bluetooth aan, contact aan?', u: 'brandt er een lampje op de adapter?' },
+        { i: 'tablet', t: 'Sluit andere apps die de adapter gebruiken' },
+        { i: 'ververs', t: 'Adapter tien seconden los, dan terug' },
+        { i: 'laden', t: 'Opnieuw met <b>Plug in. Let\'s go.</b>' }],
       let: 'Zegt het scherm <b>Adapter reageert niet</b>? Zet de adapter op pair en tik op <b>Opnieuw verbinden</b>. Een protocol kiezen helpt dan niet.',
       tekst:
         '<ul>' +
@@ -201,7 +201,7 @@ var PL_HULP = {
 
     /* ─────────────── GEBRUIKEN ─────────────── */
     { id: 'check', groep: 'gebruik', titel: 'Check mijn auto',
-      icoon: '🚦', kort: 'Foutcodes en keuringsstatus in ongeveer 30 seconden, samengevat in één stoplicht.',
+      icoon: 'motor', kort: 'Foutcodes en keuringsstatus in ongeveer 30 seconden, samengevat in één stoplicht.',
       schema: { soort: 'legenda', delen: [
         { kleur: ['rood', 'oranje'], t: 'Rood of oranje', u: '<b>Oorzaak laten zoeken</b> start het volledige onderzoek' },
         { kleur: 'groen', t: 'Groen', u: '<b>Toch grondig onderzoeken</b> als brede controle' }] },
@@ -228,7 +228,7 @@ var PL_HULP = {
       zie: ['startscherm', 'rapporten', 'onderzoek'] },
 
     { id: 'onderzoek', groep: 'gebruik', titel: 'Volledig onderzoek',
-      icoon: '🔬', kort: 'Vertel wat je merkt; de app kiest hoe hij meet en zoekt de oorzaak.',
+      icoon: 'microscoop', kort: 'Vertel wat je merkt; de app kiest hoe hij meet en zoekt de oorzaak.',
       tekst:
         '<p>Bij <b>Er is iets mis</b> kies je eerst <b>wat je merkt</b>: tik de tegels aan die passen (meer mag), of beschrijf het zelf — de app herkent wat je typt en neemt het mee. Heb je al een <b>foutcode</b> van de garage of een andere app, vul die dan in: hij telt als aanwijzing, de uitlezing van de auto beslist. Daarna kies je <b>wanneer</b> het speelt; daaruit volgt hoe de app meet. Met <b>Ik merk niets bijzonders</b> krijg je een algemene check.</p>' +
         '<p>Bij <b>Er is iets mis</b> staat bovenaan het plan <b>🧭 Volledig onderzoek</b>. Het werkt zoals een monteur: het stelt verdenkingen op uit je klacht, ' +
@@ -255,7 +255,7 @@ var PL_HULP = {
       zie: ['check'] },
 
     { id: 'verzamelen', groep: 'gebruik', titel: 'Data verzamelen vóór een analyse',
-      icoon: '📡', kort: 'Eerst genoeg metingen, dan pas een oordeel van de AI.',
+      icoon: 'radar', kort: 'Eerst genoeg metingen, dan pas een oordeel van de AI.',
       tekst:
         '<p>Elke analyse die de AI om een oordeel vraagt, begint met hetzelfde scherm: <b>📡 Data verzamelen</b>. Dat geldt voor de AI-monteur, het AI-rapport, de brede controle, de verbruiksanalyse, onderhoud, de EV-check, de lange-rit-check en de diepe storingsanalyse. ' +
         'Je ziet per sensor de waarde binnenkomen; een ✓ betekent dat er genoeg metingen van zijn. Een waarde die nu al opvalt, krijgt meteen een kleur.</p>' +
@@ -277,7 +277,7 @@ var PL_HULP = {
       zie: ['onderzoek', 'account'] },
 
     { id: 'accutest', groep: 'gebruik', titel: 'Accu en laadsysteem',
-      icoon: '🔋', kort: 'Live laaddata, accutest, trend per start en wintervoorspelling. Een melding pas bij twee bewijzen.',
+      icoon: 'accu', kort: 'Live laaddata, accutest, trend per start en wintervoorspelling. Een melding pas bij twee bewijzen.',
       tekst:
         '<p>Je opent de pagina met <b>Accutest</b> bij je actieve voertuig in Mijn voertuigen, door in Slim visueel op het <b>accu-lampje</b> rechtsboven te tikken, of met de kaart <b>Accu en laadsysteem</b> onder Voorbereiden. Er zijn vijf tabs:</p>' +
         '<ul>' +
@@ -292,13 +292,13 @@ var PL_HULP = {
       zie: ['winter', 'check'] },
 
     { id: 'status', groep: 'gebruik', titel: 'De statusknop bovenin',
-      icoon: '🟢', kort: 'Eén stip rechtsboven: de ernstigste kleur van auto-dossier, adapter, AI en de diensten samen.',
+      icoon: 'stoplicht', kort: 'Eén stip rechtsboven: de ernstigste kleur van auto-dossier, adapter, AI en de diensten samen.',
       schema: { soort: 'tegels', delen: [
-        { i: '🗂️', t: 'Auto-dossier', u: 'wat PidLane over de auto weet' },
-        { i: '🔌', t: 'Adapter (OBD)', u: 'hoe de verbinding het doet' },
-        { i: '🤖', t: 'AI-uitleg', u: 'of de AI bereikbaar is, en wat tokens zijn' },
-        { i: '🌐', t: 'Diensten', u: 'storing bij het RDW, de AI of onze server' },
-        { i: '⚙️', t: 'Achtergrond', u: 'wat er op de achtergrond loopt' }] },
+        { i: 'map', t: 'Auto-dossier', u: 'wat PidLane over de auto weet' },
+        { i: 'stekker', t: 'Adapter (OBD)', u: 'hoe de verbinding het doet' },
+        { i: 'chip', t: 'AI-uitleg', u: 'of de AI bereikbaar is, en wat tokens zijn' },
+        { i: 'zender', t: 'Diensten', u: 'storing bij het RDW, de AI of onze server' },
+        { i: 'tandwiel', t: 'Achtergrond', u: 'wat er op de achtergrond loopt' }] },
       tekst:
         '<p>Rechtsboven staat één knop met een gekleurde stip en de naam van de auto, of <b>Niet verbonden</b>. ' +
         'De kleur is de ernstigste van auto-dossier, adapter, AI en de diensten samen.</p>' +
@@ -309,12 +309,12 @@ var PL_HULP = {
       zie: ['verbinden'] },
 
     { id: 'live', groep: 'gebruik', titel: 'Live',
-      icoon: '📈', kort: 'De metingen van nu. Kies bovenaan hoe je kijkt.',
+      icoon: 'grafiek', kort: 'De metingen van nu. Kies bovenaan hoe je kijkt.',
       schema: { soort: 'tegels', delen: [
-        { i: '📋', t: 'Overzicht', u: 'alle sensoren per categorie' },
-        { i: '✨', t: 'Slim', u: 'de standaard: een rondgang langs de categorieën' },
-        { i: '⏲️', t: 'Visueel', u: 'één vaste meter' },
-        { i: '📉', t: 'Grafiek', u: 'tot drie sensoren in de tijd' }] },
+        { i: 'lijst', t: 'Overzicht', u: 'alle sensoren per categorie' },
+        { i: 'ster', t: 'Slim', u: 'de standaard: een rondgang langs de categorieën' },
+        { i: 'klok', t: 'Visueel', u: 'één vaste meter' },
+        { i: 'grafiek', t: 'Grafiek', u: 'tot drie sensoren in de tijd' }] },
       tip: 'Een dubbeltik op een tegel verbergt hem. Hij wordt wel gewoon gemeten.',
       tekst:
         '<p><b>Live</b> in de onderbalk toont de metingen van de auto op dit moment. Bovenaan kies je hoe je kijkt: Overzicht, Slim, Visueel of <b>Grafiek</b>. ' +
@@ -352,24 +352,24 @@ var PL_HULP = {
       zie: ['opnemen', 'delen'] },
 
     { id: 'opnemen', groep: 'gebruik', titel: 'Opnemen',
-      icoon: '⏺️', kort: 'Leg vast wat de auto doet terwijl het probleem gebeurt.',
+      icoon: 'opname', kort: 'Leg vast wat de auto doet terwijl het probleem gebeurt.',
       stappen: [
-        { i: '🎛️', t: 'Tik op <b>⏺ Opnemen</b> en kies de sensoren' },
-        { i: '●', t: 'Tik op <b>● Start opname</b>' },
-        { i: '🛣️', t: 'Rijd en laat het probleem gebeuren' },
-        { i: '⏹️', t: 'Stop de opname' }],
+        { i: 'schuif', t: 'Tik op <b>⏺ Opnemen</b> en kies de sensoren' },
+        { i: 'opname', t: 'Tik op <b>● Start opname</b>' },
+        { i: 'route', t: 'Rijd en laat het probleem gebeuren' },
+        { i: 'stop', t: 'Stop de opname' }],
       tekst:
         '<p><b>⏺ Opnemen</b> opent de recorder. Kies de sensoren, tik op <b>● Start opname</b>, rijd en laat het probleem gebeuren. ' +
         'Stop daarna de opname.</p>',
       zie: ['live', 'rapporten'] },
 
     { id: 'delen', groep: 'gebruik', titel: 'Delen en meekijken',
-      icoon: '👥', kort: 'Je monteur of een kenner kijkt live mee, waar hij ook is. Alleen lezen.',
-      schema: { soort: 'stroom', delen: [{ i: '🚗', t: 'Jouw auto' }, { i: '📱', t: 'Jij' }, { i: '🔒', t: 'PidLane-server' }, { i: '💻', t: 'Expert' }] },
+      icoon: 'persoon', kort: 'Je monteur of een kenner kijkt live mee, waar hij ook is. Alleen lezen.',
+      schema: { soort: 'stroom', delen: [{ i: 'auto', t: 'Jouw auto' }, { i: 'tablet', t: 'Jij' }, { i: 'slot', t: 'PidLane-server' }, { i: 'tablet', t: 'Expert' }] },
       stappen: [
-        { i: '▶️', t: 'Tik op <b>Start delen</b>' },
-        { i: '🔗', t: 'Kies hoe de expert binnenkomt', u: 'Code, QR, Link of Plakcode' },
-        { i: '⏹️', t: 'Klaar? Tik op <b>Stop delen</b>' }],
+        { i: 'start', t: 'Tik op <b>Start delen</b>' },
+        { i: 'zender', t: 'Kies hoe de expert binnenkomt', u: 'Code, QR, Link of Plakcode' },
+        { i: 'stop', t: 'Klaar? Tik op <b>Stop delen</b>' }],
       let: 'Deel de code alleen met iemand die je vertrouwt.',
       tekst:
         '<p><b>Laat iemand meekijken</b> (in Meer onder Expert op afstand, in het verbindscherm, of verbonden op Home onder de hoofdknop) laat je monteur of een kenner live meekijken, waar hij ook is. Handig als de klacht alleen onderweg optreedt of de garage ver weg is. De expert ziet je sensordata en kan zelf waarden en foutcodes opvragen — ' +
@@ -393,7 +393,7 @@ var PL_HULP = {
       zie: ['live'] },
 
     { id: 'rapporten', groep: 'gebruik', titel: 'Rapporten',
-      icoon: '📄', kort: 'Alles wat PidLane heeft vastgelegd, ook als PDF.',
+      icoon: 'rapport', kort: 'Alles wat PidLane heeft vastgelegd, ook als PDF.',
       tekst:
         '<p>De tab <b>Rapporten</b> toont wat PidLane in deze sessie heeft vastgelegd, zoals bewaarde uitlezingen en analyses.</p>' +
         '<p>Bovenaan staat <b>Rapport aanvragen</b>: een overzicht van alle rapporten die PidLane kan maken, met per rapport wat het meet en hoe lang het duurt. <b>Start</b> begint de test die het rapport vult; de uitslag komt daarna hier te staan. Een rapport dat aan de auto meet, start pas als de adapter verbonden is. Een rapport met onbruikbare gegevens (een waarde die niet berekend kon worden, of een grens van 0 tot 0) wordt niet gemaakt: je krijgt een melding met de reden.</p>' +
@@ -417,14 +417,14 @@ var PL_HULP = {
       zie: ['check', 'account'] },
 
     { id: 'afsluiten', groep: 'gebruik', titel: 'Rit beëindigen en afsluiten',
-      icoon: '⏏️', kort: 'Onderaan Meer: kies verbonden blijven, verbinding verbreken of de app sluiten.',
+      icoon: 'uit', kort: 'Onderaan Meer: kies verbonden blijven, verbinding verbreken of de app sluiten.',
       tekst:
         '<p>Onderaan het menu Meer staat <b>Afsluiten</b>. Loopt er een rit, dan heet de knop <b>Rit beëindigen</b>.</p>' +
         '<p>Je kiest daarna wat er gebeurt: <b>Verbonden blijven</b>, <b>Verbinding verbreken</b> of <b>App sluiten</b>. Uitloggen zit er ook bij.</p>',
       zie: ['meer'] },
 
     { id: 'meer', groep: 'gebruik', titel: 'Het menu Meer',
-      icoon: '☰', kort: 'Account, voertuigen, voorkeuren en hulp.',
+      icoon: 'lijst', kort: 'Account, voertuigen, voorkeuren en hulp.',
       tekst:
         '<p><b>Account</b></p>' +
         '<ul><li><b>Mijn account en tegoed</b></li><li><b>Mijn voertuigen</b></li></ul>' +
@@ -446,7 +446,7 @@ var PL_HULP = {
       zie: ['uitroeptekens', 'garagemodus'] },
 
     { id: 'garagemodus', groep: 'gebruik', titel: 'Garagemodus',
-      icoon: '🔧', kort: 'Zet de vakgereedschappen erbij, zoals Alle functies en Bewaken.',
+      icoon: 'sleutel', kort: 'Zet de vakgereedschappen erbij, zoals Alle functies en Bewaken.',
       tekst:
         '<p>Zet de vakgereedschappen erbij, zoals <b>Alle functies</b> op het startscherm en <b>◉ Bewaken</b> bij Live. ' +
         'Hij staat standaard uit; aanzetten doe je in Meer → Mijn voorkeuren. ' +
@@ -454,7 +454,7 @@ var PL_HULP = {
       zie: ['meer'] },
 
     { id: 'rijmodus', groep: 'gebruik', titel: 'Rijmodus naast de kaart',
-      icoon: '🗺️', kort: 'Een smalle strook met waarden naast je navigatie.',
+      icoon: 'kaartje', kort: 'Een smalle strook met waarden naast je navigatie.',
       tekst:
         '<p>Voor gesplitst scherm naast je navigatie. Zet hem aan in Meer → Mijn voorkeuren → <b>Rijmodus</b>; hij staat standaard uit.</p>' +
         '<p>Bovenaan staan koelwater, toerental, accu en de motorstatus als korte balkjes. De rest van het scherm toont het advies van de monitor die loopt: ' +
@@ -465,7 +465,7 @@ var PL_HULP = {
       zie: ['meer'] },
 
     { id: 'uitroeptekens', groep: 'gebruik', titel: 'De i-rondjes',
-      icoon: 'ℹ️', kort: 'Kleine i-rondjes op knoppen met een korte uitleg. Standaard uit.',
+      icoon: 'info', kort: 'Kleine i-rondjes op knoppen met een korte uitleg. Standaard uit.',
       tekst:
         '<p>Bij sommige knoppen staat een klein glazen rondje met een <b>i</b>. Tik erop voor een korte uitleg; de knop zelf wordt dan niet ingedrukt. ' +
         'Onder de uitleg staat een link naar het onderwerp in deze handleiding.</p>' +
@@ -474,7 +474,7 @@ var PL_HULP = {
 
     /* ─────────────── ACCOUNT EN GEGEVENS ─────────────── */
     { id: 'account', groep: 'account', titel: 'Account en tegoed',
-      icoon: '🪙', kort: 'Tokens zijn tegoed voor AI-analyses; uitlezen en live meten kosten niets.',
+      icoon: 'munt', kort: 'Tokens zijn tegoed voor AI-analyses; uitlezen en live meten kosten niets.',
       tekst:
         '<p><b>Meer → Mijn account en tegoed</b> toont je tokens. Tokens zijn tegoed voor AI-analyses; uitlezen en live meten gebruiken geen tokens.</p>' +
         '<p>Nieuw account? Je proeftegoed komt erbij zodra je op de link in de bevestigingsmail tikt. Niets gekregen? Tik hier op <b>Mail opnieuw sturen</b>.</p>' +
@@ -484,7 +484,7 @@ var PL_HULP = {
       zie: ['privacy'] },
 
     { id: 'privacy', groep: 'account', titel: 'Privacy en je gegevens',
-      icoon: '🔒', kort: 'Wat PidLane opslaat en waar, staat in het privacyscherm.',
+      icoon: 'slot', kort: 'Wat PidLane opslaat en waar, staat in het privacyscherm.',
       tekst:
         '<p>Wat PidLane opslaat, waar, en wat er met je chassisnummer gebeurt, staat in het privacyscherm. ' +
         'Dat is de tekst die telt; deze handleiding herhaalt hem niet, zodat er geen twee versies uit elkaar kunnen lopen.</p>' +
@@ -494,7 +494,7 @@ var PL_HULP = {
 
     /* ─────────────── HULP EN CONTACT ─────────────── */
     { id: 'contact', groep: 'hulp', titel: 'Een bug melden of contact',
-      icoon: '🐞', kort: 'Meld een bug; wat automatisch meegaat zie je vóór je verstuurt.',
+      icoon: 'kever', kort: 'Meld een bug; wat automatisch meegaat zie je vóór je verstuurt.',
       tekst:
         '<p><button type="button" data-hulp-doe="bug">🐞 Meld een bug</button></p>' +
         '<p>Beschrijf wat er misging en, als het kan, hoe je het kunt nadoen. Wat automatisch meegaat staat bovenin het venster, zodat je het ziet vóór je verstuurt.</p>' +
@@ -502,7 +502,7 @@ var PL_HULP = {
       zie: ['logboek'] },
 
     { id: 'logboek', groep: 'hulp', titel: 'Logboek',
-      icoon: '📜', kort: 'Wat de app deed, op tijd gesorteerd. Handig bij een bugmelding.',
+      icoon: 'lijst', kort: 'Wat de app deed, op tijd gesorteerd. Handig bij een bugmelding.',
       tekst:
         '<p><b>Meer → Logboek</b> toont wat de app deed, op tijd gesorteerd. Handig bij een bugmelding.</p>' +
         '<p><button type="button" data-hulp-doe="logboek">📜 Open Logboek</button></p>',

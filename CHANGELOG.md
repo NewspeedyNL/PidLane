@@ -10,6 +10,11 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 23: handleiding en uitleg bij knoppen
+ ═════════════════════════════════════════════════════
+   • Inhoud als rustige lijst met lijniconen, het zoekveld blijft bovenaan staan, stappen als een lijn met cijfers
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 22: Mijn voorkeuren
  ═════════════════════════════════════════════════════
    • "Op dit toestel" als rustige regels met schakelaars, de standaarden voor je account als keuzebalken

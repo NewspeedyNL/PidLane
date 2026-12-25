@@ -37,6 +37,7 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Accu en laadsysteem | om |
 | Volledig onderzoek | om |
 | Mijn voorkeuren met `#vkToestel` | om |
+| Handleiding en uitleg bij knoppen | om |
 | Overige vensters | nog niet |
 | Grafiek | nog niet, als laatste |
 | Overzicht, Slim, Visueel, Hyperlane, sensorpaneel, weergaverij, pip, rijmodus | **gaat niet mee** |

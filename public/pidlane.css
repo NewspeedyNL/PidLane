@@ -3581,80 +3581,7 @@ body:not(.pl-garage) .choice-out { display:none; }
    eronder als dat ooit anders loopt. De uitleg bij een ! ligt bovenop alles,
    want een ! kan in elk venster staan.
    ══════════════════════════════════════════════════════════════════ */
-.plh-ov { display:none; position:fixed; inset:0; z-index:9650; flex-direction:column;
-  background:var(--bg); color:var(--tx); padding-top:var(--pl-sat,0px); }
-.plh-ov.plh-aan { display:flex; }
-.plh-kop { flex:none; display:flex; align-items:center; gap:10px; padding:8px 12px 4px; }
-.plh-kop h1 { font-size:18px; font-weight:800; margin:0; }
-.plh-x { flex:none; width:44px; height:44px; border-radius:10px; border:1px solid var(--bd); background:var(--sur2); color:var(--tx); font-size:18px; cursor:pointer; }
-.plh-zoekrij { flex:none; padding:4px 12px 8px; border-bottom:1px solid var(--bd); }
-.plh-zoek { width:100%; min-height:44px; box-sizing:border-box; padding:0 14px; border:1.5px solid var(--bd2); border-radius:10px; background:var(--sur2); color:var(--tx); font:inherit; font-size:15px; }
-.plh-body { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px 14px calc(28px + var(--pl-sab,0px)); max-width:720px; width:100%; box-sizing:border-box; margin:0 auto; font-size:15px; line-height:1.6; }
-.plh-body a[data-hulp] { color:var(--bl); text-decoration:underline; cursor:pointer; }
-.plh-toc { background:var(--sur); border:1px solid var(--bd); border-radius:12px; padding:10px 14px; margin-bottom:18px; }
-.plh-toc-k { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.4px; color:var(--tx3); margin-top:8px; }
-.plh-toc ul { list-style:none; margin:4px 0 0; padding:0; }
-.plh-toc li { padding:5px 0; }
-.plh-groep h2 { font-size:17px; font-weight:800; margin:22px 0 8px; }
-.plh-ond { background:var(--sur); border:1px solid var(--bd); border-radius:12px; padding:12px 14px; margin-bottom:10px; scroll-margin-top:8px; transition:box-shadow .3s; }
-.plh-ond h3 { font-size:16px; margin:0 0 6px; }
-.plh-ond p { margin:6px 0; }
-.plh-ond ul, .plh-ond ol { margin:6px 0 6px 20px; padding:0; }
-.plh-ond li { margin:3px 0; }
-.plh-ond button[data-hulp-doe] { min-height:44px; padding:0 14px; border-radius:9px; border:1px solid var(--bd2); background:var(--sur2); color:var(--tx); font:inherit; font-weight:700; cursor:pointer; }
-.plh-flits { box-shadow:0 0 0 3px var(--bl); }
-.plh-zie { font-size:13px; color:var(--tx3); }
-.plh-media { margin:10px 0; }
-.plh-media img, .plh-media video { max-width:100%; border-radius:8px; border:1px solid var(--bd); display:block; }
-.plh-media figcaption { font-size:13px; color:var(--tx3); margin-top:4px; }
-.plh-faq { background:var(--sur); border:1px solid var(--bd); border-radius:12px; margin-bottom:8px; }
-.plh-faq summary { cursor:pointer; padding:12px 14px; font-weight:700; min-height:44px; box-sizing:border-box; }
-.plh-faq p { margin:0; padding:0 14px 12px; }
-.plh-geen { color:var(--tx3); }
-.plh-voet { font-size:13px; color:var(--tx3); margin-top:24px; }
-.plh-body [hidden] { display:none !important; }
-/* De beeldtaal van de handleiding (22-10-2026): tegels als inhoud, genummerde
-   stappen, schema's en kaders. Eerst het nodige; de lange tekst onder "Meer uitleg". */
-.plh-toc { background:none; border:none; padding:0; }
-.plh-toc ul { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap:8px; }
-.plh-toc li { padding:0; }
-.plh-body a.plh-toc-tegel { display:flex; gap:10px; align-items:flex-start; min-height:44px; box-sizing:border-box; height:100%; padding:10px 12px; border:1px solid var(--bd); border-radius:12px; background:var(--sur); color:var(--tx); text-decoration:none; }
-.plh-body a.plh-toc-tegel:active { background:var(--sur2); }
-.plh-toc-i { flex:none; width:36px; height:36px; border-radius:10px; background:var(--sur2); display:flex; align-items:center; justify-content:center; font-size:20px; }
-.plh-toc-t { font-weight:700; font-size:14px; line-height:1.3; }
-.plh-toc-t small { display:block; font-weight:400; font-size:12.5px; color:var(--tx3); margin-top:2px; }
-.plh-ond h3 { display:flex; align-items:center; gap:10px; }
-.plh-ond-i { flex:none; width:38px; height:38px; border-radius:10px; background:var(--sur2); display:flex; align-items:center; justify-content:center; font-size:21px; }
-.plh-kort { font-size:15.5px; font-weight:600; color:var(--tx2); }
-.plh-ond ol.plh-stappen { list-style:none; margin:10px 0; padding:0; display:grid; gap:8px; }
-.plh-ond .plh-stap { display:flex; align-items:center; gap:10px; margin:0; padding:10px 12px; border:1px solid var(--bd); border-radius:10px; background:var(--sur2); }
-.plh-stap-n { flex:none; width:26px; height:26px; border-radius:50%; background:var(--bl); color:#fff; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; }
-.plh-stap-i { flex:none; font-size:22px; width:28px; text-align:center; }
-.plh-stap-t { line-height:1.35; }
-.plh-stap-t small { display:block; font-size:13px; color:var(--tx3); }
-.plh-stroom { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px; margin:10px 0; padding:12px 8px; border-radius:12px; background:var(--sur2); }
-.plh-stroom-d { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:64px; font-size:12.5px; font-weight:700; text-align:center; }
-.plh-stroom-i { width:44px; height:44px; border-radius:50%; background:var(--sur); border:1px solid var(--bd); display:flex; align-items:center; justify-content:center; font-size:22px; }
-.plh-stroom-p { color:var(--tx3); font-size:20px; font-weight:800; padding-bottom:18px; }
-.plh-tegels { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap:8px; margin:10px 0; }
-.plh-tegel { display:flex; flex-direction:column; gap:2px; padding:10px; border:1px solid var(--bd); border-radius:10px; background:var(--sur2); font-size:14px; line-height:1.3; }
-.plh-tegel-i { font-size:22px; }
-.plh-tegel small { font-size:12.5px; color:var(--tx3); }
-.plh-balk { display:grid; grid-template-columns:repeat(4, 1fr); margin:12px 0 6px; border:1px solid var(--bd2); border-radius:14px; background:var(--sur2); overflow:hidden; }
-.plh-balk-tab { position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 2px 8px; font-size:11.5px; font-weight:700; }
-.plh-balk-tab svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-.plh-balk-n { position:absolute; top:4px; left:6px; width:18px; height:18px; border-radius:50%; background:var(--bl); color:#fff; font-size:11px; display:flex; align-items:center; justify-content:center; }
-.plh-ond ol.plh-balk-uitleg { margin:6px 0 6px 22px; }
-.plh-ond ul.plh-legenda { list-style:none; margin:10px 0; padding:0; display:grid; gap:6px; }
-.plh-legenda li { display:flex; align-items:center; gap:10px; margin:0; }
-.plh-stippen { flex:none; display:flex; gap:3px; min-width:34px; }
-.plh-stip { width:14px; height:14px; border-radius:50%; box-shadow:0 0 0 2px var(--sur); }
-.plh-kader { margin:10px 0; padding:10px 12px; border-radius:10px; border-left:4px solid var(--bl); background:var(--bls, var(--sur2)); font-size:14.5px; }
-.plh-kader > b { display:block; font-size:13px; margin-bottom:2px; }
-.plh-kader-let { border-left-color:var(--or); background:var(--ors, var(--sur2)); }
-.plh-meer { margin-top:8px; border-top:1px dashed var(--bd); }
-.plh-meer > summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:700; color:var(--bl); }
-
+/* Het venster zelf staat sinds 25-12-2026 in pidlane-stijl.css. */
 .plh-houder { position:relative; }
 /* Een glazen knikker met een i (30-09-2026, keuze B uit vijf voorbeelden). Het
    oranje ! vloekte met elke knop. Glas neemt de kleur van de knop eronder over;
@@ -3670,12 +3597,6 @@ html.dark .plh-i, .mbtn.p > .plh-i, .pl-check > .plh-i {
   --plh-glans:rgba(255,255,255,.55); --plh-glas:rgba(255,255,255,.08); --plh-rand:rgba(255,255,255,.45); --plh-kleur:#fff; }
 .plh-i::after { content:''; position:absolute; inset:-5px; }   /* iets groter tikvlak; niet groter, anders raakt het de knop ernaast */
 .plh-i-regel { position:relative; top:auto; right:auto; margin-left:8px; flex:none; }
-.plh-tip { position:fixed; z-index:10050; max-width:min(320px, calc(100vw - 16px)); box-sizing:border-box;
-  background:var(--sur); color:var(--tx); border:1px solid var(--bd2); border-left:4px solid var(--or);
-  border-radius:10px; padding:10px 40px 10px 12px; box-shadow:0 8px 28px rgba(0,0,0,.35); font-size:14px; line-height:1.5; }
-.plh-tip p { margin:0 0 8px; }
-.plh-tip-x { position:absolute; top:4px; right:4px; width:34px; height:34px; border:none; background:none; color:var(--tx3); font-size:16px; cursor:pointer; }
-.plh-tip-meer { border:none; background:none; color:var(--bl); font:inherit; font-weight:700; padding:6px 0; cursor:pointer; }
 
 /* ── Slim visueel: een plek zelf kiezen (06-10-2026) ── */
 .vpf [id^="vpf-p-"] { cursor:pointer; }
