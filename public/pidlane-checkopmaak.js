@@ -41,7 +41,7 @@ function uitslag(o){
 function ring(o, meter){
   return '<div class="fc-ring klein'+(o.soort ? ' '+esc(o.soort) : '')+(meter ? ' plc-meter' : '')+'"'+
       (meter ? ' style="--g-deel:'+Math.max(0, Math.min(100, Math.round(o.deel)))+'%"' : '')+(o.getal===undefined ? ' aria-hidden="true"' : '')+'>'+
-      (o.getal===undefined ? ic(o.ic) : '<b>'+esc(o.getal)+'</b><small'+(String(o.eenheid).length>8 ? ' class="smal"' : '')+'>'+esc(o.eenheid)+'</small>')+'</div>';
+      (o.getal===undefined ? ic(o.ic) : '<b>'+esc(o.getal)+'</b><small'+(String(o.eenheid).length>7 ? ' class="smal"' : '')+'>'+esc(o.eenheid)+'</small>')+'</div>';
 }
 /* Een ring die al op de pagina staat een nieuwe stand geven (o als bij kop). */
 function zetRing(id, o){

@@ -179,12 +179,10 @@ function runCorrelationEngine(){
 function _bevIdAttr(id){ return String(id).replace(/[^A-Za-z0-9_\-]/g,''); }
 /* Eén regel. In de balk met een ✕ om hem te verbergen; in het venster
    (`inVenster`) met "toon weer" als hij verborgen is. */
-function _bevRegelHtml(h, inVenster){
+function _bevRegelHtml(h){
   const id=_bevIdAttr(h.id), weg=_bevVerborgen.has(h.id);
-  const knop = inVenster
-    ? (weg ? `<button type="button" class="bev-x bev-terug" onclick="bevindingToon('${id}')" title="Weer tonen in de live view">toon weer</button>` : '')
-    : `<button type="button" class="bev-x" onclick="event.stopPropagation();bevindingVerberg('${id}')" title="Deze bevinding verbergen (dubbeltik kan ook)" aria-label="Verbergen">✕</button>`;
-  return `<div class="bev-regel${weg?' verborgen':''}" data-bev="${id}"${inVenster?'':` ondblclick="bevindingVerberg('${id}')"`}>`+
+  const knop = `<button type="button" class="bev-x" onclick="event.stopPropagation();bevindingVerberg('${id}')" title="Deze bevinding verbergen (dubbeltik kan ook)" aria-label="Verbergen">✕</button>`;
+  return `<div class="bev-regel${weg?' verborgen':''}" data-bev="${id}" ondblclick="bevindingVerberg('${id}')">`+
     `<div class="bev-regel-tx"><b>${h.naam}</b><br><span style="color:var(--tx2)">${h.uitleg}</span></div>${knop}</div>`;
 }
 
@@ -221,7 +219,7 @@ function _corrBalk(hits){
       `<span style="flex:1;min-width:0">🔗 Automatische bevindingen (${hits.length})</span>`+
       `<button type="button" onclick="bevindingenZet(false)" title="Balk uitzetten — de AI krijgt de bevindingen wél gewoon mee" style="flex:none;width:20px;height:20px;border-radius:5px;border:1px solid var(--or);background:transparent;color:var(--or);font-size:11px;font-weight:800;cursor:pointer;line-height:1">✕</button>`+
     `</div>`+
-    zichtbaar.map(h=>_bevRegelHtml(h,false)).join('')+
+    zichtbaar.map(h=>_bevRegelHtml(h)).join('')+
     (rest>0
       ? `<button type="button" onclick="openBevindingen()" style="display:block;width:100%;text-align:left;padding:8px 10px;border:0;border-top:1px solid var(--bd);background:var(--sur2);color:var(--bl);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer">nog ${rest} bevinding${rest===1?'':'en'}${_bevVerborgen.size?' (waarvan '+alle.filter(h=>_bevVerborgen.has(h.id)).length+' verborgen)':''} — bekijk alles →</button>`
       : `<button type="button" onclick="openBevindingen()" style="display:block;width:100%;text-align:left;padding:8px 10px;border:0;border-top:1px solid var(--bd);background:var(--sur2);color:var(--tx3);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer">bekijk in een venster →</button>`);
@@ -234,9 +232,8 @@ function _corrBalk(hits){
 function openBevindingen(){
   let ov=document.getElementById('bevSheet');
   if(!ov){
-    ov=document.createElement('div'); ov.id='bevSheet'; ov.className='ai-sheet-ov';
-    ov.style.zIndex='9890'; document.body.appendChild(ov);
-    ov.addEventListener('click', e=>{ if(e.target===ov) closeBevindingen(); });
+    ov=PLCheck.ov(document.createElement('div')); ov.id='bevSheet';
+    ov.classList.add('plc-boven'); document.body.appendChild(ov);
   }
   _bevSheetBij(true);
   ov.style.display='flex';
@@ -251,27 +248,24 @@ function _bevSheetBij(forceer){
   if(!ov) return;
   if(!forceer && ov.style.display!=='flex') return;
   const hits=_bevToon||[];
-  const rijen = hits.length
-    ? hits.map(h=>_bevRegelHtml(h,true)).join('')
-    : '<div class="emp" style="padding:22px 0"><div class="ei">🔗</div><h3>Geen bevindingen</h3><p>De correlatie-engine ziet op dit moment geen verdacht patroon.</p></div>';
-  const seg=(aan,lbl)=>'<button type="button" class="kb-seg'+((_bevAan===aan)?' on':'')+'" onclick="bevindingenZet('+aan+')">'+lbl+'</button>';
-  ov.innerHTML='<div class="ai-sheet">'+
-    '<div class="ai-sheet-h"><b>🔗 Automatische bevindingen ('+hits.length+')</b>'+
-      '<button class="ai-sheet-x" onclick="closeBevindingen()">✕</button></div>'+
-    '<div class="ai-sheet-b">'+
-      '<div style="display:flex;align-items:center;gap:8px;border:1px solid var(--bd);border-radius:10px;padding:9px 10px;margin-bottom:10px;background:var(--sur2)">'+
-        '<div style="flex:1;min-width:0">'+
-          '<div style="font-size:11px;font-weight:800;color:var(--tx2)">Balk in de live view</div>'+
-          '<div style="font-size:11px;color:var(--tx3)">Uit = alleen deze balk verdwijnt. De AI krijgt de bevindingen bij een analyse gewoon mee.</div>'+
-        '</div>'+
-        '<div style="display:flex;gap:5px;flex:none">'+seg(true,'Aan')+seg(false,'Uit')+'</div>'+
-      '</div>'+
-      '<div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--tx3);margin-bottom:4px"><span style="flex:1">In de live view staan de '+BEV_MAX+' ernstigste; hieronder staat alles. ✕ of dubbeltik in de live view verbergt er een.</span>'+
-        (_bevVerborgen.size ? '<button type="button" class="bev-x bev-terug" onclick="bevindingToonAlles()">alles weer tonen ('+_bevVerborgen.size+')</button>' : '')+'</div>'+
-      '<div style="border:1px solid var(--bd);border-radius:10px;overflow:hidden">'+rijen+'</div>'+
-      _bevOnbeslistHtml()+
-    '</div>'+
-  '</div>';
+  const rijen = hits.map(h=>{
+    const id=_bevIdAttr(h.id), weg=_bevVerborgen.has(h.id);
+    return '<div class="fc-rij bev-regel'+(weg?' verborgen':'')+'" data-bev="'+id+'"><div class="fc-s oranje">'+PLCheck.ic('lampje')+'</div>'+
+      '<span>'+h.naam+'<small>'+h.uitleg+'</small>'+
+      (weg ? '<button type="button" class="chip" onclick="bevindingToon(\''+id+'\')" title="Weer tonen in de live view">toon weer</button>' : '')+'</span></div>';
+  }).join('');
+  const seg=(aan,lbl)=>'<button type="button" class="plc-keus-knop'+((_bevAan===aan)?' aan':'')+'" onclick="bevindingenZet('+aan+')">'+lbl+'</button>';
+  const stand=ov.scrollTop;
+  ov.innerHTML=PLCheck.pagina(
+    PLCheck.kop(hits.length
+      ? { getal:hits.length, eenheid:hits.length===1?'patroon':'patronen', soort:'oranje', titel:'Automatische bevindingen', sluit:'closeBevindingen()',
+          tekst:'In de live view staan de '+BEV_MAX+' ernstigste; hieronder staat alles. ✕ of dubbeltik in de live view verbergt er een.' }
+      : { ic:'vink', titel:'Geen bevindingen', sluit:'closeBevindingen()', tekst:'De correlatie-engine ziet op dit moment geen verdacht patroon.' })+
+    (rijen ? '<div class="fc-rijen">'+rijen+'</div>' : '')+
+    (_bevVerborgen.size ? '<button type="button" class="fc-k" onclick="bevindingToonAlles()">alles weer tonen ('+_bevVerborgen.size+')</button>' : '')+
+    _bevOnbeslistHtml()+
+    PLCheck.kaart('<b class="fc-bh">Balk in de live view</b><small>Uit = alleen deze balk verdwijnt. De AI krijgt de bevindingen bij een analyse gewoon mee.</small><div class="plc-keus">'+seg(true,'Aan')+seg(false,'Uit')+'</div>'));
+  ov.scrollTop=stand;
 }
 // Wat niet te beoordelen is op deze auto, met de vragen die het beslissen
 // (#532). Eén antwoord per auto; het blijft bewaard in PLWaarneming.
@@ -281,15 +275,13 @@ function _bevOnbeslistHtml(){
   try{ lijst=PLKenmerk.onbeslist(); vr=PLKenmerk.vragen(lijst); }
   catch(e){ console.warn('bevindingen: onbeslist onleesbaar', e); return ''; }
   if(!lijst.length) return '';
-  const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-  return '<div id="bevOnbeslist" style="margin-top:12px;border:1px dashed var(--bd);border-radius:10px;padding:9px 10px">'+
-    '<div style="font-size:12px;font-weight:800;color:var(--tx2)">❔ Niet te beoordelen op deze auto ('+lijst.length+')</div>'+
-    '<div style="font-size:11px;color:var(--tx3);margin:2px 0 6px">De regel gaat uit van iets wat van deze auto niet bekend is. Daarom geen oordeel, ook niet bij de AI.</div>'+
-    lijst.map(o=>'<div style="font-size:12px;padding:4px 0;border-top:1px solid var(--bd)"><b>'+esc(o.naam)+'</b>'+(o.reden?'<br><span style="color:var(--tx3)">'+esc(o.reden)+'</span>':'')+'</div>').join('')+
-    vr.map(q=>'<div class="bev-vraag" data-kenmerk="'+esc(q.id)+'" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px">'+
-      '<span style="flex:1">'+esc(q.vraag)+'</span>'+
-      '<button type="button" class="kb-seg" onclick="bevKenmerk(\''+esc(q.id)+'\',true)">Ja</button>'+
-      '<button type="button" class="kb-seg" onclick="bevKenmerk(\''+esc(q.id)+'\',false)">Nee</button></div>').join('')+
+  const esc=PLCheck.esc;
+  return '<div id="bevOnbeslist"><h3 class="fc-nu">Niet te beoordelen op deze auto ('+lijst.length+')</h3>'+
+    '<div class="fc-uitleg">De regel gaat uit van iets wat van deze auto niet bekend is. Daarom geen oordeel, ook niet bij de AI.</div>'+
+    '<div class="fc-rijen">'+lijst.map(o=>'<div class="fc-rij"><div class="fc-s grijs">'+PLCheck.ic('info')+'</div><span>'+esc(o.naam)+(o.reden?'<small>'+esc(o.reden)+'</small>':'')+'</span></div>').join('')+'</div>'+
+    vr.map(q=>'<div class="fc-blok bev-vraag" data-kenmerk="'+esc(q.id)+'"><b class="fc-bh">'+esc(q.vraag)+'</b><div class="plc-keus">'+
+      '<button type="button" class="plc-keus-knop" onclick="bevKenmerk(\''+esc(q.id)+'\',true)">Ja</button>'+
+      '<button type="button" class="plc-keus-knop" onclick="bevKenmerk(\''+esc(q.id)+'\',false)">Nee</button></div></div>').join('')+
   '</div>';
 }
 function bevKenmerk(id, ja){

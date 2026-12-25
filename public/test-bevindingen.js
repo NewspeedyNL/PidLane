@@ -57,6 +57,7 @@ function Element(tag) {
   Object.defineProperty(this, 'classList', {
     get: function () {
       return {
+        add: function (c) { zelf.classList.toggle(c, true); },
         toggle: function (c, aan) {
           const heeft = zelf.className.split(/\s+/).includes(c);
           if (aan === undefined) aan = !heeft;
@@ -111,6 +112,7 @@ function maakOmgeving(bron) {
   };
   ctx.window = ctx;
   vm.createContext(ctx);
+  ctx.PLCheck = null; vm.runInContext(fs.readFileSync(__dirname + '/pidlane-checkopmaak.js', 'utf8'), ctx); ctx.PLCheck = ctx.PLCheck || ctx.window.PLCheck;
   vm.runInContext(bron, ctx, { filename: 'pidlane-correlatie.js' });
   ctx.reg = reg;
   return ctx;

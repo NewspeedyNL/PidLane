@@ -123,6 +123,7 @@ function maakOmgeving(opties) {
   }
   ctx.window = ctx;
   vm.createContext(ctx);
+  ctx.PLCheck = null; vm.runInContext(fs.readFileSync(__dirname + '/pidlane-checkopmaak.js', 'utf8'), ctx); ctx.PLCheck = ctx.PLCheck || ctx.window.PLCheck;
   vm.runInContext(opties.bron || BRON, ctx, { filename: 'pidlane-archief.js (voor de analyse)' });
   ctx.reg = reg;
   ctx.gemaakt = gemaakt;

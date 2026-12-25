@@ -558,6 +558,11 @@ html.dark .kl-vol { color-scheme:dark; }
 .vz-noot { margin:0 var(--g-a1) var(--g-a3); } .vz-sh { margin-bottom:var(--g-a3); padding:14px; border-radius:var(--g-h3); background:var(--g-glas); font-size:var(--g-t3); line-height:1.35; } .vz-bewijs { margin:var(--g-a2) 0 0; padding-left:18px; color:var(--g-ink2); font-size:var(--g-t2); line-height:1.45; } .vz-bewijs li.voor { color:var(--g-ink); }
 .plc-ov .fc-k.vz-ter { background:none; color:var(--g-ink2); } #plVzOv .vz-lijst { margin-top:var(--g-a2); }
 
+/* ── Vragen vooraf, bevindingen en AI-uitleg ── */
+.plc-ov .plc-keus-knop.on { background:var(--g-accent); color:var(--g-opaccent); } .plc-ov .fc-blok .plc-keus { flex-wrap:wrap; margin-top:var(--g-a3); } .plc-ov .fc-blok .plc-keus-knop { flex:1 1 auto; padding:var(--g-a1) var(--g-a2); }
+.plc-ov .bev-regel.verborgen { opacity:.6; } .plc-ov .bev-regel .chip { margin-top:var(--g-a2); } .pl-aiu p { margin:0 var(--g-a1) var(--g-a2); } .pl-aiu ul { margin:0; padding-left:22px; } .pl-aiu li { margin-bottom:var(--g-a2); }
+.pl-aiu { margin-bottom:var(--g-a4); font-size:var(--g-t3); line-height:1.5; }
+
 /* ══ RIT-ANALYSE (#ritDash, pidlane-rit.js) ══
    De ring heeft één boog per fase; de tijd in het midden is de rit zelf. */
 .rit-ov .fc-land { --g-hor:calc(var(--pl-sat) + 300px); } .rit-ov .cv-t { margin-block-end:0; }

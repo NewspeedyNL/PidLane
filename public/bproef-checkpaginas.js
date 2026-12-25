@@ -120,6 +120,12 @@ function toets(naam, waar, uitleg) {
     await past('deepDiagOv'); await app.ev(`closeDeepDiag(); openPidRecorder(); 'ok'`);
     toets('PID-recorder: het kruisje ligt vrij', await vrij('pidRecOv', '.fc-x'));
     await past('pidRecOv'); await app.ev(`closePidRecorder(); demoMode = false; 'ok'`);
+    console.log('\n8. Vragen vooraf');
+    await app.ev(`_plVoorvragenAan = () => true; window._srUseContext = null; window._plMeetcontext = null; plVoorAnalyse(true).then(function (r) { window.__voor = r; }); 'ok'`);
+    toets('een antwoord aantikken verplaatst de keuze', await app.ev(`(function(){ const k = document.querySelectorAll('#srCtxAsk .pl-vk[data-vraag="_rap"]'); k[1].click(); return k[1].classList.contains('on') && !k[0].classList.contains('on') && getComputedStyle(k[1]).backgroundColor !== getComputedStyle(k[0]).backgroundColor; })()`));
+    await past('srCtxAsk');
+    await app.ev(`document.querySelector('#srCtxAsk .fc-x').click(); 'ok'`); await new Promise(r => setTimeout(r, 50));
+    toets('het kruisje annuleert, en start dus geen analyse', await app.ev(`!!window.__voor && window.__voor.geannuleerd === true`));
     toets('geen JS-fouten', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
   } finally { await app.stop(); }
   console.log('\nbproef-checkpaginas: ' + (fouten ? fouten + ' FOUT' : 'goed'));

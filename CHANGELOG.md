@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 19: vragen vooraf, automatische bevindingen en AI-uitleg
+ ═════════════════════════════════════════════════════
+   • Drie vellen onderaan zijn volle schermen met de ring; antwoorden breken af naar een nieuwe regel bij grote letters
+   • Voor de analyse heeft nu een zichtbaar kruisje (annuleren), voorheen kon dat alleen naast het vel tikken
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 18: het verzamelscherm vóór elke AI-analyse
  ═════════════════════════════════════════════════════
    • De ring loopt vol tijdens het meten en telt daarna de waarden die opvallen

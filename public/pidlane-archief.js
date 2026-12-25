@@ -373,7 +373,8 @@ function plVoorAnalyse(heeftRapporten, opties){
 
   _srAskPending = new Promise(res=>{
     let ov=document.getElementById('srCtxAsk');
-    if(!ov){ ov=document.createElement('div'); ov.id='srCtxAsk'; ov.className='ai-sheet-ov'; ov.style.zIndex='9920'; document.body.appendChild(ov); }
+    if(!ov){ ov=document.createElement('div'); ov.id='srCtxAsk'; document.body.appendChild(ov); }
+    PLCheck.ov(ov).classList.add('plc-boven');
 
     // Per vraag wat de app zelf al gemeten heeft. Een vraag die de app kan
     // beantwoorden hoort niet blind gesteld te worden — dat is punt 3 van #64:
@@ -393,45 +394,32 @@ function plVoorAnalyse(heeftRapporten, opties){
 
     const vraagHtml=v=>{
       const knoppen=v.opties.map(o=>
-        '<button type="button" class="pl-vk'+(staat[v.key]===o[0]?' on':'')+'" data-vraag="'+v.key+'" data-waarde="'+esc(o[0])+'">'+esc(o[1])+'</button>').join('');
+        '<button type="button" class="plc-keus-knop pl-vk'+(staat[v.key]===o[0]?' on':'')+'" data-vraag="'+v.key+'" data-waarde="'+esc(o[0])+'">'+esc(o[1])+'</button>').join('');
       const vs=voorstellen[v.key];
       const tip=(vs&&vs.reden)
-        ? '<div style="font-size:10.5px;color:var(--tx3);margin-top:4px">Voorstel uit de meting: '+esc(vs.reden)+'</div>' : '';
-      return '<div style="padding:9px 0;border-top:1px solid var(--bd)">'+
-        '<div style="font-size:12px;font-weight:700;color:var(--tx)">'+esc(v.vraag)+'</div>'+
-        '<div style="font-size:11px;color:var(--tx3);margin:2px 0 6px">'+esc(v.uitleg)+'</div>'+
-        '<div style="display:flex;gap:5px;flex-wrap:wrap">'+knoppen+'</div>'+tip+
-      '</div>';
+        ? '<small>Voorstel uit de meting: '+esc(vs.reden)+'</small>' : '';
+      return PLCheck.kaart('<b class="fc-bh">'+esc(v.vraag)+'</b><small>'+esc(v.uitleg)+'</small><div class="plc-keus">'+knoppen+'</div>'+tip);
     };
 
     const rapportBlok = vraagRapporten
-      ? '<div style="border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:10px;background:var(--sur2)">'+
-          '<div style="font-size:12px;font-weight:700;color:var(--tx);margin-bottom:2px">📄 Eerdere rapporten meenemen?</div>'+
-          '<div style="font-size:11px;color:var(--tx3);margin-bottom:7px">'+(n?'Er '+(n===1?'is 1 eerder rapport':'zijn '+n+' eerdere rapporten')+' in deze sessie'+(nVt?', plus '+nVt+' van je voertuig uit eerdere sessies':'')+'.':'Er '+(nVt===1?'is 1 rapport':'zijn '+nVt+' rapporten')+' van je voertuig uit eerdere sessies.')+' De AI kan daarmee melden of een eerdere bevinding is verbeterd of verslechterd.</div>'+
-          '<div style="display:flex;gap:5px">'+
-            '<button type="button" class="pl-vk on" data-vraag="_rap" data-waarde="ja">Ja, neem mee</button>'+
-            '<button type="button" class="pl-vk" data-vraag="_rap" data-waarde="nee">Nee, alleen deze meting</button>'+
+      ? PLCheck.kaart('<b class="fc-bh">Eerdere rapporten meenemen?</b><small>'+(n?'Er '+(n===1?'is 1 eerder rapport':'zijn '+n+' eerdere rapporten')+' in deze sessie'+(nVt?', plus '+nVt+' van je voertuig uit eerdere sessies':'')+'.':'Er '+(nVt===1?'is 1 rapport':'zijn '+nVt+' rapporten')+' van je voertuig uit eerdere sessies.')+' De AI kan daarmee melden of een eerdere bevinding is verbeterd of verslechterd.</small>'+
+          '<div class="plc-keus">'+
+            '<button type="button" class="plc-keus-knop pl-vk on" data-vraag="_rap" data-waarde="ja">Ja, neem mee</button>'+
+            '<button type="button" class="plc-keus-knop pl-vk" data-vraag="_rap" data-waarde="nee">Nee, alleen deze meting</button>'+
           '</div>'+
-          '<label style="display:flex;align-items:center;gap:7px;margin-top:8px;font-size:10.5px;color:var(--tx3);cursor:pointer"><input type="checkbox" id="srCtxRemember" checked style="accent-color:var(--bl)"> Onthoud deze keuze voor de rest van de sessie</label>'+
-        '</div>'
+          '<label class="fc-vink"><input type="checkbox" id="srCtxRemember" checked><span>Onthoud deze keuze voor de rest van de sessie</span></label>')
       : '';
 
-    ov.innerHTML='<div class="ai-sheet" style="max-width:460px">'+
-      '<div class="ai-sheet-h"><b>🧭 Voor de analyse</b></div>'+
-      '<div class="ai-sheet-b">'+
-        rapportBlok+
-        (vraagContext
-          ? '<div style="font-size:11.5px;color:var(--tx2);line-height:1.45">Vier korte vragen. Ze voorkomen dat de AI iets als storing leest wat gewoon normaal gedrag is — start/stop is daar het bekendste voorbeeld van.</div>'+
-            PL_VOORVRAGEN.map(vraagHtml).join('')+
-            '<div style="padding:9px 0;border-top:1px solid var(--bd)">'+
-              '<div style="font-size:12px;font-weight:700;color:var(--tx)">Nog iets dat de AI moet weten?</div>'+
-              '<div style="font-size:11px;color:var(--tx3);margin:2px 0 6px">Bijvoorbeeld: recent onderhoud, een net vervangen onderdeel, aanhanger achter de auto.</div>'+
-              '<input id="plVaExtra" type="text" maxlength="200" placeholder="Optioneel — één zin is genoeg" value="'+esc(staat.extra||'')+'" style="width:100%;box-sizing:border-box;font-family:var(--f);font-size:12px;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx)">'+
-            '</div>'
-          : '')+
-      '</div>'+
-      '<div class="ai-sheet-f"><button class="ai-act" id="srCtxSkip">Overslaan</button><button class="ai-act pri" id="srCtxGo">Analyseer</button></div>'+
-    '</div>';
+    ov.innerHTML=PLCheck.pagina(
+      PLCheck.kop({ ic:'kompas', titel:'Voor de analyse', sluit:'window._srCtxDismiss&&window._srCtxDismiss()',
+        tekst: vraagContext ? 'Vier korte vragen. Ze voorkomen dat de AI iets als storing leest wat gewoon normaal gedrag is — start/stop is daar het bekendste voorbeeld van.' : '' })+
+      rapportBlok+
+      (vraagContext
+        ? PL_VOORVRAGEN.map(vraagHtml).join('')+
+          PLCheck.kaart('<b class="fc-bh">Nog iets dat de AI moet weten?</b><small>Bijvoorbeeld: recent onderhoud, een net vervangen onderdeel, aanhanger achter de auto.</small>'+
+            '<input id="plVaExtra" class="diag-ta" type="text" maxlength="200" placeholder="Optioneel — één zin is genoeg" aria-label="Nog iets dat de AI moet weten?" value="'+esc(staat.extra||'')+'">')
+        : '')+
+      '<button type="button" class="fc-k hoofd" id="srCtxGo">Analyseer</button><button type="button" class="fc-k" id="srCtxSkip">Overslaan</button>');
 
     // De keuzeknoppen: één antwoord per vraag, direct zichtbaar.
     const gekozen={_rap:'ja'};
@@ -492,8 +480,7 @@ function plVoorAnalyse(heeftRapporten, opties){
     // het "ga door zonder context", en liep de analyse — en het tegoed — door
     // terwijl de gebruiker net had aangegeven hem niet te willen.
     window._srCtxDismiss=()=>{ gekozen._rap='nee'; done(false, true); };
-    ov.onclick=e=>{ if(e.target===ov) window._srCtxDismiss?.(); };
-    ov.style.display='flex';
+    ov.style.display='flex'; ov.scrollTop=0;
   });
   return _srAskPending;
 }

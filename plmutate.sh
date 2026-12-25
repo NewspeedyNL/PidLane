@@ -152,6 +152,7 @@ MUTATIES=(
 "public/pidlane-export.js@@  t = t.slice(0, 80).replace(/[. ]+$/, '').trim();@@  t = t.trim();@@test-export.js@@een geplakte alinea wordt een bestandsnaam van vierhonderd tekens"
 "public/pidlane-export.js@@  t = t.replace(/\.(txt|pdf)$/i, '');@@  t = t;@@test-export.js@@een zelf getypte extensie blijft staan en het bestand heet rapport.txt.txt"
 "public/pidlane-export.js@@  t = t.replace(/^\.+/, '');@@  t = t;@@test-export.js@@een naam die met een punt begint blijft een verborgen bestand"
+"public/pidlane-archief.js@@sluit:'window._srCtxDismiss&&window._srCtxDismiss()'@@sluit:'srCtxSkip.click()'@@bproef-checkpaginas.js@@het kruisje van de vragen vooraf start alsnog een betaalde analyse"
 "public/pidlane-archief.js@@  if(a.bus&&!_srBusKlaar()){@@  if(false){@@test-rapportaanvraag.js@@een meetrapport start zonder adapter en hangt op de eerste busvraag"
 "public/pidlane-archief.js@@kan:()=>!!(window.PLOnderzoek&&PLOnderzoek.open), start:()=>PLOnderzoek.open({ controle:true }) },@@kan:()=>!!(window.PLOnderzoek&&PLOnderzoek.open), start:()=>PLOnderzoek.open({}) },@@test-rapportaanvraag.js@@Brede controle start een gewoon onderzoek dat om een klacht vraagt"
 "public/pidlane-archief.js@@      _srAanvraagBlok()+\n@@@@test-rapportaanvraag.js@@de knop Rapport aanvragen staat niet meer in Rapporten"
