@@ -739,10 +739,10 @@ const NEPSERVER = `(function(){
       const c = chk.getBoundingClientRect(), l = lab.getBoundingClientRect();
       const sel = document.querySelector('#plGarBody .rr-sens select');
       return { naastElkaar: c.top >= l.top - 1 && c.bottom <= l.bottom + 1 && getComputedStyle(lab).display === 'flex',
-        selAchter: sel ? getComputedStyle(sel).backgroundColor : 'geen select', rijRechts: Math.round(rij.getBoundingClientRect().right), body: Math.round(document.getElementById('plGarBody').getBoundingClientRect().right) };
+        selAchter: sel ? getComputedStyle(sel).backgroundColor + getComputedStyle(sel).borderRadius : 'geen select', veld: (function (v) { return v.backgroundColor + v.borderRadius; })(getComputedStyle(document.getElementById('rr_naam'))), rijRechts: Math.round(rij.getBoundingClientRect().right), body: Math.round(document.getElementById('plGarBody').getBoundingClientRect().right) };
     })()`);
     toets('RR: het vinkje staat naast de sensornaam, niet erboven', !!rrOpmaak && rrOpmaak.naastElkaar, JSON.stringify(rrOpmaak));
-    toets('RR: de eenheidkeuze is donker, geen witte systeemlijst', !!rrOpmaak && (function (m) { return !!m && (+m[1] + +m[2] + +m[3]) < 400; })(/rgba?\((\d+), (\d+), (\d+)/.exec(rrOpmaak.selAchter)), JSON.stringify(rrOpmaak));
+    toets('RR: de eenheidkeuze ziet eruit als het naamveld, geen systeemlijst', !!rrOpmaak && rrOpmaak.selAchter === rrOpmaak.veld, JSON.stringify(rrOpmaak));
     toets('RR: een sensorregel blijft binnen het venster', !!rrOpmaak && rrOpmaak.rijRechts <= rrOpmaak.body + 1, JSON.stringify(rrOpmaak));
     await app.ev(`PLGarage._rrBewaar(); 'ok'`);
     toets('zonder naam en sensor: een melding, niets bewaard', await wacht(`/naam/.test((document.getElementById('rrFout') || {}).textContent || '')`, 3000));

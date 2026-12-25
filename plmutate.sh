@@ -2015,7 +2015,7 @@ MUTATIES=(
 "public/pidlane-garage.js@@      (S.ok[e.code] ? '<button class=\"gr-k klein\" onclick=\"PLGarage._sensDeel(@@      (true ? '<button class=\"gr-k klein\" onclick=\"PLGarage._sensDeel(@@bproef-garage.js@@een nooit geteste code kan gedeeld worden als bewezen"
 "public/pidlane-garage.js@@      else nieuw.push(b);@@      nieuw.push(b);@@test-garage.js@@een toegevoegde code staat weer twee keer in Sensoren: eigen én bibliotheek"
 "public/pidlane-garage.js@@berAan = ber.filter(function (p) { return S.sel.indexOf(p) >= 0; });@@berAan = ber;@@bproef-garage.js@@alle berekende sensoren staan weer uitgeklapt, ook wat uit staat"
-"public/pidlane.css@@#pane-graph .gr-naam {@@.gr-naam {@@bproef-garage.js@@de grafiekregel voor .gr-naam geldt weer overal: de voertuignaam in Mijn voertuigen loopt niet af en duwt ACTIEF over de rand"
+"public/pidlane-stijl.css@@#plGarOv .gr-naam { margin-bottom:3px; font-size:18px; font-weight:700; line-height:1.2; white-space:normal; }@@#plGarOv .gr-naam { margin-bottom:3px; font-size:18px; font-weight:700; line-height:1.2; white-space:nowrap; overflow:hidden; }@@bproef-garage.js@@de voertuignaam in Mijn voertuigen breekt niet af en duwt ACTIEF over de rand"
 "public/pidlane-stijl.css@@, #plGarOv .gr-chk { display:flex;@@, #plGarOv .gr-chk-weg { display:flex;@@bproef-garage.js@@in het RR-formulier staat het vinkje weer los boven de sensornaam"
 "public/pidlane-stijl.css@@#plGarOv .gr-bh { display:flex; flex-wrap:wrap;@@#plGarOv .gr-bh { display:flex;@@bproef-garage.js@@met 125% tekst loopt de kop van een blok in Mijn voertuigen uit beeld"
 "public/pidlane-stijl.css@@#plGarOv .rood { --g-k:var(--g-fout);@@#plGarOv .rood { --g-k:var(--g-goed);@@bproef-garage.js@@een auto met verlopen APK krijgt een groene ring"
