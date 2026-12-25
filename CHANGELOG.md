@@ -15,7 +15,7 @@
    • De onderbalk zweeft nu op elk scherm, ook in Live. Liggend is hij even hoog als eerst, met het woord naast het icoon
    • Meer: per groep een vlak met ronde knoppen en lijniconen, in plaats van een lange lijst; dezelfde regels, namen en volgorde. Past met grote letters op één scherm. Is er een nieuwe versie, dan wordt die regel groen
    • Alle functies: vijf groepen met regels en ronde lijniconen; wat aanbevolen is heeft een helder blauwe knop. Teksten, sterren en volgorde zijn gelijk. Het venster Favorieten is mee om
-   • De oude achtergrond van het startscherm en de opmaak van de oude deuren en kaarten zijn uit pidlane.css en index.html
+   • De opmaak en foto's van de oude deuren, tegels en kaarten zijn weg: pidlane.css is 55 kB kleiner
 
  ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 3: een echte weg achter intro, inloggen en Home
