@@ -16,12 +16,20 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Intro (`#plIntro`) | om |
 | Inloggen (`#loginOv`) | om; aanmelden en wachtwoord vergeten (`pidlane-klant.js`) nog oud |
 | Verbindscherm (`#connOv`) + tunnel `#lgWaveBg` | nog niet, hoort bij adapter |
-| Menu Meer (`#kebabMenu`) | om; `#vkToestel` (blok in Mijn voorkeuren) nog oud |
+| Menu Meer (`#kebabMenu`) | om, wacht op akkoord; `#vkToestel` (blok in Mijn voorkeuren) nog oud |
 | Alle functies | nog niet |
 | Rapporten en foutcodes | nog niet |
 | Mijn voertuigen, adapter, overige vensters | nog niet |
 | Grafiek | nog niet, als laatste |
 | Overzicht, Slim, Visueel, Hyperlane, sensorpaneel, weergaverij, pip, rijmodus | **gaat niet mee** |
+
+## Wat goed en fout viel (lees dit vóór je iets tekent)
+- **Goed:** de berekende avondweg; per groep één rustig vlak met ronde icoonknoppen (`.kb-groep`), het belangrijkste met een volle schijf (`--g-schijf`), de rest met een zachte (`--g-schijfv`). Wat je zelden nodig hebt is een regel onderaan.
+- **Afgekeurd:** een getekend landschap; een bruin of rood vlak achter een melding; een muur van gelijke grijze vakken met elk een rand (het eerste menu Meer, 25-12-2026). Zonder rangorde is het niet af, ook als alles past.
+- Bekijk het beeld zelf op ware grootte en vergelijk het met hoe het was. Is het niet duidelijk mooier, laat het dan niet zien maar maak het opnieuw.
+- Een lijnicoon: `<i data-ic="naam"></i>` in `index.html`, `plIcoon('naam')` in een module; tekenen in `PL_ICOON` (`pidlane-data.js`). `test-stijl.js` vangt een tikfout.
+- Beelden maken: `node ontwerp/bekijk.js <map> [scherm]`. Een scherm erbij is één regel in dat bestand.
+- Een andere kleur, hoek of lettermaat voor alle omgezette schermen: één token in `pidlane-stijl.css`.
 
 ## Zo zet je een scherm om (één commit per scherm)
 1. Kleuren, maten en onderdelen komen uit `public/pidlane-stijl.css` (`--g-…`, `.g-…`). Mist er iets, voeg het dáár toe.
