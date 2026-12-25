@@ -139,7 +139,7 @@ console.log('\n6. Formulier en scherm');
   toets('een notitie komt als tekst op het scherm, niet als HTML', h.indexOf('<img') < 0 && h.indexOf('&lt;img') >= 0);
   toets('het scherm noemt wat er gehaald is', /96 %/.test(h) && /540 km gereden/.test(h), h.slice(0, 400));
   toets('zonder beurten: uitleg, geen exportknop', T.html({}, { tanken: [], ritten: [] }).indexOf('_tankExport') < 0);
-  toets('nog aan het laden: ⏳', T.html({}, { tanken: null, ritten: [] }).indexOf('⏳') >= 0);
+  toets('nog aan het laden: het wachtteken', T.html({}, { tanken: null, ritten: [] }).indexOf('gr-wacht') >= 0);
   const form = T.html({ brandstofprijs: 1.899 }, { tanken: [], ritten: [], form: {} });
   toets('nieuw formulier: literprijs uit het profiel, vol standaard aan', /value="1.899"/.test(form) && /id="tk_vol" type="checkbox" checked/.test(form), form.slice(0, 300));
 }

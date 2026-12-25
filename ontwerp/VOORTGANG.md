@@ -21,7 +21,8 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Check mijn auto (`pidlane-foutcodes.js`) | om, goedgekeurd 25-12-2026 |
 | Alle stuurapparaten (`pidlane-uds.js`) | om, wacht op akkoord |
 | Rapporten, tekstrapport en AI-rapport (`pidlane-archief.js`, `pidlane-fuel.js`) | om, wacht op akkoord; de vraag vooraf (`#srCtxAsk`) nog oud |
-| Mijn voertuigen, adapter, overige vensters | nog niet |
+| Mijn voertuigen met conditie, tankbeurten en RR (`pidlane-garage.js`, `-conditie.js`, `-tank.js`, `-rr.js`) | om, wacht op akkoord |
+| Adapter, aanmelden, overige vensters | nog niet |
 | Grafiek | nog niet, als laatste |
 | Overzicht, Slim, Visueel, Hyperlane, sensorpaneel, weergaverij, pip, rijmodus | **gaat niet mee** |
 

@@ -807,6 +807,8 @@
   var esc = function (x) {
     return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
   };
+  // Een lijnicoon uit PL_ICOON; zonder pidlane-data.js (een losse test) niets.
+  function gi(n) { return window.plIcoon ? window.plIcoon(n) : ''; }
   function kleur(s) { return s === null ? '' : s >= 85 ? 'groen' : s >= 70 ? 'oranje' : 'rood'; }
 
   function vinkjes(v, aan) {
@@ -825,9 +827,9 @@
      kort formulier, de rest kan later. */
   function basisHtml(v, fout) {
     var vandaag = new Date().toISOString().slice(0, 10);
-    return '<div class="gr-blok"><div class="gr-bh">📊 Conditiescore starten</div>' +
+    return '<div class="gr-blok"><div class="gr-bh">' + gi('grafiek') + 'Conditiescore starten</div>' +
       '<div class="gr-klein">Eén keer invullen: wanneer was de laatste beurt? Daarna houdt de app de score zelf bij uit je ritten. Je hoeft niets bij te houden; een nieuwe beurt voeg je toe wanneer je wilt.</div>' +
-      (v.onderhoud_laatst ? '<div class="gr-klein" style="margin-top:6px">Eerder genoteerd: <b>' + esc(v.onderhoud_laatst) + '</b></div>' : '') +
+      (v.onderhoud_laatst ? '<div class="gr-klein">Eerder genoteerd: <b>' + esc(v.onderhoud_laatst) + '</b></div>' : '') +
       '<div class="gr-2"><label class="gr-veld">Datum laatste beurt<input id="cd_datum" type="date" max="' + vandaag + '"></label>' +
       '<label class="gr-veld">Km-stand toen<input id="cd_km" type="number" min="0" value="' + esc(v.kmstand != null ? v.kmstand : '') + '"></label></div>' +
       '<div class="gr-klein">Wat is er toen gedaan?</div>' + vinkjes(v, ['olie', 'oliefilter']) +
@@ -839,7 +841,7 @@
   }
 
   function beurtFormHtml(v, fout) {
-    return '<div class="gr-blok"><div class="gr-bh">🔧 Beurt toevoegen</div>' +
+    return '<div class="gr-blok"><div class="gr-bh">' + gi('sleutel') + 'Beurt toevoegen</div>' +
       '<div class="gr-2"><label class="gr-veld">Datum<input id="cd_datum" type="date" max="' + new Date().toISOString().slice(0, 10) + '"></label>' +
       '<label class="gr-veld">Km-stand<input id="cd_km" type="number" min="0" value="' + esc(v.kmstand != null ? v.kmstand : '') + '"></label></div>' +
       vinkjes(v, ['olie', 'oliefilter']) +
@@ -857,9 +859,9 @@
      klant in één blik het cijfer, welk deel het trekt, hoe het verloopt en
      de grootste oorzaak. Puur: alleen m uit beoordeel(), dus te toetsen
      zonder DOM. De kleuren zijn die van kleur(): groen ≥ 85, oranje ≥ 70. */
-  var KLEURVAR = { groen: 'var(--gn,#1fd189)', oranje: 'var(--or,#ff9f2e)', rood: 'var(--rd,#ff5a5a)' };
+  var KLEURVAR = { groen: 'var(--g-goed)', oranje: 'var(--g-let)', rood: 'var(--g-fout)' };
   var RING_R = 44, RING_C = rond(2 * Math.PI * RING_R, 1);
-  function kaartKleur(s) { return getal(s) === null ? 'var(--tx3,#8f9197)' : KLEURVAR[kleur(s)]; }
+  function kaartKleur(s) { return getal(s) === null ? 'var(--g-ink2)' : KLEURVAR[kleur(s)]; }
   function ring(s) {
     var d = getal(s) === null ? 0 : rond(klem(s, 0, 100) / 100 * RING_C, 1);
     return '<svg class="cdk-ring" viewBox="0 0 100 100" role="img" aria-label="Conditiescore ' + (getal(s) === null ? 'nog niet bekend' : s + ' van 100') + '">' +
@@ -902,49 +904,48 @@
     return h;
   }
   /* De vorm van de kaart. PLGarage zet hem in zijn eigen stijlblok
-     (zorgCss); de kleuren komen uit de thema-variabelen van de app. */
+     (zorgCss); de kleuren komen uit de tokens van pidlane-stijl.css. */
   var CSS =
-    '.cdk{background:var(--sur);border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;color:var(--tx);overflow:hidden}' +
-    '.cdk-kop{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid var(--bd);font:500 11px var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--tx3)}' +
-    '.cdk-oordeel{display:flex;align-items:center;gap:7px;color:var(--tx)}' +
-    '.cdk-oordeel i{width:8px;height:8px;border-radius:50%}' +
-    '.cdk-hoofd{display:grid;grid-template-columns:108px 1fr;gap:16px;align-items:center;padding:14px}' +
-    '.cdk-ring{width:108px;height:108px;color:var(--tx)}' +
-    '.cdk-getal{font:800 30px var(--f);fill:currentColor;letter-spacing:-1px}' +
-    '.cdk-van{font:500 7.5px var(--m);fill:var(--tx3);letter-spacing:1.2px}' +
-    '.cdk-deel{display:grid;grid-template-columns:76px 1fr 44px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--bd);font-size:12.5px;color:var(--tx2)}' +
-    '.cdk-deel:last-child{border-bottom:0}' +
-    '.cdk-deel u{display:block;height:4px;border-radius:2px;background:var(--bd);text-decoration:none;overflow:hidden}' +
+    '.cdk{margin-bottom:12px;padding:6px 14px 14px;border-radius:var(--g-h3);background:var(--g-glas);color:var(--g-ink)}' +
+    '.cdk-kop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;padding:10px 0;font:700 18px/1.2 var(--g-letter)}' +
+    '.cdk-oordeel{display:flex;align-items:center;gap:8px;font-size:var(--g-t3)}' +
+    '.cdk-oordeel i{width:10px;height:10px;border-radius:50%}' +
+    '.cdk-hoofd{display:grid;grid-template-columns:128px minmax(0,1fr);gap:18px;align-items:center;padding:4px 0 14px}' +
+    '.cdk-ring{width:128px;height:128px;color:var(--g-ink)}' +
+    '.cdk-getal{font:700 32px var(--g-letter);fill:currentColor;letter-spacing:-1px}' +
+    '.cdk-van{font:600 8px var(--g-letter);fill:var(--g-ink2)}' +
+    '.cdk-deel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:baseline;padding:6px 0;font-size:var(--g-t2);color:var(--g-ink2)}' +
+    '.cdk-deel u{grid-area:2/1/3/3;display:block;height:5px;border-radius:3px;background:var(--g-lijn);text-decoration:none;overflow:hidden}' +
     '.cdk-deel u i{display:block;height:100%}' +
-    '.cdk-deel b{font:500 12.5px var(--m);text-align:right;color:var(--tx)}' +
-    '.cdk-blok{padding:11px 14px;border-top:1px solid var(--bd)}' +
-    '.cdk-label{display:flex;justify-content:space-between;align-items:baseline;font:500 10.5px var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);margin-bottom:6px}' +
-    '.cdk-label b{font:500 13px var(--m);letter-spacing:0;color:var(--tx)}' +
-    '.cdk-label b.neer{color:var(--rd,#ff5a5a)} .cdk-label b.op{color:var(--gn,#1fd189)}' +
-    '.cdk-lijn{display:block;width:100%;height:54px;color:var(--tx)}' +
-    '.cdk-oorzaak{font-size:13.5px;line-height:1.45;color:var(--tx)}' +
-    '.cdk-voet{padding:10px 14px;border-top:1px solid var(--bd);font:400 11px/1.5 var(--m);color:var(--tx3)}' +
-    '@media (max-width:380px){.cdk-hoofd{grid-template-columns:88px 1fr;gap:12px}.cdk-ring{width:88px;height:88px}}';
+    '.cdk-deel b{color:var(--g-ink);font-variant-numeric:tabular-nums}' +
+    '.cdk-blok{padding:12px 0;border-top:1px solid var(--g-rand)}' +
+    '.cdk-label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px;color:var(--g-ink2);font-size:var(--g-t2)}' +
+    '.cdk-label b{color:var(--g-ink);font-size:var(--g-t3)}' +
+    '.cdk-label b.neer{color:var(--g-fout)} .cdk-label b.op{color:var(--g-goed)}' +
+    '.cdk-lijn{display:block;width:100%;height:54px;color:var(--g-ink)}' +
+    '.cdk-oorzaak{font-size:var(--g-t3);line-height:1.4}' +
+    '.cdk-voet{padding-top:12px;border-top:1px solid var(--g-rand);color:var(--g-ink2);font-size:var(--g-t2);line-height:1.4}' +
+    '@media (max-width:380px){.cdk-hoofd{grid-template-columns:104px minmax(0,1fr);gap:14px}.cdk-ring{width:104px;height:104px}}';
 
   /* st: { ritten (null = laden), form, fout, prijs, nu } */
   function html(v, st) {
     st = st || {};
     v = v || {};
     if (!heeftBasis(v)) return basisHtml(v, st.fout);
-    if (!st.ritten) return '<div class="gr-klein">⏳</div>';
+    if (!st.ritten) return '<div class="gr-klein"><span class="gr-wacht" role="img" aria-label="Laden"></span></div>';
     var m = beoordeel(v, st.ritten, { nu: st.nu, prijs: st.prijs });
     var h = kaart(m);
     if (m.oorzaken.length) h += '<details class="gr-blok"><summary class="gr-bh">Waarom deze score (' + m.oorzaken.length + ')</summary>' + m.oorzaken.map(function (x) {
       return '<div class="gr-item"><b>' + esc(x.tekst) + '</b> <span class="gr-klein">−' + nl(x.punten, 1) + '</span><div class="gr-klein">' + esc(x.uitleg) + '</div></div>';
     }).join('') + '</details>';
-    if (m.kosten) h += '<div class="gr-blok"><div class="gr-klein">💶 Het meerverbruik kost je bij ' + nl(m.kosten.kmJaar, 0) + ' km per jaar ongeveer <b>€ ' + nl(m.kosten.euroJaar, 0) + ' per jaar</b> (' + nl(m.kosten.literJaar, 0) + ' liter).</div></div>';
+    if (m.kosten) h += '<div class="gr-blok"><div class="gr-klein">' + gi('munt') + 'Het meerverbruik kost je bij ' + nl(m.kosten.kmJaar, 0) + ' km per jaar ongeveer <b>€ ' + nl(m.kosten.euroJaar, 0) + ' per jaar</b> (' + nl(m.kosten.literJaar, 0) + ' liter).</div></div>';
     if (m.effect && m.effect.veranderd.length) h += '<div class="gr-blok"><div class="gr-bh">Wat de beurt van ' + esc(m.effect.beurt.datum) + ' opleverde</div>' + m.effect.veranderd.map(function (x) {
       return '<div class="gr-punt">' + (x.beter ? '✓ ' : '• ') + esc(x.tekst) + '</div>';
     }).join('') + '</div>';
-    else if (m.effect && (m.effect.na < CFG.minWaarden)) h += '<div class="gr-klein" style="margin:6px 0">Wat de laatste beurt opleverde, zie je na ' + (CFG.minWaarden - m.effect.na) + ' rit' + (CFG.minWaarden - m.effect.na === 1 ? '' : 'ten') + '.</div>';
+    else if (m.effect && (m.effect.na < CFG.minWaarden)) h += '<div class="gr-klein">Wat de laatste beurt opleverde, zie je na ' + (CFG.minWaarden - m.effect.na) + ' rit' + (CFG.minWaarden - m.effect.na === 1 ? '' : 'ten') + '.</div>';
     if (m.olie.bekend && m.olie.factor < 0.95) {
       var ol = m.onderhoud.delen.filter(function (d) { return d.id === 'olie'; })[0];
-      h += '<div class="gr-blok"><div class="gr-klein">🛢 Je rijpatroon is zwaar voor de olie: ' + esc(m.olie.redenen.join('; ') || 'veel korte, koude ritten') + '. Ververs liever na ongeveer <b>' + nl(ol && ol.intervalKm, 0) + ' km</b>.</div></div>';
+      h += '<div class="gr-blok"><div class="gr-klein">' + gi('olie') + 'Je rijpatroon is zwaar voor de olie: ' + esc(m.olie.redenen.join('; ') || 'veel korte, koude ritten') + '. Ververs liever na ongeveer <b>' + nl(ol && ol.intervalKm, 0) + ' km</b>.</div></div>';
     }
     var log = logOplopend(v.onderhoud_log).reverse();   // dezelfde volgorde als PLGarage._condWeg(i)
     h += st.form ? beurtFormHtml(v, st.fout) : '';
@@ -958,8 +959,8 @@
           esc(gedaan(b).join(', ')) + (b.notitie ? ' · ' + esc(b.notitie) : '') + '</div>' +
           '<div class="gr-knoppen"><button class="gr-k klein gevaar" onclick="PLGarage._condWeg(' + i + ')">Wissen</button></div></div>';
       }).join('') + '</details>';
-    h += '<div class="gr-knoppen">' + (st.form ? '' : '<button class="gr-k" onclick="PLGarage._condForm(true)">🔧 Beurt toevoegen</button>') +
-      '<button class="gr-k klein" onclick="PLGarage._condPaspoort()">📕 Gezondheidspaspoort</button></div>';
+    h += '<div class="gr-knoppen">' + (st.form ? '' : '<button class="gr-k" onclick="PLGarage._condForm(true)">' + gi('sleutel') + 'Beurt toevoegen</button>') +
+      '<button class="gr-k klein" onclick="PLGarage._condPaspoort()">' + gi('rapport') + 'Gezondheidspaspoort</button></div>';
     h += '<div class="gr-klein">Deze score vergelijkt je auto met zichzelf; het is geen keuring. Intervallen zijn richtwaarden — je onderhoudsboekje gaat voor.</div>';
     return h;
   }

@@ -47,6 +47,7 @@ html.dark {
   /* op een beeld: dag en nacht gelijk, want de foto eronder is dat ook */
   --g-beeldink:#fff; --g-beeldink2:#d5deec; --g-beeldschim:0 1px 8px rgba(0,0,0,.6);
   --g-beeldgoed:#5fdc9b; --g-beeldlet:#ffc05c; --g-beeldfout:#ff8f87; --g-beeldstil:rgba(8,12,20,.62);
+  --g-plaat:#f5c518; --g-opplaat:#111; --g-plaatrand:#1d4ed8;
   --g-top:#0a1631; --g-menu:#0f1f40; --g-nacht:#0a0e16; --g-band:radial-gradient(closest-side,rgba(0,0,0,.95),rgba(0,0,0,.72) 50%,transparent);
   --g-beeldboven:rgba(8,13,28,.5); --g-beeldonder:rgba(8,13,28,.6); --g-streep:rgba(255,255,255,.5);
 }
@@ -357,6 +358,126 @@ body.pl-zonder-auto .wm-door-panel .choice-card .choice-head::after { content:'a
 .g-vol #aiReplyWrap { padding:14px; } .g-vol #aiReplyBtn { width:100%; margin-top:var(--g-a3); }
 .g-vol textarea { display:block; box-sizing:border-box; width:100%; min-height:76px; margin-top:var(--g-a3); padding:var(--g-a3); border:1px solid var(--g-lijn); border-radius:var(--g-h1); background:var(--g-veld); color:var(--g-ink); font:500 var(--g-t3)/1.4 var(--g-letter); resize:vertical; }
 
+/* ══ MIJN VOERTUIGEN (pidlane-garage.js, met conditie, tankbeurten en RR) ══
+   Bovenaan de auto op de weg, zoals op Home; zonder foto de ring in de kleur
+   van de status. Eronder één stille balk met tabbladen en rustige vlakken. */
+#plGarOv [data-view="formulier"] > .fc-land, #plGarOv [data-view="rapport"] > .fc-land, #plGarOv [data-view="vergelijk"] > .fc-land, #plGarOv .gr-doos:has(.gr-land) > .fc-land { display:none; }
+html.dark #plGarOv { color-scheme:dark; }   /* de kalender in een datumveld is anders zwart op zwart */
+#plGarOv .gr-t { min-width:0; overflow-wrap:anywhere; }
+#plGarOv .gr-sub { margin:2px 0 var(--g-a3); color:var(--g-beeldink2); font-size:var(--g-t2); line-height:1.4; text-shadow:var(--g-beeldschim); }
+#plGarOv .gr-held { position:relative; display:flex; align-items:flex-end; justify-content:center; min-height:160px; margin:0 0 var(--g-a4); }
+#plGarOv .gr-held[onclick], #plGarOv .gr-auto, #plGarOv .klik { cursor:pointer; }
+#plGarOv .gr-heldfoto { display:block; width:min(92%,384px); max-height:230px; object-fit:contain; }
+#plGarOv [data-view="voertuig"] .gr-heldfoto { width:min(74%,320px); }
+#plGarOv .gr-held::before { content:""; position:absolute; z-index:-1; left:10%; right:8%; bottom:-14px; height:52px; background:var(--g-band); }
+/* De weg zelf (.gr-land) staat bij het startscherm, want het is dezelfde: .th-land. */
+#plGarOv .gr-held.eigen::before { display:none; } #plGarOv .gr-held.eigen .gr-heldfoto { width:100%; border-radius:var(--g-h3); object-fit:cover; }
+#plGarOv .gr-ring { color:var(--g-beeldink); --g-k:var(--g-schijfink); --g-kv:var(--g-schijfv); }
+#plGarOv .groen { --g-k:var(--g-goed); --g-kv:var(--g-goedv); } #plGarOv .oranje { --g-k:var(--g-let); --g-kv:var(--g-letv); } #plGarOv .rood { --g-k:var(--g-fout); --g-kv:var(--g-foutv); }
+#plGarOv .gr-boven .gr-k { background:var(--g-beeldstil); color:var(--g-beeldink); }
+
+#plGarOv .gr-blok, #plGarOv .gr-melding { box-sizing:border-box; min-width:0; margin:0 0 var(--g-a3); padding:14px; border-radius:var(--g-h3); background:var(--g-glas); font-size:var(--g-t2); line-height:1.4; }
+#plGarOv .gr-bh { display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; margin-bottom:var(--g-a2); font-size:18px; font-weight:700; line-height:1.2; }
+#plGarOv .gr-bh > .g-ic, #plGarOv .gr-gk > .g-ic { flex:none; color:var(--g-schijfink); }
+#plGarOv .gr-r { flex:0 1 auto; margin-left:auto; color:var(--g-ink2); font-size:var(--g-t2); font-weight:500; text-align:right; }
+#plGarOv .gr-dot { flex:none; width:12px; height:12px; border-radius:50%; background:var(--g-k,var(--g-ink2)); }
+#plGarOv .gr-auto { display:flex; align-items:center; gap:var(--g-a3); min-width:0; }
+#plGarOv .gr-wie { flex:1; min-width:0; overflow-wrap:anywhere; }
+#plGarOv .gr-staat { overflow:hidden; } #plGarOv .gr-foto { width:100%; height:100%; object-fit:contain; } #plGarOv .gr-foto.groot { display:block; width:160px; height:auto; margin-bottom:var(--g-a2); border-radius:var(--g-h1); }
+#plGarOv .gr-naam { margin-bottom:3px; font-size:18px; font-weight:700; line-height:1.2; white-space:normal; }
+#plGarOv .gr-klein, #plGarOv small { color:var(--g-ink2); font-size:var(--g-t2); font-weight:500; line-height:1.4; } #plGarOv small { display:inline; margin:0; }
+#plGarOv .gr-oordeel { margin-top:var(--g-a1); color:var(--g-k); font-weight:600; }
+#plGarOv .gr-actief { flex:none; align-self:flex-start; padding:3px 10px; border-radius:var(--g-hvol); background:var(--g-goedv); color:var(--g-goed); font-size:var(--g-t1); font-weight:700; }
+/* Het kenteken is een plaat: geel met de blauwe rand, dag en nacht. */
+#plGarOv .gr-kent { display:inline-block; padding:2px 8px; border-left:7px solid var(--g-plaatrand); border-radius:5px; background:var(--g-plaat); color:var(--g-opplaat); font-size:var(--g-t2); font-weight:700; line-height:1.3; letter-spacing:.04em; text-shadow:none; white-space:nowrap; }
+
+#plGarOv .gr-tabs, #plGarOv .gr-subtabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(max(30%,6.1em),1fr)); gap:2px; font-size:var(--g-t2); margin:0 0 var(--g-a3); padding:4px; border-radius:var(--g-h2); background:var(--g-glas); }
+#plGarOv .gr-tab, #plGarOv .gr-subtab { min-width:0; min-height:44px; padding:var(--g-a1) 2px; border:0; border-radius:14px; background:none; color:var(--g-ink2); font:600 var(--g-t2)/1.2 var(--g-letter); cursor:pointer; }
+#plGarOv .gr-tab.aan, #plGarOv .gr-subtab.aan { background:var(--g-accent); color:var(--g-opaccent); } #plGarOv .gr-subtab.aan small { color:var(--g-opaccent); }
+#plGarOv .gr-subtabs { background:var(--g-veld); }
+
+#plGarOv .gr-knoppen { display:flex; flex-wrap:wrap; align-items:center; gap:var(--g-a2); margin:0 0 var(--g-a3); }
+#plGarOv .gr-blok .gr-knoppen, #plGarOv .gr-melding .gr-knoppen { margin:10px 0 0; }
+#plGarOv .gr-k { display:flex; flex:1 1 140px; align-items:center; justify-content:center; gap:10px; box-sizing:border-box; min-width:0; max-width:100%; min-height:52px; padding:var(--g-a2) 14px; border:0; border-radius:var(--g-h2); background:var(--g-glas2); color:var(--g-ink); font:600 var(--g-t3)/1.2 var(--g-letter); overflow-wrap:anywhere; cursor:pointer; }
+#plGarOv .gr-k > .g-ic { flex:none; width:22px; height:22px; }
+#plGarOv .gr-k.hoofd { flex-basis:100%; background:var(--g-hoofd); color:var(--g-ophoofd); }
+#plGarOv .gr-k.klein { flex:0 1 auto; min-width:44px; min-height:44px; padding:var(--g-a1) 15px; gap:7px; border-radius:var(--g-hvol); font-size:var(--g-t2); text-align:left; } #plGarOv .gr-k.klein > .g-ic { width:18px; height:18px; }
+#plGarOv .gr-k.klein.hoofd { background:var(--g-accent); color:var(--g-opaccent); }
+#plGarOv .gr-k.gevaar { background:var(--g-foutv); color:var(--g-fout); }
+
+#plGarOv .gr-item { min-width:0; padding:var(--g-a3) 0; color:var(--g-ink); font-size:var(--g-t2); line-height:1.4; overflow-wrap:anywhere; }
+#plGarOv .gr-item:last-child { padding-bottom:0; }
+#plGarOv .gr-item + .gr-item, #plGarOv .gr-sens, #plGarOv .gr-srij, #plGarOv .gr-meer, #plGarOv .gr-wrij, #plGarOv .gr-vgl:not(.gr-vgl-kop) { border-top:1px solid var(--g-rand); }
+#plGarOv .gr-item > b, #plGarOv .gr-item > div > b, #plGarOv .gr-snaam b, #plGarOv .gr-sens b { font-size:var(--g-t3); line-height:1.3; }
+#plGarOv .gr-item > .gr-lab, #plGarOv .gr-lab.klein { display:inline-flex; align-items:center; gap:5px; } #plGarOv .gr-lab .g-ic { width:15px; height:15px; }
+#plGarOv .gr-punt { padding:5px 0; font-size:var(--g-t3); line-height:1.35; } #plGarOv .gr-punt.rood, #plGarOv .gr-punt.oranje { color:var(--g-k); }
+#plGarOv b.gr-punt { padding:0; }
+#plGarOv .gr-rij { display:grid; grid-template-columns:minmax(0,1fr) fit-content(58%); font-size:var(--g-t2); line-height:1.35; }
+#plGarOv .gr-rij > * { padding:11px 0 9px; color:var(--g-ink2); overflow-wrap:anywhere; } #plGarOv .gr-rij > :nth-child(even) { padding-top:9px; padding-left:var(--g-a3); color:var(--g-ink); text-align:right; } #plGarOv .gr-rij > :nth-child(n+3) { border-top:1px solid var(--g-rand); }
+#plGarOv .gr-rij b { font-size:var(--g-t3); font-weight:600; font-variant-numeric:tabular-nums; } #plGarOv .gr-rij > .gr-k { align-self:center; padding-inline:15px; color:var(--g-fout); }
+#plGarOv .gr-rapport { display:flex; align-items:center; gap:var(--g-a3); } #plGarOv .gr-rapport .gr-k.gevaar { flex:none; padding:0; background:none; color:var(--g-ink2); }
+#plGarOv .gr-melding { background:var(--g-glas); color:var(--g-ink); } #plGarOv .gr-melding > .g-ic { width:20px; height:20px; margin-right:6px; vertical-align:-4px; color:var(--g-let); }
+#plGarOv .gr-melding.rood { color:var(--g-fout); } #plGarOv .gr-blok .gr-melding { margin:var(--g-a2) 0 0; padding:var(--g-a3); border-radius:var(--g-h1); background:var(--g-glas2); }
+#plGarOv .gr-klein > .g-ic { width:18px; height:18px; margin-right:6px; vertical-align:-3px; color:var(--g-schijfink); }
+#plGarOv .gr-meekijkcode { padding:var(--g-a2) 0 var(--g-a1); font-size:var(--g-t6); font-weight:700; letter-spacing:.14em; text-align:center; overflow-wrap:anywhere; user-select:all; }
+#plGarOv a { color:var(--g-schijfink); }
+#plGarOv .gr-wacht { display:inline-block; width:18px; height:18px; margin-right:6px; border:3px solid var(--g-lijn); border-top-color:var(--g-schijfink); border-radius:50%; vertical-align:-4px; animation:plFcDraai 1s linear infinite; }
+
+/* Invullen: grote velden, twee naast elkaar zolang de letters dat toelaten. */
+#plGarOv .gr-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5em),1fr)); align-items:end; gap:0 var(--g-a3); font-size:var(--g-t2); }
+#plGarOv label.gr-veld { display:block; min-width:0; margin:var(--g-a3) 0 0; color:var(--g-ink2); font-size:var(--g-t2); line-height:1.3; }
+#plGarOv label.gr-veld:has(> [type="checkbox"]), #plGarOv .gr-chk { display:flex; align-items:center; gap:10px; min-width:0; color:var(--g-ink); font-size:var(--g-t2); line-height:1.35; overflow-wrap:anywhere; cursor:pointer; }
+#plGarOv #grExpertAkkoord { align-self:flex-start; } #plGarOv .gr-blok > .gr-chk { margin-top:var(--g-a3); }
+#plGarOv .gr-veld input:not([type="checkbox"]), #plGarOv .gr-veld select, #plGarOv .gr-2 > select, #plGarOv .gr-twee > * { box-sizing:border-box; width:100%; min-width:0; min-height:48px; margin-top:5px; padding:var(--g-a2) var(--g-a3); border:1px solid var(--g-lijn); border-radius:var(--g-h1); background:var(--g-veld); color:var(--g-ink); font:500 var(--g-t3)/1.2 var(--g-letter); }
+#plGarOv :is(.gr-veld,.gr-2) + .gr-klein { margin-top:6px; }
+#plGarOv label.gr-veld .gr-k { width:100%; margin-top:5px; } #plGarOv textarea { margin-top:5px; }
+#plGarOv ::placeholder { color:var(--g-ink2); opacity:.75; }
+#plGarOv [type="checkbox"] { flex:none; width:24px; height:24px; margin:0; accent-color:var(--g-accent); }
+#plGarOv .gr-stapel { display:grid; gap:var(--g-a1); margin:var(--g-a1) 0 var(--g-a3); } #plGarOv .gr-twee { display:flex; gap:6px; }
+#plGarOv .rr-sens { grid-template-columns:minmax(0,1fr) 104px; align-items:center; padding:7px 0; border-bottom:1px solid var(--g-rand); } #plGarOv .rr-sens > .gr-klein { text-align:center; } #plGarOv .rr-sens > select { margin:0; }
+#plGarOv .gr-gk { display:flex; align-items:center; gap:var(--g-a2); margin-top:var(--g-a4); font-size:var(--g-t3); font-weight:700; line-height:1.3; }
+#plGarOv .gr-labels { display:flex; flex-wrap:wrap; gap:var(--g-a2); margin-top:var(--g-a2); }
+#plGarOv .gr-lab { display:inline-flex; align-items:center; gap:var(--g-a2); min-height:44px; padding:var(--g-a1) 14px; border:0; border-radius:var(--g-hvol); background:var(--g-glas2); color:var(--g-ink); font:600 var(--g-t2)/1.2 var(--g-letter); cursor:pointer; }
+#plGarOv .gr-lab.aan { background:var(--g-accent); color:var(--g-opaccent); } #plGarOv .gr-lab.aan small { color:var(--g-opaccent); }
+#plGarOv .gr-lab.klein { min-height:0; padding:2px 10px; background:var(--g-schijfv); color:var(--g-schijfink); cursor:default; }
+
+/* Een rapport: waakronde, vergelijking en platte tekst. */
+#plGarOv .gr-tekst { margin:0; color:var(--g-ink); font:500 var(--g-t2)/1.55 var(--g-letter); white-space:pre-wrap; overflow-wrap:anywhere; }
+#plGarOv .gr-ai .ai-sec { overflow:visible; padding:0; border:0; background:none; }
+#plGarOv .gr-code { font-size:var(--g-t2); font-variant-numeric:tabular-nums; letter-spacing:.04em; }
+#plGarOv .gr-tegels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--g-a2); margin:var(--g-a3) 0; text-align:center; } #plGarOv .gr-tegel b { display:block; font-size:var(--g-t6); font-weight:700; line-height:1.1; } #plGarOv .gr-tegel span { color:var(--g-ink2); font-size:var(--g-t2); overflow-wrap:anywhere; }
+#plGarOv .gr-tegel.ok b { color:var(--g-goed); } #plGarOv .gr-tegel.let b, #plGarOv .let { color:var(--g-let); }
+#plGarOv .gr-sec { margin:var(--g-a4) 0 var(--g-a1); color:var(--g-ink); font-size:var(--g-t3); font-weight:700; }
+#plGarOv .gr-vind { padding:var(--g-a2) 0; font-size:var(--g-t3); } #plGarOv .gr-vind .gr-waarde { float:right; margin-left:var(--g-a3); color:var(--g-let); }
+#plGarOv .gr-wrij { display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; padding:var(--g-a2) 0; font-size:var(--g-t3); } #plGarOv .gr-wrij .nm { flex:1 1 5em; min-width:0; overflow-wrap:anywhere; }
+#plGarOv .gr-waarde { font-weight:700; font-variant-numeric:tabular-nums; } #plGarOv .gr-wbereik { flex:0 0 100%; padding-left:19px; }
+#plGarOv .gr-stip { flex:none; width:9px; height:9px; border-radius:50%; background:var(--g-goed); }
+#plGarOv .gr-vgl { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:var(--g-a2); padding:var(--g-a2) 0; color:var(--g-ink2); font-size:var(--g-t2); overflow-wrap:anywhere; } #plGarOv .gr-vgl > * { min-width:0; } #plGarOv .gr-vgl-kop, #plGarOv .gr-vgl.anders { color:var(--g-ink); font-weight:600; }
+
+/* Sensoren: per sensor één regel, de rest achter een tik. */
+#plGarOv summary { list-style:none; cursor:pointer; }
+#plGarOv .gr-meer > summary, #plGarOv .gr-uitleg > summary, #plGarOv details.gr-klein > summary { display:flex; align-items:center; gap:10px; min-height:44px; color:var(--g-schijfink); font-size:var(--g-t2); font-weight:600; }
+#plGarOv details.gr-blok > summary { min-height:32px; margin:0; } #plGarOv details.gr-blok[open] > summary { margin-bottom:var(--g-a2); }
+#plGarOv .gr-meer > summary::after, #plGarOv .gr-uitleg > summary::after, #plGarOv details.gr-klein > summary::after, #plGarOv details.gr-blok > summary::after { content:"+"; margin-left:auto; color:var(--g-ink2); font-size:var(--g-t4); font-weight:500; } #plGarOv details[open]:not(.gr-srij) > summary::after { content:"–"; }
+#plGarOv .gr-sens { display:flex; align-items:flex-start; gap:var(--g-a3); padding:var(--g-a3) 0; cursor:pointer; } #plGarOv .gr-sens > span { min-width:0; overflow-wrap:anywhere; }
+#plGarOv .gr-srij > summary { display:flex; align-items:center; gap:var(--g-a3); min-height:52px; }
+#plGarOv .gr-srij > summary::after { content:"›"; color:var(--g-ink2); font-size:22px; line-height:1; } #plGarOv .gr-srij[open] > summary::after { transform:rotate(90deg); }
+#plGarOv .gr-snaam { flex:1; min-width:0; overflow-wrap:anywhere; } #plGarOv .gr-sstat { flex:none; color:var(--g-ink2); font-weight:700; } #plGarOv .gr-sdet { padding:0 0 14px; overflow-wrap:anywhere; }
+#plGarOv .gr-sgroep { margin-top:var(--g-a2); } #plGarOv .gr-soort { font-style:normal; }
+#plGarOv .gr-btab { width:100%; margin:var(--g-a2) 0; border-collapse:collapse; table-layout:fixed; font-size:var(--g-t2); } #plGarOv .gr-btab :is(th,td) { padding:var(--g-a2) 6px var(--g-a2) 0; border-top:1px solid var(--g-rand); font-weight:500; text-align:left; vertical-align:top; overflow-wrap:anywhere; }
+/* Bewaren blijft in beeld en is dicht: er scrolt niets zichtbaar onder door. */
+#plGarOv .gr-bewaarbalk { position:sticky; z-index:2; bottom:0; margin:0 -14px calc(-24px - var(--pl-sab)); padding:var(--g-a2) 14px calc(var(--g-a3) + var(--pl-sab)); background:var(--g-nacht); } #plGarOv .gr-bewaarbalk .gr-k { width:100%; }
+#plGarOv .gr-bewaarbalk .gr-k:disabled { opacity:1; background:var(--g-glas2); color:var(--g-ink2); }
+
+/* Het tabblad Kenteken komt van pidlane-zonder.js en pidlane-wijzer.js. */
+#plGarOv .plz-naam { margin:var(--g-a2) 0; font-size:var(--g-t4); font-weight:700; }
+#plGarOv .plz-regel { gap:var(--g-a3); padding:10px 0; border-top-color:var(--g-rand); font-size:var(--g-t2); } #plGarOv .plz-dot { background:var(--g-k,var(--g-ink2)); }
+#plGarOv :is(.plz-l,.plz-klein) { color:var(--g-ink2); font-size:var(--g-t2); line-height:1.4; } #plGarOv .plz-w { color:var(--g-ink); font-size:var(--g-t3); font-weight:600; overflow-wrap:anywhere; }
+#plGarOv .plz-blok { margin-top:var(--g-a2); padding:var(--g-a4) 0 var(--g-a2); border:0; border-top:1px solid var(--g-rand); border-radius:0; background:none; font-size:var(--g-t2); }
+#plGarOv .plz-kn { min-height:44px; padding:var(--g-a2) 16px; border:0; border-radius:var(--g-hvol); background:var(--g-glas2); color:var(--g-ink); font:600 var(--g-t2)/1.2 var(--g-letter); }
+@media (min-width:900px) { #plGarOv [data-view="vergelijk"] { max-width:980px; } #plGarOv [data-view="vergelijk"] .gr-vgl2 { display:grid; grid-template-columns:1fr 1fr; gap:var(--g-a3); } }
+@media (prefers-reduced-motion:reduce) { #plGarOv .gr-wacht { animation:none; } }
+
 /* ══ STARTSCHERM (pidlane-thuis.js) ══
    De grond en de kop gelden zolang het startscherm in beeld is: Home en
    Alle functies. Live eronder houdt zijn eigen uiterlijk. */
@@ -395,9 +516,9 @@ body:has(#welcomeScreen:not(.hidden)) .topbar { background:var(--g-top); border-
 #plThuis { position:relative; }
 .th-held { position:relative; z-index:0; }
 .th-rijder { position:relative; flex:1; display:flex; align-items:flex-end; justify-content:center; min-height:150px; margin:0 0 var(--g-a4); cursor:pointer; }
-.th-land { position:absolute; z-index:-2; left:50%; bottom:-104px; width:100vw; height:calc(var(--g-w)*1.36 + 104px); margin-left:-50vw; pointer-events:none;
+.th-land, #plGarOv .gr-land { position:absolute; z-index:-2; left:50%; bottom:-104px; width:100vw; height:calc(var(--g-w)*1.36 + 104px); margin-left:-50vw; pointer-events:none;
   --g-w:max(100vw,412px); --g-hor:calc(var(--g-w)*1.36 - 148px); background:url(beeld/plek.webp) 50% calc(var(--g-hor) - var(--g-w)*1.3611)/var(--g-w) auto no-repeat; }
-.th-land::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent calc(100% - 150px),var(--g-onder) 98%); }
+.th-land::after, #plGarOv .gr-land::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent calc(100% - 150px),var(--g-onder) 98%); }
 /* Geen foto van de auto: dan de weg zelf. */
 .th-beeld[data-foto="geen"] .th-land { --g-hor:calc(var(--g-w)*1.36 - 106px); background-image:url(beeld/weg.webp); background-position-y:calc(var(--g-hor) - var(--g-w)*1.1444); }
 .th-foto { display:block; width:min(92%,384px); max-height:230px; object-fit:contain; }

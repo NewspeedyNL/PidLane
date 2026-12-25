@@ -10,6 +10,14 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 7: Mijn voertuigen
+ ═════════════════════════════════════════════════════
+   • Een heel scherm met je auto op de weg; zonder foto een ring in de kleur van de status
+   • De tabbladen staan in drie gelijke kolommen, bij grote letters in twee; niets schuift meer zijwaarts
+   • Conditie, tankbeurten, sensoren, RR en het profiel volgen dezelfde stijl, met lijniconen in plaats van emoji
+   • Alle teksten, metingen en bewaarde gegevens zijn gelijk gebleven
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 6: Rapporten
  ═════════════════════════════════════════════════════
    • Rapporten is een heel scherm met het aantal in de ring; aanvragen is de grote knop, elk rapport een rustige regel

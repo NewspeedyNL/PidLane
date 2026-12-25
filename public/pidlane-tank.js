@@ -354,18 +354,20 @@
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
 
+  // Een lijnicoon uit PL_ICOON; zonder pidlane-data.js (een losse test) niets.
+  function gi(n) { return window.plIcoon ? window.plIcoon(n) : ''; }
   function formulier(t, v) {
     t = t || {};
     var inv = function (id, label, waarde, extra) {
       return '<label class="gr-veld">' + label + '<input id="tk_' + id + '" ' + (extra || 'type="number" inputmode="decimal"') + ' value="' + esc(waarde == null ? '' : waarde) + '"></label>';
     };
-    return '<div class="gr-blok"><div class="gr-bh">' + (t.id ? '✏️ Tankbeurt wijzigen' : '⛽ Tankbeurt invullen') + '</div>' +
+    return '<div class="gr-blok"><div class="gr-bh">' + (t.id ? gi('potlood') + 'Tankbeurt wijzigen' : gi('brandstof') + 'Tankbeurt invullen') + '</div>' +
       inv('op', 'Wanneer', lokaal(t.op), 'type="datetime-local"') +
       '<div class="gr-2">' + inv('liters', 'Liters getankt', t.liters) + inv('kmstand', 'Km-stand (afgelezen)', t.kmstand, 'type="number" inputmode="numeric"') + '</div>' +
       '<div class="gr-2">' + inv('literprijs', 'Literprijs (€)', t.literprijs != null ? t.literprijs : (v && v.brandstofprijs)) + inv('bedrag', 'of: totaal (€)', t.bedrag) + '</div>' +
       '<div class="gr-2">' + inv('bereik_voor', 'Bereik dashboard vóór tanken (km)', t.bereik_voor, 'type="number" inputmode="numeric"') +
         inv('bereik_dashboard', 'Bereik dashboard ná tanken (km)', t.bereik_dashboard, 'type="number" inputmode="numeric"') + '</div>' +
-      '<label class="gr-veld" style="flex-direction:row;align-items:center;gap:8px"><input id="tk_vol" type="checkbox"' + ((t.id || t.vol === false) ? (t.vol ? ' checked' : '') : ' checked') + '> Tank helemaal vol (tot de pomp afslaat)</label>' +
+      '<label class="gr-veld"><input id="tk_vol" type="checkbox"' + ((t.id || t.vol === false) ? (t.vol ? ' checked' : '') : ' checked') + '> Tank helemaal vol (tot de pomp afslaat)</label>' +
       // Stap 2: wat de app zelf zag, mee naar de server (bron 'app').
       (!t.id && t.bron === 'app' ? '<div class="gr-klein" id="tk_app">De app zag het brandstofpeil van ' + nl(t.tank_voor, 0) + ' % naar ' + nl(t.tank_na, 0) + ' % gaan' +
         (t.bereik_app != null ? ', en schat het bereik nu op ' + nl(t.bereik_app) + ' km' : '') + '.</div>' +
@@ -394,11 +396,11 @@
   function html(v, st) {
     var tk = st.tanken, h = '';
     if (st.form) return formulier(st.form, v);
-    h += '<div class="gr-knoppen" style="margin:0 0 10px"><button class="gr-k hoofd" onclick="PLGarage._tankForm({})">⛽ Tankbeurt invullen</button>' +
-      (tk && tk.length ? '<button class="gr-k klein" onclick="PLGarage._tankExport()">⤓ CSV (Excel)</button>' +
-        '<button class="gr-k klein" onclick="PLGarage._tankCyclus(null)">⤓ Ritten sinds laatste tankbeurt</button>' : '') + '</div>';
+    h += '<div class="gr-knoppen"><button class="gr-k hoofd" onclick="PLGarage._tankForm({})">' + gi('brandstof') + 'Tankbeurt invullen</button>' +
+      (tk && tk.length ? '<button class="gr-k klein" onclick="PLGarage._tankExport()">' + gi('laden') + 'CSV (Excel)</button>' +
+        '<button class="gr-k klein" onclick="PLGarage._tankCyclus(null)">' + gi('laden') + 'Ritten sinds laatste tankbeurt</button>' : '') + '</div>';
     if (st.fout) h += '<div class="gr-melding">' + esc(st.fout) + '</div>';
-    if (!tk) return h + '<div class="gr-klein">⏳</div>';
+    if (!tk) return h + '<div class="gr-klein"><span class="gr-wacht" role="img" aria-label="Laden"></span></div>';
     if (!tk.length) return h + '<div class="gr-blok"><div class="gr-klein">Nog geen tankbeurten. Vul bij het tanken in wat je weet — liters, km-stand en het bereik op je dashboard. Vanaf de tweede beurt zie je hier hoeveel km je echt reed tegenover wat de auto beloofde.</div></div>';
     var s = samenvatting(tk, st.ritten), cs = cycli(tk, st.ritten), vt = volleTank(tk, st.ritten);
     h += '<div class="gr-blok"><div class="gr-rij">' +
@@ -406,9 +408,9 @@
       '<div>Van het beloofde bereik gehaald</div><div><b>' + (s.gehaaldPct !== null ? nl(s.gehaaldPct, 0) + ' %' : '—') + '</b></div>' +
       '<div>Echt verbruik (volle tank)</div><div><b>' + (s.l100 !== null ? nl(s.l100, 1) + ' l/100 km' : '—') + '</b></div>' +
       '<div>Kosten per 100 km</div><div><b>' + (s.per100 !== null ? '€ ' + nl(s.per100, 2) : '—') + '</b></div></div>' +
-      (s.zonderRest ? '<div class="gr-klein" style="margin-top:6px">' + s.zonderRest + '× zonder het bereik vóór tanken: daar telt het hele beloofde bereik, en lijkt het percentage lager dan het is.</div>' : '') +
-      (s.kmAfwijkend ? '<div class="gr-klein" style="margin-top:6px">' + s.kmAfwijkend + '× wijken de km uit de ritten meer dan 10 % af van je km-stand. Reed je toen zonder de app, of klopt een afgelezen stand niet?</div>' : '') +
-      (v && v.verbruik_opgegeven && s.l100 !== null ? '<div class="gr-klein" style="margin-top:6px">Je gaf ' + nl(v.verbruik_opgegeven, 1) + ' l/100 km op in je profiel.</div>' : '') + '</div>';
+      (s.zonderRest ? '<div class="gr-klein">' + s.zonderRest + '× zonder het bereik vóór tanken: daar telt het hele beloofde bereik, en lijkt het percentage lager dan het is.</div>' : '') +
+      (s.kmAfwijkend ? '<div class="gr-klein">' + s.kmAfwijkend + '× wijken de km uit de ritten meer dan 10 % af van je km-stand. Reed je toen zonder de app, of klopt een afgelezen stand niet?</div>' : '') +
+      (v && v.verbruik_opgegeven && s.l100 !== null ? '<div class="gr-klein">Je gaf ' + nl(v.verbruik_opgegeven, 1) + ' l/100 km op in je profiel.</div>' : '') + '</div>';
     var perTot = {}; cs.forEach(function (c) { perTot[c.totId] = c; });
     var vtTot = {}; vt.forEach(function (x) { vtTot[x.totId] = x; });
     h += '<div class="gr-blok">' + oplopend(tk).reverse().map(function (t) {
@@ -426,10 +428,10 @@
       return '<div class="gr-item"><b>' + datum(t.op) + '</b>' + (regel1 ? ' · ' + esc(regel1) : '') +
         (t.bereik_dashboard != null ? '<div class="gr-klein">Dashboard na tanken: ' + nl(t.bereik_dashboard) + ' km' + (t.bereik_voor != null ? ', ervoor ' + nl(t.bereik_voor) + ' km' : '') + '</div>' : '') +
         '<div class="gr-klein">' + esc(regel2) + '</div>' +
-        (regel3 ? '<div class="gr-klein">' + esc(regel3) + '</div>' : '') + (regel4 ? '<div class="gr-klein">' + esc(regel4) + '</div>' : '') + (t.notitie ? '<div class="gr-klein">📝 ' + esc(t.notitie) + '</div>' : '') +
-        (t.bron === 'app' && t.tank_na != null ? '<div class="gr-klein">⛽ Herkend door de app: peil ' + nl(t.tank_voor, 0) + ' → ' + nl(t.tank_na, 0) + ' %' + (t.bereik_app != null ? ', bereik volgens de app ' + nl(t.bereik_app) + ' km' : '') + '</div>' : '') +
+        (regel3 ? '<div class="gr-klein">' + esc(regel3) + '</div>' : '') + (regel4 ? '<div class="gr-klein">' + esc(regel4) + '</div>' : '') + (t.notitie ? '<div class="gr-klein">' + gi('rapport') + esc(t.notitie) + '</div>' : '') +
+        (t.bron === 'app' && t.tank_na != null ? '<div class="gr-klein">' + gi('brandstof') + 'Herkend door de app: peil ' + nl(t.tank_voor, 0) + ' → ' + nl(t.tank_na, 0) + ' %' + (t.bereik_app != null ? ', bereik volgens de app ' + nl(t.bereik_app) + ' km' : '') + '</div>' : '') +
         '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._tankForm(' + esc(JSON.stringify(t.id)) + ')">Wijzigen</button>' +
-        (c ? '<button class="gr-k klein" onclick="PLGarage._tankCyclus(' + esc(JSON.stringify(t.id)) + ')">⤓ Ritten van deze cyclus</button>' : '') +
+        (c ? '<button class="gr-k klein" onclick="PLGarage._tankCyclus(' + esc(JSON.stringify(t.id)) + ')">' + gi('laden') + 'Ritten van deze cyclus</button>' : '') +
         '<button class="gr-k klein gevaar" onclick="PLGarage._tankWeg(' + esc(JSON.stringify(t.id)) + ')">Wissen</button></div></div>';
     }).join('') + '</div>';
     return h;

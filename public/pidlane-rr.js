@@ -257,13 +257,15 @@
   // ── Formulier ───────────────────────────────────────────────────────
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   /* `lijst` = [{pid, name, unit}] — wat deze auto kan (de keuzelijst). */
+  // Een lijnicoon uit PL_ICOON; zonder pidlane-data.js (een losse test) niets.
+  function gi(n) { return window.plIcoon ? window.plIcoon(n) : ''; }
   function formHtml(rr, lijst) {
     rr = rr || { tempo: 2, venster: { start: 'knop', voorwaarden: [] }, opbouw: 'tijdreeks', export: 'csv', sensoren: [] };
     var v = rr.venster || {}, gekozen = {};
     (rr.sensoren || []).forEach(function (s) { gekozen[s.pid] = s; });
     var opt = function (w, lijstje, lab) { return lijstje.map(function (x, i) { return '<option value="' + esc(x) + '"' + (String(x) === String(w) ? ' selected' : '') + '>' + esc(lab ? lab[i] : x) + '</option>'; }).join(''); };
     var pidOpt = function (w) { return '<option value="">—</option>' + (lijst || []).map(function (d) { return '<option value="' + esc(d.pid) + '"' + (d.pid === w ? ' selected' : '') + '>' + esc(d.name || d.pid) + (d.unit ? ' (' + esc(d.unit) + ')' : '') + '</option>'; }).join(''); };
-    var h = '<div class="gr-blok"><div class="gr-bh">🎯 ' + (rr.id ? 'RR bewerken' : 'Nieuwe RR') + '</div>' +
+    var h = '<div class="gr-blok"><div class="gr-bh">' + gi('punt') + (rr.id ? 'RR bewerken' : 'Nieuwe RR') + '</div>' +
       '<div class="gr-klein">Een eigen meetopdracht: alleen de sensoren die jij wilt, in jouw eenheid, op jouw momenten.</div>' +
       (rr.id ? '<input type="hidden" id="rr_id" value="' + esc(rr.id) + '">' : '') +
       '<label class="gr-veld">Naam<input id="rr_naam" maxlength="40" value="' + esc(rr.naam || '') + '" placeholder="bv. Trekhaakproef A2"></label>' +
@@ -284,7 +286,7 @@
     for (var j = 0; j < CFG.maxVoorwaarden; j++) {
       var w = (v.voorwaarden || [])[j] || {};
       h += '<div class="gr-2"><select id="rr_wp' + j + '" aria-label="Sensor van voorwaarde ' + (j + 1) + '">' + pidOpt(w.pid) + '</select>' +
-        '<span style="display:flex;gap:6px"><select id="rr_wo' + j + '" aria-label="Vergelijking">' + opt(w.op || '>', CFG.ops) + '</select>' +
+        '<span class="gr-twee"><select id="rr_wo' + j + '" aria-label="Vergelijking">' + opt(w.op || '>', CFG.ops) + '</select>' +
         '<input id="rr_ww' + j + '" type="number" step="any" aria-label="Waarde" value="' + esc(w.waarde == null ? '' : w.waarde) + '"></span></div>';
     }
     h += '<div class="gr-gk">4. Opbouw en export</div>' +
