@@ -398,7 +398,7 @@
     st.id = 'blvStijl';
     st.textContent = [
       '.blv-uitleg{font-size:14px;line-height:1.6;opacity:.8;margin:8px 0 14px}',
-      '.blv-sec{margin:0 0 12px;padding:16px 14px;border-radius:var(--g-h3);background:var(--g-glas)}',
+      '.blv-sec{margin:0 0 12px;padding:16px 14px;border-radius:var(--g-h3);background:var(--g-glas);box-shadow:inset 0 0 0 1px var(--g-kader)}',
       '.blv-sectitel{font-size:18px;font-weight:700;',
         'color:var(--tx);margin-bottom:8px}',
       '.blv-knoprij{display:flex;gap:8px;flex-wrap:wrap}',

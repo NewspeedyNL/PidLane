@@ -822,12 +822,17 @@
       (b ? '<div class="fc-bezig">Bezig: ' + esc(_st.stap) + '</div>' : '');
   }
 
+  function blokKop(icoon, titel, sub, uitslag, kl) {
+    return '<div class="fc-bh">' + icoon + '<span>' + esc(titel) + '<small>' + esc(sub) + '</small></span>' + (uitslag ? '<span class="fc-n ' + kl + '">' + esc(uitslag) + '</span>' : '') + '</div>';
+  }
   function tekenCodes(s, b) {
-    var h = '<div class="fc-blok"><div class="fc-bh">' +
-      schijf(b.soort === 'bevestigd' ? 'lampje' : b.soort === 'pending' ? 'klok' : 'slot', b.soort === 'bevestigd' ? 'rood' : b.soort === 'pending' ? 'oranje' : '') + esc(b.label) +
-      '<span class="fc-n">mode ' + b.mode + '</span></div><div class="fc-uitleg">' + esc(b.uitleg) + '</div>';
-    if (!s.gelezen[b.soort]) return h + '<div class="fc-leeg fc-let">Niet gelezen — de auto gaf geen bruikbaar antwoord. Dat is níét hetzelfde als "geen codes".</div></div>';
-    if (!s.codes[b.soort].length) return h + '<div class="fc-leeg fc-ok">Geen</div></div>';
+    // De uitslag staat in de kop, en het icoon kleurt alleen als er echt een code is.
+    var n = s.codes[b.soort].length, gelezen = s.gelezen[b.soort];
+    var h = '<div class="fc-blok">' + blokKop(schijf(b.soort === 'bevestigd' ? 'lampje' : b.soort === 'pending' ? 'klok' : 'slot', !n ? '' : b.soort === 'bevestigd' ? 'rood' : b.soort === 'pending' ? 'oranje' : ''),
+      b.label, 'mode ' + b.mode, !gelezen ? 'Niet gelezen' : n ? n + (n === 1 ? ' code' : ' codes') : 'Geen', !gelezen ? 'fc-let' : n ? (b.soort === 'bevestigd' ? 'fc-rood' : 'fc-let') : 'fc-ok') +
+      '<div class="fc-uitleg">' + esc(b.uitleg) + '</div>';
+    if (!gelezen) return h + '<div class="fc-leeg fc-let">Niet gelezen — de auto gaf geen bruikbaar antwoord. Dat is níét hetzelfde als "geen codes".</div></div>';
+    if (!n) return h + '</div>';
     s.codes[b.soort].forEach(function (c) {
       var i = info(c);
       h += '<div class="fc-code"><div class="fc-cc">' + esc(c) + '</div><div><div class="fc-cd">' + esc(i.desc || 'Onbekende code') + '</div>' +
@@ -863,7 +868,7 @@
   }
 
   function tekenFreeze(s) {
-    var h = '<div class="fc-blok"><div class="fc-bh">' + schijf('opname') + 'Freeze frame<span class="fc-n">mode 02</span></div>' +
+    var h = '<div class="fc-blok">' + blokKop(schijf('opname'), 'Freeze frame', 'mode 02') +
       '<div class="fc-uitleg">De toestand van de motor op het moment dat de storing werd opgeslagen.</div>';
     if (!s.freeze) return h + '<div class="fc-leeg">' + ((s.codes.bevestigd || []).length || (s.codes.pending || []).length ? 'De ECU heeft geen freeze frame opgeslagen.' : 'Niet van toepassing: geen codes.') + '</div></div>';
     h += '<div class="fc-uitleg">Opgeslagen bij <b>' + esc(s.freeze.code) + '</b></div><div class="fc-ff">';
@@ -912,7 +917,7 @@
   function tekenReadiness(s, zelfGewist) {
     var o = oordeelReadiness(s.readiness, s.sinds, zelfGewist);
     var kl = o.niveau === 'ok' ? 'fc-ok' : o.niveau === 'let-op' ? 'fc-let' : '';
-    var h = '<div class="fc-blok"><div class="fc-bh">' + schijf('stoplicht') + 'Keuringsstatus (readiness)<span class="fc-n">0101</span></div>' +
+    var h = '<div class="fc-blok">' + blokKop(schijf('stoplicht'), 'Keuringsstatus (readiness)', '0101') +
       '<div class="fc-cd ' + kl + '" style="font-weight:700">' + esc(o.kop) + '</div>' +
       '<div class="fc-cb" style="margin-bottom:8px">' + esc(o.tekst) + '</div>';
     if (s.readiness) {
@@ -1004,7 +1009,7 @@
       // De volledige uitlezing staat ingeklapt voor een klant en open in de
       // garagemodus: vijf blokken uitleg is voor een monteur informatie en
       // voor een consument een muur van tekst (evaluatie 29-09-2026).
-      h += '<details class="fc-det"' + (isGarage() ? ' open' : '') + '><summary>' + schijf('lijst') + '<span>Alle details voor de monteur</span>' + ic('verder') + '</summary>' +
+      h += '</div><details class="fc-det fc-los"' + (isGarage() ? ' open' : '') + '><summary>' + schijf('lijst') + '<span>Alle details voor de monteur</span>' + ic('verder') + '</summary>' +
         '<div class="fc-uitleg">Uitgelezen om ' + new Date(s.tijd).toLocaleTimeString('nl', { hour: '2-digit', minute: '2-digit' }) + '</div>';
       BRONNEN.forEach(function (b) { h += tekenCodes(s, b); });
       h += tekenFreeze(s) + tekenReadiness(s);
@@ -1012,7 +1017,7 @@
       // niet naast "Wat nu?": wissen is geen vervolgstap voor wie net hoort
       // dat er iets mis is, en een rode knop onder een rood oordeel nodigt uit.
       h += '<div class="fc-knoppen" style="margin-top:8px"><button class="fc-k gevaar" ' + (_st.bezig ? 'disabled' : '') +
-        ' onclick="PLFoutcodes.naarWissen()">' + ic('bak') + 'Foutcodes wissen…</button></div></details></div>';
+        ' onclick="PLFoutcodes.naarWissen()">' + ic('bak') + 'Foutcodes wissen…</button></div></details>';
     }
     var kan = (isVerbonden() || isDemo()) && !isRemote() && !_st.bezig;
     if (!s) return h + '<button class="fc-k hoofd" ' + (kan ? '' : 'disabled') + ' onclick="PLFoutcodes.scan()">' + ic('loep') + 'Uitlezen</button>';

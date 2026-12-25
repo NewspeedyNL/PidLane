@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 34: elk onderwerp een eigen vlak
+ ═════════════════════════════════════════════════════
+   • Alle omgezette schermen: vlakken zijn lichter, hebben een rand en meer ruimte ertussen. Binnen een venster is een onderwerp een eigen vlak; een lijn scheidt alleen nog regels van één lijst.
+   • Check mijn auto: Bevestigd, In afwachting, Permanent, Freeze frame en Keuringsstatus staan los, met de uitslag in de kop. Het icoon is alleen rood of oranje als er echt een code is.
+   • Ook Winterprofiel, Accu en laadsysteem, Zonder adapter, Wat is er mis, Kenteken, Waakronde en Conditie.
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 33: Sensoren kiezen opnieuw ingedeeld, en koppen groter dan de regels
  ═════════════════════════════════════════════════════
    • Bovenaan een ring: hoeveel je koos en hoe vol je adapter zit
