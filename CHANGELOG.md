@@ -10,6 +10,11 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 28: op afstand meekijken
+ ═════════════════════════════════════════════════════
+   • Diagnose delen, het meekijkscherm van de klant, meekijken met een sessie en de expertwerkplek op een laptop
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 27: kosten, onderdeel en bevestigen
  ═════════════════════════════════════════════════════
    • Wat kost dit?, Welk onderdeel?, de kentekenvraag, de wekker en elk bevestigingsvenster

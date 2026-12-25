@@ -43,6 +43,7 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Beheer: run, logboek, mode 06, modulecommando's, meekijken, bulk-recorder | om |
 | Beheer: adapter, waakronde, bulk-analyse | om via de brug `.pl-brug` (oude kleurnamen wijzen naar de nieuwe) |
 | Wat kost dit?, Welk onderdeel?, kentekenvraag, wekker, bevestigen | om |
+| Delen, meekijken, expertwerkplek, QR-scanner | om (werkplek via de brug) |
 | Overige vensters | nog niet |
 | Grafiek | nog niet, als laatste |
 | Overzicht, Slim, Visueel, Hyperlane, sensorpaneel, weergaverij, pip, rijmodus | **gaat niet mee** |

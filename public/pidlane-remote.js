@@ -349,7 +349,7 @@ window.PLRemote=(function(){
     uit.ms=Date.now()-t0;
     if(!uit.codes&&!uit.m06)uit.snelscan='mislukt';
     sendVState();
-    logA('🔍 Snelle scan voor de expert: '+uit.snelscan+(uit.fouten.length?' — '+uit.fouten.join('; '):''),uit.fouten.length?'warn':'ok');
+    logA('Snelle scan voor de expert: '+uit.snelscan+(uit.fouten.length?' — '+uit.fouten.join('; '):''),uit.fouten.length?'warn':'ok');
     return uit;
   }
   function autoSnelScan(){
@@ -795,24 +795,25 @@ window.PLRemote=(function(){
   }
   // Puur: de inhoud van het scherm. Alles wat van buiten komt gaat door esc().
   function klantHtml(st){
-    const kleur={ok:'var(--gn,#3ecf8e)',wacht:'var(--tx3,#9aa4b2)',stil:'var(--or,#f5a524)','geen-auto':'var(--rd,#ef5350)'}[st.status.soort]||'inherit';
     const rijen=st.waarden.slice(0,12).map(w=>'<div class="rem-klant-w"><span>'+esc(w.naam)+'</span><b>'+esc(w.waarde)+(w.eenheid?' <small>'+esc(w.eenheid)+'</small>':'')+'</b></div>').join('');
     const acties=st.log.map(l=>'<div class="rem-klant-l"><span>'+esc(l.tijd)+'</span> '+esc(l.tekst)+'</div>').join('');
-    return klantVraagHtml(st.vraag)+'<div class="rem-h"><h3>👁 '+(st.n===1?'Een expert kijkt mee':esc(st.n)+' experts kijken mee')+'</h3><button class="rem-x" onclick="PLRemote.klantVerberg()" title="Verbergen — de pill bovenin brengt dit scherm terug">✕</button></div>'
-      +'<div class="rem-klant-st" style="border-color:'+kleur+'"><span class="rem-klant-dot" style="background:'+kleur+'"></span>'+esc(st.status.tekst)+'</div>'
+    // De ring is de levering zelf: groen zolang de telefoon meetwaarden stuurt.
+    return PLCheck.kop({ic:'kijker',sluit:'PLRemote.klantVerberg()',soort:{ok:'groen',stil:'oranje','geen-auto':'rood'}[st.status.soort]||'',
+        titel:st.n===1?'Een expert kijkt mee':st.n+' experts kijken mee',tekst:esc(st.status.tekst)})
+      +klantVraagHtml(st.vraag)
       +klantNiveauHtml(st.niveau,st.blijvend,st.vast)
-      +'<div class="rem-lbl" style="margin-top:12px">Wat de expert ziet</div>'
+      +'<div class="fc-blok"><div class="fc-bh">Wat de expert ziet</div>'
       +(rijen||'<div class="rem-stat">Nog geen waarden verstuurd.</div>')
-      +'<div class="rem-lbl" style="margin-top:12px">Wat de expert doet</div>'
+      +'</div><div class="fc-blok"><div class="fc-bh">Wat de expert doet</div>'
       +(acties||'<div class="rem-stat">Nog niets opgevraagd. De expert kan alleen lezen; op afstand verandert er niets aan de auto.</div>')
-      +'<p class="rem-stat" style="margin-top:12px">Laat dit scherm open staan: gaat de app naar de achtergrond, dan stopt de live data voor de expert.</p>'
-      +'<div class="rem-flex" style="margin-top:8px"><button class="rem-btn" style="flex:1" onclick="PLRemote.klantVerberg()">Verberg</button><button class="rem-btn danger" style="flex:1" onclick="PLRemote.shareStop()">Stop delen</button></div>';
+      +'</div><p class="kl-noot">Laat dit scherm open staan: gaat de app naar de achtergrond, dan stopt de live data voor de expert.</p>'
+      +'<div class="rem-flex"><button class="rem-btn" onclick="PLRemote.klantVerberg()">Verberg</button><button class="rem-btn danger" onclick="PLRemote.shareStop()">Stop delen</button></div>';
   }
   // Puur (#645): de vraag om volledige toegang, met wat dat inhoudt.
   function klantVraagHtml(v){
     if(!v)return '';
     return '<div class="rem-klant-vraag" id="remKlantVraag" role="alertdialog" aria-label="De expert vraagt volledige toegang">'
-      +'<h3>🔓 De expert vraagt volledige toegang</h3>'
+      +'<h3>De expert vraagt volledige toegang</h3>'
       +(v.reden?'<p class="rem-stat">„'+esc(v.reden)+'”</p>':'')
       +'<p class="rem-stat">Daarmee kan de expert ook:</p><ul class="rem-stat">'
       +'<li>een opname maken van je sensoren;</li>'
@@ -820,16 +821,16 @@ window.PLRemote=(function(){
       +'<li>je auto volledig in kaart brengen: enkele minuten, de auto staat stil met het contact aan.</li></ul>'
       +'<p class="rem-stat">Foutcodes wissen of iets aan de auto veranderen kan ook dan niet.</p>'
       +'<label class="rem-stat"><input type="checkbox" id="remKlantBlijvend"> Tot ik stop met delen (anders vervalt het bij een verbindingsprobleem)</label>'
-      +'<div class="rem-flex" style="margin-top:8px"><button class="rem-btn" style="flex:1" onclick="PLRemote.toestemmingAntwoord(false)">Weigeren</button><button class="rem-btn pri" style="flex:1" onclick="PLRemote.toestemmingAntwoord(true)">Toestaan</button></div>'
+      +'<div class="rem-flex"><button class="rem-btn" onclick="PLRemote.toestemmingAntwoord(false)">Weigeren</button><button class="rem-btn wit" onclick="PLRemote.toestemmingAntwoord(true)">Toestaan</button></div>'
       +'</div>';
   }
   // Puur (#645): welk niveau de expert nu heeft.
   function klantNiveauHtml(niveau,blijvend,vast){
-    if(vast)return '<div class="rem-stat rem-klant-niveau">🔓 Vaste toegang voor '+esc(vast.naam)+' — tot je de koppeling intrekt'
+    if(vast)return '<div class="rem-stat rem-klant-niveau">'+plIcoon('slot')+'<span>Vaste toegang voor '+esc(vast.naam)+' — tot je de koppeling intrekt</span>'
       +' <button class="rem-btn danger" onclick="PLRemote.vastIntrekken()">Koppeling intrekken</button></div>';
-    if(niveau==='volledig')return '<div class="rem-stat rem-klant-niveau">🔓 Volledige toegang'+(blijvend?' — tot je stopt met delen':' — vervalt bij een verbindingsprobleem')
+    if(niveau==='volledig')return '<div class="rem-stat rem-klant-niveau">'+plIcoon('slot')+'<span>Volledige toegang'+(blijvend?' — tot je stopt met delen':' — vervalt bij een verbindingsprobleem')+'</span>'
       +' <button class="rem-btn" onclick="PLRemote.terugNaarBasis()">Terug naar basis</button></div>';
-    return '<div class="rem-stat rem-klant-niveau">🔒 Basistoegang: meekijken, waarden en foutcodes lezen, snelle scan</div>';
+    return '<div class="rem-stat rem-klant-niveau">'+plIcoon('slot')+'<span>Basistoegang: meekijken, waarden en foutcodes lezen, snelle scan</span></div>';
   }
   function klantLog(tekst){
     K.log.unshift({tijd:new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}),tekst:String(tekst)});
@@ -1123,7 +1124,7 @@ window.PLRemote=(function(){
       }
       if(d.geweigerd==='geen_toestemming')expLog('🔒 Hiervoor is volledige toegang nodig — vraag de klant erom');
       if(d.toestemming!==undefined)expLog(d.toestemming==='gegeven'?'🔓 De klant gaf volledige toegang':d.toestemming==='geweigerd'?'🔒 De klant weigerde volledige toegang':'🔓 Volledige toegang stond al aan');
-      if(d.snelscan!==undefined)expLog('🔍 Snelle scan: '+({klaar:'klaar',bezig:'loopt al','niet-verbonden':'telefoon niet verbonden met de auto',mislukt:'mislukt'}[d.snelscan]||d.snelscan)
+      if(d.snelscan!==undefined)expLog('Snelle scan: '+({klaar:'klaar',bezig:'loopt al','niet-verbonden':'telefoon niet verbonden met de auto',mislukt:'mislukt'}[d.snelscan]||d.snelscan)
         +(Array.isArray(d.fouten)&&d.fouten.length?' — '+d.fouten.join('; '):''));
       if(d.kaart!==undefined){
         S.expKaart=d.kaart==='stap';
@@ -1132,13 +1133,13 @@ window.PLRemote=(function(){
         else expLog('🗺 Volledige kaart: '+d.kaart+(d.err?' — '+d.err:''));
       }
       if(d.csvChunk!==undefined){S.csvBuf=(S.csvBuf||'')+d.csvChunk;if((d.chunk|0)===(d.chunks|0))_csvDone();}
-      if(d.analysisBusy){expLog('⏳ Local draait AI-analyse van de opname…');}
+      if(d.analysisBusy){expLog('Local draait AI-analyse van de opname…');}
       if(d.analysis){const o=$('remRecOut');
-        if(o)o.innerHTML='<div style="background:#0c1018;border:1px solid #232c40;border-radius:8px;padding:10px;font-size:12px;line-height:1.55;white-space:pre-wrap;max-height:40vh;overflow-y:auto">'+esc(d.analysis)+'</div>';
+        if(o)o.innerHTML='<div class="rem-uit">'+esc(d.analysis)+'</div>';
         expLog('🤖 AI-analyse ontvangen van de local');}
       if(d.analysis===null&&d.err){const o=$('remRecOut');if(o)o.innerHTML='<div class="rem-stat">✖ '+esc(d.err)+'</div>';expLog('✖ analyse: '+d.err);}
       if(d.rapport!==undefined){const o=$('remRecOut');const r=d.rapport;
-        if(o)o.innerHTML=r?('<div style="background:#0c1018;border:1px solid #232c40;border-radius:8px;padding:10px;font-size:12px;line-height:1.55;white-space:pre-wrap;max-height:40vh;overflow-y:auto"><b>'+esc(r.title||'')+'</b>\n'+esc(r.text||'')+'</div>'):'<div class="rem-stat">✖ rapport niet gevonden op de local</div>';
+        if(o)o.innerHTML=r?('<div class="rem-uit"><b>'+esc(r.title||'')+'</b>\n'+esc(r.text||'')+'</div>'):'<div class="rem-stat">✖ rapport niet gevonden op de local</div>';
         expLog(r?('📄 Rapport ontvangen: '+(r.title||'')):'✖ rapport niet gevonden');}
       if(('dtc' in d)&&m.reqId&&S.pending[m.reqId]){const f=S.pending[m.reqId];delete S.pending[m.reqId];
         f(Array.isArray(d.dtc)?[...d.dtc]:null,d.err||'geen antwoord van de telefoon');}
@@ -1325,7 +1326,7 @@ window.PLRemote=(function(){
     S.ews.send(JSON.stringify({type:'request-rapport',id:String(id),reqId:Math.random().toString(36).slice(2,8)}));}
   // #645: toegang en de twee scans, vanaf de kant van de expert.
   function stuurE(o){if(S.ews&&S.ews.readyState===1){S.ews.send(JSON.stringify(Object.assign({reqId:Math.random().toString(36).slice(2,8)},o)));return true;}return false;}
-  function reqSnelscan(){if(stuurE({type:'request-snelscan'}))expLog('🔍 Snelle scan gevraagd');}
+  function reqSnelscan(){if(stuurE({type:'request-snelscan'}))expLog('Snelle scan gevraagd');}
   function reqKaart(){if(stuurE({type:'request-kaart'}))expLog('🗺 Volledige kaart gevraagd — de klant laat de auto stil staan');}
   function reqToestemming(){
     const reden=String((($('remToegangReden')||{}).value)||'').trim().slice(0,200);
@@ -1342,9 +1343,9 @@ window.PLRemote=(function(){
     let dek='';
     try{if(window.PLExpertWerk&&PLExpertWerk.dekkingHtml)dek=PLExpertWerk.dekkingHtml(S.vstate);}catch(_){ console.warn('Dekking niet getekend', _); }
     el.innerHTML='<div class="rem-stat">'+esc(tekst)+'</div>'
-      +'<div class="rem-flex"><button class="rem-btn" onclick="PLRemote.reqSnelscan()">🔍 Snelle scan</button>'
-      +'<button class="rem-btn"'+(n==='basis'&&!vast?' disabled title="Vraagt volledige toegang"':'')+' onclick="PLRemote.reqKaart()">🗺 Volledig in kaart</button></div>'
-      +(n==='basis'&&!vast?'<div class="rem-flex" style="margin-top:6px"><input class="rem-in" id="remToegangReden" maxlength="200" placeholder="Waarom (de klant ziet dit), bv. opname tijdens een proefrit"><button class="rem-btn pri" onclick="PLRemote.reqToestemming()">🔓 Vraag volledige toegang</button></div>':'')
+      +'<div class="rem-flex"><button class="rem-btn" onclick="PLRemote.reqSnelscan()">Snelle scan</button>'
+      +'<button class="rem-btn"'+(n==='basis'&&!vast?' disabled title="Vraagt volledige toegang"':'')+' onclick="PLRemote.reqKaart()">Volledig in kaart</button></div>'
+      +(n==='basis'&&!vast?'<div class="rem-flex"><input class="rem-in" id="remToegangReden" maxlength="200" placeholder="Waarom (de klant ziet dit), bv. opname tijdens een proefrit"><button class="rem-btn pri" onclick="PLRemote.reqToestemming()">🔓 Vraag volledige toegang</button></div>':'')
       +dek;
   }
   /* ── Opname & analyse op afstand: expert stuurt, LOCAL doet het werk ── */
@@ -1361,7 +1362,7 @@ window.PLRemote=(function(){
   function remAnalyze(){
     if(!S.ews||S.ews.readyState!==1)return;
     const prob=String(($('remAnaProb')||{}).value||'').trim();
-    const o=$('remRecOut');if(o)o.innerHTML='<div class="rem-stat">⏳ Local draait AI-analyse…</div>';
+    const o=$('remRecOut');if(o)o.innerHTML='<div class="rem-stat">Local draait AI-analyse…</div>';
     S.ews.send(JSON.stringify({type:'request-analyze',problem:prob,reqId:_rid()}));
   }
   function _recBtns(rec,hasData){
@@ -1370,10 +1371,10 @@ window.PLRemote=(function(){
     if(s3)s3.disabled=rec||!hasData;if(s4)s4.disabled=rec||!hasData;
   }
   function _recRowsHtml(rows,dur,n){
-    let h='<div class="rem-stat" style="margin-bottom:4px">✓ '+getal(dur)+'s · '+getal(n)+' metingen (opgenomen op de local)</div>';
-    h+='<table style="width:100%;border-collapse:collapse;font-size:11px">';
-    h+='<tr><th style="text-align:left;padding:3px;border-bottom:1px solid #232c40">Sensor</th><th style="padding:3px;border-bottom:1px solid #232c40">n</th><th style="padding:3px;border-bottom:1px solid #232c40">Min</th><th style="padding:3px;border-bottom:1px solid #232c40">Max</th><th style="padding:3px;border-bottom:1px solid #232c40">Gem.</th></tr>';
-    (rows||[]).forEach(r=>{h+='<tr><td style="padding:3px">'+esc(r.name)+'</td><td style="padding:3px;text-align:center">'+getal(r.n)+'</td><td style="padding:3px;text-align:center">'+getal(r.mn)+'</td><td style="padding:3px;text-align:center">'+getal(r.mx)+'</td><td style="padding:3px;text-align:center">'+getal(r.av)+' '+esc(r.unit||'')+'</td></tr>';});
+    let h='<div class="rem-stat">'+getal(dur)+'s · '+getal(n)+' metingen (opgenomen op de local)</div>';
+    h+='<table class="rem-tabel">';
+    h+='<tr><th>Sensor</th><th>n</th><th>Min</th><th>Max</th><th>Gem.</th></tr>';
+    (rows||[]).forEach(r=>{h+='<tr><td>'+esc(r.name)+'</td><td>'+getal(r.n)+'</td><td>'+getal(r.mn)+'</td><td>'+getal(r.mx)+'</td><td>'+getal(r.av)+' '+esc(r.unit||'')+'</td></tr>';});
     return h+'</table>';
   }
   function _csvDone(){

@@ -112,6 +112,8 @@ function laadRemote() {
   ctx.localStorage = { getItem: () => null, setItem() {} };
   ctx.location = { protocol: 'https:', origin: 'https://x', pathname: '/' };
   vm.createContext(ctx);
+  ctx.plIcoon = () => '';
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'pidlane-checkopmaak.js'), 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, 'pidlane-remote.js'), 'utf8'), ctx);
   return ctx.PLRemote;
 }

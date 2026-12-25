@@ -34,7 +34,9 @@ function knip(van, tot, wat) {
 }
 const escSrc = knip('const esc=s=>String(s)', '\n', 'esc') + '\n';
 const pure = knip('function klantActie(m){', 'function klantLog(tekst){', 'klantActie/klantStatus/klantHtml');
-const F = new Function(escSrc + pure + '\nreturn {klantActie,klantStatus,klantHtml};')();
+// De kop komt uit PLCheck: de echte, niet een namaak.
+const w = { document: {} }; w.window = w; new Function('window', 'document', fs.readFileSync(path.join(__dirname, 'pidlane-checkopmaak.js'), 'utf8'))(w, w.document);
+const F = new Function('PLCheck', 'plIcoon', escSrc + pure + '\nreturn {klantActie,klantStatus,klantHtml};')(w.PLCheck, () => '');
 
 console.log('\n1. Status: live alleen als er echt verstuurd wordt');
 {

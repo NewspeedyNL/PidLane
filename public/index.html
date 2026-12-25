@@ -1579,48 +1579,6 @@ function closeConnOv(){
 <style>
 #remPill{display:none;flex:none;align-items:center;gap:4px;background:var(--bls,rgba(77,130,255,.16));border:1px solid var(--bl,#4d82ff);color:var(--tx,#e6e9ef);border-radius:999px;padding:4px 10px;font-family:var(--f);font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
 @media (max-width:370px){#remPill .rem-pill-tx{display:none}}
-.rem-kies{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px}
-.rem-kies-k{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;border-radius:10px;border:1px solid var(--bd,#2a3344);background:var(--sur2,#1b2333);color:var(--tx2,#c3cee2);font:700 12px var(--f);cursor:pointer;font-size:18px}
-.rem-kies-k span{font-size:12px}
-.rem-kies-k.aan{border-color:var(--bl,#4d82ff);background:var(--bls,rgba(77,130,255,.16));color:var(--tx,#fff)}
-.rem-deel{display:none}
-.rem-deel.aan{display:block}
-.rem-ov{position:fixed;inset:0;z-index:9700;background:rgba(5,8,12,.72);display:none;align-items:flex-end;justify-content:center}
-.rem-ov.open{display:flex}
-/* De veilige marge onderin (08-09-2026). .rem-ov staat op align-items:flex-end,
-   dus dit vel ligt tégen de onderrand en er blijft geen backdrop onder staan.
-   Gemeten met een navigatiebalk van 48px: 29px onder "Toon koppel-QR" in het
-   expertvel. Deze twee vellen staan in index.html en droegen daarom geen enkele
-   klasse uit de #58-ronde. */
-.rem-card{background:var(--sur,#151b24);border:1px solid var(--bd,#26303b);border-radius:16px 16px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:16px 16px calc(22px + var(--pl-sab));color:var(--tx,#e6e9ef)}
-.rem-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-/* Meekijkscherm van de klant (24-10-2026) */
-.rem-klant-st{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid;border-radius:10px;font-size:13px;line-height:1.4}
-.rem-klant-dot{flex:none;width:10px;height:10px;border-radius:50%}
-.rem-klant-w{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--bd,#26303b);font-size:13px}
-.rem-klant-w b{font-family:ui-monospace,monospace;white-space:nowrap}
-.rem-klant-l{font-size:13px;padding:4px 0;line-height:1.4}
-.rem-klant-l span{color:var(--tx3,#9aa4b2);font-family:ui-monospace,monospace;margin-right:4px}
-.rem-h h3{margin:0;font-size:16px;flex:1}
-.rem-x{background:none;border:none;color:inherit;font-size:20px;cursor:pointer;padding:2px 8px}
-.rem-row{margin:8px 0}
-.rem-lbl{font-size:11px;opacity:.65;margin-bottom:3px}
-.rem-code{font-family:ui-monospace,monospace;font-size:22px;letter-spacing:2px;font-weight:800}
-.rem-in{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:8px;border:1px solid var(--bd,#26303b);background:rgba(0,0,0,.25);color:inherit;font:inherit;font-size:13px}
-.rem-flex{display:flex;gap:8px}
-.rem-flex .rem-in{flex:1;min-width:0}
-.rem-btn{padding:9px 14px;border-radius:8px;border:1px solid var(--bd,#26303b);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
-.rem-btn.pri{background:var(--bl,#00d4ff);border-color:var(--bl,#00d4ff);color:#04121a}
-.rem-btn.danger{border-color:#e5484d;color:#ff8f92}
-.rem-btn:disabled{opacity:.4;cursor:not-allowed}
-.rem-stat{font-size:12px;opacity:.85;margin:6px 0}
-.rem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin:10px 0}
-.rem-tile{border:1px solid var(--bd,#26303b);border-radius:10px;padding:8px}
-.rem-tile .tn{font-size:11px;opacity:.65;line-height:1.2;min-height:24px}
-.rem-tile .tv{font-size:17px;font-weight:800;margin-top:2px}
-.rem-log{background:rgba(0,0,0,.3);border:1px solid var(--bd,#26303b);border-radius:10px;max-height:160px;overflow:auto;font-family:ui-monospace,monospace;font-size:11px}
-.rem-log div{padding:5px 9px;border-bottom:1px solid rgba(255,255,255,.05)}
-.rem-note{font-size:11px;opacity:.6;margin-top:8px}
 </style>
 
 
@@ -1636,14 +1594,16 @@ function closeConnOv(){
   <div id="remDrivePill" onclick="PLRemote.openExpert()" style="display:none;align-items:center;gap:6px;background:var(--sur,#151b24);border:1px solid #9d8cff;color:var(--tx,#e6e9ef);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer">🔭 remote</div>
 </div>
 
-<div class="rem-ov" id="remKlantOv"><div class="rem-card" id="remKlantCard" role="dialog" aria-label="Meekijkscherm"></div></div>
-<div class="rem-ov" id="remShareOv">
- <div class="rem-card">
-  <div class="rem-h"><h3>📡 Diagnose delen</h3><button class="rem-x" onclick="PLRemote.closeShare()">✕</button></div>
+<div class="plc-ov g-vol kl-vol pl-brug rem-ov" id="remKlantOv"><div class="fc-doos rem-card" id="remKlantCard" role="dialog" aria-label="Meekijkscherm"></div></div>
+<div class="plc-ov g-vol kl-vol pl-brug rem-ov" id="remShareOv">
+ <div class="fc-doos rem-card">
+  <div class="fc-land laag g-weg" aria-hidden="true"></div>
+  <div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div><button type="button" class="fc-x" onclick="PLRemote.closeShare()" aria-label="Sluiten"><i data-ic="kruis"></i></button></div>
+  <div class="cv-kop"><div class="fc-ring klein" aria-hidden="true"><i data-ic="zender"></i></div><h2 class="cv-t">Diagnose delen</h2></div>
   <div id="remShareOff">
-    <p style="font-size:13px;opacity:.85;margin:4px 0 12px">Laat een expert live meekijken met je diagnose. De expert ziet je sensordata en kan zelf PID-waarden en foutcodes opvragen — <b>alleen lezen</b>; er kan op afstand niets aan het voertuig veranderd worden.</p>
-    <button class="rem-btn pri" style="width:100%" onclick="PLRemote.shareStart()">Start delen</button>
-    <button class="rem-btn" style="width:100%;margin-top:8px" onclick="PLRemote.scanForPair()">📷 Scan koppel-QR van de expert</button>
+    <p class="rem-intro">Laat een expert live meekijken met je diagnose. De expert ziet je sensordata en kan zelf PID-waarden en foutcodes opvragen — <b>alleen lezen</b>; er kan op afstand niets aan het voertuig veranderd worden.</p>
+    <button class="fc-k hoofd" onclick="PLRemote.shareStart()">Start delen</button>
+    <button class="rem-btn" onclick="PLRemote.scanForPair()"><i data-ic="foto"></i>Scan koppel-QR van de expert</button>
     <div class="rem-stat" id="remShareErr"></div>
   </div>
   <div id="remShareOn" style="display:none">
@@ -1651,22 +1611,22 @@ function closeConnOv(){
     <!-- Eén manier tegelijk (02-10-2026, uit het gebruik: "niet allemaal in
          één keer in beeld"). De knoppen kiezen; PLRemote.deelMethode() toont
          alleen het blok dat erbij hoort en onthoudt de keuze. -->
-    <div class="rem-lbl" style="margin-top:6px">Hoe geef je de expert toegang?</div>
+    <div class="rem-lbl">Hoe geef je de expert toegang?</div>
     <div class="rem-kies" role="tablist">
-      <button type="button" class="rem-kies-k" data-deel="code" onclick="PLRemote.deelMethode('code')">🔑<span>Code</span></button>
-      <button type="button" class="rem-kies-k" data-deel="qr" onclick="PLRemote.deelMethode('qr')">📷<span>QR</span></button>
-      <button type="button" class="rem-kies-k" data-deel="link" onclick="PLRemote.deelMethode('link')">🔗<span>Link</span></button>
-      <button type="button" class="rem-kies-k" data-deel="los" onclick="PLRemote.deelMethode('los')">📋<span>Plakcode</span></button>
+      <button type="button" class="rem-kies-k" data-deel="code" onclick="PLRemote.deelMethode('code')"><i data-ic="sleuteltje"></i><span>Code</span></button>
+      <button type="button" class="rem-kies-k" data-deel="qr" onclick="PLRemote.deelMethode('qr')"><i data-ic="foto"></i><span>QR</span></button>
+      <button type="button" class="rem-kies-k" data-deel="link" onclick="PLRemote.deelMethode('link')"><i data-ic="ketting"></i><span>Link</span></button>
+      <button type="button" class="rem-kies-k" data-deel="los" onclick="PLRemote.deelMethode('los')"><i data-ic="lijst"></i><span>Plakcode</span></button>
     </div>
     <div class="rem-deel" data-deel="code">
-      <div class="rem-row" id="remShortRow"><div class="rem-lbl">🔑 Meekijk-code — lees voor of app door aan de expert</div>
-        <div class="rem-flex"><input class="rem-in" id="remShort" readonly style="font-size:22px;letter-spacing:3px;text-align:center;font-weight:800" placeholder="··· ··· ····"><button class="rem-btn" onclick="PLRemote.copy('remShort')">Kopieer</button></div>
+      <div class="rem-row" id="remShortRow"><div class="rem-lbl">Meekijk-code — lees voor of app door aan de expert</div>
+        <div class="rem-flex"><input class="rem-in groot" id="remShort" readonly placeholder="··· ··· ····"><button class="rem-btn" onclick="PLRemote.copy('remShort')">Kopieer</button></div>
         <div class="rem-stat" id="remShortStat">De expert kiest “Meekijken” en typt deze code.</div></div>
     </div>
     <div class="rem-deel" data-deel="qr">
-      <div class="rem-row" id="remQrRow" style="text-align:center">
+      <div class="rem-row" id="remQrRow">
         <div class="rem-lbl">Scan met de camera van het expert-toestel</div>
-        <div id="remQr" style="display:inline-block;background:#fff;padding:10px;border-radius:10px;margin-top:6px;min-width:180px;min-height:180px"></div>
+        <div id="remQr" class="rem-qr"></div>
         <div class="rem-stat" id="remQrStat"></div>
       </div>
     </div>
@@ -1679,59 +1639,61 @@ function closeConnOv(){
         <div class="rem-flex"><input class="rem-in" id="remCode" readonly><button class="rem-btn" onclick="PLRemote.copy('remCode')">Kopieer</button></div></div>
       <div class="rem-row"><div class="rem-lbl">Sessie-ID</div><div class="rem-code" id="remSid">—</div></div>
     </div>
-    <div class="rem-stat">👁 <span id="remExpN">0</span> expert(s) kijkt mee</div>
-    <button class="rem-btn danger" style="width:100%;margin-top:8px" onclick="PLRemote.shareStop()">Stop delen</button>
+    <div class="rem-stat"><span id="remExpN">0</span> expert(s) kijkt mee</div>
+    <button class="rem-btn danger" onclick="PLRemote.shareStop()">Stop delen</button>
   </div>
   <div class="rem-note">Data loopt via de beveiligde PidLane-server. De link verloopt automatisch met de sessie.</div>
  </div>
 </div>
 
-<div id="remScanOv" style="display:none;position:fixed;inset:0;z-index:9800;background:rgba(4,6,12,.96);flex-direction:column;align-items:center;justify-content:center;gap:12px">
+<div id="remScanOv" class="g-vol rem-scan">
   <div class="rem-lbl" id="remScanHint">Richt de camera op de QR-code</div>
-  <video id="remScanVid" playsinline muted style="width:min(90vw,420px);aspect-ratio:1;object-fit:cover;border-radius:14px;border:2px solid #2c86ff"></video>
+  <video id="remScanVid" playsinline muted></video>
   <button class="rem-btn" onclick="PLRemote.stopQrScan()">Annuleren</button>
 </div>
 
-<div class="rem-ov" id="remExpertOv">
- <div class="rem-card">
-  <div class="rem-h"><h3>🔭 Meekijken met sessie</h3><button class="rem-btn rem-werk-knop" id="remWerkKnop" onclick="PLExpertWerk.wissel()" title="Tik om te wisselen: automatisch (meet of dit een laptop is), aan, uit">Expertweergave</button><button class="rem-x" onclick="PLRemote.expertClose()">✕</button></div>
+<div class="plc-ov g-vol kl-vol pl-brug rem-ov" id="remExpertOv">
+ <div class="fc-doos rem-card">
+  <div class="fc-land laag g-weg" aria-hidden="true"></div>
+  <div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div><button type="button" class="fc-x" onclick="PLRemote.expertClose()" aria-label="Sluiten"><i data-ic="kruis"></i></button></div>
+  <div class="cv-kop"><div class="fc-ring klein" aria-hidden="true"><i data-ic="kijker"></i></div><h2 class="cv-t">Meekijken met sessie</h2><button class="rem-btn rem-werk-knop" id="remWerkKnop" onclick="PLExpertWerk.wissel()" title="Tik om te wisselen: automatisch (meet of dit een laptop is), aan, uit">Expertweergave</button></div>
   <div id="remWerkplek"></div>
   <div id="remExpConn">
     <div class="rem-lbl">Typ de meekijk-code, of plak de link/code die je ontving</div>
-    <div class="rem-flex"><input class="rem-in" id="remJoinIn" inputmode="numeric" placeholder="123 456 7890  ·  of  https://…#remote=…" autocomplete="off"><button class="rem-btn pri" onclick="PLRemote.expertConnect()">Verbind</button></div>
-    <div class="rem-lbl" style="margin-top:10px">Of via QR — kies welk toestel de camera gebruikt</div>
+    <div class="rem-flex"><input class="rem-in" id="remJoinIn" inputmode="numeric" placeholder="123 456 7890  ·  of  https://…#remote=…" autocomplete="off"><button class="rem-btn wit" onclick="PLRemote.expertConnect()">Verbind</button></div>
+    <div class="rem-lbl">Of via QR — kies welk toestel de camera gebruikt</div>
     <div class="rem-flex">
-      <button class="rem-btn" style="flex:1" id="remPairBtn" onclick="PLRemote.pairStart()">📱 Toon koppel-QR</button>
-      <button class="rem-btn" style="flex:1" onclick="PLRemote.scanForJoin()">📷 Scan QR</button>
+      <button class="rem-btn" id="remPairBtn" onclick="PLRemote.pairStart()">Toon koppel-QR</button>
+      <button class="rem-btn" onclick="PLRemote.scanForJoin()"><i data-ic="foto"></i>Scan QR</button>
     </div>
-    <div id="remPairRow" style="display:none;text-align:center;margin-top:8px">
-      <div id="remPairQr" style="display:inline-block;background:#fff;padding:10px;border-radius:10px;min-width:180px;min-height:180px"></div>
+    <div id="remPairRow" style="display:none">
+      <div id="remPairQr" class="rem-qr"></div>
       <div class="rem-stat" id="remPairStat">—</div>
     </div>
     <div class="rem-stat" id="remExpErr"></div>
-    <div class="rem-lbl" style="margin-top:12px">Lever je zelf de adapter en het account? Koppel de klant één keer</div>
-    <button class="rem-btn" style="width:100%" onclick="PLRemote.maakKoppelcode()">🔗 Koppelcode voor een klant</button>
+    <div class="rem-lbl">Lever je zelf de adapter en het account? Koppel de klant één keer</div>
+    <button class="rem-btn" onclick="PLRemote.maakKoppelcode()"><i data-ic="ketting"></i>Koppelcode voor een klant</button>
     <div class="rem-stat" id="remKoppelcode"></div>
   </div>
   <div id="remExpLive" style="display:none">
     <div class="rem-stat" id="remExpStat">—</div>
-    <button class="rem-btn pri" style="width:100%;margin:4px 0 8px" onclick="PLRemote.enterDrive()">🚗 Open in app — deuren, analyses &amp; AI-rapport</button>
+    <button class="rem-btn pri" onclick="PLRemote.enterDrive()"><i data-ic="auto"></i>Open in app — deuren, analyses &amp; AI-rapport</button>
     <div class="rem-grid" id="remTiles"></div>
     <div id="remToegang"></div>
     <div id="remVoorkennis"></div>
     <div class="rem-lbl">PID's opvragen (bv. 0C 05 0D)</div>
     <div class="rem-flex"><input class="rem-in" id="remReqPids" value="0C 05 0D"><button class="rem-btn pri" onclick="PLRemote.reqPids()">Vraag op</button><button class="rem-btn" onclick="PLRemote.reqDtc()">DTC’s</button></div>
-    <div class="rem-lbl" style="margin-top:12px">Opname op de local — volle busfrequentie, verwerking daar</div>
+    <div class="rem-lbl">Opname op de local — volle busfrequentie, verwerking daar</div>
     <div class="rem-flex">
-      <button class="rem-btn pri" id="remRecStartBtn" onclick="PLRemote.remRecStart()">● Start opname</button>
-      <button class="rem-btn" id="remRecStopBtn" onclick="PLRemote.remRecStop()" disabled>⏹ Stop</button>
-      <button class="rem-btn" id="remRecCsvBtn" onclick="PLRemote.remRecCsv()" disabled>⬇ CSV</button>
+      <button class="rem-btn pri" id="remRecStartBtn" onclick="PLRemote.remRecStart()"><i data-ic="opname"></i>Start opname</button>
+      <button class="rem-btn" id="remRecStopBtn" onclick="PLRemote.remRecStop()" disabled>Stop</button>
+      <button class="rem-btn" id="remRecCsvBtn" onclick="PLRemote.remRecCsv()" disabled>CSV</button>
     </div>
     <div class="rem-stat" id="remRecStat">Gebruikt de PID-codes hierboven; leeg = actieve set van de local</div>
-    <div class="rem-flex" style="margin-top:6px"><input class="rem-in" id="remAnaProb" placeholder="Klacht voor AI-analyse (bv. trilt bij optrekken 2000-3000 tpm)"><button class="rem-btn pri" id="remAnaBtn" onclick="PLRemote.remAnalyze()" disabled>🤖 Analyse</button></div>
-    <div id="remRecOut" style="margin-top:8px"></div>
-    <div class="rem-log" id="remExpLog" style="margin-top:10px"></div>
-    <button class="rem-btn" style="width:100%;margin-top:10px" onclick="PLRemote.expertDisconnect()">Verbreek</button>
+    <div class="rem-flex"><input class="rem-in" id="remAnaProb" placeholder="Klacht voor AI-analyse (bv. trilt bij optrekken 2000-3000 tpm)"><button class="rem-btn pri" id="remAnaBtn" onclick="PLRemote.remAnalyze()" disabled>Analyse</button></div>
+    <div id="remRecOut"></div>
+    <div class="rem-log" id="remExpLog"></div>
+    <button class="rem-btn" onclick="PLRemote.expertDisconnect()">Verbreek</button>
   </div>
  </div>
 </div>

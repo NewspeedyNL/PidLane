@@ -133,7 +133,7 @@ H.onderwerpen.forEach(o => [...htmlVan(o).matchAll(/<b>([^<]+)<\/b>/g)].forEach(
   if (EMOJI.test(l)) labels.add(l);
 }));
 // Knoppen van Check mijn auto en Rapporten hebben sinds 25-12-2026 een lijnicoon: geen emoji om ze aan te herkennen.
-['Oorzaak laten zoeken', 'Toch grondig onderzoeken', 'Grondiger laten kijken', 'Welk onderdeel?', 'Bewaren', 'Alle stuurapparaten', 'Rapport aanvragen', 'Download PDF']
+['Oorzaak laten zoeken', 'Toch grondig onderzoeken', 'Grondiger laten kijken', 'Welk onderdeel?', 'Bewaren', 'Alle stuurapparaten', 'Rapport aanvragen', 'Download PDF', 'Deel met je garage', 'Start opname']
   .forEach(l => labels.add(H.onderwerpen.some(o => htmlVan(o).includes('<b>' + l + '</b>')) ? l : 'niet in de handleiding: ' + l));
 const weg = [...labels].filter(l => appBron.indexOf(l) === -1);
 toets('elk knoplabel (' + labels.size + ') staat letterlijk in de app', !weg.length,

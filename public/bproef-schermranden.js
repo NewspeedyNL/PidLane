@@ -795,6 +795,7 @@ async function keurVel(app, v, waar, sluit) {
         open: `PLRemote.openExpert()`, id: 'remExpertOv',
         zet: `document.querySelector('#remExpertOv .rem-card').style.paddingBottom='22px'`, was: 29 }
     ];
+    await app.venster(KORT_B, 420);                        // kort genoeg dat het heel-schermvel echt tot onderaan loopt
     for (const t of TERUG) {
       await app.ev(`${t.open}; true`);
       await wachtTotVelStaat(app, t.id);
@@ -804,6 +805,7 @@ async function keurVel(app, v, waar, sluit) {
             m.ruimteOnder < NAVBALK,
             'nog steeds ' + m.ruimteOnder + 'px over — dan meet de toets in blok 2 de marge niet');
     }
+    await app.venster(KORT_B, KORT_H);
 
     await app.ev(`(function(){
       const w = document.getElementById('welcomeScreen'); if (w) w.classList.remove('hidden');
