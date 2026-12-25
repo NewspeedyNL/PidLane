@@ -86,7 +86,7 @@ const ECU = {
       const uit={ n:l.length, vlak:l.every(e=>getComputedStyle(e).backgroundColor!==leeg&&getComputedStyle(e).boxShadow!=='none'), los:b.every((x,i)=>!i||x.top-b[i-1].bottom>=12),
         kop:l.slice(0,3).map(e=>e.querySelector('.fc-bh .fc-n').textContent).join(','), codes:[...d.querySelectorAll('.fc-code')].every(e=>getComputedStyle(e).backgroundColor!==leeg) };
       const s=PLFoutcodes.staat().scan, oud=s.codes; s.codes=Object.assign({},oud,{bevestigd:[]}); PLFoutcodes._terug();
-      const e=document.querySelector('#plFcOv .fc-det > .fc-blok'); uit.geen=e.querySelector('.fc-n').textContent; uit.rood=!!e.querySelector('.fc-s.rood');
+      const e=document.querySelector('#plFcOv .fc-det > .fc-blok'); uit.geen=e.querySelector('.fc-n').textContent; uit.rood=!!e.querySelector('.fc-s[data-s]');
       s.codes=oud; PLFoutcodes._terug(); document.querySelector('#plFcOv .fc-det').open=was; return uit; })()`);
     toets('elk onderwerp is een eigen vlak, los van het volgende', vak.n === 5 && vak.vlak && vak.los && vak.codes, JSON.stringify(vak));
     toets('de uitslag staat in de kop, en zonder code is het icoon niet rood', /^\d+ codes?,1 code,1 code$/.test(vak.kop) && vak.geen === 'Geen' && !vak.rood, JSON.stringify(vak));
