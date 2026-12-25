@@ -108,6 +108,7 @@ function toets(naam, waar, uitleg) {
     toets('en de huidige stap zegt wat hij scheidt', await wacht(`!!document.querySelector('#plOzDoos .oz-stap .oz-scheidt')`, 5000));
     await foto('klant-stap');
     await app.ev(`document.querySelector('#plOzDoos [data-a="stop"]').click(); 'ok'`);
+    toets('de ring draagt de conclusie, in rood als hij bevestigd is', await wacht(`(function(){ const t = PLOnderzoek.staat().uitkomst; if (!t) return false; const r = document.querySelector('#plOzDoos .fc-ring').className, b = t.top[0]; return !b ? !/rood|oranje/.test(r) : (b.status === 'bevestigd' ? /rood/ : /oranje/).test(r); })()`, 8000));
     toets('na stoppen staat de conclusie er', await wacht(`!!document.querySelector('#plOzDoos .oz-concl')`, 8000));
     toets('het bord blijft onder de conclusie staan', await app.ev(`!!document.querySelector('#plOzDoos .oz-v')`));
     await app.ev(`PLOnderzoek.sluit(); 'ok'`);

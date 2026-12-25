@@ -1344,6 +1344,7 @@ MUTATIES=(
 "public/pidlane.css@@body.pl-vis-vol .vis { position:fixed; inset:0; z-index:var(--z-modal);@@body.pl-vis-vol .vis { position:fixed; inset:0; z-index:9000;@@bproef-visthema.js@@het volle scherm ligt onder de navigatiebalk"
 "public/pidlane-visprofiel.js@@  if(stand && stand.laden) return 'Laden';\n@@@@test-visprofiel.js@@terugwinnen met draaiende motor heet 'Motor': het moment waar een hybride om draait is onzichtbaar"
 "public/pidlane-visprofiel.js@@    if(x.soort==='energie' || x.soort==='afgeleid') return;\n@@@@test-visprofiel.js@@de ruwe pedaalwaarde overschrijft de energiering: in rust staat hij op 15% vraag"
+"public/pidlane-onderzoek.js@@soort: t.status === 'bevestigd' ? 'rood' : 'oranje'@@soort: 'groen'@@bproef-onderzoek.js@@de ring van een onderzoek met een gevonden oorzaak is groen"
 "public/pidlane-onderzoek.js@@    if (ks.indexOf('controle') >= 0 && /diesel/i.test(String(ctx.brandstof || '')))@@    if (false)@@test-onderzoek.js@@een diesel zonder klacht wordt niet op roetfilter en EGR gecontroleerd (#434)"
 "public/pidlane-onderzoek.js@@          if (pl < 0.2) r.push({ h: 'maf', d: 1.5,@@          if (pl < 0.9) r.push({ h: 'maf', d: 1.5,@@test-onderzoek.js@@de luchtmassa stationair heet weer laag onder 0,9 g/s per liter: elke gezonde CX-5 2.0 wordt verdacht op een vuile MAF"
 "public/pidlane-onderzoek.js@@          else if (pl <= 2.5) r.push({ h: 'maf', d: -0.5,@@          else if (pl < 3) r.push({ h: 'maf', d: -0.5,@@test-onderzoek.js@@5,6 g/s stationair op 2,0 liter spreekt de MAF weer vrij"

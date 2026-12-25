@@ -16,11 +16,11 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Intro (`#plIntro`) | om |
 | Inloggen (`#loginOv`) | om |
 | Verbindscherm (`#connOv`) + tunnel `#lgWaveBg` | nog niet, hoort bij adapter |
-| Menu Meer (`#kebabMenu`) | om, goedgekeurd 25-12-2026; `#vkToestel` (blok in Mijn voorkeuren) nog oud |
+| Menu Meer (`#kebabMenu`) | om, goedgekeurd 25-12-2026 |
 | Alle functies + Favorieten | om, goedgekeurd 25-12-2026; mist nog de wow-factor (zie Achteraf) |
 | Check mijn auto (`pidlane-foutcodes.js`) | om, goedgekeurd 25-12-2026 |
 | Alle stuurapparaten (`pidlane-uds.js`) | om, wacht op akkoord |
-| Rapporten, tekstrapport en AI-rapport (`pidlane-archief.js`, `pidlane-fuel.js`) | om, wacht op akkoord; de vraag vooraf (`#srCtxAsk`) nog oud |
+| Rapporten, tekstrapport en AI-rapport (`pidlane-archief.js`, `pidlane-fuel.js`) | om, wacht op akkoord |
 | Mijn voertuigen met conditie, tankbeurten en RR (`pidlane-garage.js`, `-conditie.js`, `-tank.js`, `-rr.js`) | om, goedgekeurd |
 | Verbindscherm (`#connOv`, `pidlane-start.js`, stukken van `-bt.js` en `-btflow.js`) | om, goedgekeurd |
 | Verbindstrook (`pidlane-strook.js`): tijdens het verbinden de ring op de weg | om |
@@ -35,6 +35,8 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 | Verzamelscherm | om |
 | Vragen vooraf, bevindingen, AI-uitleg | om |
 | Accu en laadsysteem | om |
+| Volledig onderzoek | om |
+| Mijn voorkeuren met `#vkToestel` | om |
 | Overige vensters | nog niet |
 | Grafiek | nog niet, als laatste |
 | Overzicht, Slim, Visueel, Hyperlane, sensorpaneel, weergaverij, pip, rijmodus | **gaat niet mee** |

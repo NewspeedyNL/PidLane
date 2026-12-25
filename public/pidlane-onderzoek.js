@@ -1488,73 +1488,12 @@
     return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
   };
 
-  var CSS =
-    '#plOzOv{position:fixed;inset:0;z-index:var(--z-modal,9600);background:rgba(8,11,17,.94);display:flex;align-items:flex-start;justify-content:center;padding:16px 16px calc(16px + var(--pl-sab,0px));overflow-y:auto}' +
-    '#plOzOv .oz-doos{background:var(--sur2);border:1px solid var(--bd);border-radius:14px;padding:14px;max-width:560px;width:100%;margin-top:calc(8px + var(--pl-sat,0px));font-family:var(--f);color:var(--tx)}' +
-    '#plOzOv .oz-kop{display:flex;align-items:center;gap:9px;margin-bottom:4px}' +
-    '#plOzOv .oz-t{font:800 17px var(--f)}' +
-    '#plOzOv .oz-x{margin-left:auto;background:var(--sur);color:var(--tx2);border:1px solid var(--bd);border-radius:8px;width:34px;height:34px;font:700 15px var(--f);cursor:pointer}' +
-    '#plOzOv .oz-sub{font-size:13.5px;color:var(--tx2);margin:2px 0 12px;line-height:1.45}' +
-    '#plOzOv .oz-blok{background:var(--sur);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}' +
-    '#plOzOv .oz-bh{font:800 12px var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin-bottom:8px}' +
-    '#plOzOv .oz-chips{display:flex;flex-wrap:wrap;gap:7px}' +
-    '#plOzOv .oz-chip{padding:9px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--sur2);color:var(--tx);font:600 13.5px var(--f);cursor:pointer}' +
-    '#plOzOv .oz-chip.aan{background:var(--bl,#3b82f6);border-color:var(--bl,#3b82f6);color:#fff}' +
-    '#plOzOv .oz-k{flex:1 1 140px;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--sur);color:var(--tx);font:700 14px var(--f);cursor:pointer}' +
-    '#plOzOv .oz-k.hoofd{background:var(--bl,#3b82f6);border-color:var(--bl,#3b82f6);color:#fff}' +
-    '#plOzOv .oz-k:disabled{opacity:.45;cursor:not-allowed}' +
-    '#plOzOv .oz-knoppen{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}' +
-    // de tijdlijn: het plan van aanpak
-    '#plOzOv .oz-lijn{position:relative;padding-left:22px}' +
-    '#plOzOv .oz-lijn:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--bd)}' +
-    '#plOzOv .oz-ls{position:relative;padding:4px 0 8px;font-size:13.5px;line-height:1.4}' +
-    '#plOzOv .oz-ls:before{content:"";position:absolute;left:-19px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--sur2);border:2px solid var(--bd)}' +
-    '#plOzOv .oz-ls.af:before{background:var(--gn,#22c55e);border-color:var(--gn,#22c55e)}' +
-    '#plOzOv .oz-ls.nu:before{background:var(--bl,#3b82f6);border-color:var(--bl,#3b82f6);animation:ozPuls 1.2s infinite}' +
-    '#plOzOv .oz-ls.straks{color:var(--tx3)}' +
-    '#plOzOv .oz-ls.sprong{color:var(--or,#f59e0b);font-weight:700}' +
-    '#plOzOv .oz-ls small{display:block;color:var(--tx3);font-size:12px}' +
-    '@keyframes ozPuls{0%{box-shadow:0 0 0 0 rgba(59,130,246,.6)}100%{box-shadow:0 0 0 10px rgba(59,130,246,0)}}' +
-    // de huidige stap
-    '#plOzOv .oz-stap{border-color:var(--bl,#3b82f6)}' +
-    '#plOzOv .oz-st{font:800 16px var(--f);display:flex;gap:8px;align-items:center}' +
-    '#plOzOv .oz-waarom{font-size:13px;color:var(--tx2);margin:6px 0;line-height:1.45}' +
-    '#plOzOv .oz-opdr{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45);border-radius:10px;padding:10px;font-size:14px;line-height:1.45;margin:8px 0}' +
-    '#plOzOv .oz-meld{font-size:13px;color:var(--tx2);margin-top:6px}' +
-    '#plOzOv .oz-voort{height:6px;background:var(--sur2);border-radius:3px;overflow:hidden;margin-top:8px}' +
-    '#plOzOv .oz-voort i{display:block;height:100%;background:var(--bl,#3b82f6);transition:width .3s}' +
-    '#plOzOv .oz-spark{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-top:8px;font-size:12.5px}' +
-    '#plOzOv .oz-spark svg{width:100%;height:30px}' +
-    // verdenkingen
-    '#plOzOv .oz-v{display:grid;grid-template-columns:1fr 92px;gap:3px 10px;align-items:center;padding:6px 0;border-top:1px solid var(--bd);cursor:pointer}' +
-    '#plOzOv .oz-v:first-of-type{border-top:0}' +
-    '#plOzOv .oz-vn{font-size:13.5px}' +
-    '#plOzOv .oz-vs{font-size:11.5px;text-align:right;color:var(--tx3)}' +
-    '#plOzOv .oz-vb{grid-column:1/3;height:6px;background:var(--sur2);border-radius:3px;overflow:hidden}' +
-    '#plOzOv .oz-vb i{display:block;height:100%;transition:width .6s ease,background .6s}' +
-    '#plOzOv .oz-v.uit .oz-vn{text-decoration:line-through;color:var(--tx3)}' +
-    '#plOzOv .oz-v.nieuw .oz-vn:after{content:" · nieuw";color:var(--or,#f59e0b);font-size:11px;font-weight:700}' +
-    '#plOzOv .oz-bw{grid-column:1/3;font-size:12px;color:var(--tx2);padding:2px 0 4px 8px;line-height:1.45}' +
-    '#plOzOv .oz-plus{color:var(--rd,#ef4444)}#plOzOv .oz-min{color:var(--gn,#22c55e)}' +
-    '#plOzOv .oz-concl{border-color:var(--gn,#22c55e)}' +
-    '#plOzOv .oz-concl.niets{border-color:var(--bd)}' +
-    '#plOzOv .oz-ai{background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.45);border-radius:10px;padding:10px;font-size:13.5px;line-height:1.45;margin-top:8px}' +
-    '#plOzOv .oz-tel{margin-left:4px;font-weight:700;color:var(--tx2)}' +
-    '#plOzOv .oz-scheidt{color:var(--tx2);font-weight:600}' +
-    '#plOzOv .oz-i{padding:7px 0;border-top:1px solid var(--bd);font-size:13px;line-height:1.45}' +
-    '#plOzOv .oz-i:first-of-type{border-top:0}' +
-    '#plOzOv .oz-i div{color:var(--tx2)}' +
-    '#plOzOv .oz-i.let b{color:var(--or,#f59e0b)}' +
-    '#plOzOv textarea{width:100%;min-height:60px;background:var(--sur2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font:14px var(--f);box-sizing:border-box}';
-
   function zorgOv() {
     var ov = document.getElementById('plOzOv');
     if (ov) return ov;
-    if (!document.getElementById('plOzCss')) {
-      var s = document.createElement('style'); s.id = 'plOzCss'; s.textContent = CSS; document.head.appendChild(s);
-    }
     ov = document.createElement('div'); ov.id = 'plOzOv';
-    ov.innerHTML = '<div class="oz-doos" id="plOzDoos"></div>';
+    ov.className = 'plc-ov plc-boven g-vol kl-vol';
+    ov.innerHTML = '<div class="fc-doos" id="plOzDoos"></div>';
     document.body.appendChild(ov);
     ov.addEventListener('click', klik);
     return ov;
@@ -1568,87 +1507,104 @@
     var lo = Math.min.apply(null, g), hi = Math.max.apply(null, g); if (hi - lo < 1e-6) { hi += 1; lo -= 1; }
     var n = a.length, pts = [];
     a.forEach(function (v, i) { if (typeof v === 'number') pts.push((i / (n - 1) * 200).toFixed(1) + ',' + (28 - (v - lo) / (hi - lo) * 26).toFixed(1)); });
-    return '<svg viewBox="0 0 200 30" preserveAspectRatio="none"><polyline fill="none" stroke="var(--bl,#3b82f6)" stroke-width="2" points="' + pts.join(' ') + '"/></svg>';
+    return '<svg viewBox="0 0 200 30" preserveAspectRatio="none"><polyline fill="none" stroke="var(--g-schijfink)" stroke-width="2" points="' + pts.join(' ') + '"/></svg>';
   }
   function pidNaam(p) { try { var d = getPidDef(p); return d ? d.name : p; } catch (e) { console.warn('PLOnderzoek: getPidDef', e); return p; } }
   function pidEenheid(p) { try { var d = getPidDef(p); return d ? d.unit : ''; } catch (e) { console.warn('PLOnderzoek: getPidDef', e); return ''; } }
 
   function kleur(score) {
-    if (score >= CFG.bevestigd) return 'var(--rd,#ef4444)';
-    if (score >= 1.5) return 'var(--or,#f59e0b)';
-    if (score <= -1.5) return 'var(--gn,#22c55e)';
-    return 'var(--tx3,#8a93a6)';
+    if (score >= CFG.bevestigd) return 'var(--g-fout)';
+    if (score >= 1.5) return 'var(--g-let)';
+    if (score <= -1.5) return 'var(--g-goed)';
+    return 'var(--g-ink2)';
   }
   var STATUSTEKST = { bevestigd: 'bevestigd', waarschijnlijk: 'waarschijnlijk', open: 'open', onwaarschijnlijk: 'onwaarschijnlijk', uitgesloten: 'uitgesloten' };
 
+  /* De gedeelde kop, met het kruisje op de klikafhandeling van dit scherm. */
+  function kop(o) {
+    o.sluit = 'x';
+    return PLCheck.kop(o).replace(' onclick="x"', ' data-a="sluit"');
+  }
+  /* De kop tijdens en na het onderzoek: de stap van nu, of de conclusie. */
+  function tekenKop(st, stap) {
+    var waar = st.ctx.klachten.map(function (k) { return KLACHTEN[k].naam; }).join(' · ') + (isDemo() ? ' · demo' : '');
+    if (st.klaar) {
+      var c = st.uitkomst || conclusie(st), t = c.top[0];
+      if (c.oordeel === 'niets' || !t) return kop({ ic: 'info', titel: 'Geen oorzaak gevonden die via de diagnosepoort te zien is', tekst: esc(waar + ' · stap ' + st.gedaan.length) });
+      return kop({ ic: 'lampje', soort: t.status === 'bevestigd' ? 'rood' : 'oranje', titel: t.naam, tekst: (t.status === 'bevestigd' ? 'Sterk onderbouwd' : 'Aanwijzing') + '<br>' + esc(waar + ' · stap ' + st.gedaan.length) });
+    }
+    if (!stap) return kop({ ic: 'kompas', titel: 'Onderzoek', tekst: esc(waar) });
+    var o = { getal: st.gedaan.length + 1, eenheid: 'stap', titel: stap.titel, tekst: esc(stap.waarom) };
+    if (stap.soort === 'meten') o.deel = _ui.voortgang * 100;
+    return kop(o);
+  }
+
   function tekenIntake() {
     var i = _ui.intake;
-    var h = '<div class="oz-kop"><div class="oz-t">🧭 Volledig onderzoek</div><button class="oz-x" data-a="sluit">✕</button></div>' +
-      '<div class="oz-sub">Eerst lees ik uit wat de auto zelf al weet: foutcodes, het freeze frame, het bijstuurgeheugen per bank en je laatste rit. Daarna meet ik alleen nog wat onderscheid maakt tussen de oorzaken die overblijven.</div>';
-    h += '<div class="oz-blok"><div class="oz-bh">Wat merk je? (meer mag)</div><div class="oz-chips">';
+    var h = kop({ ic: 'kompas', titel: 'Volledig onderzoek', tekst: 'Eerst lees ik uit wat de auto zelf al weet: foutcodes, het freeze frame, het bijstuurgeheugen per bank en je laatste rit. Daarna meet ik alleen nog wat onderscheid maakt tussen de oorzaken die overblijven.' });
+    h += '<div class="fc-blok"><div class="fc-bh">Wat merk je? (meer mag)</div><div class="chips">';
     Object.keys(KLACHTEN).forEach(function (k) {
-      h += '<button class="oz-chip' + (i.klachten.indexOf(k) >= 0 ? ' aan' : '') + '" data-a="klacht" data-k="' + k + '">' + KLACHTEN[k].icoon + ' ' + esc(KLACHTEN[k].naam) + '</button>';
+      h += '<button class="chip oz-chip' + (i.klachten.indexOf(k) >= 0 ? ' aan' : '') + '" data-a="klacht" data-k="' + k + '">' + esc(KLACHTEN[k].naam) + '</button>';
     });
     h += '</div>';
     if (i.klachtTekst) h += '<div class="oz-meld">Je schreef: “' + esc(i.klachtTekst) + '”</div>';
     if ((i.codes || []).length) h += '<div class="oz-meld">Je gaf de foutcode' + (i.codes.length === 1 ? '' : 's') + ' ' + esc(i.codes.join(', ')) + ' op. Die tellen als aanwijzing; wat de auto zelf opslaat, lees ik straks uit.</div>';
-    h += '</div><div class="oz-blok"><div class="oz-bh">Wanneer speelt het? (meer mag)</div><div class="oz-chips">';
+    h += '</div><div class="fc-blok"><div class="fc-bh">Wanneer speelt het? (meer mag)</div><div class="chips">';
     Object.keys(WANNEER).forEach(function (k) {
-      h += '<button class="oz-chip' + (i.wanneer.indexOf(k) >= 0 ? ' aan' : '') + '" data-a="wanneer" data-w="' + k + '">' + WANNEER[k].icoon + ' ' + esc(WANNEER[k].naam) + '</button>';
+      h += '<button class="chip oz-chip' + (i.wanneer.indexOf(k) >= 0 ? ' aan' : '') + '" data-a="wanneer" data-w="' + k + '">' + esc(WANNEER[k].naam) + '</button>';
     });
     h += '</div><div class="oz-meld">Het moment scheidt oorzaken die bij dezelfde klacht horen: overslaan bij optrekken is meestal ontsteking, alleen stationair meestal lucht.</div>';
-    h += '</div><div class="oz-blok"><div class="oz-bh">Is er onlangs iets aan de auto gedaan?</div><div class="oz-chips">';
+    h += '</div><div class="fc-blok"><div class="fc-bh">Is er onlangs iets aan de auto gedaan?</div><div class="chips">';
     VERVANGEN.forEach(function (v) {
-      h += '<button class="oz-chip' + (i.vervangen.indexOf(v) >= 0 ? ' aan' : '') + '" data-a="vervangen" data-k="' + esc(v) + '">' + esc(v) + '</button>';
+      h += '<button class="chip oz-chip' + (i.vervangen.indexOf(v) >= 0 ? ' aan' : '') + '" data-a="vervangen" data-k="' + esc(v) + '">' + esc(v) + '</button>';
     });
     h += '</div><div class="oz-meld">Een vervangen onderdeel dat niet is ingeleerd lijkt op een kapotte sensor. Dit helpt dat te onderscheiden.</div></div>';
     var kan = isVerbonden() || isDemo();
-    if (!kan) h += '<div class="oz-blok">Niet verbonden. Steek de adapter in de OBD-poort, zet het contact aan en verbind — of probeer de demo.</div>';
-    h += '<div class="oz-knoppen"><button class="oz-k hoofd" data-a="begin"' + (kan && i.klachten.length ? '' : ' disabled') + '>▶ Onderzoek starten</button></div>';
+    if (!kan) h += '<div class="fc-blok">Niet verbonden. Steek de adapter in de OBD-poort, zet het contact aan en verbind — of probeer de demo.</div>';
+    h += '<div class="fc-knoppen oz-knoppen"><button class="fc-k hoofd" data-a="begin"' + (kan && i.klachten.length ? '' : ' disabled') + '>Onderzoek starten</button></div>';
     return h;
   }
   var VERVANGEN = ['accu', 'gasklep', 'injector', 'katalysator', 'lambdasonde', 'luchtmassameter', 'roetfilter', 'egr', 'ecu'];
 
   function tekenPlan(st, stap) {
-    var h = '<div class="oz-blok"><div class="oz-bh">Plan van aanpak</div><div class="oz-lijn">';
+    var h = '<div class="fc-blok"><div class="fc-bh">Plan van aanpak</div><div class="oz-lijn">';
     st.log.forEach(function (l) {
       if (l.soort === 'start') return;
       if (l.soort === 'verbreed' || l.soort === 'kennis') { h += '<div class="oz-ls sprong">↪ ' + esc(l.t) + '</div>'; return; }
       var kort = l.t || l.bewijs.filter(function (b) { return b.h; }).slice(0, 2).map(function (b) { return b.t; }).join('; ') || (l.bewijs[0] || {}).t || '';
-      h += '<div class="oz-ls af">' + esc(STAP[l.stap].icoon + ' ' + l.titel) + (l.antwoord ? ' — ' + esc(l.antwoord) : '') + '<small>' + esc(kort) + '</small></div>';
+      h += '<div class="oz-ls af">' + esc(l.titel) + (l.antwoord ? ' — ' + esc(l.antwoord) : '') + '<small>' + esc(kort) + '</small></div>';
       if (l.nieuw && l.nieuw.length) h += '<div class="oz-ls sprong">↪ Nieuwe richting: ' + esc(l.nieuw.map(function (x) { return VERDENKINGEN[x].naam; }).join(', ')) + '</div>';
     });
-    if (stap) h += '<div class="oz-ls nu"><b>' + esc(stap.icoon + ' ' + stap.titel) + '</b></div>';
+    if (stap) h += '<div class="oz-ls nu"><b>' + esc(stap.titel) + '</b></div>';
     if (!st.klaar) vooruit(st, stap ? 4 : 3).filter(function (s) { return !stap || s.id !== stap.id; }).slice(0, 3).forEach(function (s) {
-      h += '<div class="oz-ls straks">' + esc(s.icoon + ' ' + s.titel) + '</div>';
+      h += '<div class="oz-ls straks">' + esc(s.titel) + '</div>';
     });
     return h + '</div></div>';
   }
 
   function tekenStap(st, stap) {
-    var h = '<div class="oz-blok oz-stap"><div class="oz-st">' + esc(stap.icoon) + ' ' + esc(stap.titel) + '</div>' +
-      '<div class="oz-waarom">' + esc(stap.waarom) + '</div>';
+    var h = '<div class="fc-blok oz-stap">';
     var sch = scheidt(st, stap);
     if (sch.length) h += '<div class="oz-meld oz-scheidt">Scheidt: ' + esc(sch.join(' · ')) + '</div>';
     var w = _ui.wacht;
     if (stap.soort === 'vraag' && w) {
-      h += '<div class="oz-knoppen">';
-      stap.opties.forEach(function (o) { h += '<button class="oz-k" data-a="antwoord" data-k="' + esc(o.w) + '">' + esc(o.t) + '</button>'; });
-      h += '</div><div class="oz-knoppen"><button class="oz-k" data-a="antwoord" data-k="__overslaan">Weet ik niet</button></div>';
+      h += '<div class="fc-knoppen oz-knoppen">';
+      stap.opties.forEach(function (o) { h += '<button class="fc-k" data-a="antwoord" data-k="' + esc(o.w) + '">' + esc(o.t) + '</button>'; });
+      h += '</div><div class="fc-knoppen oz-knoppen"><button class="fc-k" data-a="antwoord" data-k="__overslaan">Weet ik niet</button></div>';
       return h + '</div>';
     }
-    if (_ui.wachtVoorwaarde) h += '<div class="oz-opdr">⏳ ' + esc(_ui.melding) + '</div><div class="oz-knoppen"><button class="oz-k" data-a="forceer">Het klopt, ga door</button><button class="oz-k" data-a="sla">Stap overslaan</button></div>';
-    else if (w && w.soort === 'opdracht') h += '<div class="oz-opdr">👉 ' + esc(stap.opdracht) + '</div><div class="oz-knoppen"><button class="oz-k hoofd" data-a="opdracht" data-k="ok">Ik doe het nu — meten</button><button class="oz-k" data-a="opdracht" data-k="__overslaan">Overslaan</button></div>';
+    if (_ui.wachtVoorwaarde) h += '<div class="oz-opdr">' + esc(_ui.melding) + '</div><div class="fc-knoppen oz-knoppen"><button class="fc-k" data-a="forceer">Het klopt, ga door</button><button class="fc-k" data-a="sla">Stap overslaan</button></div>';
+    else if (w && w.soort === 'opdracht') h += '<div class="oz-opdr">' + esc(stap.opdracht) + '</div><div class="fc-knoppen oz-knoppen"><button class="fc-k hoofd" data-a="opdracht" data-k="ok">Ik doe het nu — meten</button><button class="fc-k" data-a="opdracht" data-k="__overslaan">Overslaan</button></div>';
     else {
-      if (stap.opdracht && _ui.voortgang > 0) h += '<div class="oz-opdr">👉 ' + esc(stap.opdracht) + '</div>';
+      if (stap.opdracht && _ui.voortgang > 0) h += '<div class="oz-opdr">' + esc(stap.opdracht) + '</div>';
       if (_ui.melding) h += '<div class="oz-meld">' + esc(_ui.melding) + '</div>';
       if (stap.soort === 'meten') {
-        h += '<div class="oz-voort"><i style="width:' + Math.round(_ui.voortgang * 100) + '%"></i></div><div class="oz-spark">';
+        h += '<div class="oz-spark">';
         Object.keys(_ui.live).forEach(function (p) {
           var a = _ui.live[p], laatst = getallen(a).slice(-1)[0];
           h += '<div>' + esc(pidNaam(p)) + spark(a) + '</div><div><b>' + (laatst == null ? '—' : esc(r1(laatst))) + '</b> ' + esc(pidEenheid(p)) + '</div>';
         });
-        h += '</div><div class="oz-knoppen"><button class="oz-k" data-a="sla">Meting afbreken</button></div>';
+        h += '</div><div class="fc-knoppen oz-knoppen"><button class="fc-k" data-a="sla">Meting afbreken</button></div>';
       }
     }
     return h + '</div>';
@@ -1671,14 +1627,14 @@
   }
   function tekenInzichten(st) {
     var l = inzichten(st); if (!l.length) return '';
-    var h = '<div class="oz-blok oz-inz"><div class="oz-bh">Wat de auto al wist</div>';
-    l.forEach(function (x) { h += '<div class="oz-i ' + x.niveau + '"><b>' + (x.niveau === 'let' ? '⚠️ ' : 'ℹ️ ') + esc(x.kop) + '</b><div>' + esc(x.t) + '</div></div>'; });
+    var h = '<div class="fc-blok oz-inz"><div class="fc-bh">Wat de auto al wist</div>';
+    l.forEach(function (x) { h += '<div class="oz-i ' + x.niveau + '">' + plIcoon(x.niveau === 'let' ? 'lampje' : 'info') + '<div><b>' + esc(x.kop) + '</b><small>' + esc(x.t) + '</small></div></div>'; });
     return h + '</div>';
   }
 
   function tekenVerdenkingen(st) {
     var hs = Object.keys(st.v).sort(function (a, b) { return st.v[b].score - st.v[a].score; });
-    var h = '<div class="oz-blok"><div class="oz-bh">Oorzakenbord</div>';
+    var h = '<div class="fc-blok"><div class="fc-bh">Oorzakenbord</div>';
     hs.forEach(function (id) {
       var x = st.v[id], s = status(x.score), uit = s === 'uitgesloten' || s === 'onwaarschijnlijk';
       h += '<div class="oz-v' + (uit ? ' uit' : '') + (_nieuw[id] ? ' nieuw' : '') + '" data-a="v" data-k="' + id + '">' +
@@ -1696,31 +1652,31 @@
 
   function tekenConclusie(st) {
     var c = st.uitkomst || conclusie(st);
-    var h = '<div class="oz-blok oz-concl' + (c.oordeel === 'niets' ? ' niets' : '') + '"><div class="oz-bh">Conclusie</div>';
+    var h = '<div class="fc-blok oz-concl' + (c.oordeel === 'niets' ? ' niets' : '') + '"><div class="fc-bh">Conclusie</div>';
     if (c.oordeel === 'niets') {
-      h += '<div class="oz-st">Geen oorzaak gevonden die via de diagnosepoort te zien is</div>' +
+      h +=
         '<div class="oz-waarom">Ik heb ' + st.gedaan.length + ' stappen gedaan en ' + c.uitgesloten.length + ' verdenkingen kunnen uitsluiten. Dat is ook een uitkomst: wat overblijft is mechanisch, of treedt alleen op onder omstandigheden die ik nu niet kon nabootsen.</div>';
     }
-    c.top.forEach(function (x, i) {
-      h += '<div class="oz-st" style="margin-top:' + (i ? 10 : 0) + 'px">' + (x.status === 'bevestigd' ? '🎯 ' : '🔎 ') + esc(x.naam) + '</div>' +
+    c.top.forEach(function (x) {
+      h += '<div class="oz-st">' + esc(x.naam) + '</div>' +
         '<div class="oz-waarom">' + (x.status === 'bevestigd' ? 'Sterk onderbouwd' : 'Aanwijzing') + ': ' +
         esc(x.bewijs.filter(function (b) { return b.d > 0; }).map(function (b) { return b.t; }).join('; ')) + '</div>' +
         '<div class="oz-meld"><b>Vervolg:</b> ' + esc(x.vervolg) + '</div>';
       if (x.id === 'software' && st.metingen.software) st.metingen.software.forEach(function (a) {
         h += '<div class="oz-meld">' + esc(a.inleren) + (a.tools.length ? ' Software: ' + esc(a.tools.join(', ')) + '.' : '') + '</div>';
-        if (a.waarschuwing) h += '<div class="oz-meld" style="color:var(--or,#f59e0b)">' + esc(a.waarschuwing) + '</div>';
+        if (a.waarschuwing) h += '<div class="oz-meld fc-let">' + esc(a.waarschuwing) + '</div>';
       });
     });
-    if (c.uitgesloten.length) h += '<div class="oz-meld" style="margin-top:10px"><b>Uitgesloten:</b> ' + esc(c.uitgesloten.map(function (x) { return x.naam; }).join(', ')) + '</div>';
+    if (c.uitgesloten.length) h += '<div class="oz-meld"><b>Uitgesloten:</b> ' + esc(c.uitgesloten.map(function (x) { return x.naam; }).join(', ')) + '</div>';
     var tegen = nogOpen(c);
-    if (tegen.length) h += '<div class="oz-meld" style="margin-top:6px"><b>Nog open, met aanwijzingen:</b> ' + esc(tegen.map(function (x) { return x.naam + ' (' + x.bewijs.map(function (b) { return b.t; }).join('; ') + ')'; }).join(' · ')) + '</div>';
+    if (tegen.length) h += '<div class="oz-meld"><b>Nog open, met aanwijzingen:</b> ' + esc(tegen.map(function (x) { return x.naam + ' (' + x.bewijs.map(function (b) { return b.t; }).join('; ') + ')'; }).join(' · ')) + '</div>';
     if (st.m06 && window.PLM06 && typeof PLM06.render === 'function')
-      h += '<details class="oz-m06" style="margin-top:10px"><summary>🔬 Alle zelftests (mode 06)</summary><div style="overflow-x:auto">' + PLM06.render(st.m06) + '</div></details>';
-    h += '<div class="oz-meld" style="margin-top:8px">Dit is een onderbouwde aanwijzing uit metingen, geen vervangen onderdeel. Laat een monteur het bevestigen voor je onderdelen koopt.</div>';
-    if (_ui.ai) h += '<div class="oz-ai">🤖 ' + esc(_ui.ai) + '</div>';
-    h += '<div class="oz-knoppen"><button class="oz-k hoofd" data-a="bewaar">💾 Bewaren</button>' +
-      '<button class="oz-k" data-a="ai"' + (_ui.aiBezig ? ' disabled' : '') + '>' + (_ui.aiBezig ? '⏳ AI denkt na…' : '🤖 Tweede mening (AI)') + '</button>' +
-      '<button class="oz-k" data-a="opnieuw">Opnieuw</button></div></div>';
+      h += '<details class="fc-plan oz-m06"><summary>Alle zelftests (mode 06)</summary><div class="pa-scroll">' + PLM06.render(st.m06) + '</div></details>';
+    h += '<div class="oz-meld">Dit is een onderbouwde aanwijzing uit metingen, geen vervangen onderdeel. Laat een monteur het bevestigen voor je onderdelen koopt.</div>';
+    if (_ui.ai) h += '<div class="oz-ai">' + esc(_ui.ai) + '</div>';
+    h += '<div class="fc-knoppen oz-knoppen"><button class="fc-k hoofd" data-a="bewaar">Bewaren</button>' +
+      '<button class="fc-k" data-a="ai"' + (_ui.aiBezig ? ' disabled' : '') + '>' + (_ui.aiBezig ? 'AI denkt na…' : 'Tweede mening (AI)') + '</button>' +
+      '<button class="fc-k" data-a="opnieuw">Opnieuw</button></div></div>';
     return h;
   }
 
@@ -1730,16 +1686,14 @@
     if (_ui.fase === 'intake') h = tekenIntake();
     else {
       var st = _st, stap = st.huidig ? STAP[st.huidig] : null;
-      h = '<div class="oz-kop"><div class="oz-t">🧭 Onderzoek' + (st.klaar ? ' — klaar' : '') + '</div><button class="oz-x" data-a="sluit">✕</button></div>' +
-        '<div class="oz-sub">' + esc(st.ctx.klachten.map(function (k) { return KLACHTEN[k].icoon + ' ' + KLACHTEN[k].naam; }).join(' · ')) +
-        ' · stap ' + st.gedaan.length + (stap ? ' → ' + (st.gedaan.length + 1) : '') + (isDemo() ? ' · demo' : '') + '</div>';
+      h = tekenKop(st, stap);
       if (st.klaar) h += tekenConclusie(st);
       else if (stap) h += tekenStap(st, stap);
       // Sinds 16-10-2026 voor iedereen: wie een OBD-adapter koopt snapt de
       // trims, en het bord met de meetwaarden ís de uitkomst bij een lastig
       // probleem. Tot dan was het werkgereedschap voor de garagemodus.
       h += tekenInzichten(st) + tekenVerdenkingen(st) + tekenPlan(st, st.klaar ? null : stap);
-      if (!st.klaar) h += '<div class="oz-knoppen"><button class="oz-k" data-a="stop">⏹ Stoppen en conclusie</button></div>';
+      if (!st.klaar) h += '<div class="fc-knoppen oz-knoppen"><button class="fc-k" data-a="stop">Stoppen en conclusie</button></div>';
     }
     d.innerHTML = h;
   }

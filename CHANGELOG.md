@@ -10,6 +10,16 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 22: Mijn voorkeuren
+ ═════════════════════════════════════════════════════
+   • "Op dit toestel" als rustige regels met schakelaars, de standaarden voor je account als keuzebalken
+
+ ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 21: volledig onderzoek
+ ═════════════════════════════════════════════════════
+   • De ring telt de stappen, loopt vol tijdens een meting en draagt aan het eind de conclusie
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 20: accu en laadsysteem
  ═════════════════════════════════════════════════════
    • De ring toont op elke tab de accuspanning van nu, in de kleur van het oordeel

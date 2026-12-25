@@ -155,7 +155,7 @@ var PL_HULP = {
         '<p>Open je de app met een adapter die al eens verbond, dan telt de strook vijf seconden af: <b>Verbinden met je auto</b>, met <b>Nu verbinden</b> en <b>Annuleren</b>. Dat aftellen begint pas als je bent ingelogd, en ook als de verbinding wegviel terwijl de app op de achtergrond stond. Antwoordt de adapter niet, druk dan op de pair-knop van de adapter en tik op <b>Opnieuw</b>.</p>' +
         '<p>Zet je <b>Check na verbinden</b> aan (Meer → Mijn voorkeuren), dan opent <a data-hulp="check">Check mijn auto</a> na het verbinden vanzelf, <b>één keer per auto per dag</b>. ' +
         'Vindt hij niets, dan gaat de app na 5 seconden door naar Live; tik in het venster of op <b>Blijf hier</b> om te blijven. Tik je zelf op <b>Check mijn auto</b> en is alles in orde, dan ga je na 5 seconden vanzelf terug naar het hoofdscherm.</p>' +
-        '<p><b>Instappen, starten, klaar.</b> Opent de app nadat de motor een kwartier of langer uit stond, dan verbindt hij vanzelf met je adapter, zonder vragen: niet het kenteken van de vorige keer (dit kan een andere auto zijn), maar het kenteken dat bij het chassisnummer hoort. Kent hij de auto nog niet, dan vraagt hij het kenteken pas na de check, als je stilstaat. Is de auto er nog niet klaar voor, dan zoekt hij een minuut lang zelf opnieuw. Met <b>🚗 Open als de auto start</b> (Meer → Mijn voorkeuren) opent de app ook vanzelf: koppel daar één keer de handsfree van je auto, of een BLE-adapter.</p>' +
+        '<p><b>Instappen, starten, klaar.</b> Opent de app nadat de motor een kwartier of langer uit stond, dan verbindt hij vanzelf met je adapter, zonder vragen: niet het kenteken van de vorige keer (dit kan een andere auto zijn), maar het kenteken dat bij het chassisnummer hoort. Kent hij de auto nog niet, dan vraagt hij het kenteken pas na de check, als je stilstaat. Is de auto er nog niet klaar voor, dan zoekt hij een minuut lang zelf opnieuw. Met <b>Open als de auto start</b> (Meer → Mijn voorkeuren) opent de app ook vanzelf: koppel daar één keer de handsfree van je auto, of een BLE-adapter.</p>' +
         '<p>In hetzelfde scherm: <b>Simuleer verbinding</b> (demo), <b>Zonder adapter</b> en, als regel eronder, ' +
         '<b>Meekijken met een sessie</b> voor de expert die op afstand meekijkt. Zie <a data-hulp="delen">Delen en meekijken</a>.</p>',
       zie: ['verbinden-mislukt', 'status'] },
@@ -242,7 +242,7 @@ var PL_HULP = {
         'Bij een klacht doet alleen mee wat bij die klacht past. Wat de diagnosepoort niet kan zien, zoals roest of luchtvering, staat in het rapport onder <b>zelf nakijken</b>.</p>' +
         '<ul>' +
         '<li><b>Meten</b> — soms met een opdracht erbij, zoals gas geven tot 2500 tpm. Je ziet de sensoren live meelopen.</li>' +
-        '<li><b>Zelftests</b> — de motorcomputer telt per cilinder hoe vaak hij overslaat, en meet katalysator en sondes tegen zijn eigen grens. Een cilinder die vaker overslaat dan de rest zie je zo vóór er een foutcode is. Niet elke auto levert dit; dan slaat het onderzoek de stap over. Onder de conclusie staan alle zelftests onder <b>🔬 Alle zelftests (mode 06)</b>.</li>' +
+        '<li><b>Zelftests</b> — de motorcomputer telt per cilinder hoe vaak hij overslaat, en meet katalysator en sondes tegen zijn eigen grens. Een cilinder die vaker overslaat dan de rest zie je zo vóór er een foutcode is. Niet elke auto levert dit; dan slaat het onderzoek de stap over. Onder de conclusie staan alle zelftests onder <b>Alle zelftests (mode 06)</b>.</li>' +
         '<li><b>Vragen</b> — wat geen sensor ziet, zoals de kleur van de rook.</li>' +
         '<li><b>Een andere richting</b> — wijst een foutcode of meting ergens anders naar, dan komt die verdenking erbij.</li>' +
         '</ul>' +
@@ -250,7 +250,7 @@ var PL_HULP = {
         '<p>Daaronder staat het <b>oorzakenbord</b>: elke verdenking met een balk, het aantal aanwijzingen ervoor (▲) en ertegen (▼), en het zwaarste bewijs met de gemeten waarde. Tik voor al het bewijs. Bij elke stap staat welke oorzaken hij <b>scheidt</b>; het plan van aanpak staat eronder als tijdlijn. ' +
         'Alleen in de <a data-hulp="garagemodus">garagemodus</a> komt de laaddrukproef, die tijdens het rijden vol optrekken vraagt.</p>' +
         '<p><b>💾 Bewaren</b> legt het hele verloop vast; ' +
-        '<b>🤖 Tweede mening</b> laat de AI-uitleg ernaar kijken.</p>' +
+        '<b>Tweede mening</b> laat de AI-uitleg ernaar kijken.</p>' +
         '<p>Het onderzoek wijst aan, het vervangt geen monteur: laat een bevinding bevestigen voordat je onderdelen koopt.</p>',
       zie: ['check'] },
 
@@ -432,12 +432,12 @@ var PL_HULP = {
         '<ul>' +
         '<li><b>Setup-wizard</b> — zie <a data-hulp="inrichten">De setup-wizard</a>.</li>' +
         '<li><b>Mijn voorkeuren</b> — bovenaan het blok <b>Op dit toestel</b>, dat meteen werkt:</li>' +
-        '<li><b>🔧 Garagemodus</b> — zie <a data-hulp="garagemodus">Garagemodus</a>.</li>' +
-        '<li><b>🩺 Check na verbinden</b> — opent Check mijn auto na het verbinden vanzelf, één keer per auto per dag. Standaard uit.</li>' +
-        '<li><b>🚗 Open als de auto start</b> — koppel één keer de handsfree van je auto (of een BLE-adapter); dan opent PidLane vanzelf als je de auto start. Android 12 of nieuwer.</li>' +
-        '<li><b>ⓘ Uitleg bij knoppen</b> — zet de kleine <b>i</b>-rondjes aan of uit. Standaard uit.</li>' +
-        '<li><b>📖 Tekstgrootte</b> — S, M of L.</li>' +
-        '<li><b>🔒 Privacy</b></li>' +
+        '<li><b>Garagemodus</b> — zie <a data-hulp="garagemodus">Garagemodus</a>.</li>' +
+        '<li><b>Check na verbinden</b> — opent Check mijn auto na het verbinden vanzelf, één keer per auto per dag. Standaard uit.</li>' +
+        '<li><b>Open als de auto start</b> — koppel één keer de handsfree van je auto (of een BLE-adapter); dan opent PidLane vanzelf als je de auto start. Android 12 of nieuwer.</li>' +
+        '<li><b>Uitleg bij knoppen</b> — zet de kleine <b>i</b>-rondjes aan of uit. Standaard uit.</li>' +
+        '<li><b>Tekstgrootte</b> — S, M of L.</li>' +
+        '<li><b>Privacy</b></li>' +
         '</ul>' +
         '<p>Met een klantaccount staan daaronder je standaarden voor elke keer dat je inlogt, met <b>Bewaren</b>. De <b>⚙️ Versnellingsindicator</b> staat bij je auto in <b>Mijn voertuigen</b>.</p>' +
         '<p><b>Hulp</b></p>' +
@@ -456,7 +456,7 @@ var PL_HULP = {
     { id: 'rijmodus', groep: 'gebruik', titel: 'Rijmodus naast de kaart',
       icoon: '🗺️', kort: 'Een smalle strook met waarden naast je navigatie.',
       tekst:
-        '<p>Voor gesplitst scherm naast je navigatie. Zet hem aan in Meer → Mijn voorkeuren → <b>🚗 Rijmodus</b>; hij staat standaard uit.</p>' +
+        '<p>Voor gesplitst scherm naast je navigatie. Zet hem aan in Meer → Mijn voorkeuren → <b>Rijmodus</b>; hij staat standaard uit.</p>' +
         '<p>Bovenaan staan koelwater, toerental, accu en de motorstatus als korte balkjes. De rest van het scherm toont het advies van de monitor die loopt: ' +
         'bij de <b>Caravan-monitor</b> een radertje dat zegt of je op of terug moet schakelen, een snelheidsboog met je doel, en het verbruik tegen de richtwaarde; ' +
         'bij de <b>Rit-monitor</b> een stip per controle: grijs is nog niet aan bod geweest, groen is gecontroleerd, oranje heeft iets gezien.</p>' +
@@ -469,7 +469,7 @@ var PL_HULP = {
       tekst:
         '<p>Bij sommige knoppen staat een klein glazen rondje met een <b>i</b>. Tik erop voor een korte uitleg; de knop zelf wordt dan niet ingedrukt. ' +
         'Onder de uitleg staat een link naar het onderwerp in deze handleiding.</p>' +
-        '<p>Ze staan standaard uit. Aanzetten doe je met <b>Meer → Mijn voorkeuren → ⓘ Uitleg bij knoppen</b>. Deze handleiding blijft altijd bereikbaar.</p>',
+        '<p>Ze staan standaard uit. Aanzetten doe je met <b>Meer → Mijn voorkeuren → Uitleg bij knoppen</b>. Deze handleiding blijft altijd bereikbaar.</p>',
       zie: ['meer'] },
 
     /* ─────────────── ACCOUNT EN GEGEVENS ─────────────── */
