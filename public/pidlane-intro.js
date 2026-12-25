@@ -1,11 +1,11 @@
 // ══════════════════════════════════════════════════════════════════
 // pidlane-intro.js
-// DE OPSTART-INTRO — neon rijbaan, logo komt overeind, doorzoom naar login
+// DE OPSTART-INTRO — de weg naar de horizon, logo komt overeind, doorzoom naar login
 // (de drie kaarten van 22-10-2026 zijn er op 14-11-2026 weer uit: korter en rustiger)
 // ──────────────────────────────────────────────────────────────────
 // WAT HET IS
-// Bij het openen van de app: donker scherm, een neon rijbaan tekent zich
-// naar de horizon, op het verdwijnpunt tekent het logo zich en komt het in
+// Bij het openen van de app: het landschap van Home (stijl Glas), de weg
+// loopt naar de horizon, op het verdwijnpunt tekent het logo zich en komt het in
 // 3D overeind uit het wegdek, en daarna zoom je dóór het logo heen naar wat
 // eronder klaarstaat — het inlogscherm, of de app als de sessie hersteld is.
 // Gekozen uit drie voorbeelden op 24-09-2026: variant A ("Lane") met de
@@ -43,11 +43,10 @@ window.PLIntro = (function () {
   var el = null, t0 = 0, timer = null, bezig = false;
 
   // ── DE TUNNEL (18-11-2026) ──
-  // Tot deze datum lag er een CSS-raster onder de rijbaan; naast de tunnel
-  // en de aura van Hyperlane zag dat er armoedig uit. Dit is dezelfde
-  // tunnel (ringen, radialen, lichtstrepen) en aura in één kleine shader.
-  // Een eigen kopie, geen gedeelde: de intro draait vóór elk ander script.
-  // Geen WebGL: dan blijft de CSS-achtergrond, zonder raster.
+  // Ringen, radialen, lichtstrepen en aura van Hyperlane in één kleine
+  // shader, met een eigen kopie. Tot 25-12-2026 ook in de intro; die laat nu
+  // het landschap van de stijl Glas zien en gebruikt geen WebGL meer. De
+  // tunnel blijft achter het verbindscherm staan tot dat aan de beurt is.
   // M: hoogte van het verdwijnpunt (deel van het scherm, van onder).
   var FS = 'precision mediump float;uniform vec2 R;uniform float T,Z,D,W,M;' +
     'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}' +
@@ -64,8 +63,7 @@ window.PLIntro = (function () {
     'float y=.30-f*.14+.09*sin(q.x*(1.1+f*.4)+T*(.5+f*.15)+f*2.)+.04*sin(q.x*3.1-T*.4+f);' +
     'c+=mix(C1,C2,f*.5)*exp(-pow((q.y-y)*(5.+f*2.),2.))*(.55+.45*sin(q.x*2.3+T*.8+f*1.7))*.35;}' +
     'c*=1.-.35*smoothstep(.6,1.2,length(q));gl_FragColor=vec4(c*D,1.);}';
-  // Eén tunnel op een canvas: { teken(T, Z, W, D), weg() } of null zonder WebGL.
-  // Gedeeld door de intro en de deur (inloggen en verbinden).
+  // Eén tunnel op een canvas: { teken(T, Z, W, D) } of null zonder WebGL.
   function bouwTunnel(cv, midden, schaal) {
     var g = null;
     try {
@@ -89,32 +87,10 @@ window.PLIntro = (function () {
         teken: function (T, Z, W, D) {
           g.uniform1f(U.T, T); g.uniform1f(U.Z, Z); g.uniform1f(U.W, W); g.uniform1f(U.D, D);
           g.drawArrays(g.TRIANGLES, 0, 3);
-        },
-        weg: function () { var lc = g.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); }
+        }
       };
     } catch (e) { console.warn('PLIntro: tunnel niet te bouwen — de CSS-achtergrond blijft', e); return null; }
   }
-  var tun = null, raf = 0;
-  function tunnelOp() {
-    var cv = el && el.querySelector('.pli-tunnel');
-    tun = cv ? bouwTunnel(cv, .6, .6) : null;
-    return !!tun;
-  }
-  // Puur: de stand van de tunnel op tijd t (s). Rustig in, versnellen naar de
-  // doorzoom (2,45 s), dan warp en uitdoven met de rest.
-  function tunnelStand(t) {
-    var w = Math.max(0, Math.min(1, (t - 2.2) / .5));
-    var d = Math.min(1, t / .6) * (1 - Math.max(0, Math.min(1, (t - 2.6) / .45)));
-    return { Z: t * .55 + w * w * 2.2, W: w, D: d };
-  }
-  function tunnelTik(t1) {
-    if (!tun || !el) return;
-    var t = (t1 - tStart) / 1000, s = tunnelStand(t);
-    tun.teken(t, s.Z, s.W, s.D);
-    raf = requestAnimationFrame(tunnelTik);
-  }
-  var tStart = 0;
-
   // ── DE DEUR: dezelfde tunnel achter inloggen en verbinden (18-11-2026) ──
   // Vervangt het CSS-raster van .hlg (dat blijft als vangnet zonder WebGL).
   // Dit scherm kan uren openstaan (pidlane.css, HYPERLANE-DEUR), dus dezelfde
@@ -201,13 +177,11 @@ window.PLIntro = (function () {
 
   function weg() {
     clearTimeout(timer); timer = null;
-    if (raf) cancelAnimationFrame(raf); raf = 0;
-    if (tun) { tun.weg(); tun = null; }
     document.removeEventListener('pointerdown', overslaan, true);
     document.removeEventListener('keydown', overslaan, true);
     // Verbergen, niet weghalen: bproef-intro.js speelt hem daarna nog eens
     // met start({forceer:true}). Wat blijft staan is een paar KB aan SVG.
-    if (el) { el.hidden = true; el.classList.remove('pli-speel', 'pli-weg', 'pli-gl'); }
+    if (el) { el.hidden = true; el.classList.remove('pli-speel', 'pli-weg'); }
     el = null; bezig = false;
   }
 
@@ -225,10 +199,6 @@ window.PLIntro = (function () {
     bezig = true;
     onthoud();
     el.classList.add('pli-speel');
-    if (window.requestAnimationFrame && tunnelOp()) {
-      el.classList.add('pli-gl');
-      tStart = performance.now(); raf = requestAnimationFrame(tunnelTik);
-    }
     document.addEventListener('pointerdown', overslaan, true);
     document.addEventListener('keydown', overslaan, true);
     timer = setTimeout(weg, DUUR_MS);
@@ -265,7 +235,7 @@ window.PLIntro = (function () {
   else if (typeof window.addEventListener === 'function') window.addEventListener('DOMContentLoaded', deurStart, { once: true });
 
   return {
-    start: start, reden: reden, overslaan: overslaan, tunnelStand: tunnelStand, deurStand: deurStand, deurStart: deurStart, DEUR_MS: DEUR_MS,
+    start: start, reden: reden, overslaan: overslaan, deurStand: deurStand, deurStart: deurStart, DEUR_MS: DEUR_MS,
     bezig: function () { return bezig; },
     SLEUTEL: SLEUTEL, DUUR_MS: DUUR_MS, MAX_WACHT_MS: MAX_WACHT_MS
   };

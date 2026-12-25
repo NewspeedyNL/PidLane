@@ -105,6 +105,18 @@ button.g-tegel:active, .g-knop:active { transform:scale(.98); }
 .g-tafereel .l1 { stop-color:var(--g-lucht1); } .g-tafereel .l2 { stop-color:var(--g-lucht2); } .g-tafereel .l3 { stop-color:var(--g-lucht3); }
 .gl-zon { fill:var(--g-zon); } .gl-b1 { fill:var(--g-berg1); } .gl-b2 { fill:var(--g-berg2); } .gl-weg { fill:var(--g-weg); } .gl-str { fill:var(--g-streep); }
 
+/* ══ INTRO (#plIntro) ══
+   Het landschap van Home, met de horizon op de voet van het logo. De
+   tijdlijn (wat wanneer beweegt) staat in pidlane.css; hier alleen het uiterlijk. */
+#plIntro { font-family:var(--g-letter); }
+#plIntro .pli-bg { background:var(--g-berg2); }
+#plIntro .pli-land { position:absolute; left:0; top:0; width:100%; height:calc(40% + var(--s)*.5); }
+#plIntro .pli-gloed { bottom:auto; height:calc(40% + var(--s)*.5); background:radial-gradient(calc(var(--s)*1.5) calc(var(--s)*1.3) at 50% calc(100% - var(--s)*.4),var(--g-zon),transparent); }
+#plIntro .pli-d { z-index:1; background:var(--g-beeldink); }
+#plIntro .pli-naam { color:var(--g-beeldink); font-weight:700; text-shadow:var(--g-beeldschim); }
+#plIntro .pli-naam span { font-weight:300; }
+#plIntro .pli-tip { color:var(--g-beeldink); font-size:var(--g-t2); }
+
 /* ══ STARTSCHERM (pidlane-thuis.js) ══
    De grond, de kop en de onderbalk gelden alleen zolang Home zelf in beeld is:
    Alle functies en Live houden hun oude uiterlijk tot ze aan de beurt zijn. */

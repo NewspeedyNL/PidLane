@@ -14,7 +14,7 @@ const OM = ['pidlane-thuis.js'];
 const zonderUitleg = t => t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[\s;{}])\/\/[^\n]*/g, '$1');
 const KLEUR = /(?<!&)#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color-mix)\(|(?:color|background|border|fill|stroke|shadow)[a-z-]*\s*[:=]\s*["']?[^;"'}]*\b(?:white|black|red|green|blue|orange|yellow|gr[ae]y|navy|gold)\b/gi;
 const losse = t => zonderUitleg(t).match(KLEUR) || [];
-const oudeTokens = t => (zonderUitleg(t).match(/var\(--(?!g-|pl-|z-)[a-z0-9-]+/g) || []);
+const oudeTokens = t => (zonderUitleg(t).match(/var\(--(?!g-|pl-|z-|s\b)[a-z0-9-]+/g) || []);
 
 const css = lees('pidlane-stijl.css'), oud = lees('pidlane.css'), html = lees('index.html');
 const van = css.indexOf('/* ══ TOKENS — begin'), tot = css.indexOf('/* ══ TOKENS — einde');
@@ -29,6 +29,18 @@ OM.forEach(f => {
   eis(oudeTokens(t).length === 0, f + ' gebruikt geen oude tokens: ' + (oudeTokens(t).join(' ') || 'geen'));
 });
 eis(oudeTokens(rest).length === 0, 'de onderdelen leunen niet op oude tokens: ' + (oudeTokens(rest).join(' ') || 'geen'));
+
+// Intro en inloggen staan in index.html en deels in pidlane.css. Het logo is een
+// merkteken met eigen kleuren en telt niet mee.
+const logoWeg = t => t.replace(/<svg[^>]*viewBox="0 0 512 512"[\s\S]*?<\/svg>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+const DEUR = [['intro', '<div id="plIntro"', '<script src="pidlane-intro.js">', '#plIntro']];
+DEUR.forEach(([naam, a, b, sel]) => {
+  const i = html.indexOf(a), stuk = logoWeg(html.slice(i, html.indexOf(b, i)));
+  eis(i > 0 && stuk.length > 200 && !losse(stuk).length && !oudeTokens(stuk).length, 'index.html, ' + naam + ': ' + (losse(stuk).concat(oudeTokens(stuk)).join(' ') || 'geen losse kleur'));
+  const regels = [...zonderUitleg(oud).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => m[1].split(',').some(s => new RegExp('^(html\\.dark )?(\\.ov)?' + sel + '(?![\\w-])').test(s.trim())));
+  const mis = regels.filter(m => losse('x{' + m[2] + '}').length || /var\(--(?!g-|pl-|s\b)/.test(m[2])).map(m => m[1].trim());
+  eis(regels.length > 0 && !mis.length, 'pidlane.css zegt niets meer over de kleur van ' + naam + ' (' + regels.length + ' regels): ' + (mis.join(' | ') || 'geen'));
+});
 
 console.log('2. tegenproef: de zoeker ziet elke schrijfwijze');
 ["'<b style=\"color:#fff\">'", '.a{background:rgba(0,0,0,.2)}', '.a{border:1px solid white}', '.a{color:hsl(1 2% 3%)}', 'fill="black"', '.a{color:#c9cedb;}'].forEach(x => eis(losse(x).length > 0, 'afgekeurd: ' + x));
@@ -49,7 +61,7 @@ console.log('4. de rest van de app verandert niet mee');
 const zet = [...rest.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(m => [...m[2].matchAll(/(--[\w-]+)\s*:/g)].map(x => ({ sel: m[1].trim(), naam: x[1] })));
 eis(zet.every(z => /^--g-/.test(z.naam) || (z.naam === '--pl-nav-h' && /#wmDoors:not/.test(z.sel))), 'een oude variabele wordt nergens gezet, behalve de balkhoogte op Home zelf');
 const vreemd = [...rest.matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(s => !/^@|^:root|^html\.dark \.th-/.test(s))
-  .flatMap(s => s.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => !/^(button)?\.(g|gl|th)-|^html\.dark \.th-|#plThuis|#wmDoors:not\(\[style\*="none"\]\)|^#(plGarageKaart|plZonderKaart)$|^#welcomeScreen \.welcome-header$/.test(s));
+  .flatMap(s => s.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => !/^(button)?\.(g|gl|th)-|^html\.dark \.th-|#plThuis|^#plIntro( |$)|#wmDoors:not\(\[style\*="none"\]\)|^#(plGarageKaart|plZonderKaart)$|^#welcomeScreen \.welcome-header$/.test(s));
 eis(vreemd.length === 0, 'regels gelden alleen voor de onderdelen en Home: ' + (vreemd.join(' | ') || 'ja'));
 eis(!/--g-|class="[^"]*\bg-(tegel|knop|melding)/.test(oud), 'pidlane.css kent de nieuwe stijl niet');
 eis(html.indexOf('href="pidlane-stijl.css"') > html.indexOf('href="pidlane.css"') && html.indexOf('href="pidlane.css"') > 0, 'pidlane-stijl.css laadt ná pidlane.css');

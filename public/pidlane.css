@@ -142,7 +142,7 @@ html, body { overflow-x:clip; }
    nergens meer gebruikt; dit is een nieuwe, met een eigen naam.
 
    TIJDLIJN, in seconden vanaf .pli-speel (dat is DOMContentLoaded):
-     0,00–0,70  de rijbaan tekent zich van de onderrand naar de horizon
+     0,00–0,70  de weg tekent zich van de onderrand naar de horizon
      0,00–2,90  middenstrepen komen op je af (drie keer, niet zes)
      0,45–1,40  het logo komt in 3D overeind uit het wegdek
      0,55–1,60  ballon, pulslijn en weglijnen tekenen zich; 1,40 de vonk
@@ -153,7 +153,7 @@ html, body { overflow-x:clip; }
    korter en rustiger"): de drie kaarten over de rijbaan (22-10-2026) en de
    dwarslijnen zijn eruit. Een tik slaat alles over (.pli-tip zegt het).
    PLIntro.DUUR_MS (3100) hoort net ná die laatste regel te liggen. */
-#plIntro{ position:fixed; inset:0; z-index:9700; overflow:hidden; font-family:var(--f);
+#plIntro{ position:fixed; inset:0; z-index:9700; overflow:hidden;
   --s:min(42vw, 30vh, 200px); transition:opacity .22s ease; }
 #plIntro[hidden]{ display:none !important; }
 /* Noodrem vóór het spelen: staat het vlak er na 8 s nog zonder dat het mocht
@@ -164,30 +164,25 @@ html, body { overflow-x:clip; }
 #plIntro:not(.pli-speel){ animation:pliNood .01s linear 8s forwards; }
 #plIntro.pli-speel{ animation:pliKlaar .01s linear 3.05s forwards; }
 #plIntro.pli-weg{ opacity:0; }
-#plIntro .pli-bg{ position:absolute; inset:0; background:#05070c; }
-#plIntro .pli-gloed{ position:absolute; inset:0; opacity:0;
-  background:radial-gradient(60% 34% at 50% 40%, rgba(0,212,255,.16), rgba(0,255,136,.05) 50%, transparent 75%); }
+/* Kleuren, letter en het landschap: pidlane-stijl.css bij INTRO. */
+#plIntro .pli-bg{ position:absolute; inset:0; overflow:hidden; }
+#plIntro .pli-gloed{ position:absolute; inset:0; opacity:0; }
 
 /* de rijbaan: van de onderkant van het logo tot de onderrand */
 #plIntro .pli-baan{ position:absolute; left:0; right:0; top:calc(40% + var(--s)*.5 - 2px); bottom:0; opacity:0; }
-#plIntro .pli-baan svg{ position:absolute; inset:0; width:100%; height:100%;
-  filter:drop-shadow(0 0 4px rgba(0,255,136,.8)) drop-shadow(0 0 12px rgba(0,212,255,.5)); }
-#plIntro .pli-d{ position:absolute; left:50%; transform:translateX(-50%); border-radius:2px; opacity:0;
-  background:linear-gradient(#fff,#9ff); box-shadow:0 0 8px #00d4ff; }
+#plIntro .pli-baan svg{ position:absolute; inset:0; width:100%; height:100%; }
+#plIntro .pli-d{ position:absolute; left:50%; transform:translateX(-50%); border-radius:2px; opacity:0; }
 
 /* het logo — twee lagen: de buitenste komt overeind, de binnenste zoomt */
 #plIntro .pli-logo{ position:absolute; left:50%; top:40%; width:var(--s); height:var(--s);
   margin:calc(var(--s)*-.5) 0 0 calc(var(--s)*-.5); opacity:0; transform-origin:50% 80%; }
 #plIntro .pli-zoom{ width:100%; height:100%; will-change:transform, opacity; }
-#plIntro .pli-zoom svg{ width:100%; height:100%; overflow:visible; display:block;
-  filter:drop-shadow(0 0 6px rgba(0,255,136,.45)) drop-shadow(0 0 18px rgba(0,212,255,.3)); }
+#plIntro .pli-zoom svg{ width:100%; height:100%; overflow:visible; display:block; }
 #plIntro .pli-wegdek path, #plIntro .pli-ballon, #plIntro .pli-puls{ stroke-dasharray:1; stroke-dashoffset:1; }
 #plIntro .pli-tegel, #plIntro .pli-vonk{ opacity:0; }
 #plIntro .pli-vonk{ transform-box:fill-box; transform-origin:center; }
-#plIntro .pli-naam{ position:absolute; left:0; right:0; top:calc(40% + var(--s)*.5 + 18px); text-align:center;
-  font-weight:800; font-size:calc(var(--s)*.23); color:#eef2fa; white-space:nowrap; opacity:0;
-  text-shadow:0 0 14px rgba(0,212,255,.35); }
-#plIntro .pli-naam span{ color:#4d82ff; text-shadow:0 0 10px rgba(77,130,255,.9), 0 0 26px rgba(77,130,255,.55); }
+#plIntro .pli-naam{ position:absolute; left:0; right:0; bottom:calc(60% + var(--s)*.5 + 14px); text-align:center; /* boven het logo: eronder loopt de weg erdoorheen */
+  font-size:calc(var(--s)*.23); white-space:nowrap; opacity:0; }
 
 #plIntro.pli-speel .pli-gloed{ animation:pliGloed 2.6s ease .4s both; }
 #plIntro.pli-speel .pli-baan{ animation:pliBaan .7s cubic-bezier(.3,.7,.3,1) both, pliUit .5s ease 2.4s forwards; }
@@ -201,8 +196,7 @@ html, body { overflow-x:clip; }
 #plIntro.pli-speel .pli-naam{ animation:pliNaam .65s cubic-bezier(.2,.8,.2,1) 1.35s both, pliUit .25s ease 2.45s forwards; }
 #plIntro.pli-speel .pli-zoom{ animation:pliDoor .55s cubic-bezier(.7,0,.9,.45) 2.45s forwards; }
 #plIntro.pli-speel .pli-bg{ animation:pliUit .5s ease 2.5s forwards; }
-#plIntro .pli-tip{ position:absolute; left:0; right:0; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); text-align:center;
-  font-size:12px; letter-spacing:.08em; color:rgba(238,242,250,.45); opacity:0; }
+#plIntro .pli-tip{ position:absolute; left:0; right:0; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); text-align:center; opacity:0; }
 #plIntro.pli-speel .pli-tip{ animation:pliIn .4s ease .8s both, pliUit .3s ease 2.4s forwards; }
 
 @keyframes pliNood{ to{ visibility:hidden; } }
@@ -216,7 +210,7 @@ html, body { overflow-x:clip; }
 @keyframes pliOverend{ from{opacity:0; transform:perspective(700px) rotateX(78deg) scale(.45)}
                        to{opacity:1; transform:perspective(700px) rotateX(0deg) scale(1)} }
 @keyframes pliVonk{ 0%{opacity:0; transform:scale(0) rotate(-120deg)} 60%{opacity:1; transform:scale(1.35) rotate(10deg)} 100%{opacity:1; transform:none} }
-@keyframes pliNaam{ from{opacity:0; letter-spacing:.55em; filter:blur(6px)} to{opacity:1; letter-spacing:.01em; filter:none} }
+@keyframes pliNaam{ from{opacity:0; letter-spacing:.55em} to{opacity:1; letter-spacing:.01em} }
 @keyframes pliDoor{ from{transform:scale(1); opacity:1} 70%{opacity:.8} to{transform:scale(8); opacity:0} }
 /* ── BUSY-PILL: hoge busactiviteit (eerste minuut na verbinden / survey) ── */
 #busyPill{position:fixed;top:calc(8px + var(--pl-top));left:50%;transform:translateX(-50%);z-index:9550;display:none;align-items:center;gap:9px;background:rgba(13,19,32,.94);border:1px solid #24406e;border-radius:999px;padding:7px 14px;font-family:var(--f);font-size:12px;font-weight:600;color:#bcd0f5;box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(4px);max-width:92vw}
@@ -4914,27 +4908,6 @@ body:has(#lgWaveBg:not(.off)) .ov#connOv{ background:rgba(2,3,10,.30); backdrop-
 #startVak .pls-stip{ width:8px; height:8px; border-radius:50%; flex:none; background:var(--hlg-cyaan, #00ffd7); box-shadow:0 0 10px var(--hlg-cyaan, #00ffd7); }
 #startVak .pls-kol{ display:flex; flex-direction:column; min-width:0; }
 #startVak .pls-links{ display:flex; justify-content:center; flex-wrap:wrap; gap:6px 16px; margin-top:8px; }
-
-/* ── Opstart-intro: dezelfde tunnel en kleuren ──
-   De tunnel en aura tekent pidlane-intro.js in .pli-tunnel (WebGL); het
-   CSS-raster dat hier tot 18-11-2026 stond is weg. De tijdlijn hierboven
-   (#plIntro, test-intro.js) blijft precies zoals hij is. Met de tunnel
-   (.pli-gl) wijkt de rijbaan: één tunnel, geen tweede weg erdoorheen. */
-#plIntro .pli-bg{ background:radial-gradient(ellipse at 50% 40%, #0b1430, var(--hlg-diep) 72%); overflow:hidden; }
-#plIntro .pli-tunnel{ position:absolute; inset:0; width:100%; height:100%; display:none; }
-#plIntro.pli-gl .pli-tunnel{ display:block; }
-#plIntro.pli-gl .pli-baan{ display:none; }
-#plIntro .pli-gloed{ background:radial-gradient(60% 34% at 50% 40%, rgba(90,200,255,.24), rgba(138,92,255,.10) 50%, transparent 75%); }
-#pliBaanGr stop:first-child{ stop-color:var(--hlg-violet); }
-#pliBaanGr stop:last-child{ stop-color:var(--hlg-ijs); }
-#plIntro .pli-baan svg{ filter:drop-shadow(0 0 4px rgba(90,200,255,.9)) drop-shadow(0 0 14px rgba(138,92,255,.55)); }
-#plIntro .pli-d{ background:linear-gradient(#fff, var(--hlg-ijs)); box-shadow:0 0 10px var(--hlg-ijs), 0 0 22px rgba(138,92,255,.5); }
-#plIntro .pli-zoom svg{ filter:drop-shadow(0 0 8px rgba(90,200,255,.55)) drop-shadow(0 0 22px rgba(138,92,255,.35)); }
-#plIntro .pli-naam{ letter-spacing:.06em; text-shadow:0 0 18px rgba(90,200,255,.45); }
-#plIntro .pli-naam span{ color:var(--hlg-ijs); background:linear-gradient(90deg, var(--hlg-ijs), var(--hlg-violet));
-  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; text-shadow:none;
-  filter:drop-shadow(0 0 10px rgba(90,200,255,.7)); }
-#plIntro .pli-tip{ letter-spacing:.28em; text-transform:uppercase; color:#8fb4d8; }
 
 @media (prefers-reduced-motion:reduce){
   .hlg-vlak i, .hlg-horizon, .hlg-strepen b, .ov#loginOv .modal::before, .ov#connOv .modal::before,
