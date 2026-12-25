@@ -536,7 +536,7 @@
     };
   }
 
-  // De opmaak staat in pidlane-stijl.css (CHECK MIJN AUTO).
+  // De opmaak staat in pidlane-stijl.css (HEEL SCHERM).
   function ic(naam) { return window.plIcoon ? plIcoon(naam) : ''; }
 
   /* opties.auto: geopend door PLNav.naVerbinding(), niet door een tik op de
@@ -549,7 +549,7 @@
     var ov = document.getElementById('plFcOv');
     if (!ov) {
       ov = document.createElement('div');
-      ov.id = 'plFcOv';
+      ov.id = 'plFcOv'; ov.className = 'g-vol';
       ov.innerHTML = '<div class="fc-doos"><div class="fc-land g-weg" aria-hidden="true"></div><div class="fc-kop"><div class="fc-t">Check mijn auto</div>' +
         '<button class="fc-x" aria-label="Sluiten" onclick="PLFoutcodes.sluit()">' + ic('kruis') + '</button></div>' +
         '<div class="fc-sub">Foutcodes en keuringsstatus, in ongeveer een halve minuut.</div>' +
