@@ -124,6 +124,7 @@ PidLane/
    ├─ index.html           (203 KB) HTML-structuur + bootstrap + script-tags
    ├─ config.js            (3 KB)   PROXY_URL, AIRTABLE_URL, APP_VERSION
    ├─ pidlane.css          (157 KB) hoofdstylesheet
+   ├─ pidlane-stijl.css    (19 KB) stijl Glas: tokens (`--g-…`) en onderdelen (`.g-tegel`, `.g-knop`, `.g-melding`, `.g-lijst`, `.g-staven`), per scherm ingevoerd; welke om zijn staat in `ontwerp/VOORTGANG.md`
    ├─ pidlane-*.js         (39 modules, zie §4)
    └─ test-*.js            (38 tests, draaien via plcheck.sh)
 ```

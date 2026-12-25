@@ -2,21 +2,29 @@
 
 Alleen het uiterlijk verandert; metingen, opslag, teksten en werking blijven gelijk.
 Tak: `claude/serene-goodall-p64mwt`. Geen PR, merge of deploy zonder akkoord van Nico.
+Terug naar hoe het was: `main` op commit `648b8bf`.
 
-| fase | stand |
+**Besluiten (25-12-2026):** stijl Glas; lijniconen in plaats van emoji, de woorden blijven gelijk;
+Live gaat niet mee.
+
+| scherm | stand |
 |---|---|
-| 1 verkennen | klaar |
-| 2 demo met drie stijlen (`ontwerp/demo/`, los van de app) | klaar, **wacht op keuze: Glas, Schijf of Vlak** |
-| 3 centrale tokens, onderdelen en startscherm | nog niet begonnen |
-| 4 overige schermen, één commit per scherm | nog niet begonnen |
+| Startscherm + Startscherm aanpassen (`pidlane-thuis.js`) | om, **wacht op akkoord** |
+| Onderbalk | om op Home; elders nog oud |
+| Winterkaart (`pidlane-winter.js`) | om zolang hij op Home staat |
+| Intro en inloggen | nog niet |
+| Menu Meer, Alle functies | nog niet |
+| Rapporten en foutcodes | nog niet |
+| Mijn voertuigen, adapter, overige vensters | nog niet |
+| Grafiek | nog niet, als laatste |
+| Overzicht, Slim, Visueel, Hyperlane, sensorpaneel, weergaverij, pip, rijmodus | **gaat niet mee** |
 
-## Wat fase 1 opleverde
-- Tokens bestaan al bovenaan `public/pidlane.css` (`:root` en `html.dark`), maar los daarvan staan er
-  767 hexkleuren in die css, ruim 900 kleuren in de modules en 1600 `style="`-attributen.
-- 18 modules brengen hun eigen `<style>` mee, waaronder `pidlane-thuis.js` en `pidlane-foutcodes.js`.
-- Licht staat sinds 11-09 uit (`pidlane-theme.js`, #141): panelen schilderen een eigen donkere grond.
-  Licht gaat pas weer aan als elk scherm om is.
+## Zo zet je een scherm om (één commit per scherm)
+1. Kleuren, maten en onderdelen komen uit `public/pidlane-stijl.css` (`--g-…`, `.g-…`). Mist er iets, voeg het dáár toe.
+2. Zet het bestand in `OM` in `public/test-stijl.js`; die keurt losse kleuren en oude tokens af.
+3. Beperk de regels tot het eigen scherm: de oude tokens (`--bg`, `--tx` …) blijven staan, want Live gebruikt ze.
+4. Bekijk het in dag en nacht, op 100 en 125% tekst, 412 en 360 px breed.
+5. Oude stijlcode pas weg als niets hem nog gebruikt.
 
-## Volgorde fase 4
-Live (Slim, Overzicht, Visueel, Grafiek), foutcodes, rapporten, Mijn voertuigen, verbinden en adapter,
-rit en waakronde, kopen en verkopen, account en tokens, meekijken, overige vensters.
+Licht staat uit (`pidlane-theme.js`, #141). Aanzetten kan pas als alle schermen hierboven om zijn;
+Live blijft ook dan donker. `ontwerp/demo/` is de demo met de drie stijlen en hoort niet bij de app.

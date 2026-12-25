@@ -10,6 +10,15 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 1: het startscherm in de stijl Glas
+ ═════════════════════════════════════════════════════
+   • Home: je auto groot in een landschap, koelwater en spanning in één oogopslag, kleur alleen als er iets is, lijniconen in plaats van emoji
+   • Zonder foto staat er een getekende auto; een eigen foto vult het hele beeld
+   • De onderbalk zweeft op Home; op de andere schermen is hij nog de oude
+   • Nieuw bestand pidlane-stijl.css: de enige plek voor kleuren, maten en onderdelen. test-stijl.js keurt een losse kleur in een omgezet scherm af
+   • Teksten, metingen en werking zijn gelijk gebleven
+
+ ═════════════════════════════════════════════════════
  24-12-2026 — Drie plekken die op een niet-bestaande naam klapten
  ═════════════════════════════════════════════════════
    • Meekijken: de kop zegt weer om welke auto het gaat (merk en model) in plaats van altijd "voertuig onbekend"

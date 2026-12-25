@@ -397,7 +397,7 @@
     zorgCss();
     var b = st.banner;
     if (b) {
-      doel.innerHTML = '<section class="plw plw-banner ' + b.soort + '" aria-labelledby="plwBanT"><div class="plw-ban-ic" aria-hidden="true">' + (b.soort === 'winter' ? '❄️' : '🌤️') + '</div>' +
+      doel.innerHTML = '<section class="plw plw-banner ' + b.soort + '" aria-labelledby="plwBanT"><div class="plw-ban-ic" aria-hidden="true">' + (window.plIcoon ? plIcoon(b.soort === 'winter' ? 'sneeuw' : 'zon') : '') + '</div>' +
         '<div class="plw-ban-tx"><div class="plw-kop" id="plwBanT">' + esc(b.titel) + '</div><div class="plw-sub">' + esc(b.tekst) + '</div>' +
         '<div class="plw-knoppen"><button type="button" class="plw-k hoofd" onclick="PLWinter.open()">' + (b.soort === 'winter' ? 'Profiel aanpassen' : 'Profiel bijwerken') + '</button>' +
         '<button type="button" class="plw-k" onclick="PLWinter._later()">Later</button></div></div></section>';

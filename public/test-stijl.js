@@ -1,0 +1,70 @@
+// test-stijl.js — kleuren staan op één plek (stijl Glas, 25-12-2026).
+// Een scherm dat om is, haalt al zijn kleur uit pidlane-stijl.css. Een losse
+// kleur daarbuiten valt in één van dag en nacht vanzelf een keer weg.
+// En omgekeerd: de nieuwe stijl raakt de oude tokens niet, want daar leeft Live op.
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const lees = n => fs.readFileSync(path.join(__dirname, n), 'utf8');
+let fouten = 0, n = 0;
+function eis(ok, wat) { n++; if (!ok) fouten++; console.log((ok ? '  ok    ' : '  FOUT  ') + wat); }
+
+// Een scherm dat om is komt hierbij, in dezelfde commit.
+const OM = ['pidlane-thuis.js'];
+
+const zonderUitleg = t => t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[\s;{}])\/\/[^\n]*/g, '$1');
+const KLEUR = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b(?!;)|\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color-mix)\(|(?:color|background|border|fill|stroke|shadow)[a-z-]*\s*[:=]\s*["']?[^;"'}]*\b(?:white|black|red|green|blue|orange|yellow|gr[ae]y|navy|gold)\b/gi;
+const losse = t => zonderUitleg(t).match(KLEUR) || [];
+const oudeTokens = t => (zonderUitleg(t).match(/var\(--(?!g-|pl-|z-)[a-z0-9-]+/g) || []);
+
+const css = lees('pidlane-stijl.css'), oud = lees('pidlane.css'), html = lees('index.html');
+const van = css.indexOf('/* ══ TOKENS — begin'), tot = css.indexOf('/* ══ TOKENS — einde');
+eis(van > 0 && tot > van, 'het tokenblok is te vinden');
+const tokens = zonderUitleg(css.slice(van, tot)), rest = zonderUitleg(css.slice(0, van) + css.slice(tot));
+
+console.log('1. geen losse kleur buiten het tokenblok');
+eis(losse(rest).length === 0, 'pidlane-stijl.css, onderdelen: ' + (losse(rest).join(' ') || 'geen'));
+OM.forEach(f => {
+  const t = lees(f);
+  eis(losse(t).length === 0, f + ': ' + (losse(t).join(' ') || 'geen losse kleur'));
+  eis(oudeTokens(t).length === 0, f + ' gebruikt geen oude tokens: ' + (oudeTokens(t).join(' ') || 'geen'));
+});
+eis(oudeTokens(rest).length === 0, 'de onderdelen leunen niet op oude tokens: ' + (oudeTokens(rest).join(' ') || 'geen'));
+
+console.log('2. tegenproef: de zoeker ziet elke schrijfwijze');
+["'<b style=\"color:#fff\">'", '.a{background:rgba(0,0,0,.2)}', '.a{border:1px solid white}', '.a{color:hsl(1 2% 3%)}', 'fill="black"'].forEach(x => eis(losse(x).length > 0, 'afgekeurd: ' + x));
+['// zie #715', "'&#39;'", 'url(#thLucht)', '.a{color:var(--g-ink)}', '.a{white-space:nowrap}'].forEach(x => eis(losse(x).length === 0, 'goed: ' + x));
+
+console.log('3. de tokens zelf');
+const blokken = [...tokens.matchAll(/(:root|html\.dark)\s*\{([^}]*)\}/g)].map(m => ({ wie: m[1], wat: Object.fromEntries([...m[2].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(x => [x[1], x[2]])) }));
+const dag = blokken[0].wat, nacht = blokken.find(b => b.wie === 'html.dark').wat, alle = Object.assign({}, ...blokken.map(b => b.wat));
+eis(Object.keys(alle).length > 40 && Object.keys(alle).every(k => /^--g-/.test(k)), 'elke token heet --g-…, zodat hij geen oude overschrijft');
+const eenzijdig = Object.keys(dag).filter(k => losse('x:' + dag[k]).length && !(k in nacht));
+eis(eenzijdig.length === 0, 'elke dagkleur heeft een nachtkleur: ' + (eenzijdig.join(' ') || 'allemaal'));
+const gebruikt = new Set([...(rest + OM.map(lees).join('')).matchAll(/var\((--g-[\w-]+)(?!\w)\s*(,)?/g)].filter(m => !m[2]).map(m => m[1]));
+// --g-k zet .g-melding zelf, per ernst.
+const zoek = [...gebruikt].filter(k => !(k in alle));
+eis(zoek.length === 0, 'elke gebruikte token bestaat: ' + (zoek.join(' ') || 'allemaal'));
+
+console.log('4. de rest van de app verandert niet mee');
+const zet = [...rest.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(m => [...m[2].matchAll(/(--[\w-]+)\s*:/g)].map(x => ({ sel: m[1].trim(), naam: x[1] })));
+eis(zet.every(z => /^--g-/.test(z.naam) || (z.naam === '--pl-nav-h' && /#wmDoors:not/.test(z.sel))), 'een oude variabele wordt nergens gezet, behalve de balkhoogte op Home zelf');
+const vreemd = [...rest.matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(s => !/^@|^:root|^html\.dark \.th-/.test(s))
+  .flatMap(s => s.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => !/^(button)?\.(g|th)-|^html\.dark \.th-|#plThuis|#wmDoors:not\(\[style\*="none"\]\)|^#(plGarageKaart|plZonderKaart)$|^#welcomeScreen \.welcome-header$/.test(s));
+eis(vreemd.length === 0, 'regels gelden alleen voor de onderdelen en Home: ' + (vreemd.join(' | ') || 'ja'));
+eis(!/--g-|class="[^"]*\bg-(tegel|knop|melding)/.test(oud), 'pidlane.css kent de nieuwe stijl niet');
+eis(html.indexOf('href="pidlane-stijl.css"') > html.indexOf('href="pidlane.css"') && html.indexOf('href="pidlane.css"') > 0, 'pidlane-stijl.css laadt ná pidlane.css');
+eis(!/backdrop-filter\s*:|filter\s*:\s*blur/.test(rest), 'geen vervaging: dat kost te veel op een scherm dat ververst');
+
+console.log('5. elk icoon bestaat');
+const data = lees('pidlane-data.js'), a = data.indexOf('window.PL_ICOON = {'), z = data.indexOf('/* Staat deze PID in het tekstblok', a);
+eis(a > 0 && z > a, 'de iconen zijn te vinden in pidlane-data.js');
+const w = { console: { warn() {} } }; w.window = w; vm.runInNewContext(data.slice(a, z), w);
+const namen = new Set(OM.map(lees).join('').match(/\bic\('[a-z]+'\)|\bic: '[a-z]+'/g).map(x => x.match(/'(\w+)'/)[1]));
+const nuIc = lees('pidlane-thuis.js').match(/var NU_ICOON = \{([^}]*)\}/)[1].match(/'(\w+)'/g).map(x => x.slice(1, -1));
+const weg = [...namen, ...nuIc].filter(k => !w.plIcoon(k));
+eis(namen.size > 8 && weg.length === 0, namen.size + ' iconen, ontbrekend: ' + (weg.join(' ') || 'geen'));
+eis(w.plIcoon('bestaatniet') === '', 'een onbekend icoon geeft niets, geen kapotte tekening');
+
+console.log('');
+if (fouten) { console.log('FOUT — ' + fouten + ' van ' + n); process.exit(1); }
+console.log('Alles goed — ' + n + ' toetsen.');

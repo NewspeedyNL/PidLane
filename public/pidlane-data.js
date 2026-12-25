@@ -2025,7 +2025,32 @@ window.HUD_LABEL_DICT ={
     // aandrijving; rechts de lage met een plus voor het 12V-net.
     accudubbel:'<rect x="2" y="6" width="9.5" height="14" rx="1.5"/><path d="M5 6V4.2h3.5V6"/><path d="M7.6 9 5.4 13.2h2.8L6.2 17"/><rect x="13.5" y="10" width="8.5" height="10" rx="1.5"/><path d="M15.5 10V8.4h1.8M18.5 10V8.4h1.5"/><path d="M15.8 15h3.9M17.75 13.1v3.8"/>',
     // Band (27-09-2026): de band met velg, en profielstreepjes op de buitenkant.
-    band:      '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6"/>'
+    band:      '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6"/>',
+    // Knoppen en tegels in de stijl Glas (25-12-2026), in plaats van emoji.
+    auto:      '<path d="M3 15l1.6-4.8A2 2 0 0 1 6.5 9h11a2 2 0 0 1 1.9 1.2L21 15v3a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-1h-11v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M7.5 14h.01M16.5 14h.01"/>',
+    stekker:   '<path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0zM12 17v4"/>',
+    sleutel:   '<path d="M15.8 3.4a4.8 4.8 0 0 0-5.6 6.4L3.6 16.400a2.3 2.3 0 0 0 0 3.200l.8.8a2.3 2.3 0 0 0 3.2 0l6.6-6.600a4.8 4.8 0 0 0 6.4-5.600l-3 3-3.2-.8-.8-3.200z"/>',
+    route:     '<circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><path d="M8.5 18.5H15a3.5 3.5 0 0 0 0-7H9a3 3 0 0 1 0-6h6.5"/>',
+    label:     '<path d="M3.5 12V4h8l9.5 9.5-8 8z"/><path d="M8 8.500h.01"/>',
+    sneeuw:    '<path d="M12 3v18M4.2 7.500l15.6 9M19.8 7.500l-15.6 9M9.5 4.5 12 7l2.5-2.500M9.5 19.5 12 17l2.5 2.5"/>',
+    zon:       '<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.5 12H5M19 12h2.500M5.3 5.3 7 7M17 17l1.7 1.700M5.3 18.7 7 17M17 7l1.7-1.7"/>',
+    pols:      '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+    rapport:   '<path d="M7 3h7l4 4v14H7z"/><path d="M10 12h5M10 16h5"/>',
+    kaartje:   '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M6.5 7v10M10 12h7.5"/>',
+    lampje:    '<path d="M12 4 2.8 20h18.400z"/><path d="M12 10v4.500M12 17.300h.01"/>',
+    info:      '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
+    ster:      '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.900L12 16.900l-5.2 2.8 1-5.900L3.5 9.700l5.9-.8z"/>',
+    verder:    '<path d="m9 5 7 7-7 7"/>',
+    omhoog:    '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    omlaag:    '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    kruis:     '<path d="M6 6l12 12M18 6 6 18"/>'
+  };
+  /* Een icoon als onderdeel van de stijl (.g-ic in pidlane-stijl.css). De
+     naam staat er altijd naast als tekst of aria-label, dus zelf stil. */
+  window.plIcoon = function(naam){
+    const p = window.PL_ICOON[naam];
+    if(!p){ console.warn('plIcoon: onbekend icoon', naam); return ''; }
+    return '<svg class="g-ic" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
   };
 
   /* Staat deze PID in het tekstblok in plaats van in een tegel? */
