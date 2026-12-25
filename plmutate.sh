@@ -654,7 +654,7 @@ MUTATIES=(
 "public/pidlane-credits.js@@    creditPer1kOut: 1.75,@@    creditPer1kOut: 3.50,@@test-kasboek.js@@het kostenvenster rekent met een ander tarief dan de afboeking"
 "public/pidlane-stijl.css@@.kl-vol:has(> .fc-doos > .kl-meld[data-s=\"err\"]) .fc-ring@@.kl-vol:has(> .fc-doos > .kl-meld[data-s=\"fout\"]) .fc-ring@@bproef-bevestig.js@@versturen mislukt, maar de ring op het wachtwoordscherm blijft blauw"
 "public/pidlane-klant.js@@saldo <= 0 ? 'rood' : saldo <= 5 ? 'oranje' : 'vol'@@saldo <= 0 ? 'rood' : 'vol'@@bproef-bevestig.js@@het tegoed is bijna op en de ring in Mijn tokens blijft blauw"
-"public/pidlane-stijl.css@@.kl-vol .fc-ring .lang { font-size:22px; }@@@@bproef-bevestig.js@@een saldo van vijf cijfers loopt over de rand van de ring heen"
+"public/pidlane-stijl.css@@.kl-vol .fc-ring .lang { font-size:21px; letter-spacing:-.03em; }@@@@bproef-bevestig.js@@een saldo van vijf cijfers loopt over de rand van de ring heen"
 "public/pidlane-klant.js@@_zetMelding(err, 'bezig', 'Versturen@@_zetMelding(err, 'ok', 'Versturen@@bproef-bevestig.js@@de ring staat al op groen terwijl de herstelmail nog verstuurd wordt"
 "public/pidlane-stijl.css@@:has(#onbSurvey:checked):has(#onbAnon:checked)@@:has(#onbSurvey:checked)@@bproef-bevestig.js@@het akkoordscherm wordt groen terwijl een verplicht vinkje ontbreekt"
 "public/pidlane-klant.js@@    if (k.akkoordActueel !== true) {@@    if (k.startTegoed !== true || k.akkoordActueel !== true) {@@bproef-bevestig.js@@wie zijn mail nog niet bevestigde moet bij elke login opnieuw akkoord geven"
