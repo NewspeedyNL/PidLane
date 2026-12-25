@@ -1096,32 +1096,38 @@ function closeConnOv(){
         <!-- (Correlatie-weergave verwijderd op verzoek; de correlatie-ENGINE voor AI-bevindingen blijft bestaan) -->
       </div>
 
-      <!-- CHECK -->
-      <div class="pane" id="pane-check">
-        <div class="chk-intro"><h3>🚦 Brede controle van de hele auto</h3><p>Twee metingen, elk in zijn eigen toestand: eerst stilstaand (met foutcodes en zelftests), dan gewoon rijden. Waar iets afwijkt gaat de check dieper; wat klopt blijft dicht.</p></div>
-        <div id="tcStappen" class="tc-stappen"></div>
-        <div class="toolbar">
-          <div id="rdyTotaal" class="rdy-card off"><i data-ic="zender"></i><span>Verbind adapter om sensorstatus te laden</span></div>
-          <button class="btn" onclick="runCheckAI()" id="btnChkAI" disabled>🤖 AI-rapport</button>
-          <button class="btn" onclick="exportCheckReport()">💾 Exporteer</button>
+      <!-- CHECK: tcTeken() vult de kop, de stappen en de uitslag -->
+      <div class="pane" id="pane-check"><div class="plc-ov g-vol kl-vol g-in"><div class="fc-doos">
+        <div class="fc-land laag g-weg" aria-hidden="true"></div>
+        <div class="cv-kop">
+          <div class="fc-ring klein" id="tcRing"><i data-ic="auto"></i></div>
+          <h2 class="cv-t">Brede controle van de hele auto</h2>
+          <div class="cv-sub" id="tcUitleg">Twee metingen, elk in zijn eigen toestand: eerst stilstaand (met foutcodes en zelftests), dan gewoon rijden. Waar iets afwijkt gaat de check dieper; wat klopt blijft dicht.</div>
+          <div id="chkSummary" class="tc-tel" style="display:none">
+            <div class="groen"><b id="csOk">0</b>Goed</div><div class="oranje"><b id="csWarn">0</b>Let op</div><div class="rood"><b id="csBad">0</b>Probleem</div>
+          </div>
         </div>
-        <div id="chkSummary" style="display:none" class="chk-summary">
-          <div class="chk-sum"><div class="chk-sum-num ok" id="csOk">0</div><div class="chk-sum-lbl">✅ Goed</div></div>
-          <div class="chk-sum"><div class="chk-sum-num warn" id="csWarn">0</div><div class="chk-sum-lbl">⚠️ Let op</div></div>
-          <div class="chk-sum"><div class="chk-sum-num bad" id="csBad">0</div><div class="chk-sum-lbl">🔴 Probleem</div></div>
+        <div id="tcStappen"></div>
+        <div id="rdyTotaal" class="rdy-card off"><i data-ic="zender"></i><span>Verbind adapter om sensorstatus te laden</span></div>
+        <div id="chkResults"></div>
+        <div class="fc-knoppen">
+          <button type="button" class="fc-k" onclick="runCheckAI()" id="btnChkAI" disabled><i data-ic="rapport"></i>AI-rapport</button>
+          <button type="button" class="fc-k" onclick="exportCheckReport()"><i data-ic="bewaar"></i>Exporteer</button>
         </div>
-        <div class="chk-results" id="chkResults"></div>
-      </div>
+      </div></div></div>
 
-      <!-- BASIC SYSTEM CHECK -->
-      <div class="pane" id="pane-basiccheck">
-        <div class="chk-intro"><h3>📈 Sensoren controleren</h3><p>Alle tests staan tegelijk klaar. Elke test meet zodra zijn situatie zich voordoet — stilstaand, rijdend, motor uit — en vinkt zich af als de waarde binnen de verwachte band blijft. Stop wanneer je wilt: wat niet voorkwam telt als niet getest, niet als fout.</p></div>
-        <div class="toolbar">
-          <div id="rdyBasic" class="rdy-card off"><i data-ic="zender"></i><span>Verbind adapter om te starten</span></div>
-          <button class="btn pri" onclick="startBasicCheck()" id="btnBasic">▶ Sensoren controleren</button>
+      <!-- BASIC SYSTEM CHECK: bscTekenLijst(), bscWerkLijstBij() en bscFinish() vullen hem -->
+      <div class="pane" id="pane-basiccheck"><div class="plc-ov g-vol kl-vol g-in"><div class="fc-doos">
+        <div class="fc-land laag g-weg" aria-hidden="true"></div>
+        <div class="cv-kop">
+          <div class="fc-ring klein" id="bscRing"><i data-ic="pols"></i></div>
+          <h2 class="cv-t">Sensoren controleren</h2>
+          <div class="cv-sub" id="bscUitleg">Alle tests staan tegelijk klaar. Elke test meet zodra zijn situatie zich voordoet — stilstaand, rijdend, motor uit — en vinkt zich af als de waarde binnen de verwachte band blijft. Stop wanneer je wilt: wat niet voorkwam telt als niet getest, niet als fout.</div>
         </div>
-        <div id="bscBody" class="bsc-body"><div class="bsc-empty">Klik “Sensoren controleren”. De tests worden gekozen op basis van je motortype en wat de auto ondersteunt; daarna vinken ze zichzelf af zodra hun situatie zich voordoet.</div></div>
-      </div>
+        <button type="button" class="fc-k hoofd" onclick="startBasicCheck()" id="btnBasic">Sensoren controleren</button>
+        <div id="rdyBasic" class="rdy-card off"><i data-ic="zender"></i><span>Verbind adapter om te starten</span></div>
+        <div id="bscBody"><p class="kl-noot">Klik “Sensoren controleren”. De tests worden gekozen op basis van je motortype en wat de auto ondersteunt; daarna vinken ze zichzelf af zodra hun situatie zich voordoet.</p></div>
+      </div></div></div>
 
       <!-- ════ 🛡️ RIT-MONITOR — de waarschuwingen in het venster ════ -->
       <style>

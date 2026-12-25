@@ -73,6 +73,19 @@ function toets(naam, waar, uitleg) {
     toets('de weg loopt niet buiten beeld: niet zijwaarts te schuiven', await app.ev(`(function(){ var t = document.querySelector('.tb'); t.scrollLeft = 50; var x = t.scrollLeft; t.scrollLeft = 0; return getComputedStyle(t).overflowX === 'hidden' && !!t.offsetWidth && x <= 50; })()`));
     toets('de bovenbalk van de app blijft staan', await app.ev(`getComputedStyle(document.querySelector('.topbar')).visibility === 'visible'`));
     await past('pane-koop');
+    console.log('\n5. Brede controle en Sensoren controleren');
+    await app.ev(`demoMode = true; supportedPIDs = new Set(['010C', '0105', '0142', '010D']); window.__h = function (a, b) { return Array(40).fill(0).map(function (x, i) { return { t: Date.now() - 40000 + i * 1000, v: a + (b - a) * (i % 8) / 7 }; }); };
+      var sh = { '010C': __h(780, 820), '0105': __h(86, 91), '0142': __h(13.9, 14.1) }, rh = { '010C': __h(1200, 2800), '0105': __h(90, 117), '010D': __h(20, 90) };
+      openAnalysis('check'); _tc.stil = { sam: PLVerzamel.vanBron({ hist: sh, pids: Object.keys(sh) }), hist: sh, sec: 40, rijSec: 0, ts: Date.now() }; _tc.rij = { sam: PLVerzamel.vanBron({ hist: rh, pids: Object.keys(rh) }), hist: rh, sec: 40, rijSec: 40, ts: Date.now() }; tcTeken(); 'ok'`);
+    const tel = JSON.parse(await app.ev(`JSON.stringify({ ring: document.getElementById('tcRing').className, n: document.querySelector('#tcRing b').textContent, ok: document.getElementById('csOk').textContent, fout: document.getElementById('csBad').textContent, cats: _tcCats().length })`));
+    toets('117 °C koelwater: de ring is rood en telt wat goed is', /rood/.test(tel.ring) && tel.n === tel.ok && +tel.fout === 1 && +tel.ok >= 1 && +tel.ok < tel.cats, JSON.stringify(tel));
+    await past('pane-check');
+    await app.ev(`preAnalysisCheck = async function () { return true; }; openAnalysis('basiccheck'); startBasicCheck(); 'ok'`);
+    await new Promise((r) => setTimeout(r, 900));
+    toets('tijdens de test: de ring telt de afgeronde tests', await app.ev(`document.querySelector('#bscRing small').textContent === 'van ' + _bscState.list.length + ' afgerond' && document.getElementById('btnBasic').style.display === 'none'`));
+    await app.ev(`(function(){ var l = _bscState.list; ['ok', 'ok', 'twijfel'].forEach(function (st, i) { _bscState.stand[l[i].id].st = st; _bscState.stand[l[i].id].v = 1; }); bscStop(false); })(); 'ok'`);
+    toets('na afloop: 2 van 3 groen, met twijfel oranje', await app.ev(`document.querySelector('#bscRing b').textContent === '2' && /van 3 groen/.test(document.getElementById('bscRing').textContent) && /oranje/.test(document.getElementById('bscRing').className)`), await app.ev(`document.getElementById('bscRing').outerHTML`));
+    await past('pane-basiccheck'); await app.ev(`demoMode = false; 'ok'`);
     toets('geen JS-fouten', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
   } finally { await app.stop(); }
   console.log('\nbproef-checkpaginas: ' + (fouten ? fouten + ' FOUT' : 'goed'));

@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 15: Brede controle en Sensoren controleren
+ ═════════════════════════════════════════════════════
+   • Brede controle: de ring telt hoeveel systemen goed zijn, in de kleur van het ergste; per systeem een regel die open kan
+   • Sensoren controleren: de ring telt mee tijdens de rit en toont na afloop wat groen is
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 14: de koop- en verkoopcheck
  ═════════════════════════════════════════════════════
    • Vijf genummerde stappen onder de ring op de weg; aankoop, inkoop, verkoop, lease en occasion delen dezelfde opmaak

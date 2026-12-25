@@ -522,8 +522,16 @@ html.dark .kl-vol { color-scheme:dark; }
 .g-vol.g-in .fc-doos { padding:0 0 24px; } .g-vol.g-in .fc-land { --g-hor:176px; } .g-vol.g-in .cv-kop { padding-top:10px; }
 .tb:has(> .pane.active > .g-in) { padding:0 14px; overflow-x:hidden; background:var(--g-nacht); }
 .plc-ov .pl-km .fc-rij { align-items:flex-start; padding-block:var(--g-a3); } .g-in #koopRdwCards { margin-bottom:var(--g-a3); }
-.plc-ov .plc-twee { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5em),1fr)); gap:var(--g-a2); } .plc-ov .fc-blok > .fc-k { flex:none; margin:0; } .plc-ov .fc-blok > .kl-meld { margin:0; } .plc-ov .fc-blok > div:empty { display:none; }
+.plc-ov .plc-twee { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5em),1fr)); gap:var(--g-a2); } .plc-ov .fc-blok > .fc-k.fc-k { flex:none; margin:0; } .plc-ov .fc-blok > .kl-meld { margin:0; } .plc-ov .fc-blok > div:empty { display:none; }
 .plc-ov .fc-blok .fc-melding { margin:0; padding:var(--g-a2) 0; background:none; } .plc-ov .fc-melding small { display:block; margin-top:2px; color:var(--g-ink2); font-size:var(--g-t2); } .plc-ov .fc-melding > span { min-width:0; overflow-wrap:anywhere; } .plc-ov .fc-rij > span { overflow-wrap:anywhere; } .plc-ov .fc-rij .fc-plan { font-weight:500; }
+
+/* ── Brede controle (#pane-check) en Sensoren controleren (#pane-basiccheck), pidlane-totalcheck.js ── */
+.tc-tel { display:flex; justify-content:center; gap:var(--g-a4); margin-top:var(--g-a3); font-size:var(--g-t2); font-weight:600; } .tc-tel b { display:block; color:var(--g-k); font-size:var(--g-t5); font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
+.tc-stap-s { color:var(--g-ink); font-size:var(--g-t2); font-weight:600; line-height:1.4; }
+.tc-pid { display:flex; align-items:center; gap:var(--g-a3); padding:var(--g-a2) 0; border-top:1px solid var(--g-rand); font-size:var(--g-t3); font-weight:600; line-height:1.25; } .tc-pid > span:nth-child(2) { flex:1; min-width:0; overflow-wrap:anywhere; } .plc-ov .tc-pid small { display:block; margin-top:2px; color:var(--g-ink2); font-size:var(--g-t2); font-weight:500; font-variant-numeric:tabular-nums; line-height:1.4; }
+.tc-stip { flex:none; width:10px; height:10px; border-radius:50%; background:var(--g-k,var(--g-ink2)); } .tc-lbl { flex:none; color:var(--g-k,var(--g-ink2)); font-size:var(--g-t2); font-weight:600; } .plc-ov .tc-cat + .tc-cat { border-top:1px solid var(--g-rand); } .plc-ov .tc-cat > :not(summary, .tc-pid) { margin:var(--g-a2) 0; }
+.bsc-nu { font-size:18px; line-height:1.25; } .bsc-ico { flex:none; color:var(--g-k,var(--g-ink2)); line-height:0; } .bsc-ico .g-ic { width:22px; height:22px; } .bsc-sit .bsc-rij { min-height:44px; } .bsc-rij.meet .bsc-ico, .plc-ov .bsc-rij.meet small { color:var(--g-schijfink); } .plc-ov .bsc-rij.ok small { color:var(--g-goed); } .plc-ov .bsc-rij.twijfel small { color:var(--g-let); } .bsc-rij.nvt, .bsc-rij.geen { color:var(--g-ink2); } .plc-ov .bsc-row.nvt, .plc-ov .bsc-row.geen { --g-k:var(--g-ink2); --g-kv:var(--g-glas2); color:var(--g-ink2); }
+.bsc-score { margin:0 var(--g-a1) var(--g-a3); font-size:var(--g-t3); font-weight:600; line-height:1.4; text-align:center; } .bsc-score b { font-size:var(--g-t4); }
 
 /* ══ RIT-ANALYSE (#ritDash, pidlane-rit.js) ══
    De ring heeft één boog per fase; de tijd in het midden is de rit zelf. */

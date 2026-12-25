@@ -291,51 +291,52 @@ function _tcWaarde(p){
   const s=r(p.stil), j=r(p.rij);
   return [s?'stil '+s:'', j?'rijdend '+j:''].filter(Boolean).join(' · ');
 }
-const _TC_KLS={afwijkend:'bad', let:'warn', meetfout:'warn', twijfel:'warn', ok:'ok', nodata:''};
-const _TC_LBL={afwijkend:'🔴 Afwijkend', let:'⚠️ Let op', meetfout:'⚠️ Meetfout', twijfel:'⚠️ Twijfel', ok:'✅ Goed', nodata:'⚪ Niet gelezen'};
+const _TC_KLS={afwijkend:'rood', let:'oranje', meetfout:'oranje', twijfel:'oranje', ok:'groen', nodata:''};
+const _TC_LBL={afwijkend:'Afwijkend', let:'Let op', meetfout:'Meetfout', twijfel:'Twijfel', ok:'Goed', nodata:'Niet gelezen'};
 function _tcEsc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function _tcTijd(ts){ return ts?new Date(ts).toLocaleTimeString('nl',{hour:'2-digit',minute:'2-digit'}):''; }
 function _tcStapHtml(soort){
   const x=_tc[soort], stil=soort==='stil';
-  const titel=stil?'🅿️ Stilstand':'🚗 Rijden';
+  const titel=stil?'Stilstand':'Rijden', klaar=!!(x&&x.sam);
   const uitleg=stil?'Motor stationair, ± 1 minuut. Daarna foutcodes en zelftests.'
                    :'Rij gewoon weg: anderhalve minuut boven 15 km/h is genoeg. Geen fases, geen route — het scherm stopt vanzelf.';
   let st='Nog niet gemeten';
   if(x&&x.sam){ const n=x.sam.rijen.filter(r=>r.oordeel!=='nodata').length;
-    st='Gemeten om '+_tcTijd(x.ts)+' — '+n+' sensoren'+(x.sam.opvallend?', <b class="vz-opval">'+x.sam.opvallend+' vallen op</b>':', niets opvallend'); }
+    st='Gemeten om '+_tcTijd(x.ts)+' — '+n+' sensoren'+(x.sam.opvallend?', <b class="fc-let">'+x.sam.opvallend+' vallen op</b>':', niets opvallend'); }
   const fn=stil?'runTotalCheck()':'runTotalCheckRij()';
-  return `<div class="tc-stap${x&&x.sam?' gedaan':''}"><div class="tc-stap-t">${titel}</div><div class="tc-stap-u">${uitleg}</div>`+
-    `<div class="tc-stap-s">${st}</div><button class="btn${(!x&&(stil||_tc.stil))?' pri':''}" onclick="${fn}" ${_tcBezig?'disabled':''}>${x&&x.sam?'↻ Opnieuw':(stil?'Start stilstand':'Start rijden')}</button></div>`;
+  // De eerstvolgende stap is de witte hoofdknop; gemeten wordt groen.
+  return `<div class="fc-blok tc-stap${klaar?' gedaan':''}"><div class="fc-bh"><div class="fc-s${klaar?' groen':''}">${plIcoon(klaar?'vink':stil?'stop':'auto')}</div>${titel}</div>`+
+    `<div class="fc-uitleg">${uitleg}</div><div class="tc-stap-s">${st}</div>`+
+    `<button type="button" class="fc-k${(!x&&(stil||_tc.stil))?' hoofd':''}" onclick="${fn}" ${_tcBezig?'disabled':''}>${klaar?'Opnieuw':(stil?'Start stilstand':'Start rijden')}</button></div>`;
 }
 function _tcPidHtml(p){
   const k=_TC_KLS[p.oordeel]||'';
   const reden=(p.stil&&p.stil.oordeel!=='ok'&&p.stil.reden)||(p.rij&&p.rij.oordeel!=='ok'&&p.rij.reden)||'';
-  return `<div class="chk-item"><div class="chk-dot ${k}"></div><div style="flex:1"><div class="chk-name">${_tcEsc(p.naam)}</div>`+
-    `<div class="chk-val">${_tcEsc(_tcWaarde(p))}${reden?' — '+_tcEsc(reden):''}</div></div><div class="chk-bdg ${k}">${_TC_LBL[p.oordeel]||''}</div></div>`;
+  return `<div class="tc-pid"><i class="tc-stip ${k}"></i><span>${_tcEsc(p.naam)}<small>${k==='groen'?'':`<b class="tc-lbl ${k}">${_TC_LBL[p.oordeel]||''}</b> · `}${_tcEsc(_tcWaarde(p))}${reden?' — '+_tcEsc(reden):''}</small></span></div>`;
 }
 function _tcCatHtml(c){
-  const m=CHK_CAT_META[c.cat]||{l:c.cat,i:'•'};
+  const m=CHK_CAT_META[c.cat]||{l:c.cat,ic:'lijst'};
   const k=_TC_KLS[c.oordeel]||'';
   const afw=c.pids.filter(p=>p.oordeel!=='ok'), rest=c.pids.filter(p=>p.oordeel==='ok');
   let kop=c.dtc?_tcEsc(c.dtc.licht.kop):(afw.length?afw.length+' van '+c.pids.length+' wijkt af':c.pids.length+' sensor'+(c.pids.length===1?'':'en')+', alles binnen bereik');
   let body='';
   if(c.dtc){
-    body+=`<div class="tc-noot">${_tcEsc(c.dtc.licht.tekst)}</div>`+(c.dtc.rd?`<div class="tc-noot"><b>${_tcEsc(c.dtc.rd.kop)}</b> — ${_tcEsc(c.dtc.rd.tekst)}</div>`:'')+
-      (c.open?'<button class="btn" onclick="PLFoutcodes.open()">⚠️ Open foutcodes</button>':'');
+    body+=`<div class="fc-uitleg">${_tcEsc(c.dtc.licht.tekst)}</div>`+(c.dtc.rd?`<div class="fc-uitleg"><b>${_tcEsc(c.dtc.rd.kop)}</b> — ${_tcEsc(c.dtc.rd.tekst)}</div>`:'')+
+      (c.open?'<button type="button" class="fc-k" onclick="PLFoutcodes.open()">Open foutcodes</button>':'');
   } else {
     body+=afw.map(_tcPidHtml).join('');
-    if(rest.length) body+=(afw.length?`<details class="vz-meer"><summary>Binnen bereik (${rest.length})</summary>${rest.map(_tcPidHtml).join('')}</details>`:rest.map(_tcPidHtml).join(''));
+    if(rest.length) body+=(afw.length?`<details class="fc-plan"><summary>Binnen bereik (${rest.length})</summary>${rest.map(_tcPidHtml).join('')}</details>`:rest.map(_tcPidHtml).join(''));
     if(c.focus){
       const plan=PLTotaal.focusPlan(c), f=_tc.focus[c.cat];
-      body+=`<div class="tc-noot">Focusmeting: alleen ${plan.pids.length} sensor${plan.pids.length===1?'':'en'} van ${_tcEsc(m.l.toLowerCase())}, ${plan.rijden?'rijdend — de afwijking zat alleen onder het rijden':'stilstaand'}. Minder sensoren betekent vaker gemeten.</div>`;
+      body+=`<div class="fc-uitleg">Focusmeting: alleen ${plan.pids.length} sensor${plan.pids.length===1?'':'en'} van ${_tcEsc(m.l.toLowerCase())}, ${plan.rijden?'rijdend — de afwijking zat alleen onder het rijden':'stilstaand'}. Minder sensoren betekent vaker gemeten.</div>`;
       if(f){ const fo=f.sam.rijen.filter(r=>r.oordeel==='afwijkend'||r.oordeel==='let');
-        body+=`<div class="tc-noot"><b>Focusmeting ${_tcTijd(f.ts)}:</b> ${fo.length?fo.map(r=>_tcEsc(r.naam)+' '+fv(r.min)+'–'+fv(r.max)+' '+_tcEsc(r.eenheid)).join('; '):'binnen bereik — de afwijking kwam in deze meting niet terug'}</div>`; }
-      body+=`<div class="tc-knoppen"><button class="btn${f?'':' pri'}" onclick="tcFocus('${_tcEsc(c.cat)}')" ${_tcBezig?'disabled':''}>🔍 ${f?'Opnieuw focussen':'Focusmeting'}</button>`+
-        (f?`<button class="btn pri" onclick="tcFocusAI('${_tcEsc(c.cat)}')">🤖 Laat de AI ${_tcEsc(m.l.toLowerCase())} onderzoeken</button>`:'')+'</div>';
+        body+=`<div class="fc-uitleg"><b>Focusmeting ${_tcTijd(f.ts)}:</b> ${fo.length?fo.map(r=>_tcEsc(r.naam)+' '+fv(r.min)+'–'+fv(r.max)+' '+_tcEsc(r.eenheid)).join('; '):'binnen bereik — de afwijking kwam in deze meting niet terug'}</div>`; }
+      body+=`<div class="fc-knoppen"><button type="button" class="fc-k${f?'':' accent'}" onclick="tcFocus('${_tcEsc(c.cat)}')" ${_tcBezig?'disabled':''}>${f?'Opnieuw focussen':'Focusmeting'}</button>`+
+        (f?`<button type="button" class="fc-k accent" onclick="tcFocusAI('${_tcEsc(c.cat)}')">Laat de AI ${_tcEsc(m.l.toLowerCase())} onderzoeken</button>`:'')+'</div>';
     }
   }
-  return `<details class="tc-cat ${k}"${c.open?' open':''}><summary><span class="tc-cat-i">${m.i}</span><span class="tc-cat-n">${_tcEsc(m.l)}</span>`+
-    `<span class="tc-cat-k">${kop}</span><span class="chk-bdg ${k}">${_TC_LBL[c.oordeel]||''}</span></summary>${body}</details>`;
+  return `<details class="fc-det tc-cat ${k}"${c.open?' open':''}><summary><div class="fc-s ${k}">${plIcoon(m.ic)}</div><span>${_tcEsc(m.l)}<small><b class="tc-lbl ${k}">${_TC_LBL[c.oordeel]||''}</b> · ${kop}</small></span>`+
+    `${plIcoon('verder')}</summary>${body}</details>`;
 }
 function tcTeken(){
   const stap=document.getElementById('tcStappen'), res=document.getElementById('chkResults'), sum=document.getElementById('chkSummary');
@@ -343,17 +344,27 @@ function tcTeken(){
   stap.innerHTML=_tcStapHtml('stil')+_tcStapHtml('rij');
   const s=PLTotaal.stand(_tc);
   const ai=document.getElementById('btnChkAI'); if(ai) ai.disabled=!s.aiMag||!!_tcBezig;
-  if(!s.aiMag){ res.innerHTML=''; if(sum) sum.style.display='none'; return; }
+  const ring=document.getElementById('tcRing'), uitleg=document.getElementById('tcUitleg');
+  if(uitleg) uitleg.style.display=s.aiMag?'none':'';
+  if(!s.aiMag){ res.innerHTML=_tcBezig?PLCheck.stand('bezig', _tcBezig):''; if(sum) sum.style.display='none'; if(ring) ring.className='fc-ring klein'+(_tcBezig?' bezig':''); return; }
   const cats=_tcCats();
-  if(sum){ sum.style.display='grid';
-    document.getElementById('csOk').textContent=cats.filter(c=>c.oordeel==='ok').length;
-    document.getElementById('csWarn').textContent=cats.filter(c=>c.oordeel!=='ok'&&c.oordeel!=='afwijkend'&&c.oordeel!=='nodata').length;
-    document.getElementById('csBad').textContent=cats.filter(c=>c.oordeel==='afwijkend').length; }
+  const tel={ goed:cats.filter(c=>c.oordeel==='ok').length,
+    let:cats.filter(c=>c.oordeel!=='ok'&&c.oordeel!=='afwijkend'&&c.oordeel!=='nodata').length,
+    fout:cats.filter(c=>c.oordeel==='afwijkend').length };
+  // De ring is de uitslag: hoeveel systemen in orde zijn, in de kleur van het ergste.
+  if(ring){ const deel=Math.round(tel.goed/Math.max(1,cats.length)*100);
+    ring.className='fc-ring klein plc-meter '+(tel.fout?'rood':tel.let?'oranje':'groen')+(_tcBezig?' bezig':'');
+    ring.style.setProperty('--g-deel', deel+'%');
+    ring.innerHTML='<b>'+tel.goed+'</b><small>van '+cats.length+' goed</small>'; }
+  if(sum){ sum.style.display='flex';
+    document.getElementById('csOk').textContent=tel.goed;
+    document.getElementById('csWarn').textContent=tel.let;
+    document.getElementById('csBad').textContent=tel.fout; }
   let h='';
-  if(_tcBezig) h+=`<div class="ai-ld"><div class="spin"></div> ${_tcEsc(_tcBezig)}</div>`;
-  if(!s.rij) h+='<div class="tc-noot tc-gat">Rijden is nog niet gemeten. Wat alleen onder belasting zichtbaar wordt — laadspanning, brandstoftrim bij kruissnelheid, inlaatdruk — is dus níét beoordeeld.</div>';
-  if(!s.stil) h+='<div class="tc-noot tc-gat">Stilstand is nog niet gemeten: geen foutcodes, geen zelftests en geen stationair gedrag in deze uitslag.</div>';
-  h+=cats.map(_tcCatHtml).join('');
+  if(_tcBezig) h+=PLCheck.stand('bezig', _tcBezig);
+  if(!s.rij) h+=PLCheck.tip('Rijden is nog niet gemeten. Wat alleen onder belasting zichtbaar wordt — laadspanning, brandstoftrim bij kruissnelheid, inlaatdruk — is dus níét beoordeeld.', 'let');
+  if(!s.stil) h+=PLCheck.tip('Stilstand is nog niet gemeten: geen foutcodes, geen zelftests en geen stationair gedrag in deze uitslag.', 'let');
+  h+='<div class="fc-rijen">'+cats.map(_tcCatHtml).join('')+'</div>';
   res.innerHTML=h;
 }
 async function runCheckAI(){
@@ -495,15 +506,15 @@ let _bscState=null; // {list, stand:{id→…}, t0, tik, startTemp, gestopt}
    niet als fout. Bovenaan staat welke situatie nu speelt en welke volgende
    kans de meeste tests afvinkt. */
 const BSC_SIT = {
-  stationair:{ico:'🅿️', naam:'Stilstaand, motor draait',   doe:'Laat de motor stationair draaien, voet van het gas.'},
-  constant:  {ico:'🛣️', naam:'Constant rijden',            doe:'Rij een stuk met gelijkmatige snelheid, 40 km/u of meer.'},
-  optrekken: {ico:'⤴️', naam:'Optrekken',                  doe:'Trek rustig maar duidelijk op.'},
-  remmen:    {ico:'⤵️', naam:'Uitrollen of remmen',        doe:'Gas los en laat de auto uitrollen, of rem rustig af.'},
-  rijden:    {ico:'🚗', naam:'Rijden',                     doe:'Rij een stukje.'},
-  draaiend:  {ico:'⚙️', naam:'Motor draait',               doe:'Start de motor.'},
-  motoruit:  {ico:'🔑', naam:'Contact aan, motor uit',     doe:'Zet de motor uit maar laat het contact aan.'},
-  contact:   {ico:'🔌', naam:'Contact aan',                doe:'Zet het contact aan.'},
-  koud:      {ico:'❄️', naam:'Koude start',                doe:'Alleen te meten bij een koude motor, vóór het opwarmen.'},
+  stationair:{ic:'stop', naam:'Stilstaand, motor draait',   doe:'Laat de motor stationair draaien, voet van het gas.'},
+  constant:  {ic:'route', naam:'Constant rijden',            doe:'Rij een stuk met gelijkmatige snelheid, 40 km/u of meer.'},
+  optrekken: {ic:'omhoog', naam:'Optrekken',                  doe:'Trek rustig maar duidelijk op.'},
+  remmen:    {ic:'omlaag', naam:'Uitrollen of remmen',        doe:'Gas los en laat de auto uitrollen, of rem rustig af.'},
+  rijden:    {ic:'auto', naam:'Rijden',                     doe:'Rij een stukje.'},
+  draaiend:  {ic:'motor', naam:'Motor draait',               doe:'Start de motor.'},
+  motoruit:  {ic:'sleuteltje', naam:'Contact aan, motor uit',     doe:'Zet de motor uit maar laat het contact aan.'},
+  contact:   {ic:'stekker', naam:'Contact aan',                doe:'Zet het contact aan.'},
+  koud:      {ic:'sneeuw', naam:'Koude start',                doe:'Alleen te meten bij een koude motor, vóór het opwarmen.'},
 };
 const BSC_WARM_C = 70;          // bedrijfswarm voor tests met warm:true
 const BSC_KOUD_C = 50;          // daaronder telt de motor als koud
@@ -872,7 +883,7 @@ async function startBasicCheck(){
   if(!(await preAnalysisCheck())) return;
   if(_bscState) bscStop(true);
   const list=bscBuildList();
-  if(!list.length){ bscRender(`<div class="bsc-empty">Geen geschikte sensoren gevonden voor deze auto. Verbind en voer eerst een PID-scan uit.</div>`); return; }
+  if(!list.length){ bscRender(PLCheck.tip('Geen geschikte sensoren gevonden voor deze auto. Verbind en voer eerst een PID-scan uit.', 'let')); return; }
   const allPids=[...new Set(list.flatMap(t=>t.usePids).concat(['010C','010D','0105']))];
   try{ await ensurePIDListActive(allPids); }catch(e){ console.warn('ensurePIDListActive mislukt:', e); }
   const stand={};
@@ -960,7 +971,8 @@ function bscStop(stil){
 }
 
 /* ---- weergave: de checklist ---- */
-const BSC_ICO={wacht:'⏳', meet:'🔵', ok:'✅', twijfel:'⚠️', geen:'⚪', nvt:'⏭️'};
+const BSC_ICO={wacht:'klok', meet:'pols', ok:'vink', twijfel:'lampje', geen:'info', nvt:'klok'};
+const BSC_KL={ok:'groen', twijfel:'oranje'};
 // De rij staat al onder de kop van zijn situatie; die hoeft er niet nog eens
 // achter. Wat overblijft zijn de extra eisen (bedrijfswarm, ≥40 km/u).
 function bscWachtTekst(t, reden){
@@ -973,17 +985,19 @@ function bscTekenLijst(){
   _bscState.list.forEach(t=>{ const k=t.sit||'draaiend'; (per[k]=per[k]||[]).push(t); });
   const volgorde=Object.keys(BSC_SIT).filter(k=>per[k]);
   bscRender(
-    `<div class="bsc-kop">
-       <div id="bscNu" class="bsc-nu"></div>
-       <div id="bscVolgende" class="bsc-volgende"></div>
-       <div class="bsc-teller"><span id="bscTel"></span>
-         <button class="btn" onclick="bscStop(false)">■ Stop en maak rapport</button></div>
+    `<div class="fc-blok bsc-kop">
+       <b id="bscNu" class="bsc-nu"></b>
+       <div id="bscVolgende" class="fc-uitleg"></div>
+       <span id="bscTel" hidden></span>
+       <button type="button" class="fc-k accent" onclick="bscStop(false)">Stop en maak rapport</button>
      </div>`+
-    volgorde.map(k=>`<div class="bsc-sit" data-sit="${k}">
-       <div class="bsc-sit-h">${BSC_SIT[k].ico} ${BSC_SIT[k].naam}</div>
-       ${per[k].map(t=>`<div class="bsc-rij" id="bscR-${t.id}" title="${(t.uitleg||'').replace(/"/g,'&quot;')}">
-          <span class="bsc-ico"></span><span class="bsc-rnaam">${t.naam}</span><span class="bsc-rst"></span></div>`).join('')}
+    volgorde.map(k=>`<div class="fc-blok bsc-sit" data-sit="${k}">
+       <div class="fc-bh"><div class="fc-s">${plIcoon(BSC_SIT[k].ic)}</div>${BSC_SIT[k].naam}</div>
+       ${per[k].map(t=>`<div class="tc-pid bsc-rij" id="bscR-${t.id}" title="${(t.uitleg||'').replace(/"/g,'&quot;')}">
+          <span class="bsc-ico"></span><span class="bsc-rnaam">${t.naam}<small class="bsc-rst"></small></span></div>`).join('')}
      </div>`).join(''));
+  const start=document.getElementById('btnBasic'); if(start) start.style.display='none';
+  const uit=document.getElementById('bscUitleg'); if(uit) uit.style.display='none';
 }
 function bscWerkLijstBij(sits){
   if(!_bscState) return;
@@ -997,8 +1011,9 @@ function bscWerkLijstBij(sits){
     if(S.st==='wacht' && t.sit!=='koud') wachtPer[t.sit||'draaiend']=(wachtPer[t.sit||'draaiend']||0)+1;
     if(!rij) continue;
     const eh=(getPidDef(t.pid)||{}).unit||'';
-    rij.className='bsc-rij '+S.st;
-    rij.querySelector('.bsc-ico').textContent=BSC_ICO[S.st]||'';
+    // Vier keer per seconde: het icoon alleen tekenen als de stand wisselt.
+    if(rij.dataset.st!==S.st){ rij.dataset.st=S.st; rij.className='tc-pid bsc-rij '+S.st+' '+(BSC_KL[S.st]||'');
+      rij.querySelector('.bsc-ico').innerHTML=plIcoon(BSC_ICO[S.st]||'klok'); }
     rij.querySelector('.bsc-rst').textContent =
       S.st==='ok'      ? f(S.v,t.pid)+(eh?' '+eh:'')
     : S.st==='meet'    ? (S.v!==undefined ? f(S.v,t.pid)+(eh?' '+eh:'')+' · '+Math.min(t.hold||4, Math.floor(S.held))+'/'+(t.hold||4)+' s' : 'wacht op meetwaarde')
@@ -1007,11 +1022,12 @@ function bscWerkLijstBij(sits){
   }
   const tel=document.getElementById('bscTel');
   if(tel) tel.textContent=klaar+'/'+_bscState.list.length+' afgerond';
+  bscRing(klaar, _bscState.list.length, 'afgerond', meet?'bezig':'');
   const nuEl=document.getElementById('bscNu');
   if(nuEl){
     const actief=Object.keys(BSC_SIT).filter(k=>sits.has(k) && k!=='contact' && k!=='koud');
     const hoofd=actief[0];
-    nuEl.textContent = hoofd ? 'Nu: '+BSC_SIT[hoofd].ico+' '+BSC_SIT[hoofd].naam+(meet?' — '+meet+' test'+(meet===1?'':'s')+' meet'+(meet===1?'':'en'):'')
+    nuEl.textContent = hoofd ? 'Nu: '+BSC_SIT[hoofd].naam+(meet?' — '+meet+' test'+(meet===1?'':'s')+' meet'+(meet===1?'':'en'):'')
                              : 'Nu: geen situatie herkend — is de motor aan en de verbinding er?';
   }
   // De volgende kans: de situatie waar de meeste tests op wachten.
@@ -1023,10 +1039,18 @@ function bscWerkLijstBij(sits){
       try{ doe=plStationairUitleg((typeof detectEngineType==='function')?detectEngineType():'', doe); }
       catch(e){ console.warn('Systeemtest: motortype onbekend voor de stationair-uitleg', e); }
     }
-    vol.textContent = kans ? 'Volgende kans: '+BSC_SIT[kans].ico+' '+doe+' ('+wachtPer[kans]+' test'+(wachtPer[kans]===1?'':'s')+' wacht'+(wachtPer[kans]===1?'':'en')+' hierop)' : '';
+    vol.textContent = kans ? 'Volgende kans: '+doe+' ('+wachtPer[kans]+' test'+(wachtPer[kans]===1?'':'s')+' wacht'+(wachtPer[kans]===1?'':'en')+' hierop)' : '';
   }
 }
 
+/* De ring van de systeemtest: afgeronde tests, en na afloop wat er groen is. */
+function bscRing(n, van, woord, soort){
+  const ring=document.getElementById('bscRing'); if(!ring) return;
+  const sleutel=[n,van,woord,soort].join('|'); if(ring._s===sleutel) return; ring._s=sleutel;
+  ring.className='fc-ring klein plc-meter '+soort;
+  ring.style.setProperty('--g-deel', Math.round(n/Math.max(1,van)*100)+'%');
+  ring.innerHTML='<b>'+n+'</b><small>van '+van+' '+woord+'</small>';
+}
 function bscFinish(){
   const R=_bscState ? _bscState.list.map(t=>{ const S=_bscState.stand[t.id];
     return {id:t.id, naam:t.naam, status:S.st, waarde:S.v, unit:(getPidDef(t.pid)?.unit||''), pid:t.pid, reden:S.reden, sit:t.sit}; }) : [];
@@ -1036,25 +1060,23 @@ function bscFinish(){
   const gn=R.filter(r=>r.status==='geen').length;
   const nv=R.filter(r=>r.status==='nvt').length;
   const rows=R.map(r=>{
-    const ic=r.status==='ok'?'✅':r.status==='twijfel'?'⚠️':r.status==='nvt'?'⏭️':'⚪';
-    const kl=r.status==='ok'?'ok':r.status==='twijfel'?'warn':'mut';
+    const kl=BSC_KL[r.status]||'';
     const val=r.status==='nvt'
       ? ('niet getest \u2014 '+(r.reden||'situatie deed zich niet voor'))
       : (r.waarde!==undefined?`${(typeof fv==='function')?fv(r.waarde, r.pid):r.waarde} ${r.unit}`
                              :('geen data'+(r.reden?' — '+r.reden:'')));
     const vb=(r.status==='twijfel'&&r.pid&&window.PLVerify&&connected&&!demoMode)
-      ?` <button class="btn" style="padding:4px 9px;font-size:11px" onclick="plVerifyBscRow('${r.id}','${r.pid}',this)">🔍</button>`:'';
-    return `<div class="bsc-row ${kl}"><span>${ic} ${r.naam}${vb}</span><span class="bsc-val">${val}</span></div>`;
+      ?`<button type="button" class="fc-klein vol" aria-label="Controleer ${r.naam}" onclick="plVerifyBscRow('${r.id}','${r.pid}',this)">${plIcoon('loep')}</button>`:'';
+    return `<div class="fc-rij plc-los bsc-row ${r.status}"><div class="fc-s ${kl}">${plIcoon(BSC_ICO[r.status]||'info')}</div><span>${r.naam}<small>${val}</small></span>${vb}</div>`;
   }).join('');
+  const getest=R.length-nv-gn;
+  bscRing(ok, getest, 'groen', tw?'oranje':ok?'groen':'');
+  const start=document.getElementById('btnBasic'); if(start) start.style.display='none';
   bscRender(
-    `<div class="bsc-done">
-       <div class="bsc-score"><b>${ok}</b>/${R.length-nv-gn} geteste systemen groen${tw?` · ${tw} twijfel`:''}${gn?` · ${gn} geen data`:''}${nv?` · ${nv} niet getest`:''}</div>
-       <div class="bsc-rows">${rows||'<div class="bsc-empty">Geen resultaten.</div>'}</div>
-       <div class="toolbar" style="margin-top:12px">
-         <button class="btn pri" onclick="startBasicCheck()">🔄 Opnieuw</button>
-         <button class="btn" onclick="bscExport()">💾 Exporteer</button>
-       </div>
-     </div>`);
+    `<div class="bsc-score"><b>${ok}</b>/${getest} geteste systemen groen${tw?` · ${tw} twijfel`:''}${gn?` · ${gn} geen data`:''}${nv?` · ${nv} niet getest`:''}</div>
+     ${rows?`<div class="fc-rijen">${rows}</div>`:PLCheck.tip('Geen resultaten.')}
+     <button type="button" class="fc-k hoofd" onclick="startBasicCheck()">Opnieuw</button>
+     <button type="button" class="fc-k" onclick="bscExport()">${plIcoon('bewaar')}Exporteer</button>`);
   try{ scanLogAdd?.({type:'basischeck', msg:`${ok}/${R.length-nv-gn} groen (${tw} twijfel, ${gn} geen data, ${nv} niet getest)`}); }catch(e){ console.warn('scanLogAdd mislukt:', e); }
   try{ if(window.PidLaneEvalLog&&PidLaneEvalLog.active) PidLaneEvalLog.log('app','basischeck: '+ok+'/'+R.length+' groen'); }catch(e){ /* stil: eigen telemetrielog (PidLaneEvalLog) — mag de basischeck nooit blokkeren */ }
   _bscState=null;

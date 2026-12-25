@@ -799,7 +799,7 @@ window.CORRELATION_RULES =[
 ];
 
 // ── CHK_CAT_META (was index.html regel 5699) ──
-window.CHK_CAT_META ={Motor:{l:'Motor',i:'⚙️'},Temp:{l:'Temperatuur',i:'🌡️'},Brandstof:{l:'Brandstof',i:'⛽'},Emissie:{l:'Emissie',i:'💨'},Electrisch:{l:'Electrisch',i:'🔋'},Rijden:{l:'Rijden',i:'🚗'},Overig:{l:'Overig',i:'📊'},Foutcodes:{l:'Foutcodes',i:'⚠️'},Bestuurder:{l:'Bestuurder',i:'🧑'}};
+window.CHK_CAT_META ={Motor:{l:'Motor',ic:'motor'},Temp:{l:'Temperatuur',ic:'koelwater'},Brandstof:{l:'Brandstof',ic:'brandstof'},Emissie:{l:'Emissie',ic:'schoon'},Electrisch:{l:'Electrisch',ic:'accu'},Rijden:{l:'Rijden',ic:'auto'},Overig:{l:'Overig',ic:'lijst'},Foutcodes:{l:'Foutcodes',ic:'lampje'},Bestuurder:{l:'Bestuurder',ic:'persoon'}};
 
 // ── CHK_CAT_ORDER (was index.html regel 5700) ──
 window.CHK_CAT_ORDER =['Motor','Temp','Brandstof','Emissie','Electrisch','Rijden','Overig','Foutcodes','Bestuurder'];
