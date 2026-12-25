@@ -194,6 +194,8 @@ function toets(naam, waar, uitleg) {
     const punt = await app.ev(`(function(){ const b = document.getElementById('plCheckBtn'); if (!b || b.hidden) return null; const q = b.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; })()`);
     toets('Check mijn auto is de hoofdknop in de demo', !!punt, JSON.stringify(punt));
     if (punt) {
+    // De previewbalk (PLBron) staat alleen op een testadres en ligt met opzet over alles heen.
+    await app.ev(`(function(){ const bb = document.getElementById('bronBanner'); if (bb) bb.style.display = 'none'; return 1; })()`);
       await app.tik(punt.x, punt.y);
       await new Promise(r => setTimeout(r, 1200));
       const fc = await app.ev(`(function(){ const o = document.getElementById('plFcOv'); if (!o) return { open: false };

@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 5: Check mijn auto
+ ═════════════════════════════════════════════════════
+   • Een heel scherm met het oordeel als ring op de weg: groen met vink, oranje of rood met waarschuwing; tijdens het uitlezen draait hij
+   • Eén volle knop voor de volgende stap, de rest als regels; details voor de monteur zijn één rustig vlak
+   • Teksten, volgorde van de codes, wispoort en aftellen zijn gelijk gebleven
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 4: onderbalk, menu Meer en Alle functies
  ═════════════════════════════════════════════════════
    • De onderbalk zweeft nu op elk scherm, ook in Live. Liggend is hij even hoog als eerst, met het woord naast het icoon

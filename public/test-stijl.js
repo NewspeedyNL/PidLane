@@ -9,7 +9,7 @@ let fouten = 0, n = 0;
 function eis(ok, wat) { n++; if (!ok) fouten++; console.log((ok ? '  ok    ' : '  FOUT  ') + wat); }
 
 // Een scherm dat om is komt hierbij, in dezelfde commit.
-const OM = ['pidlane-thuis.js'];
+const OM = ['pidlane-thuis.js', 'pidlane-foutcodes.js'];
 
 const zonderUitleg = t => t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[\s;{}])\/\/[^\n]*/g, '$1');
 const KLEUR = /(?<!&)#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color-mix)\(|(?:color|background|border|fill|stroke|shadow)[a-z-]*\s*[:=]\s*["']?[^;"'}]*\b(?:white|black|red|green|blue|orange|yellow|gr[ae]y|navy|gold)\b/gi;
@@ -55,14 +55,14 @@ const eenzijdig = Object.keys(dag).filter(k => losse('x:' + dag[k]).length && !(
 eis(eenzijdig.length === 0, 'elke dagkleur heeft een nachtkleur: ' + (eenzijdig.join(' ') || 'allemaal'));
 const gebruikt = new Set([...(rest + OM.map(lees).join('')).matchAll(/var\((--g-[\w-]+)(?!\w)\s*(,)?/g)].filter(m => !m[2]).map(m => m[1]));
 // --g-k zet .g-melding zelf, per ernst.
-const zoek = [...gebruikt].filter(k => !(k in alle) && !['--g-hor', '--g-w'].includes(k));   // maten van de weg, per scherm gezet
+const zoek = [...gebruikt].filter(k => !(k in alle) && !['--g-hor', '--g-w', '--g-k', '--g-kv'].includes(k));   // maten van de weg, per scherm gezet
 eis(zoek.length === 0, 'elke gebruikte token bestaat: ' + (zoek.join(' ') || 'allemaal'));
 
 console.log('4. de rest van de app verandert niet mee');
 const zet = [...rest.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(m => [...m[2].matchAll(/(--[\w-]+)\s*:/g)].map(x => ({ sel: m[1].trim(), naam: x[1] })));
 eis(zet.every(z => /^--g-/.test(z.naam)), 'een oude variabele wordt nergens gezet');
-const vreemd = [...rest.matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(s => !/^@|^:root|^html\.dark \.th-/.test(s))
-  .flatMap(s => s.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => !/^(button)?\.(g|gl|th)-|^\.pl-nav(-tab|-tel)?(?![\w-])|^\.(pl-meer|kb-groep|wm-door-panel|wm-door-h|fav-(ov|sheet|list)(-[hx])?|favchip|fc-(ic|t))(?![\w-])|^html\.dark \.th-|#plThuis|^#plIntro( |$)|^\.ov#loginOv(?![\w-])|^body:has\(#loginOv:not\(\.hidden\)\) #lgWaveBg$|^(body(\.pl-nav-aan)?:has\(#welcomeScreen:not\(\.hidden\)\)|#welcomeScreen(\.pl-alle)?)|^body\.pl-zonder-auto \.wm-door-panel |^#(plGarageKaart|plZonderKaart)$|^#welcomeScreen \.welcome-header$/.test(s));
+const vreemd = [...rest.matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(s => !/^@|^\d+%$|^:root|^html\.dark \.th-/.test(s))
+  .flatMap(s => s.split(/,(?![^(]*\))/)).map(s => s.trim()).filter(s => !/^(button)?\.(g|gl|th)-|^\.pl-nav(-tab|-tel)?(?![\w-])|^\.(pl-meer|kb-groep|wm-door-panel|wm-door-h|fav-(ov|sheet|list)(-[hx])?|favchip|fc-(ic|t))(?![\w-])|^html\.dark \.th-|#plThuis|^#plFcOv |^#plFcOv$|^#plIntro( |$)|^\.ov#loginOv(?![\w-])|^body:has\(#loginOv:not\(\.hidden\)\) #lgWaveBg$|^(body(\.pl-nav-aan)?:has\(#welcomeScreen:not\(\.hidden\)\)|#welcomeScreen(\.pl-alle)?)|^body\.pl-zonder-auto \.wm-door-panel |^#(plGarageKaart|plZonderKaart)$|^#welcomeScreen \.welcome-header$/.test(s));
 eis(vreemd.length === 0, 'regels gelden alleen voor de onderdelen en Home: ' + (vreemd.join(' | ') || 'ja'));
 eis(!/--g-|class="[^"]*\bg-(tegel|knop|melding)/.test(oud), 'pidlane.css kent de nieuwe stijl niet');
 eis(html.indexOf('href="pidlane-stijl.css"') > html.indexOf('href="pidlane.css"') && html.indexOf('href="pidlane.css"') > 0, 'pidlane-stijl.css laadt ná pidlane.css');
@@ -81,7 +81,7 @@ console.log('5. elk icoon bestaat');
 const data = lees('pidlane-data.js'), a = data.indexOf('window.PL_ICOON = {'), z = data.indexOf('/* Staat deze PID in het tekstblok', a);
 eis(a > 0 && z > a, 'de iconen zijn te vinden in pidlane-data.js');
 const w = { console: { warn() {} } }; w.window = w; vm.runInNewContext(data.slice(a, z), w);
-const namen = new Set(OM.map(lees).join('').match(/\bic\('[a-z]+'\)|\bic: '[a-z]+'/g).map(x => x.match(/'(\w+)'/)[1]));
+const namen = new Set(OM.map(lees).join('').match(/\b(?:ic|schijf)\('[a-z]+'|\bic: '[a-z]+'/g).map(x => x.match(/'(\w+)'/)[1]));
 const nuIc = lees('pidlane-thuis.js').match(/var NU_ICOON = \{([^}]*)\}/)[1].match(/'(\w+)'/g).map(x => x.slice(1, -1));
 // In index.html als <i data-ic>, in de modules die een menuregel zetten als plIcoon('…').
 [...html.matchAll(/<i data-ic="([^"]*)"/g)].forEach(m => namen.add(m[1]));

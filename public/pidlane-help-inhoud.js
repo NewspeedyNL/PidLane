@@ -203,25 +203,25 @@ var PL_HULP = {
     { id: 'check', groep: 'gebruik', titel: 'Check mijn auto',
       icoon: '🚦', kort: 'Foutcodes en keuringsstatus in ongeveer 30 seconden, samengevat in één stoplicht.',
       schema: { soort: 'legenda', delen: [
-        { kleur: ['rood', 'oranje'], t: 'Rood of oranje', u: '<b>🔧 Oorzaak laten zoeken</b> start het volledige onderzoek' },
-        { kleur: 'groen', t: 'Groen', u: '<b>🧭 Toch grondig onderzoeken</b> als brede controle' }] },
-      let: 'Bewaar de codes eerst met <b>💾 Bewaren</b>: na wissen zijn ze weg. Wissen kan alleen na een verse uitlezing, met contact aan, motor uit en de auto stil.',
+        { kleur: ['rood', 'oranje'], t: 'Rood of oranje', u: '<b>Oorzaak laten zoeken</b> start het volledige onderzoek' },
+        { kleur: 'groen', t: 'Groen', u: '<b>Toch grondig onderzoeken</b> als brede controle' }] },
+      let: 'Bewaar de codes eerst met <b>Bewaren</b>: na wissen zijn ze weg. Wissen kan alleen na een verse uitlezing, met contact aan, motor uit en de auto stil.',
       tekst:
         '<p>Leest de foutcodes en de keuringsstatus uit en zet de uitkomst in één stoplicht. Daaronder staan de codes en drie vervolgstappen:</p>' +
         '<ul>' +
-        '<li><b>🔧 Oorzaak laten zoeken</b> — bij rood of oranje: start het <a data-hulp="onderzoek">volledige onderzoek</a>, met deze uitlezing als eerste stap</li>' +
-        '<li><b>🧭 Toch grondig onderzoeken</b> — bij groen: hetzelfde onderzoek zonder klacht, als brede controle</li>' +
-        '<li><b>🔩 Welk onderdeel?</b></li>' +
-        '<li><b>🩺 Grondiger laten kijken</b></li>' +
+        '<li><b>Oorzaak laten zoeken</b> — bij rood of oranje: start het <a data-hulp="onderzoek">volledige onderzoek</a>, met deze uitlezing als eerste stap</li>' +
+        '<li><b>Toch grondig onderzoeken</b> — bij groen: hetzelfde onderzoek zonder klacht, als brede controle</li>' +
+        '<li><b>Welk onderdeel?</b></li>' +
+        '<li><b>Grondiger laten kijken</b></li>' +
         '</ul>' +
-        '<p><b>💾 Bewaren</b> legt de uitlezing vast.</p>' +
-        '<p>Wijst een code naar een onderdeel, dan staat eronder de knop <b>Wat betekent dit en wat kost het?</b> (onder <b>🔩 Welk onderdeel?</b> staat dezelfde knop bij elke verdachte). ' +
+        '<p><b>Bewaren</b> legt de uitlezing vast.</p>' +
+        '<p>Wijst een code naar een onderdeel, dan staat eronder de knop <b>Wat betekent dit en wat kost het?</b> (onder <b>Welk onderdeel?</b> staat dezelfde knop bij elke verdachte). ' +
         'Je ziet wat het onderdeel doet, waar het zit, wat er gebeurt als je het laat zitten, of je nog kunt doorrijden en een prijsindicatie: onderdeel plus werkuren. Vaak staat er een goedkopere route bij die eerst geprobeerd kan worden. ' +
         'Onder <b>Rekenen met</b> kies je het uurtarief: een universele garage, een dealer of het tarief van je eigen garage. Die keuze geldt overal in de app, ook in de rapporten. ' +
         'Met <b>📤 Deel met je garage</b> stuur je de kaart als tekst door; je kenteken en chassisnummer gaan niet mee. Het is een indicatie, geen offerte: de garage stelt de prijs vast. Merkcodes en hybridecodes krijgen geen bedrag.</p>' +
-        '<p><b>🧩 Alle stuurapparaten</b> vraagt de foutcodes van ABS, airbag, versnellingsbak, instrumentenpaneel en carrosserie één voor één op. De gewone uitlezing hoort alleen motor en bak. ' +
-        'Geeft een stuurapparaat geen antwoord, dan staat het er niet bij: dat betekent dat het op deze auto een ander adres heeft, niet dat er geen codes zijn. Alleen bij auto\'s met CAN (vrijwel alles vanaf 2008). De uitkomst staat daarna in <b>Rapporten</b>, en <b>💾 Bewaren</b> neemt hem mee.</p>' +
-        '<p>Blijft een zelftest lang na het wissen op <b>niet klaar</b> staan, of meldt de auto een code die bij een verkeerde instelling hoort, dan staat bij de keuringsstatus <b>🧩 Mogelijk software, geen kapot onderdeel</b>. Hetzelfde blok staat ook onder <b>🔩 Welk onderdeel?</b>. ' +
+        '<p><b>Alle stuurapparaten</b> vraagt de foutcodes van ABS, airbag, versnellingsbak, instrumentenpaneel en carrosserie één voor één op. De gewone uitlezing hoort alleen motor en bak. ' +
+        'Geeft een stuurapparaat geen antwoord, dan staat het er niet bij: dat betekent dat het op deze auto een ander adres heeft, niet dat er geen codes zijn. Alleen bij auto\'s met CAN (vrijwel alles vanaf 2008). De uitkomst staat daarna in <b>Rapporten</b>, en <b>Bewaren</b> neemt hem mee.</p>' +
+        '<p>Blijft een zelftest lang na het wissen op <b>niet klaar</b> staan, of meldt de auto een code die bij een verkeerde instelling hoort, dan staat bij de keuringsstatus <b>Mogelijk software, geen kapot onderdeel</b>. Hetzelfde blok staat ook onder <b>Welk onderdeel?</b>. ' +
         'Dat betekent: een onderdeel is vervangen of weggehaald zonder dat de motorcomputer het weet. Vond de tellerstandcontrole in de stuurapparaten twee verschillende chassisnummers, dan telt dat ook als aanwijzing. PidLane past daar niets aan; het zegt wat er ingeleerd moet worden en met welke software dat bij dit merk kan.</p>' +
         '<p><b>Foutcodes wissen</b> kan alleen als de voorwaarden kloppen: een verse uitlezing, contact aan, motor uit en de auto staat stil. ' +
         'Niet op afstand. Klopt er iets niet, dan zegt het venster wat. Bewaar de codes eerst: na wissen zijn ze weg.</p>',
@@ -235,7 +235,7 @@ var PL_HULP = {
         'en kiest steeds de stap die er de meeste tegelijk kan bevestigen of uitsluiten. Tik bij het begin ook aan <b>wanneer het speelt</b> — koud, stationair, bij optrekken, bij regen: dat scheidt oorzaken die bij dezelfde klacht horen.</p>' +
         '<p>De eerste stap is de <b>snelle scan</b>: foutcodes, het <b>freeze frame</b> (de motor op het moment van de fout), het <b>bijstuurgeheugen</b> per cilinderbank, de tellers sinds de codes gewist zijn, en de trims uit je laatste rit of datalog. ' +
         'Wat daaruit blijkt staat onder <b>Wat de auto al wist</b> — bijvoorbeeld dat de codes kort geleden gewist zijn, of dat er een code aankomt die nog geen lampje geeft.</p>' +
-        '<p>Merk je niets maar wil je het zeker weten? Kies bij <b>Er is iets mis</b> voor <b>Ik merk niets bijzonders</b>: bovenaan het plan staat dan <b>🚦 Brede controle van de hele auto</b> (stilstaand en rijdend), met het onderzoek eronder. Of tik bij een groene <a data-hulp="check">Check mijn auto</a> op <b>🧭 Toch grondig onderzoeken</b>. ' +
+        '<p>Merk je niets maar wil je het zeker weten? Kies bij <b>Er is iets mis</b> voor <b>Ik merk niets bijzonders</b>: bovenaan het plan staat dan <b>🚦 Brede controle van de hele auto</b> (stilstaand en rijdend), met het onderzoek eronder. Of tik bij een groene <a data-hulp="check">Check mijn auto</a> op <b>Toch grondig onderzoeken</b>. ' +
         'Het onderzoek begint dan met een brede ronde: valse lucht, luchtmassameter, lambda en katalysator, thermostaat, accu en laden, en ontsteking. Bij een diesel komen het roetfilter, de EGR-klep en software erbij.</p>' +
         '<p>Kent de app het merk van je auto, dan toetst het onderzoek ook wat bij dat merk bekend is — een kettingspanner, een DSG, een roetfilter. ' +
         'Die verdenkingen staan erbij met <b>bekend bij dit merk</b> en komen eerder aan de beurt, maar zijn geen bewijs: alleen een meting, foutcode of antwoord telt. ' +
