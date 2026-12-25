@@ -906,7 +906,7 @@
   /* De vorm van de kaart. PLGarage zet hem in zijn eigen stijlblok
      (zorgCss); de kleuren komen uit de tokens van pidlane-stijl.css. */
   var CSS =
-    '.cdk{margin-bottom:12px;padding:6px 14px 14px;border-radius:var(--g-h3);background:var(--g-glas);color:var(--g-ink)}' +
+    '.cdk{margin-bottom:12px;padding:6px 14px 14px;border-radius:var(--g-h3);background:var(--g-glas);box-shadow:inset 0 0 0 1px var(--g-kader);color:var(--g-ink)}' +
     '.cdk-kop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;padding:10px 0;font:700 18px/1.2 var(--g-letter)}' +
     '.cdk-oordeel{display:flex;align-items:center;gap:8px;font-size:var(--g-t3)}' +
     '.cdk-oordeel i{width:10px;height:10px;border-radius:50%}' +

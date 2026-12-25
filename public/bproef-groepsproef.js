@@ -138,7 +138,7 @@ const DRAAI = `(async function(){
     toets('de proef zette zelf niets: groep 3, niet vastgezet', a.groep === 3 && a.vast === false, 'groep ' + a.groep + ', vast ' + a.vast);
     await app.ev(`PLAdapter.open(); 'ok'`);
     const tekst = await app.ev(`document.getElementById('plAdapterBody').textContent`);
-    toets('het paneel toont de uitslag', tekst.indexOf(a.uit.advies.kop) >= 0 && /GROEPSPROEF/.test(tekst), a.uit.advies.kop);
+    toets('het paneel toont de uitslag', tekst.indexOf(a.uit.advies.kop) >= 0 && /Hoeveel PIDs per verzoek/.test(tekst), a.uit.advies.kop);
     await app.ev(`PLAdapter.sluit(); 'ok'`);
 
     console.log('\n── 3. TEGENPROEF — de kloon laat de laatste PID vallen ──');

@@ -140,7 +140,7 @@
       '.wkv-pil.aan{background:var(--g-goedv);color:var(--g-goed)}',
       '.wkv-pil.uit{background:rgba(255,255,255,.08);color:var(--tx3)}',
       '.wkv-uitleg{font-size:14px;line-height:1.6;opacity:.8;margin:8px 0 14px}',
-      '.wkv-sec{margin:0 0 12px;padding:16px 14px;border-radius:var(--g-h3);background:var(--g-glas)}',
+      '.wkv-sec{margin:0 0 12px;padding:16px 14px;border-radius:var(--g-h3);background:var(--g-glas);box-shadow:inset 0 0 0 1px var(--g-kader)}',
       '.wkv-sectitel{font-size:18px;font-weight:700;',
         'color:var(--tx);margin-bottom:8px}',
       '.wkv-knoprij{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}',

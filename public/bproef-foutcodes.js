@@ -80,6 +80,16 @@ const ECU = {
       el.forEach(e=>e.style.removeProperty('font-size')); d.open=open; return uit; })()`);
     toets('125% tekst op 360 px: niets loopt uit zijn vak of uit beeld', beeld.breed.length === 0, beeld.breed.join(' | '));
     toets('de ring is rood met een teken erin en staat stil na het uitlezen', beeld.rood && beeld.icoon && beeld.draait === 'none' && beeld.kleur === 'rgb(255, 143, 135)', JSON.stringify(beeld));
+    // Een onderwerp is een vlak (25-12-2026, uit het gebruik): je ziet waar het begint en stopt, en de uitslag staat in de kop.
+    const vak = await app.ev(`(function(){ const d=document.querySelector('#plFcOv .fc-det'), was=d.open; d.open=true;
+      const l=[...d.querySelectorAll(':scope > .fc-blok')], b=l.map(e=>e.getBoundingClientRect()), leeg='rgba(0, 0, 0, 0)';
+      const uit={ n:l.length, vlak:l.every(e=>getComputedStyle(e).backgroundColor!==leeg&&getComputedStyle(e).boxShadow!=='none'), los:b.every((x,i)=>!i||x.top-b[i-1].bottom>=12),
+        kop:l.slice(0,3).map(e=>e.querySelector('.fc-bh .fc-n').textContent).join(','), codes:[...d.querySelectorAll('.fc-code')].every(e=>getComputedStyle(e).backgroundColor!==leeg) };
+      const s=PLFoutcodes.staat().scan, oud=s.codes; s.codes=Object.assign({},oud,{bevestigd:[]}); PLFoutcodes._terug();
+      const e=document.querySelector('#plFcOv .fc-det > .fc-blok'); uit.geen=e.querySelector('.fc-n').textContent; uit.rood=!!e.querySelector('.fc-s[data-s]');
+      s.codes=oud; PLFoutcodes._terug(); document.querySelector('#plFcOv .fc-det').open=was; return uit; })()`);
+    toets('elk onderwerp is een eigen vlak, los van het volgende', vak.n === 5 && vak.vlak && vak.los && vak.codes, JSON.stringify(vak));
+    toets('de uitslag staat in de kop, en zonder code is het icoon niet rood', /^\d+ codes?,1 code,1 code$/.test(vak.kop) && vak.geen === 'Geen' && !vak.rood, JSON.stringify(vak));
     toets('bevestigd, multiframe: P0300 (de derde code) staat in beeld', /P0300/.test(tekst));
     toets('pending P0133 en permanent P0420 staan in beeld', /P0133/.test(tekst) && /P0420/.test(tekst));
     toets('het freeze frame hoort bij P0171', /Opgeslagen bij P0171/.test(tekst));

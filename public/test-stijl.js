@@ -80,6 +80,9 @@ const px = k => parseFloat(alle[k]), regelVan = s => (rest.split(s + ' {')[1] ||
 eis(px('--g-kop') >= px('--g-t3') + 4 && px('--g-kop2') >= px('--g-t3') + 2 && px('--g-kop') > px('--g-kop2'), 'blokkop > groepskop > regel: ' + [alle['--g-kop'], alle['--g-kop2'], alle['--g-t3']].join(' > '));
 ['.g-vol .fc-bh', '#plGarOv .gr-bh', '#plGarOv .gr-gk', '.plc-ov .plc-keus-t', '.g-kop', '.pl-meer .kebab-kop'].forEach(s => eis(/var\(--g-kop2?\)/.test(regelVan(s)), s + ' heeft de maat van een kop'));
 eis(/font:500 /.test(regelVan('.g-vol .fc-rij, .g-vol .fc-det > summary')), 'een regel is niet vet');
+// Een onderwerp is een vlak (25-12-2026, uit het gebruik): lijntjes scheiden regels, geen onderwerpen.
+['.plz-vel .plz-blok', '#plGarOv .plz-blok', '.plw-form .plw-blok', '.pa-tegel', '.g-vol .fc-code', '#plGarOv .gr-sec', '#plGarOv .gr-gk'].forEach(s => eis(/background:var\(--g-vak\)/.test(regelVan(s)) && !/border-top:1px/.test(regelVan(s)), s + ' is een eigen vlak, geen lijntje'));
+eis(/\.fc-blok,[^{}]*\{ box-shadow:inset 0 0 0 1px var\(--g-kader\)/.test(rest), 'elk vlak heeft een rand die je ziet');
 
 console.log('4. de rest van de app verandert niet mee');
 const zet = [...rest.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(m => [...m[2].matchAll(/(--[\w-]+)\s*:/g)].map(x => ({ sel: m[1].trim(), naam: x[1] })));

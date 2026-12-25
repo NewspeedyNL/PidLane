@@ -2677,7 +2677,7 @@ MUTATIES=(
 "public/pidlane-data.js@@c==='ATST64' ? 'ATST'+st :@@c==='ATST64' ? 'ATST64' :@@test-verbindprofiel.js@@de terugrol zet ATST weer op 400 ms in plaats van de gemeten waarde"
 "worker.js@@vin_pseudo: vorm(b.vin_pseudo, /^[0-9a-f]{16}@@vin_pseudo: vorm(b.vin_pseudo, /^[0-9A-Za-z]{16,17}@@test-verbindprofiel.js@@een ruwe VIN komt als pseudoniem in de kennisbank (privacy)"
 # ── verbindprofiel als app-maat (#394, 03-10-2026) ──
-"public/pidlane-adapter.js@@position:' + (hand ? 'static' : 'sticky')@@position:' + 'sticky'@@bproef-adapterpaneel.js@@onder Handmatig plakt het knoppenvak weer over de getallen"
+"public/pidlane-adapter.js@@(hand ? '' : 'ad-balk')@@'ad-balk'@@bproef-adapterpaneel.js@@onder Handmatig plakt het knoppenvak weer over de getallen"
 "public/pidlane-adapter.js@@!m[3] || rest ? '' :@@!m[3] ? '' :@@test-adapterpaneel.js@@het effect van een wijziging krijgt een oordeel voordat het venster van 10 s om is"
 # ── verbinding met de hand (#394, 04-10-2026) ──
 "public/pidlane-bt.js@@&& parseInt(st,16)>=0x0C) r.st=st;@@) r.st=st;@@test-verbindprofiel.js@@met de hand kan ATST onder de 48 ms-bodem — #394"
@@ -2929,6 +2929,10 @@ MUTATIES=(
 "public/pidlane-foutcodes.js@@      if (wat === 'oorzaak') { if (window.PLOnderzoek) PLOnderzoek.open({ scan: _st.scan }); else PLWizard.open('storing'); }@@      if (wat === 'oorzaak') PLWizard.open('storing');@@bproef-onderzoek.js@@Oorzaak laten zoeken opent weer de lijst losse modules in plaats van het onderzoek"
 "public/pidlane-foutcodes.js@@  function magTerug(s) { return magDoor(s) && stoplicht(s).kleur === 'groen'; }@@  function magTerug(s) { return magDoor(s); }@@test-foutcodes.js@@zelf getikt met een zelftest die nog niet klaar is: het venster gaat toch vanzelf dicht en de Let op-regel is weg"
 "public/pidlane-foutcodes.js@@      if (gezond) Object.assign(@@      if (false) Object.assign(@@test-foutcodes.js@@een gezonde demo-auto geeft weer foutcodes"
+"public/pidlane-stijl.css@@.g-vol .fc-los { margin-bottom:var(--g-a4); }@@.g-vol .fc-los { margin-bottom:var(--g-a4); } .g-vol .fc-los > .fc-blok { margin:0; background:none; }@@bproef-foutcodes.js@@Bevestigd, In afwachting en Permanent lopen weer in elkaar over"
+"public/pidlane-foutcodes.js@@!n ? '' : b.soort === 'bevestigd' ? 'rood'@@b.soort === 'bevestigd' ? 'rood'@@bproef-foutcodes.js@@een rood icoon bij Bevestigd terwijl er geen code is"
+"public/pidlane-stijl.css@@#plAdapterBody .ad-balk { position:sticky; z-index:2; bottom:0;@@#plAdapterBody .ad-balk { position:sticky; z-index:2; bottom:calc(-16px - var(--pl-sab));@@bproef-adapterpaneel.js@@de knoppenbalk op de OBD-pagina plakt weer achter de Android-knoppen"
+"public/pidlane-stijl.css@@.plw-form .plw-blok { margin-top:var(--g-a3); padding:14px; border-radius:var(--g-h2); background:var(--g-vak); }@@.plw-form .plw-blok { margin-top:var(--g-a3); border-top:1px solid var(--g-rand); }@@test-stijl.js@@onderwerpen in Winterprofiel weer alleen door een lijntje gescheiden"
 "public/pidlane-foutcodes.js@@    var b = _st.bezig;\n@@    var b = true;\n@@bproef-foutcodes.js@@de ring in Check mijn auto blijft draaien nadat er een uitslag is"
 "public/pidlane-stijl.css@@.g-vol .fc-rij > span:nth-child(2), .g-vol .fc-det > summary > span:nth-child(2) { flex:1; min-width:0; }@@.g-vol .fc-rij > span:nth-child(2), .g-vol .fc-det > summary > span:nth-child(2) { flex:1; white-space:nowrap; }@@bproef-foutcodes.js@@met 125% tekst loopt een regel in Check mijn auto uit beeld"
 "public/pidlane-foutcodes.js@@    _st.doorGewild = !isGarage() ||@@    _st.doorGewild = !!opties.auto && !isGarage() ||@@bproef-foutcodes.js@@zelf op Check mijn auto getikt en alles groen: het venster blijft weer staan"

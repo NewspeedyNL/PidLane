@@ -57,6 +57,8 @@ is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. 
 - **Afgekeurd:** een getekend landschap; een bruin of rood vlak achter een melding; een muur van gelijke grijze vakken met elk een rand (het eerste menu Meer, 25-12-2026). Zonder rangorde is het niet af, ook als alles past.
 - Bekijk het beeld zelf op ware grootte en vergelijk het met hoe het was. Is het niet duidelijk mooier, laat het dan niet zien maar maak het opnieuw.
 - **Rangorde (uit het gebruik, 25-12-2026):** koppen waren even groot en vet als de regels eronder. Kop van een blok `--g-kop`, kop van een groep erin `--g-kop2`, een regel `--g-t3` en niet vet. `test-stijl.js` bewaakt dat.
+- **Een onderwerp is een vlak (uit het gebruik, 25-12-2026):** onderwerpen stonden in één groot vlak met een lijntje ertussen; je zag niet waar er een begon of stopte. Vlak op de achtergrond `--g-glas`, vlak daarbinnen `--g-vak`, rand `--g-kader` (lijst onderaan `pidlane-stijl.css`), uitslag rechts in de kop. Een lijn scheidt alleen regels van één lijst. Anders dan de afgekeurde muur van vakken: menu's blijven één vlak per groep.
+- **Een balk die onderaan plakt:** `bottom:0`, met `--pl-sab` als binnenruimte (zoals `.fc-voet` en `.ad-balk`). Nooit een negatieve `bottom`: dan ligt hij achter de Android-knoppen.
 - Een lijnicoon: `<i data-ic="naam"></i>` in `index.html`, `plIcoon('naam')` in een module; tekenen in `PL_ICOON` (`pidlane-data.js`). `test-stijl.js` vangt een tikfout.
 - Beelden maken: `node ontwerp/bekijk.js <map> [scherm]`. Een scherm erbij is één regel in dat bestand.
 - Een andere kleur, hoek of lettermaat voor alle omgezette schermen: één token in `pidlane-stijl.css`.
