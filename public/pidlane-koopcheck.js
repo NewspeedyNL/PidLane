@@ -1526,7 +1526,7 @@ async function climateVerdict(){
   const monsters=(_climateData.samples||[]).map(m=>Object.assign({}, m, { t:m.t*1000 }));
   const uit=await PLVerzamel.meet({ bron:{ naam:'de opwarmmeting',
       hist:PLVerzamel.histUit(monsters, CLIMATE_PID), sec:Math.round(((monsters[monsters.length-1]||{}).t||0)/1000), rijSec:null },
-    watVoor:'de wintercheck', aiTekst:'🤖 Laat de AI de meting beoordelen' });
+    watVoor:'de wintercheck', aiTekst:'Laat de AI de meting beoordelen' });
   let aiText='';
   if(uit && uit.ai){
     try{

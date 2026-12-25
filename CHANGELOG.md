@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 18: het verzamelscherm vóór elke AI-analyse
+ ═════════════════════════════════════════════════════
+   • De ring loopt vol tijdens het meten en telt daarna de waarden die opvallen
+   • Knoppen staan bovenaan, de sensoren met hun lijntje eronder
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 17: Rit-monitorvenster, diepe storingsanalyse en PID-recorder
  ═════════════════════════════════════════════════════
    • Rit-monitor: de ring telt de meldingen, in de kleur van de ergste

@@ -311,7 +311,7 @@
     const quota = quotaVan(r.pid);
     const klaar = r.n >= quota;
     const status = uitslag ? (LABEL[r.oordeel] ? '<span class="vz-tag">' + LABEL[r.oordeel] + '</span>' : '')
-                           : '<span class="vz-n">' + (klaar ? '✓' : r.n + '/' + quota) + '</span>';
+                           : '<span class="vz-n">' + (klaar ? plIcoon('vink') : r.n + '/' + quota) + '</span>';
     const waarde = uitslag && r.n ? fmt(r.min) + '–' + fmt(r.max) + ' ' + esc(r.eenheid) : (r.n ? fmt(r.laatste) + ' ' + esc(r.eenheid) : '…');
     return '<div class="vz-rij vz-' + r.oordeel + (klaar ? ' klaar' : '') + '" data-pid="' + esc(r.pid) + '">' +
       '<span class="vz-nm">' + esc(r.naam) + '</span>' + spark(r.reeks) +
@@ -326,19 +326,19 @@
   const STATUS = { bevestigd: 'bevestigd', waarschijnlijk: 'aanwijzing', uitgesloten: 'tegengesproken', onwaarschijnlijk: 'onwaarschijnlijk', open: 'open' };
   function samenhangHtml(r) {
     if (!r) return '';
-    const kop = '<div class="vz-sectie">Samenhang</div>';
-    if (r.geen) return kop + '<div class="vz-noot">Niet bepaald: ' + esc(r.geen) + '.</div>';
+    const kop = '<h3 class="fc-nu vz-sectie">Samenhang</h3>';
+    if (r.geen) return kop + '<div class="fc-uitleg vz-noot">Niet bepaald: ' + esc(r.geen) + '.</div>';
     const c = r.conclusie || { top: [], uitgesloten: [] };
     const bew = x => '<ul class="vz-bewijs">' + (x.bewijs || []).map(b => '<li class="' + (b.d > 0 ? 'voor' : 'tegen') + '">' + (b.d > 0 ? '▲ ' : '▼ ') + esc(b.t) + '</li>').join('') + '</ul>';
-    let h = kop + (r.regel ? '<div class="vz-toestand">' + esc(r.regel) + '</div>' : '');
+    let h = kop + (r.regel ? '<div class="fc-uitleg vz-noot vz-toestand">' + esc(r.regel) + '</div>' : '');
     h += !(r.gelezen || []).length
-      ? '<div class="vz-noot">Niets in samenhang te beoordelen: geen stuk van deze meting voldeed aan de voorwaarden. Dat zegt dus ook niet dat alles in orde is.</div>'
+      ? '<div class="fc-uitleg vz-noot">Niets in samenhang te beoordelen: geen stuk van deze meting voldeed aan de voorwaarden. Dat zegt dus ook niet dat alles in orde is.</div>'
       : c.top.length
       ? c.top.map(x => '<div class="vz-sh vz-sh-' + esc(x.status) + '"><div><b>' + esc(x.naam) + '</b> <span class="vz-tag">' + STATUS[x.status] + '</span></div>' + bew(x) + '</div>').join('')
-      : '<div class="vz-noot">Geen verdenking. Wat de regels van het onderzoek in deze meting konden lezen, klopt.</div>';
-    if (c.uitgesloten.length) h += '<details class="vz-meer"><summary>Tegengesproken door de meting (' + c.uitgesloten.length + ')</summary>' +
+      : '<div class="fc-uitleg vz-noot">Geen verdenking. Wat de regels van het onderzoek in deze meting konden lezen, klopt.</div>';
+    if (c.uitgesloten.length) h += '<details class="fc-plan vz-meer"><summary>Tegengesproken door de meting (' + c.uitgesloten.length + ')</summary>' +
       c.uitgesloten.map(x => '<div class="vz-sh vz-sh-uit"><b>' + esc(x.naam) + '</b>' + bew(x) + '</div>').join('') + '</details>';
-    if (r.niet.length) h += '<details class="vz-meer"><summary>Niet beoordeeld in deze meting (' + r.niet.length + ')</summary><ul class="vz-bewijs">' +
+    if (r.niet.length) h += '<details class="fc-plan vz-meer"><summary>Niet beoordeeld in deze meting (' + r.niet.length + ')</summary><ul class="vz-bewijs">' +
       r.niet.map(n => '<li><b>' + esc(n.titel) + '</b> — ' + esc(n.reden) + '</li>').join('') + '</ul></details>';
     return h;
   }
@@ -461,17 +461,18 @@
         : Promise.resolve();
 
       let ov = document.getElementById('plVzOv');
-      if (!ov) { ov = document.createElement('div'); ov.id = 'plVzOv'; ov.className = 'mg-ov'; document.body.appendChild(ov); }
+      if (!ov) { ov = document.createElement('div'); ov.id = 'plVzOv'; document.body.appendChild(ov); }
+      ov.className = 'plc-ov plc-boven g-vol kl-vol';
       ov.innerHTML =
-        '<div class="mg-kaart vz-kaart">' +
-          '<div class="vz-kop"><div class="mg-t" id="plVzKop">📡 Data verzamelen</div>' +
-            '<button class="vz-x" data-a="annuleer" aria-label="Sluiten">✕</button></div>' +
-          '<div class="mg-s" id="plVzSub"></div>' +
-          '<div class="vz-balk"><i id="plVzBalk"></i></div>' +
+        '<div class="fc-doos"><div class="fc-land laag g-weg" aria-hidden="true"></div>' +
+          '<div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div>' +
+            '<button type="button" class="fc-x" data-a="annuleer" aria-label="Sluiten">' + plIcoon('kruis') + '</button></div>' +
+          '<div class="cv-kop"><div class="fc-ring klein" id="plVzRing"></div>' +
+            '<h2 class="cv-t" id="plVzKop">Data verzamelen</h2><div class="cv-sub" id="plVzSub"></div></div>' +
+          '<div id="plVzKnoppen"></div>' +
           '<div class="vz-lijst" id="plVzLijst"></div>' +
-          '<div class="mg-knoppen" id="plVzKnoppen"></div>' +
         '</div>';
-      ov.style.display = 'flex';
+      ov.style.display = 'flex'; ov.scrollTop = 0;
 
       let verstreken = 0, laatsteTik = Date.now(), minMs = vers ? 0 : MIN_MS;
       // opts.maxMs: een rijmeting wacht langer, de klant moet nog instappen.
@@ -542,6 +543,12 @@
         getekend = html;
         document.getElementById('plVzKnoppen').innerHTML = html;
       };
+      // De ring: tijdens het meten hoe ver het is, daarna hoeveel waarden opvallen.
+      let ringStand = '';
+      const ring = (o) => {
+        const k = JSON.stringify(o); if (k === ringStand) return;
+        ringStand = k; PLCheck.zetRing('plVzRing', o);
+      };
       const tekenMeten = (m, sam) => {
         const st = m.r.st;
         const frac = Math.max(0, Math.min(1, Math.min(
@@ -549,61 +556,62 @@
           m.k ? m.k.pctHaalbaar : 1,
           minMs ? Math.max(verstreken / minMs, 0) : 1 )));
         const over = Math.max(0, Math.ceil((Math.max(eis.sec - st.sec, (minMs - verstreken) / 1000))));
-        document.getElementById('plVzBalk').style.width = Math.round(frac * 100) + '%';
+        ring({ getal: Math.round(frac * 100) + '%', eenheid: 'klaar', deel: frac * 100 });
         document.getElementById('plVzSub').innerHTML = 'Voor ' + esc(o.watVoor || 'deze analyse') + ' haal ik de sensoren binnen' +
           (m.k ? ': <b>' + m.k.gereed.length + ' van ' + m.k.haalbaar.length + '</b> zijn klaar' : '') +
           (over ? ' — nog zo’n ' + over + ' s.' : '.') +
-          (sam.opvallend ? ' <b class="vz-opval">' + sam.opvallend + ' waarde' + (sam.opvallend === 1 ? ' valt' : 'n vallen') + ' nu al op.</b>' : '') +
+          (sam.opvallend ? ' <b class="fc-let">' + sam.opvallend + ' waarde' + (sam.opvallend === 1 ? ' valt' : 'n vallen') + ' nu al op.</b>' : '') +
           (!m.r.rijTekort ? '' : rijtestMag ? '<br>Voor een ' + esc(eis.naam) + ' is rijden nodig; stilstaand loopt dat niet in.'
             : '<br>Rij gewoon weg: <b>' + Math.round(st.rijSec || 0) + ' van ' + eis.rij + ' s</b> gereden. Geen fases, geen route — ik stop vanzelf.');
         // Tijdens het meten op naam: een lijst die elke halve seconde herschikt
         // is niet te lezen. De kleur zegt al wat er opvalt.
-        document.getElementById('plVzLijst').innerHTML = sam.rijen.slice()
+        document.getElementById('plVzLijst').innerHTML = '<div class="fc-rijen">' + sam.rijen.slice()
           .sort((x, y) => String(x.naam).localeCompare(String(y.naam)))
-          .map(r => rijHtml(r, quotaVan(m.k), false)).join('');
+          .map(r => rijHtml(r, quotaVan(m.k), false)).join('') + '</div>';
         const rit = rijtestMag && m.r.rijTekort && typeof openRitAnalyse === 'function';
-        knoppen((rit ? '<button class="mg-pri" data-a="rit">🚗 Rijtest starten</button>' : '') +
-                '<button class="mg-sec" data-a="nu">Nu bekijken met wat er is</button>' +
-                '<button class="mg-ter" data-a="annuleer">Annuleren</button>');
+        knoppen((rit ? '<button type="button" class="fc-k hoofd" data-a="rit">Rijtest starten</button>' : '') +
+                '<button type="button" class="fc-k" data-a="nu">Nu bekijken met wat er is</button>' +
+                '<button type="button" class="fc-k vz-ter" data-a="annuleer">Annuleren</button>');
       };
       const tekenUitslag = (st, k, sam, rijTekort) => {
         const sec = getal(st.sec) ? Math.round(st.sec) : 0, min = Math.floor(sec / 60), s = sec % 60;
         const duur = min ? min + ':' + String(s).padStart(2, '0') + ' min' : sec + ' s';
         const gemeten = sam.rijen.length - sam.tel.nodata;
         const beperkt = !bron && window._meetBeperkt;
-        document.getElementById('plVzKop').textContent = beperkt ? '⚠ Data verzameld, met beperking' : '✓ Data verzameld';
-        document.getElementById('plVzBalk').style.width = '100%';
+        document.getElementById('plVzKop').textContent = beperkt ? 'Data verzameld, met beperking' : 'Data verzameld';
+        ring(sam.opvallend ? { getal: sam.opvallend, eenheid: sam.opvallend === 1 ? 'waarde' : 'waarden', soort: sam.tel.afwijkend ? 'rood' : 'oranje' }
+          : beperkt ? { ic: 'lampje', soort: 'oranje' } : { ic: 'vink', soort: 'groen' });
         document.getElementById('plVzSub').innerHTML =
           '<b>' + gemeten + '</b> sensor' + (gemeten === 1 ? '' : 'en') + ' gemeten over <b>' + duur + '</b>' +
           (st.rijSec ? ', waarvan ' + Math.round(st.rijSec) + ' s gereden' : '') +
           (bron ? ' — ' + esc(bron.naam || 'een eerdere meting') : '') + '. ' +
-          (sam.opvallend ? '<b class="vz-opval">' + sam.opvallend + ' waarde' + (sam.opvallend === 1 ? ' valt' : 'n vallen') + ' op</b> — die staan bovenaan.'
+          (sam.opvallend ? '<b class="fc-let">' + sam.opvallend + ' waarde' + (sam.opvallend === 1 ? ' valt' : 'n vallen') + ' op</b> — die staan bovenaan.'
                          : 'Geen waarde buiten het gebruikelijke bereik.') +
-          (beperkt ? '<ul class="mg-lijst vz-beperkt"><li>' + esc(window._meetBeperkt) + '</li></ul>' : '');
+          (beperkt ? '<br><b class="fc-let">' + esc(window._meetBeperkt) + '</b>' : '');
         const sectie = (titel, filter, open) => {
           const g = sam.rijen.filter(filter);
           if (!g.length) return '';
           const inhoud = g.map(r => rijHtml(r, quotaVan(k), true)).join('');
-          return open ? '<div class="vz-sectie">' + titel + ' (' + g.length + ')</div>' + inhoud
-                      : '<details class="vz-meer"><summary>' + titel + ' (' + g.length + ')</summary>' + inhoud + '</details>';
+          return open ? '<h3 class="fc-nu vz-sectie">' + titel + ' (' + g.length + ')</h3><div class="fc-rijen">' + inhoud + '</div>'
+                      : '<details class="fc-plan vz-meer"><summary>' + titel + ' (' + g.length + ')</summary><div class="fc-rijen">' + inhoud + '</div></details>';
         };
         document.getElementById('plVzLijst').innerHTML =
           samenhangHtml(sam.samenhang) +
           sectie('Valt op', r => r.oordeel === 'afwijkend' || r.oordeel === 'let', true) +
-          (sam.opvallend ? '<div class="vz-noot">Opvallend is een vlag op vaste grenzen, nog geen defect. Of het in deze toestand van de motor normaal is, weegt de AI.</div>' : '') +
+          (sam.opvallend ? '<div class="fc-uitleg vz-noot">Opvallend is een vlag op vaste grenzen, nog geen defect. Of het in deze toestand van de motor normaal is, weegt de AI.</div>' : '') +
           sectie('Meting twijfelachtig', r => r.oordeel === 'meetfout' || r.oordeel === 'twijfel', true) +
           sectie('Binnen het gebruikelijke bereik', r => r.oordeel === 'ok', false) +
           sectie('Geen data', r => r.oordeel === 'nodata', false);
         const rit = rijtestMag && rijTekort && typeof openRitAnalyse === 'function';
         // Langer meten kan alleen live. De rit van zojuist mag de klant
         // vervangen door een verse meting; een datalog of ritrapport niet.
-        const verder = !bron ? '<button class="mg-sec" data-a="langer">⏳ Langer meten</button>'
-                     : (ritBron ? '<button class="mg-sec" data-a="opnieuw">📡 Opnieuw meten</button>' : '');
-        knoppen((o.ai === false ? '<button class="mg-pri" data-a="door">Verder</button>'
-                                : '<button class="mg-pri" data-a="ai">' + esc(o.aiTekst || '🤖 Laat de AI dit onderzoeken') + '</button>') +
-                (rit ? '<button class="mg-sec" data-a="rit">🚗 Rijtest starten</button>' : '') +
+        const verder = !bron ? '<button type="button" class="fc-k" data-a="langer">Langer meten</button>'
+                     : (ritBron ? '<button type="button" class="fc-k" data-a="opnieuw">Opnieuw meten</button>' : '');
+        knoppen((o.ai === false ? '<button type="button" class="fc-k hoofd" data-a="door">Verder</button>'
+                                : '<button type="button" class="fc-k hoofd" data-a="ai">' + esc(o.aiTekst || 'Laat de AI dit onderzoeken') + '</button>') +
+                (rit ? '<button type="button" class="fc-k" data-a="rit">Rijtest starten</button>' : '') +
                 verder +
-                '<button class="mg-ter" data-a="annuleer">' + (o.ai === false ? 'Annuleren' : 'Sluiten zonder AI') + '</button>');
+                '<button type="button" class="fc-k vz-ter" data-a="annuleer">' + (o.ai === false ? 'Annuleren' : 'Sluiten zonder AI') + '</button>');
       };
 
       const naarUitslag = (reden) => {

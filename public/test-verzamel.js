@@ -42,6 +42,7 @@ const tot = kw.indexOf('\n}', van) + 2;
 if (van < 0) { console.log('  FOUT  assessPidQuality niet gevonden in pidlane-kwaliteit.js'); process.exit(1); }
 vm.runInContext('function fv(x){ return String(Math.round(x*10)/10); }\n' + kw.slice(van, tot), s, { filename: 'pidlane-kwaliteit.js' });
 vm.runInContext(fs.readFileSync(dir + '/pidlane-rapport.js', 'utf8'), s, { filename: 'pidlane-rapport.js' });
+vm.runInContext(fs.readFileSync(dir + '/pidlane-checkopmaak.js', 'utf8'), s, { filename: 'pidlane-checkopmaak.js' });
 vm.runInContext(fs.readFileSync(dir + '/pidlane-verzamel.js', 'utf8'), s, { filename: 'pidlane-verzamel.js' });
 const V = s.PLVerzamel;
 if (!V || typeof V.samenvatting !== 'function') { console.log('  FOUT  PLVerzamel niet geladen'); process.exit(1); }
@@ -208,6 +209,7 @@ console.log('\nF. Rijtijd, momentopnames en een gegeven bron');
   toets('een gegeven bron krijgt hetzelfde oordeel als het scherm', sb.rijen[0].pid === '0105' && sb.rijen[0].oordeel === 'afwijkend' && sb.rijen.length === 1, JSON.stringify(sb.rijen.map(r => r.pid)));
 }
 
+s.PLCheck.zetRing = (id, o) => { s.__ring = o; };   // de ring zelf staat in bproef-verzamel.js
 console.log('\nG. Het scherm zelf: bron, de rit van zojuist, terugkeer na een rijtest, hergebruik, tellers');
 {
   // Een DOM die alleen doet wat meet() vraagt: elementen op id, en een klik

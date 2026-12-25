@@ -559,7 +559,7 @@ async function stopRitAnalyse(){
   }
   // Eerst de uitslag van de rit, dan pas de vraag of de AI een rapport maakt
   // (#443) — hetzelfde scherm als bij elke andere analyse, met de rit als bron.
-  const _uit=await PLVerzamel.meet({ bron:plRitBron(), watVoor:'het ritrapport', aiTekst:'🤖 Laat de AI een ritrapport maken' });
+  const _uit=await PLVerzamel.meet({ bron:plRitBron(), watVoor:'het ritrapport', aiTekst:'Laat de AI een ritrapport maken' });
   if(!_uit || !_uit.ai){
     document.getElementById('ritStatus').textContent='Rit klaar — geen AI-rapport gemaakt';
     log('Rit klaar — de AI-vraag is met nee beantwoord, geen rapport','info');

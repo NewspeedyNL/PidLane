@@ -606,7 +606,7 @@ async function generateCaravanRapport(){
     Object.keys(caravanHist).forEach(p=>{ const h=caravanHist[p]; if(h&&h.length){ t0=Math.min(t0,h[0].t); t1=Math.max(t1,h[h.length-1].t); } });
     const bron={ naam:'de laatste minuten van de caravanrit', hist:caravanHist, rit:true,
                  sec:t1>t0?Math.round((t1-t0)/1000):0, rijSec:PLVerzamel.rijSecUit(caravanHist['010D']) };
-    uit=await PLVerzamel.meet({ bron, watVoor:'het caravanrapport', aiTekst:'🤖 Laat de AI de rit beoordelen' });
+    uit=await PLVerzamel.meet({ bron, watVoor:'het caravanrapport', aiTekst:'Laat de AI de rit beoordelen' });
   }
   if(!uit || !uit.ai) ai='(Geen AI-analyse gevraagd — hierboven staat de volledige meet- en coachingsamenvatting.)';
   else try{

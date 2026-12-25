@@ -550,6 +550,14 @@ html.dark .kl-vol { color-scheme:dark; }
 .g-vol .dd-step { margin-bottom:var(--g-a4); } #deepDiagOv #ddPrev { flex:0 0 64px; } #deepDiagOv .fc-knoppen .fc-k { margin:0; } #deepDiagOv .dd-step .diag-ta { background:var(--g-veld); } #deepDiagOv input.diag-ta { min-height:56px; }
 .pl-opname { color:var(--g-fout); } .plc-ov .plc-tabel { overflow-x:auto; } .plc-ov .pidtab { width:100%; border-collapse:collapse; font-size:var(--g-t2); font-variant-numeric:tabular-nums; } .plc-ov .pidtab :is(th,td) { padding:8px 6px; border-bottom:1px solid var(--g-rand); color:var(--g-ink); text-align:left; text-transform:none; } .plc-ov .pidtab th { color:var(--g-ink2); font-size:var(--g-t1); font-weight:600; letter-spacing:0; } .plc-ov .pidtab td.v { font-family:inherit; color:var(--g-ink); }
 
+/* ── Het verzamelscherm (#plVzOv, pidlane-verzamel.js): ververst twee keer per seconde, dus geen effecten op de rijen ── */
+.plc-ov .vz-rij { display:grid; grid-template-columns:minmax(0,1fr) 60px auto; align-items:center; gap:2px var(--g-a3); min-height:52px; padding:var(--g-a2) 0; font-size:var(--g-t3); font-weight:600; line-height:1.25; } .vz-rij + .vz-rij { border-top:1px solid var(--g-rand); }
+.vz-nm { grid-column:1; overflow-wrap:anywhere; } .vz-w { grid-column:1; color:var(--g-ink2); font-size:var(--g-t2); font-weight:500; font-variant-numeric:tabular-nums; } .vz-spark { grid-area:1 / 2 / 3; width:60px; height:20px; } .vz-spark polyline { fill:none; stroke:var(--g-k,var(--g-schijfink)); stroke-width:1.6; vector-effect:non-scaling-stroke; }
+.vz-n, .vz-rij .vz-tag { grid-area:1 / 3 / 3; min-width:38px; color:var(--g-ink2); font-size:var(--g-t2); font-weight:600; font-variant-numeric:tabular-nums; text-align:right; } .vz-n .g-ic { width:20px; height:20px; color:var(--g-goed); } .vz-tag { color:var(--g-k,var(--g-ink2)); font-size:var(--g-t2); font-weight:600; } .vz-rij .vz-tag { color:var(--g-k,var(--g-ink2)); }
+.vz-reden { grid-column:1 / -1; color:var(--g-ink2); font-size:var(--g-t2); font-weight:500; line-height:1.4; } .vz-afwijkend, .vz-sh-bevestigd { --g-k:var(--g-fout); } .vz-let, .vz-sh-waarschijnlijk { --g-k:var(--g-let); } .vz-afwijkend .vz-w, .vz-let .vz-w { color:var(--g-k); }
+.vz-noot { margin:0 var(--g-a1) var(--g-a3); } .vz-sh { margin-bottom:var(--g-a3); padding:14px; border-radius:var(--g-h3); background:var(--g-glas); font-size:var(--g-t3); line-height:1.35; } .vz-bewijs { margin:var(--g-a2) 0 0; padding-left:18px; color:var(--g-ink2); font-size:var(--g-t2); line-height:1.45; } .vz-bewijs li.voor { color:var(--g-ink); }
+.plc-ov .fc-k.vz-ter { background:none; color:var(--g-ink2); } #plVzOv .vz-lijst { margin-top:var(--g-a2); }
+
 /* ══ RIT-ANALYSE (#ritDash, pidlane-rit.js) ══
    De ring heeft één boog per fase; de tijd in het midden is de rit zelf. */
 .rit-ov .fc-land { --g-hor:calc(var(--pl-sat) + 300px); } .rit-ov .cv-t { margin-block-end:0; }
