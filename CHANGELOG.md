@@ -10,6 +10,11 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 25-12-2026 — Nieuw uiterlijk, stap 29: banden, versnelling en scenario
+ ═════════════════════════════════════════════════════
+   • Banden met de auto als beeld, de versnellingsindicator met de versnelling in de ring, het testscenario voor de beheerder
+
+ ═════════════════════════════════════════════════════
  25-12-2026 — Nieuw uiterlijk, stap 28: op afstand meekijken
  ═════════════════════════════════════════════════════
    • Diagnose delen, het meekijkscherm van de klant, meekijken met een sessie en de expertwerkplek op een laptop
