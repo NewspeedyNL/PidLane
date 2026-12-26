@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 26-12-2026 — Statusvenster en intro
+ ═════════════════════════════════════════════════════
+   • Het venster onder de naam van je auto heeft de stijl van Meer: bovenaan het oordeel, daaronder vijf regels
+   • Achtergrond noemt wat er loopt; Let op dat stil meekijkt geeft geen getal meer op de knop
+   • Intro: het logo zweeft los boven de weg, zonder zwarte tegel
+
+ ═════════════════════════════════════════════════════
  26-12-2026 — Vier momenten die opvallen
  ═════════════════════════════════════════════════════
    • Verbonden: de auto op Home komt tot leven, met licht over de weg en tellers die oplopen

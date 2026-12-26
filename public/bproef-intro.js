@@ -81,6 +81,11 @@ const OP = ms => `(function(){
     // geeft géén fout: het logo blijft dan op zijn begin-opaciteit 0 staan.
     const logo = await app.ev(`parseFloat(getComputedStyle(document.querySelector('#plIntro .pli-logo')).opacity)`);
     toets('op 1,7 s staat het logo in beeld', logo > 0.9, 'opaciteit ' + logo);
+    // 26-12-2026 (uit het gebruik): de zwarte tegel en de getekende weg pasten niet op de foto.
+    const los = await app.ev(`(function(){ const s=document.querySelector('#plIntro .pli-logo svg'), r=s.getBoundingClientRect();
+      const vol=[...s.querySelectorAll('svg > :not(defs), svg > g > *')].filter(e=>{ const b=e.getBoundingClientRect(); return b.width>r.width*.97 && b.height>r.height*.97; }).length;
+      const b=s.querySelector('.pli-ballon').getBoundingClientRect(); return { vol, weg:s.querySelectorAll('.pli-wegdek').length, midden:Math.abs((b.left+b.right)/2-innerWidth/2) }; })()`);
+    toets('het logo staat los op de foto: geen tegel, geen tweede weg, en in het midden', los.vol === 0 && los.weg === 0 && los.midden < 3, JSON.stringify(los));
     const naam = await app.ev(`parseFloat(getComputedStyle(document.querySelector('#plIntro .pli-naam')).opacity)`);
     toets('op 1,7 s staat "PidLane" in beeld', naam > 0.5, 'opaciteit ' + naam);
     toets('onthouden voor deze sessie', await app.ev(`sessionStorage.getItem(PLIntro.SLEUTEL) === '1'`));

@@ -102,7 +102,7 @@ console.log('\nGaragemodus bij bulk-recorder en waakronde\n');
     ctx.window = ctx;
     vm.createContext(ctx);
     vm.runInContext(ruw, ctx);
-    return { st, R: ctx.PLRun, nav: ctx.PLNav };
+    return { st, R: ctx.PLRun, nav: ctx.PLNav, ctx };
   }
   const K = zandbak(false).R._kern;
   toets('garageNodig: de waakronde van uit naar aan, garagemodus uit → aan; de bulk-recorder niet meer',
@@ -118,6 +118,15 @@ console.log('\nGaragemodus bij bulk-recorder en waakronde\n');
   toets('waakronde aanzetten zet de garagemodus aan', w.st.waak && w.st.gezet.join() === 'true', JSON.stringify(w.st));
   w.R.schakel('waak');
   toets('waakronde weer uit laat de garagemodus staan', !w.st.waak && w.st.gezet.join() === 'true', JSON.stringify(w.st));
+  // Het statusvenster (26-12-2026): noemt wat er loopt; Let op dat stil meekijkt geeft geen getal op de knop.
+  const v = zandbak(false), e = {};
+  v.ctx.document.getElementById = id => e[id] || (e[id] = { textContent: '', className: '' });
+  v.R.verversDot();
+  toets('er loopt niets: dat staat er', e.runSub.textContent === 'er loopt niets' && e.sysTel.textContent === '', JSON.stringify(e));
+  v.ctx.PLMon = { userAan: false, vanzelf: true, active: true, stil: () => true, events: [] }; v.R.verversDot();
+  toets('Let op loopt stil mee: genoemd in de regel, geen getal op de knop', /Let op/.test(e.runSub.textContent) && e.sysTel.textContent === '', JSON.stringify(e));
+  v.ctx.PLMon.stil = () => false; v.R.verversDot();
+  toets('zag hij iets, dan telt hij mee', e.sysTel.textContent === '1', JSON.stringify(e));
   const g = zandbak(true); g.R.schakel('waak');
   toets('stond de garagemodus al aan, dan wordt hij niet nog eens gezet', g.st.gezet.length === 0, JSON.stringify(g.st));
 }
