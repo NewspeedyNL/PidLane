@@ -73,7 +73,7 @@ var PL_HULP = {
       schema: { soort: 'tegels', delen: [
         { i: 'sleutel', t: 'Er is iets mis', u: 'Klacht, lampje of geluid' },
         { i: 'auto', t: 'Kopen of verkopen', u: 'Staat, historie en waarde' },
-        { i: 'route', t: 'Rit starten', u: 'Ritmonitor, zuinig, caravan' },
+        { i: 'route', t: 'Rit starten', u: 'Gewoon, zuinig of met caravan' },
         { i: 'kalender', t: 'Voorbereiden', u: 'Winter, lange rit, onderhoud' }] },
       tip: 'Via <b>Meer → Startscherm aanpassen</b> zet je blokken aan of uit, kies je je eigen Snel naar en de volgorde.',
       tekst:
@@ -84,7 +84,7 @@ var PL_HULP = {
         '<ul>' +
         '<li><b>Er is iets mis</b> — een klacht, lampje of geluid.</li>' +
         '<li><b>Kopen of verkopen</b> — staat, historie en waarde. Je geeft eerst het kenteken; dan zie je wat het RDW weet, waar je bij dit merk op let en wat je tijdens de proefrit voelt of hoort. Daarna vul je km-stand en prijs in, en pas dan kies je hoe lang je meet. Wat je invult staat straks al in de koopcheck. Met <b>📄 Aankooprapport maken</b> krijg je een PDF met foutcodes, zelftests, vers gewiste codes, kilometerstand en RDW-gegevens, plus de vragen voor de verkoper. Dat rapport is een momentopname en geen keuring.</li>' +
-        '<li><b>Rit starten</b> — ritmonitor, zuinig rijden, caravan.</li>' +
+        '<li><b>Rit starten</b> — één vraag: trek je iets? Daarna rijdt de app mee: gewoon, met caravan of aanhanger, of om zuiniger te rijden.</li>' +
         '<li><b>Voorbereiden</b> — winter, lange rit, onderhoud.</li>' +
         '</ul>' +
         '<p>Elke wizard begint met <b>Wat we al weten</b>: wat de app al over je auto heeft, zoals de laatste foutcodes of een openstaande terugroepactie. Weet hij nog niets, dan blijft dat blok weg.</p>' +
@@ -347,7 +347,7 @@ var PL_HULP = {
         '<p>Een automatische bevinding verberg je met het <b>✕</b> of een dubbeltik. De AI krijgt hem nog mee; terughalen doe je via <b>bekijk alles</b>.</p>' +
         '<p>Niet elke regel geldt voor elke auto: een motor met slimme laadregeling laadt bij een volle accu bewust onder 13 V, en sommige motoren draaien bewust 105–110 °C warm. Weet de app dat van jouw auto niet, dan zegt hij <b>niet te beoordelen</b> in plaats van een fout, en de AI trekt er dan ook geen conclusie over. Bij <b>bekijk alles</b> staat onder <b>Niet te beoordelen op deze auto</b> wat dat is, soms met een vraag. Je antwoord (<b>Ja</b> of <b>Nee</b>) onthoudt de app voor deze auto. Klinkt een bevinding met "niet zeker voor deze auto", dan is het een aandachtspunt en geen vastgesteld defect.</p>' +
         '<p>Vanaf het niveau <b>Kenner</b> staat onder de meters <b>⏺ Opnemen</b>, in de garagemodus ook <b>◉ Bewaken</b>. Delen en meekijken start je via <b>Meer → Expert op afstand</b>, in het verbindscherm, of verbonden met <b>Laat meekijken</b> op Home. ' +
-        'Bij Visueel staan Opnemen en Bewaken er niet: daar start je ze vanuit het vak onder de meter. ' +
+        'Bij Visueel staan Opnemen en Bewaken er niet: daar start je ze met <b>Alles opnemen</b> en <b>Waakronde</b> vanuit het vak onder de meter. ' +
         'Alle weergaven hebben de look van Hyperlane: een achtergrond die je met het knopje linksboven kiest (Aurora, Pulsen, Sterren, Stil of Tunnel) en een kleur die meegaat met hoe je rijdt. Met de knop <b>volledig scherm</b> vult hij het hele scherm. Het ✕ of de terugknop brengt je terug naar de gewone weergave.</p>' +
         '<p>Bij een hybride die elektrisch kan rijden passen de weergaven zich aan: Hyperlane toont in de grote ring het gevraagde vermogen (rechts van nul) en het terugwinnen (links), Temperatuur toont de aandrijfaccu als de auto die temperatuur geeft, en Verbruik zegt <b>EV</b> zolang de motor uit staat. Een mild hybride rijdt niet elektrisch en krijgt de gewone weergaven.</p>',
       zie: ['opnemen', 'delen'] },
@@ -355,13 +355,14 @@ var PL_HULP = {
     { id: 'opnemen', groep: 'gebruik', titel: 'Opnemen',
       icoon: 'opname', kort: 'Leg vast wat de auto doet terwijl het probleem gebeurt.',
       stappen: [
-        { i: 'schuif', t: 'Tik op <b>⏺ Opnemen</b> en kies de sensoren' },
+        { i: 'schuif', t: 'Tik op <b>⏺ Opnemen</b> en kies de sensoren, of <b>Alle sensoren</b>' },
         { i: 'opname', t: 'Tik op <b>Start opname</b>' },
         { i: 'route', t: 'Rijd en laat het probleem gebeuren' },
         { i: 'stop', t: 'Stop de opname' }],
       tekst:
-        '<p><b>⏺ Opnemen</b> opent de recorder. Kies de sensoren, tik op <b>Start opname</b>, rijd en laat het probleem gebeuren. ' +
-        'Stop daarna de opname.</p>',
+        '<p><b>⏺ Opnemen</b> staat vanaf het niveau <b>Kenner</b> onder de meters bij Live. Kies de sensoren, tik op <b>Start opname</b>, rijd en laat het probleem gebeuren. ' +
+        'Stop daarna de opname.</p>' +
+        '<p>Weet je niet welke sensor je nodig hebt? Kies <b>Alle sensoren</b>: dan legt de app elke seconde alles vast, ook uren lang, en met <b>Analyse</b> lees je de opname terug.</p>',
       zie: ['live', 'rapporten'] },
 
     { id: 'delen', groep: 'gebruik', titel: 'Delen en meekijken',

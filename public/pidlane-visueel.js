@@ -1274,7 +1274,7 @@ function isOud(pid, nu){ return plOud(pid, nu); }
 const HOOFD = [
   { id:'monitor', naam:'Let op tijdens het rijden', kort:'Let op', icoon:'🔔', snel:true },
   { id:'caravan', naam:'Caravanrit',    kort:'Caravanrit',  icoon:'🚐', snel:false },
-  { id:'bulk',    naam:'Bulk-recorder', kort:'Recorder',    icoon:'⏺',  snel:true, vanaf:'kenner' },
+  { id:'bulk',    naam:'Alles opnemen', kort:'Opname',    icoon:'⏺',  snel:true, vanaf:'kenner' },
   { id:'rit',     naam:'Proefrit',      kort:'Proefrit',    icoon:'🎒', snel:false }
 ];
 // Twee tegelijk (15-10-2026, uit het gebruik): met de recorder aan kon de

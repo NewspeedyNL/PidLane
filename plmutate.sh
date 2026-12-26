@@ -2220,6 +2220,8 @@ MUTATIES=(
 "public/index.html@@pidview-btn vanaf-kenner\" id=\"tabGraph\"@@pidview-btn\" id=\"tabGraph\"@@bproef-navigatie.js@@een bestuurder krijgt de Grafiek toch te zien"
 "public/pidlane-wizard.js@@  if(o.vanaf && !vanafNiv(o.vanaf)) return false;@@@@test-wizardtakken.js@@inkoop, lease en occasion staan ook bij een bestuurder"
 "public/pidlane-wizard.js@@  if(een && !vanafNiv('kenner')){@@  if(false){@@bproef-onderzoek.js@@een bestuurder krijgt bij een klacht weer de hele lijst losse analyses"
+"public/pidlane-koopcheck.js@@  closePidRecorder(); openBulkRecorder();@@  closePidRecorder();@@bproef-vensters.js@@Alle sensoren in het venster Opnemen doet niets"
+"public/pidlane-wizard.js@@    v:'Trek je iets?',@@    v:'Wat wil je onderweg?',@@test-wizardtakken.js@@Rit starten vraagt weer naar functies in plaats van of je iets trekt"
 "public/pidlane-onderzoek.js@@        soms: opt.lampje === 'soms' || (opt.wanneer || []).indexOf('soms') >= 0 }@@        soms: false }@@bproef-onderzoek.js@@bij een storing die komt en gaat biedt de conclusie geen opname aan"
 "public/pidlane-wizard.js@@  if(o.als==='winter' && !winterNu()) return false;@@@@test-wizardtakken.js@@de winterkeuze staat er ook in juli"
 "public/pidlane-run.js@@    if (s && s.aan) return true;@@@@test-run.js@@een lopende waakronde verdwijnt bij een bestuurder uit het paneel en is niet meer uit te zetten"

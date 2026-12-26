@@ -223,7 +223,7 @@
     if (mod === 'onderhoud' || (!mod && job.voorb === 'onderhoud')) return 'onderhoud';
     if (mod === 'langerit' || (!mod && job.voorb === 'langerit')) return 'langerit';
     if ((mod === 'klimaat' || !mod) && job.voorb === 'winter') return 'winter';
-    if (mod === 'verbruik' || (!mod && job.doel === 'verbruik' && job.vraag === 'werkelijk')) return 'verbruik';
+    if (mod === 'verbruik' || (!mod && job.doel === 'verbruik')) return 'verbruik';
     return null;
   }
   var TITEL = { foutcode: 'Foutcode opzoeken', klacht: 'Wat kan het zijn?', papieren: 'Papierenrapport voor de koper', onderhoud: 'Onderhoud volgens leeftijd en km', langerit: 'Klaar voor een lange rit', winter: 'Je winterprofiel', verbruik: 'Wat verbruikt hij écht' };

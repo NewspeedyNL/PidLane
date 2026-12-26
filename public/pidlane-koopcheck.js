@@ -771,7 +771,9 @@ function openPidRecorder(){
   if(!ov){ ov=document.createElement('div'); ov.id='pidRecOv'; document.body.appendChild(ov); }
   PLCheck.ov(ov).classList.add('plc-boven');
   var C=PLCheck;
-  ov.innerHTML=C.pagina(C.kop({ ic:'opname', titel:'PID-recorder', sluit:'closePidRecorder()', tekst:'Kies de sensoren die je wilt opnemen, druk op opnemen, rijd en reproduceer je probleem. Daarna stop je de opname.' })+
+  ov.innerHTML=C.pagina(C.kop({ ic:'opname', titel:'Opnemen', sluit:'closePidRecorder()', tekst:'Neem op terwijl je rijdt en het probleem zich voordoet. Kies zelf de sensoren, of neem alles op.' })+
+    // Eén ingang voor beide recorders (26-12-2026): je kiest wat, niet welk gereedschap.
+    (typeof openBulkRecorder==='function' ? '<div class="plc-keus" id="pidRecSoort"><button type="button" class="plc-keus-knop aan" aria-pressed="true">Gekozen sensoren</button><button type="button" class="plc-keus-knop" aria-pressed="false" onclick="pidRecAlles()">Alle sensoren</button></div>' : '')+
     '<button type="button" class="fc-k hoofd" id="pidRecBtn" onclick="pidRecToggleRec()">Start opname</button>'+
     '<p id="pidRecStat" class="kl-noot" role="status"></p>'+
     '<div id="pidRecResult" style="display:none"></div>'+
@@ -783,6 +785,10 @@ function openPidRecorder(){
   ov.style.display='flex';
 }
 function closePidRecorder(){ if(_recActive){ if(!confirm('Opname loopt nog — stoppen en sluiten?')) return; pidRecStopRec(); } var o=document.getElementById('pidRecOv'); if(o) o.style.display='none'; }
+function pidRecAlles(){
+  if(_recActive){ showToast?.('Stop eerst deze opname'); return; }
+  closePidRecorder(); openBulkRecorder();
+}
 function _recPool(){
   var pool=(typeof supportedPIDs!=='undefined'&&supportedPIDs&&supportedPIDs.size)?[...supportedPIDs]:Object.keys(ALL_PID_DEFS||{});
   return pool.filter(function(p){ try{ return isReportableSensor(p); }catch(e){ return true; } });

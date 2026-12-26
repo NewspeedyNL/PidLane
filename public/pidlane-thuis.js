@@ -38,7 +38,7 @@
   };
   var SNEL = {
     storing: { t: 'Er is iets mis', ic: 'sleutel', d: 'Klacht, lampje of geluid', on: "PLNav.tegel('storing')" },
-    onderweg: { t: 'Rit starten', ic: 'route', d: 'Ritmonitor, zuinig, caravan', on: "PLNav.tegel('onderweg')", cfg: 'door_saving_active' },
+    onderweg: { t: 'Rit starten', ic: 'route', d: 'Gewoon, zuinig of met caravan', on: "PLNav.tegel('onderweg')", cfg: 'door_saving_active' },
     handel: { t: 'Kopen of verkopen', ic: 'label', d: 'Staat, historie en waarde', on: "PLNav.tegel('handel')", cfg: 'door_deal_active' },
     voorbereiding: { t: 'Voorbereiden', ic: 'sneeuw', d: 'Winter, lange rit, onderhoud', on: "PLNav.tegel('voorbereiding')", cfg: 'door_prep_active' },
     live: { t: 'Live data', ic: 'pols', d: 'Alle sensoren nu', on: "PLNav.tab('live')" },

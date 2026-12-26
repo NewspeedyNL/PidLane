@@ -75,7 +75,7 @@ var BOOM = {
     opt:[
       {t:'🔧 Er is iets mis',            d:'Een klacht, vreemd geluid, of ik vertrouw het niet', set:{doel:'storing'},       next:'storing_wat'},
       {t:'🚗 Kopen, verkopen of inruilen',d:'Ik wil weten wat hij waard is — en wat hij verbergt', set:{doel:'handel'},       next:'handel_rol'},
-      {t:'⛽ Verbruik en besparen',       d:'Wat kost hij echt, en hoe kan het zuiniger',          set:{doel:'verbruik'},     next:'verbruik_wat'},
+      {t:'⛽ Zuiniger rijden',             d:'Wat hij echt verbruikt en wat je rijstijl kost',      set:{doel:'verbruik', vraag:'rijstijl'}, next:'verbruik_nu'},
       {t:'🩺 Gewoon een controle',        d:'Geen klacht — ik wil weten hoe hij ervoor staat',     set:{doel:'conditie'},     next:'conditie_diep'},
       {t:'🧳 Ergens klaar voor maken',    d:'Winter, zomer, lange rit of een onderhoudsbeurt',     set:{doel:'voorbereiding'},next:'voorb_wat'}
     ]
@@ -157,31 +157,23 @@ var BOOM = {
        Twee keuzes zijn geen onderzoek maar een meting die meteen begint: de
        rit-monitor en de caravancoach. Die dragen `direct` in plaats van
        `next` — er valt voor hen geen plan samen te stellen, en een planscherm
-       met één regel erin is een extra tik die niets toevoegt. De andere twee
-       lopen door naar de verbruikstak, die bestond al. */
+       met één regel erin is een extra tik die niets toevoegt. De derde
+       loopt door naar de verbruikstak. */
   onderweg_wat: {
-    v:'Wat wil je onderweg?',
+    // Eén vraag sinds 26-12-2026. Tot dan stonden hier vier functies naast elkaar
+    // (rit-monitor, zuinig, caravan, werkelijk verbruik) en moest je weten wat
+    // ze deden. Of je iets trekt weet iedereen.
+    v:'Trek je iets?',
     sub:'De app rijdt met je mee.',
     opt:[
-      {t:'🛡️ Meekijken en waarschuwen',  d:'Waakt de hele rit en meldt wat opvalt', set:{doel:'rit'},                          direct:'monitor'},
-      {t:'⛽ Zuiniger rijden',            d:'Advies op je eigen rijstijl',          set:{doel:'verbruik', vraag:'rijstijl'},   next:'verbruik_nu'},
-      {t:'🚐 Met caravan of aanhanger',   d:'Live verbruik en tips bij trekken',    set:{doel:'rit'},                          direct:'trekken'},
-      {t:'📊 Wat verbruikt hij écht',     d:'Gemeten, niet de boordcomputer',       set:{doel:'verbruik', vraag:'werkelijk'},  next:'verbruik_nu'}
+      {t:'🚗 Nee, gewoon rijden',         d:'De app let op en waarschuwt als er iets is',            set:{doel:'rit'},                        direct:'monitor'},
+      {t:'🚐 Ja, een caravan of aanhanger', d:'Hellingen, temperaturen, schakeladvies en verbruik',  set:{doel:'rit'},                        direct:'trekken'},
+      {t:'⛽ Ik wil zuiniger rijden',     d:'Wat hij echt verbruikt en wat je rijstijl kost',        set:{doel:'verbruik', vraag:'rijstijl'}, next:'verbruik_nu'}
     ]
   },
 
-  /* ── Verbruik ── */
-  verbruik_wat: {
-    v:'Wat wil je weten?',
-    weten:'verbruik',
-    sub:'',
-    opt:[
-      {t:'Wat verbruikt hij écht',       d:'Gemeten, niet wat de boordcomputer zegt', set:{vraag:'werkelijk'},  next:'verbruik_nu'},
-      {t:'Hoe kan ik zuiniger rijden',   d:'Advies op mijn eigen rijstijl',           set:{vraag:'rijstijl'},   next:'verbruik_nu'},
-      {t:'Klopt het opgegeven verbruik',  d:'Fabrieksopgave naast de werkelijkheid',  set:{vraag:'opgave'},     next:'verbruik_nu'},
-      {t:'Wat kost mijn caravan of aanhanger', d:'Verbruik en belasting bij trekken', set:{vraag:'trekken'},    next:'verbruik_nu'}
-    ]
-  },
+  /* ── Verbruik ── één ingang; de analyse geeft het echte verbruik, de
+     vergelijking met de opgave en het rijadvies samen. */
   verbruik_nu: {
     v:'Kun je nu rijden?',
     sub:'Verbruik meten kan alleen onder echte belasting.',
@@ -225,7 +217,7 @@ var MODULES = {
   dtc:       {n:'Foutcodes en keuringsstatus', d:'Leest alle foutcodes, ook sluimerende, en of de zelftests klaar zijn voor de APK', t:'± 1 min', run:function(){ startChoice('dtc'); }},
   systeem:   {n:'Sensoren controleren',  d:'Kijkt per sensor of hij doet wat hij hoort te doen, stilstaand en rijdend', t:'zo lang je wilt', v:'de sensorcontrole',                run:function(){ startChoice('basiccheck'); }},
   conditie:  {n:'Brede controle van de hele auto', d:'Eerst stilstaand, dan rijdend; per systeem een oordeel, dieper waar iets afwijkt', t:'± 3 min', run:function(){ startChoice('check'); }},
-  verbruik:  {n:'Brandstofbesparing',    d:'Wat je echt verbruikt en wat je rijstijl kost', t:'± 1 min',                    run:function(){ startChoice('fuel'); }},
+  verbruik:  {n:'Zuiniger rijden',    d:'Wat je echt verbruikt en wat je rijstijl kost', t:'± 1 min',                    run:function(){ startChoice('fuel'); }},
   aimonteur: {n:'AI-analyse van je klacht', d:'Legt je klacht naast de meetwaarden, met oorzaken en advies', t:'± 1 min · gebruikt tegoed',
               run:function(j){ veilig(function(){ el('welcomeScreen').classList.add('hidden'); }); runQuickAI({klacht:j.klacht}); }},
   onderdeel: {n:'Verdachte onderdelen aanwijzen', d:'Foutcodes en meetwaarden samen, teruggebracht tot onderdelen', v:'het aanwijzen van verdachte onderdelen', run:function(){ openOnderdeelCheck(); }},
@@ -239,8 +231,8 @@ var MODULES = {
   trekken:   {n:'Caravan of aanhanger',  d:'Belasting en verbruik tijdens het trekken', t:'tijdens de rit',                run:function(){ openCaravan(); }},
   onderhoud: {n:'Welk onderhoud is nodig?', d:'Wat er nu moet gebeuren en wat kan wachten',                         run:function(){ openOnderhoud(); }},
   langerit:  {n:'Klaar voor een lange rit?', d:'Controle op wat onderweg kan opbreken',                         run:function(){ openLangeRit(); }},
-  monitor:   {n:'Meekijken tijdens je rit', d:'Waakt de hele rit, je hoeft niets te doen', t:'hele rit',        run:function(){ openMonitorView(); }},
-  recorder:  {n:'Zelf sensoren opnemen', d:'Jij kiest welke sensoren de app vastlegt', t:'zo lang je wilt',                               run:function(){ openPidRecorder(); }}
+  monitor:   {n:'Let op tijdens het rijden', d:'Kijkt de hele rit mee, je hoeft niets te doen', t:'hele rit',        run:function(){ openMonitorView(); }},
+  recorder:  {n:'Opnemen', d:'Gekozen sensoren of alles, zo lang je wilt', t:'zo lang je wilt',                               run:function(){ openPidRecorder(); }}
 };
 
 /* Modules die bewust GEEN meeteis hebben — de uitzonderingen, expliciet en op
@@ -376,7 +368,6 @@ function bouwPlan(j){
   }
   if(j.doel==='verbruik'){
     voeg('verbruik');
-    if(j.vraag==='trekken') voeg('trekken');
     voeg('conditie');
   }
   if(j.doel==='conditie'){

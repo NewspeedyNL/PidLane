@@ -3123,6 +3123,8 @@ body:not(.pl-garage) .alleen-garage { display:none !important; }
 /* Vanaf Kenner (26-12-2026, PLNav.niveau). Een weergave die al openstaat houdt
    zijn knop: anders kijkt iemand naar een scherm dat in de rij niet bestaat. */
 body:not(.pl-kenner) .vanaf-kenner:not(.active) { display:none !important; }
+/* Opgegaan in een andere functie; de kaart blijft staan voor wat er op zijn id leunt. */
+.choice-card.samengevoegd { display:none !important; }
 /* Kaarten die nu niet gelden (26-12-2026): Wintercheck buiten het seizoen, de EV-check op een auto zonder stekker of hybride. */
 body.pl-geen-winter #wc-seizoen, body.pl-geen-ev #wc-ev { display:none !important; }
 

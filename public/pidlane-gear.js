@@ -52,7 +52,7 @@
 //     server zet. bouwUitRitten() maakt daar een nieuw model van — handig na
 //     een verkeerd geleerde auto, zonder opnieuw te hoeven rijden. De
 //     correcties (ankers, achteruit) blijven staan.
-//   • Leren uit opnames van de bulk-recorder: histUitRegels() haalt uit
+//   • Leren uit je opnames: histUitRegels() haalt uit
 //     1 Hz-regels de stukken waarin de verhouding drie seconden stabiel blijft
 //     (bij 1 Hz is dat het enige dat telt: snelheid en toerental in één regel
 //     kunnen van verschillende momenten zijn, en in een stabiel stuk maakt
@@ -963,12 +963,12 @@ function tijdBlok(){
       <span class="plg-r plg-r2">${x.pct}%${x.hoogPct?` · ${x.hoogPct}% hoog`:''}</span></div>`).join('')+
     rs.advies.map(a=>`<p class="plg-uitleg">${a}</p>`).join('');
 }
-// ── Leren uit opnames van de bulk-recorder ──
+// ── Leren uit je opnames ──
 let _opnames=null, _opnameMelding='';
 async function plGearOpnames(){
   _opnames='laden'; _opnameMelding=''; tekenInstellingen();
   try{
-    if (!window.PLBulk || typeof PLBulk.lees!=='function') throw new Error('de bulk-recorder is er op dit toestel niet');
+    if (!window.PLBulk || typeof PLBulk.lees!=='function') throw new Error('opnemen kan niet op dit toestel');
     const blokken=await PLBulk.lees();
     const per={};
     (blokken||[]).forEach(b=>{
@@ -992,7 +992,7 @@ function plGearLeerOpname(id){
   tekenInstellingen();
 }
 function opnameBlok(){
-  let h=`<button type="button" class="plg-wis" onclick="plGearOpnames()">Leren uit opnames van de bulk-recorder</button>`;
+  let h=`<button type="button" class="plg-wis" onclick="plGearOpnames()">Leren uit je opnames</button>`;
   if (_opnames==='laden') h+=`<p class="plg-klein">Opnames lezen…</p>`;
   else if (Array.isArray(_opnames)){
     if (!_opnames.length) h+=`<p class="plg-klein">Geen opname met stabiel rijden gevonden.</p>`;

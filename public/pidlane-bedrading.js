@@ -300,7 +300,7 @@ var KRITIEK = [
   // Schermen die de zelftest in fase 2 opent en weer sluit. Geen aanhalings-
   // tekens in dit commentaar: de test leest deze lijst met een regex.
   'openClimateCheck','closeClimateCheck',
-  'openDeepDiag','closeDeepDiag','openPidRecorder','closePidRecorder',
+  'openDeepDiag','closeDeepDiag','openPidRecorder','openOnderdeelCheck','startChoice','closePidRecorder','pidRecAlles',
   'openReportsOverview','closeReportsOverview','openSituatie','closeSituatie',
   'closeExtraDash',
   'openAIReportSheet','closeAIReportSheet',

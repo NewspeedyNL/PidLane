@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 26-12-2026 — Rit starten en Opnemen
+ ═════════════════════════════════════════════════════
+   • Rit starten stelt één vraag: trek je iets? Gewoon rijden, met caravan of aanhanger, of zuiniger rijden
+   • Verbruik heeft één ingang, Zuiniger rijden
+   • De PID-recorder en de Bulk-recorder zitten samen in Opnemen: gekozen sensoren of alle sensoren
+
+ ═════════════════════════════════════════════════════
  26-12-2026 — Let op tijdens het rijden
  ═════════════════════════════════════════════════════
    • De Rit-monitor heet nu Let op tijdens het rijden en kijkt vanzelf mee, vanaf een minuut na het verbinden

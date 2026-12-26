@@ -283,12 +283,12 @@ function beoordeel(m) {
                chip:chip, pilWeg:pilWeg, pilTerug:pilTerug, pilTekst:pilTekst, pilTik:pilTik };
     })()`);
     toets('de bulk-recorder staat als snelkoppeling, ook zonder beheer (#478)',
-      meld.voor.some(k => /Bulk-recorder/.test(k)), 'admin ' + meld.admin + ': ' + meld.voor.join(', '));
+      meld.voor.some(k => /Alles opnemen/.test(k)), 'admin ' + meld.admin + ': ' + meld.voor.join(', '));
     toets('de snelkoppeling zet de rit-monitor echt aan (via PLRun)', meld.aan === true, JSON.stringify(meld));
     toets('daarna staat de rit-monitor in het vak', /Let op/.test(meld.tekst), meld.tekst);
     // Twee tegelijk (15-10-2026): de recorder kan er nog bij, een tweede monitor niet.
     toets('geen snelkoppeling meer naar caravanrit of rit-monitor, de bulk-recorder kan er nog bij',
-      !meld.knoppen.some(k => /Caravanrit|Let op/.test(k)) && meld.knoppen.some(k => /Bulk-recorder/.test(k)), meld.knoppen.join(', '));
+      !meld.knoppen.some(k => /Caravanrit|Let op/.test(k)) && meld.knoppen.some(k => /Alles opnemen/.test(k)), meld.knoppen.join(', '));
     toets('de waakronde kan er nog bij', meld.knoppen.some(k => /Waakronde/.test(k)), meld.knoppen.join(', '));
     toets('nog een keer tikken zet hem weer uit', meld.uit === true);
     toets('de rit-monitor staat als chip op de rail', meld.chip, JSON.stringify(meld));

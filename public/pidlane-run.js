@@ -115,7 +115,7 @@
   // een gewone rit aanzet, dan de twee die een meting starten.
   const ITEMS = [
     { id: 'monitor', icoon: 'radar', naam: 'Let op tijdens het rijden', uitleg: 'waarschuwt als er iets afwijkt',    lees: _monitor,  schakel: _schakelMonitor },
-    { id: 'bulk',    icoon: 'opname',  naam: 'Bulk-recorder', uitleg: 'neemt elke seconde alle sensoren op',        vanaf: 'kenner', lees: _bulk,     schakel: _schakelBulk },
+    { id: 'bulk',    icoon: 'opname',  naam: 'Alles opnemen', uitleg: 'neemt elke seconde alle sensoren op',        vanaf: 'kenner', lees: _bulk,     schakel: _schakelBulk },
     { id: 'waak',    icoon: 'kijker', naam: 'Waakronde',      uitleg: 'loopt stille sensoren langs op storingen',   vanaf: 'garage', lees: _waak,     schakel: _schakelWaak },
     { id: 'caravan', icoon: 'caravan', naam: 'Caravan-modus',  uitleg: 'meet trekgewicht en vermogen — hele rit',    lees: _caravan,  schakel: _schakelCaravan },
     { id: 'rit',     icoon: 'route', naam: 'Proefrit',       uitleg: 'fasenmeting van ongeveer tien minuten',      lees: _rit,      schakel: _schakelRit }
@@ -134,10 +134,10 @@
 
   function _schakelBulk() {
     const s = _bulk();
-    if (!s) return 'Bulk-recorder is niet beschikbaar';
+    if (!s) return 'Opnemen is niet beschikbaar';
     try {
       if (s.aan) PLBulk.stop(); else PLBulk.start();
-    } catch (e) { return 'Bulk-recorder: ' + (e.message || e); }
+    } catch (e) { return 'Opnemen: ' + (e.message || e); }
     return null;
   }
 

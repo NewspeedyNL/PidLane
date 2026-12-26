@@ -111,7 +111,9 @@ function toets(naam, waar, uitleg) {
       const beheer = { bulkrec: zicht('wc-bulkrec') };
       return { klant, beheer };
     })()`);
-    toets('een klant ziet de bulk-recorder ook (#478)', rol.klant.bulkrec, JSON.stringify(rol));
+    toets('beheer kan de kaart van de bulk-recorder voor een klant uitzetten, hij staat niet uit (#478)', rol.klant.bulkrec, JSON.stringify(rol));
+    toets('Opnemen → Alle sensoren opent dezelfde opname (26-12-2026)', await app.ev(`(function(){ openPidRecorder(); const k=[...document.querySelectorAll('#pidRecSoort button')].filter(b=>/Alle sensoren/.test(b.textContent))[0]; if(!k) return false; k.click();
+      const ov=document.getElementById('blkOverlay'), r=document.getElementById('pidRecOv'); const u=getComputedStyle(ov).display!=='none' && getComputedStyle(r).display==='none'; PLBulk.sluit(); return u; })()`));
     toets('en het recordervenster opent voor hem', rol.klant.venster, JSON.stringify(rol));
     toets('maar wel de waakronde', rol.klant.waak, JSON.stringify(rol));
     toets('beheer ziet hem ook', rol.beheer.bulkrec, JSON.stringify(rol));

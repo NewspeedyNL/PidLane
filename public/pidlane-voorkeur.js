@@ -363,7 +363,7 @@
         keuzeRij('start', 'Waar je landt na het verbinden') +
         janeeRij('autoVerbinden', 'Automatisch opnieuw verbinden', 'Met de laatst gebruikte adapter, zodra de app opent.') +
         janeeRij('foutcodesNaVerbinden', 'Foutcodes uitlezen na verbinden', 'Leest stil uit; codes komen als open punt bij je voertuig.') +
-        janeeRij('waakronde', 'Waakronde standaard aan') + janeeRij('ritmonitor', 'Let op tijdens het rijden', 'Kijkt standaard stil mee en komt in beeld als er iets is. Aan: altijd in beeld.') + janeeRij('bulk', 'Bulk-recorder standaard aan') +
+        janeeRij('waakronde', 'Waakronde standaard aan') + janeeRij('ritmonitor', 'Let op tijdens het rijden', 'Kijkt standaard stil mee en komt in beeld als er iets is. Aan: altijd in beeld.') + janeeRij('bulk', 'Alle sensoren opnemen bij elke rit') +
       '</div>' +
       '<div class="fc-blok"><div class="fc-bh">Adapter en snelverbinden</div>' +
         keuzeRij('adapterType', 'Mijn adapter') +

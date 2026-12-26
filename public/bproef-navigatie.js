@@ -185,7 +185,7 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
     toets('"Er is iets mis" vraagt meteen wat je merkt', /Wat merk je/.test(vraag), vraag);
     await app.ev(`PLWizard.sluit(); document.querySelector('#plThuisTegels [data-snel="onderweg"]').click(); 'ok'`);
     const rit = await app.ev(`(document.querySelector('#wizardNieuwOv .wz-vraag')||{}).textContent||''`);
-    toets('"Rit starten" vraagt wat je onderweg wilt', /onderweg/.test(rit), rit);
+    toets('"Rit starten" vraagt of je iets trekt', /Trek je iets/.test(rit), rit);
     await app.ev(`PLWizard.sluit(); 'ok'`);
 
     console.log('\n6. Garagemodus: Alle functies');

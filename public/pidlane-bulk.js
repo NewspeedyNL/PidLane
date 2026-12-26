@@ -338,7 +338,7 @@ async function flush() {
     _blkS.nBlokken++;
     try { _blkS.bytes += JSON.stringify(blok).length; } catch(e){ /* stil: waarde kan niet-serialiseerbaar zijn */ }
     if (_blkS.bytes > WAARSCHUW_MB * 1048576) {
-      toast('Bulk-recorder: al ' + mb(_blkS.bytes) + ' MB opgeslagen — exporteer tussendoor');
+      toast('Opname van alle sensoren: al ' + mb(_blkS.bytes) + ' MB opgeslagen — exporteer tussendoor');
       _blkS.bytes = 0;   // niet blijven zeuren
     }
     metaBewaar();
@@ -389,7 +389,7 @@ function _blkChipMaak() {
     'padding:7px 13px;font-family:var(--f);font-size:13px;font-weight:800;' +
     'box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;user-select:none;' +
     '-webkit-tap-highlight-color:transparent';
-  c.title = 'Bulk-recorder openen';
+  c.title = 'Opname openen';
   c.onclick = function () { openDash(); };
   var lane = _blkEl('fabLane');
   if (lane) lane.appendChild(c); else document.body.appendChild(c);
@@ -576,7 +576,7 @@ function bouwDash() {
   o.id = 'blkOverlay';
   PLCheck.ov(o).classList.add('plc-boven');
   o.style.display = 'none';
-  o.innerHTML = PLCheck.pagina(PLCheck.kop({ ic: 'opname', titel: 'Bulk-recorder',
+  o.innerHTML = PLCheck.pagina(PLCheck.kop({ ic: 'opname', titel: 'Alle sensoren opnemen',
       tekst: 'Passieve logger op 1 Hz. Raakt de OBD-bus niet aan — caravan-tracker en de rest van PidLane blijven gewoon werken.' }) +
       '<button type="button" id="blkStart" class="fc-k hoofd"></button>' +
       '<div class="fc-blok"><div id="blkStat"></div></div>' +
@@ -600,9 +600,9 @@ function bouwDash() {
   _blkEl('blkExp').onclick   = function () { exporteer(); };
   _blkEl('blkAna').onclick   = function () {
     try {
-      if (typeof window.openBulkAnalyse !== 'function') { toast('Bulk-analyse niet geladen'); return; }
+      if (typeof window.openBulkAnalyse !== 'function') { toast('De analyse van de opname is niet geladen'); return; }
       sluitDash(); window.openBulkAnalyse();
-    } catch (e) { console.warn('bulk-analyse openen mislukt:', e); toast('Bulk-analyse openen mislukt'); }
+    } catch (e) { console.warn('bulk-analyse openen mislukt:', e); toast('Analyse van de opname openen mislukt'); }
   };
   _blkEl('blkWis').onclick   = function () { wisAlles(); };
   return o;
@@ -656,7 +656,7 @@ function herstelPoging() {
     var m = metaLees();
     if (!m || !m.actief) return;
     var mins = Math.round((_blkNu() - (m.gestart || _blkNu())) / 60000);
-    toast('Bulk-recorder liep nog (' + mins + ' min) — hervat');
+    toast('De opname liep nog (' + mins + ' min) — hervat');
     logg('sessie hervat na herstart', 'warn');
     start(true);
   } catch(e){ console.warn('start mislukt:', e); }

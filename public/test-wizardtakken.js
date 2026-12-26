@@ -68,7 +68,8 @@ console.log('\n4. De tak onderweg');
 const ow = BOOM.onderweg_wat.opt;
 const direct = ow.filter(function (o) { return o.direct; }).map(function (o) { return o.direct; });
 eis('rit-monitor en caravancoach starten meteen', direct.indexOf('monitor') > -1 && direct.indexOf('trekken') > -1, direct.join(','));
-eis('de verbruiksvragen lopen door naar verbruik_nu', ow.filter(function (o) { return o.next === 'verbruik_nu'; }).length === 2);
+eis('de verbruiksvragen lopen door naar verbruik_nu', ow.filter(function (o) { return o.next === 'verbruik_nu'; }).length === 1 && !BOOM.verbruik_wat);
+eis('de eerste vraag is of je iets trekt, met drie antwoorden', /trek/i.test(BOOM.onderweg_wat.v) && ow.length === 3);
 
 console.log('\n5. Voorbereiden gaat niet meer over trekken');
 eis('caravan staat onder Rit starten en niet ook onder Voorbereiden',
@@ -130,7 +131,7 @@ console.log('\n7b. Welke keuzes je ziet hangt af van niveau en seizoen (26-12-20
 }
 
 console.log('\n8. Elke tak begint met wat we al weten');
-['storing_wat', 'conditie_diep', 'verbruik_wat', 'voorb_wat'].forEach(function (k) {
+['storing_wat', 'conditie_diep', 'voorb_wat'].forEach(function (k) {
   eis(k + ' toont de kaart', !!BOOM[k].weten);
 });
 eis('onderweg niet: tijdens het rijden geen extra scherm', !BOOM.onderweg_wat.weten && !BOOM.verbruik_nu.weten);
