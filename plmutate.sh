@@ -1289,6 +1289,13 @@ MUTATIES=(
 "public/pidlane-hyperlane.js@@querySelector('.vpf-hyper, .vhl-schil, .vhl-basis');@@querySelector('.vpf-hyper, .vhl-schil');@@bproef-hyperlane.js@@de basismeter blijft zonder achtergrond en kleur"
 "public/pidlane-visthema.js@@vis.classList.contains('vhl-basis') ? STANDAARD : themaVoor(lees())@@themaVoor(lees())@@bproef-visthema.js@@de basismeter krijgt weer een thema tot de volgende herbouw (de race van 28-10-2026)"
 "public/pidlane-visthema.js@@  if(_st.strook && !vis.querySelector('.vt-strook')) vis.insertAdjacentHTML('beforeend', strookHtml(lees()));\n@@@@bproef-visthema.js@@een herbouw van Slim visueel gooit de open themastrook weg: wat je wilde kiezen is ineens verdwenen (#657)"
+"public/pidlane-wow.js@@    if (document.hidden) return true;\n    return !!window.matchMedia@@    return false && !!window.matchMedia@@test-wow.js@@wie minder beweging vraagt krijgt toch de volle show"
+"public/pidlane-wow.js@@    if (!_wek || !inBeeld(@@    if (!_wek || false && !inBeeld(@@test-wow.js@@het moment na het verbinden speelt onzichtbaar achter de check"
+"public/pidlane-wow.js@@      if (e.textContent !== laatst) return;@@@@test-wow.js@@de oplopende teller schrijft over een verse meting heen"
+"public/pidlane-wow.js@@    if (snelheid > 0) return false;\n@@@@test-wow.js@@verbinden tijdens het rijden toont anderhalve tel een verzonnen toerental"
+"public/pidlane-foutcodes.js@@window.PLWow) PLWow.uitslag(@@window.PLWow) void (@@bproef-wow.js@@de ring van de check springt meteen op groen"
+"public/pidlane-rit.js@@    document.getElementById('welcomeScreen')?.classList.add('hidden');\n    const aiContent@@    const aiContent@@bproef-wow.js@@het ritrapport staat klaar achter Home en je ziet het niet"
+"public/pidlane-rit.js@@some(function(x){ return !x.ok; }) ? 'let' : 'ok'@@some(function(x){ return !x.ok; }) ? 'ok' : 'ok'@@test-ritring.js@@een fase met een afwijking telt in de ring mee als in orde"
 "public/pidlane.css@@.vis:is(:has(.vpf-hyper, .vhl-schil), .vhl-basis) .vt-thema, .vis:is(:has(.vpf-hyper, .vhl-schil), .vhl-basis) .vt-strook { display:none !important; }@@@@bproef-hyperlane.js@@het palet staat weer op de basismeter"
 "public/pidlane-hyperlane.js@@  if(!s.wortel.isConnected || !s.wortel.getClientRects().length){ stop(); return; }@@@@bproef-hyperlane.js@@de tekenlus draait door in een weggegooid of verborgen vak en kost accu"
 # Rustig in het midden (30-10-2026): de wachttijd, de directe uitzondering, vol gas en de versnelling die blijft staan.

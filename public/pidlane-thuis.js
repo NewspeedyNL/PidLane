@@ -256,7 +256,7 @@
   var PIL = { geen: 'Geen adapter', demo: 'Simulatie', verbonden: 'Live', gecheckt: 'Live · gecheckt' };
   var NU_ICOON = { rood: 'lampje', oranje: 'lampje', live: 'koelwater', info: 'info', herinner: 'info' };
 
-  var _nuI = 0, _sleutel = '', _nuLijst = [];
+  var _nuI = 0, _sleutel = '', _nuLijst = [], _was = '';
   function bouw() {
     var doel = el('plThuis');
     if (!doel || doel.dataset.gebouwd) return !!doel;
@@ -295,6 +295,13 @@
       : [['Live', "PLNav.tab('live')"], ['Lampje brandt?', 'PLLampjes.open()'], ['Laat meekijken', "PLNav.expert('deel')"]];
   }
 
+  /* Vlak na het verbinden: wacht tot de kaart te zien is (PLWow). */
+  function wow(t) {
+    try { if (window.PLWow) PLWow.thuis(el('plThuisHeld'), _was, t); }
+    catch (e) { console.warn('PLThuis: moment niet gespeeld', e); }
+    _was = t;
+  }
+
   function teken() {
     if (!bouw()) return;
     var c = context(), t = toestand(c), hk = hoofdknop(t), ch = chips(c), ind = huidig();
@@ -304,7 +311,7 @@
     var nu = kandidaten(c);
     var snel = ind.snel.filter(function (id) { return (!SNEL[id].klant || isKlant()) && cfgAan(SNEL[id]); });
     var sleutel = JSON.stringify([t, hk, ch, c.naam, c.sub, c.foto, nu.map(function (x) { return x.id + x.titel; }), ind, snel, isKlant(), _nuI]);
-    if (sleutel === _sleutel) return;
+    if (sleutel === _sleutel) { wow(t); return; }
     _sleutel = sleutel;
     el('plThuisHeld').dataset.t = t;
     var pil = el('plThuisPil'); pil.textContent = PIL[t]; pil.dataset.t = t;
@@ -351,6 +358,7 @@
       var d = SNEL[id];
       return '<button type="button" class="g-tegel th-tegel" data-snel="' + id + '" onclick="' + d.on + '">' + ic(d.ic) + '<b>' + esc(d.t) + '</b><small>' + esc(d.d) + '</small></button>';
     }).join('');
+    wow(t);
   }
 
   // ── Handelingen ──────────────────────────────────────────────────

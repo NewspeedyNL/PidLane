@@ -61,7 +61,7 @@ function toets(naam, waar, uitleg) {
       connected = true; demoMode = false;
       pidVals['0142'] = 14.1; pidVals['0105'] = 42;
       const echt = PLOpstart.checkVandaag; PLOpstart.checkVandaag = () => false;
-      PLThuis.teken(); await new Promise(r => setTimeout(r, 50));
+      PLThuis.teken(); await new Promise(r => setTimeout(r, 1200));   // de tellers lopen eerst op (PLWow)
       const r1 = { check: !document.getElementById('plCheckBtn').hidden, verbind: !document.getElementById('plVerbindBtn').hidden,
         chips: [...document.querySelectorAll('#plThuisChips .th-chip')].map(x => x.dataset.k + '=' + x.querySelector('b').textContent).join(' '),
         nu: (document.querySelector('#plThuisNuKaart .th-nu') || {}).textContent || '', pil: document.getElementById('plThuisPil').dataset.t };

@@ -1351,7 +1351,7 @@ function chip(id, icoon, naam, r, nu){
    test-visueel.js het kan toetsen zonder DOM. */
 function meldingen(run, bev, admin, nu, vanaf){
   // `vanaf(niveau)` = PLNav.vanaf; wat loopt staat er altijd, alleen de startknoppen volgen het niveau.
-  const mag=function(n){ return !n || typeof vanaf!=='function' || vanaf(n); };
+  const mag=function(n){ return !n || !vanaf || vanaf(n); };
   const uit={ lopend:[], regels:[], snel:[] };
   if(!run) return uit;
   const hoofd=HOOFD.filter(function(h){ return run[h.id] && run[h.id].aan && !run[h.id].stil; });   // stil = Let op loopt vanzelf mee
@@ -1680,6 +1680,11 @@ function themaBij(g){
   try{ if(window.PLVisThema) PLVisThema.pas(g.querySelector('.vis')); }
   catch(e){ console.warn('PLVisueel: thema zetten mislukt', e); }
 }
+// Eén keer per verbinding zwaait de meter uit (PLWow, 26-12-2026); rijd je al, dan niet.
+function wowBij(g){
+  try{ if(window.PLWow) PLWow.meter(g.querySelector('.vis'), typeof pidVals!=='undefined' ? Number(pidVals['010D'])||0 : 0); }
+  catch(e){ console.warn('PLVisueel: moment niet gespeeld', e); }
+}
 function bouw(g, reden){
   const r=herbouwReden(reden);
   try{ zorgPids(); }catch(e){ console.warn('PLVisueel: sensoren aanzetten mislukt', e); }
@@ -1710,7 +1715,7 @@ function bouw(g, reden){
       const t=e.target && e.target.closest ? e.target.closest('[id^="vpf-p-"]') : null;
       if(t) kiesPlek(t.id.slice(6));
     });
-    themaBij(g);
+    themaBij(g); wowBij(g);
     try{ if(window.PLHyperlane) PLHyperlane.wek(g); }catch(e){ console.warn('PLVisueel: Hyperlane starten mislukt', e); }
     return;
   }
@@ -1756,7 +1761,7 @@ function bouw(g, reden){
   _staat.gebruik.forEach(function(p){ if(typeof pidVals!=='undefined' && pidVals[p]!==undefined) bij(p, pidVals[p]); });
   ritBij();
   meldBij(); lampjesBij(); trekBij(); ritMonBij(); volPas(); gearBij(); bandenBij(); schakelBij(); schakelMenu();
-  themaBij(g);   // de basismeter krijgt daar geen thema: de schil kleurt hem (PLVisThema.pas)
+  wowBij(g); themaBij(g);   // de basismeter krijgt daar geen thema: de schil kleurt hem (PLVisThema.pas)
   try{ if(window.PLHyperlane) PLHyperlane.wek(g); }catch(e){ console.warn('PLVisueel: Hyperlane-schil starten mislukt', e); }
   // De banden gaan niet de pollus in (#396): één keer per verbinding vragen.
   try{ if(window.PLBanden && PLBanden.eenmaal) PLBanden.eenmaal(); }catch(e){ console.warn('PLVisueel: banden niet gevraagd', e); }

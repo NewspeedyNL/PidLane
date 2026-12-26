@@ -801,6 +801,7 @@ function openAIReportSheet(){
   }
   ov.scrollTop=0;
   ov.style.display='flex';
+  try{ if(window.PLWow) PLWow.uitslag(ov.querySelector('.fc-oordeel .fc-ring')); }catch(e){ console.warn('AI-rapport: moment niet gespeeld', e); }
 }
 function closeAIReportSheet(){ const o=document.getElementById('aiReportSheet'); if(o) o.style.display='none'; }
 function _aiReplyBox(){

@@ -10,6 +10,15 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 26-12-2026 — Vier momenten die opvallen
+ ═════════════════════════════════════════════════════
+   • Verbonden: de auto op Home komt tot leven, met licht over de weg en tellers die oplopen
+   • Uitslag: de ring van de Check en van een AI-rapport loopt vol
+   • Meter: de naald zwaait één keer uit na het verbinden, niet als je al rijdt
+   • Ritrapport: opent met een ring per fase; het rapport stond tot nu toe achter Home
+   • Minder beweging ingesteld? Dan staat alles meteen stil
+
+ ═════════════════════════════════════════════════════
  26-12-2026 — Rit starten en Opnemen
  ═════════════════════════════════════════════════════
    • Rit starten stelt één vraag: trek je iets? Gewoon rijden, met caravan of aanhanger, of zuiniger rijden

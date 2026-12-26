@@ -653,6 +653,8 @@
     } finally {
       _st.bezig = false; _st.stap = '';
       teken();
+      try { if (_st.scan && !_st.fout && window.PLWow) PLWow.uitslag(document.querySelector('#plFcBody .fc-ring')); }
+      catch (e) { console.warn('PLFoutcodes: moment niet gespeeld', e); }
     }
   }
 
