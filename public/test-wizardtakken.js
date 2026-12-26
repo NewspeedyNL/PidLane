@@ -116,6 +116,17 @@ console.log('\n7. Kopen en verkopen: eerst wat we weten, dan invullen, dan meten
   eis('geen "Vraagprijz" meer', wz.indexOf('Vraagprijz') < 0);
 }
 
+console.log('\n7b. Welke keuzes je ziet hangt af van niveau en seizoen (26-12-2026)');
+{
+  const NIV = ['bestuurder', 'kenner', 'garage'], wasNav = ctx.window.PLNav, wasWin = ctx.window.PLWinter;
+  const rollen = (n) => { ctx.window.PLNav = ctx.PLNav = { vanaf: (min) => NIV.indexOf(n) >= NIV.indexOf(min) }; return BOOM.handel_rol.opt.filter(W._kern.optieAan).map((o) => o.set.rol).join(','); };
+  eis('een bestuurder kiest tussen kopen en verkopen', rollen('bestuurder') === 'koop,verkoop', rollen('bestuurder'));
+  eis('de garage ziet ook inkoop, lease en occasion', rollen('garage') === 'koop,verkoop,inkoop,lease,occasion', rollen('garage'));
+  const winter = (soort) => { ctx.window.PLWinter = ctx.PLWinter = { _kern: { seizoen: () => ({ soort }) } }; return BOOM.voorb_wat.opt.filter(W._kern.optieAan).length; };
+  eis('de winterkeuze staat er alleen in het winterseizoen', winter('winter') === 3 && winter('zomer') === 2);
+  ctx.window.PLNav = ctx.PLNav = wasNav; ctx.window.PLWinter = ctx.PLWinter = wasWin;
+}
+
 console.log('\n8. Elke tak begint met wat we al weten');
 ['storing_wat', 'conditie_diep', 'verbruik_wat', 'voorb_wat'].forEach(function (k) {
   eis(k + ' toont de kaart', !!BOOM[k].weten);

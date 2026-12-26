@@ -86,13 +86,13 @@
   function normaliseer(o) {
     o = o || {};
     var naam = tekst(o.naam, 40);
-    if (!naam) return { fout: 'geef de RR een naam' };
+    if (!naam) return { fout: 'geef de meting een naam' };
     var sens = (Array.isArray(o.sensoren) ? o.sensoren : []).filter(function (s) { return s && PID_RE.test(String(s.pid || '')); });
     var gezien = {};
     sens = sens.filter(function (s) { if (gezien[s.pid]) return false; gezien[s.pid] = 1; return true; })
       .map(function (s) { var e = tekst(s.eenheid, 12); return e ? { pid: String(s.pid), eenheid: e } : { pid: String(s.pid) }; });
     if (!sens.length) return { fout: 'kies minstens één sensor' };
-    if (sens.length > CFG.maxSensoren) return { fout: 'hoogstens ' + CFG.maxSensoren + ' sensoren per RR' };
+    if (sens.length > CFG.maxSensoren) return { fout: 'hoogstens ' + CFG.maxSensoren + ' sensoren per meting' };
     var tempo = Number(o.tempo);
     if (CFG.tempo.indexOf(tempo) < 0) return { fout: 'hoe vaak: elke ' + CFG.tempo.join(', ') + ' seconden' };
     var v = o.venster || {};
@@ -212,7 +212,7 @@
     var n = function (x) { if (x === null || x === undefined) return ''; var s = String(rond(x)); return int ? s : s.replace('.', ','); };
     var q = function (s) { s = String(s == null ? '' : s); return /[;,"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     var k = kolommen(rr, defs), uit = [];
-    uit.push('# RR: ' + rr.naam);
+    uit.push('# Eigen meting: ' + rr.naam);
     if (rr.doel) uit.push('# doel: ' + rr.doel);
     uit.push('# elke ' + rr.tempo + ' s · ' + vensterTekst(rr));
     if (rr.opbouw !== 'samenvatting') {
@@ -239,7 +239,7 @@
   /* Het rapport voor Rapporten: leesbare tekst met de samenvatting, en de
      tijdreeks erachter (afgekapt op wat een rapport mag dragen). */
   function rapportTekst(rr, st, defs, nu) {
-    var r = ['RR — ' + rr.naam, ''];
+    var r = ['Eigen meting — ' + rr.naam, ''];
     if (rr.doel) r.push('Doel: ' + rr.doel);
     r.push('Gemeten: ' + stempel(st.start) + ' tot ' + stempel(nu || st.laatst || st.start) + ' · ' + st.n + ' metingen in ' + st.vensters + ' venster' + (st.vensters === 1 ? '' : 's'));
     r.push('Elke ' + rr.tempo + ' s · ' + vensterTekst(rr), '', 'Samenvatting:');
@@ -265,7 +265,7 @@
     (rr.sensoren || []).forEach(function (s) { gekozen[s.pid] = s; });
     var opt = function (w, lijstje, lab) { return lijstje.map(function (x, i) { return '<option value="' + esc(x) + '"' + (String(x) === String(w) ? ' selected' : '') + '>' + esc(lab ? lab[i] : x) + '</option>'; }).join(''); };
     var pidOpt = function (w) { return '<option value="">—</option>' + (lijst || []).map(function (d) { return '<option value="' + esc(d.pid) + '"' + (d.pid === w ? ' selected' : '') + '>' + esc(d.name || d.pid) + (d.unit ? ' (' + esc(d.unit) + ')' : '') + '</option>'; }).join(''); };
-    var h = '<div class="gr-blok"><div class="gr-bh">' + gi('punt') + (rr.id ? 'RR bewerken' : 'Nieuwe RR') + '</div>' +
+    var h = '<div class="gr-blok"><div class="gr-bh">' + gi('punt') + (rr.id ? 'Eigen meting bewerken' : 'Nieuwe eigen meting') + '</div>' +
       '<div class="gr-klein">Een eigen meetopdracht: alleen de sensoren die jij wilt, in jouw eenheid, op jouw momenten.</div>' +
       (rr.id ? '<input type="hidden" id="rr_id" value="' + esc(rr.id) + '">' : '') +
       '<label class="gr-veld">Naam<input id="rr_naam" maxlength="40" value="' + esc(rr.naam || '') + '" placeholder="bv. Trekhaakproef A2"></label>' +
@@ -339,7 +339,7 @@
     if (_lopend[rr.id]) return false;
     var r = basisVan(rr);
     var pids = r.sensoren.map(function (s) { return s.pid; }).concat((r.venster.voorwaarden || []).map(function (w) { return w.pid; }));
-    try { if (window.PLVoorkeur && PLVoorkeur.selectieToepassen) PLVoorkeur.selectieToepassen(pids, 'RR ' + r.naam + (vnaam ? ' (' + vnaam + ')' : ''), { erbij: true }); }
+    try { if (window.PLVoorkeur && PLVoorkeur.selectieToepassen) PLVoorkeur.selectieToepassen(pids, 'Eigen meting ' + r.naam + (vnaam ? ' (' + vnaam + ')' : ''), { erbij: true }); }
     catch (e) { console.warn('PLRR: sensoren niet aangezet — de RR meet wat er al aanstaat', e); }
     _lopend[rr.id] = { rr: r, st: nieuw(Date.now()), bijKlaar: bijKlaar || null };
     if (!_timer) _timer = setInterval(lusTik, 1000);

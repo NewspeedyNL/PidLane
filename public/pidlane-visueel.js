@@ -1274,7 +1274,7 @@ function isOud(pid, nu){ return plOud(pid, nu); }
 const HOOFD = [
   { id:'monitor', naam:'Rit-monitor',   kort:'Rit-monitor', icoon:'🔔', snel:true },
   { id:'caravan', naam:'Caravanrit',    kort:'Caravanrit',  icoon:'🚐', snel:false },
-  { id:'bulk',    naam:'Bulk-recorder', kort:'Recorder',    icoon:'⏺',  snel:true },
+  { id:'bulk',    naam:'Bulk-recorder', kort:'Recorder',    icoon:'⏺',  snel:true, vanaf:'kenner' },
   { id:'rit',     naam:'Proefrit',      kort:'Proefrit',    icoon:'🎒', snel:false }
 ];
 // Twee tegelijk (15-10-2026, uit het gebruik): met de recorder aan kon de
@@ -1349,7 +1349,9 @@ function chip(id, icoon, naam, r, nu){
 }
 /* Wat er in het vak hoort, als gegevens. Los van de HTML zodat
    test-visueel.js het kan toetsen zonder DOM. */
-function meldingen(run, bev, admin, nu){
+function meldingen(run, bev, admin, nu, vanaf){
+  // `vanaf(niveau)` = PLNav.vanaf; wat loopt staat er altijd, alleen de startknoppen volgen het niveau.
+  const mag=function(n){ return !n || typeof vanaf!=='function' || vanaf(n); };
   const uit={ lopend:[], regels:[], snel:[] };
   if(!run) return uit;
   const hoofd=HOOFD.filter(function(h){ return run[h.id] && run[h.id].aan; });
@@ -1362,11 +1364,11 @@ function meldingen(run, bev, admin, nu){
     uit.lopend.push({ id:'bev', icoon:'🔗', naam:'Bevindingen', kort:n+' open', let:n, ernstig:ernstig, opname:false });
   }
   if(hoofd.length<HOOFD_MAX) HOOFD.forEach(function(h){
-    if(!h.snel || !run[h.id] || run[h.id].aan || (h.admin && !admin)) return;
+    if(!h.snel || !run[h.id] || run[h.id].aan || (h.admin && !admin) || !mag(h.vanaf)) return;
     if(MONITOREN.indexOf(h.id)>-1 && hoofd.some(function(x){ return MONITOREN.indexOf(x.id)>-1; })) return;
     uit.snel.push({ id:h.id, icoon:h.icoon, naam:h.naam });
   });
-  if(run.waak && !run.waak.aan) uit.snel.push({ id:'waak', icoon:'👁', naam:'Waakronde' });
+  if(run.waak && !run.waak.aan && mag('garage')) uit.snel.push({ id:'waak', icoon:'👁', naam:'Waakronde' });
   return uit;
 }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
@@ -1442,7 +1444,7 @@ function meldBij(){
   const el=document.getElementById('visMeld'); if(!el) return;
   const bev=leesBevindingen();
   try{ popBij(bev); }catch(e){ console.warn('PLVisueel: pop-up bevinding mislukt', e); }
-  const m=meldingen(leesRun(), bev, leesAdmin(), Date.now());
+  const m=meldingen(leesRun(), bev, leesAdmin(), Date.now(), window.PLNav && PLNav.vanaf);
   const sleutel=JSON.stringify([m.lopend.map(function(c){ return [c.id,c.let>0,c.ernstig,c.opname]; }), m.regels, m.snel]);
   if(sleutel!==_staat.meldSleutel){ el.innerHTML=meldHtml(m); _staat.meldSleutel=sleutel; return; }
   const kort=el.querySelectorAll('.vis-chip [data-kort]');

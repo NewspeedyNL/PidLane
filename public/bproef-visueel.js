@@ -102,6 +102,9 @@ function beoordeel(m) {
     await new Promise(r => setTimeout(r, 1500));
     await app.ev(`(function(){ ${JSON.stringify(PIDS)}.forEach(function(p){ activePIDs.add(p); }); setPidView('visueel'); return true; })()`);
     await new Promise(r => setTimeout(r, 2500));
+    // Bulk-recorder en waakronde zijn vakgereedschap sinds 26-12-2026; de niveaus zelf toetst test-visueel.js.
+    await app.ev(`PLNav.zetGarage(true); PLNav.ververs(); PLVisueel.tik(); 'ok'`);
+    await new Promise(r => setTimeout(r, 1200));
     const staat = await app.ev(`(function(){ const s=PLVisueel.staat(); return { modus: pidViewMode,
       meter: !!document.querySelector('#gGrid .vis-meter'), aan: s.aan,
       plekken: s.ind && s.ind.plekken,

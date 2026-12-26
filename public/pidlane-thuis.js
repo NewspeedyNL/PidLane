@@ -51,7 +51,7 @@
   var SNEL_MAX = 6;
   var BASIS = {
     bestuurder: { naam: 'Bestuurder', uitleg: 'Alleen wat je nodig hebt: wat is er, mag ik doorrijden, wat nu.', blokken: ['nu', 'snel', '-alle'], snel: ['storing', 'onderweg', 'handel', 'voorbereiding'] },
-    kenner: { naam: 'Kenner', uitleg: 'Ook zelf sensoren kiezen, grafieken, opnemen en losse analyses.', blokken: ['nu', 'snel', '-alle'], snel: ['storing', 'onderweg', 'live', 'rapporten'] },
+    kenner: { naam: 'Kenner', uitleg: 'Ook grafieken, opnemen, eigen sensoren en losse analyses.', blokken: ['nu', 'snel', '-alle'], snel: ['storing', 'onderweg', 'live', 'rapporten'] },
     garage: { naam: 'Garage', uitleg: 'Alles, met het vakgereedschap. Zet de garagemodus aan.', blokken: ['snel', 'alle', 'nu'], snel: ['storing', 'handel', 'live', 'voertuigen'] }
   };
   // Eén sleutel in het account: b:<blok> (aan), -b:<blok> (uit), s:<doel>, p:<basis>.
@@ -290,8 +290,9 @@
   function miniKnoppen(t) {
     if (t === 'geen') return [['Kenteken-check', 'PLZonder.kenteken()'], ['Foutcode opzoeken', 'PLZonder.foutcode()'], ['Probeer demo', 'PLZonder.simuleer()']];
     if (t === 'demo') return [['Live', "PLNav.tab('live')"], ['Rapporten', "PLNav.tab('rapporten')"], ['Stop simulatie', 'PLZonder.stopDemo()']];
-    return t === 'gecheckt' ? [['Check opnieuw', 'PLNav.check()'], ['Rapporten', "PLNav.tab('rapporten')"], ['Laat meekijken', "PLNav.expert('deel')"]]
-      : [['Live', "PLNav.tab('live')"], ['Rapporten', "PLNav.tab('rapporten')"], ['Laat meekijken', "PLNav.expert('deel')"]];
+    // Rapporten staat in de onderbalk; een lampje gaat juist aan als je verbonden rijdt (26-12-2026).
+    return t === 'gecheckt' ? [['Check opnieuw', 'PLNav.check()'], ['Lampje brandt?', 'PLLampjes.open()'], ['Laat meekijken', "PLNav.expert('deel')"]]
+      : [['Live', "PLNav.tab('live')"], ['Lampje brandt?', 'PLLampjes.open()'], ['Laat meekijken', "PLNav.expert('deel')"]];
   }
 
   function teken() {

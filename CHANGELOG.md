@@ -10,6 +10,14 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 26-12-2026 — Wat je ziet past bij je niveau
+ ═════════════════════════════════════════════════════
+   • Bestuurder: Live toont Slim en Visueel; kopen of verkopen in plaats van vijf rollen; Logboek, Ik ben de expert, Rapport aanvragen en Eigen metingen horen bij de garagemodus
+   • Kenner: ook Overzicht, Grafiek, Opnemen, de bulk-recorder en het tabblad Sensoren
+   • Wat loopt blijft op elk niveau zichtbaar. RR heet nu Eigen meting, de Wintercheck staat er alleen in de winter, de EV-check niet bij een auto zonder stekker of hybride
+   • Verbonden staat Lampje brandt? op Home
+
+ ═════════════════════════════════════════════════════
  26-12-2026 — Favorieten weg
  ═════════════════════════════════════════════════════
    • De sterren op de kaarten, de knop en het venster Favorieten zijn weg: Snel naar op Home doet hetzelfde en past zich ook aan

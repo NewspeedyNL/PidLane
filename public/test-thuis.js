@@ -40,6 +40,7 @@ eis('tik op de auto zonder voertuig, verbonden → Live', K.autoDoel({ voertuig:
 eis('tik op de auto zonder voertuig en verbinding → Kenteken-check', K.autoDoel({ voertuig: false, verbonden: false }) === 'kenteken');
 eis('zonder adapter geen knop "Laat meekijken" (meekijken heeft een verbinding nodig)', !J(K.miniKnoppen('geen')).includes('expert'));
 eis('verbonden wél "Laat meekijken"', J(K.miniKnoppen('verbonden')).includes("PLNav.expert('deel')"));
+eis('verbonden: Lampje brandt? staat op Home, voor en na de check', ['verbonden', 'gecheckt'].every(t => J(K.miniKnoppen(t)).includes('PLLampjes.open()')));
 eis('in de demo een knop om de simulatie te stoppen', J(K.miniKnoppen('demo')).includes('PLZonder.stopDemo()'));
 
 console.log('\n2. Chips');

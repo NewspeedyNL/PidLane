@@ -675,13 +675,13 @@ function proefritKeuzeStart(d){
   openRitAnalyse(d);
 }
 function openKoopKeuze(){
-  const C=PLCheck;
+  const C=PLCheck, garage=!(window.PLNav && PLNav.vanaf) || PLNav.vanaf('garage');
   C.venster('koopKeuzeModal', C.keuzes({ ic:'label', titel:'Koop / Verkoop-check', sluit:"document.getElementById('koopKeuzeModal').style.display='none'", tekst:'Kies je rol — dezelfde check, juiste invalshoek (waarde, staat en historie).' }, [
     [C.ic('auto'), 'Auto kopen', 'Historie + staat + koopadvies', "koopKeuzeStart('koop')"],
     [C.ic('label'), 'Verkopen / inruil', 'Wat is hij waard — deelbaar rapport', "koopKeuzeStart('verkoop')"],
-    [C.ic('munt'), 'Inkoop (handelaar)', 'Opknapkosten + veilige inkoopprijs', "koopKeuzeStart('inkoop')"],
+    ...(garage ? [[C.ic('munt'), 'Inkoop (handelaar)', 'Opknapkosten + veilige inkoopprijs', "koopKeuzeStart('inkoop')"],
     [C.ic('sleuteltje'), 'Lease-teruggave', 'Voorkom naheffingen bij inlevering', "koopKeuzeStart('lease')"],
-    [C.ic('rapport'), 'Occasion-rapport', 'Professioneel inspectierapport, deelbaar', "koopKeuzeStart('occasion')"],
+    [C.ic('rapport'), 'Occasion-rapport', 'Professioneel inspectierapport, deelbaar', "koopKeuzeStart('occasion')"]] : []),
   ]));
 }
 function koopKeuzeStart(mode){ const m=document.getElementById('koopKeuzeModal'); if(m) m.style.display='none'; startChoice(mode); }

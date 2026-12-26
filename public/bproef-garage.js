@@ -134,7 +134,7 @@ const NEPSERVER = `(function(){
       window.apiFetch = async (p, n, sys) => { window._aiVraag = p; return JSON.stringify({ recepten: [
         { naam:'SRS wissen', module:'SRS', hdr:'7D0', stappen:['10 03','14 FF FF FF'], bron:'GDS', zekerheid:'hoog' },
         { naam:'sleutel', hdr:'7D0', stappen:['27 01'], bron:'forum', zekerheid:'hoog' }] }); };
-      PLGarage._tab('recepten'); 'ok'`);
+      PLNav.zetGarage(true); PLGarage._tab('recepten'); 'ok'`);
     toets('een beheerder ziet de tab Recepten naast Sensoren', await wacht(`(function(){ var t=[...document.querySelectorAll('#plGarBody .gr-tab')].map(x=>x.textContent); return t.indexOf('Recepten') === t.indexOf('Sensoren') + 1 && (document.querySelector('#plGarBody .gr-tab.aan')||{}).textContent === 'Recepten'; })()`));
     await app.ev(`document.getElementById('grRecIdents').value = 'PB 95910-1J400'; PLGarage._recZoek(); 'ok'`);
     toets('de AI-zoektocht toont het voorstel als niet bewezen', await wacht(`/SRS wissen/.test(document.getElementById('plGarBody').textContent) && /niet bewezen/.test(document.getElementById('plGarBody').textContent)`));
@@ -728,8 +728,10 @@ const NEPSERVER = `(function(){
     await app.ev(`window.plFetch = window._plFetchVoorRdw; connected = false; PLGarage._tab('overzicht'); PLGarage.sluit(); 'ok'`);
 
     console.log('\n── 4p. RR: een eigen meetopdracht in Rapporten (31-10-2026) ──');
-    await app.ev(`PLGarage.open(PLGarage.actief().id); PLGarage._tab('rapporten'); 'ok'`);
-    toets('Rapporten heeft het RR-blok met ➕ Nieuwe RR', await wacht(`/RR — eigen meetopdrachten/.test(document.getElementById('plGarBody').textContent) && !!document.querySelector('[onclick*="_rrNieuw"]')`, 5000));
+    await app.ev(`PLNav.zetGarage(false); PLGarage.open(PLGarage.actief().id); PLGarage._tab('rapporten'); 'ok'`);
+    toets('een bestuurder ziet geen Eigen metingen', !(await app.ev(`/Eigen metingen/.test(document.getElementById('plGarBody').textContent)`)));
+    await app.ev(`PLNav.zetGarage(true); PLGarage._tab('rapporten'); 'ok'`);
+    toets('Rapporten heeft het blok Eigen metingen met Nieuwe eigen meting', await wacht(`/Eigen metingen/.test(document.getElementById('plGarBody').textContent) && !!document.querySelector('[onclick*="_rrNieuw"]')`, 5000));
     await app.ev(`if (!discoveredPIDDefs.some(function (d) { return d.pid === '0105'; })) discoveredPIDDefs.push({ pid: '0105', name: 'Koelwater', unit: '°C' }); PLGarage._rrNieuw(); 'ok'`);
     toets('het formulier opent met de sensoren van deze auto', await wacht(`!!document.getElementById('rr_naam') && !!document.querySelector('#plGarBody input[data-pid="0105"]')`, 3000));
     // De opmaak (09-11-2026): vinkje naast de naam, eenheid in de donkere stijl.

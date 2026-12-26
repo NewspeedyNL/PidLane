@@ -169,6 +169,11 @@
     };
   }
 
+  // Alleen "geen EV" als de brandstof bekend is: een onbekende auto houdt de kaart.
+  function geenEV(vi) {
+    var b = String(vi && vi.brandstof || '').toLowerCase();
+    return !!b && !/hybr|elektr|phev/.test(b);
+  }
   function ververs() {
     var st = staat();
     var aan = balkZichtbaar(st);
@@ -176,6 +181,9 @@
     var niv = niveau();
     document.body.classList.toggle('pl-garage', niv === 'garage');
     document.body.classList.toggle('pl-kenner', vanafNiveau(niv, 'kenner'));
+    // Kaarten die nu niet over deze auto of dit seizoen gaan (26-12-2026).
+    document.body.classList.toggle('pl-geen-winter', !!(window.PLWinter && PLWinter._kern && PLWinter._kern.seizoen(Date.now()).soort === 'zomer'));
+    document.body.classList.toggle('pl-geen-ev', geenEV(typeof vehicleInfo !== 'undefined' ? vehicleInfo : null));
     var nav = el('plNav'); if (!nav) return;
     var tab = welkeTab(st);
     // Sensoren kiezen staat in de topbalk en hoort alleen bij Live (15-10-2026).
@@ -359,6 +367,6 @@
     ververs: ververs,
     kopToon: kopToon,
     // pure kern — voor test-nav.js
-    _kern: { garageStandaard: garageStandaard, garageAan: garageAan, niveauUit: niveauUit, vanafNiveau: vanafNiveau, welkeTab: welkeTab, balkZichtbaar: balkZichtbaar, ONDER_DE_BALK: ONDER_DE_BALK, maakKop: maakKop, KOP_MS: KOP_MS }
+    _kern: { garageStandaard: garageStandaard, garageAan: garageAan, niveauUit: niveauUit, vanafNiveau: vanafNiveau, geenEV: geenEV, welkeTab: welkeTab, balkZichtbaar: balkZichtbaar, ONDER_DE_BALK: ONDER_DE_BALK, maakKop: maakKop, KOP_MS: KOP_MS }
   };
 })();

@@ -103,7 +103,7 @@ console.log('\n4. De meting');
 
   const csv = R.csv(rr, st, { '0105': { name: 'Koelwater', unit: '°C' }, '010D': { name: 'Snelheid', unit: 'km/h' } }, false);
   const r = csv.split('\n');
-  toets('CSV: doel en venster als commentaar bovenaan', /^# RR: Trekhaak/.test(r[0]) && /doel: koelwater/.test(r[1]) && /0105 > 80/.test(r[2]), r.slice(0, 3).join(' | '));
+  toets('CSV: doel en venster als commentaar bovenaan', /^# Eigen meting: Trekhaak/.test(r[0]) && /doel: koelwater/.test(r[1]) && /0105 > 80/.test(r[2]), r.slice(0, 3).join(' | '));
   toets('CSV: kop met naam en gekozen eenheid', r[3] === 'tijd;sec;Koelwater (°C);Snelheid (mph)', r[3]);
   toets('CSV (NL): komma als decimaal, lege cel bij geen waarde', /;62,14$/.test(r[4]) && /;88;$/.test(r[5]), r[4] + ' | ' + r[5]);
   toets('CSV (beide): de samenvatting staat eronder', csv.indexOf('sensor;eenheid;metingen;min;gemiddeld;max') > 0);

@@ -119,9 +119,9 @@ var BOOM = {
     opt:[
       {t:'Ik wil hem kopen',      d:'Particulier — waar moet ik op letten', set:{rol:'koop'},     next:'handel_kenteken'},
       {t:'Ik wil hem verkopen',   d:'Onderbouw wat je vraagt',              set:{rol:'verkoop'},  next:'handel_kenteken'},
-      {t:'Inruil of inkoop',      d:'Zakelijk taxeren',                     set:{rol:'inkoop'},   next:'handel_kenteken'},
-      {t:'Lease-inname',          d:'Staat bij terugname vastleggen',       set:{rol:'lease'},    next:'handel_kenteken'},
-      {t:'Occasionrapport',       d:'Volledig rapport voor de etalage',     set:{rol:'occasion'}, next:'handel_kenteken'}
+      {t:'Inruil of inkoop',      d:'Zakelijk taxeren',                     set:{rol:'inkoop'},   vanaf:'garage', next:'handel_kenteken'},
+      {t:'Lease-inname',          d:'Staat bij terugname vastleggen',       set:{rol:'lease'},    vanaf:'garage', next:'handel_kenteken'},
+      {t:'Occasionrapport',       d:'Volledig rapport voor de etalage',     set:{rol:'occasion'}, vanaf:'garage', next:'handel_kenteken'}
     ]
   },
   handel_kenteken: {
@@ -211,7 +211,7 @@ var BOOM = {
     weten:'voorbereiding',
     sub:'',
     opt:[
-      {t:'❄️ De winter',              d:'Accu, koelsysteem, verwarming',      set:{voorb:'winter',    meting:'stil'},  next:null},
+      {t:'❄️ De winter',              d:'Accu, koelsysteem, verwarming',      set:{voorb:'winter',    meting:'stil'},  als:'winter', next:null},
       {t:'🛣️ Een lange rit',          d:'Alles wat onderweg kan opbreken',    set:{voorb:'langerit',  meting:'rit10'}, next:null},
       {t:'🔧 Een onderhoudsbeurt',    d:'Wat is er nodig, en wanneer',        set:{voorb:'onderhoud', meting:'stil'},  next:null}
     ]
@@ -340,6 +340,20 @@ var METING = {
   rit10:   {n:'Proefrit met optrekken', d:'Rijden en een paar keer stevig optrekken', tijd:'± 10 min', start:function(){ openRitAnalyse('10min'); }},
   monitor: {n:'Meekijken tijdens je rit', d:'Je rijdt zoals altijd, de app let op', tijd:'hele rit', start:function(){ openMonitorView(); }}
 };
+
+/* Welke keuzes van een vraag je ziet (26-12-2026): uitgezet in beheer, een
+   vakrol onder zijn niveau (inkoop, lease, occasion) of buiten het seizoen. */
+function vanafNiv(n){ return !(window.PLNav && PLNav.vanaf) || PLNav.vanaf(n); }
+function winterNu(nu){
+  var s = veilig(function(){ return PLWinter._kern.seizoen(nu || Date.now()).soort; }, null);
+  return s !== 'zomer';
+}
+function optieAan(o){
+  if(o.direct && !moduleAan(o.direct)) return false;
+  if(o.vanaf && !vanafNiv(o.vanaf)) return false;
+  if(o.als==='winter' && !winterNu()) return false;
+  return true;
+}
 
 /* ── Plan samenstellen ──────────────────────────────────────────────────
    Dít is de plek waar "geen dunne eindpunten" wordt afgedwongen: foutcodes
@@ -651,7 +665,7 @@ function toonVraag(){
   if(adv) h += '<div class="wz-sub" style="color:var(--tx2)">💡 '+adv.waarom.replace(/</g,'&lt;')+'</div>';
   h += '<div class="wz-opts">';
   (k.opt||[]).forEach(function(o,i){
-    if(o.direct && !moduleAan(o.direct)) return;   // uitgezet in beheer: keuze weg, index blijft kloppen
+    if(!optieAan(o)) return;   // keuze weg, index blijft kloppen
     var raad = adv && o.set && o.set.meting===adv.meting;
     h += '<button class="wz-opt'+(raad?' wz-raad':'')+'" onclick="PLWizard.kies('+i+')"'+
            (raad?' style="border-color:var(--bl)"':'')+'>'+
@@ -1010,7 +1024,7 @@ window.PLWizard = {
   _actief: function(){ return actief; },
   _gedaan: function(){ return Object.keys(gedaan); },
   _boom: BOOM,
-  _kern: { adapterNodig: adapterNodig, ZONDER_ADAPTER: ZONDER_ADAPTER, codesUit: codesUit, metingUit: metingUit, lampjeUit: lampjeUit, WANNEER_EXTRA: WANNEER_EXTRA }, _modules: MODULES, _takken: TAKKEN, _feat: MODULE_FEAT
+  _kern: { optieAan: optieAan, winterNu: winterNu, adapterNodig: adapterNodig, ZONDER_ADAPTER: ZONDER_ADAPTER, codesUit: codesUit, metingUit: metingUit, lampjeUit: lampjeUit, WANNEER_EXTRA: WANNEER_EXTRA }, _modules: MODULES, _takken: TAKKEN, _feat: MODULE_FEAT
 };
 
 })();

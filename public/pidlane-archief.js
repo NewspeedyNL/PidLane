@@ -594,8 +594,11 @@ function srAanvraagWissel(){ window._srAanvraagOpen=!window._srAanvraagOpen; ope
 function srIcoon(naam){ return window.plIcoon ? plIcoon(naam) : ''; }
 function srSchijf(naam){ return '<span class="fc-s">'+srIcoon(naam)+'</span>'; }
 function srKop(titel, sluit){ return '<div class="fc-kop"><div class="fc-t">'+titel+'</div><button class="fc-x" aria-label="Sluiten" onclick="'+sluit+'">'+srIcoon('kruis')+'</button></div>'; }
+function srAanvraagZichtbaar(){ return !(window.PLNav && PLNav.vanaf) || PLNav.vanaf('garage'); }
 function _srAanvraagBlok(){
   const esc=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  // Vakgereedschap (26-12-2026): een bestuurder begint bij zijn vraag, niet bij een lijst rapporten.
+  if(!srAanvraagZichtbaar()) return '';
   const open=!!window._srAanvraagOpen;
   let h='<button id="srAanvraagKnop" class="fc-k hoofd" onclick="srAanvraagWissel()" aria-expanded="'+open+'">'+srIcoon('plus')+'Rapport aanvragen</button>';
   if(!open) return h;
@@ -618,7 +621,7 @@ function openReportsOverview(){
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   let rows='';
   if(!list.length){
-    rows='<div class="fc-blok srLeeg"><h3>Nog geen rapporten deze sessie</h3><p>Vraag hierboven een rapport aan, of begin met Check mijn auto — de uitslag komt hier te staan.</p></div>';
+    rows='<div class="fc-blok srLeeg"><h3>Nog geen rapporten deze sessie</h3><p>'+(srAanvraagZichtbaar()?'Vraag hierboven een rapport aan, of begin':'Begin')+' met Check mijn auto — de uitslag komt hier te staan.</p></div>';
   }else{
     rows=list.map(r=>{
       const m=_srTypeMeta(r.type);

@@ -765,7 +765,7 @@ function closeConnOv(){
         <div class="kb-groep">
         <div class="kebab-kop">Expert op afstand</div>
         <button class="kebab-item" id="plExpertDeel" onclick="closeKebab();PLNav.expert('deel')"><i data-ic="zender"></i>Laat iemand meekijken</button>
-        <button class="kebab-item" id="plExpertOntvang" onclick="closeKebab();PLNav.expert('ontvang')"><i data-ic="kijker"></i>Ik ben de expert</button>
+        <button class="kebab-item alleen-garage" id="plExpertOntvang" onclick="closeKebab();PLNav.expert('ontvang')"><i data-ic="kijker"></i>Ik ben de expert</button>
         </div>
         <div class="kb-groep licht">
         <div class="kebab-kop">Instellingen</div>
@@ -798,7 +798,7 @@ function closeConnOv(){
         <!-- Handleiding (30-09-2026): pidlane-help.js, tekst in pidlane-help-inhoud.js. -->
         <button class="kebab-item" id="kbHandleiding" onclick="closeKebab();PLHelp.open()"><i data-ic="boek"></i>Handleiding</button>
         <button class="kebab-item" onclick="closeKebab();openBugReport()"><i data-ic="kever"></i>Meld een bug</button>
-        <button class="kebab-item" onclick="closeKebab();openLogboek()"><i data-ic="lijst"></i>Logboek</button>
+        <button class="kebab-item alleen-garage" id="kbLogboek" onclick="closeKebab();openLogboek()"><i data-ic="lijst"></i>Logboek</button>
         <!-- Versie en verversen (24-11-2026): hetzelfde als op het inlogscherm. -->
         <button class="kebab-item kb-versie" id="kbVersie" onclick="plHardReload(this)"><i data-ic="ververs"></i>Nieuwste versie laden<span class="kb-versie-nr" id="kbVersieNr"></span></button>
         </div>
@@ -991,7 +991,7 @@ function closeConnOv(){
            run-paneel en in het meldingenvak van Slim visueel. -->
       <!-- Overzicht (01-10-2026, #302): vervangt Trends, Getallen en Puntjes.
            Getal en statuspuntje per sensor, hoogstens vier trendlijnen. -->
-      <button class="pidview-btn" data-mode="overzicht" onclick="setPidView('overzicht')" title="Overzicht"><i>📋</i>Overzicht</button>
+      <button class="pidview-btn vanaf-kenner" data-mode="overzicht" onclick="setPidView('overzicht')" title="Overzicht"><i>📋</i>Overzicht</button>
       <!-- Slimme weergave (#61, #68) en sinds 01-09-2026 de STANDAARD:
            dashboardwaarden groot, een tellerplaat met verticale meters
            voor toerental/pedaal/klep/belasting, alle temperaturen als één
@@ -1005,7 +1005,7 @@ function closeConnOv(){
            met een rustige rand voor koelwater, olie, tank en accu. Zie
            pidlane-visueel.js. -->
       <button class="pidview-btn" data-mode="visueel" onclick="setPidView('visueel')" title="Slim visueel"><i>🎯</i>Visueel</button>
-      <button class="pidview-btn" id="tabGraph" onclick="sw('graph',this)" title="Grafiek"><i>📈</i>Grafiek</button>
+      <button class="pidview-btn vanaf-kenner" id="tabGraph" onclick="sw('graph',this)" title="Grafiek"><i>📈</i>Grafiek</button>
     </div>
     <div class="tb">
 
@@ -1047,7 +1047,7 @@ function closeConnOv(){
              gebruik. Ze staan al als deur 5 op Home (#wc-liveshare,
              #wc-liveexpert). -->
         <div class="pl-live-acties" id="plLiveActies">
-          <button type="button" id="plLiveRec" onclick="openPidRecorder()">⏺ Opnemen</button>
+          <button type="button" id="plLiveRec" class="vanaf-kenner" onclick="openPidRecorder()">⏺ Opnemen</button>
           <button type="button" id="plLiveWaak" class="alleen-garage" onclick="openWaakvenster()">◉ Bewaken</button>
         </div>
         <!-- (Correlatie-weergave verwijderd op verzoek; de correlatie-ENGINE voor AI-bevindingen blijft bestaan) -->

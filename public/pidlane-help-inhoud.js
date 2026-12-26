@@ -317,7 +317,7 @@ var PL_HULP = {
         { i: 'grafiek', t: 'Grafiek', u: 'tot drie sensoren in de tijd' }] },
       tip: 'Een dubbeltik op een tegel verbergt hem. Hij wordt wel gewoon gemeten.',
       tekst:
-        '<p><b>Live</b> in de onderbalk toont de metingen van de auto op dit moment. Bovenaan kies je hoe je kijkt: Overzicht, Slim, Visueel of <b>Grafiek</b>. ' +
+        '<p><b>Live</b> in de onderbalk toont de metingen van de auto op dit moment. Bovenaan kies je hoe je kijkt: Slim of Visueel, en vanaf het niveau <b>Kenner</b> ook Overzicht en <b>Grafiek</b> (kiezen bij Meer → Startscherm aanpassen). ' +
         'Welke sensoren er gemeten worden kies je met <b>🎛️ Sensoren</b> linksboven.</p>' +
         '<ul>' +
         '<li><b>Overzicht</b> — alle sensoren, per categorie (Rijden, Motor, Temperaturen, Brandstof, Uitlaat, Elektrisch). Bij een hybride of elektrische auto staat Elektrisch boven Motor; staat de motor stil (rijden op de accu, start/stop), dan zeggen toerental, belasting en de andere motorwaarden <b>uit</b> in plaats van 0. ' +
@@ -345,8 +345,8 @@ var PL_HULP = {
         '<p>Een dubbeltik op een tegel verbergt hem. Hij wordt wel gewoon gemeten en staat daarna in een strook om terug te halen.</p>' +
         '<p>Een automatische bevinding verberg je met het <b>✕</b> of een dubbeltik. De AI krijgt hem nog mee; terughalen doe je via <b>bekijk alles</b>.</p>' +
         '<p>Niet elke regel geldt voor elke auto: een motor met slimme laadregeling laadt bij een volle accu bewust onder 13 V, en sommige motoren draaien bewust 105–110 °C warm. Weet de app dat van jouw auto niet, dan zegt hij <b>niet te beoordelen</b> in plaats van een fout, en de AI trekt er dan ook geen conclusie over. Bij <b>bekijk alles</b> staat onder <b>Niet te beoordelen op deze auto</b> wat dat is, soms met een vraag. Je antwoord (<b>Ja</b> of <b>Nee</b>) onthoudt de app voor deze auto. Klinkt een bevinding met "niet zeker voor deze auto", dan is het een aandachtspunt en geen vastgesteld defect.</p>' +
-        '<p>Onder de meters staat <b>⏺ Opnemen</b>, in de garagemodus ook <b>◉ Bewaken</b>. Delen en meekijken start je via <b>Meer → Expert op afstand</b>, in het verbindscherm, of verbonden met <b>Laat meekijken</b> op Home. ' +
-        'Bij Visueel staan Opnemen en Bewaken er niet: daar start je de bulk-recorder en de waakronde vanuit het vak onder de meter. ' +
+        '<p>Vanaf het niveau <b>Kenner</b> staat onder de meters <b>⏺ Opnemen</b>, in de garagemodus ook <b>◉ Bewaken</b>. Delen en meekijken start je via <b>Meer → Expert op afstand</b>, in het verbindscherm, of verbonden met <b>Laat meekijken</b> op Home. ' +
+        'Bij Visueel staan Opnemen en Bewaken er niet: daar start je ze vanuit het vak onder de meter. ' +
         'Alle weergaven hebben de look van Hyperlane: een achtergrond die je met het knopje linksboven kiest (Aurora, Pulsen, Sterren, Stil of Tunnel) en een kleur die meegaat met hoe je rijdt. Met de knop <b>volledig scherm</b> vult hij het hele scherm. Het ✕ of de terugknop brengt je terug naar de gewone weergave.</p>' +
         '<p>Bij een hybride die elektrisch kan rijden passen de weergaven zich aan: Hyperlane toont in de grote ring het gevraagde vermogen (rechts van nul) en het terugwinnen (links), Temperatuur toont de aandrijfaccu als de auto die temperatuur geeft, en Verbruik zegt <b>EV</b> zolang de motor uit staat. Een mild hybride rijdt niet elektrisch en krijgt de gewone weergaven.</p>',
       zie: ['opnemen', 'delen'] },
@@ -386,7 +386,7 @@ var PL_HULP = {
         'Wil de expert meer — een opname, een AI-analyse (die gebruikt jouw tegoed) of je auto <b>volledig in kaart</b> brengen (enkele minuten, de auto staat stil) — dan vraagt hij <b>volledige toegang</b> en tik jij op <b>Toestaan</b> of <b>Weigeren</b>. ' +
         'Volledige toegang vervalt bij een verbindingsprobleem, tenzij je <b>Tot ik stop met delen</b> aanvinkt; met <b>Terug naar basis</b> zet je hem zelf terug. Foutcodes wissen kan op afstand nooit.</p>' +
         '<p>Ben je de verkoper of garage die adapter en account levert? Tik bij <b>Ik ben de expert</b> op <b>Koppelcode voor een klant</b> en geef de code aan je klant; hij vult hem in bij Mijn voertuigen → Vaste expert.</p>' +
-        '<p>Ben jij de expert? Tik op <b>Ik ben de expert</b> en typ de code, of plak de link die je kreeg.</p>' +
+        '<p>Ben jij de expert? Tik in het verbindscherm, of met de garagemodus aan in Meer, op <b>Ik ben de expert</b> en typ de code, of plak de link die je kreeg.</p>' +
         '<p>Bij het verbinden ziet de expert meteen wat de app al over de auto weet: waar eerst naar te kijken (foutcodes en monitortests, met de bekende zwakke plekken van het merk erbij), de foutcodes met hoe vaak en wanneer ze opkwamen, wat er eerder op deze auto gezien is, en de titels van eerdere rapporten. De tekst van een rapport gaat pas mee als de expert op <b>Lees</b> tikt. Het chassisnummer gaat niet mee, alleen een pseudoniem.</p>' +
         '<p>Kijk je mee op een <b>laptop</b>, dan opent het venster na het inloggen vanzelf als werkplek over het hele scherm: links de auto en wat nu afwijkt, in het midden wat er al gedaan en gevonden is, rechts procedures voor deze auto (meetstappen in PidLane, werkplaatsacties en het controleplan per foutcode). De garagemodus gaat dan vanzelf aan. Met de knop <b>Expertweergave</b> bovenin wissel je tussen automatisch (de app meet of het een laptop is), aan en uit.</p>' +
         '<p>De data loopt via de beveiligde PidLane-server. De link verloopt vanzelf met de sessie.</p>',
@@ -396,11 +396,11 @@ var PL_HULP = {
       icoon: 'rapport', kort: 'Alles wat PidLane heeft vastgelegd, ook als PDF.',
       tekst:
         '<p>De tab <b>Rapporten</b> toont wat PidLane in deze sessie heeft vastgelegd, zoals bewaarde uitlezingen en analyses.</p>' +
-        '<p>Bovenaan staat <b>Rapport aanvragen</b>: een overzicht van alle rapporten die PidLane kan maken, met per rapport wat het meet en hoe lang het duurt. <b>Start</b> begint de test die het rapport vult; de uitslag komt daarna hier te staan. Een rapport dat aan de auto meet, start pas als de adapter verbonden is. Een rapport met onbruikbare gegevens (een waarde die niet berekend kon worden, of een grens van 0 tot 0) wordt niet gemaakt: je krijgt een melding met de reden.</p>' +
+        '<p>Met de garagemodus aan staat bovenaan <b>Rapport aanvragen</b>: een overzicht van alle rapporten die PidLane kan maken, met per rapport wat het meet en hoe lang het duurt. <b>Start</b> begint de test die het rapport vult; de uitslag komt daarna hier te staan. Een rapport dat aan de auto meet, start pas als de adapter verbonden is. Een rapport met onbruikbare gegevens (een waarde die niet berekend kon worden, of een grens van 0 tot 0) wordt niet gemaakt: je krijgt een melding met de reden.</p>' +
         '<p>Bij een AI-analyse maakt <b>Download PDF</b> altijd hetzelfde rapport: een voorblad met het oordeel in het kort, dan de auto, de vraag, de staat van de auto (foutcodes, keuringsstatus, een stoplicht per systeem), het testplan, de meting met een grafiek per sensor, de mogelijke oorzaken met wat ervóór en ertegen pleit, de conclusie met advies, en de grenzen van de meting. Achterin staan de meetwaarden per sensor en de volledige tekst van de AI, voor een monteur. De tabellen en grafieken komen uit de meting van de app zelf; wat niet gemeten is, staat er als niet gemeten.</p>' +
         '<p>Met een klant- of beheeraccount staan je rapporten en ritten ook bij je auto: <b>Meer → Mijn voertuigen</b>. Een beheerder heeft daar een eigen ruimte voor zijn eigen auto’s, los van die van klanten.</p>' +
-        '<p><b>RR</b> (random rapport) staat bovenaan het tabblad <b>Rapporten</b> van je voertuig: een eigen meetopdracht, voor wie geen opname van alles wil maar een paar punten voor een eigen doel. Met <b>Nieuwe RR</b> kies je: het doel, welke sensoren en in welke eenheid (bijvoorbeeld °F, mph of psi), hoe vaak (elke 1 tot 60 seconden), wanneer (met de knop of vanzelf bij elke verbinding, alleen tussen twee kloktijden, alleen zolang tot drie voorwaarden gelden zoals koelwater boven 80, en hoogstens zoveel minuten), de opbouw (een rij per meting, een samenvatting met min, gemiddeld en max, of allebei) en de export (CSV voor Excel, CSV internationaal of JSON). ' +
-        '<b>Start</b> begint, <b>Stop</b> stopt, en daarna zet <b>Export</b> de meting in een bestand. Vink je aan dat hij in Rapporten bewaard wordt, dan staat hij er na het stoppen bij. Een sensor zonder waarde is een lege cel, geen nul. Per voertuig passen er tien RR\'s.</p>' +
+        '<p>Met de garagemodus aan staan bovenaan het tabblad <b>Rapporten</b> van je voertuig je <b>Eigen metingen</b>: een eigen meetopdracht, voor wie geen opname van alles wil maar een paar punten voor een eigen doel. Met <b>Nieuwe eigen meting</b> kies je: het doel, welke sensoren en in welke eenheid (bijvoorbeeld °F, mph of psi), hoe vaak (elke 1 tot 60 seconden), wanneer (met de knop of vanzelf bij elke verbinding, alleen tussen twee kloktijden, alleen zolang tot drie voorwaarden gelden zoals koelwater boven 80, en hoogstens zoveel minuten), de opbouw (een rij per meting, een samenvatting met min, gemiddeld en max, of allebei) en de export (CSV voor Excel, CSV internationaal of JSON). ' +
+        '<b>Start</b> begint, <b>Stop</b> stopt, en daarna zet <b>Export</b> de meting in een bestand. Vink je aan dat hij in Rapporten bewaard wordt, dan staat hij er na het stoppen bij. Een sensor zonder waarde is een lege cel, geen nul. Per voertuig passen er tien eigen metingen.</p>' +
         '<p>Heeft je voertuig een kenteken, dan toont het tabblad <b>Kenteken</b> de kenteken-check: APK, verzekering, terugroepacties, milieuklasse, kosten per maand en het onderhoudsschema — ook als de adapter verbonden is.</p>' +
         '<p>Tankbeurten bijhouden staat standaard uit. Zet het aan in het <b>Profiel</b> van je voertuig bij <b>Tankbeurten bijhouden</b>; dan verschijnt het tabblad, en vraagt de app na het tanken of je de beurt wilt invullen: het brandstofpeil sprong omhoog terwijl je stilstond, en bleef hoog toen je wegreed. Een helling of drempel geeft dus geen vraag, en na een vraag blijft het drie kwartier stil, met het peil en zijn eigen bereikschatting al ingevuld. ' +
         'Per tankbeurt zet <b>Ritten van deze cyclus</b> de ritten tussen twee tankbeurten in een spreadsheet; <b>Ritten sinds laatste tankbeurt</b> doet dat voor de lopende cyclus. ' +
@@ -441,7 +441,7 @@ var PL_HULP = {
         '</ul>' +
         '<p>Met een klantaccount staan daaronder je standaarden voor elke keer dat je inlogt, met <b>Bewaren</b>. De <b>⚙️ Versnellingsindicator</b> staat bij je auto in <b>Mijn voertuigen</b>.</p>' +
         '<p><b>Hulp</b></p>' +
-        '<ul><li><b>Handleiding</b> — dit scherm.</li><li><b>Meld een bug</b></li><li><b>Logboek</b></li><li><b>Nieuwste versie laden</b> — met rechts het versienummer. Staat er een nieuwe versie klaar, dan wordt de regel groen; op het inlogscherm staat dezelfde knop.</li></ul>' +
+        '<ul><li><b>Handleiding</b> — dit scherm.</li><li><b>Meld een bug</b></li><li><b>Logboek</b> — met de garagemodus aan</li><li><b>Nieuwste versie laden</b> — met rechts het versienummer. Staat er een nieuwe versie klaar, dan wordt de regel groen; op het inlogscherm staat dezelfde knop.</li></ul>' +
         '<p>Onderaan: <a data-hulp="afsluiten">Afsluiten</a>. Welke regels je ziet hangt af van je account.</p>',
       zie: ['uitroeptekens', 'garagemodus'] },
 
@@ -450,7 +450,7 @@ var PL_HULP = {
       tekst:
         '<p>Zet de vakgereedschappen erbij, zoals <b>Alle functies</b> op het startscherm en <b>◉ Bewaken</b> bij Live. ' +
         'Hij staat standaard uit; aanzetten doe je in Meer → Mijn voorkeuren. ' +
-        'Zet je de <b>Bulk-recorder</b> of de <b>Waakronde</b> aan, dan gaat hij vanzelf mee aan, zodat je de uitkomst terugvindt. Uitzetten blijft je eigen keuze.</p>',
+        'Zet je de <b>Waakronde</b> aan, dan gaat hij vanzelf mee aan, zodat je de uitkomst terugvindt. Uitzetten blijft je eigen keuze.</p>',
       zie: ['meer'] },
 
     { id: 'rijmodus', groep: 'gebruik', titel: 'Rijmodus naast de kaart',

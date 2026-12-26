@@ -603,6 +603,11 @@ waar('de snelkoppelingen voor een beheerder: rit-monitor, bulk-recorder en waakr
 m = V.meldingen(run(), [], false);
 waar('ook een gewone gebruiker krijgt de bulk-recorder (#478)',
   m.snel.map(s => s.id).join(',') === 'monitor,bulk,waak', m.snel.map(s => s.id).join(','));
+const NIV = ['bestuurder', 'kenner', 'garage'], tot = n => (min => NIV.indexOf(n) >= NIV.indexOf(min));
+const snelVoor = n => V.meldingen(run(), [], false, 0, tot(n)).snel.map(s => s.id).join(',');
+waar('per niveau (26-12-2026): bestuurder alleen meekijken, kenner ook opnemen, garage ook de waakronde',
+  snelVoor('bestuurder') === 'monitor' && snelVoor('kenner') === 'monitor,bulk' && snelVoor('garage') === 'monitor,bulk,waak', NIV.map(snelVoor).join(' | '));
+waar('een lopende waakronde blijft voor een bestuurder zichtbaar', V.meldingen(run({ waak: { aan: true, draait: true } }), [], false, 0, tot('bestuurder')).lopend.some(x => x.id === 'waak'));
 m = V.meldingen(run({ caravan: { aan: true, draait: true, detail: 'rit loopt' } }), [], true);
 waar('caravanrit loopt: die staat op de rail, met de status uit PLRun', m.lopend[0] && m.lopend[0].id === 'caravan' && m.lopend[0].kort === 'rit loopt');
 waar('caravanrit loopt: geen snelkoppeling naar de rit-monitor (twee monitors over één rit)',

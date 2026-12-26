@@ -1632,10 +1632,13 @@
     return h;
   }
 
+  function vanafNiveau(n) { return !(window.PLNav && PLNav.vanaf) || PLNav.vanaf(n); }
   function tekenVoertuig(v) {
     var tabs = [['overzicht', 'Overzicht'], ['issues', 'Open punten'], ['ritten', 'Ritten'], ['conditie', 'Conditie'], ['tanken', 'Tankbeurten'], ['kenteken', 'Kenteken'], ['rapporten', 'Rapporten'], ['sensoren', 'Sensoren'], ['recepten', 'Recepten'], ['profiel', 'Profiel']]
       .filter(function (t) { return (t[0] !== 'tanken' || tankenAan(v)) && (t[0] !== 'conditie' || scoreAan(v)) && (t[0] !== 'kenteken' || !!v.kenteken); });
     tabs = tabs.filter(function (t) { return t[0] !== 'recepten' || receptenAan(); });
+    // Sensoren vanaf Kenner (26-12-2026). Wie er al iets vastlegde of er door een knop heen gestuurd wordt, houdt het tabblad.
+    tabs = tabs.filter(function (t) { return t[0] !== 'sensoren' || _st.tab === 'sensoren' || vanafNiveau('kenner') || (v.pid_selectie || []).length; });
     if (_st.tab === 'kenteken' && !v.kenteken) _st.tab = 'overzicht';
     if (_st.tab === 'recepten' && !receptenAan()) _st.tab = 'overzicht';
     if (_st.tab === 'tanken' && !tankenAan(v)) _st.tab = 'overzicht';
@@ -1738,7 +1741,8 @@
       if (!c.rdw && !c._rdw && !c.rdwFout) laadRdw(v);
       h += tekenKenteken(c);
     } else if (_st.tab === 'rapporten') {
-      h += tekenRR(v);
+      // Eigen metingen zijn garagegereedschap; heb je er al, dan blijven ze staan.
+      if (vanafNiveau('garage') || rrLijst(v).length || _st.rrForm) h += tekenRR(v);
       if (_st.rrForm) return h;
       if (!c.rapporten) laad(v.id, 'rapporten');
       var rp = c.rapporten || [];
@@ -3230,19 +3234,19 @@
       var l = rrLijst(v).filter(function (x) { return x.id !== n.rr.id; });
       var oud = rrLijst(v).map(function (x) { return x.id; }).indexOf(n.rr.id);
       if (oud >= 0) l.splice(oud, 0, n.rr); else l.push(n.rr);
-      try { await api('voertuig_opslaan', { voertuig: { id: v.id, rr: l } }); _st.rrForm = null; await ververs(); melding('🎯 RR ' + n.rr.naam + ' bewaard'); teken(); }
+      try { await api('voertuig_opslaan', { voertuig: { id: v.id, rr: l } }); _st.rrForm = null; await ververs(); melding('🎯 Eigen meting ' + n.rr.naam + ' bewaard'); teken(); }
       catch (e) { if (fout) fout.innerHTML = '<div class="gr-melding rood">' + esc(e.message) + '</div>'; }
     },
     _rrWeg: async function (id) {
       var v = voertuig(_st.vid); if (!v) return;
       var rr = rrLijst(v).filter(function (x) { return x.id === id; })[0]; if (!rr) return;
-      var ja = (typeof plBevestig === 'function') ? await plBevestig('RR ' + rr.naam + ' wissen? Gemaakte rapporten blijven staan.', 'Wissen', 'Annuleren', '🎯 RR') : true;
+      var ja = (typeof plBevestig === 'function') ? await plBevestig('Eigen meting ' + rr.naam + ' wissen? Gemaakte rapporten blijven staan.', 'Wissen', 'Annuleren', '🎯 Eigen meting') : true;
       if (!ja) return;
-      doe(function () { return api('voertuig_opslaan', { voertuig: { id: v.id, rr: rrLijst(v).filter(function (x) { return x.id !== id; }) } }); }, 'RR gewist');
+      doe(function () { return api('voertuig_opslaan', { voertuig: { id: v.id, rr: rrLijst(v).filter(function (x) { return x.id !== id; }) } }); }, 'Eigen meting gewist');
     },
     _rrStart: function (id) {
       var v = voertuig(_st.vid), rr = rrLijst(v).filter(function (x) { return x.id === id; })[0]; if (!rr || !window.PLRR) return;
-      if (!isVerbonden()) melding('🎯 RR loopt, maar er is geen verbinding: hij meet zodra er waarden binnenkomen');
+      if (!isVerbonden()) melding('🎯 De meting loopt, maar er is geen verbinding: hij meet zodra er waarden binnenkomen');
       PLRR.start(rr, v.naam, function (x) { rrKlaar(v, x); teken(); });
       teken();
     },
@@ -3344,11 +3348,11 @@
     if (!u) return null;
     _rrUitslag[id] = u;
     if (u.rr.rapport && u.st.n && v) {
-      schrijfOfWacht('rapport_opslaan', { voertuig_id: v.id, soort: 'rr', titel: 'RR — ' + u.rr.naam, tekst: PLRR.rapportTekst(u.rr, u.st, window.ALL_PID_DEFS || {}, Date.now()) })
+      schrijfOfWacht('rapport_opslaan', { voertuig_id: v.id, soort: 'rr', titel: 'Eigen meting — ' + u.rr.naam, tekst: PLRR.rapportTekst(u.rr, u.st, window.ALL_PID_DEFS || {}, Date.now()) })
         .then(function () { delete cacheVan(v.id).rapporten; teken(); })
         .catch(function (e) { console.warn('PLGarage: RR-rapport niet bewaard', e); });
     }
-    melding('🎯 RR ' + u.rr.naam + ' gestopt: ' + u.st.n + ' meting' + (u.st.n === 1 ? '' : 'en'));
+    melding('🎯 Eigen meting ' + u.rr.naam + ' gestopt: ' + u.st.n + ' meting' + (u.st.n === 1 ? '' : 'en'));
     return u;
   }
   // In de lus: RR's met start "verbinden" van het gekoppelde voertuig.
@@ -3375,10 +3379,10 @@
     _rrGetekend = nu; teken();
   }
   function tekenRR(v) {
-    if (!window.PLRR) return '<div class="gr-melding">RR niet geladen (pidlane-rr.js).</div>';
+    if (!window.PLRR) return '<div class="gr-melding">Eigen meting niet geladen (pidlane-rr.js).</div>';
     if (_st.rrForm) return PLRR.formHtml(_st.rrForm.id ? _st.rrForm : null, _st.rrKeuzes || []);
     var l = rrLijst(v), loopt = PLRR.loopt();
-    var h = '<div class="gr-blok"><div class="gr-bh">' + gi('punt') + 'RR — eigen meetopdrachten<span class="gr-r">' + l.length + '/' + PLRR.CFG.max + '</span></div>' +
+    var h = '<div class="gr-blok"><div class="gr-bh">' + gi('punt') + 'Eigen metingen<span class="gr-r">' + l.length + '/' + PLRR.CFG.max + '</span></div>' +
       '<div class="gr-klein">Geen bulkopname maar alleen wat jij wilt: welke sensoren, in welke eenheid, hoe vaak, wanneer, en als spreadsheet of JSON.</div>';
     h += l.map(function (rr) {
       var st = PLRR.stand(rr.id), u = _rrUitslag[rr.id], aan = loopt.indexOf(rr.id) >= 0;
@@ -3389,10 +3393,10 @@
         (aan ? '<button class="gr-k klein hoofd" onclick="PLGarage._rrStop(\'' + esc(rr.id) + '\')">' + gi('stop') + 'Stop</button>'
           : '<button class="gr-k klein hoofd" onclick="PLGarage._rrStart(\'' + esc(rr.id) + '\')">' + gi('start') + 'Start</button>') +
         (u && u.st.n ? '<button class="gr-k klein" onclick="PLGarage._rrExport(\'' + esc(rr.id) + '\')">' + gi('laden') + 'Export</button>' : '') +
-        (aan ? '' : '<button class="gr-k klein" aria-label="RR bewerken" onclick="PLGarage._rrBewerk(\'' + esc(rr.id) + '\')">' + gi('potlood') + '</button><button class="gr-k klein gevaar" aria-label="RR wissen" onclick="PLGarage._rrWeg(\'' + esc(rr.id) + '\')">' + gi('bak') + '</button>') +
+        (aan ? '' : '<button class="gr-k klein" aria-label="Eigen meting bewerken" onclick="PLGarage._rrBewerk(\'' + esc(rr.id) + '\')">' + gi('potlood') + '</button><button class="gr-k klein gevaar" aria-label="Eigen meting wissen" onclick="PLGarage._rrWeg(\'' + esc(rr.id) + '\')">' + gi('bak') + '</button>') +
         '</div></div>';
     }).join('');
-    if (l.length < PLRR.CFG.max) h += '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._rrNieuw()">' + gi('plus') + 'Nieuwe RR</button></div>';
+    if (l.length < PLRR.CFG.max) h += '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._rrNieuw()">' + gi('plus') + 'Nieuwe eigen meting</button></div>';
     return h + '</div>';
   }
 
