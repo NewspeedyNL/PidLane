@@ -3121,6 +3121,9 @@ body:not(.pl-nav-aan) .kebab-menu.pl-meer { bottom:calc(var(--pl-sab) + 12px); }
    fout: een klant kon dan nergens meer heen vanuit Slim. Kiezen hoe je kijkt
    is geen vakgereedschap. */
 body:not(.pl-garage) .alleen-garage { display:none !important; }
+/* Vanaf Kenner (26-12-2026, PLNav.niveau). Een weergave die al openstaat houdt
+   zijn knop: anders kijkt iemand naar een scherm dat in de rij niet bestaat. */
+body:not(.pl-kenner) .vanaf-kenner:not(.active) { display:none !important; }
 
 /* Startscherm: de check, vier tegels, en voor de garage "Alle functies". */
 .welcome-sub { font-size:14px; color:#c3cee2; margin-top:2px; }

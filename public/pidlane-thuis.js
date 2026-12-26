@@ -51,9 +51,9 @@
   // `cfg`: de schakelaar in de externe config (TEGEL_SLEUTELS in pidlane-fuel.js) die deze tegel uitzet.
   var SNEL_MAX = 6;
   var BASIS = {
-    bestuurder: { naam: 'Bestuurder', blokken: ['nu', 'snel', '-fav', '-alle'], snel: ['storing', 'onderweg', 'handel', 'voorbereiding'] },
-    kenner: { naam: 'Kenner', blokken: ['nu', 'snel', 'fav', '-alle'], snel: ['storing', 'onderweg', 'live', 'rapporten'] },
-    garage: { naam: 'Garage', blokken: ['snel', 'alle', 'nu', '-fav'], snel: ['storing', 'handel', 'live', 'voertuigen'] }
+    bestuurder: { naam: 'Bestuurder', uitleg: 'Alleen wat je nodig hebt: wat is er, mag ik doorrijden, wat nu.', blokken: ['nu', 'snel', '-fav', '-alle'], snel: ['storing', 'onderweg', 'handel', 'voorbereiding'] },
+    kenner: { naam: 'Kenner', uitleg: 'Ook zelf sensoren kiezen, grafieken, opnemen en losse analyses.', blokken: ['nu', 'snel', 'fav', '-alle'], snel: ['storing', 'onderweg', 'live', 'rapporten'] },
+    garage: { naam: 'Garage', uitleg: 'Alles, met het vakgereedschap. Zet de garagemodus aan.', blokken: ['snel', 'alle', 'nu', '-fav'], snel: ['storing', 'handel', 'live', 'voertuigen'] }
   };
   // Eén sleutel in het account: b:<blok> (aan), -b:<blok> (uit), s:<doel>, p:<basis>.
   var PATROON = /^-?[bsp]:[a-z]{2,14}$/;
@@ -391,9 +391,9 @@
   function tekenForm() {
     var ov = el('plThuisOv'); if (!ov || !_form) return;
     var f = _form, h = '<div class="th-doos"><div class="th-ek"><b>Startscherm aanpassen</b><button type="button" class="g-knop rond th-x" aria-label="Sluiten" onclick="PLThuis._sluit()">' + ic('kruis') + '</button></div>';
-    h += '<div class="g-kop">Beginnen vanaf</div><div class="th-basis">' + Object.keys(BASIS).map(function (b) {
+    h += '<div class="g-kop">Hoeveel wil je zien?</div><div class="th-basis">' + Object.keys(BASIS).map(function (b) {
       return '<button type="button" class="g-knop" aria-pressed="' + (f.basis === b) + '" onclick="PLThuis._basis(\'' + b + '\')">' + esc(BASIS[b].naam) + '</button>';
-    }).join('') + '</div>';
+    }).join('') + '</div><div class="th-uitleg" id="thNiveau">' + esc(BASIS[f.basis].uitleg) + ' Dit geldt in de hele app.</div>';
     h += '<div class="g-kop">Blokken</div><div class="g-tegel th-er"><div class="tx"><b>De auto</b><small>status en hoofdknop, altijd bovenaan</small></div><span class="th-vast">VAST</span></div>';
     f.blokken.forEach(function (b, i) {
       h += '<div class="g-tegel th-er" data-blok="' + b.id + '"><input type="checkbox" id="thB_' + b.id + '" ' + (b.aan ? 'checked ' : '') + 'onchange="PLThuis._blok(\'' + b.id + '\',this.checked)">' +
@@ -412,7 +412,7 @@
   }
   async function bewaar() {
     if (!_form) return;
-    var l = naarLijst(_form);
+    var l = naarLijst(_form), basis = _form.basis;
     try { localStorage.setItem(LOKAAL, JSON.stringify({ u: wie(), l: l })); } catch (e) { console.warn('PLThuis: indeling niet op dit toestel bewaard', e); }
     var waar = 'op dit toestel';
     if (isKlant() && window.PLVoorkeur && PLVoorkeur.zetEen) {
@@ -420,6 +420,9 @@
       catch (e) { console.warn('PLThuis: indeling niet in het account bewaard', e); melding('⚠️ Niet in je account bewaard (' + (e && e.message || e) + ') — wel op dit toestel'); }
     }
     try { if (typeof logUsage === 'function') logUsage('thuis_indeling', l.join(',')); } catch (e) { console.warn('PLThuis: logUsage', e); }
+    // De basis is ook het niveau van de app (PLNav.niveau): een andere keuze zet de garagemodus mee om.
+    try { if (window.PLNav && PLNav.garage() !== (basis === 'garage')) PLNav.zetGarage(basis === 'garage'); else if (window.PLNav) PLNav.ververs(); }
+    catch (e) { console.warn('PLThuis: niveau niet doorgezet', e); }
     sluit(); _sleutel = ''; teken();
     melding('✓ Startscherm bewaard ' + waar);
   }
@@ -439,6 +442,7 @@
   window.PLThuis = {
     teken: function () { _sleutel = ''; teken(); },
     verbind: verbind,
+    basis: function () { return huidig().basis; },
     aanpassen: aanpassen,
     auto: function () {
       try {

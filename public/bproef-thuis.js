@@ -113,6 +113,17 @@ function toets(naam, waar, uitleg) {
       !!klant.opslaan && Array.isArray(klant.opslaan.thuis) && klant.opslaan.thuis.indexOf('p:kenner') >= 0 && klant.opslaan.druk === 'psi', JSON.stringify(klant));
     toets('de app leest daarna de indeling uit het account', await app.ev(`document.querySelectorAll('#plThuisTegels [data-snel="live"]').length === 1`));
 
+    // 26-12-2026: de basis is ook het niveau van de app.
+    const niv = await app.ev(`(async function(){
+      const was = window.currentUser; window.currentUser = null;
+      const u = [], zie = () => PLNav.niveau() + ':' + document.body.classList.contains('pl-kenner') + ':' + document.body.classList.contains('pl-garage');
+      for (const b of ['bestuurder', 'kenner', 'garage', 'bestuurder']) { PLThuis.aanpassen(); PLThuis._basis(b); await PLThuis._bewaar(); u.push(zie()); }
+      window.currentUser = was; PLNav.ververs();
+      return u.join(' ');
+    })()`);
+    toets('de gekozen basis is het niveau van de hele app, garage zet de garagemodus aan en weer uit',
+      niv === 'bestuurder:false:false kenner:true:false garage:true:true bestuurder:false:false', niv);
+
     console.log('\n── 5. smalle telefoon ──');
     await app.venster(360, 740);
     await app.ev(`PLThuis.teken(); 'ok'`);

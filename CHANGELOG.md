@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 26-12-2026 — Eén niveau voor de hele app
+ ═════════════════════════════════════════════════════
+   • Bestuurder, Kenner of Garage kies je bij Startscherm aanpassen; het geldt nu in de hele app en niet alleen op Home
+   • Garage kiezen zet de garagemodus aan, een ander niveau zet hem weer uit
+
+ ═════════════════════════════════════════════════════
  26-12-2026 — Eén functie, één naam
  ═════════════════════════════════════════════════════
    • Rit-analyse, Rijtest, Proefrit Analyse, Meetrit en Snelle Technische Check heten overal Proefrit
