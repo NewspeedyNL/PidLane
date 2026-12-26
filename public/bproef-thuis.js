@@ -79,17 +79,17 @@ function toets(naam, waar, uitleg) {
     await app.ev(`document.getElementById('kbThuis').click(); 'ok'`);
     toets('Meer → Startscherm aanpassen opent de editor', await wacht(zicht('plThuisOv'), 3000));
     const aanpas = await app.ev(`(async function(){
-      PLThuis._blok('fav', true);
+      PLThuis._blok('alle', true);
       PLThuis._snel('voorbereiding', false);
       PLThuis._schuif('blok', 1, -1);            // Snel naar boven Voor jou nu
       await PLThuis._bewaar();
       const ls = JSON.parse(localStorage.getItem('pl_thuis') || 'null');
       const orde = id => Number(document.querySelector('#plThuisBlokken [data-blok="' + id + '"]').style.order);
-      return { ls: ls && ls.l, fav: !document.getElementById('plThuisFav').hidden, tegels: [...document.querySelectorAll('#plThuisTegels [data-snel]')].map(x => x.dataset.snel),
+      return { ls: ls && ls.l, alle: !document.getElementById('plThuisAlle').hidden, tegels: [...document.querySelectorAll('#plThuisTegels [data-snel]')].map(x => x.dataset.snel),
         snelVoorNu: orde('snel') < orde('nu'), dicht: document.getElementById('plThuisOv').hidden };
     })()`);
-    toets('bewaard op dit toestel, editor dicht', Array.isArray(aanpas.ls) && aanpas.ls.indexOf('b:fav') >= 0 && aanpas.dicht, JSON.stringify(aanpas));
-    toets('Favorieten staat nu op Home, Voorbereiden niet meer', aanpas.fav && aanpas.tegels.indexOf('voorbereiding') < 0 && aanpas.tegels.length === 3, JSON.stringify(aanpas.tegels));
+    toets('bewaard op dit toestel, editor dicht', Array.isArray(aanpas.ls) && aanpas.ls.indexOf('b:alle') >= 0 && aanpas.dicht, JSON.stringify(aanpas));
+    toets('Alle functies staat nu op Home, Voorbereiden niet meer', aanpas.alle && aanpas.tegels.indexOf('voorbereiding') < 0 && aanpas.tegels.length === 3, JSON.stringify(aanpas.tegels));
     toets('de volgorde volgt de keuze: Snel naar boven Voor jou nu', aanpas.snelVoorNu, JSON.stringify(aanpas));
     toets('een tik op een Snel-tegel opent de wizard op zijn tak', await app.ev(`(function(){ let t=null; const e=PLWizard.open; PLWizard.open=x=>{t=x;}; document.querySelector('#plThuisTegels [data-snel="storing"]').click(); PLWizard.open=e; return t==='storing'; })()`));
 

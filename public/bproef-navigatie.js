@@ -68,14 +68,12 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
     const past = await app.ev(`(function(){
       var l=[].slice.call(document.querySelectorAll('.wm-door-panel *')).filter(function(e){ return !e.closest('svg') && e.getClientRects().length; }).map(function(e){ return [e, parseFloat(getComputedStyle(e).fontSize), e.style.fontSize]; });
       l.forEach(function(x){ x[0].style.fontSize=x[1]*1.25+'px'; });
-      var uit=[].slice.call(document.querySelectorAll('.wm-door-panel .choice-card')).filter(function(k){ var r=k.getBoundingClientRect(), t=k.querySelector('.choice-title').getBoundingClientRect(), s=k.querySelector('.fav-star').getBoundingClientRect(); return k.scrollWidth>k.clientWidth || t.right>s.left+1 || s.width<40 || s.height<40; }).map(function(k){ return k.id; });
+      var uit=[].slice.call(document.querySelectorAll('.wm-door-panel .choice-card')).filter(function(k){ var r=k.getBoundingClientRect(), t=k.querySelector('.choice-title').getBoundingClientRect(); return k.scrollWidth>k.clientWidth || t.right>r.right; }).map(function(k){ return k.id; });
       l.forEach(function(x){ x[0].style.fontSize=x[2]; }); return uit; })()`);
-    toets('elke functie past met grote letters, en de ster ligt niet over de naam', !past.length, past.join(', '));
+    toets('elke functie past met grote letters', !past.length, past.join(', '));
     await app.venster(412, 915);
     const bewegend = await app.ev(`document.getAnimations().filter(function(a){ var t=a.effect&&a.effect.target; return a.playState==='running' && a.effect.getTiming().iterations===Infinity && t && document.getElementById('welcomeScreen').contains(t); }).map(function(a){ return a.animationName; })`);
     toets('het startscherm heeft geen eindeloos bewegende achtergrond', bewegend.length === 0, bewegend.join(', '));
-    const fav = await app.ev(`(function(){ var was=localStorage.getItem('pl_favorites'); favSet(['wc-koop']); favPopOpen(); var c=document.querySelector('#favPopList .favchip'); var u=!!c && !!c.querySelector('.fc-ic svg path') && /Koop/.test(c.textContent); favPopClose(); if(was===null) localStorage.removeItem('pl_favorites'); else localStorage.setItem('pl_favorites',was); return u; })()`);
-    toets('een favoriet heeft zijn icoon en naam', fav);
     await app.ev(`backToDoors(); 'ok'`);
     toets('Admin staat niet in Meer voor de demo', !(await app.ev(toon('admGroupBtn'))));
 

@@ -25,7 +25,7 @@
 
    Er is geen functie verhuisd of verdwenen. De kaarten van de oude deuren
    (wc-…) staan nog in index.html, onder "Alle functies": hun id's dragen de
-   featureflags (FEATURE_TOGGLES in pidlane-fuel.js), de favorieten en de
+   featureflags (FEATURE_TOGGLES in pidlane-fuel.js), en de
    tests. Het ☰-menu is het venster achter Meer geworden; zijn items houden
    hun id's, want pasMenuAan(), PLAfsluiten en de testrun zoeken ze op.
 

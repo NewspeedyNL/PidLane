@@ -465,7 +465,7 @@ var KRITIEK = [
   'registerSessionReport',
   // Erbij op 27-09-2026: Mijn voorkeuren (pidlane-voorkeur.js) past de
   // standaard van het account toe met de functies die de app al heeft.
-  'buildPIDList','favBarSync','favGet','favSet','fontSize','openLiveView',
+  'buildPIDList','fontSize','openLiveView',
   'plThemaZet','rebuildGSel','renderGauges','setUiScale',
   // Erbij op 30-09-2026 (#352): de SPP-proef (pidlane-sppproef.js) zoekt de
   // plugin met getSPP en noemt de leesmodus met plSppModus. Ontbreekt getSPP,

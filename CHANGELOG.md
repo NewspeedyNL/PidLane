@@ -10,6 +10,11 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 26-12-2026 — Favorieten weg
+ ═════════════════════════════════════════════════════
+   • De sterren op de kaarten, de knop en het venster Favorieten zijn weg: Snel naar op Home doet hetzelfde en past zich ook aan
+
+ ═════════════════════════════════════════════════════
  26-12-2026 — Eén niveau voor de hele app
  ═════════════════════════════════════════════════════
    • Bestuurder, Kenner of Garage kies je bij Startscherm aanpassen; het geldt nu in de hele app en niet alleen op Home

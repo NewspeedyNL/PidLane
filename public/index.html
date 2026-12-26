@@ -460,29 +460,10 @@ function closeConnOv(){
         <div class="welcome-title" id="welcomeTitle">Mijn auto</div>
         <div class="welcome-sub" id="welcomeSub">Begin met een check, of kies wat je wilt doen.</div>
       </div>
-      <div class="fav-wrap">
-        <button class="fav-btn" id="favBtn" type="button" aria-expanded="false" aria-controls="favOv" title="Favorieten — snel starten">
-          <span aria-hidden="true">⭐</span><span>Favorieten</span><span class="fb-n" id="favBtnN">0</span>
-        </button>
-      </div>
     </div>
     <!-- 3 tabs vervangen door 4 intent-deuren in de scroll hieronder -->
   </div>
 
-  <!-- ⭐ FAVORIETEN-VENSTER (2026-07-26) — was een absolute uitklap binnen
-       .welcome-header met z-index 40. Die stapelcontext ligt ónder de
-       deurkaarten, dus het paneel werd half achter en half buiten beeld
-       getekend. Nu een eigen overlay met wazige achtergrond; favBarInit()
-       hangt hem aan <body> zodat geen enkele stapelcontext er nog bij kan. -->
-  <div class="fav-ov" id="favOv" role="dialog" aria-modal="true" aria-label="Favorieten">
-    <div class="fav-sheet" id="favSheet">
-      <div class="fav-sheet-h">
-        <span><i data-ic="ster"></i>Snel starten</span>
-        <button class="fav-sheet-x" id="favCloseBtn" type="button" aria-label="Sluiten"><i data-ic="kruis"></i></button>
-      </div>
-      <div id="favPopList" class="fav-list"></div>
-    </div>
-  </div>
   <div class="welcome-scroll">
 
     <!-- ═══ MIJN AUTO — het startscherm (29-09-2026) ═══

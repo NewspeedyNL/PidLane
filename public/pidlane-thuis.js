@@ -34,7 +34,6 @@
   var BLOKKEN = {
     nu: { naam: 'Voor jou nu', uitleg: 'APK, open punten, winter en wat nu speelt' },
     snel: { naam: 'Snel naar', uitleg: 'je vaste doelen' },
-    fav: { naam: 'Favorieten', uitleg: 'je eigen snelstart' },
     alle: { naam: 'Alle functies', uitleg: 'de volle lijst, voor de vakman' }
   };
   var SNEL = {
@@ -51,9 +50,9 @@
   // `cfg`: de schakelaar in de externe config (TEGEL_SLEUTELS in pidlane-fuel.js) die deze tegel uitzet.
   var SNEL_MAX = 6;
   var BASIS = {
-    bestuurder: { naam: 'Bestuurder', uitleg: 'Alleen wat je nodig hebt: wat is er, mag ik doorrijden, wat nu.', blokken: ['nu', 'snel', '-fav', '-alle'], snel: ['storing', 'onderweg', 'handel', 'voorbereiding'] },
-    kenner: { naam: 'Kenner', uitleg: 'Ook zelf sensoren kiezen, grafieken, opnemen en losse analyses.', blokken: ['nu', 'snel', 'fav', '-alle'], snel: ['storing', 'onderweg', 'live', 'rapporten'] },
-    garage: { naam: 'Garage', uitleg: 'Alles, met het vakgereedschap. Zet de garagemodus aan.', blokken: ['snel', 'alle', 'nu', '-fav'], snel: ['storing', 'handel', 'live', 'voertuigen'] }
+    bestuurder: { naam: 'Bestuurder', uitleg: 'Alleen wat je nodig hebt: wat is er, mag ik doorrijden, wat nu.', blokken: ['nu', 'snel', '-alle'], snel: ['storing', 'onderweg', 'handel', 'voorbereiding'] },
+    kenner: { naam: 'Kenner', uitleg: 'Ook zelf sensoren kiezen, grafieken, opnemen en losse analyses.', blokken: ['nu', 'snel', '-alle'], snel: ['storing', 'onderweg', 'live', 'rapporten'] },
+    garage: { naam: 'Garage', uitleg: 'Alles, met het vakgereedschap. Zet de garagemodus aan.', blokken: ['snel', 'alle', 'nu'], snel: ['storing', 'handel', 'live', 'voertuigen'] }
   };
   // Eén sleutel in het account: b:<blok> (aan), -b:<blok> (uit), s:<doel>, p:<basis>.
   var PATROON = /^-?[bsp]:[a-z]{2,14}$/;
@@ -280,7 +279,6 @@
       '<div id="plThuisBlokken">' +
         '<section class="th-blok" data-blok="nu" id="plThuisNu"><div id="plThuisNuKaart"></div></section>' +
         '<section class="th-blok" data-blok="snel" id="plThuisSnel"><div class="g-kop">Snel naar</div><div class="th-tegels" id="plThuisTegels"></div></section>' +
-        '<section class="th-blok" data-blok="fav" id="plThuisFav"><button type="button" class="g-tegel g-melding" onclick="PLThuis.favorieten()">' + ic('ster') + '<b class="th-nu-tx">Favorieten</b>' + ic('verder') + '</button></section>' +
         '<section class="th-blok" data-blok="alle" id="plThuisAlle"><button type="button" class="g-tegel g-rij" id="plAllesBtn" onclick="openDoor(\'alle\')">Alle functies' + ic('verder') + '</button></section>' +
       '</div>' +
       '<button type="button" class="th-aanpas" id="plThuisAanpas" onclick="PLThuis.aanpassen()">Startscherm aanpassen</button>';
@@ -454,7 +452,6 @@
       } catch (e) { console.warn('PLThuis: auto opent niet', e); }
     },
     pil: function () { if (isVerbonden() || isDemo()) { try { obdChipTap(); } catch (e) { console.warn('PLThuis: verbindingspaneel', e); } } else verbind(); },
-    favorieten: function () { var b = el('favBtn'); if (b) b.click(); },
     nietNodig: function () {
       var k = _nuLijst[_nuI]; if (!k) return;
       try { if (typeof logUsage === 'function') logUsage('thuis_nu_weg', k.id); } catch (e) { console.warn('PLThuis: logUsage', e); }
