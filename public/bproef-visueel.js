@@ -285,15 +285,15 @@ function beoordeel(m) {
     toets('de bulk-recorder staat als snelkoppeling, ook zonder beheer (#478)',
       meld.voor.some(k => /Bulk-recorder/.test(k)), 'admin ' + meld.admin + ': ' + meld.voor.join(', '));
     toets('de snelkoppeling zet de rit-monitor echt aan (via PLRun)', meld.aan === true, JSON.stringify(meld));
-    toets('daarna staat de rit-monitor in het vak', /Rit-monitor/.test(meld.tekst), meld.tekst);
+    toets('daarna staat de rit-monitor in het vak', /Let op/.test(meld.tekst), meld.tekst);
     // Twee tegelijk (15-10-2026): de recorder kan er nog bij, een tweede monitor niet.
     toets('geen snelkoppeling meer naar caravanrit of rit-monitor, de bulk-recorder kan er nog bij',
-      !meld.knoppen.some(k => /Caravanrit|Rit-monitor/.test(k)) && meld.knoppen.some(k => /Bulk-recorder/.test(k)), meld.knoppen.join(', '));
+      !meld.knoppen.some(k => /Caravanrit|Let op/.test(k)) && meld.knoppen.some(k => /Bulk-recorder/.test(k)), meld.knoppen.join(', '));
     toets('de waakronde kan er nog bij', meld.knoppen.some(k => /Waakronde/.test(k)), meld.knoppen.join(', '));
     toets('nog een keer tikken zet hem weer uit', meld.uit === true);
     toets('de rit-monitor staat als chip op de rail', meld.chip, JSON.stringify(meld));
     toets('…en zijn zwevende pil is weg zolang Slim visueel open is', meld.pilWeg, JSON.stringify(meld));
-    toets('…en in Slim staat de rit-pil, niet de oude chip ernaast', meld.pilTerug && /Rit-monitor/.test(meld.pilTekst), JSON.stringify(meld));
+    toets('…en in Slim staat de rit-pil, niet de oude chip ernaast', meld.pilTerug && /Let op/.test(meld.pilTekst), JSON.stringify(meld));
     toets('…en een tik op de rit-pil opent Slim visueel', meld.pilTik, JSON.stringify(meld));
     const dubbel = await app.ev(`(function(){
       const w=document.getElementById('wkStrook'), a=document.getElementById('aandrijfBalk');

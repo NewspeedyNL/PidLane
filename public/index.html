@@ -623,9 +623,9 @@ function closeConnOv(){
              rit mee en waarschuwt, net als de caravan-coach. -->
         <div class="choice-card full" id="wc-monitor">
           <div class="choice-head"><span class="choice-icon"><i data-ic="schild"></i></span><span class="choice-time"><i data-ic="klok"></i>hele rit</span></div>
-          <div class="choice-title">Rit-monitor</div>
-          <div class="choice-desc">Waakt live mee tijdens het rijden. Gebruikt bijna geen data en waarschuwt vóórdat een sluimerend probleem echt een storing wordt. Staat standaard uit — je zet hem zelf aan op het dashboard.</div>
-          <div class="choice-out"><b>Je krijgt:</b> een live dashboard (snelheid, toeren, temperatuur) + directe waarschuwingen mét onderbouwing en automatische verificatie.</div>
+          <div class="choice-title">Let op tijdens het rijden</div>
+          <div class="choice-desc">Kijkt vanzelf mee vanaf een minuut na het verbinden en komt pas in beeld als er iets is: een sluimerende foutcode, een sensor die wegvalt, een motor die te warm wordt.</div>
+          <div class="choice-out"><b>Je krijgt:</b> een waarschuwing met de onderbouwing erbij, en een rapport na de rit. Uitzetten kan hier.</div>
         </div>
         <div class="choice-card full" id="wc-caravan">
           <div class="choice-head"><span class="choice-icon"><i data-ic="caravan"></i></span><span class="choice-time"><i data-ic="klok"></i>live, tijdens de rit</span></div>
@@ -1089,19 +1089,19 @@ function closeConnOv(){
       <!-- Het rit-monitorvenster (19-11-2026): vervangt pane-monitor. De
            ring, de schakelaar en de waarschuwingen; de meettegels en de
            zuinig-rijdentips staan in Slim visueel. Zie pidlane-totalcheck.js. -->
-      <div id="monVenster" class="mv-ov plc-ov plc-boven g-vol kl-vol" role="dialog" aria-modal="true" aria-label="Rit-monitor">
+      <div id="monVenster" class="mv-ov plc-ov plc-boven g-vol kl-vol" role="dialog" aria-modal="true" aria-label="Let op tijdens het rijden">
         <div class="fc-doos mv-sheet">
           <div class="fc-land laag g-weg" aria-hidden="true"></div>
           <div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div><button type="button" class="fc-x mv-x" onclick="monVensterSluit()" aria-label="Sluiten" title="Sluiten"><i data-ic="kruis"></i></button></div>
           <div class="cv-kop">
             <div class="fc-ring klein" id="monTel"><i data-ic="schild"></i></div>
-            <h2 class="cv-t">Rit-monitor</h2>
-            <div class="cv-sub">Waakt de hele rit mee: leest de eigen foutbuffers van de ECU, let op sensoruitval, bevroren waarden en onmogelijke sprongen, en toetst elke controle alleen als de rijsituatie dat toelaat.</div>
+            <h2 class="cv-t">Let op tijdens het rijden</h2>
+            <div class="cv-sub">Kijkt vanzelf mee en komt in beeld als er iets is: leest de eigen foutbuffers van de ECU, let op sensoruitval, bevroren waarden en onmogelijke sprongen, en toetst elke controle alleen als de rijsituatie dat toelaat.</div>
           </div>
-          <button type="button" class="fc-k hoofd" id="monPaneToggle" onclick="try{ritMonitorKnop()}catch(e){console.warn('Rit-monitor niet omgezet',e)}">Rit-monitor aanzetten</button>
+          <button type="button" class="fc-k hoofd" id="monPaneToggle" onclick="try{ritMonitorKnop()}catch(e){console.warn('Let op niet omgezet',e)}">Let op aanzetten</button>
           <div id="monRing" class="mv-ring"></div>
           <h3 class="fc-nu">Waarschuwingen &amp; onderbouwing</h3>
-          <div id="monWarnLijst"><p class="kl-noot"><b>Nog geen afwijkingen.</b><br>De monitor let op: verborgen (pending) foutcodes, sensor-uitval, bevroren waarden, onmogelijke sprongen, scheve brandstoftrim, oververhitting en laadspanning — elk alleen getoetst wanneer de rij-situatie dat toelaat.</p></div>
+          <div id="monWarnLijst"><p class="kl-noot"><b>Nog geen afwijkingen.</b><br>De app let op: verborgen (pending) foutcodes, sensor-uitval, bevroren waarden, onmogelijke sprongen, scheve brandstoftrim, oververhitting en laadspanning — elk alleen getoetst wanneer de rij-situatie dat toelaat.</p></div>
           <button type="button" class="fc-k" onclick="try{PLMon.report();showToast?.('Monitorrapport opgeslagen in Rapporten')}catch(e){console.warn('Monitorrapport niet opgeslagen',e)}"><i data-ic="rapport"></i>Rapport nu</button>
         </div>
       </div>

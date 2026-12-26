@@ -14,6 +14,19 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 26-12-2026 — Let op (de rit-monitor) kijkt weer vanzelf mee: een besluit herzien
+
+Van 26-07 tot vandaag begon de rit-monitor elke sessie uit. De reden was goed: hij trok in de eerste seconden na het verbinden, en vlak na een wissel van de sensorset, conclusies (`STAT_RPM`, `RPM_CONST`) uit een bus die nog inregelde. Het gevolg was dat hij voor bijna iedereen uit bleef: wie niet weet wat een rit-monitor is, zet hem niet aan.
+
+Wat er veranderd is:
+
+- Hij begint vanzelf, maar pas na `cfg.rustMs` (60 s) aaneengesloten verbinding. Daarmee blijft de oude reden gedekt.
+- Zolang hij niets ziet, staat er niets in beeld en komt er geen rapport (`PLMon.stil()`). Wat bij de start al in de ECU stond, telt niet als melding.
+- Uitzetten blijft bewaard (`pl_letop`), aanzetten niet. Een voorkeur in het account wint van beide.
+- Niet tijdens een caravanrit, in de demo, op het toestel van een expert of als beheer hem uitzet. Na een caravanrit begint hij weer.
+
+Of er in een gewone rit loze meldingen overblijven, kan alleen een echte bus zeggen: ritvraag `800-letop` (#800). Komen die er, dan is `rustMs` niet het eerste om aan te draaien maar de controle die ze gaf.
+
 ## 26-12-2026 — de browserproeven maten met de letters van de machine
 
 Van de laatste zestig PR-runs waren er twaalf rood, alle twaalf (ook) op de browserproeven. Een deel

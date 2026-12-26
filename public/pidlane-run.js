@@ -59,13 +59,15 @@
 
   function _monitor() {
     if (typeof PLMon === 'undefined' || !PLMon) return null;
-    const gewenst = !!PLMon.userAan;
+    const vanzelf = !!PLMon.vanzelf, stil = typeof PLMon.stil === 'function' && PLMon.stil();
+    const gewenst = !!PLMon.userAan || vanzelf;
     const draait = !!PLMon.active;
     return {
       aan: gewenst,
       draait: draait,
+      stil: stil,          // loopt mee zonder iets in beeld (26-12-2026)
       detail: gewenst
-        ? (draait ? 'kijkt mee' : 'aan, maar wacht op een verbinding')
+        ? (stil ? 'let vanzelf op, nog niets gezien' : draait ? 'kijkt mee' : 'aan, maar wacht op een verbinding')
         : 'uit'
     };
   }
@@ -112,7 +114,7 @@
   // De volgorde hier is de volgorde in het paneel: eerst wat je tijdens
   // een gewone rit aanzet, dan de twee die een meting starten.
   const ITEMS = [
-    { id: 'monitor', icoon: 'radar', naam: 'Rit-monitor',   uitleg: 'let tijdens het rijden op afwijkingen',      lees: _monitor,  schakel: _schakelMonitor },
+    { id: 'monitor', icoon: 'radar', naam: 'Let op tijdens het rijden', uitleg: 'waarschuwt als er iets afwijkt',    lees: _monitor,  schakel: _schakelMonitor },
     { id: 'bulk',    icoon: 'opname',  naam: 'Bulk-recorder', uitleg: 'neemt elke seconde alle sensoren op',        vanaf: 'kenner', lees: _bulk,     schakel: _schakelBulk },
     { id: 'waak',    icoon: 'kijker', naam: 'Waakronde',      uitleg: 'loopt stille sensoren langs op storingen',   vanaf: 'garage', lees: _waak,     schakel: _schakelWaak },
     { id: 'caravan', icoon: 'caravan', naam: 'Caravan-modus',  uitleg: 'meet trekgewicht en vermogen — hele rit',    lees: _caravan,  schakel: _schakelCaravan },
@@ -125,7 +127,7 @@
   // hoort die zijn eigen melding te geven.
 
   function _schakelMonitor() {
-    if (typeof toggleRitMonitor !== 'function') return 'Rit-monitor is niet beschikbaar';
+    if (typeof toggleRitMonitor !== 'function') return 'Let op is niet beschikbaar';
     toggleRitMonitor();
     return null;
   }

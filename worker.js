@@ -1359,6 +1359,20 @@ var RITVRAGEN = [
     }
   },
   {
+    id: "800-letop", issue: "800",
+    titel: "Let op kijkt vanzelf mee: geen loze melding in een gewone rit",
+    nodig: "10 minuten rijden zonder Let op zelf aan te zetten",
+    beoordeel(v) {
+      const rij = ritMaat(v, "toestand-rijden-s");
+      if (!ritGeb(v, "letop", (g) => g.wat === "begint" && g.vanzelf).length) return { uitkomst: "niet-gezien", reden: "Let op begon deze rit niet vanzelf" };
+      const meld = ritGeb(v, "letop", (g) => g.wat === "melding" && g.vanzelf);
+      const bewijs = { rijdenS: rij, meldingen: meld.slice(0, 20) };
+      if (meld.length) return { uitkomst: "beoordelen", reden: `${meld.length} melding(en): ${meld.slice(0, 5).map((g) => g.code).join(", ")} — klopt dat bij deze auto?`, bewijs };
+      if (rij === null || rij < 600) return { uitkomst: "niet-gezien", reden: `${rij === null ? "geen" : Math.round(rij)} s gereden, nodig 600`, bewijs };
+      return { uitkomst: "beantwoord", reden: `${Math.round(rij / 60)} min gereden, geen melding`, bewijs };
+    }
+  },
+  {
     id: "682-standen", issue: "682",
     titel: "Standen uit OBDb: klopt het woord bij 0/1, en gaat een stand om?",
     nodig: "deur, rem en schakelen met de standen in beeld",

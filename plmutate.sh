@@ -3129,8 +3129,13 @@ MUTATIES=(
 # 22-11-2026: "rit-monitor over de tanklichtbalk bij Hyperlane" weggehaald — de
 # rit-monitor staat in volledig scherm en in profielen niet meer in beeld (bproef-volscherm §4 toetst dat).
 # 22-11-2026: ook "rit-monitor bij Hyperlane over het middengetal" weggehaald — de ruimte die hij daar kreeg is weg.
-"public/pidlane-monitor.js@@  if (!PLMon.userAan && typeof caravanActive!=='undefined' && caravanActive){@@  if (false){@@test-ritexclusief.js@@de rit-monitor gaat tijdens een caravanrit gewoon aan"
-"public/pidlane-monitor.js@@  if (!PLMon.userAan) return false;\n  PLMon.userAan = false;@@  if (!PLMon.userAan) return false;\n  return true;@@test-ritexclusief.js@@de caravanrit start en de rit-monitor blijft ernaast lopen"
+"public/pidlane-monitor.js@@  if (!was && typeof caravanActive!=='undefined' && caravanActive){@@  if (false){@@test-ritexclusief.js@@de rit-monitor gaat tijdens een caravanrit gewoon aan"
+"public/pidlane-monitor.js@@ && nu-this._verbSinds>=this.cfg.rustMs;@@;@@test-letop.js@@Let op begint meteen na het verbinden en oordeelt over een bus die nog inregelt"
+"public/pidlane-monitor.js@@  PLMon._onthoud(!was);\n@@@@test-letop.js@@Let op uitgezet, en bij de volgende rit loopt hij gewoon weer"
+"public/pidlane-monitor.js@@!this._reported && !this.stil()) this.report();@@!this._reported) this.report();@@test-letop.js@@na elke rit ligt er een rapport over niets in Rapporten"
+"public/pidlane-visueel.js@@run[h.id].aan && !run[h.id].stil; });@@run[h.id].aan; });@@test-visueel.js@@Let op neemt stil een van de twee plaatsen in, en de bulk-recorder kan er niet meer bij"
+"worker.js@@      if (meld.length) return { uitkomst: \"beoordelen\"@@      if (false) return { uitkomst: \"beoordelen\"@@test-ritvragen.js@@een loze melding van Let op telt als een geslaagde rit (#800)"
+"public/pidlane-monitor.js@@  if (!PLMon.userAan && !PLMon.vanzelf) return false;@@  if (!PLMon.userAan && !PLMon.vanzelf) return false; return true;@@test-ritexclusief.js@@de caravanrit start en de rit-monitor blijft ernaast lopen"
 "public/pidlane-caravan.js@@  try{ if(typeof ritMonitorUitVoorCaravan==='function') ritMonitorUitVoorCaravan(); }@@  try{ }@@bproef-volscherm.js@@de caravanrit start en de rit-monitor blijft ernaast lopen (in de echte app)"
 "public/pidlane-rit.js@@              staat:status[i] ? status[i] : (actief && i===idx ? 'bezig' : 'wacht') };@@              staat:status[i] ? status[i] : (i<=idx ? 'ok' : 'wacht') };@@test-ritring.js@@de rit-analyse toont een fase als in orde voordat ze geanalyseerd is"
 "public/pidlane-rit.js@@  const t=Math.max(0, Math.min(tot, sec||0));@@  const t=Math.max(0, sec||0);@@test-ritring.js@@de klok van de rit-analyse loopt na afloop door voorbij het totaal"

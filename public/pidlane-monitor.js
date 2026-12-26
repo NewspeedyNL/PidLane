@@ -26,21 +26,26 @@ const PLMon = {
     snapshotMs: 5000,    // terugkijkvenster uit pidHist bij een event
     snapshotPids: ['010C','010D','0104','0105','0106','0107','0111','010B','0110'],
     ffPids: ['0C','0D','05','04','06','07','11'], // freeze frame: rpm,snelh,koelw,load,trims,gasklep
-    maxEvents: 60        // harde cap op het event-log (geheugen)
+    maxEvents: 60,       // harde cap op het event-log (geheugen)
+    rustMs: 60000        // zo lang na het verbinden begint hij pas vanzelf
   },
 
   // ── runtime state ──
-  // userAan: de gebruiker heeft de rit-monitor zelf AANgezet.
-  // Bewust omgekeerd t.o.v. de oude userOff-vlag: de monitor start niet meer
-  // vanzelf bij het verbinden. Hij greep tijdens de eerste seconden na een
-  // PID-setwissel naar een bus die nog aan het inregelen was en trok daaruit
-  // conclusies (STAT_RPM, RPM_CONST) die niets met de motor te maken hadden.
-  // Meten is nu een bewuste handeling.
-  // 2026-07-26: de stand wordt NIET meer hersteld uit localStorage. De monitor
-  // begint elke sessie uit; een vergeten "aan" van weken terug mocht niet
-  // ongemerkt weer gaan meten zodra je verbindt. De schakelaar zit op de
-  // Rit-monitor-pane zelf (deur Live PID-data), niet meer in het ☰-menu.
+  // userAan: de gebruiker heeft hem zelf AANgezet; dan staat hij in beeld.
+  // vanzelf: hij kijkt sinds 26-12-2026 standaard mee ("Let op tijdens het
+  //   rijden"), stil: pas bij een melding komt hij in beeld (stil()).
+  // Van 26-07 tot 26-12-2026 begon hij juist NIET vanzelf: hij trok in de
+  // eerste seconden na het verbinden conclusies (STAT_RPM, RPM_CONST) uit een
+  // bus die nog inregelde. Die reden blijft staan, dus vanzelf pas na
+  // cfg.rustMs verbinding, en niet tijdens een caravanrit, in de demo of op
+  // het toestel van een expert. Uitzetten onthoudt de app (UIT_SLEUTEL); een
+  // "aan" van vorige keer niet.
   userAan: false,
+  vanzelf: false,
+  luid: 0,               // meldingen die de bestuurder mag zien, deze ronde
+  UIT_SLEUTEL: 'pl_letop',
+  voorkeur: null,        // het account zegt aan (true), uit (false) of niets
+  _verbSinds: null,
   active: false,
   _timer: null,
   _watchdog: null,
@@ -62,16 +67,32 @@ const PLMon = {
     const w=()=>{
       // Remote uitschakelbaar via admin (feat_monitor); ontbrekende key = AAN.
       const featOk = (typeof featOn!=='function') || featOn('feat_monitor');
-      // De watchdog START niet meer uit zichzelf: dat doet alleen de gebruiker
-      // via toggleRitMonitor(). Hij bewaakt nog wél het STOPPEN, zodat een
-      // losgekoppelde of demo-sessie geen monitor laat doordraaien.
-      const mag = featOk && this.userAan &&
-                  (typeof connected!=='undefined' && connected) &&
-                  !(typeof demoMode!=='undefined' && demoMode);
-      if (!mag && this.active) this.stop();
+      const verbonden = this._magDoor();
+      if (!verbonden) this._verbSinds = null;
+      else if (this._verbSinds === null) this._verbSinds = Date.now();
+      if (!featOk || !verbonden){ if (this.active) this.stop(); return; }
+      if (!this.active && this._magVanzelf(Date.now())){ this.vanzelf = true; this.start(); }
     };
     this._watchdog = (typeof window!=='undefined' && window.PLRust) ? PLRust.meet(this.cfg.watchdogMs, w, 'monitor-waak') : setInterval(w, this.cfg.watchdogMs);
   },
+
+  _uitgezet(){
+    try{ return localStorage.getItem(this.UIT_SLEUTEL)==='0'; }catch(e){ console.warn('PLMon: stand niet gelezen', e); return false; }
+  },
+  _onthoud(aan){
+    try{ localStorage.setItem(this.UIT_SLEUTEL, aan?'1':'0'); }catch(e){ console.warn('PLMon: stand niet bewaard', e); }
+  },
+  // Mag hij nu zonder tik beginnen? (zie userAan/vanzelf hierboven)
+  _magVanzelf(nu){
+    if (this.userAan) return true;
+    if (this.voorkeur===false || (this.voorkeur!==true && this._uitgezet())) return false;
+    if (typeof caravanActive!=='undefined' && caravanActive) return false;
+    if (typeof window!=='undefined' && window._remoteVehicleMode) return false;
+    return this._verbSinds!==null && nu-this._verbSinds>=this.cfg.rustMs;
+  },
+  aan(){ return this.userAan || this.vanzelf; },
+  // Loopt hij stil mee, dus zonder pil of paneel in beeld?
+  stil(){ return this.vanzelf && !this.userAan && !this.luid; },
 
   // Zonder verbinding (of in de demo) hoort de monitor niet door te lopen.
   _magDoor(){
@@ -85,9 +106,10 @@ const PLMon = {
     this._reported = false;
     this.prev = { mil:null, count:null, ready:null };
     this.sets = { pending:new Set(), confirmed:new Set(), permanent:new Set() };
-    this.events = {}; this._order = [];
+    this.events = {}; this._order = []; this.luid = 0;
     this.startedAt = Date.now();
-    this._log('Monitor actief: passieve foutbewaking gestart','info');
+    this._log('Monitor actief: passieve foutbewaking gestart'+(this.vanzelf?' (vanzelf)':''),'info');
+    try{ if (window.PLRitverslag && PLRitverslag.gebeurtenis) PLRitverslag.gebeurtenis('letop', { wat:'begint', vanzelf:this.vanzelf }); }catch(e){ console.warn('PLMon: ritverslag', e); }
     // Eerste check snel na start (baseline), daarna op interval.
     setTimeout(()=>this._cycle(), 3000);
     this._timer = setInterval(()=>this._cycle(), this.cfg.checkMs);
@@ -98,7 +120,10 @@ const PLMon = {
     this.active = false;
     clearInterval(this._timer); this._timer = null;
     // Eindrapport alleen als er iets te melden valt.
-    if (this._order.length && !this._reported) this.report();
+    // Liep hij stil mee, dan alleen als hij echt iets meldde: anders ligt er na
+    // elke rit een rapport met wat er bij de start al stond.
+    if (this._order.length && !this._reported && !this.stil()) this.report();
+    this.vanzelf = false;
     this._log('Monitor gestopt','info');
   },
 
@@ -303,6 +328,11 @@ const PLMon = {
     ev.temp[st.temp]=(ev.temp[st.temp]||0)+1;
     if (freezeFrame && !ev.ff) ev.ff=freezeFrame;          // eerste FF is genoeg
     if (!ev.snap){ const s=this._snapshot(); if (s) ev.snap=s; }
+    if (meldLuid){
+      this.luid++;
+      // Voor de ritvraag "meldt hij in een gewone rit iets dat er niet is?".
+      try{ if (window.PLRitverslag && PLRitverslag.gebeurtenis) PLRitverslag.gebeurtenis('letop', { wat:'melding', code, vanzelf:!this.userAan, fase:st.fase }); }catch(e){ console.warn('PLMon: ritverslag', e); }
+    }
     if (meldLuid) this._log(`Monitor: ${code} — ${reden} [${st.fase}/${st.temp}]`,'warn');
     // Ernstige waarschuwingen automatisch laten verifiëren (focus-hertest).
     if (meldLuid) try{ if (window.PLVerify) window.PLVerify.consider(sig); }catch(e){ console.warn('PLVerify.consider mislukt:', e); }
@@ -412,23 +442,26 @@ window.PLMon = PLMon;
    vanzelf. Aanzetten tijdens een caravanrit weigert dus met uitleg; start de
    caravanrit, dan gaat de rit-monitor uit (ritMonitorUitVoorCaravan). */
 window.toggleRitMonitor = function(){
-  if (!PLMon.userAan && typeof caravanActive!=='undefined' && caravanActive){
-    try{ if(typeof showToast==='function') showToast('🚐 De caravanrit loopt en bewaakt de rit al — rit-monitor en caravanrit staan nooit tegelijk aan'); }catch(e){ console.warn('PLMon: melding mislukt', e); }
+  const was = PLMon.userAan || !!PLMon.vanzelf;
+  if (!was && typeof caravanActive!=='undefined' && caravanActive){
+    try{ if(typeof showToast==='function') showToast('🚐 De caravanrit loopt en bewaakt de rit al — die twee staan nooit tegelijk aan'); }catch(e){ console.warn('PLMon: melding mislukt', e); }
     return;
   }
-  PLMon.userAan = !PLMon.userAan;
+  PLMon.userAan = !was;
+  PLMon._onthoud(!was);
   const verbonden = (typeof connected!=='undefined' && connected) &&
                     !(typeof demoMode!=='undefined' && demoMode);
   const featOk = (typeof featOn!=='function') || featOn('feat_monitor');
   if (!PLMon.userAan){
     if (PLMon.active) PLMon.stop();
+    PLMon.vanzelf = false;
   } else if (verbonden && featOk && !PLMon.active){
     PLMon.start();          // meteen starten, niet wachten op de watchdog-tik
   }
-  try{ if(typeof log==='function') log(PLMon.userAan?'🔔 Rit-monitor door gebruiker AANgezet':'🔕 Rit-monitor door gebruiker UITgezet','info'); }catch(e){ /* stil: melding mag nooit de stroom breken */ }
+  try{ if(typeof log==='function') log(PLMon.userAan?'🔔 Let op door gebruiker AANgezet':'🔕 Let op door gebruiker UITgezet','info'); }catch(e){ /* stil: melding mag nooit de stroom breken */ }
   try{ if(typeof showToast==='function') showToast(
-        !PLMon.userAan ? '🔕 Rit-monitor uit'
-        : (verbonden ? '🔔 Rit-monitor gestart' : '🔔 Rit-monitor aan — start zodra je verbonden bent')); }catch(e){ /* stil: melding mag nooit de stroom breken */ }
+        !PLMon.userAan ? '🔕 Let op staat uit'
+        : (verbonden ? '🔔 De app let op tijdens het rijden' : '🔔 Let op staat aan — begint zodra je verbonden bent')); }catch(e){ /* stil: melding mag nooit de stroom breken */ }
   window.updateMonitorBtn();
 };
 /* De knop in het rit-monitorvenster (20-11-2026): aanzetten brengt je naar
@@ -437,7 +470,7 @@ window.toggleRitMonitor = function(){
    knop, niet toggleRitMonitor() zelf: de testrun en de rail zetten hem ook
    aan, en daar hoort het scherm niet weg te springen. */
 window.ritMonitorKnop = function(){
-  const was = PLMon.userAan;
+  const was = PLMon.aan();
   window.toggleRitMonitor();
   if (was || !PLMon.userAan) return;
   try{ if(typeof monVensterSluit==='function') monVensterSluit(); }catch(e){ console.warn('PLMon: venster sluiten mislukt', e); }
@@ -445,17 +478,21 @@ window.ritMonitorKnop = function(){
   try{ if(typeof setPidView==='function') setPidView('visueel'); }catch(e){ console.warn('PLMon: Slim visueel openen mislukt', e); }
 };
 window.ritMonitorUitVoorCaravan = function(){
-  if (!PLMon.userAan) return false;
-  PLMon.userAan = false;
+  if (!PLMon.userAan && !PLMon.vanzelf) return false;
+  // Liep hij alleen stil mee, dan is er niets uitgegaan dat iemand aanzette:
+  // geen melding. Na de rit begint hij vanzelf weer.
+  const stil = !PLMon.userAan;
   if (PLMon.active) PLMon.stop();
-  try{ if(typeof log==='function') log('🔕 Rit-monitor uit: de caravanrit neemt het over','info'); }catch(e){ console.warn('PLMon: log mislukt', e); }
-  try{ if(typeof showToast==='function') showToast('🔕 Rit-monitor uit — de caravanrit neemt het over (nooit tegelijk)'); }catch(e){ console.warn('PLMon: melding mislukt', e); }
+  PLMon.userAan = false; PLMon.vanzelf = false;
+  if (stil) return true;
+  try{ if(typeof log==='function') log('🔕 Let op uit: de caravanrit neemt het over','info'); }catch(e){ console.warn('PLMon: log mislukt', e); }
+  try{ if(typeof showToast==='function') showToast('🔕 De caravanrit neemt Let op over (nooit tegelijk)'); }catch(e){ console.warn('PLMon: melding mislukt', e); }
   window.updateMonitorBtn();
   return true;
 };
 window.monitorStatusTekst = function(){
-  if (!PLMon.userAan) return 'uit';
-  if (PLMon.active)   return 'actief';
+  if (PLMon.active)   return PLMon.stil() ? 'let vanzelf op' : 'actief';
+  if (!PLMon.userAan) return PLMon.voorkeur===false || PLMon._uitgezet() ? 'uit' : 'begint vanzelf als je rijdt';
   if (typeof featOn==='function' && !featOn('feat_monitor')) return 'geblokkeerd';
   return 'wacht op verbinding';
 };
@@ -464,9 +501,9 @@ window.updateMonitorBtn = function(){
   // Knop op de pane (huidige plek).
   const p=document.getElementById('monPaneToggle');
   if(p){
-    const aan=PLMon.userAan;
+    const aan=PLMon.aan();
     // Alleen tekenen als er iets veranderde: dit loopt elke 3 seconden.
-    const h='<span>Rit-monitor '+(aan?'uitzetten':'aanzetten')+'<small>'+st+'</small></span>';
+    const h='<span>Let op '+(aan?'uitzetten':'aanzetten')+'<small>'+st+'</small></span>';
     if(p._h!==h){ p._h=h; p.innerHTML=h; p.className='fc-k'+(aan?'':' hoofd'); }
   }
 };

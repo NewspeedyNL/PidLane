@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 26-12-2026 — Let op tijdens het rijden
+ ═════════════════════════════════════════════════════
+   • De Rit-monitor heet nu Let op tijdens het rijden en kijkt vanzelf mee, vanaf een minuut na het verbinden
+   • Je ziet hem pas als er iets is; uitzetten onthoudt de app
+   • Ritvraag 800-letop houdt bij of hij in gewone ritten loze meldingen geeft
+
+ ═════════════════════════════════════════════════════
  26-12-2026 — Er is iets mis: één knop
  ═════════════════════════════════════════════════════
    • Zoek de oorzaak (voorheen Volledig onderzoek) is het ene antwoord op een klacht; de losse analyses staan er vanaf Kenner onder

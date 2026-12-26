@@ -183,7 +183,8 @@
   }
   function _ritAan() {
     var m = window.PLMon;
-    return !!(m && (m.active || m.userAan));
+    // Loopt hij vanzelf en stil mee, dan is er nog geen advies om te tonen.
+    return !!(m && (m.active || m.userAan) && !(m.stil && m.stil()));
   }
 
   function feiten() {
@@ -252,8 +253,8 @@
           '<div class="rij-gezien" id="rijGezien"></div>' +
           '<div class="rij-legenda"><span><i class="ok"></i>getoetst</span><span><i class="hit"></i>iets gezien</span><span><i></i>nog niet aan bod</span></div>' +
         '</section>' +
-        '<section class="rij-p-geen"><p>Geen monitor actief</p>' +
-          '<p class="rij-klein">Start de Rit-monitor (Live) of de Caravan-monitor. Hun advies verschijnt dan hier, in beeld.</p></section>' +
+        '<section class="rij-p-geen"><p>Niets bijzonders</p>' +
+          '<p class="rij-klein">Ziet de app tijdens het rijden iets, dan staat het hier. Ook het advies van de caravanrit komt hier.</p></section>' +
       '</div>' +
       '<button type="button" class="rij-uit" id="rijUit">volledige app ›</button>';
     d.innerHTML = h;

@@ -1272,7 +1272,7 @@ function isOud(pid, nu){ return plOud(pid, nu); }
 // Een item met admin:true staat alleen bij de beheerder als snelkoppeling.
 // De bulk-recorder had dat tot #478; sinds dan is hij voor iedereen.
 const HOOFD = [
-  { id:'monitor', naam:'Rit-monitor',   kort:'Rit-monitor', icoon:'🔔', snel:true },
+  { id:'monitor', naam:'Let op tijdens het rijden', kort:'Let op', icoon:'🔔', snel:true },
   { id:'caravan', naam:'Caravanrit',    kort:'Caravanrit',  icoon:'🚐', snel:false },
   { id:'bulk',    naam:'Bulk-recorder', kort:'Recorder',    icoon:'⏺',  snel:true, vanaf:'kenner' },
   { id:'rit',     naam:'Proefrit',      kort:'Proefrit',    icoon:'🎒', snel:false }
@@ -1354,7 +1354,7 @@ function meldingen(run, bev, admin, nu, vanaf){
   const mag=function(n){ return !n || typeof vanaf!=='function' || vanaf(n); };
   const uit={ lopend:[], regels:[], snel:[] };
   if(!run) return uit;
-  const hoofd=HOOFD.filter(function(h){ return run[h.id] && run[h.id].aan; });
+  const hoofd=HOOFD.filter(function(h){ return run[h.id] && run[h.id].aan && !run[h.id].stil; });   // stil = Let op loopt vanzelf mee
   hoofd.forEach(function(h){ uit.lopend.push(chip(h.id, h.icoon, h.kort, run[h.id], nu)); });
   if(run.waak && run.waak.aan) uit.lopend.push(chip('waak', '👁', 'Waakronde', run.waak, nu));
   // Bevindingen staan sinds 19-11-2026 niet meer als kaart in het vak: een
@@ -2024,7 +2024,7 @@ function ritMonBij(){
   const run=lees(function(){ return (window.PLRun && PLRun.staat) ? PLRun.staat() : null; }, 'PLRun.staat()');
   const r=run && run.monitor;
   let h='';
-  if(r && r.aan){
+  if(r && r.aan && !r.stil){
     const M=window.PLMon || {}, W=window.PLWatch || {};
     const o=M._order || [];
     h=P.ritHtml(P.ritModel({ tests:W.tests, dekking:W._dekking, meldingen:o.length, draait:!!r.draait,

@@ -239,7 +239,7 @@ const PROEVEN_B5 = [
       var zicht = function (e) { return !!e && getComputedStyle(e).display !== 'none'; };
       var tekst = pil ? pil.textContent : '', dubbel = zicht(chip);
       setPidView(vorige); _ritPilTick(); _monChipTick();
-      if (!/Caravanrit|Rit-monitor/.test(tekst)) return { staat: 'FOUT', detail: 'buiten Slim visueel staat geen rit-pil (' + (car ? 'caravanrit' : 'rit-monitor') + ' loopt)' };
+      if (!/Caravanrit|Let op/.test(tekst)) return { staat: 'FOUT', detail: 'buiten Slim visueel staat geen rit-pil (' + (car ? 'caravanrit' : 'rit-monitor') + ' loopt)' };
       if (dubbel) return { staat: 'FOUT', detail: 'de rit-pil en de oude monitor-chip staan naast elkaar' };
       return { staat: 'OK', detail: 'buiten Slim visueel: "' + tekst.replace('›', '').trim() + '" · rij: tik op de pil en kijk of Slim visueel opent' };
     }

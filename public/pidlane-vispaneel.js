@@ -197,7 +197,7 @@ function ritModel(i){
   const ecu=i.mil===true ? 'motorlampje AAN' : i.teller>0 ? i.teller+' foutcode'+(i.teller===1 ? '' : 's')+' in de ECU'
           : i.mil===false ? 'ECU: geen foutcodes' : 'ECU nog niet gelezen';
   return { stippen:stippen, getoetst:getoetst, totaal:stippen.length, gezien:gezien, meldingen:n, st:st, ecu:ecu,
-           kop:!i.draait ? 'wacht op verbinding' : st==='ok' ? 'kijkt mee' : n ? n+' melding'+(n===1 ? '' : 'en') : 'let op',
+           kop:!i.draait ? 'wacht op verbinding' : st==='ok' ? 'niets bijzonders' : n ? n+' melding'+(n===1 ? '' : 'en') : 'zag iets',
            fase:i.fase && i.fase!=='onbekend' ? i.fase : '' };
 }
 /* Eén segment per controle op een ring van r=26 (omtrek ≈ 163,4). */
@@ -212,10 +212,10 @@ function ringHtml(st){
 }
 function ritHtml(m){
   const midden=m.st==='wacht' ? '…' : m.meldingen ? String(m.meldingen) : m.gezien.length ? '!' : '✓';
-  return '<button type="button" class="vrm" data-st="'+m.st+'" onclick="PLVisueel.open(\'monitor\')" aria-label="Rit-monitor: '+esc(m.kop)+'. Tik voor details.">'+
+  return '<button type="button" class="vrm" data-st="'+m.st+'" onclick="PLVisueel.open(\'monitor\')" aria-label="Let op tijdens het rijden: '+esc(m.kop)+'. Tik voor details.">'+
     '<svg class="vrm-ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="vrm-bg" cx="32" cy="32" r="26"/>'+ringHtml(m.stippen)+
       '<text class="vrm-n" x="32" y="38" text-anchor="middle">'+esc(midden)+'</text></svg>'+
-    '<span class="vrm-tx"><b>Rit-monitor · '+esc(m.kop)+'</b>'+
+    '<span class="vrm-tx"><b>Let op · '+esc(m.kop)+'</b>'+
       '<small>'+m.getoetst+'/'+m.totaal+' controles getoetst'+(m.fase ? ' · '+esc(m.fase) : '')+'</small>'+
       '<small class="vrm-ecu">'+esc(m.ecu)+'</small>'+
       (m.gezien.length ? '<em>zag iets: '+esc(m.gezien.slice(0, 2).join(' · '))+(m.gezien.length>2 ? ' +'+(m.gezien.length-2) : '')+'</em>' : '')+
@@ -239,8 +239,8 @@ function ritPilModel(i){
   if(!mo || !mo.aan) return null;
   const n=getal(mo.meldingen)||0;
   const st=!mo.draait ? 'wacht' : (mo.ernstig || mo.mil===true) ? 'ernstig' : n>0 ? 'let' : 'ok';
-  const kop=!mo.draait ? 'wacht op verbinding' : n ? n+' melding'+(n===1 ? '' : 'en') : mo.mil===true ? 'motorlampje AAN' : 'kijkt mee';
-  return { soort:'monitor', ic:'🛡️', st:st, tekst:'Rit-monitor · '+kop };
+  const kop=!mo.draait ? 'wacht op verbinding' : n ? n+' melding'+(n===1 ? '' : 'en') : mo.mil===true ? 'motorlampje AAN' : 'niets bijzonders';
+  return { soort:'monitor', ic:'🛡️', st:st, tekst:'Let op · '+kop };
 }
 function ritPilHtml(m){
   if(!m) return '';

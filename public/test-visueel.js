@@ -603,6 +603,8 @@ waar('de snelkoppelingen voor een beheerder: rit-monitor, bulk-recorder en waakr
 m = V.meldingen(run(), [], false);
 waar('ook een gewone gebruiker krijgt de bulk-recorder (#478)',
   m.snel.map(s => s.id).join(',') === 'monitor,bulk,waak', m.snel.map(s => s.id).join(','));
+m = V.meldingen(run({ monitor: { aan: true, draait: true, stil: true } }), [], true);
+waar('Let op loopt stil mee: geen chip, geen startknop, en de bulk-recorder kan er gewoon bij', !m.lopend.length && m.snel.map(s => s.id).join(',') === 'bulk,waak', JSON.stringify(m));
 const NIV = ['bestuurder', 'kenner', 'garage'], tot = n => (min => NIV.indexOf(n) >= NIV.indexOf(min));
 const snelVoor = n => V.meldingen(run(), [], false, 0, tot(n)).snel.map(s => s.id).join(',');
 waar('per niveau (26-12-2026): bestuurder alleen meekijken, kenner ook opnemen, garage ook de waakronde',
