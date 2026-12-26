@@ -197,7 +197,7 @@ const stappen = (st) => st.log.filter((l) => l.soort === 'stap').map((l) => l.st
     const BREDE = ['valselucht', 'maf', 'lambda', 'kat', 'thermostaat', 'accu', 'laad', 'misfire'];
     let st = O.nieuw({ klachten: ['controle'], brandstof: 'benzine' });
     eis(JSON.stringify(Object.keys(st.v).sort()) === JSON.stringify(BREDE.slice().sort()), 'benzine: precies de brede ronde', Object.keys(st.v).join());
-    eis(/^Geen klacht, brede controle\. 8 verdenkingen/.test(st.log[0].t), 'het verslag zegt dat er geen klacht was', st.log[0].t);
+    eis(/^Geen klacht, alle bekende zwakke punten\. 8 verdenkingen/.test(st.log[0].t), 'het verslag zegt dat er geen klacht was', st.log[0].t);
     st = O.nieuw({ klachten: ['controle'], brandstof: 'diesel' });
     eis(['dpf', 'egr', 'software'].every((h) => !!st.v[h]) && Object.keys(st.v).length === 11, 'diesel: roetfilter, EGR en software erbij', Object.keys(st.v).join());
     st = O.nieuw({ klachten: ['controle'], brandstof: 'hybride' });

@@ -21,7 +21,7 @@
        datum komt als regel op het startscherm. Eén keer per dag ververst.
      • Foutcode opzoeken: DTCDB en DTC_MERK staan in de app zelf, dus "wat
        betekent P0301 die de garage noemde" kan zonder net en zonder auto.
-     • Simuleer verbinding: de demo, met je eigen auto erin als je die hebt
+     • Probeer demo: de demo, met je eigen auto erin als je die hebt
        (pidlane-demo.js). Niets wordt bewaard.
      • Mijn voertuigen voor een klant: rapporten, ritten en open punten.
 
@@ -282,7 +282,7 @@
     klacht: { t: 'Er is iets mis', d: 'Wat kan het zijn?', on: 'PLWijzer.klacht()' },
     lampje: { t: 'Lampje brandt?', d: 'Mag ik doorrijden?', on: 'PLLampjes.open()' },
     foutcode: { t: 'Foutcode opzoeken', d: 'Wat betekent P0301?', on: 'PLZonder.foutcode()' },
-    simuleer: { t: 'Simuleer verbinding', d: 'Alles proberen, niets bewaard', on: 'PLZonder.simuleer()' },
+    simuleer: { t: 'Probeer demo', d: 'Alles proberen, niets bewaard', on: 'PLZonder.simuleer()' },
     garage: { t: 'Mijn rapporten & ritten', d: 'Mijn voertuigen', on: 'PLGarage.open()' }
   };
 

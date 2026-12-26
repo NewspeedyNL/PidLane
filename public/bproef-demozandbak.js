@@ -48,10 +48,10 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
     await app.ev(`localStorage.setItem('pl_proef','echt'); localStorage.removeItem('pl_proefnieuw'); 'ok'`);
 
     console.log('\n2. Het verbindscherm');
-    toets('de demoknop heet wat hij doet', /Simuleer verbinding/.test(await app.ev(`document.querySelector('#connActions #btnDemo').textContent`)));
+    toets('de demoknop heet wat hij doet', /Probeer demo/.test(await app.ev(`document.querySelector('#connActions #btnDemo').textContent`)));
     toets('"Verder zonder adapter" staat ernaast', await app.ev(`!!document.querySelector('#connActions [data-pl="zonder"]')`));
     await app.ev(`resetToStep1(); 'ok'`);
-    toets('… ook na resetToStep1()', await app.ev(`!!document.querySelector('#connActions [data-pl="zonder"]') && /Simuleer/.test(document.querySelector('#connActions #btnDemo').textContent)`));
+    toets('… ook na resetToStep1()', await app.ev(`!!document.querySelector('#connActions [data-pl="zonder"]') && /Probeer demo/.test(document.querySelector('#connActions #btnDemo').textContent)`));
     toets('het loginscherm houdt de tekst van de reviewnotitie', /Try demo — no adapter needed/.test(await app.ev(`document.getElementById('btnDemoLogin').textContent`)));
 
     console.log('\n3. Een demo zonder login');

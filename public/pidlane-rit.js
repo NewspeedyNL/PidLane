@@ -554,7 +554,7 @@ async function stopRitAnalyse(){
   // die erom vroeg. Die neemt deze rit dan als meting (plRitBron).
   if(PLVerzamel.naRit()){
     try{ closeRitAnalyse?.(); }catch(e){ console.warn('closeRitAnalyse mislukt:', e); }
-    log('Rijtest klaar — terug naar de analyse die erom vroeg','info');
+    log('Proefrit klaar — terug naar de analyse die erom vroeg','info');
     return;
   }
   // Eerst de uitslag van de rit, dan pas de vraag of de AI een rapport maakt
@@ -777,7 +777,7 @@ Geef: SAMENVATTING, TECHNISCHE BEVINDINGEN, RIJGEDRAG, PRIORITEIT ACTIES (🔴/�
     const dlBtn=document.createElement('button');
     dlBtn.className='fc-k';
     dlBtn.innerHTML=plIcoon('bewaar')+'Tekst';
-    dlBtn.onclick=()=>download(`rit-analyse-${plDatumLokaal()}.txt`,lines.join('\n'));
+    dlBtn.onclick=()=>download(`proefrit-${plDatumLokaal()}.txt`,lines.join('\n'));
     const pdfBtn=document.createElement('button');
     pdfBtn.className='fc-k';
     pdfBtn.innerHTML=plIcoon('rapport')+'PDF';
@@ -802,6 +802,6 @@ Geef: SAMENVATTING, TECHNISCHE BEVINDINGEN, RIJGEDRAG, PRIORITEIT ACTIES (🔴/�
   }
 
   // Auto download rapport
-  download(`rit-analyse-${plDatumLokaal()}.txt`,lines.join('\n'));
+  download(`proefrit-${plDatumLokaal()}.txt`,lines.join('\n'));
   log('🚗 Rit rapport gedownload','ok');
 }

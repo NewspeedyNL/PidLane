@@ -116,7 +116,7 @@
     { id: 'bulk',    icoon: 'opname',  naam: 'Bulk-recorder', uitleg: 'neemt elke seconde alle sensoren op',        lees: _bulk,     schakel: _schakelBulk },
     { id: 'waak',    icoon: 'kijker', naam: 'Waakronde',      uitleg: 'loopt stille sensoren langs op storingen',   lees: _waak,     schakel: _schakelWaak },
     { id: 'caravan', icoon: 'caravan', naam: 'Caravan-modus',  uitleg: 'meet trekgewicht en vermogen — hele rit',    lees: _caravan,  schakel: _schakelCaravan },
-    { id: 'rit',     icoon: 'route', naam: 'Rit-analyse',    uitleg: 'fasenmeting van ongeveer tien minuten',      lees: _rit,      schakel: _schakelRit }
+    { id: 'rit',     icoon: 'route', naam: 'Proefrit',       uitleg: 'fasenmeting van ongeveer tien minuten',      lees: _rit,      schakel: _schakelRit }
   ];
 
   // ── schakelen ─────────────────────────────────────────────────────
@@ -160,13 +160,13 @@
 
   function _schakelRit() {
     const s = _rit();
-    if (!s) return 'Rit-analyse is niet beschikbaar';
+    if (!s) return 'Proefrit is niet beschikbaar';
     if (s.aan) {
       if (typeof stopRitAnalyse !== 'function') return 'stopRitAnalyse ontbreekt';
-      try { stopRitAnalyse(); } catch (e) { return 'Rit-analyse: ' + (e.message || e); }
+      try { stopRitAnalyse(); } catch (e) { return 'Proefrit: ' + (e.message || e); }
     } else {
       if (typeof startRitAnalyse !== 'function') return 'startRitAnalyse ontbreekt';
-      try { startRitAnalyse(); } catch (e) { return 'Rit-analyse: ' + (e.message || e); }
+      try { startRitAnalyse(); } catch (e) { return 'Proefrit: ' + (e.message || e); }
     }
     return null;
   }

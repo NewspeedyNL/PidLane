@@ -284,7 +284,7 @@
       '<div class="plz-st" id="pluPoort">' + esc(naam || 'Dit') + ' leest de auto uit via de OBD-adapter. Na het verbinden staat het voor je klaar.</div>' +
       '<div class="plz-knoppen"><button type="button" class="plz-kn hoofd" id="pluVerbind" onclick="PLZonder.sluit();if(typeof plVerbindOpen===\'function\')plVerbindOpen()">Verbind adapter</button></div>' +
       (soort ? item(TITEL[soort], UITLEG[soort], 'PLZonder.sluit();PLZonderUit.open(\'' + soort + '\')', ' id="pluAlternatief"') : '') +
-      item('◇ Probeer het in de demo', 'Hetzelfde met een gesimuleerde auto. Er wordt niets bewaard.', 'PLZonder.sluit();PLZonder.simuleer()'));
+      item('◇ Probeer demo', 'Hetzelfde met een gesimuleerde auto. Er wordt niets bewaard.', 'PLZonder.sluit();PLZonder.simuleer()'));
     return true;
   }
 

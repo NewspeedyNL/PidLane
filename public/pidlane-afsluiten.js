@@ -103,7 +103,7 @@
     var uit = [];
     try {
       if (typeof caravanActive !== 'undefined' && caravanActive) uit.push({ id: 'caravan', naam: 'Caravanrit', stop: 'stopCaravan' });
-      if (typeof ritActive !== 'undefined' && ritActive) uit.push({ id: 'rit', naam: 'Rit-analyse', stop: 'stopRitAnalyse' });
+      if (typeof ritActive !== 'undefined' && ritActive) uit.push({ id: 'rit', naam: 'Proefrit', stop: 'stopRitAnalyse' });
     } catch (e) { console.warn('PLAfsluiten: lopende metingen niet te lezen', e); }
     return uit;
   }

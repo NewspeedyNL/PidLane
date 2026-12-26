@@ -234,7 +234,7 @@ var MODULES = {
               run:function(j){ koopVoorbereiden(j); openAnalysis('koop'); }},
   klimaat:   {n:'Winterklaar-check', d:'Hoe snel de motor opwarmt, met accu en laadspanning',
               run:function(){ openClimateCheck('winter'); }},
-  accu:      {n:'Accu en laadsysteem',   d:'Rustspanning, starten en laden', t:'± 3 min',                       run:function(){ openEVCheck(); }},
+  accu:      {n:'Accu en laadsysteem',   d:'Rustspanning, starten en laden', t:'± 3 min',                       run:function(){ PLAccu.open('test'); }},
   evaccu:    {n:'Accupakket (EV/hybride)', d:'Cellen, laadstatus en spreiding', t:'± 3 min',                              run:function(){ openEVCheck(); }},
   trekken:   {n:'Caravan of aanhanger',  d:'Belasting en verbruik tijdens het trekken', t:'tijdens de rit',                run:function(){ openCaravan(); }},
   onderhoud: {n:'Welk onderhoud is nodig?', d:'Wat er nu moet gebeuren en wat kan wachten',                         run:function(){ openOnderhoud(); }},
@@ -259,7 +259,8 @@ var GEEN_MEETEIS = { dtc:1, monitor:1, recorder:1 };
    Anders dan GEEN_MEETEIS: die modules hebben géén meeteis.
      aimonteur  runQuickAI          verbruik  runFuelAnalysis
      conditie   runTotalCheck       onderhoud runOnderhoud
-     accu/evaccu runEVCheck         langerit  runLangeRitTech
+     evaccu     runEVCheck          accu       PLAccu.open('test')
+     langerit  runLangeRitTech
      diep       de datalog van de intake is de meting
      klimaat    eigen draaiboek; de uitslag komt uit de klimaatmeting
      trekken    de caravanrit is de meting
@@ -290,7 +291,7 @@ var MODULE_FEAT = {
   conditie:'feat_conditiecheck', systeem:'feat_basiccheck', onderhoud:'feat_onderhoud',
   markt:'feat_koopcheck', verbruik:'feat_verbruik', monitor:'feat_monitor',
   trekken:'feat_caravan', langerit:'feat_langerit', klimaat:'feat_seizoen',
-  accu:'feat_ev', evaccu:'feat_ev'
+  evaccu:'feat_ev'
 };
 /* ZONDER ADAPTER (09-11-2026). Alle modules hierboven meten aan de auto.
    Zonder verbinding liep elke module zijn eigen weg: de sensorcontrole
@@ -323,7 +324,7 @@ function toonAdapterNodig(k, naam){
       '<button class="wz-mod-run" onclick="PLWizard.zonderUit(\''+uitSoort+'\')">Openen</button></div>' : '')+
     (uitSoort!=='papieren' ? knop('🔎 Kenteken-check', 'APK, verzekering, NAP en terugroepacties', 'PLWizard.zonder(\'kenteken\')') : '')+
     knop('🔢 Foutcode opzoeken', 'Wat betekent een code van de garage', 'PLWizard.zonder(\'foutcode\')')+
-    knop('◇ Probeer het in de demo', 'Hetzelfde, met een gesimuleerde auto. Er wordt niets bewaard.', 'PLWizard.zonder(\'simuleer\')');
+    knop('◇ Probeer demo', 'Hetzelfde, met een gesimuleerde auto. Er wordt niets bewaard.', 'PLWizard.zonder(\'simuleer\')');
   el('wzFoot').innerHTML = '<button class="wz-sec" id="wzNaarPlan" onclick="PLWizard.terugNaarPlan()">← Terug naar het plan</button>';
 }
 
@@ -335,8 +336,8 @@ function moduleAan(k){
 
 var METING = {
   stil:    {n:'Meten met draaiende motor', d:'Contact aan, motor stationair, niet rijden', tijd:'± 2 min'},
-  rit2:    {n:'Korte meetrit',     d:'Gewoon rijden',                  tijd:'± 2 min',  start:function(){ openRitAnalyse('2min'); }},
-  rit10:   {n:'Meetrit met optrekken', d:'Rijden en een paar keer stevig optrekken', tijd:'± 10 min', start:function(){ openRitAnalyse('10min'); }},
+  rit2:    {n:'Korte proefrit',    d:'Gewoon rijden',                  tijd:'± 2 min',  start:function(){ openRitAnalyse('2min'); }},
+  rit10:   {n:'Proefrit met optrekken', d:'Rijden en een paar keer stevig optrekken', tijd:'± 10 min', start:function(){ openRitAnalyse('10min'); }},
   monitor: {n:'Meekijken tijdens je rit', d:'Je rijdt zoals altijd, de app let op', tijd:'hele rit', start:function(){ openMonitorView(); }}
 };
 

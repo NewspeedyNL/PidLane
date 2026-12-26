@@ -10,6 +10,14 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 26-12-2026 — Eén functie, één naam
+ ═════════════════════════════════════════════════════
+   • Rit-analyse, Rijtest, Proefrit Analyse, Meetrit en Snelle Technische Check heten overal Proefrit
+   • Accu en laadsysteem opent vanuit het wizardplan nu ook de accutest; een EV of hybride houdt zijn eigen accucheck
+   • Rapporten: "Brede controle zonder klacht" heet Volledig onderzoek zonder klacht, want dat is het
+   • De demo heet overal Probeer demo
+
+ ═════════════════════════════════════════════════════
  26-12-2026 — Tests sneller en eerlijker, en twee randjes in Live
  ═════════════════════════════════════════════════════
    • Browserproeven gebruiken de echte letters van de app en draaien in vier delen naast elkaar

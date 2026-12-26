@@ -2133,7 +2133,7 @@
     [/duty|load|control|desired|commanded|field coil|compressor|camshaft|nokkenas|shutter|recirculation|turbocharger|wastegate|koppeling/i, 'regelsignaal — zegt iets in een ritlog, niet op een meter'],
     [/distance|afstand|odometer|\bage\b|leeftijd/i, 'teller — verandert per rit, niet per seconde'],
     [/wheel speed|wielsnelheid/i, 'per wiel — vergelijken tussen wielen (slip, bandomtrek)'],
-    [/rempedaal|remvloeistof|brake/i, 'rijstijl — voor de ritanalyse']
+    [/rempedaal|remvloeistof|brake/i, 'rijstijl — voor de proefrit']
   ];
   var SENS_WAARDE = [
     [/battery current|accustroom/i, 90], [/state of charge|\bsoc\b|laadtoestand/i, 85], [/olie|oil temp/i, 85],

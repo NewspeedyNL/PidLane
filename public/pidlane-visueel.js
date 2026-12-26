@@ -1275,7 +1275,7 @@ const HOOFD = [
   { id:'monitor', naam:'Rit-monitor',   kort:'Rit-monitor', icoon:'🔔', snel:true },
   { id:'caravan', naam:'Caravanrit',    kort:'Caravanrit',  icoon:'🚐', snel:false },
   { id:'bulk',    naam:'Bulk-recorder', kort:'Recorder',    icoon:'⏺',  snel:true },
-  { id:'rit',     naam:'Rit-analyse',   kort:'Rit-analyse', icoon:'🎒', snel:false }
+  { id:'rit',     naam:'Proefrit',      kort:'Proefrit',    icoon:'🎒', snel:false }
 ];
 // Twee tegelijk (15-10-2026, uit het gebruik): met de recorder aan kon de
 // rit-monitor niet meer gestart worden. Bus en PLRun.schakel kunnen het aan;

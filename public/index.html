@@ -436,7 +436,7 @@ function closeConnOv(){
            reviewnotitie letterlijk belooft (test-demo-toegang.js). De knop
            zonder id eronder bestaat ook in de template van resetToStep1();
            zonder id kan hij daar geen dubbel id worden (test-dubbele-ids.js). -->
-      <button class="mbtn s" id="btnDemo" onclick="startDemo()"><i data-ic="start"></i>Simuleer verbinding</button>
+      <button class="mbtn s" id="btnDemo" onclick="startDemo()"><i data-ic="start"></i>Probeer demo</button>
       <button class="mbtn s" data-pl="zonder" onclick="PLZonder.verder()"><i data-ic="auto"></i>Zonder adapter</button>
       <!-- Expert op afstand (06-11-2026, van Home hierheen): meekijken hoort bij verbinden. -->
       <button class="mbtn s" id="btnExpertDeel" data-pl="expertdeel" onclick="PLNav.expert('deel')"><i data-ic="zender"></i>Laat iemand meekijken</button>
@@ -676,7 +676,7 @@ function closeConnOv(){
 
         <div class="choice-card" id="wc-proefrit">
           <div class="choice-head"><span class="choice-icon"><i data-ic="auto"></i></span><span class="choice-time"><i data-ic="klok"></i>2 of 10 min</span></div>
-          <div class="choice-title">Rijtest onder belasting</div>
+          <div class="choice-title">Proefrit</div>
           <div class="choice-desc">Rijd zelf een rondje terwijl de app meeleest onder belasting — juist de dingen die bij stilstand niet opvallen. Je kiest 2 of 10 minuten.</div>
           <div class="choice-out"><b>Je krijgt:</b> technisch rapport, keuze 2 of 10 min.</div>
         </div>
@@ -1405,8 +1405,8 @@ function closeConnOv(){
       <button class="ai-launch-btn" data-target="koop" onclick="openAnalysis('koop')" style="margin:6px 12px 0;width:calc(100% - 24px);padding:9px;border-radius:7px;border:1px solid rgba(167,139,250,.4);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;background:rgba(167,139,250,.08);color:#a78bfa;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px">🔍 Koopcheck</button>
       <button class="ai-launch-btn" data-target="fuel" onclick="openAnalysis('fuel')" style="margin:6px 12px 0;width:calc(100% - 24px);padding:9px;border-radius:7px;border:1px solid rgba(255,150,0,.4);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;background:rgba(255,150,0,.08);color:var(--or);transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px">⛽ Besparing</button>
       <div style="margin:10px 12px 4px;border-top:1px solid var(--bd)"></div>
-      <button onclick="openRitAnalyse('2min')" style="margin:6px 12px 0;width:calc(100% - 24px);padding:8px;border-radius:7px;border:1px solid rgba(0,255,136,.3);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;background:rgba(0,255,136,.05);color:#00b478;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px">⚡ Snelle Technische Check (2 min)</button>
-      <button onclick="openRitAnalyse('10min')" style="margin:6px 12px 0;width:calc(100% - 24px);padding:8px;border-radius:7px;border:1px solid rgba(0,245,255,.3);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;background:rgba(0,245,255,.05);color:#00b4cc;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px">🚗 Rit Analyse (10 min)</button>
+      <button onclick="openRitAnalyse('2min')" style="margin:6px 12px 0;width:calc(100% - 24px);padding:8px;border-radius:7px;border:1px solid rgba(0,255,136,.3);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;background:rgba(0,255,136,.05);color:#00b478;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px">⚡ Korte proefrit (2 min)</button>
+      <button onclick="openRitAnalyse('10min')" style="margin:6px 12px 0;width:calc(100% - 24px);padding:8px;border-radius:7px;border:1px solid rgba(0,245,255,.3);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;background:rgba(0,245,255,.05);color:#00b4cc;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px">🚗 Proefrit (10 min)</button>
       <button class="ai-run" onclick="runQuickAI()" id="aiBtn" style="margin-top:10px">🔬 Snelle AI analyse</button>
       <button onclick="exportVehicleDossier(this)" style="margin:6px 12px 0;width:calc(100% - 24px);padding:8px;border-radius:7px;border:1px solid rgba(124,58,237,.4);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;background:rgba(124,58,237,.06);color:#a78bfa;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px" id="dossierBtn">📁 Voertuigdossier (PDF)</button>
       <button onclick="startDatalog()" style="margin:6px 12px 0;width:calc(100% - 24px);padding:7px;border-radius:7px;border:1px solid var(--bd);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;background:var(--sur2);color:var(--tx2);transition:all .15s;display:none;align-items:center;justify-content:center;gap:5px" id="datalogBtn" class="adminOnly">📊 AI Datalog (20 sec)</button>
@@ -1459,11 +1459,11 @@ function closeConnOv(){
     </div>
     <span id="ritTimer" hidden>0:00</span>
     <div class="cv-kop">
-      <div id="ritRing" class="rit-ring" aria-label="Voortgang van de rit-analyse per fase"></div>
-      <h2 class="cv-t">Rit-analyse</h2>
+      <div id="ritRing" class="rit-ring" aria-label="Voortgang van de proefrit per fase"></div>
+      <h2 class="cv-t">Proefrit</h2>
       <div class="cv-sub" id="ritStatus">Start rijden — minimaal 10 minuten</div>
     </div>
-    <button id="ritStartBtn" type="button" onclick="startRitAnalyse()" class="fc-k hoofd">Start Rit Analyse</button>
+    <button id="ritStartBtn" type="button" onclick="startRitAnalyse()" class="fc-k hoofd">Start proefrit</button>
     <div id="ritCurrentPhase" class="fc-blok rit-nu">
       <small>NU</small>
       <b id="ritPhaseName">Wachten op start...</b>

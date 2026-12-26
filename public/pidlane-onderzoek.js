@@ -951,7 +951,7 @@
     kennisInSpel(st, ks);
     vooraf(st, ctx.wanneer);
     codesVooraf(st, ctx.codesHand);
-    var kop = (ks.length === 1 && ks[0] === 'controle') ? 'Geen klacht, brede controle'
+    var kop = (ks.length === 1 && ks[0] === 'controle') ? 'Geen klacht, alle bekende zwakke punten'
       : 'Klacht: ' + ks.map(function (k) { return KLACHTEN[k] ? KLACHTEN[k].naam : k; }).join(', ');
     st.log.push({ soort: 'start', t: kop + '. ' + Object.keys(st.v).length + ' verdenkingen om te onderzoeken.' });
     return st;

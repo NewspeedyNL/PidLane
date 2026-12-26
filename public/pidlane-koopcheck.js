@@ -664,7 +664,7 @@ function setKoopMode(mode){
 // Losse Proefrit-mode (vanaf welkomstscherm): vraag 2 of 10 min, dan rijden
 function openProefritKeuze(){
   const C=PLCheck;
-  C.venster('proefritKeuzeModal', C.keuzes({ ic:'route', titel:'Proefrit Analyse', sluit:"closeExtraDash('proefritKeuzeModal')", tekst:'Hoe lang wil je rijden? Beide meten puur de techniek onder belasting — geen rijgedrag.' }, [
+  C.venster('proefritKeuzeModal', C.keuzes({ ic:'route', titel:'Proefrit', sluit:"closeExtraDash('proefritKeuzeModal')", tekst:'Hoe lang wil je rijden? Beide meten puur de techniek onder belasting — geen rijgedrag.' }, [
     [C.ic('klok'), '2 minuten', 'Snelle technische indruk', "proefritKeuzeStart('2min')"],
     [C.ic('auto'), '10 minuten', 'Volledig beeld onder echte belasting', "proefritKeuzeStart('10min')"],
   ]));
