@@ -214,7 +214,7 @@ function showVtag(t){
   let vi={}; try{ vi=(typeof vehicleInfo!=='undefined' && vehicleInfo) || {}; }catch(e){ console.warn('vehicleInfo niet leesbaar voor de voertuignaam', e); }
   const merk=(vi.merk && vi.merk!=='Onbekend') ? vi.merk : '';
   el.dataset.naam = t ? (sysNaam(t, merk, vi.model) || 'Voertuig') : '';
-  el.innerHTML='<span id="vtagPct" style="font-size:11px;font-weight:800;padding:1px 5px;border-radius:3px;background:'+(pct>=80?'rgba(0,168,107,.18)':'rgba(247,127,0,.18)')+';color:'+(pct>=80?'var(--gn)':'var(--or)')+'">📋 '+pct+'%</span>'+sitHtml;
+  el.innerHTML='<span id="vtagPct" class="g-status-pct" data-k="'+(pct>=80?'goed':'let')+'">'+pct+'%</span>'+sitHtml;
   el.style.display='block';
   // Klik loopt via de omliggende voertuig-chip (#vchip) — geen eigen onclick meer,
   // anders opent het voertuigoverzicht dubbel (event bubbelt naar de chip).
@@ -251,7 +251,7 @@ function updateTopbarStatus(){
   // Wat elke regel in het uitklapmenu dóet, in gewone woorden (02-10-2026):
   // "OBD", "AI" en "Run" waren namen voor wie de code kent.
   const zetSub=function(id, t){ const e=document.getElementById(id); if(e && e.textContent!==t) e.textContent=t; };
-  zetSub('vSub', known ? 'wat de app van je auto weet — tik voor alles' : 'nog geen auto herkend');
+  zetSub('vSub', known ? 'wat de app van je auto weet' : 'nog geen auto herkend');
   const vc=document.getElementById('vchip');
   if(vc) vc.title=known?(naam+' — dossier '+pct+'%, tik voor overzicht'):'Nog geen voertuig herkend — verbind eerst';
   // De ingeklapte voertuigkop in de sensorkeuze: welke auto, in één regel.
@@ -268,8 +268,8 @@ function updateTopbarStatus(){
     else if(demoMode){ sd.className='dot demo'; sSev=1; }
     else if(_connSpeed && _connSpeed.readsPerSec<12){ sd.className='dot slow'; sSev=1; }
     else { sd.className='dot on'; sSev=0; }
-    zetSub('obdSub', (!connected && !demoMode) ? 'niet verbonden — tik om te verbinden'
-      : demoMode ? 'demo — gesimuleerde auto' : (sSev ? 'verbonden, maar traag — tik voor details' : 'verbonden — tik voor details'));
+    zetSub('obdSub', (!connected && !demoMode) ? 'niet verbonden, tik om te verbinden'
+      : demoMode ? 'demo, gesimuleerde auto' : (sSev ? 'verbonden, maar traag' : 'verbonden'));
   }
   // Tooltip = de bestaande (verborgen) statusregel, zolang er geen kwaliteitswaarschuwing actief is
   const oc=document.getElementById('obdChip'), st=document.getElementById('stxt');
@@ -285,20 +285,24 @@ function updateTopbarStatus(){
     aSev=ok?0:2;
     const ac=document.getElementById('aiChip');
     if(ac) ac.title=ok?'AI-verbinding actief':'Geen AI-verbinding — tik voor instellingen';
-    zetSub('aiSub', ok ? 'beschikbaar voor uitleg en rapporten' : 'geen AI-verbinding — tik voor instellingen');
+    zetSub('aiSub', ok ? 'beschikbaar voor uitleg en rapporten' : 'geen AI-verbinding, tik voor instellingen');
   }
   // 4️⃣ Systeem-dot: de ernstigste van voertuig/OBD/AI. Run telt hier bewust
   // niet in mee — "niets draait op de achtergrond" is geen probleem, dat is
   // de normale staat — Run krijgt zijn eigen telbadge via PLRun.verversDot().
   // Diensten (RDW, AI, server, 20-11-2026): een storing daar is oranje of rood.
   let dSev=0; try{ if(window.PLDienst) dSev=PLDienst.teken(); }catch(e){ console.warn('PLDienst.teken mislukt:', e); }
-  updateSysDot(Math.max(vSev, sSev, aSev, dSev));
+  const ernst=Math.max(vSev, sSev, aSev, dSev);
+  updateSysDot(ernst);
   // De chip heette "Systeem" en zei daarmee niets. Nu één regel in gewone taal
   // (29-09-2026): met welke auto je verbonden bent, of wat er ontbreekt. De
   // kleur van de stip blijft het oordeel; de tekst zegt waarover.
   const txt=document.getElementById('sysTxt');
   let vi={}; try{ vi=(typeof vehicleInfo!=='undefined' && vehicleInfo) || {}; }catch(e){ console.warn('vehicleInfo niet leesbaar voor de statusregel', e); }
   if(txt) txt.textContent=sysTekst({ verbonden:!!connected, demo:!!demoMode, naam:sysNaam(naam, vi.merk, vi.model), ai:aSev===0 });
+  const kop=sysKop({ verbonden:!!connected, demo:!!demoMode, ernst:ernst });
+  zetSub('sysKop', kop.t); zetSub('sysKopSub', sysNaam(naam, vi.merk, vi.model));
+  const ring=document.getElementById('sysRing'); if(ring) ring.dataset.k=kop.k;
 }
 /* Een leesbare naam voor de statusregel (29-09-2026). #vtag krijgt bij het
    verbinden als eerste de VIN mee (showVtag(vin||merk) in pidlane-bt.js), en
@@ -311,6 +315,12 @@ function sysNaam(tag, merk, model){
   if(t && !isVin) return t;
   const mm=[merk, model].filter(Boolean).join(' ').trim();
   return mm && !/^[A-HJ-NPR-Z0-9]{17}$/i.test(mm) ? mm : '';
+}
+// Puur: het oordeel bovenaan het statusvenster, met de kleur van de ring.
+function sysKop(s){
+  if(s.demo) return { t:'Demo', k:'stil' };
+  if(!s.verbonden) return { t:'Niet verbonden', k:'stil' };
+  return s.ernst>=2 ? { t:'Er werkt iets niet', k:'rood' } : s.ernst===1 ? { t:'Vraagt aandacht', k:'let' } : { t:'Alles in orde', k:'ok' };
 }
 // Pure regel voor de statustekst — test-nav.js toetst hem.
 function sysTekst(s){
@@ -330,7 +340,7 @@ function updateSysDot(ernst){
     :(ernst===1?'Systeemstatus: let op — tik voor details':'Systeemstatus: alles goed — tik voor details');
 }
 // Tik op de systeem-chip: klap de vier losse chips uit/in. Zelfde reparenting-
-// truc als toggleKebab() hierboven — .sys-drop zit anders klem in .topbar,
+// truc als toggleKebab() hierboven — .g-status zit anders klem in .topbar,
 // dat om lay-outredenen overflow:hidden heeft.
 function toggleSysStatus(e){
   if(e) e.stopPropagation();
@@ -341,7 +351,7 @@ function toggleSysStatus(e){
   if(d.parentElement!==document.body) document.body.appendChild(d);
   d.style.position='fixed';
   d.style.top=((r?r.bottom:46)+6)+'px';
-  d.style.right=(r?Math.max(6,window.innerWidth-r.right):8)+'px';
+  d.style.right=(r?Math.max(10,window.innerWidth-r.right):10)+'px';
   d.style.left='auto';
   d.style.zIndex='9560';
   d.classList.add('open');

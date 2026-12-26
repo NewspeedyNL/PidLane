@@ -185,31 +185,31 @@
   }
 
   // ── de dot ────────────────────────────────────────────────────────
-  function _telDraaiend() {
-    let n = 0;
+  function _loopt() {
+    const uit = [];
     ITEMS.forEach(function (it) {
       let s = null;
       try { s = it.lees(); } catch(e){ console.warn('it.lees mislukt:', e); }
-      if (s && s.draait) n++;
+      if (s && s.draait) uit.push({ naam: it.naam, stil: !!s.stil });
     });
-    return n;
+    return uit;
   }
 
   function verversDot() {
     const dot = document.getElementById('rdot');
     if (!dot) return;
-    const n = _telDraaiend();
+    const loopt = _loopt(), n = loopt.length;
     dot.className = 'tdot' + (n ? ' g' : '');
     const chip = document.getElementById('runChip');
     if (chip) chip.title = n ? n + ' achtergrondtaak/taken actief' : 'Niets actief op de achtergrond';
-    const tel = document.getElementById('runTel');
-    if (tel) tel.textContent = n ? String(n) : '';
     const sub = document.getElementById('runSub');
-    if (sub) sub.textContent = n ? (n === 1 ? 'één taak loopt' : n + ' taken lopen') + ' — tik om te bekijken of te stoppen' : 'niets loopt — tik om iets te starten';
+    if (sub) sub.textContent = n ? loopt.map(function (x) { return x.naam; }).join(', ') : 'er loopt niets';
     // Zelfde telling op de samengevoegde systeem-chip — anders is een actieve
-    // achtergrondtaak onzichtbaar zolang de vier losse chips zijn ingeklapt.
+    // achtergrondtaak onzichtbaar zolang het statusvenster dicht is.
     const sysTel = document.getElementById('sysTel');
-    if (sysTel) sysTel.textContent = n ? String(n) : '';
+    // Let op dat vanzelf en stil meekijkt telt niet mee: dat hoort er niet bij te staan.
+    const luid = loopt.filter(function (x) { return !x.stil; }).length;
+    if (sysTel) sysTel.textContent = luid ? String(luid) : '';
   }
 
   /* Hoort deze regel op dit niveau? (26-12-2026) Wat loopt staat er altijd:

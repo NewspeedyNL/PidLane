@@ -46,7 +46,7 @@ eis(oudeTokens(rest).length === 0, 'de onderdelen leunen niet op oude tokens: ' 
 
 // Intro en inloggen staan in index.html en deels in pidlane.css. Het logo is een
 // merkteken met eigen kleuren en telt niet mee.
-const logoWeg = t => t.replace(/<svg[^>]*viewBox="0 0 512 512"[\s\S]*?<\/svg>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+const logoWeg = t => t.replace(/<svg[^>]*viewBox="(?:0 0 512 512|56 -10 400 400)"[\s\S]*?<\/svg>/g, '').replace(/<!--[\s\S]*?-->/g, '');
 const DEUR = [['intro', '<div id="plIntro"', '<script src="pidlane-intro.js">', '#plIntro'],
   ['inloggen', '<div class="ov" id="loginOv">', '<!-- Versie op het loginscherm.', '#loginOv'],
   ['verbinden', '<div class="ov g-vol hidden" id="connOv">', '<!-- ══ WELCOME SCREEN', '#connOv'],

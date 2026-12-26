@@ -1606,6 +1606,10 @@ MUTATIES=(
 "public/pidlane-intro.js@@    return { Z: t * .22, D: Math.min(1, .35 + t / 1.2), beweegt: !rust && ms < DEUR_MS };@@    return { Z: t * .22, D: Math.min(1, .35 + t / 1.2), beweegt: !rust };@@test-intro.js@@de tunnel achter inloggen blijft eindeloos bewegen en kost accu"
 "public/pidlane.css@@#plIntro:not(.pli-speel){ animation:pliNood .01s@@#plIntro:not(.pli-speel){ animation:pliKlaar .01s@@test-intro.js@@noodrem en eindregel delen één keyframe: Chromium telt de 2,85 s dan vanaf het laden en de intro valt midden in het beeld weg"
 "public/pidlane.css@@#plIntro.pli-speel .pli-logo{ animation:pliOverend @@#plIntro.pli-speel .pli-logo{ animation:pliOverEnd @@bproef-intro.js@@een verschreven keyframe-naam: geen fout in de console, maar het logo blijft de hele intro onzichtbaar"
+"public/index.html@@<g mask=\"url(#pliHap)\"><path class=\"pli-glas\"@@<rect x=\"56\" y=\"-10\" width=\"400\" height=\"400\" fill=\"#0A0E14\"/><g mask=\"url(#pliHap)\"><path class=\"pli-glas\"@@bproef-intro.js@@het logo van de intro staat weer op een zwarte tegel midden in de foto"
+"public/pidlane-uihelpers.js@@  if(!s.verbonden) return { t:'Niet verbonden', k:'stil' };\n@@@@test-nav.js@@het statusvenster zegt Alles in orde zonder verbinding"
+"public/pidlane-run.js@@    const luid = loopt.filter(function (x) { return !x.stil; }).length;@@    const luid = loopt.length;@@test-run.js@@Let op dat stil meekijkt geeft altijd een getal op de statusknop"
+"public/pidlane-stijl.css@@width:min(360px,calc(100vw - 20px)); max-height:calc(100dvh - 110px);@@width:560px; max-height:calc(100dvh - 110px);@@bproef-navigatie.js@@het statusvenster valt links van het scherm op een telefoon"
 # ── #297: het log staat in D1, en het scherm zegt dat ──
 # ── PID-tabel naar SAE J1979 (26-09-2026) ──
 # Vanaf 0169 stonden namen en formules op de verkeerde nummers, en lazen de

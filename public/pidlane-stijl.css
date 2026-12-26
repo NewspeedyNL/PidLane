@@ -181,6 +181,20 @@ body:has(#loginOv:not(.hidden)) #lgWaveBg { display:none; }
   .pl-nav-tab { flex-direction:row; gap:7px; height:46px; }
 }
 
+/* ══ STATUSVENSTER (#tprDetail) ══
+   Het oordeel op de weg, daaronder per onderdeel een regel. De stip op de schijf
+   is het oordeel over die regel. */
+.g-status { display:none; flex-direction:column; box-sizing:border-box; width:min(360px,calc(100vw - 20px)); max-height:calc(100dvh - 110px); overflow-y:auto; padding:0 var(--g-a2) var(--g-a2); border:1px solid var(--g-rand); border-radius:28px; background:linear-gradient(var(--g-menu),var(--g-onder) 60%); box-shadow:0 0 0 100vmax var(--g-sluier),var(--g-schaduw); font-family:var(--g-letter); }
+.g-status.open { display:flex; } .g-status > * { flex:none; }
+.g-status-kop { display:flex; align-items:center; gap:var(--g-a3); margin:0 calc(var(--g-a2)*-1) var(--g-a1); padding:20px 18px 24px; border-radius:27px 27px 0 0; color:var(--g-beeldink); text-shadow:var(--g-beeldschim); background:linear-gradient(transparent 30%,var(--g-beeldstil) 74%,var(--g-onder)),url(beeld/weg.webp) 100% calc(64px - max(130vw,65vh)*1.1444)/max(130vw,65vh) auto no-repeat; }
+.g-status-kop .g-status-n b { font-size:var(--g-t4); font-weight:700; } .g-status-kop .g-status-n small { color:var(--g-beeldink2); }
+.g-status-n { display:flex; flex:1; flex-direction:column; gap:2px; min-width:0; text-align:left; overflow-wrap:anywhere; } .g-status-n b { font-size:var(--g-t3); font-weight:600; line-height:1.2; } .g-status-n small { color:var(--g-ink2); font-size:var(--g-t2); font-weight:400; line-height:1.3; } .g-status-n small:empty { display:none; }
+.g-status-r { position:relative; display:flex; align-items:center; gap:var(--g-a3); box-sizing:border-box; width:100%; min-height:62px; padding:var(--g-a2) 10px; border:0; border-radius:var(--g-h2); background:none; color:var(--g-ink); font:inherit; cursor:pointer; }
+.g-status-r + .g-status-r { border-top:1px solid var(--g-rand); border-radius:0; } .g-status-r:active { background:var(--g-glas); } .g-status-r:focus-visible { outline:3px solid var(--g-focus); outline-offset:-3px; }
+.g-status-r > i { display:grid; place-items:center; flex:none; width:42px; height:42px; border-radius:50%; background:var(--g-schijfv); color:var(--g-schijfink); font-size:21px; }
+.g-status-r > :is(.tdot, .dot) { position:absolute; left:41px; top:calc(50% + 9px); width:12px; height:12px; border:2px solid var(--g-onder); border-radius:50%; box-shadow:none; }
+.g-status-r #vtag { flex:none; margin:0; padding:0; background:none; } .g-status-pct { color:var(--g-goed); font-size:var(--g-t3); font-weight:700; } .g-status-pct[data-k="let"] { color:var(--g-let); }
+
 /* ══ MENU MEER (#kebabMenu) ══
    Per groep één rustig vlak met ronde knoppen; de tegels zelf hebben geen rand.
    Welke er staan hangt van de rol af, dus een groep telt nergens op een aantal

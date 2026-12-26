@@ -56,6 +56,12 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
     toets('de balk verschijnt', await wacht(`document.body.classList.contains('pl-nav-aan') && !document.getElementById('welcomeScreen').classList.contains('hidden')`, 15000));
     toets('Home licht op', (await app.ev(tab)) === 'auto', await app.ev(tab));
     toets('de statusregel zegt Demo, niet "Systeem"', (await app.ev(`document.getElementById('sysTxt').textContent`)) === 'Demo');
+    // Het statusvenster (26-12-2026): past op een smalle telefoon, vijf regels, en een tik ernaast sluit het.
+    const st = await app.ev(`(function(){ document.getElementById('sysChip').click(); const d=document.getElementById('tprDetail'), r=d.getBoundingClientRect();
+      const rij=[...d.querySelectorAll('.g-status-r')]; const uit={ open:getComputedStyle(d).display==='flex', past:r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight, n:rij.length,
+        raak:rij.every(x=>x.getBoundingClientRect().height>=44), ic:rij.every(x=>!!x.querySelector('svg')), kop:document.getElementById('sysKop').textContent, breed:rij.filter(x=>x.scrollWidth>x.clientWidth+1).length };
+      document.body.click(); uit.dicht=getComputedStyle(d).display==='none'; return uit; })()`);
+    toets('het statusvenster: oordeel, vijf regels die passen, en weer dicht', st.open && st.past && st.n === 5 && st.raak && st.ic && st.kop === 'Demo' && !st.breed && st.dicht, JSON.stringify(st));
     toets('de demo zonder login is geen garage', !(await app.ev(`document.body.classList.contains('pl-garage')`)));
     // Het startscherm hertekende zich bij elk beeldje (01-10-2026, #302): de
     // achtergrond had drie oneindige animaties. Nu een vast plaatje; een

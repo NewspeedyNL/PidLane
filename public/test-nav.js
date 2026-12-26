@@ -126,6 +126,11 @@ console.log('\n6. De statusregel (pidlane-uihelpers.js)');
     eis('verbonden met een bekende auto → de naam', sysTekst({ verbonden: true, ai: true, naam: 'Mazda CX-5' }) === 'Mazda CX-5');
     eis('verbonden zonder naam → Verbonden', sysTekst({ verbonden: true, ai: true, naam: '' }) === 'Verbonden');
     eis('AI weg gaat vóór de naam: dat is wat er mis is', sysTekst({ verbonden: true, ai: false, naam: 'Mazda CX-5' }) === 'AI niet bereikbaar');
+    const k = bron.indexOf('function sysKop(s){');
+    const sysKop = new Function(bron.slice(k, bron.indexOf('\n}', k) + 2) + '\nreturn sysKop;')();
+    const o = (e) => sysKop({ verbonden: true, ernst: e });
+    eis('het oordeel boven het statusvenster volgt de ergste regel, met de ring mee', [0, 1, 2].map(e => o(e).k).join() === 'ok,let,rood' && o(0).t === 'Alles in orde' && o(1).t !== o(0).t && o(2).t !== o(1).t);
+    eis('zonder verbinding nooit "Alles in orde"', sysKop({ verbonden: false, ernst: 0 }).t === 'Niet verbonden' && sysKop({ demo: true, ernst: 0 }).t === 'Demo');
     eis('demo zegt Demo, ook zonder verbinding', sysTekst({ demo: true, verbonden: false }) === 'Demo');
   }
 }
