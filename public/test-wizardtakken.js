@@ -81,9 +81,11 @@ console.log('\n6. Een functie die beheer uitzet, verdwijnt ook uit het plan');
   const uit = {};
   ctx.featOn = function (k) { return !uit[k]; };
   const job = { doel: 'storing', meting: 'monitor', lampje: 'soms' };
-  eis('met alles aan staat de AI-monteur in het plan', W._plan(job).indexOf('aimonteur') > -1);
+  const vol = { doel: 'conditie', diepte: 'volledig', meting: 'rit10' };
+  eis('met alles aan staat de AI-analyse in het volledige plan', W._plan(vol).indexOf('aimonteur') > -1);
   uit.feat_ai_monteur = true;
-  eis('feat_ai_monteur uit → de AI-monteur is weg  <- de schakelaar deed anders niets meer', W._plan(job).indexOf('aimonteur') < 0);
+  eis('feat_ai_monteur uit → de AI-analyse is weg  <- de schakelaar deed anders niets meer', W._plan(vol).indexOf('aimonteur') < 0);
+  eis('bij een klacht horen Welk onderdeel?, de AI en de opname bij de uitslag, niet in het plan (26-12-2026)', !W._plan(job).some((k) => ['onderdeel', 'aimonteur', 'diep'].indexOf(k) > -1), W._plan(job).join());
   eis('foutcodes blijven: daar hoort geen schakelaar bij', W._plan(job).indexOf('dtc') === 0);
   const bekend = ['feat_ai_monteur','feat_deepdiag','feat_pidrecorder','feat_conditiecheck','feat_basiccheck','feat_onderhoud',
     'feat_koopcheck','feat_verbruik','feat_monitor','feat_caravan','feat_langerit','feat_seizoen','feat_ev'];

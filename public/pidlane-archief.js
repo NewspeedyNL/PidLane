@@ -552,10 +552,10 @@ function _sessionReportsPromptBlock(currentPrompt){
 const PL_AANVRAAG=[
   { id:'foutcodes', ic:'pols', titel:'Foutcodes en keuringsstatus', wat:'Leest alle foutcodes, freeze frame en de zelftests (readiness) van de motorcomputer.', duur:'± 1 min', bus:true,
     kan:()=>!!window.PLFoutcodes, start:()=>{ PLFoutcodes.open(); PLFoutcodes.scan(); } },
-  { id:'onderzoek', ic:'loep', titel:'Volledig onderzoek bij een klacht', wat:'Je kiest de klacht; PidLane meet stap voor stap tot de oorzaak gevonden of uitgesloten is.', duur:'5–15 min', bus:true,
+  { id:'onderzoek', ic:'loep', titel:'Zoek de oorzaak van een klacht', wat:'Je kiest de klacht; PidLane meet stap voor stap tot de oorzaak gevonden of uitgesloten is.', duur:'5–15 min', bus:true,
     kan:()=>!!(window.PLOnderzoek&&PLOnderzoek.open), start:()=>PLOnderzoek.open({}) },
-  { id:'controle', ic:'vink', titel:'Volledig onderzoek zonder klacht', wat:'Hetzelfde onderzoek, maar over alle bekende zwakke punten: voor een check-up of na een reparatie.', duur:'5–15 min', bus:true,
-    kan:()=>!!(window.PLOnderzoek&&PLOnderzoek.open), start:()=>PLOnderzoek.open({ controle:true }) },
+  { id:'controle', ic:'vink', titel:'Brede controle van de hele auto', wat:'Eerst stilstaand, dan rijdend; per systeem een oordeel. Voor een check-up of na een reparatie.', duur:'± 3 min', bus:true,
+    kan:()=>typeof startChoice==='function', start:()=>startChoice('check') },
   { id:'accu', ic:'accu', titel:'Accu en laadsysteem', wat:'Rustspanning, start en laden onder belasting; het rapport komt als PDF.', duur:'± 3 min', bus:true,
     kan:()=>!!(window.PLAccu&&PLAccu.open), start:()=>PLAccu.open('test') },
   { id:'mode06', ic:'microscoop', titel:'Zelftests van de motorcomputer (mode 06)', wat:'De eigen metingen van de ECU per cilinder, katalysator en sonde, met zijn grenzen.', duur:'± 1 min', bus:true,

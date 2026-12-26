@@ -2284,7 +2284,7 @@ const PROEVEN_B5 = [
   // ── Er is iets mis: eerst wat de auto al weet (#534) ──
   {
     issue: '#534',
-    naam: 'Volledig onderzoek: snelle scan (freeze frame, bijstuurgeheugen per bank, trimkaart uit de rit) en oorzakenbord voor iedereen',
+    naam: 'Zoek de oorzaak: snelle scan (freeze frame, bijstuurgeheugen per bank, trimkaart uit de rit) en oorzakenbord voor iedereen',
     waarom: 'Het onderzoek begon met vragen en losse metingen terwijl freeze frame, lange trim en de laatste rit al lagen; een klant zag alleen de stap, niet het bewijs.',
     proef: async function () {
       if (!window.PLOnderzoek || typeof PLOnderzoek.trimKaart !== 'function' || typeof PLOnderzoek.inzichten !== 'function')
@@ -3311,7 +3311,7 @@ const PROEVEN_B5 = [
   // ── het volledige onderzoek zonder klacht (#434) ──
   {
     issue: '#434',
-    naam: 'Volledig onderzoek zonder klacht: de brede ronde, en de knop bij een groene check',
+    naam: 'Zonder klacht: de brede ronde, en de brede controle bij een groene check',
     waarom: 'Wie niets merkte maar het zeker wilde weten, kwam niet in het onderzoek; dat kon alleen met een klacht of een oranje/rode check.',
     proef: async function () {
       var O = window.PLOnderzoek, F = window.PLFoutcodes;
@@ -3321,7 +3321,7 @@ const PROEVEN_B5 = [
       if (!st.v.kat || !st.v.dpf || n !== 11) return { staat: 'FOUT', detail: 'diesel-controle heeft ' + n + ' verdenkingen: ' + Object.keys(st.v).join(',') };
       if (!F || !F._tekenOordeel) return { staat: 'FOUT', detail: 'PLFoutcodes._tekenOordeel ontbreekt' };
       var groen = F._tekenOordeel({ codes: { bevestigd: [], pending: [], permanent: [] }, gelezen: { bevestigd: true, pending: true, permanent: true }, readiness: null, sinds: {} });
-      if (!/Toch grondig onderzoeken/.test(groen)) return { staat: 'FOUT', detail: 'een groene check toont de knop niet' };
+      if (!/_vervolg\('controle'\)/.test(groen)) return { staat: 'FOUT', detail: 'een groene check toont de knop niet' };
       return { staat: 'OK', detail: 'brede ronde (diesel ' + n + ' verdenkingen) en de knop bij groen' };
     }
   },
@@ -3372,7 +3372,7 @@ const PROEVEN_B5 = [
   // ── het volledige onderzoek (#428) ──
   {
     issue: '#428',
-    naam: 'Volledig onderzoek: vindt in de app een lek via stationair en 2500 tpm, en opent een nieuwe richting op een foutcode',
+    naam: 'Zoek de oorzaak: vindt in de app een lek via stationair en 2500 tpm, en opent een nieuwe richting op een foutcode',
     waarom: '"Er is iets mis" gaf losse modules met elk een eigen rapport; het onderzoek legt het verband en pakt door.',
     proef: async function () {
       var O = window.PLOnderzoek;

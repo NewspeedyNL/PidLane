@@ -10,6 +10,14 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 26-12-2026 — Er is iets mis: één knop
+ ═════════════════════════════════════════════════════
+   • Zoek de oorzaak (voorheen Volledig onderzoek) is het ene antwoord op een klacht; de losse analyses staan er vanaf Kenner onder
+   • Welk onderdeel?, Vraag de AI om uitleg en, als het probleem komt en gaat, Vang het met een opname staan nu bij de uitslag
+   • Er is nog één brede controle: bij een groene check, bij Ik merk niets bijzonders en in Rapporten dezelfde
+   • Sensoren controleren hoort bij de garagemodus
+
+ ═════════════════════════════════════════════════════
  26-12-2026 — Wat je ziet past bij je niveau
  ═════════════════════════════════════════════════════
    • Bestuurder: Live toont Slim en Visueel; kopen of verkopen in plaats van vijf rollen; Logboek, Ik ben de expert, Rapport aanvragen en Eigen metingen horen bij de garagemodus

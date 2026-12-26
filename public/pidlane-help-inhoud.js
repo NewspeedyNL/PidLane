@@ -203,16 +203,16 @@ var PL_HULP = {
     { id: 'check', groep: 'gebruik', titel: 'Check mijn auto',
       icoon: 'motor', kort: 'Foutcodes en keuringsstatus in ongeveer 30 seconden, samengevat in één stoplicht.',
       schema: { soort: 'legenda', delen: [
-        { kleur: ['rood', 'oranje'], t: 'Rood of oranje', u: '<b>Oorzaak laten zoeken</b> start het volledige onderzoek' },
-        { kleur: 'groen', t: 'Groen', u: '<b>Toch grondig onderzoeken</b> start het volledige onderzoek zonder klacht' }] },
+        { kleur: ['rood', 'oranje'], t: 'Rood of oranje', u: '<b>Zoek de oorzaak</b> meet en vraagt door tot er een oorzaak is' },
+        { kleur: 'groen', t: 'Groen', u: '<b>Brede controle van de hele auto</b> kijkt verder dan de foutcodes' }] },
       let: 'Bewaar de codes eerst met <b>Bewaren</b>: na wissen zijn ze weg. Wissen kan alleen na een verse uitlezing, met contact aan, motor uit en de auto stil.',
       tekst:
-        '<p>Leest de foutcodes en de keuringsstatus uit en zet de uitkomst in één stoplicht. Daaronder staan de codes en drie vervolgstappen:</p>' +
+        '<p>Leest de foutcodes en de keuringsstatus uit en zet de uitkomst in één stoplicht. Daaronder staan de codes en de vervolgstappen:</p>' +
         '<ul>' +
-        '<li><b>Oorzaak laten zoeken</b> — bij rood of oranje: start het <a data-hulp="onderzoek">volledige onderzoek</a>, met deze uitlezing als eerste stap</li>' +
-        '<li><b>Toch grondig onderzoeken</b> — bij groen: hetzelfde onderzoek zonder klacht, langs alle bekende zwakke punten</li>' +
-        '<li><b>Welk onderdeel?</b></li>' +
-        '<li><b>Grondiger laten kijken</b></li>' +
+        '<li><b>Zoek de oorzaak</b> — bij rood of oranje: start <a data-hulp="onderzoek">het onderzoek</a>, met deze uitlezing als eerste stap</li>' +
+        '<li><b>Welk onderdeel?</b> — welke onderdelen bij de codes en metingen passen</li>' +
+        '<li><b>Vraag de AI om uitleg</b> — wat de codes betekenen, in gewone taal (gebruikt tegoed)</li>' +
+        '<li><b>Brede controle van de hele auto</b> — eerst stilstaand, dan rijdend; per systeem een oordeel</li>' +
         '</ul>' +
         '<p><b>Bewaren</b> legt de uitlezing vast.</p>' +
         '<p>Wijst een code naar een onderdeel, dan staat eronder de knop <b>Wat betekent dit en wat kost het?</b> (onder <b>Welk onderdeel?</b> staat dezelfde knop bij elke verdachte). ' +
@@ -227,16 +227,16 @@ var PL_HULP = {
         'Niet op afstand. Klopt er iets niet, dan zegt het venster wat. Bewaar de codes eerst: na wissen zijn ze weg.</p>',
       zie: ['startscherm', 'rapporten', 'onderzoek'] },
 
-    { id: 'onderzoek', groep: 'gebruik', titel: 'Volledig onderzoek',
+    { id: 'onderzoek', groep: 'gebruik', titel: 'Zoek de oorzaak',
       icoon: 'microscoop', kort: 'Vertel wat je merkt; de app kiest hoe hij meet en zoekt de oorzaak.',
       tekst:
         '<p>Bij <b>Er is iets mis</b> kies je eerst <b>wat je merkt</b>: tik de tegels aan die passen (meer mag), of beschrijf het zelf — de app herkent wat je typt en neemt het mee. Heb je al een <b>foutcode</b> van de garage of een andere app, vul die dan in: hij telt als aanwijzing, de uitlezing van de auto beslist. Daarna kies je <b>wanneer</b> het speelt; daaruit volgt hoe de app meet. Met <b>Ik merk niets bijzonders</b> krijg je een algemene check.</p>' +
-        '<p>Bij <b>Er is iets mis</b> staat bovenaan het plan <b>🧭 Volledig onderzoek</b>. Het werkt zoals een monteur: het stelt verdenkingen op uit je klacht, ' +
+        '<p>Bij <b>Er is iets mis</b> eindigt je antwoord bij één knop: <b>🔎 Zoek de oorzaak</b>. Vanaf het niveau <b>Kenner</b> staan de losse metingen eronder. Het onderzoek werkt zoals een monteur: het stelt verdenkingen op uit je klacht, ' +
         'en kiest steeds de stap die er de meeste tegelijk kan bevestigen of uitsluiten. Tik bij het begin ook aan <b>wanneer het speelt</b> — koud, stationair, bij optrekken, bij regen: dat scheidt oorzaken die bij dezelfde klacht horen.</p>' +
         '<p>De eerste stap is de <b>snelle scan</b>: foutcodes, het <b>freeze frame</b> (de motor op het moment van de fout), het <b>bijstuurgeheugen</b> per cilinderbank, de tellers sinds de codes gewist zijn, en de trims uit je laatste rit of datalog. ' +
         'Wat daaruit blijkt staat onder <b>Wat de auto al wist</b> — bijvoorbeeld dat de codes kort geleden gewist zijn, of dat er een code aankomt die nog geen lampje geeft.</p>' +
-        '<p>Merk je niets maar wil je het zeker weten? Kies bij <b>Er is iets mis</b> voor <b>Ik merk niets bijzonders</b>: bovenaan het plan staat dan <b>🚦 Brede controle van de hele auto</b> (stilstaand en rijdend), met het onderzoek eronder. Of tik bij een groene <a data-hulp="check">Check mijn auto</a> op <b>Toch grondig onderzoeken</b>. ' +
-        'Het onderzoek begint dan met een brede ronde: valse lucht, luchtmassameter, lambda en katalysator, thermostaat, accu en laden, en ontsteking. Bij een diesel komen het roetfilter, de EGR-klep en software erbij.</p>' +
+        '<p>Merk je niets maar wil je het zeker weten? Kies bij <b>Er is iets mis</b> voor <b>Ik merk niets bijzonders</b>: dan krijg je de <b>🚦 Brede controle van de hele auto</b>, stilstaand en rijdend. Dezelfde knop staat bij een groene <a data-hulp="check">Check mijn auto</a>.</p>' +
+        '<p>Komt en gaat het probleem (<b>Onvoorspelbaar, soms wel soms niet</b>), dan staat onder de conclusie <b>Vang het met een opname</b>: de app neemt op tot het gebeurt.</p>' +
         '<p>Kent de app het merk van je auto, dan toetst het onderzoek ook wat bij dat merk bekend is — een kettingspanner, een DSG, een roetfilter. ' +
         'Die verdenkingen staan erbij met <b>bekend bij dit merk</b> en komen eerder aan de beurt, maar zijn geen bewijs: alleen een meting, foutcode of antwoord telt. ' +
         'Bij een klacht doet alleen mee wat bij die klacht past. Wat de diagnosepoort niet kan zien, zoals roest of luchtvering, staat in het rapport onder <b>zelf nakijken</b>.</p>' +
@@ -250,7 +250,7 @@ var PL_HULP = {
         '<p>Daaronder staat het <b>oorzakenbord</b>: elke verdenking met een balk, het aantal aanwijzingen ervoor (▲) en ertegen (▼), en het zwaarste bewijs met de gemeten waarde. Tik voor al het bewijs. Bij elke stap staat welke oorzaken hij <b>scheidt</b>; het plan van aanpak staat eronder als tijdlijn. ' +
         'Alleen in de <a data-hulp="garagemodus">garagemodus</a> komt de laaddrukproef, die tijdens het rijden vol optrekken vraagt.</p>' +
         '<p><b>Bewaren</b> legt het hele verloop vast; ' +
-        '<b>Tweede mening</b> laat de AI-uitleg ernaar kijken.</p>' +
+        '<b>Vraag de AI om uitleg</b> laat de AI ernaar kijken, en <b>Welk onderdeel?</b> toont de verdachte onderdelen.</p>' +
         '<p>Het onderzoek wijst aan, het vervangt geen monteur: laat een bevinding bevestigen voordat je onderdelen koopt.</p>',
       zie: ['check'] },
 
@@ -263,7 +263,7 @@ var PL_HULP = {
         'Daarbij staat het laagste en hoogste wat er gemeten is, en hoe vaak het buiten de grens kwam. Opvallend is nog geen defect: of het in deze toestand van de motor normaal is, weegt de AI.</p>' +
         '<p>Bovenaan staat <b>Samenhang</b>. Daar leest PidLane de meting zoals een monteur: eerst in welke toestand de motor was (koud of warm, stationair, rijdend, vollast), en dan alleen de controles die in díé toestand iets zeggen. ' +
         'De brandstoftrims bijvoorbeeld alleen bij een warme motor, en de laadspanning alleen stationair, want bij optrekken zakt die op veel auto\'s normaal even weg. ' +
-        'Het zijn dezelfde controles als in het <a data-hulp="onderzoek">volledig onderzoek</a>. Je ziet een aanwijzing met zijn bewijs (▲ ervoor, ▼ ertegen), wat de meting tegenspreekt, en wat in deze meting niet te beoordelen was en waarom.</p>' +
+        'Het zijn dezelfde controles als in het <a data-hulp="onderzoek">onderzoek</a>. Je ziet een aanwijzing met zijn bewijs (▲ ervoor, ▼ ertegen), wat de meting tegenspreekt, en wat in deze meting niet te beoordelen was en waarom.</p>' +
         '<ul>' +
         '<li><b>Laat de AI dit onderzoeken</b> — pas hier gaat er iets naar de AI, met precies wat je op het scherm zag. Dit kost tokens.</li>' +
         '<li><b>Langer meten</b> — meet nog een halve minuut door.</li>' +

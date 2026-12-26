@@ -51,7 +51,7 @@ RAPPORTEN.filter((r) => plan(eerste(r.titel)).length && !['foutcodes', 'brandsto
   const k = plan(eerste(r.titel))[0], a = doet(r.start), b = doet(PLAN[k].run);
   eis(a === b, '"' + r.titel + '": Rapporten en plan doen hetzelfde', a + ' tegenover ' + b);
 });
-eis(!RAPPORTEN.some((r) => /^brede controle/i.test(r.titel)), 'Brede controle is alleen nog de totaalcheck, niet ook het onderzoek');
+eis(RAPPORTEN.filter((r) => /^brede controle/i.test(r.titel)).length === 1, 'er is één brede controle, en Rapporten en plan starten dezelfde (zie hierboven)');
 
 // Beheer kan de EV-check uitzetten; de accutest hangt daar niet aan.
 s.featOn = (f) => f !== 'feat_ev';
@@ -62,7 +62,7 @@ const rit = RAPPORTEN.find((r) => r.id === 'rit');
 eis(rit && rit.titel === 'Proefrit' && /openRitAnalyse/.test(doet(rit.start)), 'Rapporten noemt hem Proefrit');
 
 console.log('\n3. Oude namen staan nergens meer in beeld');
-const OUD = /Rit-analyse|Rit Analyse|Proefrit Analyse|Rijtest (starten|onder|klaar|niet)|[Mm]eetrit met|Korte meetrit|Snelle Technische Check|Simuleer verbinding|Probeer het in de demo/;
+const OUD = /[Vv]olledig onderzoek|Oorzaak laten zoeken|Toch grondig onderzoeken|Grondiger laten kijken|Tweede mening|Rit-analyse|Rit Analyse|Proefrit Analyse|Rijtest (starten|onder|klaar|niet)|[Mm]eetrit met|Korte meetrit|Snelle Technische Check|Simuleer verbinding|Probeer het in de demo/;
 const kaal = (t) => t.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 eis(OUD.test(kaal('<h2>Rit-analyse</h2>')) && !OUD.test(kaal('  // Rit-analyse')), 'tegenproef: tekst telt, commentaar niet');
 const raak = [];

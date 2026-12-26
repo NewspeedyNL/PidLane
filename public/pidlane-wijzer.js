@@ -190,7 +190,7 @@
       'De stekker zit bijna altijd onder het dashboard aan de bestuurderskant, binnen 60 cm van het stuur.'];
     var kan = ['Foutcodes uitlezen en uitleggen, ook als het lampje (nog) niet brandt',
       'Live meten: toerental, temperatuur, accu- en laadspanning, verbruik',
-      'Een volledig onderzoek bij een klacht, met bewijs per oorzaak',
+      'Zoek de oorzaak bij een klacht, met bewijs per oorzaak',
       'Bij een occasion: de tellerstand in de regeleenheden en de keuringsstatus'];
     if (/motorfiets|bromfiets/i.test(vs)) return { past: 'nee', kop: 'Motoren en brommers: meestal niet', tekst: 'De OBD-plicht geldt voor auto\'s. Sommige motoren hebben een eigen stekker; die ondersteunt PidLane niet.', kan: [], tips: [] };
     if (!d) return { past: 'onbekend', kop: 'Bouwjaar onbekend', tekst: 'Zonder datum van eerste toelating is niet te zeggen of de auto OBD heeft.', kan: kan, tips: tips };

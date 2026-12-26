@@ -366,9 +366,9 @@ function bouwPlan(j){
   voeg('dtc');                              // altijd — kost niets en verklaart vaak alles
 
   if(j.doel==='storing'){
-    voeg('onderdeel');                      // de smalste vraag eerst: is er iets aan te wijzen?
-    voeg('systeem'); voeg('conditie'); voeg('aimonteur');
-    if(j.meting==='monitor' || j.lampje==='soms') voeg('diep');
+    // Welk onderdeel?, de AI-uitleg en de opname bij een storing die komt en gaat
+    // horen sinds 26-12-2026 bij de uitslag van Zoek de oorzaak.
+    voeg('systeem'); voeg('conditie');
   }
   if(j.doel==='handel'){
     voeg('markt'); voeg('conditie'); voeg('systeem');
@@ -396,7 +396,8 @@ function bouwPlan(j){
   if(ev) voeg('evaccu'); else voeg('accu');
 
   if(j.meting==='monitor') voeg('monitor');
-  return m.filter(moduleAan);
+  // Per sensor nalopen is garagewerk; de brede controle dekt het voor de rest.
+  return m.filter(function(k){ return moduleAan(k) && (k!=='systeem' || vanafNiv('garage')); });
 }
 
 /* ── De storingsintake: puur (test-wizardtakken.js) ─────────────────────
@@ -726,6 +727,8 @@ function toonPlan(){
   el('wzTerug').style.visibility='visible';
 
   var af = mods.filter(function(k){ return gedaan[k]; }).length;
+  // Bij een klacht is er één antwoord: het onderzoek, of zonder klacht de brede controle.
+  var een = job.doel!=='storing' ? null : (job.controle && moduleAan('conditie') ? 'controle' : (window.PLOnderzoek ? 'onderzoek' : null));
   var vink = '<span style="color:var(--gr,#3fbf6f);font-weight:800;margin-right:5px">✓</span>';
 
   var h = '<div class="wz-vraag">Jouw plan</div>'+
@@ -736,18 +739,26 @@ function toonPlan(){
           samenvatting()+
           (heeftAuto() ? '' : '<div class="wz-sub" id="wzZonderAdapter">🔌 Nog geen adapter verbonden. Je kunt alles klaarzetten; meten kan zodra je verbonden bent.</div>')+
           // Geen klacht: de algemene check (de totaalcheck) staat bovenaan.
-          (job.doel==='storing' && job.controle && MODULES.conditie && moduleAan('conditie') ?
+          (een==='controle' ?
             '<div class="wz-plan-item" id="wzAlgemeen" style="border-color:#22d3ee"><b>🚦 Brede controle van de hele auto</b>'+
               '<span>Stilstaand met foutcodes en zelftests, daarna gewoon rijden. Per systeem een oordeel; dieper alleen waar iets afwijkt.</span>'+
               '<button class="wz-mod-run" onclick="PLWizard.draai(\'conditie\')">Starten</button></div>' : '')+
-          // #428: bij een klacht staat het volledige onderzoek bovenaan. Het
-          // meet, vraagt en sluit uit tot het iets vindt; de losse modules
-          // hieronder blijven voor wie zelf wil kiezen.
-          (job.doel==='storing' && window.PLOnderzoek ?
-            '<div class="wz-plan-item" id="wzOnderzoek" style="border-color:var(--bl,#3b82f6)"><b>🧭 Volledig onderzoek</b>'+
+          // #428: bij een klacht staat het onderzoek bovenaan. Het meet, vraagt en
+          // sluit uit tot het iets vindt; de losse modules hieronder zijn voor wie
+          // zelf wil kiezen, dus vanaf Kenner (26-12-2026).
+          (een==='onderzoek' ?
+            '<div class="wz-plan-item" id="wzOnderzoek" style="border-color:var(--bl,#3b82f6)"><b>🔎 Zoek de oorzaak</b>'+
               '<span>Ik meet, stel vragen en geef opdrachten, sluit uit wat niet klopt en zoek verder tot ik iets vind.</span>'+
-              '<button class="wz-mod-run" onclick="PLWizard.onderzoek()">Starten</button></div>'+
-            '<div class="wz-plan-kop">Of zelf kiezen</div>' : '')+
+              '<button class="wz-mod-run" onclick="PLWizard.onderzoek()">Starten</button></div>' : '');
+  var omschrijving = job.klacht ? '<div class="wz-plan-kop">Jouw omschrijving</div><div class="wz-plan-cite">'+
+         job.klacht.replace(/</g,'&lt;')+'</div>' : '';
+  if(een && !vanafNiv('kenner')){
+    el('wzBody').innerHTML = h + omschrijving;
+    el('wzFoot').innerHTML = '<button class="wz-sec" onclick="PLWizard.opnieuw()">Opnieuw</button>'+
+      '<button class="wz-pri" onclick="'+(een==='onderzoek' ? 'PLWizard.onderzoek()">▶ Zoek de oorzaak' : 'PLWizard.draai(\'conditie\')">▶ Beginnen')+'</button>';
+    return;
+  }
+  h += (een ? '<div class="wz-plan-kop">Of zelf kiezen</div>' : '')+
           '<div class="wz-plan-kop">Stap 1 · Eerst meten</div>'+
           // Stap 1 had als enige regel in dit scherm géén knop, terwijl elke
           // analyse eronder er wél een had. Daarmee wees de hele lijst naar de
@@ -767,10 +778,7 @@ function toonPlan(){
          '<button class="wz-mod-run" onclick="PLWizard.draai(\''+k+'\')">'+
            (klaar?'Nogmaals':'Starten')+'</button></div>';
   });
-  if(job.klacht){
-    h += '<div class="wz-plan-kop">Jouw omschrijving</div><div class="wz-plan-cite">'+
-         job.klacht.replace(/</g,'&lt;')+'</div>';
-  }
+  h += omschrijving;
   el('wzBody').innerHTML = h;
   el('wzFoot').innerHTML =
     '<button class="wz-sec" onclick="PLWizard.opnieuw()">Opnieuw</button>'+
@@ -819,10 +827,10 @@ window.PLWizard = {
     veilig(function(){ if(window.PLZonder && typeof PLZonder[w]==='function') PLZonder[w](); });
   },
   onderzoek: function(){
-    if(adapterNodig()){ toonAdapterNodig(null, 'Het volledige onderzoek'); return; }
+    if(adapterNodig()){ toonAdapterNodig(null, 'Zoeken naar de oorzaak'); return; }
     var ov=el('wizardNieuwOv'); if(ov) ov.style.display='none';
     actief=false; chipTick();
-    PLOnderzoek.open({ klacht: job.klacht, klachten: job.klachten, wanneer: (job.wanneer||[]).filter(function(w){ return !WANNEER_EXTRA[w]; }),
+    PLOnderzoek.open({ klacht: job.klacht, klachten: job.klachten, wanneer: (job.wanneer||[]).filter(function(w){ return !WANNEER_EXTRA[w] || w==='soms'; }),
                        codes: job.codes, meting: job.meting, lampje: job.lampje, controle: !!job.controle });
   },
   opnieuw: function(){
