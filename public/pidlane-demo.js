@@ -155,7 +155,7 @@ function openDemoCarChooser(){
   const cards=DEMO_CARS.map((c,i)=>knop(`startDemoCar(${i})`, c.storing?'sleutel':'auto', `${c.merk} ${c.model} ${c.year}`, `${c.motortype} · ${c.brandstof} · ${c.storing?'met storing':'gezond'}`)).join('');
   const groep=(t,h)=>`<div class="fc-blok"><h3 class="fc-bh">${t}</h3>${h}</div>`;
   const dicht="document.getElementById('demoCarModal').style.display='none'";
-  m.innerHTML=PLCheck.pagina(PLCheck.kop({ ic:'start', titel:'Simuleer verbinding', sluit:dicht })+`
+  m.innerHTML=PLCheck.pagina(PLCheck.kop({ ic:'start', titel:'Probeer demo', sluit:dicht })+`
     <div class="fc-uitleg">Alles werkt zoals met een adapter: live meters, foutcodes, rit en rapport. <b>Er wordt niets bewaard</b> — geen rapport, geen rit, geen instelling. Je eigen voertuigen, rapporten en ritten kun je intussen gewoon bekijken.</div>
     ${eigen.length?groep('Jouw auto',eigenKaarten):''}
     ${groep('Of een voorbeeldauto',cards)}

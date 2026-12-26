@@ -75,7 +75,7 @@ var BOOM = {
     opt:[
       {t:'🔧 Er is iets mis',            d:'Een klacht, vreemd geluid, of ik vertrouw het niet', set:{doel:'storing'},       next:'storing_wat'},
       {t:'🚗 Kopen, verkopen of inruilen',d:'Ik wil weten wat hij waard is — en wat hij verbergt', set:{doel:'handel'},       next:'handel_rol'},
-      {t:'⛽ Verbruik en besparen',       d:'Wat kost hij echt, en hoe kan het zuiniger',          set:{doel:'verbruik'},     next:'verbruik_wat'},
+      {t:'⛽ Zuiniger rijden',             d:'Wat hij echt verbruikt en wat je rijstijl kost',      set:{doel:'verbruik', vraag:'rijstijl'}, next:'verbruik_nu'},
       {t:'🩺 Gewoon een controle',        d:'Geen klacht — ik wil weten hoe hij ervoor staat',     set:{doel:'conditie'},     next:'conditie_diep'},
       {t:'🧳 Ergens klaar voor maken',    d:'Winter, zomer, lange rit of een onderhoudsbeurt',     set:{doel:'voorbereiding'},next:'voorb_wat'}
     ]
@@ -119,9 +119,9 @@ var BOOM = {
     opt:[
       {t:'Ik wil hem kopen',      d:'Particulier — waar moet ik op letten', set:{rol:'koop'},     next:'handel_kenteken'},
       {t:'Ik wil hem verkopen',   d:'Onderbouw wat je vraagt',              set:{rol:'verkoop'},  next:'handel_kenteken'},
-      {t:'Inruil of inkoop',      d:'Zakelijk taxeren',                     set:{rol:'inkoop'},   next:'handel_kenteken'},
-      {t:'Lease-inname',          d:'Staat bij terugname vastleggen',       set:{rol:'lease'},    next:'handel_kenteken'},
-      {t:'Occasionrapport',       d:'Volledig rapport voor de etalage',     set:{rol:'occasion'}, next:'handel_kenteken'}
+      {t:'Inruil of inkoop',      d:'Zakelijk taxeren',                     set:{rol:'inkoop'},   vanaf:'garage', next:'handel_kenteken'},
+      {t:'Lease-inname',          d:'Staat bij terugname vastleggen',       set:{rol:'lease'},    vanaf:'garage', next:'handel_kenteken'},
+      {t:'Occasionrapport',       d:'Volledig rapport voor de etalage',     set:{rol:'occasion'}, vanaf:'garage', next:'handel_kenteken'}
     ]
   },
   handel_kenteken: {
@@ -157,31 +157,23 @@ var BOOM = {
        Twee keuzes zijn geen onderzoek maar een meting die meteen begint: de
        rit-monitor en de caravancoach. Die dragen `direct` in plaats van
        `next` — er valt voor hen geen plan samen te stellen, en een planscherm
-       met één regel erin is een extra tik die niets toevoegt. De andere twee
-       lopen door naar de verbruikstak, die bestond al. */
+       met één regel erin is een extra tik die niets toevoegt. De derde
+       loopt door naar de verbruikstak. */
   onderweg_wat: {
-    v:'Wat wil je onderweg?',
+    // Eén vraag sinds 26-12-2026. Tot dan stonden hier vier functies naast elkaar
+    // (rit-monitor, zuinig, caravan, werkelijk verbruik) en moest je weten wat
+    // ze deden. Of je iets trekt weet iedereen.
+    v:'Trek je iets?',
     sub:'De app rijdt met je mee.',
     opt:[
-      {t:'🛡️ Meekijken en waarschuwen',  d:'Waakt de hele rit en meldt wat opvalt', set:{doel:'rit'},                          direct:'monitor'},
-      {t:'⛽ Zuiniger rijden',            d:'Advies op je eigen rijstijl',          set:{doel:'verbruik', vraag:'rijstijl'},   next:'verbruik_nu'},
-      {t:'🚐 Met caravan of aanhanger',   d:'Live verbruik en tips bij trekken',    set:{doel:'rit'},                          direct:'trekken'},
-      {t:'📊 Wat verbruikt hij écht',     d:'Gemeten, niet de boordcomputer',       set:{doel:'verbruik', vraag:'werkelijk'},  next:'verbruik_nu'}
+      {t:'🚗 Nee, gewoon rijden',         d:'De app let op en waarschuwt als er iets is',            set:{doel:'rit'},                        direct:'monitor'},
+      {t:'🚐 Ja, een caravan of aanhanger', d:'Hellingen, temperaturen, schakeladvies en verbruik',  set:{doel:'rit'},                        direct:'trekken'},
+      {t:'⛽ Ik wil zuiniger rijden',     d:'Wat hij echt verbruikt en wat je rijstijl kost',        set:{doel:'verbruik', vraag:'rijstijl'}, next:'verbruik_nu'}
     ]
   },
 
-  /* ── Verbruik ── */
-  verbruik_wat: {
-    v:'Wat wil je weten?',
-    weten:'verbruik',
-    sub:'',
-    opt:[
-      {t:'Wat verbruikt hij écht',       d:'Gemeten, niet wat de boordcomputer zegt', set:{vraag:'werkelijk'},  next:'verbruik_nu'},
-      {t:'Hoe kan ik zuiniger rijden',   d:'Advies op mijn eigen rijstijl',           set:{vraag:'rijstijl'},   next:'verbruik_nu'},
-      {t:'Klopt het opgegeven verbruik',  d:'Fabrieksopgave naast de werkelijkheid',  set:{vraag:'opgave'},     next:'verbruik_nu'},
-      {t:'Wat kost mijn caravan of aanhanger', d:'Verbruik en belasting bij trekken', set:{vraag:'trekken'},    next:'verbruik_nu'}
-    ]
-  },
+  /* ── Verbruik ── één ingang; de analyse geeft het echte verbruik, de
+     vergelijking met de opgave en het rijadvies samen. */
   verbruik_nu: {
     v:'Kun je nu rijden?',
     sub:'Verbruik meten kan alleen onder echte belasting.',
@@ -211,7 +203,7 @@ var BOOM = {
     weten:'voorbereiding',
     sub:'',
     opt:[
-      {t:'❄️ De winter',              d:'Accu, koelsysteem, verwarming',      set:{voorb:'winter',    meting:'stil'},  next:null},
+      {t:'❄️ De winter',              d:'Accu, koelsysteem, verwarming',      set:{voorb:'winter',    meting:'stil'},  als:'winter', next:null},
       {t:'🛣️ Een lange rit',          d:'Alles wat onderweg kan opbreken',    set:{voorb:'langerit',  meting:'rit10'}, next:null},
       {t:'🔧 Een onderhoudsbeurt',    d:'Wat is er nodig, en wanneer',        set:{voorb:'onderhoud', meting:'stil'},  next:null}
     ]
@@ -225,7 +217,7 @@ var MODULES = {
   dtc:       {n:'Foutcodes en keuringsstatus', d:'Leest alle foutcodes, ook sluimerende, en of de zelftests klaar zijn voor de APK', t:'± 1 min', run:function(){ startChoice('dtc'); }},
   systeem:   {n:'Sensoren controleren',  d:'Kijkt per sensor of hij doet wat hij hoort te doen, stilstaand en rijdend', t:'zo lang je wilt', v:'de sensorcontrole',                run:function(){ startChoice('basiccheck'); }},
   conditie:  {n:'Brede controle van de hele auto', d:'Eerst stilstaand, dan rijdend; per systeem een oordeel, dieper waar iets afwijkt', t:'± 3 min', run:function(){ startChoice('check'); }},
-  verbruik:  {n:'Brandstofbesparing',    d:'Wat je echt verbruikt en wat je rijstijl kost', t:'± 1 min',                    run:function(){ startChoice('fuel'); }},
+  verbruik:  {n:'Zuiniger rijden',    d:'Wat je echt verbruikt en wat je rijstijl kost', t:'± 1 min',                    run:function(){ startChoice('fuel'); }},
   aimonteur: {n:'AI-analyse van je klacht', d:'Legt je klacht naast de meetwaarden, met oorzaken en advies', t:'± 1 min · gebruikt tegoed',
               run:function(j){ veilig(function(){ el('welcomeScreen').classList.add('hidden'); }); runQuickAI({klacht:j.klacht}); }},
   onderdeel: {n:'Verdachte onderdelen aanwijzen', d:'Foutcodes en meetwaarden samen, teruggebracht tot onderdelen', v:'het aanwijzen van verdachte onderdelen', run:function(){ openOnderdeelCheck(); }},
@@ -234,13 +226,13 @@ var MODULES = {
               run:function(j){ koopVoorbereiden(j); openAnalysis('koop'); }},
   klimaat:   {n:'Winterklaar-check', d:'Hoe snel de motor opwarmt, met accu en laadspanning',
               run:function(){ openClimateCheck('winter'); }},
-  accu:      {n:'Accu en laadsysteem',   d:'Rustspanning, starten en laden', t:'± 3 min',                       run:function(){ openEVCheck(); }},
+  accu:      {n:'Accu en laadsysteem',   d:'Rustspanning, starten en laden', t:'± 3 min',                       run:function(){ PLAccu.open('test'); }},
   evaccu:    {n:'Accupakket (EV/hybride)', d:'Cellen, laadstatus en spreiding', t:'± 3 min',                              run:function(){ openEVCheck(); }},
   trekken:   {n:'Caravan of aanhanger',  d:'Belasting en verbruik tijdens het trekken', t:'tijdens de rit',                run:function(){ openCaravan(); }},
   onderhoud: {n:'Welk onderhoud is nodig?', d:'Wat er nu moet gebeuren en wat kan wachten',                         run:function(){ openOnderhoud(); }},
   langerit:  {n:'Klaar voor een lange rit?', d:'Controle op wat onderweg kan opbreken',                         run:function(){ openLangeRit(); }},
-  monitor:   {n:'Meekijken tijdens je rit', d:'Waakt de hele rit, je hoeft niets te doen', t:'hele rit',        run:function(){ openMonitorView(); }},
-  recorder:  {n:'Zelf sensoren opnemen', d:'Jij kiest welke sensoren de app vastlegt', t:'zo lang je wilt',                               run:function(){ openPidRecorder(); }}
+  monitor:   {n:'Let op tijdens het rijden', d:'Kijkt de hele rit mee, je hoeft niets te doen', t:'hele rit',        run:function(){ openMonitorView(); }},
+  recorder:  {n:'Opnemen', d:'Gekozen sensoren of alles, zo lang je wilt', t:'zo lang je wilt',                               run:function(){ openPidRecorder(); }}
 };
 
 /* Modules die bewust GEEN meeteis hebben — de uitzonderingen, expliciet en op
@@ -259,7 +251,8 @@ var GEEN_MEETEIS = { dtc:1, monitor:1, recorder:1 };
    Anders dan GEEN_MEETEIS: die modules hebben géén meeteis.
      aimonteur  runQuickAI          verbruik  runFuelAnalysis
      conditie   runTotalCheck       onderhoud runOnderhoud
-     accu/evaccu runEVCheck         langerit  runLangeRitTech
+     evaccu     runEVCheck          accu       PLAccu.open('test')
+     langerit  runLangeRitTech
      diep       de datalog van de intake is de meting
      klimaat    eigen draaiboek; de uitslag komt uit de klimaatmeting
      trekken    de caravanrit is de meting
@@ -290,7 +283,7 @@ var MODULE_FEAT = {
   conditie:'feat_conditiecheck', systeem:'feat_basiccheck', onderhoud:'feat_onderhoud',
   markt:'feat_koopcheck', verbruik:'feat_verbruik', monitor:'feat_monitor',
   trekken:'feat_caravan', langerit:'feat_langerit', klimaat:'feat_seizoen',
-  accu:'feat_ev', evaccu:'feat_ev'
+  evaccu:'feat_ev'
 };
 /* ZONDER ADAPTER (09-11-2026). Alle modules hierboven meten aan de auto.
    Zonder verbinding liep elke module zijn eigen weg: de sensorcontrole
@@ -323,7 +316,7 @@ function toonAdapterNodig(k, naam){
       '<button class="wz-mod-run" onclick="PLWizard.zonderUit(\''+uitSoort+'\')">Openen</button></div>' : '')+
     (uitSoort!=='papieren' ? knop('🔎 Kenteken-check', 'APK, verzekering, NAP en terugroepacties', 'PLWizard.zonder(\'kenteken\')') : '')+
     knop('🔢 Foutcode opzoeken', 'Wat betekent een code van de garage', 'PLWizard.zonder(\'foutcode\')')+
-    knop('◇ Probeer het in de demo', 'Hetzelfde, met een gesimuleerde auto. Er wordt niets bewaard.', 'PLWizard.zonder(\'simuleer\')');
+    knop('◇ Probeer demo', 'Hetzelfde, met een gesimuleerde auto. Er wordt niets bewaard.', 'PLWizard.zonder(\'simuleer\')');
   el('wzFoot').innerHTML = '<button class="wz-sec" id="wzNaarPlan" onclick="PLWizard.terugNaarPlan()">← Terug naar het plan</button>';
 }
 
@@ -335,10 +328,24 @@ function moduleAan(k){
 
 var METING = {
   stil:    {n:'Meten met draaiende motor', d:'Contact aan, motor stationair, niet rijden', tijd:'± 2 min'},
-  rit2:    {n:'Korte meetrit',     d:'Gewoon rijden',                  tijd:'± 2 min',  start:function(){ openRitAnalyse('2min'); }},
-  rit10:   {n:'Meetrit met optrekken', d:'Rijden en een paar keer stevig optrekken', tijd:'± 10 min', start:function(){ openRitAnalyse('10min'); }},
+  rit2:    {n:'Korte proefrit',    d:'Gewoon rijden',                  tijd:'± 2 min',  start:function(){ openRitAnalyse('2min'); }},
+  rit10:   {n:'Proefrit met optrekken', d:'Rijden en een paar keer stevig optrekken', tijd:'± 10 min', start:function(){ openRitAnalyse('10min'); }},
   monitor: {n:'Meekijken tijdens je rit', d:'Je rijdt zoals altijd, de app let op', tijd:'hele rit', start:function(){ openMonitorView(); }}
 };
+
+/* Welke keuzes van een vraag je ziet (26-12-2026): uitgezet in beheer, een
+   vakrol onder zijn niveau (inkoop, lease, occasion) of buiten het seizoen. */
+function vanafNiv(n){ return !(window.PLNav && PLNav.vanaf) || PLNav.vanaf(n); }
+function winterNu(nu){
+  var s = veilig(function(){ return PLWinter._kern.seizoen(nu || Date.now()).soort; }, null);
+  return s !== 'zomer';
+}
+function optieAan(o){
+  if(o.direct && !moduleAan(o.direct)) return false;
+  if(o.vanaf && !vanafNiv(o.vanaf)) return false;
+  if(o.als==='winter' && !winterNu()) return false;
+  return true;
+}
 
 /* ── Plan samenstellen ──────────────────────────────────────────────────
    Dít is de plek waar "geen dunne eindpunten" wordt afgedwongen: foutcodes
@@ -351,9 +358,9 @@ function bouwPlan(j){
   voeg('dtc');                              // altijd — kost niets en verklaart vaak alles
 
   if(j.doel==='storing'){
-    voeg('onderdeel');                      // de smalste vraag eerst: is er iets aan te wijzen?
-    voeg('systeem'); voeg('conditie'); voeg('aimonteur');
-    if(j.meting==='monitor' || j.lampje==='soms') voeg('diep');
+    // Welk onderdeel?, de AI-uitleg en de opname bij een storing die komt en gaat
+    // horen sinds 26-12-2026 bij de uitslag van Zoek de oorzaak.
+    voeg('systeem'); voeg('conditie');
   }
   if(j.doel==='handel'){
     voeg('markt'); voeg('conditie'); voeg('systeem');
@@ -361,7 +368,6 @@ function bouwPlan(j){
   }
   if(j.doel==='verbruik'){
     voeg('verbruik');
-    if(j.vraag==='trekken') voeg('trekken');
     voeg('conditie');
   }
   if(j.doel==='conditie'){
@@ -381,7 +387,8 @@ function bouwPlan(j){
   if(ev) voeg('evaccu'); else voeg('accu');
 
   if(j.meting==='monitor') voeg('monitor');
-  return m.filter(moduleAan);
+  // Per sensor nalopen is garagewerk; de brede controle dekt het voor de rest.
+  return m.filter(function(k){ return moduleAan(k) && (k!=='systeem' || vanafNiv('garage')); });
 }
 
 /* ── De storingsintake: puur (test-wizardtakken.js) ─────────────────────
@@ -650,7 +657,7 @@ function toonVraag(){
   if(adv) h += '<div class="wz-sub" style="color:var(--tx2)">💡 '+adv.waarom.replace(/</g,'&lt;')+'</div>';
   h += '<div class="wz-opts">';
   (k.opt||[]).forEach(function(o,i){
-    if(o.direct && !moduleAan(o.direct)) return;   // uitgezet in beheer: keuze weg, index blijft kloppen
+    if(!optieAan(o)) return;   // keuze weg, index blijft kloppen
     var raad = adv && o.set && o.set.meting===adv.meting;
     h += '<button class="wz-opt'+(raad?' wz-raad':'')+'" onclick="PLWizard.kies('+i+')"'+
            (raad?' style="border-color:var(--bl)"':'')+'>'+
@@ -711,6 +718,8 @@ function toonPlan(){
   el('wzTerug').style.visibility='visible';
 
   var af = mods.filter(function(k){ return gedaan[k]; }).length;
+  // Bij een klacht is er één antwoord: het onderzoek, of zonder klacht de brede controle.
+  var een = job.doel!=='storing' ? null : (job.controle && moduleAan('conditie') ? 'controle' : (window.PLOnderzoek ? 'onderzoek' : null));
   var vink = '<span style="color:var(--gr,#3fbf6f);font-weight:800;margin-right:5px">✓</span>';
 
   var h = '<div class="wz-vraag">Jouw plan</div>'+
@@ -721,18 +730,26 @@ function toonPlan(){
           samenvatting()+
           (heeftAuto() ? '' : '<div class="wz-sub" id="wzZonderAdapter">🔌 Nog geen adapter verbonden. Je kunt alles klaarzetten; meten kan zodra je verbonden bent.</div>')+
           // Geen klacht: de algemene check (de totaalcheck) staat bovenaan.
-          (job.doel==='storing' && job.controle && MODULES.conditie && moduleAan('conditie') ?
+          (een==='controle' ?
             '<div class="wz-plan-item" id="wzAlgemeen" style="border-color:#22d3ee"><b>🚦 Brede controle van de hele auto</b>'+
               '<span>Stilstaand met foutcodes en zelftests, daarna gewoon rijden. Per systeem een oordeel; dieper alleen waar iets afwijkt.</span>'+
               '<button class="wz-mod-run" onclick="PLWizard.draai(\'conditie\')">Starten</button></div>' : '')+
-          // #428: bij een klacht staat het volledige onderzoek bovenaan. Het
-          // meet, vraagt en sluit uit tot het iets vindt; de losse modules
-          // hieronder blijven voor wie zelf wil kiezen.
-          (job.doel==='storing' && window.PLOnderzoek ?
-            '<div class="wz-plan-item" id="wzOnderzoek" style="border-color:var(--bl,#3b82f6)"><b>🧭 Volledig onderzoek</b>'+
+          // #428: bij een klacht staat het onderzoek bovenaan. Het meet, vraagt en
+          // sluit uit tot het iets vindt; de losse modules hieronder zijn voor wie
+          // zelf wil kiezen, dus vanaf Kenner (26-12-2026).
+          (een==='onderzoek' ?
+            '<div class="wz-plan-item" id="wzOnderzoek" style="border-color:var(--bl,#3b82f6)"><b>🔎 Zoek de oorzaak</b>'+
               '<span>Ik meet, stel vragen en geef opdrachten, sluit uit wat niet klopt en zoek verder tot ik iets vind.</span>'+
-              '<button class="wz-mod-run" onclick="PLWizard.onderzoek()">Starten</button></div>'+
-            '<div class="wz-plan-kop">Of zelf kiezen</div>' : '')+
+              '<button class="wz-mod-run" onclick="PLWizard.onderzoek()">Starten</button></div>' : '');
+  var omschrijving = job.klacht ? '<div class="wz-plan-kop">Jouw omschrijving</div><div class="wz-plan-cite">'+
+         job.klacht.replace(/</g,'&lt;')+'</div>' : '';
+  if(een && !vanafNiv('kenner')){
+    el('wzBody').innerHTML = h + omschrijving;
+    el('wzFoot').innerHTML = '<button class="wz-sec" onclick="PLWizard.opnieuw()">Opnieuw</button>'+
+      '<button class="wz-pri" onclick="'+(een==='onderzoek' ? 'PLWizard.onderzoek()">▶ Zoek de oorzaak' : 'PLWizard.draai(\'conditie\')">▶ Beginnen')+'</button>';
+    return;
+  }
+  h += (een ? '<div class="wz-plan-kop">Of zelf kiezen</div>' : '')+
           '<div class="wz-plan-kop">Stap 1 · Eerst meten</div>'+
           // Stap 1 had als enige regel in dit scherm géén knop, terwijl elke
           // analyse eronder er wél een had. Daarmee wees de hele lijst naar de
@@ -752,10 +769,7 @@ function toonPlan(){
          '<button class="wz-mod-run" onclick="PLWizard.draai(\''+k+'\')">'+
            (klaar?'Nogmaals':'Starten')+'</button></div>';
   });
-  if(job.klacht){
-    h += '<div class="wz-plan-kop">Jouw omschrijving</div><div class="wz-plan-cite">'+
-         job.klacht.replace(/</g,'&lt;')+'</div>';
-  }
+  h += omschrijving;
   el('wzBody').innerHTML = h;
   el('wzFoot').innerHTML =
     '<button class="wz-sec" onclick="PLWizard.opnieuw()">Opnieuw</button>'+
@@ -804,10 +818,10 @@ window.PLWizard = {
     veilig(function(){ if(window.PLZonder && typeof PLZonder[w]==='function') PLZonder[w](); });
   },
   onderzoek: function(){
-    if(adapterNodig()){ toonAdapterNodig(null, 'Het volledige onderzoek'); return; }
+    if(adapterNodig()){ toonAdapterNodig(null, 'Zoeken naar de oorzaak'); return; }
     var ov=el('wizardNieuwOv'); if(ov) ov.style.display='none';
     actief=false; chipTick();
-    PLOnderzoek.open({ klacht: job.klacht, klachten: job.klachten, wanneer: (job.wanneer||[]).filter(function(w){ return !WANNEER_EXTRA[w]; }),
+    PLOnderzoek.open({ klacht: job.klacht, klachten: job.klachten, wanneer: (job.wanneer||[]).filter(function(w){ return !WANNEER_EXTRA[w] || w==='soms'; }),
                        codes: job.codes, meting: job.meting, lampje: job.lampje, controle: !!job.controle });
   },
   opnieuw: function(){
@@ -1009,7 +1023,7 @@ window.PLWizard = {
   _actief: function(){ return actief; },
   _gedaan: function(){ return Object.keys(gedaan); },
   _boom: BOOM,
-  _kern: { adapterNodig: adapterNodig, ZONDER_ADAPTER: ZONDER_ADAPTER, codesUit: codesUit, metingUit: metingUit, lampjeUit: lampjeUit, WANNEER_EXTRA: WANNEER_EXTRA }, _modules: MODULES, _takken: TAKKEN, _feat: MODULE_FEAT
+  _kern: { optieAan: optieAan, winterNu: winterNu, adapterNodig: adapterNodig, ZONDER_ADAPTER: ZONDER_ADAPTER, codesUit: codesUit, metingUit: metingUit, lampjeUit: lampjeUit, WANNEER_EXTRA: WANNEER_EXTRA }, _modules: MODULES, _takken: TAKKEN, _feat: MODULE_FEAT
 };
 
 })();

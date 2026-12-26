@@ -228,8 +228,8 @@
             '<b>Een bevinding negeren.</b> Ingedrukt houden. Een accu die op 11,8 V blijft hangen meldt zich ' +
             'anders elke ronde opnieuw; genegeerde sensoren zwijgen de rest van de sessie en staan hierboven ' +
             'met Genegeerde terug weer terug te halen.<br>' +
-            '<b>Wat hij niet doet.</b> Bevroren waardes en sensoruitval zijn het werk van de rit-monitor: ' +
-            'die kijken naar historie. De waakronde kijkt juist naar sensoren die helemaal geen historie ' +
+            '<b>Wat hij niet doet.</b> Bevroren waardes en sensoruitval zijn het werk van Let op tijdens het rijden: ' +
+            'die kijkt naar historie. De waakronde kijkt juist naar sensoren die helemaal geen historie ' +
             'hebben omdat niemand ze pollt.' +
           '</div></div>' +
         '<div class="wkv-sec"><div class="wkv-sectitel">Meenemen</div>' +

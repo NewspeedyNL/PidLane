@@ -29,7 +29,7 @@ const code = knip('window.toggleRitMonitor = function(){') + knip('window.ritMon
 function omgeving(o){
   const c = { console, toasts: [], gestart: 0, gestopt: 0 };
   c.window = c;
-  c.PLMon = { userAan: !!o.monitor, active: !!o.monitor,
+  c.PLMon = { userAan: !!o.monitor, vanzelf: !!o.vanzelf, active: !!(o.monitor || o.vanzelf), bewaard: null, _onthoud: function(a){ this.bewaard = a; },
     start: function(){ c.gestart++; this.active = true; }, stop: function(){ c.gestopt++; this.active = false; } };
   c.connected = true; c.demoMode = false;
   c.showToast = function(t){ c.toasts.push(t); };
@@ -61,6 +61,13 @@ ok(c.ritMonitorUitVoorCaravan() === true && !c.PLMon.userAan && c.gestopt === 1,
 ok(c.toasts.length === 1 && /caravanrit/.test(c.toasts[0]), '…met één melding', c.toasts);
 c = omgeving({ monitor: false });
 ok(c.ritMonitorUitVoorCaravan() === false && c.toasts.length === 0 && c.gestopt === 0, 'stond hij al uit: niets, geen melding (de wachter tikt elke 2 s)');
+
+console.log('\n— Let op loopt vanzelf mee (26-12-2026) —');
+c = omgeving({ vanzelf: true });
+c.toggleRitMonitor();
+ok(!c.PLMon.userAan && !c.PLMon.vanzelf && c.gestopt === 1 && c.PLMon.bewaard === false, 'de knop zet een vanzelf lopende uit, en de app onthoudt dat', { v: c.PLMon.vanzelf, b: c.PLMon.bewaard });
+c = omgeving({ vanzelf: true });
+ok(c.ritMonitorUitVoorCaravan() === true && c.gestopt === 1 && !c.toasts.length && c.PLMon.bewaard === null, 'de caravanrit neemt een stil lopende over zonder melding, en dat is geen keuze van de gebruiker', c.toasts);
 
 console.log('\n— de caravanrit roept dat ook echt aan —');
 const car = fs.readFileSync(path.join(__dirname, 'pidlane-caravan.js'), 'utf8');

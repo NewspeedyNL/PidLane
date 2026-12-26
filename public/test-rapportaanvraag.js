@@ -50,6 +50,7 @@ function nep() {
   s.runQuickAI = () => log.push('runQuickAI');
   s.PLMon = { report: () => log.push('PLMon.report') };
   s.setKoopMode = (m) => log.push('setKoopMode ' + m);
+  s.startChoice = (n) => log.push('startChoice ' + n);
   s.openAnalysis = (n) => log.push('openAnalysis ' + n);
   s.closeReportsOverview = () => log.push('dicht');
 }
@@ -65,7 +66,7 @@ console.log('\n2. Elke knop start zijn eigen test (verbonden)');
 const VERWACHT = {
   foutcodes: ['PLFoutcodes.open', 'PLFoutcodes.scan'],
   onderzoek: ['PLOnderzoek.open {}'],
-  controle: ['PLOnderzoek.open {"controle":true}'],
+  controle: ['startChoice check'],
   accu: ['PLAccu.open test'],
   mode06: ['PLM06.open'],
   rit: ['openRitAnalyse 10min'],

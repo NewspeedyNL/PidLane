@@ -10,6 +10,64 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 26-12-2026 — Vier momenten die opvallen
+ ═════════════════════════════════════════════════════
+   • Verbonden: de auto op Home komt tot leven, met licht over de weg en tellers die oplopen
+   • Uitslag: de ring van de Check en van een AI-rapport loopt vol
+   • Meter: de naald zwaait één keer uit na het verbinden, niet als je al rijdt
+   • Ritrapport: opent met een ring per fase; het rapport stond tot nu toe achter Home
+   • Minder beweging ingesteld? Dan staat alles meteen stil
+
+ ═════════════════════════════════════════════════════
+ 26-12-2026 — Rit starten en Opnemen
+ ═════════════════════════════════════════════════════
+   • Rit starten stelt één vraag: trek je iets? Gewoon rijden, met caravan of aanhanger, of zuiniger rijden
+   • Verbruik heeft één ingang, Zuiniger rijden
+   • De PID-recorder en de Bulk-recorder zitten samen in Opnemen: gekozen sensoren of alle sensoren
+
+ ═════════════════════════════════════════════════════
+ 26-12-2026 — Let op tijdens het rijden
+ ═════════════════════════════════════════════════════
+   • De Rit-monitor heet nu Let op tijdens het rijden en kijkt vanzelf mee, vanaf een minuut na het verbinden
+   • Je ziet hem pas als er iets is; uitzetten onthoudt de app
+   • Ritvraag 800-letop houdt bij of hij in gewone ritten loze meldingen geeft
+
+ ═════════════════════════════════════════════════════
+ 26-12-2026 — Er is iets mis: één knop
+ ═════════════════════════════════════════════════════
+   • Zoek de oorzaak (voorheen Volledig onderzoek) is het ene antwoord op een klacht; de losse analyses staan er vanaf Kenner onder
+   • Welk onderdeel?, Vraag de AI om uitleg en, als het probleem komt en gaat, Vang het met een opname staan nu bij de uitslag
+   • Er is nog één brede controle: bij een groene check, bij Ik merk niets bijzonders en in Rapporten dezelfde
+   • Sensoren controleren hoort bij de garagemodus
+
+ ═════════════════════════════════════════════════════
+ 26-12-2026 — Wat je ziet past bij je niveau
+ ═════════════════════════════════════════════════════
+   • Bestuurder: Live toont Slim en Visueel; kopen of verkopen in plaats van vijf rollen; Logboek, Ik ben de expert, Rapport aanvragen en Eigen metingen horen bij de garagemodus
+   • Kenner: ook Overzicht, Grafiek, Opnemen, de bulk-recorder en het tabblad Sensoren
+   • Wat loopt blijft op elk niveau zichtbaar. RR heet nu Eigen meting, de Wintercheck staat er alleen in de winter, de EV-check niet bij een auto zonder stekker of hybride
+   • Verbonden staat Lampje brandt? op Home
+
+ ═════════════════════════════════════════════════════
+ 26-12-2026 — Favorieten weg
+ ═════════════════════════════════════════════════════
+   • De sterren op de kaarten, de knop en het venster Favorieten zijn weg: Snel naar op Home doet hetzelfde en past zich ook aan
+
+ ═════════════════════════════════════════════════════
+ 26-12-2026 — Eén niveau voor de hele app
+ ═════════════════════════════════════════════════════
+   • Bestuurder, Kenner of Garage kies je bij Startscherm aanpassen; het geldt nu in de hele app en niet alleen op Home
+   • Garage kiezen zet de garagemodus aan, een ander niveau zet hem weer uit
+
+ ═════════════════════════════════════════════════════
+ 26-12-2026 — Eén functie, één naam
+ ═════════════════════════════════════════════════════
+   • Rit-analyse, Rijtest, Proefrit Analyse, Meetrit en Snelle Technische Check heten overal Proefrit
+   • Accu en laadsysteem opent vanuit het wizardplan nu ook de accutest; een EV of hybride houdt zijn eigen accucheck
+   • Rapporten: "Brede controle zonder klacht" heet Volledig onderzoek zonder klacht, want dat is het
+   • De demo heet overal Probeer demo
+
+ ═════════════════════════════════════════════════════
  26-12-2026 — Tests sneller en eerlijker, en twee randjes in Live
  ═════════════════════════════════════════════════════
    • Browserproeven gebruiken de echte letters van de app en draaien in vier delen naast elkaar

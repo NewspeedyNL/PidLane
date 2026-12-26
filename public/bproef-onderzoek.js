@@ -46,7 +46,7 @@ function toets(naam, waar, uitleg) {
     // Garagemodus: dan staan verdenkingenbord en tijdlijn in beeld (deel 4 doet de klant).
     await app.ev(`demoMode = true; PLNav.zetGarage(true); PLNav.tab('auto'); document.querySelector('#plThuisTegels [data-snel="storing"]').click(); 'ok'`);
     await app.ev(`document.getElementById('wzTekst').value = 'Hij loopt onrustig stationair en hapert soms'; PLWizard.klachtTyp(); PLWizard.klachtVerder(); PLWizard.wanneerVerder(true); 'ok'`);
-    toets('het plan zet het volledige onderzoek bovenaan', await app.ev(`!!document.getElementById('wzOnderzoek')`));
+    toets('het plan zet Zoek de oorzaak bovenaan, en de garage kan ook zelf kiezen', await app.ev(`!!document.getElementById('wzOnderzoek') && !!document.getElementById('wzMeting') && !!document.getElementById('wzMod_systeem')`));
     await foto('wizard-plan');
     await app.ev(`document.querySelector('#wzOnderzoek button').click(); 'ok'`);
     toets('het onderzoek staat open, de wizard is dicht',
@@ -90,7 +90,7 @@ function toets(naam, waar, uitleg) {
     await foto('bewijs');
     toets('het onderzoek is als rapport gearchiveerd', await app.ev(`(window._sessionReports||[]).some(function(r){ return r.type === 'onderzoek'; })`));
 
-    console.log('\n── 3. Check mijn auto → Oorzaak laten zoeken ──');
+    console.log('\n── 3. Check mijn auto → Zoek de oorzaak ──');
     // open() begint zelf met uitlezen; wacht daarop in plaats van een tweede scan.
     await app.ev(`PLOnderzoek.sluit(); PLFoutcodes.open(); if (!PLFoutcodes.staat().bezig) PLFoutcodes.scan(); 'ok'`);
     toets('Check mijn auto heeft uitgelezen', await wacht(`!!PLFoutcodes.staat().scan && !PLFoutcodes.staat().bezig`, 15000));
@@ -98,6 +98,14 @@ function toets(naam, waar, uitleg) {
     toets('opent het onderzoek, niet de wizard', await app.ev(`getComputedStyle(document.getElementById('plOzOv')).display === 'flex'`));
     toets('met het motorlampje als klacht (er staan codes)', await app.ev(`!!document.querySelector('#plOzDoos .oz-chip.aan[data-k="lampje"]')`));
     await app.ev(`PLOnderzoek.sluit(); 'ok'`);
+
+    await app.ev(`(function(){ PLOnderzoek.open({ klacht: 'onrustig', wanneer: ['soms'] }); document.querySelector('#plOzDoos [data-a="begin"]').click(); return 'ok'; })()`);
+    await wacht(`(PLOnderzoek.staat()||{}).gedaan && PLOnderzoek.staat().gedaan.length >= 1`, 10000);
+    await app.ev(`document.querySelector('#plOzDoos [data-a="stop"]').click(); 'ok'`);
+    toets('komt en gaat het probleem: de conclusie biedt de opname aan', await wacht(`!!document.querySelector('#plOzDoos [data-a="vang"]')`, 8000));
+    await app.ev(`document.querySelector('#plOzDoos [data-a="vang"]').click(); 'ok'`);
+    toets('… en die opent met de klacht ingevuld', await app.ev(`getComputedStyle(document.getElementById('deepDiagOv')).display === 'flex' && /onrustig/.test(document.getElementById('dd_probleem').value)`));
+    await app.ev(`closeDeepDiag(); 'ok'`);
 
     console.log('\n── 4. een klant ziet hetzelfde bord, met wat de auto al wist (16-10-2026) ──');
     await app.ev(`PLNav.zetGarage(false); PLOnderzoek.open({ klacht: 'onrustig stationair' }); document.querySelector('#plOzDoos [data-a="begin"]').click(); 'ok'`);
@@ -118,10 +126,9 @@ function toets(naam, waar, uitleg) {
     const keuze = await app.ev(`(function(){ var k=[].slice.call(document.querySelectorAll('#wizardNieuwOv .wz-opt, #wizardNieuwOv button')).map(function(b){ return b.textContent; }); return k.join(' | '); })()`);
     toets('"Ik merk niets bijzonders" staat bij de eerste vraag', /Ik merk niets bijzonders/.test(keuze), keuze.slice(0, 300));
     await app.ev(`document.querySelector('#wizardNieuwOv .wz-algemeen').click(); 'ok'`);
-    toets('zonder klachttekst meteen het plan, met het onderzoek erin', await wacht(`!!document.getElementById('wzOnderzoek')`, 3000));
-    toets('… en de algemene check (de totaalcheck) staat erboven (20-10-2026)', await app.ev(`(function(){ var a=document.getElementById('wzAlgemeen'), o=document.getElementById('wzOnderzoek');
-      return !!a && !!o && !!(a.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING); })()`));
-    await app.ev(`document.querySelector('#wzOnderzoek button').click(); 'ok'`);
+    toets('zonder klacht is er één antwoord: de brede controle', await wacht(`!!document.getElementById('wzAlgemeen')`, 3000)
+      && await app.ev(`!document.getElementById('wzOnderzoek') && !document.getElementById('wzMeting')`));
+    await app.ev(`PLWizard.sluit(); PLOnderzoek.open({ controle: true }); 'ok'`);
     toets('de controle staat aan als enige keuze', await app.ev(`!!document.querySelector('#plOzDoos .oz-chip.aan[data-k="controle"]') && document.querySelectorAll('#plOzDoos .oz-chip.aan[data-k]').length === 1`));
     toets('en het onderzoek kan starten', await app.ev(`!document.querySelector('#plOzDoos [data-a="begin"]').disabled`));
     await foto('controle-intake');
@@ -139,11 +146,12 @@ function toets(naam, waar, uitleg) {
     await app.ev(`PLWizard.klachtVerder(); 'ok'`);
     toets('daarna: wanneer, met altijd en onvoorspelbaar erbij', await app.ev(`/Wanneer merk je het/.test(document.querySelector('#wizardNieuwOv .wz-vraag').textContent) && !!document.querySelector('.wz-chip[data-w="soms"]') && !!document.querySelector('.wz-chip[data-w="belast"]')`));
     await app.ev(`document.querySelector('.wz-chip[data-w="belast"]').click(); 'ok'`);
-    toets('optrekken: de app zegt meteen dat hij een rit meet', /Meetrit met optrekken/.test(await app.ev(`document.getElementById('wzMeet').textContent`)));
+    toets('optrekken: de app zegt meteen dat hij een rit meet', /Proefrit met optrekken/.test(await app.ev(`document.getElementById('wzMeet').textContent`)));
     await app.ev(`document.querySelector('.wz-chip[data-w="koud"]').click(); 'ok'`);
     toets('… en met een koude motor erbij: meelopen', /Meekijken tijdens je rit/.test(await app.ev(`document.getElementById('wzMeet').textContent`)));
     await app.ev(`PLWizard.wanneerVerder(false); 'ok'`);
     const sam = await app.ev(`(document.getElementById('wzBody')||{}).innerText||''`);
+    toets('een bestuurder ziet één knop, geen lijst analyses', await app.ev(`!!document.getElementById('wzOnderzoek') && !document.querySelector('[id^="wzMod_"], #wzMeting') && /Zoek de oorzaak/.test(document.getElementById('wzFoot').textContent)`));
     toets('het plan zegt wat je merkt, wanneer, en wat de code betekent', /Start slecht/.test(sam) && /Onrustig/.test(sam) && /Koude motor/.test(sam) && /P0171/.test(sam), sam.slice(0, 300));
     await app.ev(`document.querySelector('#wzOnderzoek button').click(); 'ok'`);
     toets('het onderzoek krijgt de tegels, het moment en de code mee',

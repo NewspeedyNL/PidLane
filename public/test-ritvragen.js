@@ -128,6 +128,13 @@ console.log('\n── #682 en de rest ──');
   toets('niets omgezet en geen verzoek: niet gezien', oordeel('682-standen', verslag({ reeks: { 'B048': { t: [1, 2], v: [1, 1] } } })).uitkomst === 'niet-gezien');
   toets('#627: geen opstartregel = niet gezien', oordeel('627-opstart', verslag()).uitkomst === 'niet-gezien');
   toets('#627: een opstartregel = beoordelen', oordeel('627-opstart', verslag({ btlog: [{ t: 2, msg: 'Opstart: de motor liep al een tijd niet — nieuwe start, zonder vragen' }] })).uitkomst === 'beoordelen');
+  {
+    const begin = { t: 61, soort: 'letop', wat: 'begint', vanzelf: true }, r900 = { 'toestand-rijden-s': 900 };
+    const l = (g, maten) => oordeel('800-letop', verslag({ gebeurtenissen: g, maten: maten || r900 })).uitkomst;
+    toets('#800: vanzelf begonnen, een kwartier gereden, geen melding: beantwoord', l([begin]) === 'beantwoord');
+    toets('#800: een melding is geen antwoord maar een vraag aan de mens', l([begin, { t: 300, soort: 'letop', wat: 'melding', code: 'STAT_RPM', vanzelf: true }]) === 'beoordelen');
+    toets('#800: zelf aangezet of te kort gereden telt niet', l([{ t: 5, soort: 'letop', wat: 'begint', vanzelf: false }]) === 'niet-gezien' && l([begin], { 'toestand-rijden-s': 120 }) === 'niet-gezien');
+  }
   toets('#534: geen scan = niet gezien', oordeel('534-onderzoek', verslag()).uitkomst === 'niet-gezien');
   const g = S.ritBeoordeel(verslag({ maten: null, gebeurtenissen: null }));
   toets('een kapot verslag laat geen vraag stil wegvallen', g.length === S.RITVRAGEN.length && g.every((x) => S.RIT_UITKOMSTEN.indexOf(x.uitkomst) >= 0), JSON.stringify(g));

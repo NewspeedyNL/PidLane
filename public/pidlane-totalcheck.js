@@ -734,7 +734,7 @@ function _monChipMaak(){
      expert-sessie. */
   c.style.cssText='display:none;align-items:center;gap:7px;background:var(--sur,#151b24);border:1.5px solid var(--bd,#26303b);color:var(--tx,#e6e9ef);border-radius:22px;padding:7px 13px;font-family:var(--f);font-size:13px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent';
   c.innerHTML='<span>🛡️</span><span id="monChipSpd">— km/u</span><span id="monChipCnt" style="display:none;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--or,#f2820c);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center"></span>';
-  c.title='Rit-monitor openen';
+  c.title='Let op openen';
   c.onclick=()=>{ try{ openMonitorView(); }catch(e){ console.warn('openMonitorView mislukt:', e); } };
   const lane=document.getElementById('fabLane');
   if(lane){ lane.appendChild(c); }
@@ -768,7 +768,7 @@ function _ritPilInvoer(){
   catch(e){ console.warn('Rit-pil: caravanrit onleesbaar', e); }
   try{
     const r=(window.PLRun && PLRun.staat) ? PLRun.staat().monitor : null;
-    if(r && r.aan){
+    if(r && r.aan && !r.stil){
       const M=window.PLMon||{}, o=M._order||[];
       mon={ aan:true, draait:!!r.draait, meldingen:o.length, ernstig:o.some(k=>_MON_ERNSTIG.test(k)), mil:M.prev ? M.prev.mil : null };
     }
@@ -799,7 +799,7 @@ function _ritPilTick(){
 }
 function _monChipTick(){
   const M=window.PLMon;
-  const toon=!!(M&&M.active)&&!_monPaneZichtbaar()&&!(_ritPilEl && _ritPilEl.style.display!=='none');
+  const toon=!!(M&&M.active)&&!(M.stil&&M.stil())&&!_monPaneZichtbaar()&&!(_ritPilEl && _ritPilEl.style.display!=='none');
   const c=_monChipEl||(toon?_monChipMaak():null);
   if(!c) return;                                        // nog nooit nodig geweest
   c.style.display=toon?'flex':'none';

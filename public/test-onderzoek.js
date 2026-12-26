@@ -197,7 +197,7 @@ const stappen = (st) => st.log.filter((l) => l.soort === 'stap').map((l) => l.st
     const BREDE = ['valselucht', 'maf', 'lambda', 'kat', 'thermostaat', 'accu', 'laad', 'misfire'];
     let st = O.nieuw({ klachten: ['controle'], brandstof: 'benzine' });
     eis(JSON.stringify(Object.keys(st.v).sort()) === JSON.stringify(BREDE.slice().sort()), 'benzine: precies de brede ronde', Object.keys(st.v).join());
-    eis(/^Geen klacht, brede controle\. 8 verdenkingen/.test(st.log[0].t), 'het verslag zegt dat er geen klacht was', st.log[0].t);
+    eis(/^Geen klacht, alle bekende zwakke punten\. 8 verdenkingen/.test(st.log[0].t), 'het verslag zegt dat er geen klacht was', st.log[0].t);
     st = O.nieuw({ klachten: ['controle'], brandstof: 'diesel' });
     eis(['dpf', 'egr', 'software'].every((h) => !!st.v[h]) && Object.keys(st.v).length === 11, 'diesel: roetfilter, EGR en software erbij', Object.keys(st.v).join());
     st = O.nieuw({ klachten: ['controle'], brandstof: 'hybride' });
@@ -214,8 +214,8 @@ const stappen = (st) => st.log.filter((l) => l.soort === 'stap').map((l) => l.st
     // De knop bij Check mijn auto: alleen bij groen.
     const groen = F._tekenOordeel(GEEN_CODES);
     const rood = F._tekenOordeel({ codes: { bevestigd: ['P0171'], pending: [], permanent: [] }, gelezen: GEEN_CODES.gelezen, readiness: null, sinds: {} });
-    eis(/_vervolg\('controle'\)/.test(groen), 'groen: "Toch grondig onderzoeken"', groen.slice(-400));
-    eis(!/_vervolg\('controle'\)/.test(rood) && /_vervolg\('oorzaak'\)/.test(rood), 'rood: "Oorzaak laten zoeken" en geen controle');
+    eis(/hoofd"[^>]*_vervolg\('controle'\)/.test(groen), 'groen: de brede controle is de hoofdknop', groen.slice(-400));
+    eis(/hoofd"[^>]*_vervolg\('oorzaak'\)/.test(rood) && !/hoofd"[^>]*_vervolg\('controle'\)/.test(rood) && !/_vervolg\('oorzaak'\)/.test(groen), 'rood: "Zoek de oorzaak" is de hoofdknop, de brede controle een regel');
   }
 
   console.log('\n9. Wat bij het merk bekend is, stuurt het onderzoek');

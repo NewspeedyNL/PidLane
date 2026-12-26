@@ -61,7 +61,7 @@ function toets(naam, waar, uitleg) {
       connected = true; demoMode = false;
       pidVals['0142'] = 14.1; pidVals['0105'] = 42;
       const echt = PLOpstart.checkVandaag; PLOpstart.checkVandaag = () => false;
-      PLThuis.teken(); await new Promise(r => setTimeout(r, 50));
+      PLThuis.teken(); await new Promise(r => setTimeout(r, 1200));   // de tellers lopen eerst op (PLWow)
       const r1 = { check: !document.getElementById('plCheckBtn').hidden, verbind: !document.getElementById('plVerbindBtn').hidden,
         chips: [...document.querySelectorAll('#plThuisChips .th-chip')].map(x => x.dataset.k + '=' + x.querySelector('b').textContent).join(' '),
         nu: (document.querySelector('#plThuisNuKaart .th-nu') || {}).textContent || '', pil: document.getElementById('plThuisPil').dataset.t };
@@ -79,17 +79,17 @@ function toets(naam, waar, uitleg) {
     await app.ev(`document.getElementById('kbThuis').click(); 'ok'`);
     toets('Meer → Startscherm aanpassen opent de editor', await wacht(zicht('plThuisOv'), 3000));
     const aanpas = await app.ev(`(async function(){
-      PLThuis._blok('fav', true);
+      PLThuis._blok('alle', true);
       PLThuis._snel('voorbereiding', false);
       PLThuis._schuif('blok', 1, -1);            // Snel naar boven Voor jou nu
       await PLThuis._bewaar();
       const ls = JSON.parse(localStorage.getItem('pl_thuis') || 'null');
       const orde = id => Number(document.querySelector('#plThuisBlokken [data-blok="' + id + '"]').style.order);
-      return { ls: ls && ls.l, fav: !document.getElementById('plThuisFav').hidden, tegels: [...document.querySelectorAll('#plThuisTegels [data-snel]')].map(x => x.dataset.snel),
+      return { ls: ls && ls.l, alle: !document.getElementById('plThuisAlle').hidden, tegels: [...document.querySelectorAll('#plThuisTegels [data-snel]')].map(x => x.dataset.snel),
         snelVoorNu: orde('snel') < orde('nu'), dicht: document.getElementById('plThuisOv').hidden };
     })()`);
-    toets('bewaard op dit toestel, editor dicht', Array.isArray(aanpas.ls) && aanpas.ls.indexOf('b:fav') >= 0 && aanpas.dicht, JSON.stringify(aanpas));
-    toets('Favorieten staat nu op Home, Voorbereiden niet meer', aanpas.fav && aanpas.tegels.indexOf('voorbereiding') < 0 && aanpas.tegels.length === 3, JSON.stringify(aanpas.tegels));
+    toets('bewaard op dit toestel, editor dicht', Array.isArray(aanpas.ls) && aanpas.ls.indexOf('b:alle') >= 0 && aanpas.dicht, JSON.stringify(aanpas));
+    toets('Alle functies staat nu op Home, Voorbereiden niet meer', aanpas.alle && aanpas.tegels.indexOf('voorbereiding') < 0 && aanpas.tegels.length === 3, JSON.stringify(aanpas.tegels));
     toets('de volgorde volgt de keuze: Snel naar boven Voor jou nu', aanpas.snelVoorNu, JSON.stringify(aanpas));
     toets('een tik op een Snel-tegel opent de wizard op zijn tak', await app.ev(`(function(){ let t=null; const e=PLWizard.open; PLWizard.open=x=>{t=x;}; document.querySelector('#plThuisTegels [data-snel="storing"]').click(); PLWizard.open=e; return t==='storing'; })()`));
 
@@ -112,6 +112,17 @@ function toets(naam, waar, uitleg) {
     toets('bewaren stuurt thuis mee, en de bestaande voorkeur (druk psi) blijft staan',
       !!klant.opslaan && Array.isArray(klant.opslaan.thuis) && klant.opslaan.thuis.indexOf('p:kenner') >= 0 && klant.opslaan.druk === 'psi', JSON.stringify(klant));
     toets('de app leest daarna de indeling uit het account', await app.ev(`document.querySelectorAll('#plThuisTegels [data-snel="live"]').length === 1`));
+
+    // 26-12-2026: de basis is ook het niveau van de app.
+    const niv = await app.ev(`(async function(){
+      const was = window.currentUser; window.currentUser = null;
+      const u = [], zie = () => PLNav.niveau() + ':' + document.body.classList.contains('pl-kenner') + ':' + document.body.classList.contains('pl-garage');
+      for (const b of ['bestuurder', 'kenner', 'garage', 'bestuurder']) { PLThuis.aanpassen(); PLThuis._basis(b); await PLThuis._bewaar(); u.push(zie()); }
+      window.currentUser = was; PLNav.ververs();
+      return u.join(' ');
+    })()`);
+    toets('de gekozen basis is het niveau van de hele app, garage zet de garagemodus aan en weer uit',
+      niv === 'bestuurder:false:false kenner:true:false garage:true:true bestuurder:false:false', niv);
 
     console.log('\n── 5. smalle telefoon ──');
     await app.venster(360, 740);

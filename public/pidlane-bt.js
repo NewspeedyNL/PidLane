@@ -3074,7 +3074,7 @@ function resetToStep1(){
   document.getElementById('step3').style.display='none';
   document.getElementById('connActions').innerHTML=`
     <button class="mbtn p" id="btnConnect">${_btIc('stekker')}Verbinden via Bluetooth</button>
-    <button class="mbtn s" id="btnDemo">${_btIc('start')}Simuleer verbinding</button>
+    <button class="mbtn s" id="btnDemo">${_btIc('start')}Probeer demo</button>
     <button class="mbtn s" data-pl="zonder" onclick="PLZonder.verder()">${_btIc('auto')}Zonder adapter</button>
     <button class="mbtn s" data-pl="expertdeel" onclick="PLNav.expert('deel')">${_btIc('zender')}Laat iemand meekijken</button>
     <button class="mbtn s" data-pl="expertjoin" onclick="PLRemote.openExpert()">${_btIc('kijker')}Meekijken met een sessie (voor de expert)</button>`;

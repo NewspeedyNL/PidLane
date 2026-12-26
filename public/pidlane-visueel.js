@@ -1272,10 +1272,10 @@ function isOud(pid, nu){ return plOud(pid, nu); }
 // Een item met admin:true staat alleen bij de beheerder als snelkoppeling.
 // De bulk-recorder had dat tot #478; sinds dan is hij voor iedereen.
 const HOOFD = [
-  { id:'monitor', naam:'Rit-monitor',   kort:'Rit-monitor', icoon:'🔔', snel:true },
+  { id:'monitor', naam:'Let op tijdens het rijden', kort:'Let op', icoon:'🔔', snel:true },
   { id:'caravan', naam:'Caravanrit',    kort:'Caravanrit',  icoon:'🚐', snel:false },
-  { id:'bulk',    naam:'Bulk-recorder', kort:'Recorder',    icoon:'⏺',  snel:true },
-  { id:'rit',     naam:'Rit-analyse',   kort:'Rit-analyse', icoon:'🎒', snel:false }
+  { id:'bulk',    naam:'Alles opnemen', kort:'Opname',    icoon:'⏺',  snel:true, vanaf:'kenner' },
+  { id:'rit',     naam:'Proefrit',      kort:'Proefrit',    icoon:'🎒', snel:false }
 ];
 // Twee tegelijk (15-10-2026, uit het gebruik): met de recorder aan kon de
 // rit-monitor niet meer gestart worden. Bus en PLRun.schakel kunnen het aan;
@@ -1349,10 +1349,12 @@ function chip(id, icoon, naam, r, nu){
 }
 /* Wat er in het vak hoort, als gegevens. Los van de HTML zodat
    test-visueel.js het kan toetsen zonder DOM. */
-function meldingen(run, bev, admin, nu){
+function meldingen(run, bev, admin, nu, vanaf){
+  // `vanaf(niveau)` = PLNav.vanaf; wat loopt staat er altijd, alleen de startknoppen volgen het niveau.
+  const mag=function(n){ return !n || !vanaf || vanaf(n); };
   const uit={ lopend:[], regels:[], snel:[] };
   if(!run) return uit;
-  const hoofd=HOOFD.filter(function(h){ return run[h.id] && run[h.id].aan; });
+  const hoofd=HOOFD.filter(function(h){ return run[h.id] && run[h.id].aan && !run[h.id].stil; });   // stil = Let op loopt vanzelf mee
   hoofd.forEach(function(h){ uit.lopend.push(chip(h.id, h.icoon, h.kort, run[h.id], nu)); });
   if(run.waak && run.waak.aan) uit.lopend.push(chip('waak', '👁', 'Waakronde', run.waak, nu));
   // Bevindingen staan sinds 19-11-2026 niet meer als kaart in het vak: een
@@ -1362,11 +1364,11 @@ function meldingen(run, bev, admin, nu){
     uit.lopend.push({ id:'bev', icoon:'🔗', naam:'Bevindingen', kort:n+' open', let:n, ernstig:ernstig, opname:false });
   }
   if(hoofd.length<HOOFD_MAX) HOOFD.forEach(function(h){
-    if(!h.snel || !run[h.id] || run[h.id].aan || (h.admin && !admin)) return;
+    if(!h.snel || !run[h.id] || run[h.id].aan || (h.admin && !admin) || !mag(h.vanaf)) return;
     if(MONITOREN.indexOf(h.id)>-1 && hoofd.some(function(x){ return MONITOREN.indexOf(x.id)>-1; })) return;
     uit.snel.push({ id:h.id, icoon:h.icoon, naam:h.naam });
   });
-  if(run.waak && !run.waak.aan) uit.snel.push({ id:'waak', icoon:'👁', naam:'Waakronde' });
+  if(run.waak && !run.waak.aan && mag('garage')) uit.snel.push({ id:'waak', icoon:'👁', naam:'Waakronde' });
   return uit;
 }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
@@ -1442,7 +1444,7 @@ function meldBij(){
   const el=document.getElementById('visMeld'); if(!el) return;
   const bev=leesBevindingen();
   try{ popBij(bev); }catch(e){ console.warn('PLVisueel: pop-up bevinding mislukt', e); }
-  const m=meldingen(leesRun(), bev, leesAdmin(), Date.now());
+  const m=meldingen(leesRun(), bev, leesAdmin(), Date.now(), window.PLNav && PLNav.vanaf);
   const sleutel=JSON.stringify([m.lopend.map(function(c){ return [c.id,c.let>0,c.ernstig,c.opname]; }), m.regels, m.snel]);
   if(sleutel!==_staat.meldSleutel){ el.innerHTML=meldHtml(m); _staat.meldSleutel=sleutel; return; }
   const kort=el.querySelectorAll('.vis-chip [data-kort]');
@@ -1678,6 +1680,11 @@ function themaBij(g){
   try{ if(window.PLVisThema) PLVisThema.pas(g.querySelector('.vis')); }
   catch(e){ console.warn('PLVisueel: thema zetten mislukt', e); }
 }
+// Eén keer per verbinding zwaait de meter uit (PLWow, 26-12-2026); rijd je al, dan niet.
+function wowBij(g){
+  try{ if(window.PLWow) PLWow.meter(g.querySelector('.vis'), typeof pidVals!=='undefined' ? Number(pidVals['010D'])||0 : 0); }
+  catch(e){ console.warn('PLVisueel: moment niet gespeeld', e); }
+}
 function bouw(g, reden){
   const r=herbouwReden(reden);
   try{ zorgPids(); }catch(e){ console.warn('PLVisueel: sensoren aanzetten mislukt', e); }
@@ -1708,7 +1715,7 @@ function bouw(g, reden){
       const t=e.target && e.target.closest ? e.target.closest('[id^="vpf-p-"]') : null;
       if(t) kiesPlek(t.id.slice(6));
     });
-    themaBij(g);
+    themaBij(g); wowBij(g);
     try{ if(window.PLHyperlane) PLHyperlane.wek(g); }catch(e){ console.warn('PLVisueel: Hyperlane starten mislukt', e); }
     return;
   }
@@ -1754,7 +1761,7 @@ function bouw(g, reden){
   _staat.gebruik.forEach(function(p){ if(typeof pidVals!=='undefined' && pidVals[p]!==undefined) bij(p, pidVals[p]); });
   ritBij();
   meldBij(); lampjesBij(); trekBij(); ritMonBij(); volPas(); gearBij(); bandenBij(); schakelBij(); schakelMenu();
-  themaBij(g);   // de basismeter krijgt daar geen thema: de schil kleurt hem (PLVisThema.pas)
+  wowBij(g); themaBij(g);   // de basismeter krijgt daar geen thema: de schil kleurt hem (PLVisThema.pas)
   try{ if(window.PLHyperlane) PLHyperlane.wek(g); }catch(e){ console.warn('PLVisueel: Hyperlane-schil starten mislukt', e); }
   // De banden gaan niet de pollus in (#396): één keer per verbinding vragen.
   try{ if(window.PLBanden && PLBanden.eenmaal) PLBanden.eenmaal(); }catch(e){ console.warn('PLVisueel: banden niet gevraagd', e); }
@@ -2022,7 +2029,7 @@ function ritMonBij(){
   const run=lees(function(){ return (window.PLRun && PLRun.staat) ? PLRun.staat() : null; }, 'PLRun.staat()');
   const r=run && run.monitor;
   let h='';
-  if(r && r.aan){
+  if(r && r.aan && !r.stil){
     const M=window.PLMon || {}, W=window.PLWatch || {};
     const o=M._order || [];
     h=P.ritHtml(P.ritModel({ tests:W.tests, dekking:W._dekking, meldingen:o.length, draait:!!r.draait,

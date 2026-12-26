@@ -552,15 +552,15 @@ function _sessionReportsPromptBlock(currentPrompt){
 const PL_AANVRAAG=[
   { id:'foutcodes', ic:'pols', titel:'Foutcodes en keuringsstatus', wat:'Leest alle foutcodes, freeze frame en de zelftests (readiness) van de motorcomputer.', duur:'± 1 min', bus:true,
     kan:()=>!!window.PLFoutcodes, start:()=>{ PLFoutcodes.open(); PLFoutcodes.scan(); } },
-  { id:'onderzoek', ic:'loep', titel:'Volledig onderzoek bij een klacht', wat:'Je kiest de klacht; PidLane meet stap voor stap tot de oorzaak gevonden of uitgesloten is.', duur:'5–15 min', bus:true,
+  { id:'onderzoek', ic:'loep', titel:'Zoek de oorzaak van een klacht', wat:'Je kiest de klacht; PidLane meet stap voor stap tot de oorzaak gevonden of uitgesloten is.', duur:'5–15 min', bus:true,
     kan:()=>!!(window.PLOnderzoek&&PLOnderzoek.open), start:()=>PLOnderzoek.open({}) },
-  { id:'controle', ic:'vink', titel:'Brede controle zonder klacht', wat:'Hetzelfde onderzoek, maar over alle bekende zwakke punten: voor een check-up of na een reparatie.', duur:'5–15 min', bus:true,
-    kan:()=>!!(window.PLOnderzoek&&PLOnderzoek.open), start:()=>PLOnderzoek.open({ controle:true }) },
+  { id:'controle', ic:'vink', titel:'Brede controle van de hele auto', wat:'Eerst stilstaand, dan rijdend; per systeem een oordeel. Voor een check-up of na een reparatie.', duur:'± 3 min', bus:true,
+    kan:()=>typeof startChoice==='function', start:()=>startChoice('check') },
   { id:'accu', ic:'accu', titel:'Accu en laadsysteem', wat:'Rustspanning, start en laden onder belasting; het rapport komt als PDF.', duur:'± 3 min', bus:true,
     kan:()=>!!(window.PLAccu&&PLAccu.open), start:()=>PLAccu.open('test') },
   { id:'mode06', ic:'microscoop', titel:'Zelftests van de motorcomputer (mode 06)', wat:'De eigen metingen van de ECU per cilinder, katalysator en sonde, met zijn grenzen.', duur:'± 1 min', bus:true,
     kan:()=>!!(window.PLM06&&PLM06.open), start:()=>PLM06.open() },
-  { id:'rit', ic:'auto', titel:'Rit-analyse', wat:'Tien minuten rijden met meting; daarna een analyse van de rit.', duur:'10 min rijden', bus:true,
+  { id:'rit', ic:'auto', titel:'Proefrit', wat:'Tien minuten rijden terwijl de app meet; daarna een rapport van de rit.', duur:'10 min rijden', bus:true,
     kan:()=>typeof openRitAnalyse==='function', start:()=>openRitAnalyse('10min') },
   { id:'ai', ic:'schoon', titel:'AI-analyse van de meting', wat:'Een analyse van wat er nu gemeten wordt, met oorzaken en advies. Gebruikt tegoed.', duur:'± 1 min', bus:true,
     kan:()=>typeof runQuickAI==='function', start:()=>runQuickAI() },
@@ -594,8 +594,11 @@ function srAanvraagWissel(){ window._srAanvraagOpen=!window._srAanvraagOpen; ope
 function srIcoon(naam){ return window.plIcoon ? plIcoon(naam) : ''; }
 function srSchijf(naam){ return '<span class="fc-s">'+srIcoon(naam)+'</span>'; }
 function srKop(titel, sluit){ return '<div class="fc-kop"><div class="fc-t">'+titel+'</div><button class="fc-x" aria-label="Sluiten" onclick="'+sluit+'">'+srIcoon('kruis')+'</button></div>'; }
+function srAanvraagZichtbaar(){ return !(window.PLNav && PLNav.vanaf) || PLNav.vanaf('garage'); }
 function _srAanvraagBlok(){
   const esc=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  // Vakgereedschap (26-12-2026): een bestuurder begint bij zijn vraag, niet bij een lijst rapporten.
+  if(!srAanvraagZichtbaar()) return '';
   const open=!!window._srAanvraagOpen;
   let h='<button id="srAanvraagKnop" class="fc-k hoofd" onclick="srAanvraagWissel()" aria-expanded="'+open+'">'+srIcoon('plus')+'Rapport aanvragen</button>';
   if(!open) return h;
@@ -618,7 +621,7 @@ function openReportsOverview(){
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   let rows='';
   if(!list.length){
-    rows='<div class="fc-blok srLeeg"><h3>Nog geen rapporten deze sessie</h3><p>Vraag hierboven een rapport aan, of begin met Check mijn auto — de uitslag komt hier te staan.</p></div>';
+    rows='<div class="fc-blok srLeeg"><h3>Nog geen rapporten deze sessie</h3><p>'+(srAanvraagZichtbaar()?'Vraag hierboven een rapport aan, of begin':'Begin')+' met Check mijn auto — de uitslag komt hier te staan.</p></div>';
   }else{
     rows=list.map(r=>{
       const m=_srTypeMeta(r.type);

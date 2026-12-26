@@ -37,7 +37,10 @@ function toets(naam, waar, uitleg) {
     console.log('\n1. Rapporten: de knop staat bovenaan');
     await app.ev(`(function(){ connected = false; demoMode = false; window._srAanvraagOpen = false; openReportsOverview(); return true; })()`);
     let v = await app.ev(lijst);
-    toets('de knop Rapport aanvragen staat er', v.knop, JSON.stringify(v));
+    toets('een bestuurder krijgt de lijst met aanvragen niet', !v.knop, JSON.stringify(v));
+    await app.ev(`PLNav.zetGarage(true); openReportsOverview(); 'ok'`);
+    v = await app.ev(lijst);
+    toets('garagemodus: de knop Rapport aanvragen staat er', v.knop, JSON.stringify(v));
     toets('dicht: nog geen lijst', !v.ids.length, JSON.stringify(v.ids));
 
     console.log('\n2. Open: alle rapporten');

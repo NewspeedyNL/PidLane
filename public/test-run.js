@@ -102,14 +102,18 @@ console.log('\nGaragemodus bij bulk-recorder en waakronde\n');
     ctx.window = ctx;
     vm.createContext(ctx);
     vm.runInContext(ruw, ctx);
-    return { st, R: ctx.PLRun };
+    return { st, R: ctx.PLRun, nav: ctx.PLNav };
   }
   const K = zandbak(false).R._kern;
-  toets('garageNodig: bulk en waak van uit naar aan, garagemodus uit → aan',
-    K.garageNodig('bulk', { aan: false }, false) && K.garageNodig('waak', { aan: false }, false));
+  toets('garageNodig: de waakronde van uit naar aan, garagemodus uit → aan; de bulk-recorder niet meer',
+    !K.garageNodig('bulk', { aan: false }, false) && K.garageNodig('waak', { aan: false }, false));
   toets('garageNodig: niet bij uitzetten, niet als hij al aan staat, niet voor de rit-monitor',
-    !K.garageNodig('bulk', { aan: true }, false) && !K.garageNodig('waak', { aan: false }, true) &&
-    !K.garageNodig('monitor', { aan: false }, false) && !K.garageNodig('bulk', null, false));
+    !K.garageNodig('waak', { aan: true }, false) && !K.garageNodig('waak', { aan: false }, true) &&
+    !K.garageNodig('monitor', { aan: false }, false) && !K.garageNodig('waak', null, false));
+  const NIV = ['bestuurder', 'kenner', 'garage'];
+  const rij = (n, st) => { const z = zandbak(false); Object.assign(z.st, st || {}); z.nav.vanaf = min => NIV.indexOf(n) >= NIV.indexOf(min); return ['bulk', 'waak'].filter(id => z.R._kern.zichtbaar(id)).join(); };
+  toets('per niveau: bestuurder geen, kenner de bulk-recorder, garage ook de waakronde', NIV.map(n => rij(n)).join('|') === '|bulk|bulk,waak', NIV.map(n => rij(n)).join('|'));
+  toets('wat loopt staat er altijd, ook voor een bestuurder', rij('bestuurder', { waak: true }) === 'waak');
   const w = zandbak(false); w.R.schakel('waak');
   toets('waakronde aanzetten zet de garagemodus aan', w.st.waak && w.st.gezet.join() === 'true', JSON.stringify(w.st));
   w.R.schakel('waak');

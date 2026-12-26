@@ -66,6 +66,7 @@
 </script>
 <link rel="stylesheet" href="pidlane.css"><!-- hoofd-CSS → pidlane.css -->
 <link rel="stylesheet" href="pidlane-stijl.css"><!-- stijl Glas: tokens en onderdelen, per scherm ingevoerd -->
+<link rel="stylesheet" href="pidlane-wow.css"><!-- de eenmalige bewegingen van PLWow -->
 </head>
 <body>
 <!-- ══ OPSTART-INTRO (24-09-2026) — zie pidlane-intro.js voor het waarom ══
@@ -436,7 +437,7 @@ function closeConnOv(){
            reviewnotitie letterlijk belooft (test-demo-toegang.js). De knop
            zonder id eronder bestaat ook in de template van resetToStep1();
            zonder id kan hij daar geen dubbel id worden (test-dubbele-ids.js). -->
-      <button class="mbtn s" id="btnDemo" onclick="startDemo()"><i data-ic="start"></i>Simuleer verbinding</button>
+      <button class="mbtn s" id="btnDemo" onclick="startDemo()"><i data-ic="start"></i>Probeer demo</button>
       <button class="mbtn s" data-pl="zonder" onclick="PLZonder.verder()"><i data-ic="auto"></i>Zonder adapter</button>
       <!-- Expert op afstand (06-11-2026, van Home hierheen): meekijken hoort bij verbinden. -->
       <button class="mbtn s" id="btnExpertDeel" data-pl="expertdeel" onclick="PLNav.expert('deel')"><i data-ic="zender"></i>Laat iemand meekijken</button>
@@ -460,29 +461,10 @@ function closeConnOv(){
         <div class="welcome-title" id="welcomeTitle">Mijn auto</div>
         <div class="welcome-sub" id="welcomeSub">Begin met een check, of kies wat je wilt doen.</div>
       </div>
-      <div class="fav-wrap">
-        <button class="fav-btn" id="favBtn" type="button" aria-expanded="false" aria-controls="favOv" title="Favorieten — snel starten">
-          <span aria-hidden="true">⭐</span><span>Favorieten</span><span class="fb-n" id="favBtnN">0</span>
-        </button>
-      </div>
     </div>
     <!-- 3 tabs vervangen door 4 intent-deuren in de scroll hieronder -->
   </div>
 
-  <!-- ⭐ FAVORIETEN-VENSTER (2026-07-26) — was een absolute uitklap binnen
-       .welcome-header met z-index 40. Die stapelcontext ligt ónder de
-       deurkaarten, dus het paneel werd half achter en half buiten beeld
-       getekend. Nu een eigen overlay met wazige achtergrond; favBarInit()
-       hangt hem aan <body> zodat geen enkele stapelcontext er nog bij kan. -->
-  <div class="fav-ov" id="favOv" role="dialog" aria-modal="true" aria-label="Favorieten">
-    <div class="fav-sheet" id="favSheet">
-      <div class="fav-sheet-h">
-        <span><i data-ic="ster"></i>Snel starten</span>
-        <button class="fav-sheet-x" id="favCloseBtn" type="button" aria-label="Sluiten"><i data-ic="kruis"></i></button>
-      </div>
-      <div id="favPopList" class="fav-list"></div>
-    </div>
-  </div>
   <div class="welcome-scroll">
 
     <!-- ═══ MIJN AUTO — het startscherm (29-09-2026) ═══
@@ -537,14 +519,14 @@ function closeConnOv(){
 
         <div class="choice-card full" id="wc-pidrec">
           <div class="choice-head"><span class="choice-icon"><i data-ic="opname"></i></span><span class="choice-time">handmatig</span></div>
-          <div class="choice-title">PID-recorder</div>
+          <div class="choice-title">Opnemen</div>
           <div class="choice-desc">Kies zelf sensoren, neem op tijdens het rijden en reproduceer je probleem. Daarna bekijken, delen, downloaden of naar de AI-Monteur.</div>
           <div class="choice-out"><b>Je krijgt:</b> opname-dataset + optionele AI-analyse die de oorzaak vindt of uitsluit.</div>
         </div>
 
-        <div class="choice-card full" id="wc-bulkrec">
+        <div class="choice-card full samengevoegd" id="wc-bulkrec"><!-- 26-12-2026: zit in Opnemen; de kaart blijft voor de schakelaar uit beheer -->
           <div class="choice-head"><span class="choice-icon"><i data-ic="punt"></i></span><span class="choice-time">beheer</span></div>
-          <div class="choice-title">Bulk-recorder</div>
+          <div class="choice-title">Alle sensoren opnemen</div>
           <div class="choice-desc">Neemt alle sensoren op, in ruwe vorm, voor latere analyse.</div>
           <div class="choice-out"><b>Je krijgt:</b> een opname op het toestel; de analyse open je met <b>📈 Analyse</b> in het recordervenster.</div>
         </div>
@@ -642,9 +624,9 @@ function closeConnOv(){
              rit mee en waarschuwt, net als de caravan-coach. -->
         <div class="choice-card full" id="wc-monitor">
           <div class="choice-head"><span class="choice-icon"><i data-ic="schild"></i></span><span class="choice-time"><i data-ic="klok"></i>hele rit</span></div>
-          <div class="choice-title">Rit-monitor</div>
-          <div class="choice-desc">Waakt live mee tijdens het rijden. Gebruikt bijna geen data en waarschuwt vóórdat een sluimerend probleem echt een storing wordt. Staat standaard uit — je zet hem zelf aan op het dashboard.</div>
-          <div class="choice-out"><b>Je krijgt:</b> een live dashboard (snelheid, toeren, temperatuur) + directe waarschuwingen mét onderbouwing en automatische verificatie.</div>
+          <div class="choice-title">Let op tijdens het rijden</div>
+          <div class="choice-desc">Kijkt vanzelf mee vanaf een minuut na het verbinden en komt pas in beeld als er iets is: een sluimerende foutcode, een sensor die wegvalt, een motor die te warm wordt.</div>
+          <div class="choice-out"><b>Je krijgt:</b> een waarschuwing met de onderbouwing erbij, en een rapport na de rit. Uitzetten kan hier.</div>
         </div>
         <div class="choice-card full" id="wc-caravan">
           <div class="choice-head"><span class="choice-icon"><i data-ic="caravan"></i></span><span class="choice-time"><i data-ic="klok"></i>live, tijdens de rit</span></div>
@@ -676,7 +658,7 @@ function closeConnOv(){
 
         <div class="choice-card" id="wc-proefrit">
           <div class="choice-head"><span class="choice-icon"><i data-ic="auto"></i></span><span class="choice-time"><i data-ic="klok"></i>2 of 10 min</span></div>
-          <div class="choice-title">Rijtest onder belasting</div>
+          <div class="choice-title">Proefrit</div>
           <div class="choice-desc">Rijd zelf een rondje terwijl de app meeleest onder belasting — juist de dingen die bij stilstand niet opvallen. Je kiest 2 of 10 minuten.</div>
           <div class="choice-out"><b>Je krijgt:</b> technisch rapport, keuze 2 of 10 min.</div>
         </div>
@@ -784,7 +766,7 @@ function closeConnOv(){
         <div class="kb-groep">
         <div class="kebab-kop">Expert op afstand</div>
         <button class="kebab-item" id="plExpertDeel" onclick="closeKebab();PLNav.expert('deel')"><i data-ic="zender"></i>Laat iemand meekijken</button>
-        <button class="kebab-item" id="plExpertOntvang" onclick="closeKebab();PLNav.expert('ontvang')"><i data-ic="kijker"></i>Ik ben de expert</button>
+        <button class="kebab-item alleen-garage" id="plExpertOntvang" onclick="closeKebab();PLNav.expert('ontvang')"><i data-ic="kijker"></i>Ik ben de expert</button>
         </div>
         <div class="kb-groep licht">
         <div class="kebab-kop">Instellingen</div>
@@ -817,7 +799,7 @@ function closeConnOv(){
         <!-- Handleiding (30-09-2026): pidlane-help.js, tekst in pidlane-help-inhoud.js. -->
         <button class="kebab-item" id="kbHandleiding" onclick="closeKebab();PLHelp.open()"><i data-ic="boek"></i>Handleiding</button>
         <button class="kebab-item" onclick="closeKebab();openBugReport()"><i data-ic="kever"></i>Meld een bug</button>
-        <button class="kebab-item" onclick="closeKebab();openLogboek()"><i data-ic="lijst"></i>Logboek</button>
+        <button class="kebab-item alleen-garage" id="kbLogboek" onclick="closeKebab();openLogboek()"><i data-ic="lijst"></i>Logboek</button>
         <!-- Versie en verversen (24-11-2026): hetzelfde als op het inlogscherm. -->
         <button class="kebab-item kb-versie" id="kbVersie" onclick="plHardReload(this)"><i data-ic="ververs"></i>Nieuwste versie laden<span class="kb-versie-nr" id="kbVersieNr"></span></button>
         </div>
@@ -1010,7 +992,7 @@ function closeConnOv(){
            run-paneel en in het meldingenvak van Slim visueel. -->
       <!-- Overzicht (01-10-2026, #302): vervangt Trends, Getallen en Puntjes.
            Getal en statuspuntje per sensor, hoogstens vier trendlijnen. -->
-      <button class="pidview-btn" data-mode="overzicht" onclick="setPidView('overzicht')" title="Overzicht"><i>📋</i>Overzicht</button>
+      <button class="pidview-btn vanaf-kenner" data-mode="overzicht" onclick="setPidView('overzicht')" title="Overzicht"><i>📋</i>Overzicht</button>
       <!-- Slimme weergave (#61, #68) en sinds 01-09-2026 de STANDAARD:
            dashboardwaarden groot, een tellerplaat met verticale meters
            voor toerental/pedaal/klep/belasting, alle temperaturen als één
@@ -1024,7 +1006,7 @@ function closeConnOv(){
            met een rustige rand voor koelwater, olie, tank en accu. Zie
            pidlane-visueel.js. -->
       <button class="pidview-btn" data-mode="visueel" onclick="setPidView('visueel')" title="Slim visueel"><i>🎯</i>Visueel</button>
-      <button class="pidview-btn" id="tabGraph" onclick="sw('graph',this)" title="Grafiek"><i>📈</i>Grafiek</button>
+      <button class="pidview-btn vanaf-kenner" id="tabGraph" onclick="sw('graph',this)" title="Grafiek"><i>📈</i>Grafiek</button>
     </div>
     <div class="tb">
 
@@ -1066,7 +1048,7 @@ function closeConnOv(){
              gebruik. Ze staan al als deur 5 op Home (#wc-liveshare,
              #wc-liveexpert). -->
         <div class="pl-live-acties" id="plLiveActies">
-          <button type="button" id="plLiveRec" onclick="openPidRecorder()">⏺ Opnemen</button>
+          <button type="button" id="plLiveRec" class="vanaf-kenner" onclick="openPidRecorder()">⏺ Opnemen</button>
           <button type="button" id="plLiveWaak" class="alleen-garage" onclick="openWaakvenster()">◉ Bewaken</button>
         </div>
         <!-- (Correlatie-weergave verwijderd op verzoek; de correlatie-ENGINE voor AI-bevindingen blijft bestaan) -->
@@ -1108,19 +1090,19 @@ function closeConnOv(){
       <!-- Het rit-monitorvenster (19-11-2026): vervangt pane-monitor. De
            ring, de schakelaar en de waarschuwingen; de meettegels en de
            zuinig-rijdentips staan in Slim visueel. Zie pidlane-totalcheck.js. -->
-      <div id="monVenster" class="mv-ov plc-ov plc-boven g-vol kl-vol" role="dialog" aria-modal="true" aria-label="Rit-monitor">
+      <div id="monVenster" class="mv-ov plc-ov plc-boven g-vol kl-vol" role="dialog" aria-modal="true" aria-label="Let op tijdens het rijden">
         <div class="fc-doos mv-sheet">
           <div class="fc-land laag g-weg" aria-hidden="true"></div>
           <div class="fc-kop"><div class="fc-t cv-merk">Pid<span>Lane</span></div><button type="button" class="fc-x mv-x" onclick="monVensterSluit()" aria-label="Sluiten" title="Sluiten"><i data-ic="kruis"></i></button></div>
           <div class="cv-kop">
             <div class="fc-ring klein" id="monTel"><i data-ic="schild"></i></div>
-            <h2 class="cv-t">Rit-monitor</h2>
-            <div class="cv-sub">Waakt de hele rit mee: leest de eigen foutbuffers van de ECU, let op sensoruitval, bevroren waarden en onmogelijke sprongen, en toetst elke controle alleen als de rijsituatie dat toelaat.</div>
+            <h2 class="cv-t">Let op tijdens het rijden</h2>
+            <div class="cv-sub">Kijkt vanzelf mee en komt in beeld als er iets is: leest de eigen foutbuffers van de ECU, let op sensoruitval, bevroren waarden en onmogelijke sprongen, en toetst elke controle alleen als de rijsituatie dat toelaat.</div>
           </div>
-          <button type="button" class="fc-k hoofd" id="monPaneToggle" onclick="try{ritMonitorKnop()}catch(e){console.warn('Rit-monitor niet omgezet',e)}">Rit-monitor aanzetten</button>
+          <button type="button" class="fc-k hoofd" id="monPaneToggle" onclick="try{ritMonitorKnop()}catch(e){console.warn('Let op niet omgezet',e)}">Let op aanzetten</button>
           <div id="monRing" class="mv-ring"></div>
           <h3 class="fc-nu">Waarschuwingen &amp; onderbouwing</h3>
-          <div id="monWarnLijst"><p class="kl-noot"><b>Nog geen afwijkingen.</b><br>De monitor let op: verborgen (pending) foutcodes, sensor-uitval, bevroren waarden, onmogelijke sprongen, scheve brandstoftrim, oververhitting en laadspanning — elk alleen getoetst wanneer de rij-situatie dat toelaat.</p></div>
+          <div id="monWarnLijst"><p class="kl-noot"><b>Nog geen afwijkingen.</b><br>De app let op: verborgen (pending) foutcodes, sensor-uitval, bevroren waarden, onmogelijke sprongen, scheve brandstoftrim, oververhitting en laadspanning — elk alleen getoetst wanneer de rij-situatie dat toelaat.</p></div>
           <button type="button" class="fc-k" onclick="try{PLMon.report();showToast?.('Monitorrapport opgeslagen in Rapporten')}catch(e){console.warn('Monitorrapport niet opgeslagen',e)}"><i data-ic="rapport"></i>Rapport nu</button>
         </div>
       </div>
@@ -1405,8 +1387,8 @@ function closeConnOv(){
       <button class="ai-launch-btn" data-target="koop" onclick="openAnalysis('koop')" style="margin:6px 12px 0;width:calc(100% - 24px);padding:9px;border-radius:7px;border:1px solid rgba(167,139,250,.4);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;background:rgba(167,139,250,.08);color:#a78bfa;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px">🔍 Koopcheck</button>
       <button class="ai-launch-btn" data-target="fuel" onclick="openAnalysis('fuel')" style="margin:6px 12px 0;width:calc(100% - 24px);padding:9px;border-radius:7px;border:1px solid rgba(255,150,0,.4);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;background:rgba(255,150,0,.08);color:var(--or);transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px">⛽ Besparing</button>
       <div style="margin:10px 12px 4px;border-top:1px solid var(--bd)"></div>
-      <button onclick="openRitAnalyse('2min')" style="margin:6px 12px 0;width:calc(100% - 24px);padding:8px;border-radius:7px;border:1px solid rgba(0,255,136,.3);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;background:rgba(0,255,136,.05);color:#00b478;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px">⚡ Snelle Technische Check (2 min)</button>
-      <button onclick="openRitAnalyse('10min')" style="margin:6px 12px 0;width:calc(100% - 24px);padding:8px;border-radius:7px;border:1px solid rgba(0,245,255,.3);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;background:rgba(0,245,255,.05);color:#00b4cc;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px">🚗 Rit Analyse (10 min)</button>
+      <button onclick="openRitAnalyse('2min')" style="margin:6px 12px 0;width:calc(100% - 24px);padding:8px;border-radius:7px;border:1px solid rgba(0,255,136,.3);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;background:rgba(0,255,136,.05);color:#00b478;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px">⚡ Korte proefrit (2 min)</button>
+      <button onclick="openRitAnalyse('10min')" style="margin:6px 12px 0;width:calc(100% - 24px);padding:8px;border-radius:7px;border:1px solid rgba(0,245,255,.3);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;background:rgba(0,245,255,.05);color:#00b4cc;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px">🚗 Proefrit (10 min)</button>
       <button class="ai-run" onclick="runQuickAI()" id="aiBtn" style="margin-top:10px">🔬 Snelle AI analyse</button>
       <button onclick="exportVehicleDossier(this)" style="margin:6px 12px 0;width:calc(100% - 24px);padding:8px;border-radius:7px;border:1px solid rgba(124,58,237,.4);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;background:rgba(124,58,237,.06);color:#a78bfa;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px" id="dossierBtn">📁 Voertuigdossier (PDF)</button>
       <button onclick="startDatalog()" style="margin:6px 12px 0;width:calc(100% - 24px);padding:7px;border-radius:7px;border:1px solid var(--bd);font-family:var(--f);font-size:12px;font-weight:700;cursor:pointer;background:var(--sur2);color:var(--tx2);transition:all .15s;display:none;align-items:center;justify-content:center;gap:5px" id="datalogBtn" class="adminOnly">📊 AI Datalog (20 sec)</button>
@@ -1459,11 +1441,11 @@ function closeConnOv(){
     </div>
     <span id="ritTimer" hidden>0:00</span>
     <div class="cv-kop">
-      <div id="ritRing" class="rit-ring" aria-label="Voortgang van de rit-analyse per fase"></div>
-      <h2 class="cv-t">Rit-analyse</h2>
+      <div id="ritRing" class="rit-ring" aria-label="Voortgang van de proefrit per fase"></div>
+      <h2 class="cv-t">Proefrit</h2>
       <div class="cv-sub" id="ritStatus">Start rijden — minimaal 10 minuten</div>
     </div>
-    <button id="ritStartBtn" type="button" onclick="startRitAnalyse()" class="fc-k hoofd">Start Rit Analyse</button>
+    <button id="ritStartBtn" type="button" onclick="startRitAnalyse()" class="fc-k hoofd">Start proefrit</button>
     <div id="ritCurrentPhase" class="fc-blok rit-nu">
       <small>NU</small>
       <b id="ritPhaseName">Wachten op start...</b>
@@ -1495,6 +1477,7 @@ function closeConnOv(){
 <script src="pidlane-visprofiel.js"></script><!-- PLVisProfiel: de vier profielweergaven van Slim visueel — vóór pidlane-visueel.js, geen bus-I/O -->
 <script src="pidlane-vispaneel.js"></script><!-- PLVisPaneel: trek- en rit-monitorpaneel onder Slim visueel — puur, geen bus-I/O -->
 <script src="pidlane-visthema.js"></script><!-- PLVisThema: volledig scherm en thema's van Slim visueel — alleen CSS-klassen, geen bus-I/O -->
+<script src="pidlane-wow.js"></script><!-- PLWow: vier eenmalige momenten (verbonden, uitslag, meter, rit) — puur scherm, geen bus-I/O -->
 <script src="pidlane-visueel.js"></script>
 <script src="pidlane-dashboard.js"></script><!-- PLDash: Slim als eigen dashboard (#439) — ná pidlane-pids.js (ovzBand, pidOordeel, fv) -->
 <script src="pidlane-rondgang.js"></script><!-- PLRond: Slim als rondgang langs de categorieën — ná pidlane-dashboard.js -->

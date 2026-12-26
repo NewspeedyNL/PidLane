@@ -68,7 +68,8 @@ console.log('\n4. De tak onderweg');
 const ow = BOOM.onderweg_wat.opt;
 const direct = ow.filter(function (o) { return o.direct; }).map(function (o) { return o.direct; });
 eis('rit-monitor en caravancoach starten meteen', direct.indexOf('monitor') > -1 && direct.indexOf('trekken') > -1, direct.join(','));
-eis('de verbruiksvragen lopen door naar verbruik_nu', ow.filter(function (o) { return o.next === 'verbruik_nu'; }).length === 2);
+eis('de verbruiksvragen lopen door naar verbruik_nu', ow.filter(function (o) { return o.next === 'verbruik_nu'; }).length === 1 && !BOOM.verbruik_wat);
+eis('de eerste vraag is of je iets trekt, met drie antwoorden', /trek/i.test(BOOM.onderweg_wat.v) && ow.length === 3);
 
 console.log('\n5. Voorbereiden gaat niet meer over trekken');
 eis('caravan staat onder Rit starten en niet ook onder Voorbereiden',
@@ -81,9 +82,11 @@ console.log('\n6. Een functie die beheer uitzet, verdwijnt ook uit het plan');
   const uit = {};
   ctx.featOn = function (k) { return !uit[k]; };
   const job = { doel: 'storing', meting: 'monitor', lampje: 'soms' };
-  eis('met alles aan staat de AI-monteur in het plan', W._plan(job).indexOf('aimonteur') > -1);
+  const vol = { doel: 'conditie', diepte: 'volledig', meting: 'rit10' };
+  eis('met alles aan staat de AI-analyse in het volledige plan', W._plan(vol).indexOf('aimonteur') > -1);
   uit.feat_ai_monteur = true;
-  eis('feat_ai_monteur uit → de AI-monteur is weg  <- de schakelaar deed anders niets meer', W._plan(job).indexOf('aimonteur') < 0);
+  eis('feat_ai_monteur uit → de AI-analyse is weg  <- de schakelaar deed anders niets meer', W._plan(vol).indexOf('aimonteur') < 0);
+  eis('bij een klacht horen Welk onderdeel?, de AI en de opname bij de uitslag, niet in het plan (26-12-2026)', !W._plan(job).some((k) => ['onderdeel', 'aimonteur', 'diep'].indexOf(k) > -1), W._plan(job).join());
   eis('foutcodes blijven: daar hoort geen schakelaar bij', W._plan(job).indexOf('dtc') === 0);
   const bekend = ['feat_ai_monteur','feat_deepdiag','feat_pidrecorder','feat_conditiecheck','feat_basiccheck','feat_onderhoud',
     'feat_koopcheck','feat_verbruik','feat_monitor','feat_caravan','feat_langerit','feat_seizoen','feat_ev'];
@@ -116,8 +119,19 @@ console.log('\n7. Kopen en verkopen: eerst wat we weten, dan invullen, dan meten
   eis('geen "Vraagprijz" meer', wz.indexOf('Vraagprijz') < 0);
 }
 
+console.log('\n7b. Welke keuzes je ziet hangt af van niveau en seizoen (26-12-2026)');
+{
+  const NIV = ['bestuurder', 'kenner', 'garage'], wasNav = ctx.window.PLNav, wasWin = ctx.window.PLWinter;
+  const rollen = (n) => { ctx.window.PLNav = ctx.PLNav = { vanaf: (min) => NIV.indexOf(n) >= NIV.indexOf(min) }; return BOOM.handel_rol.opt.filter(W._kern.optieAan).map((o) => o.set.rol).join(','); };
+  eis('een bestuurder kiest tussen kopen en verkopen', rollen('bestuurder') === 'koop,verkoop', rollen('bestuurder'));
+  eis('de garage ziet ook inkoop, lease en occasion', rollen('garage') === 'koop,verkoop,inkoop,lease,occasion', rollen('garage'));
+  const winter = (soort) => { ctx.window.PLWinter = ctx.PLWinter = { _kern: { seizoen: () => ({ soort }) } }; return BOOM.voorb_wat.opt.filter(W._kern.optieAan).length; };
+  eis('de winterkeuze staat er alleen in het winterseizoen', winter('winter') === 3 && winter('zomer') === 2);
+  ctx.window.PLNav = ctx.PLNav = wasNav; ctx.window.PLWinter = ctx.PLWinter = wasWin;
+}
+
 console.log('\n8. Elke tak begint met wat we al weten');
-['storing_wat', 'conditie_diep', 'verbruik_wat', 'voorb_wat'].forEach(function (k) {
+['storing_wat', 'conditie_diep', 'voorb_wat'].forEach(function (k) {
   eis(k + ' toont de kaart', !!BOOM[k].weten);
 });
 eis('onderweg niet: tijdens het rijden geen extra scherm', !BOOM.onderweg_wat.weten && !BOOM.verbruik_nu.weten);

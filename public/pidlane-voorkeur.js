@@ -4,8 +4,8 @@
    WAT DIT IS (27-09-2026)
 
    De app onthield al van alles, maar per TOESTEL: de weergave in
-   pl_pidview, de tekstgrootte in pl_uiscale, de
-   favorieten in pl_favorites, de waakronde in pl_waak. Een klant die op
+   pl_pidview, de tekstgrootte in pl_uiscale,
+   de waakronde in pl_waak. Een klant die op
    een andere telefoon of in de browser inlogt, begint daardoor elke keer
    opnieuw. Dit bestand hangt die keuzes aan het account.
 
@@ -43,6 +43,7 @@
     ritmonitor: { soort: 'janee' },
     bulk: { soort: 'janee' },
     autoVerbinden: { soort: 'janee' },
+    // Weg sinds 26-12-2026 (Snel naar op Home doet dit); een account kan hem nog dragen.
     favorieten: { soort: 'lijst' },
     start: { soort: 'keuze', uit: ['start', 'live'] },
     foutcodesNaVerbinden: { soort: 'janee' },
@@ -102,7 +103,6 @@
     zet('tekst', doe.tekst);
     zet('letter', doe.letter);
     zet('weergave', doe.weergave);
-    zet('favorieten', doe.favorieten);
     zet('autoVerbinden', doe.autoVerbinden);
     zet('adapterType', doe.adapterType);
     if (p.adapterAdres && !toestel.adapterAdres) zet('adapterAdres', doe.adapter, { adres: p.adapterAdres, naam: p.adapterNaam || '' });
@@ -177,13 +177,6 @@
       schrijf('pl_pidview', w);
       if (typeof setPidView === 'function') setPidView(w);
     },
-    favorieten: function (w) {
-      if (typeof favSet !== 'function') return;
-      favSet(w.slice());
-      try { if (typeof favBarSync === 'function') favBarSync(); } catch (e) { console.warn('PLVoorkeur: favorietenbalk', e); }
-      try { document.querySelectorAll('.fav-star').forEach(function (s) { var on = w.indexOf(s.dataset.fav) >= 0; s.classList.toggle('on', on); s.textContent = on ? '★' : '☆'; }); }
-      catch (e) { console.warn('PLVoorkeur: sterren', e); }
-    },
     autoVerbinden: function (w) { schrijf('pl_autoconn', w ? '1' : null); },
     adapterType: function (w) { schrijf('pl_adaptertype', w); },
     adapter: function (a) { schrijf('spp_address', a.adres); if (a.naam) schrijf('spp_name', a.naam); },
@@ -193,8 +186,6 @@
   function toestelNu() {
     var st = {};
     try { st = (window.PLRun && PLRun.staat) ? (PLRun.staat() || {}) : {}; } catch (e) { console.warn('PLVoorkeur: PLRun.staat', e); }
-    var favs = [];
-    try { favs = (typeof favGet === 'function') ? favGet() : []; } catch (e) { console.warn('PLVoorkeur: favorieten', e); }
     var weergave = null;
     try { weergave = (typeof pidViewMode !== 'undefined') ? pidViewMode : lees('pl_pidview'); } catch (e) { weergave = lees('pl_pidview'); }
     var letter = null;
@@ -207,7 +198,6 @@
       ritmonitor: !!(st.monitor && st.monitor.aan),
       bulk: !!(st.bulk && st.bulk.aan),
       autoVerbinden: lees('pl_autoconn') === '1',
-      favorieten: favs,
       adapterType: lees('pl_adaptertype') || null,
       adapterNaam: lees('spp_name') || null,
       adapterAdres: lees('spp_address') || null,
@@ -240,6 +230,7 @@
     if (!_pref) return;
     try {
       var st = (window.PLRun && PLRun.staat) ? PLRun.staat() : {};
+      if (window.PLMon) PLMon.voorkeur = typeof _pref.ritmonitor === 'boolean' ? _pref.ritmonitor : null;
       achtergrond(_pref, st).forEach(function (id) { try { PLRun.schakel(id); } catch (e) { console.warn('PLVoorkeur: ' + id + ' niet gestart', e); } });
     } catch (e) { console.warn('PLVoorkeur: achtergrondfuncties', e); }
     if (_pref.foutcodesNaVerbinden && window.PLFoutcodes && PLFoutcodes.scan) {
@@ -357,10 +348,6 @@
     var v = (window.PLGarage && PLGarage.actief) ? PLGarage.actief() : null;
     var nPids = 0;
     try { nPids = (typeof activePIDs !== 'undefined') ? activePIDs.size : 0; } catch (e) { nPids = 0; }
-    var favs = (_form.favorieten || []).map(function (id) {
-      var el = document.getElementById(id);
-      return (el && (el.querySelector('.choice-title') || {}).textContent) || id;
-    });
     b.innerHTML =
       (_bron === 'kopie' ? '<div class="fc-uitleg fc-let">Offline — je ziet de laatst bewaarde voorkeuren.</div>' : '') +
       '<div class="fc-knoppen"><button type="button" class="fc-k" onclick="PLVoorkeur._overnemen()">Huidige stand overnemen</button></div>' +
@@ -376,10 +363,7 @@
         keuzeRij('start', 'Waar je landt na het verbinden') +
         janeeRij('autoVerbinden', 'Automatisch opnieuw verbinden', 'Met de laatst gebruikte adapter, zodra de app opent.') +
         janeeRij('foutcodesNaVerbinden', 'Foutcodes uitlezen na verbinden', 'Leest stil uit; codes komen als open punt bij je voertuig.') +
-        janeeRij('waakronde', 'Waakronde standaard aan') + janeeRij('ritmonitor', 'Rit-monitor standaard aan') + janeeRij('bulk', 'Bulk-recorder standaard aan') +
-        '<div class="vk-rij"><div class="vk-t">Favorieten op het startscherm</div><div class="vk-u">' +
-          (_form.favorieten ? (favs.length ? esc(favs.join(', ')) : 'geen') : 'geen voorkeur') +
-          ' — kies ze met het ☆ op de kaarten en druk dan op "Huidige stand overnemen".</div></div>' +
+        janeeRij('waakronde', 'Waakronde standaard aan') + janeeRij('ritmonitor', 'Let op tijdens het rijden', 'Kijkt standaard stil mee en komt in beeld als er iets is. Aan: altijd in beeld.') + janeeRij('bulk', 'Alle sensoren opnemen bij elke rit') +
       '</div>' +
       '<div class="fc-blok"><div class="fc-bh">Adapter en snelverbinden</div>' +
         keuzeRij('adapterType', 'Mijn adapter') +
@@ -474,7 +458,7 @@
     try {
       var k = isKlant();
       if (k && !_wasKlant) laadEnPas();
-      if (!k && _wasKlant) { _pref = null; _bron = null; schrijf(OPSLAG, null); }
+      if (!k && _wasKlant) { _pref = null; _bron = null; schrijf(OPSLAG, null); if (window.PLMon) PLMon.voorkeur = null; }
       _wasKlant = k;
       var v = k && verbonden();
       if (v && !_wasVerbonden) naVerbinden();

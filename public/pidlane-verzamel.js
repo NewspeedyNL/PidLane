@@ -423,7 +423,7 @@
   function naRit() {
     if (!naRitVervolg) return false;
     const f = naRitVervolg; naRitVervolg = null;
-    setTimeout(() => { try { f(); } catch (e) { console.warn('PLVerzamel: de analyse na de rit startte niet', e); try { log('Analyse na de rijtest niet gestart: ' + ((e && e.message) || e), 'err'); } catch (e2) { console.warn(e2); } } }, 300);
+    setTimeout(() => { try { f(); } catch (e) { console.warn('PLVerzamel: de analyse na de rit startte niet', e); try { log('Analyse na de proefrit niet gestart: ' + ((e && e.message) || e), 'err'); } catch (e2) { console.warn(e2); } } }, 300);
     return true;
   }
 
@@ -569,7 +569,7 @@
           .sort((x, y) => String(x.naam).localeCompare(String(y.naam)))
           .map(r => rijHtml(r, quotaVan(m.k), false)).join('') + '</div>';
         const rit = rijtestMag && m.r.rijTekort && typeof openRitAnalyse === 'function';
-        knoppen((rit ? '<button type="button" class="fc-k hoofd" data-a="rit">Rijtest starten</button>' : '') +
+        knoppen((rit ? '<button type="button" class="fc-k hoofd" data-a="rit">Proefrit starten</button>' : '') +
                 '<button type="button" class="fc-k" data-a="nu">Nu bekijken met wat er is</button>' +
                 '<button type="button" class="fc-k vz-ter" data-a="annuleer">Annuleren</button>');
       };
@@ -609,7 +609,7 @@
                      : (ritBron ? '<button type="button" class="fc-k" data-a="opnieuw">Opnieuw meten</button>' : '');
         knoppen((o.ai === false ? '<button type="button" class="fc-k hoofd" data-a="door">Verder</button>'
                                 : '<button type="button" class="fc-k hoofd" data-a="ai">' + esc(o.aiTekst || 'Laat de AI dit onderzoeken') + '</button>') +
-                (rit ? '<button type="button" class="fc-k" data-a="rit">Rijtest starten</button>' : '') +
+                (rit ? '<button type="button" class="fc-k" data-a="rit">Proefrit starten</button>' : '') +
                 verder +
                 '<button type="button" class="fc-k vz-ter" data-a="annuleer">' + (o.ai === false ? 'Annuleren' : 'Sluiten zonder AI') + '</button>');
       };
@@ -676,7 +676,7 @@
           naRitVervolg = (typeof o.naRit === 'function') ? o.naRit : null;
           sluit({ door: false, ai: false, rit: true });
           try { openRitAnalyse(eis === MEET_EIS.kortrit ? '2min' : '10min'); }
-          catch (e2) { naRitVervolg = null; try { log('Rijtest niet gestart: ' + ((e2 && e2.message) || e2), 'err'); } catch (e3) { console.warn(e3); } }
+          catch (e2) { naRitVervolg = null; try { log('Proefrit niet gestart: ' + ((e2 && e2.message) || e2), 'err'); } catch (e3) { console.warn(e3); } }
         }
       };
 

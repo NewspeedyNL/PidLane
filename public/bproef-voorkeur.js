@@ -3,7 +3,7 @@
 // ──────────────────────────────────────────────────────────────────
 // test-voorkeur.js toetst de kern los. Dit toetst de KOPPELING met de rest
 // van de app: dat inloggen als klant de voorkeuren uit het account echt
-// toepast (tekstgrootte, weergave, favorieten), dat het scherm de stand van
+// toepast (tekstgrootte, weergave), dat het scherm de stand van
 // het toestel overneemt en bewaart, dat na verbinden de waakronde vanzelf
 // aangaat, en dat een herkende auto zijn vaste sensorselectie krijgt.
 //
@@ -23,7 +23,7 @@ function toets(naam, waar, uitleg) {
 
 const NEPSERVER = `(async function(){
   const vin = 'JMZKF6W59J0123456';
-  const S = window._nep = { log:[], opgeslagen:null, voorkeur:{ tekst:'l', weergave:'numbers', favorieten:['wc-live'], waakronde:true, oudeData:'nee' },
+  const S = window._nep = { log:[], opgeslagen:null, voorkeur:{ tekst:'l', weergave:'numbers', waakronde:true, oudeData:'nee' },
     voertuig:{ id:'v1', status:'actief', naam:'Blauwe Mazda', vin_pseudo: await _vlVinPseudoniem(vin), pid_selectie:['010C','0105'] } };
   const echt = window.plFetch;
   window.plFetch = async function(pad, o){
@@ -77,7 +77,6 @@ const NEPSERVER = `(async function(){
     toets('tekstgrootte groot uit het account (was klein op dit toestel)', await wacht(`document.body.classList.contains('uiL')`, 5000));
     // Het account draagt nog 'numbers' van vóór 01-10-2026; dat is Overzicht geworden.
     toets('de oude weergave Getallen uit het account wordt Overzicht', await wacht(`typeof pidViewMode !== 'undefined' && pidViewMode === 'overzicht'`));
-    toets('de favorieten komen uit het account', await app.ev(`JSON.stringify(favGet()) === '["wc-live"]'`));
     toets('eerdere rapporten: "nee" staat vast voor de analyse', await app.ev(`window._srUseContext === false`));
 
     console.log('\n── 3. het scherm: overnemen en bewaren ──');

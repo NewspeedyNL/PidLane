@@ -4,7 +4,7 @@
 // Laadt de echte pidlane-vispaneel.js. Wat hier rood hoort te worden:
 // een helling met het verkeerde teken (klim tekent als afdaling), de
 // duurbelasting die het venster negeert, een coachtip die blijft hangen,
-// een rit-monitor die "kijkt mee" zegt terwijl het motorlampje aan is, en
+// een rit-monitor die "niets bijzonders" zegt terwijl het motorlampje aan is, en
 // een controle die nooit draaide en toch als getoetst telt.
 //
 // Draaien vanuit public/:  node test-vispaneel.js
@@ -71,12 +71,12 @@ console.log('\n— rit-monitor —');
 const tests = [{ id: 'A', naam: 'toerental' }, { id: 'B', naam: 'laadspanning' }, { id: 'C', naam: 'koelwater' }];
 let r = P.ritModel({ tests, dekking: { A: { runs: 3, hits: 0 }, B: { runs: 2, hits: 1 }, C: { runs: 0, hits: 0 } }, meldingen: 0, draait: true, mil: false, teller: 0 });
 ok(r.getoetst === 2 && r.totaal === 3, 'een controle die nooit draaide telt niet als getoetst', r);
-ok(r.st === 'let' && r.gezien.join() === 'laadspanning' && r.kop === 'let op' && />!</.test(P.ritHtml(r)), 'een controle die iets zag: oranje, een uitroepteken, met de naam', r);
+ok(r.st === 'let' && r.gezien.join() === 'laadspanning' && r.kop === 'zag iets' && />!</.test(P.ritHtml(r)), 'een controle die iets zag: oranje, een uitroepteken, met de naam', r);
 ok((P.ritHtml(r).match(/class="vrm-seg"/g) || []).length === 3 && /data-s="hit"/.test(P.ritHtml(r)) && /data-s="wacht"/.test(P.ritHtml(r)), 'één segment per controle, met zijn staat');
 r = P.ritModel({ tests, dekking: {}, meldingen: 0, draait: true, mil: true });
-ok(r.st === 'ernstig' && r.ecu === 'motorlampje AAN', 'motorlampje aan is nooit "kijkt mee"', r);
+ok(r.st === 'ernstig' && r.ecu === 'motorlampje AAN', 'motorlampje aan is nooit "niets bijzonders"', r);
 r = P.ritModel({ tests, dekking: { A: { runs: 1, hits: 0 } }, meldingen: 0, draait: true, mil: false, teller: 0 });
-ok(r.st === 'ok' && r.kop === 'kijkt mee' && r.ecu === 'ECU: geen foutcodes', 'rustig: groen', r);
+ok(r.st === 'ok' && r.kop === 'niets bijzonders' && r.ecu === 'ECU: geen foutcodes', 'rustig: groen', r);
 r = P.ritModel({ tests, meldingen: 2, draait: true, mil: false, teller: 2 });
 ok(r.kop === '2 meldingen' && r.ecu === '2 foutcodes in de ECU' && /<text[^>]*>2</.test(P.ritHtml(r)), 'meldingen in het midden van de ring', r);
 r = P.ritModel({ tests, draait: false });
@@ -93,14 +93,14 @@ ok(pl.soort === 'caravan' && pl.tekst === 'Caravanrit · 2:05 · 2,3 km · max 9
 ok(P.ritPilModel({ caravan: { actief: false } }).tekst === 'Caravanrit · start zodra de adapter klaar is', 'gekozen maar nog niet gestart: dat staat er', P.ritPilModel({ caravan: { actief: false } }));
 ok(P.ritPilModel({ caravan: car, mon }).soort === 'caravan', 'mochten ze toch allebei lopen: de caravanrit wint, zoals bij het starten');
 pl = P.ritPilModel({ mon });
-ok(pl.soort === 'monitor' && pl.st === 'ok' && pl.tekst === 'Rit-monitor · kijkt mee', 'rit-monitor rustig', pl);
+ok(pl.soort === 'monitor' && pl.st === 'ok' && pl.tekst === 'Let op · niets bijzonders', 'rit-monitor rustig', pl);
 pl = P.ritPilModel({ mon: { aan: true, draait: true, meldingen: 0, mil: true } });
-ok(pl.st === 'ernstig' && /motorlampje AAN/.test(pl.tekst), 'motorlampje aan is nooit "kijkt mee"', pl);
+ok(pl.st === 'ernstig' && /motorlampje AAN/.test(pl.tekst), 'motorlampje aan is nooit "niets bijzonders"', pl);
 pl = P.ritPilModel({ mon: { aan: true, draait: true, meldingen: 1 } });
-ok(pl.st === 'let' && pl.tekst === 'Rit-monitor · 1 melding', 'één melding: oranje, enkelvoud', pl);
+ok(pl.st === 'let' && pl.tekst === 'Let op · 1 melding', 'één melding: oranje, enkelvoud', pl);
 ok(P.ritPilModel({ mon: { aan: true, draait: true, meldingen: 2, ernstig: true } }).st === 'ernstig', 'een ernstige melding: rood');
 pl = P.ritPilModel({ mon: { aan: true, draait: false, meldingen: 3 } });
-ok(pl.st === 'wacht' && pl.tekst === 'Rit-monitor · wacht op verbinding', 'zonder verbinding: wacht, ook met oude meldingen', pl);
+ok(pl.st === 'wacht' && pl.tekst === 'Let op · wacht op verbinding', 'zonder verbinding: wacht, ook met oude meldingen', pl);
 ok(P.ritPilHtml(null) === '' && !/<img/i.test(P.ritPilHtml({ ic: '🛡️', tekst: '<img onerror=1>' })), 'geen pil, geen html; tekst ontsnapt');
 
 console.log('\n' + (fouten ? fouten + ' van ' + n + ' FOUT' : 'Alle ' + n + ' goed'));

@@ -94,7 +94,7 @@ function ritRingHtml(m){
       m.seg.map(function(x){ return boog(x.van, x.tot, 'rit-seg rit-seg-'+x.staat); }).join('')+
       (m.frac>0 ? boog(0, m.frac, 'rit-voortgang') : '')+
       '<text class="rit-tijd" x="110" y="112" text-anchor="middle">'+m.tijd+'</text>'+
-      '<text class="rit-tot" x="110" y="136" text-anchor="middle">van '+m.totaal+'</text></svg>';
+      '<text class="rit-tot" x="110" y="136" text-anchor="middle">'+(m.kop?'':'van ')+m.totaal+'</text></svg>';
 }
 /* De fasen als rustige regels eronder: icoon, naam en de staat. */
 function ritFasenHtml(m){
@@ -103,6 +103,14 @@ function ritFasenHtml(m){
   const ic=function(n){ return typeof plIcoon==='function' ? plIcoon(n) : ''; };
   return m.seg.map(function(x){ const st=STAAT[x.staat];
     return '<div class="fc-rij rit-fase" data-staat="'+x.staat+'"><div class="fc-s '+st[0]+'">'+ic(x.ic)+'</div><span>'+esc(x.naam)+'</span><b class="'+st[0]+'">'+st[1]+'</b></div>'; }).join('');
+}
+/* De rit is klaar: dezelfde ring, nu met de uitslag per fase in het midden. */
+function ritUitslagModel(logs){
+  const st={}; logs.forEach(function(l,i){ st[i]=Object.values(l.stats||{}).some(function(x){ return !x.ok; }) ? 'let' : 'ok'; });
+  const m=ritRingModel(logs.map(function(l){ return { naam:l.fase, ic:'auto', duur:l.duur||1 }; }), 0, -1, st, false);
+  const goed=m.seg.filter(function(x){ return x.staat==='ok'; }).length;
+  m.tijd=goed+'/'+m.seg.length; m.totaal=m.seg.length===1 ? 'fase in orde' : 'fases in orde'; m.kop=true;
+  return m;
 }
 function ritRingBij(){
   const el=document.getElementById('ritRing'); if(!el) return;
@@ -554,7 +562,7 @@ async function stopRitAnalyse(){
   // die erom vroeg. Die neemt deze rit dan als meting (plRitBron).
   if(PLVerzamel.naRit()){
     try{ closeRitAnalyse?.(); }catch(e){ console.warn('closeRitAnalyse mislukt:', e); }
-    log('Rijtest klaar — terug naar de analyse die erom vroeg','info');
+    log('Proefrit klaar — terug naar de analyse die erom vroeg','info');
     return;
   }
   // Eerst de uitslag van de rit, dan pas de vraag of de AI een rapport maakt
@@ -758,6 +766,8 @@ Geef: SAMENVATTING, TECHNISCHE BEVINDINGEN, RIJGEDRAG, PRIORITEIT ACTIES (🔴/�
     // (Fix 19-07: stond hier dubbel — closeRitAnalyse roept zelf al goHome aan.)
     closeRitAnalyse();
     activateAIPane();
+    // goHome legt Home bovenop: het rapport stond er wel, maar je zag het niet.
+    document.getElementById('welcomeScreen')?.classList.add('hidden');
     const aiContent=document.getElementById('aiContent');
     aiContent.innerHTML='';
 
@@ -765,11 +775,13 @@ Geef: SAMENVATTING, TECHNISCHE BEVINDINGEN, RIJGEDRAG, PRIORITEIT ACTIES (🔴/�
     const aiDiv=document.createElement('div');
     renderAIText(totalAnalysis,aiDiv);
     aiContent.appendChild(aiDiv);
-    // Eronder: welke rit dit was, en per fase of er iets buiten bereik lag.
+    // Erboven: welke rit dit was, en per fase of er iets buiten bereik lag.
     const ritUit=document.createElement('div');
-    ritUit.innerHTML=PLCheck.regels([[plIcoon('auto'), `Rit Evaluatie — ${focusLabel}`, `${ritLogs.length} fases — ${mins}:${secs.toString().padStart(2,'0')} minuten`]]
-      .concat(ritLogs.map(l=>{ const mis=Object.values(l.stats||{}).some(x=>!x.ok); return [plIcoon(mis?'lampje':'vink'), l.fase, '', mis?'rood':'groen']; })));
-    aiContent.appendChild(ritUit);
+    ritUit.className='rit-uitslag';
+    ritUit.innerHTML=(ritLogs.length?'<div class="rit-uitslag-ring">'+ritRingHtml(ritUitslagModel(ritLogs))+'</div>':'')+PLCheck.regels([[plIcoon('auto'), `Rit Evaluatie — ${focusLabel}`, `${ritLogs.length} fases — ${mins}:${secs.toString().padStart(2,'0')} minuten`]]
+      .concat(ritLogs.map(l=>{ const mis=Object.values(l.stats||{}).some(x=>!x.ok); return [plIcoon(mis?'lampje':'vink'), l.fase, '', mis?'oranje':'groen']; })));
+    aiContent.prepend(ritUit);   // eerst de uitslag, dan het rapport
+    try{ if(window.PLWow) PLWow.rit(ritUit.querySelector('.rit-uitslag-ring')); }catch(e){ console.warn('Ritrapport: moment niet gespeeld', e); }
 
     // Download + PDF knoppen
     const btnRow=document.createElement('div');
@@ -777,7 +789,7 @@ Geef: SAMENVATTING, TECHNISCHE BEVINDINGEN, RIJGEDRAG, PRIORITEIT ACTIES (🔴/�
     const dlBtn=document.createElement('button');
     dlBtn.className='fc-k';
     dlBtn.innerHTML=plIcoon('bewaar')+'Tekst';
-    dlBtn.onclick=()=>download(`rit-analyse-${plDatumLokaal()}.txt`,lines.join('\n'));
+    dlBtn.onclick=()=>download(`proefrit-${plDatumLokaal()}.txt`,lines.join('\n'));
     const pdfBtn=document.createElement('button');
     pdfBtn.className='fc-k';
     pdfBtn.innerHTML=plIcoon('rapport')+'PDF';
@@ -802,6 +814,6 @@ Geef: SAMENVATTING, TECHNISCHE BEVINDINGEN, RIJGEDRAG, PRIORITEIT ACTIES (🔴/�
   }
 
   // Auto download rapport
-  download(`rit-analyse-${plDatumLokaal()}.txt`,lines.join('\n'));
+  download(`proefrit-${plDatumLokaal()}.txt`,lines.join('\n'));
   log('🚗 Rit rapport gedownload','ok');
 }

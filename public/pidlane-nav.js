@@ -25,7 +25,7 @@
 
    Er is geen functie verhuisd of verdwenen. De kaarten van de oude deuren
    (wc-…) staan nog in index.html, onder "Alle functies": hun id's dragen de
-   featureflags (FEATURE_TOGGLES in pidlane-fuel.js), de favorieten en de
+   featureflags (FEATURE_TOGGLES in pidlane-fuel.js), en de
    tests. Het ☰-menu is het venster achter Meer geworden; zijn items houden
    hun id's, want pasMenuAan(), PLAfsluiten en de testrun zoeken ze op.
 
@@ -73,6 +73,18 @@
     if (opgeslagen === '0') return false;
     return !!standaard;
   }
+
+  /* HET NIVEAU (26-12-2026): hoeveel de app laat zien. Eén bron voor alle
+     schermen: garagemodus aan → garage; anders de basis die je bij Startscherm
+     aanpassen koos. Basis "garage" zonder garagemodus is geen garage (de
+     schakelaar wint), maar ook geen beginner: kenner. Onbekend → bestuurder. */
+  var NIVEAUS = ['bestuurder', 'kenner', 'garage'];
+  function niveauUit(garageStaatAan, basis) {
+    if (garageStaatAan) return 'garage';
+    return basis === 'kenner' || basis === 'garage' ? 'kenner' : 'bestuurder';
+  }
+  // Ziet dit niveau iets dat vanaf `min` hoort te staan? Onbekende ondergrens = voor iedereen.
+  function vanafNiveau(nu, min) { return NIVEAUS.indexOf(nu) >= NIVEAUS.indexOf(min); }
 
   /* Welke tab licht op. Wat bovenop ligt wint: het Meer-venster, dan het
      rapportenoverzicht, dan het startscherm. Is geen van drieën in beeld,
@@ -124,6 +136,12 @@
   }
 
   function garage() { return garageAan(lees(OPSLAG.garage), garageStandaard(ingelogd(), isKlant())); }
+  function niveau() {
+    var basis = null;
+    try { basis = window.PLThuis && PLThuis.basis ? PLThuis.basis() : null; }
+    catch (e) { console.warn('PLNav: basis van het startscherm onleesbaar — bestuurder', e); }
+    return niveauUit(garage(), basis);
+  }
   /* Check na verbinden staat standaard UIT (02-10-2026). Aan betekent sinds
      27-10-2026: één keer per auto per dag (PLOpstart.checkVandaag). Tot dan
      ging hij na één keer vanzelf weer uit; voor "instappen, starten, de rest
@@ -151,11 +169,21 @@
     };
   }
 
+  // Alleen "geen EV" als de brandstof bekend is: een onbekende auto houdt de kaart.
+  function geenEV(vi) {
+    var b = String(vi && vi.brandstof || '').toLowerCase();
+    return !!b && !/hybr|elektr|phev/.test(b);
+  }
   function ververs() {
     var st = staat();
     var aan = balkZichtbaar(st);
     document.body.classList.toggle('pl-nav-aan', aan);
-    document.body.classList.toggle('pl-garage', garage());
+    var niv = niveau();
+    document.body.classList.toggle('pl-garage', niv === 'garage');
+    document.body.classList.toggle('pl-kenner', vanafNiveau(niv, 'kenner'));
+    // Kaarten die nu niet over deze auto of dit seizoen gaan (26-12-2026).
+    document.body.classList.toggle('pl-geen-winter', !!(window.PLWinter && PLWinter._kern && PLWinter._kern.seizoen(Date.now()).soort === 'zomer'));
+    document.body.classList.toggle('pl-geen-ev', geenEV(typeof vehicleInfo !== 'undefined' ? vehicleInfo : null));
     var nav = el('plNav'); if (!nav) return;
     var tab = welkeTab(st);
     // Sensoren kiezen staat in de topbalk en hoort alleen bij Live (15-10-2026).
@@ -331,12 +359,14 @@
     naVerbinding: naVerbinding,
     garage: garage,
     zetGarage: zetGarage,
+    niveau: niveau,
+    vanaf: function (min) { return vanafNiveau(niveau(), min); },
     wisselGarage: function () { zetGarage(!garage()); },
     autoCheck: autoCheck,
     wisselAutoCheck: function () { zetAutoCheck(!autoCheck()); },
     ververs: ververs,
     kopToon: kopToon,
     // pure kern — voor test-nav.js
-    _kern: { garageStandaard: garageStandaard, garageAan: garageAan, welkeTab: welkeTab, balkZichtbaar: balkZichtbaar, ONDER_DE_BALK: ONDER_DE_BALK, maakKop: maakKop, KOP_MS: KOP_MS }
+    _kern: { garageStandaard: garageStandaard, garageAan: garageAan, niveauUit: niveauUit, vanafNiveau: vanafNiveau, geenEV: geenEV, welkeTab: welkeTab, balkZichtbaar: balkZichtbaar, ONDER_DE_BALK: ONDER_DE_BALK, maakKop: maakKop, KOP_MS: KOP_MS }
   };
 })();

@@ -59,13 +59,15 @@
 
   function _monitor() {
     if (typeof PLMon === 'undefined' || !PLMon) return null;
-    const gewenst = !!PLMon.userAan;
+    const vanzelf = !!PLMon.vanzelf, stil = typeof PLMon.stil === 'function' && PLMon.stil();
+    const gewenst = !!PLMon.userAan || vanzelf;
     const draait = !!PLMon.active;
     return {
       aan: gewenst,
       draait: draait,
+      stil: stil,          // loopt mee zonder iets in beeld (26-12-2026)
       detail: gewenst
-        ? (draait ? 'kijkt mee' : 'aan, maar wacht op een verbinding')
+        ? (stil ? 'let vanzelf op, nog niets gezien' : draait ? 'kijkt mee' : 'aan, maar wacht op een verbinding')
         : 'uit'
     };
   }
@@ -112,11 +114,11 @@
   // De volgorde hier is de volgorde in het paneel: eerst wat je tijdens
   // een gewone rit aanzet, dan de twee die een meting starten.
   const ITEMS = [
-    { id: 'monitor', icoon: 'radar', naam: 'Rit-monitor',   uitleg: 'let tijdens het rijden op afwijkingen',      lees: _monitor,  schakel: _schakelMonitor },
-    { id: 'bulk',    icoon: 'opname',  naam: 'Bulk-recorder', uitleg: 'neemt elke seconde alle sensoren op',        lees: _bulk,     schakel: _schakelBulk },
-    { id: 'waak',    icoon: 'kijker', naam: 'Waakronde',      uitleg: 'loopt stille sensoren langs op storingen',   lees: _waak,     schakel: _schakelWaak },
+    { id: 'monitor', icoon: 'radar', naam: 'Let op tijdens het rijden', uitleg: 'waarschuwt als er iets afwijkt',    lees: _monitor,  schakel: _schakelMonitor },
+    { id: 'bulk',    icoon: 'opname',  naam: 'Alles opnemen', uitleg: 'neemt elke seconde alle sensoren op',        vanaf: 'kenner', lees: _bulk,     schakel: _schakelBulk },
+    { id: 'waak',    icoon: 'kijker', naam: 'Waakronde',      uitleg: 'loopt stille sensoren langs op storingen',   vanaf: 'garage', lees: _waak,     schakel: _schakelWaak },
     { id: 'caravan', icoon: 'caravan', naam: 'Caravan-modus',  uitleg: 'meet trekgewicht en vermogen — hele rit',    lees: _caravan,  schakel: _schakelCaravan },
-    { id: 'rit',     icoon: 'route', naam: 'Rit-analyse',    uitleg: 'fasenmeting van ongeveer tien minuten',      lees: _rit,      schakel: _schakelRit }
+    { id: 'rit',     icoon: 'route', naam: 'Proefrit',       uitleg: 'fasenmeting van ongeveer tien minuten',      lees: _rit,      schakel: _schakelRit }
   ];
 
   // ── schakelen ─────────────────────────────────────────────────────
@@ -125,17 +127,17 @@
   // hoort die zijn eigen melding te geven.
 
   function _schakelMonitor() {
-    if (typeof toggleRitMonitor !== 'function') return 'Rit-monitor is niet beschikbaar';
+    if (typeof toggleRitMonitor !== 'function') return 'Let op is niet beschikbaar';
     toggleRitMonitor();
     return null;
   }
 
   function _schakelBulk() {
     const s = _bulk();
-    if (!s) return 'Bulk-recorder is niet beschikbaar';
+    if (!s) return 'Opnemen is niet beschikbaar';
     try {
       if (s.aan) PLBulk.stop(); else PLBulk.start();
-    } catch (e) { return 'Bulk-recorder: ' + (e.message || e); }
+    } catch (e) { return 'Opnemen: ' + (e.message || e); }
     return null;
   }
 
@@ -160,13 +162,13 @@
 
   function _schakelRit() {
     const s = _rit();
-    if (!s) return 'Rit-analyse is niet beschikbaar';
+    if (!s) return 'Proefrit is niet beschikbaar';
     if (s.aan) {
       if (typeof stopRitAnalyse !== 'function') return 'stopRitAnalyse ontbreekt';
-      try { stopRitAnalyse(); } catch (e) { return 'Rit-analyse: ' + (e.message || e); }
+      try { stopRitAnalyse(); } catch (e) { return 'Proefrit: ' + (e.message || e); }
     } else {
       if (typeof startRitAnalyse !== 'function') return 'startRitAnalyse ontbreekt';
-      try { startRitAnalyse(); } catch (e) { return 'Rit-analyse: ' + (e.message || e); }
+      try { startRitAnalyse(); } catch (e) { return 'Proefrit: ' + (e.message || e); }
     }
     return null;
   }
@@ -208,6 +210,16 @@
     // achtergrondtaak onzichtbaar zolang de vier losse chips zijn ingeklapt.
     const sysTel = document.getElementById('sysTel');
     if (sysTel) sysTel.textContent = n ? String(n) : '';
+  }
+
+  /* Hoort deze regel op dit niveau? (26-12-2026) Wat loopt staat er altijd:
+     anders draait er iets dat je niet meer uit kunt zetten. */
+  function _zichtbaar(it) {
+    if (!it.vanaf) return true;
+    let s = null;
+    try { s = it.lees(); } catch(e){ console.warn('it.lees mislukt:', e); }
+    if (s && s.aan) return true;
+    return !(typeof PLNav !== 'undefined' && PLNav && typeof PLNav.vanaf === 'function') || PLNav.vanaf(it.vanaf);
   }
 
   // ── het paneel ────────────────────────────────────────────────────
@@ -255,7 +267,7 @@
   function teken() {
     const box = document.getElementById('runLijst');
     if (!box) return;
-    box.innerHTML = ITEMS.map(_regel).join('');
+    box.innerHTML = ITEMS.filter(_zichtbaar).map(_regel).join('');
     const n = box.querySelectorAll('.chip.on').length;
     PLCheck.zetRing('runRing', { getal: String(n), eenheid: 'actief', soort: n ? 'groen' : '' });
     const weer = document.getElementById('runWeergave');
@@ -292,13 +304,14 @@
     verversDot();
   }
 
-  /* Bulk-recorder en waakronde zetten de garagemodus aan (27-10-2026). Hun
-     uitkomst (opnames, bevindingen) staat bij het vakgereedschap; zonder
+  /* De waakronde zet de garagemodus aan (27-10-2026). Zijn
+     uitkomst (de bevindingen) staat bij het vakgereedschap; zonder
      garagemodus draait er iets waarvan je het resultaat niet terugvindt.
      Alleen bij aanzetten, en nooit terug uit: dat blijft een keuze in Meer.
      `voor` is de staat vóór de tik; het aanzetten zelf kan asynchroon zijn,
      dus "stond uit en de schakelaar gaf geen fout" is het teken. */
-  const MET_GARAGE = ['bulk', 'waak'];
+  // Sinds 26-12-2026 alleen de waakronde: de bulk-recorder hoort vanaf Kenner bij Opnemen en heeft zijn eigen venster.
+  const MET_GARAGE = ['waak'];
   function garageNodig(id, voor, garageAan) {
     if (MET_GARAGE.indexOf(id) < 0 || garageAan) return false;
     return !!voor && !voor.aan;
@@ -372,7 +385,7 @@
       return uit;
     },
     versie: RUN_VERSIE,
-    _kern: { garageNodig: garageNodig }
+    _kern: { garageNodig: garageNodig, zichtbaar: function (id) { return _zichtbaar(ITEMS.filter(function (x) { return x.id === id; })[0]); } }
   };
 
   try { if (typeof btDiag === 'function') btDiag('pidlane-run.js geladen — ' + RUN_VERSIE, 'info'); } catch(e){ /* stil: melding mag nooit de stroom breken */ }

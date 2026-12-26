@@ -112,6 +112,7 @@ function setConnectingUI(busy){
 }
 function setConn(on){
   if(!on) window._plVerbindingKlaar=0;   // zie setConnectingUI()
+  try{ if(window.PLWow) PLWow.verbinding(on); }catch(e){ console.warn('PLWow: verbinding', e); }
   // Meettimers volgen de verbinding (PLRust, #691); uit beeld anders pas bij
   // de wekker van PLRust. Na het zetten van connected, dus via een microtaak.
   try{ if(window.PLRust) Promise.resolve().then(function(){ PLRust.verbinding(); }); }

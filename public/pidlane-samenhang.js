@@ -242,7 +242,7 @@
        conclusie   PLOnderzoek.conclusie(st)
      of {geen: 'reden'} als er niets te lezen valt. Puur. */
   function lees(hist, O, ctx) {
-    if (!O || !O.STAPPEN || !O.nieuw) return { geen: 'het volledig onderzoek is niet geladen' };
+    if (!O || !O.STAPPEN || !O.nieuw) return { geen: 'het onderzoek is niet geladen' };
     const tl = tijdlijn(hist);
     if (!tl) return { geen: 'zonder toerental is niet vast te stellen of de motor draaide' };
     const c = ctx || {};
@@ -310,7 +310,7 @@
     if (!r || r.geen) return r && r.geen ? '\n\nSAMENHANG: niet bepaald — ' + r.geen + '.' : '';
     const c = r.conclusie || { top: [], uitgesloten: [] };
     const bew = x => (x.bewijs || []).map(b => (b.d > 0 ? '▲ ' : '▼ ') + b.t).join('; ');
-    let s = '\n\nSAMENHANG (de regels van het volledig onderzoek, alleen toegepast op de stukken van het meetvenster waar hun voorwaarden golden' +
+    let s = '\n\nSAMENHANG (de regels van het onderzoek, alleen toegepast op de stukken van het meetvenster waar hun voorwaarden golden' +
       (r.gesloten ? '; trims en lambda alleen in gesloten lus volgens PID 0103' : '') + '):';
     s += '\nToestanden in de meting: ' + (r.regel || toestandRegel(r) || 'onbekend') + '.';
     if (!r.gelezen.length) s += '\nNiets in samenhang beoordeeld: geen stuk van de meting voldeed aan de voorwaarden van een stap. Trek dus ook geen conclusie dat alles in orde is.';

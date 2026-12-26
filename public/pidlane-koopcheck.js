@@ -664,7 +664,7 @@ function setKoopMode(mode){
 // Losse Proefrit-mode (vanaf welkomstscherm): vraag 2 of 10 min, dan rijden
 function openProefritKeuze(){
   const C=PLCheck;
-  C.venster('proefritKeuzeModal', C.keuzes({ ic:'route', titel:'Proefrit Analyse', sluit:"closeExtraDash('proefritKeuzeModal')", tekst:'Hoe lang wil je rijden? Beide meten puur de techniek onder belasting — geen rijgedrag.' }, [
+  C.venster('proefritKeuzeModal', C.keuzes({ ic:'route', titel:'Proefrit', sluit:"closeExtraDash('proefritKeuzeModal')", tekst:'Hoe lang wil je rijden? Beide meten puur de techniek onder belasting — geen rijgedrag.' }, [
     [C.ic('klok'), '2 minuten', 'Snelle technische indruk', "proefritKeuzeStart('2min')"],
     [C.ic('auto'), '10 minuten', 'Volledig beeld onder echte belasting', "proefritKeuzeStart('10min')"],
   ]));
@@ -675,13 +675,13 @@ function proefritKeuzeStart(d){
   openRitAnalyse(d);
 }
 function openKoopKeuze(){
-  const C=PLCheck;
+  const C=PLCheck, garage=!(window.PLNav && PLNav.vanaf) || PLNav.vanaf('garage');
   C.venster('koopKeuzeModal', C.keuzes({ ic:'label', titel:'Koop / Verkoop-check', sluit:"document.getElementById('koopKeuzeModal').style.display='none'", tekst:'Kies je rol — dezelfde check, juiste invalshoek (waarde, staat en historie).' }, [
     [C.ic('auto'), 'Auto kopen', 'Historie + staat + koopadvies', "koopKeuzeStart('koop')"],
     [C.ic('label'), 'Verkopen / inruil', 'Wat is hij waard — deelbaar rapport', "koopKeuzeStart('verkoop')"],
-    [C.ic('munt'), 'Inkoop (handelaar)', 'Opknapkosten + veilige inkoopprijs', "koopKeuzeStart('inkoop')"],
+    ...(garage ? [[C.ic('munt'), 'Inkoop (handelaar)', 'Opknapkosten + veilige inkoopprijs', "koopKeuzeStart('inkoop')"],
     [C.ic('sleuteltje'), 'Lease-teruggave', 'Voorkom naheffingen bij inlevering', "koopKeuzeStart('lease')"],
-    [C.ic('rapport'), 'Occasion-rapport', 'Professioneel inspectierapport, deelbaar', "koopKeuzeStart('occasion')"],
+    [C.ic('rapport'), 'Occasion-rapport', 'Professioneel inspectierapport, deelbaar', "koopKeuzeStart('occasion')"]] : []),
   ]));
 }
 function koopKeuzeStart(mode){ const m=document.getElementById('koopKeuzeModal'); if(m) m.style.display='none'; startChoice(mode); }
@@ -771,7 +771,9 @@ function openPidRecorder(){
   if(!ov){ ov=document.createElement('div'); ov.id='pidRecOv'; document.body.appendChild(ov); }
   PLCheck.ov(ov).classList.add('plc-boven');
   var C=PLCheck;
-  ov.innerHTML=C.pagina(C.kop({ ic:'opname', titel:'PID-recorder', sluit:'closePidRecorder()', tekst:'Kies de sensoren die je wilt opnemen, druk op opnemen, rijd en reproduceer je probleem. Daarna stop je de opname.' })+
+  ov.innerHTML=C.pagina(C.kop({ ic:'opname', titel:'Opnemen', sluit:'closePidRecorder()', tekst:'Neem op terwijl je rijdt en het probleem zich voordoet. Kies zelf de sensoren, of neem alles op.' })+
+    // Eén ingang voor beide recorders (26-12-2026): je kiest wat, niet welk gereedschap.
+    (typeof openBulkRecorder==='function' ? '<div class="plc-keus" id="pidRecSoort"><button type="button" class="plc-keus-knop aan" aria-pressed="true">Gekozen sensoren</button><button type="button" class="plc-keus-knop" aria-pressed="false" onclick="pidRecAlles()">Alle sensoren</button></div>' : '')+
     '<button type="button" class="fc-k hoofd" id="pidRecBtn" onclick="pidRecToggleRec()">Start opname</button>'+
     '<p id="pidRecStat" class="kl-noot" role="status"></p>'+
     '<div id="pidRecResult" style="display:none"></div>'+
@@ -783,6 +785,10 @@ function openPidRecorder(){
   ov.style.display='flex';
 }
 function closePidRecorder(){ if(_recActive){ if(!confirm('Opname loopt nog — stoppen en sluiten?')) return; pidRecStopRec(); } var o=document.getElementById('pidRecOv'); if(o) o.style.display='none'; }
+function pidRecAlles(){
+  if(_recActive){ showToast?.('Stop eerst deze opname'); return; }
+  closePidRecorder(); openBulkRecorder();
+}
 function _recPool(){
   var pool=(typeof supportedPIDs!=='undefined'&&supportedPIDs&&supportedPIDs.size)?[...supportedPIDs]:Object.keys(ALL_PID_DEFS||{});
   return pool.filter(function(p){ try{ return isReportableSensor(p); }catch(e){ return true; } });

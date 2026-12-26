@@ -951,7 +951,7 @@
     kennisInSpel(st, ks);
     vooraf(st, ctx.wanneer);
     codesVooraf(st, ctx.codesHand);
-    var kop = (ks.length === 1 && ks[0] === 'controle') ? 'Geen klacht, brede controle'
+    var kop = (ks.length === 1 && ks[0] === 'controle') ? 'Geen klacht, alle bekende zwakke punten'
       : 'Klacht: ' + ks.map(function (k) { return KLACHTEN[k] ? KLACHTEN[k].naam : k; }).join(', ');
     st.log.push({ soort: 'start', t: kop + '. ' + Object.keys(st.v).length + ' verdenkingen om te onderzoeken.' });
     return st;
@@ -1202,7 +1202,7 @@
   }
 
   function alsTekst(st) {
-    var c = st.uitkomst || conclusie(st), r = ['PidLane — Volledig onderzoek', 'Datum: ' + new Date().toLocaleString('nl')];
+    var c = st.uitkomst || conclusie(st), r = ['PidLane — Zoek de oorzaak', 'Datum: ' + new Date().toLocaleString('nl')];
     if (st.ctx.merk) r.push('Voertuig: ' + st.ctx.merk.charAt(0).toUpperCase() + st.ctx.merk.slice(1));
     if (st.ctx.klachtTekst) r.push('Klacht: ' + st.ctx.klachtTekst);
     if ((st.ctx.codesHand || []).length) r.push('Opgegeven foutcodes (niet uitgelezen): ' + st.ctx.codesHand.join(', '));
@@ -1541,7 +1541,7 @@
 
   function tekenIntake() {
     var i = _ui.intake;
-    var h = kop({ ic: 'kompas', titel: 'Volledig onderzoek', tekst: 'Eerst lees ik uit wat de auto zelf al weet: foutcodes, het freeze frame, het bijstuurgeheugen per bank en je laatste rit. Daarna meet ik alleen nog wat onderscheid maakt tussen de oorzaken die overblijven.' });
+    var h = kop({ ic: 'kompas', titel: 'Zoek de oorzaak', tekst: 'Eerst lees ik uit wat de auto zelf al weet: foutcodes, het freeze frame, het bijstuurgeheugen per bank en je laatste rit. Daarna meet ik alleen nog wat onderscheid maakt tussen de oorzaken die overblijven.' });
     h += '<div class="fc-blok"><div class="fc-bh">Wat merk je? (meer mag)</div><div class="chips">';
     Object.keys(KLACHTEN).forEach(function (k) {
       h += '<button class="chip oz-chip' + (i.klachten.indexOf(k) >= 0 ? ' aan' : '') + '" data-a="klacht" data-k="' + k + '">' + esc(KLACHTEN[k].naam) + '</button>';
@@ -1650,6 +1650,9 @@
     return h + '<div class="oz-meld">Onder elke oorzaak het zwaarste bewijs; tik voor alles. ▲ wijst ernaartoe, ▼ ervan af.</div></div>';
   }
 
+  function vangNodig(st) {
+    return !!st.soms && typeof openDeepDiag === 'function' && (typeof featOn !== 'function' || featOn('feat_deepdiag'));
+  }
   function tekenConclusie(st) {
     var c = st.uitkomst || conclusie(st);
     var h = '<div class="fc-blok oz-concl' + (c.oordeel === 'niets' ? ' niets' : '') + '"><div class="fc-bh">Conclusie</div>';
@@ -1675,8 +1678,12 @@
     h += '<div class="oz-meld">Dit is een onderbouwde aanwijzing uit metingen, geen vervangen onderdeel. Laat een monteur het bevestigen voor je onderdelen koopt.</div>';
     if (_ui.ai) h += '<div class="oz-ai">' + esc(_ui.ai) + '</div>';
     h += '<div class="fc-knoppen oz-knoppen"><button class="fc-k hoofd" data-a="bewaar">Bewaren</button>' +
-      '<button class="fc-k" data-a="ai"' + (_ui.aiBezig ? ' disabled' : '') + '>' + (_ui.aiBezig ? 'AI denkt na…' : 'Tweede mening (AI)') + '</button>' +
-      '<button class="fc-k" data-a="opnieuw">Opnieuw</button></div></div>';
+      '<button class="fc-k" data-a="ai"' + (_ui.aiBezig ? ' disabled' : '') + '>' + (_ui.aiBezig ? 'AI denkt na…' : 'Vraag de AI om uitleg') + '</button>' +
+      (c.top.length && typeof openOnderdeelCheck === 'function' ? '<button class="fc-k" data-a="onderdeel">Welk onderdeel?</button>' : '') +
+      '<button class="fc-k" data-a="opnieuw">Opnieuw</button></div>' +
+      // Komt het probleem en gaat het, dan zegt één meting te weinig: laat de app
+      // opnemen tot het gebeurt. Was een losse functie (Diepe storingsanalyse).
+      (vangNodig(st) ? '<div class="oz-meld oz-vang"><b>Komt en gaat het probleem?</b> Dan was het er nu misschien niet. Laat de app opnemen tot het gebeurt.</div><div class="fc-knoppen"><button class="fc-k accent" data-a="vang">Vang het met een opname</button></div>' : '') + '</div>';
     return h;
   }
 
@@ -1720,6 +1727,8 @@
     if (a === 'stop') { if (_st) { _st.gestopt = true; if (_ui.wacht) _ui.wacht.los('__overslaan'); } return; }
     if (a === 'bewaar') return bewaar();
     if (a === 'ai') return tweedeMening();
+    if (a === 'onderdeel') { sluit(); return openOnderdeelCheck(); }
+    if (a === 'vang') { var kt = _st && _st.ctx.klachtTekst || ''; sluit(); openDeepDiag(); var dv = document.getElementById('dd_probleem'); if (dv && kt) dv.value = kt; return; }
     if (a === 'opnieuw') { _ui.fase = 'intake'; _st = null; return teken(); }
   }
 
@@ -1742,6 +1751,7 @@
     _st = nieuw({ klachten: i.klachten.slice(), klachtTekst: i.klachtTekst, lampje: i.lampje, meting: i.meting,
       merk: v.merk, brandstof: v.brandstof, liters: liters(v), vervangen: i.vervangen.slice(), wanneer: i.wanneer.slice(), codesHand: (i.codes || []).slice(), scan: i.scan, beschikbaar: beschikbaar,
       garage: isGarage() });
+    _st.soms = !!i.soms;
     var start = Object.keys(_st.v);
     _ui.fase = 'loopt'; teken();
     var st = _st;
@@ -1750,7 +1760,7 @@
       if (_st === s) teken();
     });
     if (_st !== st) return;
-    try { if (typeof registerSessionReport === 'function') registerSessionReport({ type: 'onderzoek', title: 'Volledig onderzoek', text: alsTekst(st) }); }
+    try { if (typeof registerSessionReport === 'function') registerSessionReport({ type: 'onderzoek', title: 'Zoek de oorzaak', text: alsTekst(st) }); }
     catch (e) { console.warn('PLOnderzoek: archiveren faalde', e); }
     teken();
   }
@@ -1808,7 +1818,8 @@
       .filter(function (x) { return VERVANGEN.indexOf(x) >= 0; });
     _ui = { fase: 'intake', live: {}, voortgang: 0, wacht: null, ai: null, aiBezig: false,
       intake: { klachten: ks, klachtTekst: opt.klacht || '', lampje: opt.lampje, meting: opt.meting, vervangen: uitLog,
-        wanneer: (opt.wanneer || []).filter(function (w) { return !!WANNEER[w]; }), codes: (opt.codes || []).slice(), scan: opt.scan || null } };
+        wanneer: (opt.wanneer || []).filter(function (w) { return !!WANNEER[w]; }), codes: (opt.codes || []).slice(), scan: opt.scan || null,
+        soms: opt.lampje === 'soms' || (opt.wanneer || []).indexOf('soms') >= 0 } };
     _st = null;
     zorgOv().style.display = 'flex';
     teken();

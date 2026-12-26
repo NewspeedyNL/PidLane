@@ -240,19 +240,6 @@ body:has(#loginOv:not(.hidden)) #lgWaveBg { display:none; }
 .wm-door-panel .choice-time, body.pl-zonder-auto .wm-door-panel .choice-card .choice-head::after { grid-row:5; display:flex; align-items:center; gap:var(--g-a1); margin:var(--g-a2) 0 0; padding:3px 9px; border:0; border-radius:var(--g-hvol); background:var(--g-glas2); color:var(--g-ink2); font:600 var(--g-t1)/1.3 var(--g-letter); }
 .wm-door-panel .choice-time { grid-column:2; }
 body.pl-zonder-auto .wm-door-panel .choice-card .choice-head::after { content:'adapter'; grid-column:3/6; justify-self:start; }
-.wm-door-panel .fav-star { position:static; grid-area:1/5/3/6; width:44px; height:44px; margin:-12px 0 -12px -4px; padding:0; border:0; background:none; color:var(--g-ink2); font-size:21px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-.wm-door-panel .fav-star.on { color:var(--g-schijfink); }
-/* Favorieten: het venster achter "Favorieten" in Snel naar. */
-.fav-ov { position:fixed; inset:0; z-index:9700; display:none; align-items:center; justify-content:center; padding:18px; background:var(--g-sluier); }
-.fav-ov.open { display:flex; }
-.fav-sheet { display:flex; flex-direction:column; gap:var(--g-a2); width:100%; max-width:400px; max-height:min(76vh,560px); padding:14px; border:1px solid var(--g-rand); border-radius:28px; background:linear-gradient(var(--g-menu),var(--g-onder) 60%); box-shadow:var(--g-schaduw); color:var(--g-ink); font-family:var(--g-letter); }
-.fav-sheet-h { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:var(--g-t4); font-weight:700; }
-.fav-sheet-h span { display:flex; align-items:center; gap:var(--g-a2); }
-.fav-sheet-h span > i { color:var(--g-schijfink); }
-.fav-sheet-x { display:grid; place-items:center; flex:none; width:var(--g-raak); height:var(--g-raak); padding:0; border:0; border-radius:50%; background:var(--g-glas2); color:var(--g-ink); font-size:14px; cursor:pointer; }
-.fav-list { overflow-y:auto; padding:var(--g-a1) 14px; border-radius:var(--g-h3); background:var(--g-glas); }
-.favchip { display:flex; align-items:center; gap:var(--g-a3); width:100%; min-height:62px; padding:var(--g-a2) 0; border:0; background:none; color:var(--g-ink); font:600 var(--g-t3)/1.25 var(--g-letter); text-align:left; cursor:pointer; }
-.favchip + .favchip { border-top:1px solid var(--g-rand); }
 .fc-ic { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:50%; background:var(--g-schijfv); color:var(--g-schijfink); }
 .fc-t { min-width:0; overflow-wrap:anywhere; }
 
@@ -1059,7 +1046,7 @@ html.dark .th-er input { color-scheme:dark; }
 /* ══ EEN ONDERWERP IS EEN VLAK ══ — een scherm wijst zijn onderwerpen aan met een vlak dat je ziet, dus met een rand.
    Een lijn scheidt alleen de regels binnen één onderwerp. Nieuw soort vlak? Zet hem in deze lijst. */
 .g-vol :is(.fc-blok,.fc-door,.fc-melding,.fc-kort,.fc-rijen,.fc-acties,.fc-code,.ai-sec,.sc-card), .g-vol .fc-los > summary, #plGarOv :is(.gr-blok,.gr-melding,.plz-blok), .plz-vel .plz-blok, .plw-form .plw-blok, .pa-tegel,
-.kb-groep, .fav-list, .rdy-card, .vz-sh, .plh-toc-g, .plh-ond, .plh-faq, .pll-grid, .sk-vak, .sk-groep, .wm-door-panel .welcome-choices { box-shadow:inset 0 0 0 1px var(--g-kader); }
+.kb-groep, .rdy-card, .vz-sh, .plh-toc-g, .plh-ond, .plh-faq, .pll-grid, .sk-vak, .sk-groep, .wm-door-panel .welcome-choices { box-shadow:inset 0 0 0 1px var(--g-kader); }
 /* Heeft een onderdeel binnen een vlak geen eigen kleur, dan ook geen rand. */
 .plc-ov .fc-blok :is(.fc-melding,.fc-rijen), .kl-vol .od-kaart .od-kost, #plGarOv .gr-ai .ai-sec { box-shadow:none; }
 .plz-vel .plz-blok + .plz-regel { margin-top:var(--g-a3); } .plz-vel .plz-blok + .plz-regel, #plGarOv :is(.gr-sec,.gr-gk) + * { border-top:0; }

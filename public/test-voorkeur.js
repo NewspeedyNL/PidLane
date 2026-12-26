@@ -68,7 +68,7 @@ function laad(extra) {
   console.log('\n3. Toepassen bij het inloggen');
   const gedaan = [];
   const doe = {};
-  ['tekst', 'letter', 'weergave', 'favorieten', 'autoVerbinden', 'adapterType', 'adapter', 'oudeData'].forEach((k) => { doe[k] = (w) => gedaan.push([k, w]); });
+  ['tekst', 'letter', 'weergave', 'autoVerbinden', 'adapterType', 'adapter', 'oudeData'].forEach((k) => { doe[k] = (w) => gedaan.push([k, w]); });
   let t = K.toepassen({ thema: 'licht', tekst: 'l', weergave: 'slim', adapterAdres: '00:04:3E:AA:BB:CC', adapterNaam: 'OBDLink MX+' }, doe, {});
   eis(t.join(',') === 'tekst,weergave,adapterAdres', 'wat er staat wordt toegepast, in volgorde; een thema bestaat niet (alleen donker sinds 11-09)', t.join(','));
   eis(gedaan.some((g) => g[0] === 'adapter' && g[1].adres === '00:04:3E:AA:BB:CC' && g[1].naam === 'OBDLink MX+'), 'adapter met adres en naam');

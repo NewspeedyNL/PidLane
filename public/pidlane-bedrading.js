@@ -300,7 +300,7 @@ var KRITIEK = [
   // Schermen die de zelftest in fase 2 opent en weer sluit. Geen aanhalings-
   // tekens in dit commentaar: de test leest deze lijst met een regex.
   'openClimateCheck','closeClimateCheck',
-  'openDeepDiag','closeDeepDiag','openPidRecorder','closePidRecorder',
+  'openDeepDiag','closeDeepDiag','openPidRecorder','openOnderdeelCheck','startChoice','closePidRecorder','pidRecAlles',
   'openReportsOverview','closeReportsOverview','openSituatie','closeSituatie',
   'closeExtraDash',
   'openAIReportSheet','closeAIReportSheet',
@@ -465,7 +465,7 @@ var KRITIEK = [
   'registerSessionReport',
   // Erbij op 27-09-2026: Mijn voorkeuren (pidlane-voorkeur.js) past de
   // standaard van het account toe met de functies die de app al heeft.
-  'buildPIDList','favBarSync','favGet','favSet','fontSize','openLiveView',
+  'buildPIDList','fontSize','openLiveView',
   'plThemaZet','rebuildGSel','renderGauges','setUiScale',
   // Erbij op 30-09-2026 (#352): de SPP-proef (pidlane-sppproef.js) zoekt de
   // plugin met getSPP en noemt de leesmodus met plSppModus. Ontbreekt getSPP,

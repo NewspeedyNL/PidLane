@@ -56,6 +56,14 @@ eis('beheer zet hem uit → uit', K.garageAan('0', true) === false);
 eis('niets gekozen → de standaard', K.garageAan(null, true) === true && K.garageAan(null, false) === false);
 eis('rommel in de opslag → de standaard, niet "aan"', K.garageAan('ja', false) === false);
 
+console.log('\n3a. Het niveau (26-12-2026)');
+eis('niets gekozen → bestuurder', K.niveauUit(false, null) === 'bestuurder' && K.niveauUit(false, 'bestuurder') === 'bestuurder');
+eis('basis kenner → kenner', K.niveauUit(false, 'kenner') === 'kenner');
+eis('de garagemodus wint van elke basis', ['bestuurder', 'kenner', 'garage', null].every(b => K.niveauUit(true, b) === 'garage'));
+eis('basis garage met de garagemodus uit is geen garage', K.niveauUit(false, 'garage') === 'kenner');
+eis('vanaf kenner: kenner en garage wel, bestuurder niet', K.vanafNiveau('kenner', 'kenner') && K.vanafNiveau('garage', 'kenner') && !K.vanafNiveau('bestuurder', 'kenner'));
+eis('alleen garage: een kenner niet', !K.vanafNiveau('kenner', 'garage') && K.vanafNiveau('garage', 'garage'));
+
 console.log('\n3b. De kop van het startscherm verdwijnt na 10 s (27-10-2026)');
 {
   const klassen = new Set();

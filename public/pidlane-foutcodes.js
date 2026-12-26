@@ -653,6 +653,8 @@
     } finally {
       _st.bezig = false; _st.stap = '';
       teken();
+      try { if (_st.scan && !_st.fout && window.PLWow) PLWow.uitslag(document.querySelector('#plFcBody .fc-ring')); }
+      catch (e) { console.warn('PLFoutcodes: moment niet gespeeld', e); }
     }
   }
 
@@ -949,6 +951,7 @@
     return '<div class="fc-oordeel ' + (o ? o.kleur : '') + '">' + tekenRing(o && o.kleur) +
       (o ? '<div class="fc-ok-kop">' + esc(o.kop) + '</div><div class="fc-ok-tekst">' + esc(o.tekst) + '</div>' : '') + '</div>';
   }
+  function aiAan() { return typeof runQuickAI === 'function' && (typeof featOn !== 'function' || featOn('feat_ai_monteur')); }
   function tekenOordeel(s) {
     var o = stoplicht(s), h = '';
     var alle = uniek([].concat(s.codes.bevestigd || [], s.codes.permanent || [], s.codes.pending || []));
@@ -967,13 +970,15 @@
     h += '<div class="fc-nu">Wat nu?</div>';
     var rijen = '';
     if (o.kleur === 'rood' || o.kleur === 'oranje') {
-      h += '<button class="fc-k hoofd" onclick="PLFoutcodes._vervolg(\'oorzaak\')">' + ic('sleutel') + 'Oorzaak laten zoeken</button>';
-      if (alle.length) rijen += rij('onderdeel', 'moer', 'Welk onderdeel?');
+      h += '<button class="fc-k hoofd" onclick="PLFoutcodes._vervolg(\'oorzaak\')">' + ic('sleutel') + 'Zoek de oorzaak</button>';
+      if (alle.length) rijen += rij('onderdeel', 'moer', 'Welk onderdeel?') + (aiAan() ? rij('ai', 'schoon', 'Vraag de AI om uitleg') : '');
     }
-    // Groen is "niets gevonden", niet "niets mis" (#434): het volledige
-    // onderzoek kan dan toch de brede ronde doen.
-    else if (o.kleur === 'groen' && window.PLOnderzoek) h += '<button class="fc-k hoofd" onclick="PLFoutcodes._vervolg(\'controle\')">' + ic('kompas') + 'Toch grondig onderzoeken</button>';
-    return h + '<div class="fc-rijen">' + rijen + rij('grondig', 'pols', 'Grondiger laten kijken');
+    // Groen is "niets gevonden", niet "niets mis" (#434). Sinds 26-12-2026 is
+    // er één brede controle, de totaalcheck; er stonden er twee onder elkaar.
+    var breed = typeof featOn !== 'function' || featOn('feat_conditiecheck');
+    if (!breed) return h + (rijen ? '<div class="fc-rijen">' + rijen + '</div>' : '');
+    if (o.kleur === 'groen') return h + '<button class="fc-k hoofd" onclick="PLFoutcodes._vervolg(\'controle\')">' + ic('pols') + 'Brede controle van de hele auto</button>';
+    return h + '<div class="fc-rijen">' + rijen + rij('controle', 'pols', 'Brede controle van de hele auto') + '</div>';
   }
 
   // De vervolgstappen openen elk hun eigen scherm; dit venster gaat eerst dicht.
@@ -983,8 +988,11 @@
       // Sinds #428 het volledige onderzoek, met deze uitlezing als eerste stap:
       // de lijst losse modules achter de wizard was precies het probleem.
       if (wat === 'oorzaak') { if (window.PLOnderzoek) PLOnderzoek.open({ scan: _st.scan }); else PLWizard.open('storing'); }
-      else if (wat === 'controle') PLOnderzoek.open({ scan: _st.scan, controle: true });
-      else if (wat === 'grondig') PLWizard.open('conditie');
+      else if (wat === 'controle') startChoice('check');
+      else if (wat === 'ai') {
+        var c = (_st.scan || {}).codes || {}, ws = document.getElementById('welcomeScreen'); if (ws) ws.classList.add('hidden');
+        runQuickAI({ klacht: 'Leg deze foutcodes uit: ' + uniek([].concat(c.bevestigd || [], c.permanent || [], c.pending || [])).map(function (x) { return x + ' (' + (info(x).desc || 'onbekende code') + ')'; }).join(', ') });
+      }
       else if (wat === 'onderdeel') {
         var w = document.getElementById('welcomeScreen'); if (w) w.classList.add('hidden');
         openOnderdeelCheck();

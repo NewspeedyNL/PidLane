@@ -40,7 +40,7 @@ function toets(naam, waar, uitleg) {
   const zichtbaar = (id) => `(function(){ var e=document.getElementById('${id}'); return !!e && getComputedStyle(e).display !== 'none'; })()`;
 
   try {
-    console.log('\n── 1. de route: tegel → plan → AI-monteur ──');
+    console.log('\n── 1. de route: tegel → plan → AI-analyse ──');
     toets('geen JS-fouten tijdens de boot', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
     toets('PLVerzamel staat er', await app.ev(`typeof PLVerzamel === 'object' && typeof PLVerzamel.meet === 'function'`));
     await app.ev(`startDemoCar(0); true`);
@@ -48,8 +48,7 @@ function toets(naam, waar, uitleg) {
     await app.ev(`window.__prompts = []; window.apiFetch = function (p) { window.__prompts.push(String(p)); return Promise.resolve('Voertuigscore: 80/100'); }; 'ok'`);
     await app.ev(`PLNav.tab('auto'); document.querySelector('#plThuisTegels [data-snel="storing"]').click(); 'ok'`);
     await app.ev(`document.getElementById('wzTekst').value = 'Temperatuurmeter loopt op in de file'; PLWizard.klachtTyp(); PLWizard.klachtVerder(); PLWizard.wanneerVerder(true); 'ok'`);
-    toets('het plan heeft een knop voor de AI-monteur', await app.ev(`!!document.querySelector('.wz-mod-run[onclick*="aimonteur"]')`));
-    await app.ev(`document.querySelector('.wz-mod-run[onclick*="aimonteur"]').click(); 'ok'`);
+    await app.ev(`PLWizard.draai('aimonteur'); 'ok'`);
     await app.ev(`(function(){ const bb = document.getElementById('bronBanner'); if (bb) bb.style.display = 'none'; return 1; })()`);   // ligt anders over het kruisje
     toets('het verzamelscherm staat open', await wacht(zichtbaar('plVzOv'), 5000));
     toets('er komen sensoren binnen, met een waarde', await wacht(`document.querySelectorAll('#plVzOv .vz-rij').length >= 3`, 8000),

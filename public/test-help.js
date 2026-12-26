@@ -133,7 +133,7 @@ H.onderwerpen.forEach(o => [...htmlVan(o).matchAll(/<b>([^<]+)<\/b>/g)].forEach(
   if (EMOJI.test(l)) labels.add(l);
 }));
 // Knoppen van Check mijn auto en Rapporten hebben sinds 25-12-2026 een lijnicoon: geen emoji om ze aan te herkennen.
-['Oorzaak laten zoeken', 'Toch grondig onderzoeken', 'Grondiger laten kijken', 'Welk onderdeel?', 'Bewaren', 'Alle stuurapparaten', 'Rapport aanvragen', 'Download PDF', 'Deel met je garage', 'Start opname']
+['Zoek de oorzaak', 'Brede controle van de hele auto', 'Vraag de AI om uitleg', 'Vang het met een opname', 'Welk onderdeel?', 'Bewaren', 'Alle stuurapparaten', 'Rapport aanvragen', 'Download PDF', 'Deel met je garage', 'Start opname']
   .forEach(l => labels.add(H.onderwerpen.some(o => htmlVan(o).includes('<b>' + l + '</b>')) ? l : 'niet in de handleiding: ' + l));
 // In een stappenkaart is elk vet woord een knop: die moeten allemaal bestaan.
 H.onderwerpen.forEach(o => (o.stappen || []).forEach(st => [...(st.t + (st.u || '')).matchAll(/<b>([^<]+)<\/b>/g)].forEach(m => labels.add(m[1].split('→').pop().trim()))));

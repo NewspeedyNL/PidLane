@@ -1,0 +1,33 @@
+/* ══ MOMENTEN (PLWow, pidlane-wow.js, 26-12-2026) ══
+   Een eigen bestand ná pidlane-stijl.css: dit wint tijdelijk van een onderdeel,
+   en geen van de twee stijlbestanden hoeft het te kennen.
+   Eenmalig en eindig; [data-wow] gaat er na afloop weer af. Alleen transform,
+   opacity en één masker, zodat een oudere telefoon het bijhoudt. */
+@property --wow-vol { syntax:"<percentage>"; inherits:true; initial-value:100%; }
+@keyframes wowVol { from { --wow-vol:0%; } to { --wow-vol:100%; } }
+@keyframes wowTeken { 0%,35% { transform:scale(.2); opacity:0; } 70% { transform:scale(1.16); opacity:1; } 100% { transform:none; } }
+@keyframes wowOp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+@keyframes wowLicht { from { background-position:100% 0; } to { background-position:0 0; } }
+@keyframes wowAuto { from { opacity:.25; transform:translateX(-26px) scale(.96); } to { opacity:1; transform:none; } }
+@keyframes wowMeter { from { opacity:.2; transform:scale(.93); } to { opacity:1; transform:none; } }
+@keyframes wowSeg { from { opacity:0; transform:scale(.86); } to { opacity:1; transform:none; } }
+/* uitslag: de streepjes lopen rond, dan komt het teken */
+.fc-ring[data-wow="uitslag"] { animation:wowVol .9s cubic-bezier(.3,0,.2,1) both; }
+.fc-ring[data-wow="uitslag"]:not(.plc-meter)::before { -webkit-mask-image:radial-gradient(closest-side,transparent 86%,var(--g-nacht) 87%),conic-gradient(var(--g-nacht) var(--wow-vol),transparent 0); -webkit-mask-composite:source-in; mask-image:radial-gradient(closest-side,transparent 86%,var(--g-nacht) 87%),conic-gradient(var(--g-nacht) var(--wow-vol),transparent 0); mask-composite:intersect; }
+.fc-ring[data-wow="uitslag"] > :is(.g-ic, b) { animation:wowTeken 1.2s cubic-bezier(.3,0,.2,1) both; }
+.fc-ring[data-wow="uitslag"] ~ :is(.fc-ok-kop, .fc-ok-tekst) { animation:wowOp .5s .6s ease-out both; }
+/* verbonden: een lichtbaan over de weg, de auto rijdt het beeld in */
+.th-held[data-wow="verbonden"] .th-rijder::after { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 42%,var(--g-beeldink) 50%,transparent 58%) 130% 0/300% 100% no-repeat; -webkit-mask:linear-gradient(transparent,var(--g-nacht) 35%,var(--g-nacht) 65%,transparent); mask:linear-gradient(transparent,var(--g-nacht) 35%,var(--g-nacht) 65%,transparent); opacity:.3; pointer-events:none; animation:wowLicht 1.3s .15s cubic-bezier(.4,0,.3,1) both; }
+.th-held[data-wow="verbonden"] .th-foto { animation:wowAuto 1s cubic-bezier(.2,.7,.2,1) both; }
+.th-held[data-wow="verbonden"] .th-ring > .g-ic { animation:wowTeken 1s both; }
+.th-held[data-wow="verbonden"] .th-chip { animation:wowOp .5s .25s ease-out both; }
+.th-held[data-wow="verbonden"] .th-chip ~ .th-chip { animation-delay:.4s; }
+/* meter: het beeld komt op, de naald zwaait (vt-sweep in pidlane.css) */
+.vis[data-wow="meter"] .vis-bak { animation:wowMeter .6s cubic-bezier(.2,.7,.2,1) both; }
+/* rit: fase voor fase */
+.rit-uitslag-ring { padding:var(--g-a4) 0 var(--g-a1); }
+.rit-uitslag-ring .rit-ring-svg { margin-bottom:0; }
+.rit-uitslag-ring[data-wow="rit"] .rit-seg { animation:rit-in .45s ease-out both; animation-delay:calc(var(--wow-i,0) * .14s); }
+@keyframes rit-in { from { opacity:0; } to { opacity:1; } }
+.rit-uitslag-ring[data-wow="rit"] :is(.rit-tijd, .rit-tot) { transform-box:fill-box; transform-origin:center; animation:wowSeg .5s .5s ease-out both; }
+@media (prefers-reduced-motion:reduce) { [data-wow], [data-wow] *, [data-wow]::before, [data-wow] ::after { animation:none!important; } }

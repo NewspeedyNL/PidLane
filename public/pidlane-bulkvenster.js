@@ -449,10 +449,10 @@
     o.id = 'blvOv';
     PLCheck.ov(o).classList.add('plc-boven', 'pl-brug');
     o.innerHTML =
-      PLCheck.pagina(PLCheck.kop({ ic: 'grafiek', titel: 'Bulk-analyse', sluit: 'PLBulkUI.sluit()' }) +
+      PLCheck.pagina(PLCheck.kop({ ic: 'grafiek', titel: 'Analyse van de opname', sluit: 'PLBulkUI.sluit()' }) +
         '<div class="fc-blok">' +
         '<div class="blv-uitleg">' +
-          'De bulk-recorder legt tijdens het rijden elke seconde een momentopname weg — passief, ' +
+          'Een opname van alle sensoren legt tijdens het rijden elke seconde een momentopname weg — passief, ' +
           'zonder de OBD-bus aan te raken. Dit scherm leest die opname terug en vertelt wat erin staat: ' +
           'waar de tijd in ging, wat de sensoren deden, en waar de log gaten heeft. Er wordt hier niets ' +
           'gemeten; bedienen doe je in het recorder-venster.' +

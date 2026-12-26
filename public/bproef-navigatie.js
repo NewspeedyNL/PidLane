@@ -68,14 +68,12 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
     const past = await app.ev(`(function(){
       var l=[].slice.call(document.querySelectorAll('.wm-door-panel *')).filter(function(e){ return !e.closest('svg') && e.getClientRects().length; }).map(function(e){ return [e, parseFloat(getComputedStyle(e).fontSize), e.style.fontSize]; });
       l.forEach(function(x){ x[0].style.fontSize=x[1]*1.25+'px'; });
-      var uit=[].slice.call(document.querySelectorAll('.wm-door-panel .choice-card')).filter(function(k){ var r=k.getBoundingClientRect(), t=k.querySelector('.choice-title').getBoundingClientRect(), s=k.querySelector('.fav-star').getBoundingClientRect(); return k.scrollWidth>k.clientWidth || t.right>s.left+1 || s.width<40 || s.height<40; }).map(function(k){ return k.id; });
+      var uit=[].slice.call(document.querySelectorAll('.wm-door-panel .choice-card')).filter(function(k){ var r=k.getBoundingClientRect(), t=k.querySelector('.choice-title').getBoundingClientRect(); return k.scrollWidth>k.clientWidth || t.right>r.right; }).map(function(k){ return k.id; });
       l.forEach(function(x){ x[0].style.fontSize=x[2]; }); return uit; })()`);
-    toets('elke functie past met grote letters, en de ster ligt niet over de naam', !past.length, past.join(', '));
+    toets('elke functie past met grote letters', !past.length, past.join(', '));
     await app.venster(412, 915);
     const bewegend = await app.ev(`document.getAnimations().filter(function(a){ var t=a.effect&&a.effect.target; return a.playState==='running' && a.effect.getTiming().iterations===Infinity && t && document.getElementById('welcomeScreen').contains(t); }).map(function(a){ return a.animationName; })`);
     toets('het startscherm heeft geen eindeloos bewegende achtergrond', bewegend.length === 0, bewegend.join(', '));
-    const fav = await app.ev(`(function(){ var was=localStorage.getItem('pl_favorites'); favSet(['wc-koop']); favPopOpen(); var c=document.querySelector('#favPopList .favchip'); var u=!!c && !!c.querySelector('.fc-ic svg path') && /Koop/.test(c.textContent); favPopClose(); if(was===null) localStorage.removeItem('pl_favorites'); else localStorage.setItem('pl_favorites',was); return u; })()`);
-    toets('een favoriet heeft zijn icoon en naam', fav);
     await app.ev(`backToDoors(); 'ok'`);
     toets('Admin staat niet in Meer voor de demo', !(await app.ev(toon('admGroupBtn'))));
 
@@ -88,7 +86,12 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
     // garagemodus, en een klant kon vanuit Slim nergens meer heen.
     await app.ev(`PLNav.zetGarage(false); renderGauges(); 'ok'`);
     toets('een klant ziet de weergavekeuze in Live  <- zonder: vast in Slim', await app.ev(toon('pidViewSwitch')));
-    toets('met alle drie de weergaven', (await app.ev(`[...document.querySelectorAll('#pidViewSwitch .pidview-btn[data-mode]')].filter(b=>getComputedStyle(b).display!=='none').length`)) === 3);
+    const modi = `[...document.querySelectorAll('#pidViewSwitch .pidview-btn')].filter(b=>getComputedStyle(b).display!=='none').map(b=>b.dataset.mode||b.id).join()`;
+    toets('een bestuurder kiest tussen Slim en Visueel', (await app.ev(modi)) === 'slim,visueel', await app.ev(modi));
+    toets('en heeft geen Opnemen, geen Logboek en geen expertregel in Meer', await app.ev(`['plLiveRec','kbLogboek','plExpertOntvang'].every(id=>getComputedStyle(document.getElementById(id)).display==='none')`));
+    await app.ev(`window.__basis=PLThuis.basis; PLThuis.basis=()=>'kenner'; PLNav.ververs(); 'ok'`);
+    toets('een kenner ziet ook Overzicht en Grafiek, en Opnemen', (await app.ev(modi)) === 'overzicht,slim,visueel,tabGraph' && await app.ev(`getComputedStyle(document.getElementById('plLiveRec')).display!=='none'`), await app.ev(modi));
+    toets('Wintercheck en EV-check verdwijnen als ze niet gelden', await app.ev(`(function(){ const c=document.body.classList; c.add('pl-geen-winter','pl-geen-ev'); const u=['wc-seizoen','wc-ev'].every(id=>getComputedStyle(document.getElementById(id)).display==='none'); PLNav.ververs(); return u; })()`));
     await app.ev(`document.querySelector('#pidViewSwitch [data-mode="overzicht"]').click(); 'ok'`);
     toets('en schakelt: Overzicht staat aan', (await app.ev(`pidViewMode`)) === 'overzicht');
     await app.ev(`document.querySelector('#pidViewSwitch [data-mode="slim"]').click(); 'ok'`);
@@ -182,7 +185,7 @@ const rust = (ms) => new Promise(r => setTimeout(r, ms));
     toets('"Er is iets mis" vraagt meteen wat je merkt', /Wat merk je/.test(vraag), vraag);
     await app.ev(`PLWizard.sluit(); document.querySelector('#plThuisTegels [data-snel="onderweg"]').click(); 'ok'`);
     const rit = await app.ev(`(document.querySelector('#wizardNieuwOv .wz-vraag')||{}).textContent||''`);
-    toets('"Rit starten" vraagt wat je onderweg wilt', /onderweg/.test(rit), rit);
+    toets('"Rit starten" vraagt of je iets trekt', /Trek je iets/.test(rit), rit);
     await app.ev(`PLWizard.sluit(); 'ok'`);
 
     console.log('\n6. Garagemodus: Alle functies');

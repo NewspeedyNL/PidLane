@@ -248,10 +248,10 @@ html, body { overflow-x:clip; }
 body:has(#welcomeScreen:not(.hidden)) .cc { visibility:hidden; }
 .welcome-header { padding:12px 16px 10px; flex-shrink:0; }
 .welcome-header-row { display:flex; align-items:center; justify-content:space-between; }
-/* De kop na 10 s weg (PLNav, 27-10-2026): auto en tekst uit; zonder
-   favorietenknop gaat de hele balk dicht. */
+/* De kop na 10 s weg (PLNav, 27-10-2026): auto en tekst uit; de hele
+   balk gaat dicht. */
 .welcome-header.pl-kop-weg .welcome-auto, .welcome-header.pl-kop-weg .welcome-tekst { display:none !important; }
-.welcome-header.pl-kop-weg:not(:has(.fav-wrap.show)) { display:none; }
+.welcome-header.pl-kop-weg { display:none; }
 .welcome-auto { width:112px; height:64px; object-fit:contain; flex:0 0 112px; margin-right:12px; }
 .welcome-auto[hidden] { display:none; }
 .welcome-tekst { flex:1; min-width:0; }
@@ -383,9 +383,8 @@ body:has(#connOv:not(.hidden)) .lade-handles { display:none; }
    top:52px/right:10px met z-index 9600 en zweeft dus over álles heen, ook over
    #welcomeScreen (z-index 9500). Alles wat óók rechtsboven staat, moet daarom
    opzij wanneer die chip actief is. showPill() in pidlane-remote.js zet de
-   klasse .rem-pill-on op <html>; hieronder wijken de twee bewoners van die hoek:
+   klasse .rem-pill-on op <html>; hieronder wijkt de bewoner van die hoek:
      • .tabs  → de PID-keuze-knop (margin-left:auto duwt hem rechts)
-     • .fav-wrap → de ⭐-knop in de welkom-header
    Eén mechanisme, dus een volgend element dat daar komt heeft genoeg aan één
    regel erbij. Gemeten op een tablet (DPR 1.5) bezet de chip ~135 CSS px vanaf
    de rechterrand; 150px geeft marge voor een driecijferige kijkersteller. */
@@ -3121,6 +3120,13 @@ body:not(.pl-nav-aan) .kebab-menu.pl-meer { bottom:calc(var(--pl-sab) + 12px); }
    fout: een klant kon dan nergens meer heen vanuit Slim. Kiezen hoe je kijkt
    is geen vakgereedschap. */
 body:not(.pl-garage) .alleen-garage { display:none !important; }
+/* Vanaf Kenner (26-12-2026, PLNav.niveau). Een weergave die al openstaat houdt
+   zijn knop: anders kijkt iemand naar een scherm dat in de rij niet bestaat. */
+body:not(.pl-kenner) .vanaf-kenner:not(.active) { display:none !important; }
+/* Opgegaan in een andere functie; de kaart blijft staan voor wat er op zijn id leunt. */
+.choice-card.samengevoegd { display:none !important; }
+/* Kaarten die nu niet gelden (26-12-2026): Wintercheck buiten het seizoen, de EV-check op een auto zonder stekker of hybride. */
+body.pl-geen-winter #wc-seizoen, body.pl-geen-ev #wc-ev { display:none !important; }
 
 /* Startscherm: de check, vier tegels, en voor de garage "Alle functies". */
 .welcome-sub { font-size:14px; color:#c3cee2; margin-top:2px; }

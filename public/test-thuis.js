@@ -40,6 +40,7 @@ eis('tik op de auto zonder voertuig, verbonden → Live', K.autoDoel({ voertuig:
 eis('tik op de auto zonder voertuig en verbinding → Kenteken-check', K.autoDoel({ voertuig: false, verbonden: false }) === 'kenteken');
 eis('zonder adapter geen knop "Laat meekijken" (meekijken heeft een verbinding nodig)', !J(K.miniKnoppen('geen')).includes('expert'));
 eis('verbonden wél "Laat meekijken"', J(K.miniKnoppen('verbonden')).includes("PLNav.expert('deel')"));
+eis('verbonden: Lampje brandt? staat op Home, voor en na de check', ['verbonden', 'gecheckt'].every(t => J(K.miniKnoppen(t)).includes('PLLampjes.open()')));
 eis('in de demo een knop om de simulatie te stoppen', J(K.miniKnoppen('demo')).includes('PLZonder.stopDemo()'));
 
 console.log('\n2. Chips');
@@ -75,14 +76,15 @@ eis('gelijke urgentie houdt de volgorde van de bron', k[0].titel === 'A' && k[1]
 
 console.log('\n4. Indeling: bewaren en terugladen');
 let ind = K.indeling(null, 'bestuurder');
-eis('zonder lijst: Bestuurder — Voor jou nu en Snel naar aan, de rest uit', J(ind.blokken) === J([{ id: 'nu', aan: true }, { id: 'snel', aan: true }, { id: 'fav', aan: false }, { id: 'alle', aan: false }]), J(ind.blokken));
+eis('zonder lijst: Bestuurder — Voor jou nu en Snel naar aan, de rest uit', J(ind.blokken) === J([{ id: 'nu', aan: true }, { id: 'snel', aan: true }, { id: 'alle', aan: false }]), J(ind.blokken));
 eis('Snel naar in de volgorde van de klikdata (storing 94 › onderweg 43 › handel 30 › voorbereiding 24)', J(ind.snel) === J(['storing', 'onderweg', 'handel', 'voorbereiding']));
 eis('de garagemodus begint bij Garage, met Alle functies aan', K.indeling(null, 'garage').blokken.some(b => b.id === 'alle' && b.aan));
 const terug = K.indeling(K.naarLijst(ind), 'garage');
 eis('heen en terug: dezelfde indeling, ook als de standaard nu Garage is', J(terug) === J(ind), J(terug));
 ind = K.indeling(['b:snel', '-b:nu', 's:live', 's:onbekend', 's:live', 'x:fout'], 'bestuurder');
 eis('onbekend doel en dubbel vallen weg, rommel telt niet', J(ind.snel) === J(['live']), J(ind.snel));
-eis('een ontbrekend blok komt achteraan, uit (niets raakt zoek)', J(ind.blokken.map(b => b.id)) === J(['snel', 'nu', 'fav', 'alle']) && !ind.blokken[2].aan, J(ind.blokken));
+eis('een ontbrekend blok komt achteraan, uit (niets raakt zoek)', J(ind.blokken.map(b => b.id)) === J(['snel', 'nu', 'alle']) && !ind.blokken[2].aan, J(ind.blokken));
+eis('Favorieten in een oude lijst (weg sinds 26-12-2026) valt stil weg, de rest blijft', J(K.indeling(['b:fav', 'b:nu', '-b:snel', '-b:alle'], 'kenner').blokken) === J([{ id: 'nu', aan: true }, { id: 'snel', aan: false }, { id: 'alle', aan: false }]));
 const leeg = K.indeling(null, 'bestuurder'); leeg.snel = [];
 eis('alle snel-doelen uitgezet blijft na herladen leeg, en wordt niet de standaard', J(K.indeling(K.naarLijst(leeg), 'bestuurder').snel) === J([]), J(K.naarLijst(leeg)));
 eis('zonder enige s:-regel (oude lijst): de standaard', J(K.indeling(['b:nu', 'b:snel'], 'bestuurder').snel) === J(['storing', 'onderweg', 'handel', 'voorbereiding']));

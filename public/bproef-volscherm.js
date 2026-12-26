@@ -193,7 +193,7 @@ const SAB = 48;
     toets('rit-monitor aanzetten met de knop: naar Slim visueel, het venster dicht', b.view === 'visueel' && !b.venster, JSON.stringify(b));
     await app.ev(`setPidView('slim'); true`); await W(1800);
     b = await buiten();
-    toets('zelf naar Slim: die keuze blijft, met de rit-pil en zonder de oude chip ernaast', b.view === 'slim' && b.pil && /Rit-monitor/.test(b.tekst) && !b.chip && !b.paneel, JSON.stringify(b));
+    toets('zelf naar Slim: die keuze blijft, met de rit-pil en zonder de oude chip ernaast', b.view === 'slim' && b.pil && /Let op/.test(b.tekst) && !b.chip && !b.paneel, JSON.stringify(b));
     await app.ev(`openMonitorView(); ritMonitorKnop(); true`); await W(1800);
     b = await buiten();
     toets('uitzetten springt nergens heen, en de pil verdwijnt', b.view === 'slim' && !b.pil, JSON.stringify(b));
