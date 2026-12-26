@@ -492,7 +492,7 @@ window.ritMonitorUitVoorCaravan = function(){
 };
 window.monitorStatusTekst = function(){
   if (PLMon.active)   return PLMon.stil() ? 'let vanzelf op' : 'actief';
-  if (!PLMon.userAan) return PLMon.voorkeur===false || PLMon._uitgezet() ? 'uit' : 'begint vanzelf als je rijdt';
+  if (!PLMon.userAan) return PLMon.voorkeur===false || PLMon._uitgezet() ? 'uit' : 'begint een minuut na het verbinden';
   if (typeof featOn==='function' && !featOn('feat_monitor')) return 'geblokkeerd';
   return 'wacht op verbinding';
 };

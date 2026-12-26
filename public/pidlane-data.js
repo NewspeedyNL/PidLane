@@ -2490,7 +2490,7 @@ window.POLL_PROFIELEN={
   live:    {label:'Live view',   emoji:'📊', mult:0.85, ovr:{'0C':120,'0D':120,'11':120,'04':150},
             desc:'Vloeiende tegels — toeren/snelheid/gas voorop'},
   expert:  {label:'Expert',      emoji:'🔬', mult:1.0,  ovr:{}, desc:'Alles bevraagbaar, geen inperking'},
-  monitor: {label:'Rit-monitor', emoji:'🔔', mult:1.4,  ovr:{'0C':250,'0D':250,'05':5000,'42':5000},
+  monitor: {label:'Let op', emoji:'🔔', mult:1.4,  ovr:{'0C':250,'0D':250,'05':5000,'42':5000},
             desc:'Bus rustig houden zodat de ECU-buffers ruimte krijgen'},
   caravan: {label:'Caravan',     emoji:'🚐', mult:1.1,  ovr:{'0C':200,'0D':200,'04':300,'10':400,'05':5000,'5C':10000},
             desc:'Belasting/koeling voorop, rest rustig'},

@@ -458,7 +458,7 @@
     try {
       var k = isKlant();
       if (k && !_wasKlant) laadEnPas();
-      if (!k && _wasKlant) { _pref = null; _bron = null; schrijf(OPSLAG, null); }
+      if (!k && _wasKlant) { _pref = null; _bron = null; schrijf(OPSLAG, null); if (window.PLMon) PLMon.voorkeur = null; }
       _wasKlant = k;
       var v = k && verbonden();
       if (v && !_wasVerbonden) naVerbinden();

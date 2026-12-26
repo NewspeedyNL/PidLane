@@ -62,7 +62,7 @@ const rit = RAPPORTEN.find((r) => r.id === 'rit');
 eis(rit && rit.titel === 'Proefrit' && /openRitAnalyse/.test(doet(rit.start)), 'Rapporten noemt hem Proefrit');
 
 console.log('\n3. Oude namen staan nergens meer in beeld');
-const OUD = /[Vv]olledig onderzoek|Oorzaak laten zoeken|Toch grondig onderzoeken|Grondiger laten kijken|Tweede mening|Rit-analyse|Rit Analyse|Proefrit Analyse|Rijtest (starten|onder|klaar|niet)|[Mm]eetrit met|Korte meetrit|Snelle Technische Check|Simuleer verbinding|Probeer het in de demo/;
+const OUD = /Rit-monitor|Bulk-recorder|PID-recorder|[Vv]olledig onderzoek|Oorzaak laten zoeken|Toch grondig onderzoeken|Grondiger laten kijken|Tweede mening|Rit-analyse|Rit Analyse|Proefrit Analyse|Rijtest (starten|onder|klaar|niet)|[Mm]eetrit met|Korte meetrit|Snelle Technische Check|Simuleer verbinding|Probeer het in de demo/;
 const kaal = (t) => t.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 eis(OUD.test(kaal('<h2>Rit-analyse</h2>')) && !OUD.test(kaal('  // Rit-analyse')), 'tegenproef: tekst telt, commentaar niet');
 const raak = [];
