@@ -38,13 +38,14 @@ const rust = ms => new Promise(r => setTimeout(r, ms));
     // Rijden: met een echte verbinding en snelheid komt er niets, en wat er staat gaat weg.
     await app.ev(`PLWenk.opnieuw(); PLNav.tab('auto'); 1`);
     toets('op Home komt de tip over de statusknop', await wacht(nu('status'), 15000)); await kijk('home');
-    // De app zet een verbinding zonder adapter vanzelf weer uit, dus de proef houdt hem vast.
+    // Zonder adapter die antwoordt verbreekt de app de verbinding, en dan verdwijnt de tip daardoor.
+    await app.nepAdapter({ '010D': '410D00', '010C': '410C0C80', '0105': '410582', 'ATRV': '14.1V' });
     // Eerst hetzelfde bij stilstand: blijft hij dan staan, dan komt het verdwijnen echt door de snelheid.
-    const bij = kmu => app.ev(`(async function(){ const d=demoMode, c=connected, v=pidVals['010D']; demoMode=false; const k=setInterval(()=>{ connected=true; pidVals['010D']=${kmu}; },20); connected=true;
-      await new Promise(r=>setTimeout(r,2200)); const m=document.elementFromPoint(innerWidth/2,300), r={ nu:PLWenk.nu(), boven:(m&&(m.id||m.className))+'' }; clearInterval(k); demoMode=d; connected=c; pidVals['010D']=v; return r; })()`);
+    const bij = kmu => app.ev(`(async function(){ const d=demoMode, c=connected, v=pidVals['010D']; demoMode=false; const k=setInterval(()=>{ pidVals['010D']=${kmu}; },20); connected=true;
+      await new Promise(r=>setTimeout(r,2200)); const m=document.elementFromPoint(innerWidth/2,300), r={ nu:PLWenk.nu(), boven:(m&&(m.id||m.className))+'', verbonden:connected }; clearInterval(k); demoMode=d; connected=c; pidVals['010D']=v; return r; })()`);
     const stil = await bij(0), rijd = await bij(50);
-    toets('stil met een echte verbinding blijft hij staan', stil.nu === 'status', JSON.stringify(stil));
-    toets('rijd je weg, dan verdwijnt hij', rijd.nu === '', JSON.stringify(rijd));
+    toets('stil met een echte verbinding blijft hij staan', stil.nu === 'status' && stil.verbonden, JSON.stringify(stil));
+    toets('rijd je weg, dan verdwijnt hij', rijd.nu === '' && rijd.verbonden, JSON.stringify(rijd));
     toets('en de statusknop zelf telt als geleerd', await app.ev(`(function(){ document.getElementById('sysChip').click(); closeSysStatus(); return JSON.parse(localStorage.getItem('pl_wenken')).klaar.status===1; })()`));
     toets('Slim en Visueel vullen samen de rij', await app.ev(`(function(){ PLNav.tab('live'); setPidView('slim'); const b=document.getElementById('pidViewSwitch').getBoundingClientRect(), k=[...document.querySelectorAll('#pidViewSwitch .pidview-btn')].filter(e=>e.offsetWidth); return k.length===2 && k.every(e=>e.querySelector('svg')) && k[1].getBoundingClientRect().right>b.right-8; })()`)); await kijk('slim');
     toets('geen JS-fouten', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
