@@ -972,7 +972,7 @@ function closeConnOv(){
       <div id="pidList"></div>
       <div class="sk-groep sk-meer">
         <button type="button" class="sk-rij" id="showAllPidBtn" onclick="toggleShowAllPIDs()" aria-pressed="false" hidden><i data-ic="lijst"></i><span><b>Toon alles</b><small id="showAllPidSub"></small></span></button>
-        <div class="sk-rij sk-dicht vanaf-kenner"><i data-ic="lijst"></i><span><b>Rijen in Overzicht</b><small>Compact is één regel per sensor, Ruim twee tegels naast elkaar</small></span>
+        <div class="sk-rij sk-dicht"><i data-ic="lijst"></i><span><b>Rijen in Overzicht</b><small>Compact is één regel per sensor, Ruim twee tegels naast elkaar</small></span>
           <div class="ovz-dicht" role="group" aria-label="Rijen in Overzicht"><button type="button" data-d="compact" onclick="ovzDicht('compact')">Compact</button><button type="button" data-d="ruim" onclick="ovzDicht('ruim')">Ruim</button></div></div>
         <button type="button" class="sk-rij" id="pidGarSens" onclick="confirmPidLive();PLGarage.openSensoren()" style="display:none"><i data-ic="auto"></i><span><b>Eigen sensoren</b><small>Zelf toegevoegd of berekend, in Mijn voertuigen</small></span></button>
         <button type="button" class="sk-rij" id="pidRefreshBtn" onclick="deepRefreshPIDs()"><i data-ic="radar"></i><span><b>Diep zoeken</b><small id="pidRefreshStatus">Zoekt sensoren die de auto niet zelf meldt</small></span></button>
@@ -995,7 +995,7 @@ function closeConnOv(){
            run-paneel en in het meldingenvak van Slim visueel. -->
       <!-- Overzicht (01-10-2026, #302): vervangt Trends, Getallen en Puntjes.
            Getal en statuspuntje per sensor, hoogstens vier trendlijnen. -->
-      <button class="pidview-btn vanaf-kenner" data-mode="overzicht" onclick="setPidView('overzicht')" title="Overzicht"><i data-ic="lijst"></i>Overzicht</button>
+      <button class="pidview-btn" data-mode="overzicht" onclick="setPidView('overzicht')" title="Overzicht"><i data-ic="lijst"></i>Overzicht</button>
       <!-- Slimme weergave (#61, #68) en sinds 01-09-2026 de STANDAARD:
            dashboardwaarden groot, een tellerplaat met verticale meters
            voor toerental/pedaal/klep/belasting, alle temperaturen als één

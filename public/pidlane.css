@@ -2408,7 +2408,8 @@ body.pl-vis-vol .vis:has(.vpf-hyper) .vt-thema, body.pl-vis-vol .vis:has(.vpf-hy
 /* De snelkoppelingen op één regel, even breed (02-10-2026): twee boven en één
    eronder zag eruit als een losse knop die er niet bij hoorde. */
 .vis-snelk { display:flex; flex-wrap:nowrap; justify-content:center; gap:6px; width:100%; }
-.vis-snelk .pidview-btn { flex:1 1 0; min-width:0; padding:8px 6px; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* Icoon boven het woord, en het woord mag over twee regels: "Let op tijdens het rijden" liep de knop uit (28-12-2026). */
+.vis-snelk .pidview-btn { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:48px; padding:6px 8px; border-radius:16px; font-size:12.5px; line-height:1.15; text-wrap:balance; }
 /* De rail: één chip per lopende module. Een chip is een lampje, geen kaart —
    een kaart is voor wat je moet lezen (de bevindingen eronder). */
 .vis-rail { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }

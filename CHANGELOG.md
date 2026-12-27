@@ -10,6 +10,14 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 28-12-2026 — Overzicht voor iedereen, en woorden passen weer in hun knop
+ ═════════════════════════════════════════════════════
+   • Overzicht en Compact/Ruim staan er nu ook zonder garagemodus of het niveau Kenner
+   • Live: bij vier weergaven staat het icoon boven het woord, zodat Overzicht en Visueel niet meer worden afgekapt
+   • Visueel: Let op tijdens het rijden past weer in zijn knop
+   • Bij grote letters raakt het toerental de ring niet meer
+
+ ═════════════════════════════════════════════════════
  27-12-2026 — Versie 3.7.0, Capacitor 8.5.3
  ═════════════════════════════════════════════════════
    • De Android-schil gaat naar Capacitor 8.5.3, dat een ernstig lek dicht (#805)

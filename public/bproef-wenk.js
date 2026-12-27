@@ -50,7 +50,7 @@ const rust = ms => new Promise(r => setTimeout(r, ms));
     toets('stil met een echte verbinding blijft hij staan', stil.nu === 'status' && stil.verbonden, JSON.stringify(stil));
     toets('rijd je weg, dan verdwijnt hij', rijd.nu === '' && rijd.verbonden, JSON.stringify(rijd));
     toets('en de statusknop zelf telt als geleerd', await app.ev(`(function(){ document.getElementById('sysChip').click(); closeSysStatus(); return JSON.parse(localStorage.getItem('pl_wenken')).klaar.status===1; })()`));
-    toets('Slim en Visueel vullen samen de rij', await app.ev(`(function(){ PLNav.tab('live'); setPidView('slim'); const b=document.getElementById('pidViewSwitch').getBoundingClientRect(), k=[...document.querySelectorAll('#pidViewSwitch .pidview-btn')].filter(e=>e.offsetWidth); return k.length===2 && k.every(e=>e.querySelector('svg')) && k[1].getBoundingClientRect().right>b.right-8; })()`)); await kijk('slim');
+    toets('Overzicht, Slim en Visueel vullen samen de rij', await app.ev(`(function(){ PLNav.tab('live'); setPidView('slim'); const b=document.getElementById('pidViewSwitch').getBoundingClientRect(), k=[...document.querySelectorAll('#pidViewSwitch .pidview-btn')].filter(e=>e.offsetWidth); return k.length===3 && k.every(e=>e.querySelector('svg')) && k[2].getBoundingClientRect().right>b.right-8; })()`)); await kijk('slim');
     toets('geen JS-fouten', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
   } finally { await app.stop(); }
   console.log(fouten ? '\nbproef-wenk: ' + fouten + ' FOUT\n' : '\nbproef-wenk: goed\n'); process.exit(fouten ? 1 : 0);
