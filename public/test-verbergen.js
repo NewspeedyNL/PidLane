@@ -136,6 +136,9 @@ Element.prototype.appendChild = function (k) {
 };
 Element.prototype.removeAttribute = function () {};
 Element.prototype.setAttribute = function () {};
+// De kop met de ring (27-12-2026) hoort niet bij verbergen; bproef-livekop.js toetst hem.
+Element.prototype.insertAdjacentHTML = function () {};
+Element.prototype.querySelector = function () { return null; };
 
 function maakOmgeving(actief, weergave, verbergBron, renderBron) {
   const reg = {};
@@ -162,6 +165,7 @@ function maakOmgeving(actief, weergave, verbergBron, renderBron) {
   const meldingen = [], toasts = [];
   const ctx = {
     document: {
+      body: { classList: { toggle() {} } }, querySelector: function () { return null; },
       getElementById: function (id) { return (reg[id] && levend(reg[id])) ? reg[id] : null; },
       createElement: function (t) { return new Element(t); },
       querySelector: function () { return null; },

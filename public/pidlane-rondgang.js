@@ -596,8 +596,18 @@ function mistHtml(d){
   if(!n) return '';
   return '<button type="button" class="rond-mist" id="rondMist" onclick="PLRond.alleAan()">+ '+n+(n===1 ? ' sensor ' : ' sensoren ')+(c ? 'van '+esc(catDef(c).naam.toLowerCase())+' ' : '')+(n===1 ? 'staat uit — zet hem aan' : 'staan uit — zet ze aan')+'</button>';
 }
-function kopHtml(){
-  return _ind.kop.map(function(t){ const p=t.pids[0]; return '<span class="rond-kv" id="rt-'+p+'" data-s="kop">'+wHtml(p)+'</span>'; }).join('');
+function kopHtml(p){ return '<span class="rond-kv g-lv-z" id="rt-'+p+'" data-s="kop"><b id="rv-'+p+'">—</b><i>'+(p==='010C' ? 'toeren' : esc(eenheid(p)))+'</i></span>'; }
+// "Motor en rijden · Van pedaal tot motor": de categorie groot, het onderwerp eronder.
+function titelHtml(naam){
+  const i=naam.indexOf(' · ');
+  return i<0 ? '<span>'+esc(naam)+'</span>' : '<span>'+esc(naam.slice(0, i))+' <em>'+esc(naam.slice(i+3))+'</em></span>';
+}
+// De ring heeft de kleur van het slechtste oordeel op deze dia; zonder waarde geen kleur.
+function ringBij(){
+  const b=document.getElementById('rondBoven'), d=_ind.dias[_st.i]; if(!b || !d) return;
+  const o=pidsVan(d.tegels).filter(function(p){ return vers(p)!==undefined; }).map(oordeel);
+  const k=!o.length ? 'stil' : o.indexOf('danger')>-1 ? 'fout' : o.indexOf('warn')>-1 ? 'let' : 'ok';
+  if(b.dataset.k!==k) b.dataset.k=k;
 }
 
 // Het hele scherm, in de plek van PLDash (pidlane-dashboard.js).
@@ -606,22 +616,25 @@ function bouw(g){
   const n=_ind.dias.length, d=_ind.dias[_st.i];
   const alarmPid=(_st.alarm>=0 && d) ? pidsVan(d.tegels).filter(function(p){ return oordeel(p)==='danger'; })[0] : null;
   const ad=alarmPid ? def(alarmPid) : null;
-  g.innerHTML='<div class="rond-boven">'+
-      '<div class="rond-kop">'+kopHtml()+
-        '<button type="button" class="rond-k'+(_st.pauze?' aan':'')+'" id="rondPauze" onclick="PLRond.pauze()" aria-label="'+(_st.pauze?'Verder':'Pauze')+'">'+ic(_st.pauze?'start':'pauze')+'</button>'+
-        '<button type="button" class="rond-k" onclick="PLRond.instellingen()" aria-label="Rondgang instellen">'+ic('tandwiel')+'</button></div>'+
-      '<div class="rond-voort'+(_st.alarm>=0?' alarm':'')+(_st.pauze?' stil':'')+'" id="rondVoort"><i></i></div></div>'+
+  // De stip van de dia in beeld loopt vol: dat is de afteller (#rondVoort).
+  const stippen=_ind.dias.map(function(x, i){ return i===_st.i ? '<span class="g-lv-stip rond-voort'+(_st.alarm>=0?' alarm':'')+(_st.pauze?' stil':'')+'" id="rondVoort"><i></i></span>' : '<span class="g-lv-stip"></span>'; }).join('');
+  const kop=_ind.kop.map(function(t){ return kopHtml(t.pids[0]); });
+  g.innerHTML='<div class="rond-boven g-lv-kop" id="rondBoven" data-k="stil"><div class="g-lv-rij">'+(kop[0] || '<span></span>')+
+      '<div class="g-lv-ring" aria-hidden="true">'+ic(d ? d.ico : 'tandwiel')+'</div>'+(kop[1] || '<span></span>')+'</div></div>'+
     (alarmPid ? '<div class="rond-alarm" id="rondAlarm">⚠ '+esc((ad && ad.name) || alarmPid)+' buiten de grens — de rondgang blijft hier staan</div>' : '')+
     '<div class="rond-dia" id="rondDia">'+
-      '<button type="button" class="rond-titel" id="rondTitel" onclick="PLRond.stap(1)" aria-label="Volgende categorie">'+
-        (d ? ic(d.ico)+'<span>'+esc(d.naam)+'</span>' : '<span>Nog geen sensoren aan — tik op het tandwiel</span>')+'<small>'+(n ? (_st.i+1)+' / '+n : '')+'</small></button>'+
+      '<button type="button" class="rond-titel" id="rondTitel" onclick="PLRond.stap(1)" aria-label="'+(d ? esc(d.naam)+', '+(_st.i+1)+' van '+n+'. Tik voor de volgende categorie' : 'Rondgang')+'">'+
+        (d ? titelHtml(d.naam) : '<span>Nog geen sensoren aan — tik op het tandwiel</span>')+'<small>'+(n ? (_st.i+1)+' / '+n : '')+'</small></button>'+
       (d && d.duid.length ? '<p class="rond-duid" id="rondDuid" hidden></p>' : '')+
+      '<div class="g-lv-stuur"><button type="button" class="rond-k'+(_st.pauze?' aan':'')+'" id="rondPauze" onclick="PLRond.pauze()" aria-label="'+(_st.pauze?'Verder':'Pauze')+'">'+ic(_st.pauze?'start':'pauze')+'</button>'+
+        '<span class="g-lv-stippen" aria-hidden="true">'+stippen+'</span>'+
+        '<button type="button" class="rond-k" onclick="PLRond.instellingen()" aria-label="Rondgang instellen">'+ic('tandwiel')+'</button></div>'+
       (d ? groepen(d.tegels).map(paneelHtml).join('') : '')+
       mistHtml(d)+
     '</div>';
   _ind.kop.concat(d ? d.tegels : []).forEach(function(t){ t.pids.forEach(function(p){
     if(typeof pidVals!=='undefined' && pidVals[p]!==undefined) bij(p, pidVals[p]); }); });
-  duidBij();
+  duidBij(); ringBij();
   na();
 }
 
@@ -648,7 +661,7 @@ function bij(pid, val){
     b.classList.toggle('warn', st==='warn'); b.classList.toggle('danger', st==='danger');
   }
   if(s==='held') _lijnVuil[pid]=1;
-  if(!_lijnGepland){ _lijnGepland=true; setTimeout(function(){ _lijnGepland=false; Object.keys(_lijnVuil).forEach(lijn); duidBij(); }, 400); }
+  if(!_lijnGepland){ _lijnGepland=true; setTimeout(function(){ _lijnGepland=false; Object.keys(_lijnVuil).forEach(lijn); duidBij(); ringBij(); }, 400); }
 }
 // De regel "wat dit zegt": de verse waarden die duiding() leest.
 const DUID_PIDS=['0104','010C','010D','010B','0187','0133','0106','0107','0105','0167','0146','0142'];
@@ -729,7 +742,7 @@ function grens(){
 // hoogte past hem opnieuw (24-12-2026). Schuift er iets bóven de dia in, dan
 // roept dat zelf PLRond.pasIn() aan (renderCorrelationBanner). pasIn() zet bij dezelfde inhoud dezelfde klassen terug, dus de
 // hoogte blijft dan gelijk en de waarnemer zwijgt.
-let _maat=null, _maatBeeld=0;
+let _maat=null, _maatBeeld=0, _ringMaat='', _ringKlein=false;
 function volgMaat(r){
   if(_maat){ _maat.disconnect(); _maat=null; }
   if(!r || typeof ResizeObserver==='undefined') return;
@@ -745,8 +758,19 @@ function pasIn(){
   const r=document.getElementById('rondDia'); if(!r || !r.getClientRects().length) return 0;
   r.classList.remove('dicht1', 'dicht2', 'dicht3');
   const past=function(){ return r.getBoundingClientRect().bottom<=grens(); };
+  // Eerst lagere staven, dan de ring klein. Die blijft dat zolang het scherm en
+  // wat erboven staat gelijk blijven: een ring die per categorie groeit en
+  // krimpt, springt elke tien seconden.
+  const boven=document.getElementById('rondBoven'), g=document.getElementById('gGrid'), maat=window.innerWidth+'x'+window.innerHeight+'+'+(g ? g.offsetTop : 0);
+  if(_ringMaat!==maat){ _ringMaat=maat; _ringKlein=false; }
+  if(boven) boven.classList.toggle('klein', _ringKlein);
   if(past()) return 0;
   r.classList.add('dicht1'); if(past()) return 1;
+  if(boven && !_ringKlein){
+    _ringKlein=true; boven.classList.add('klein'); r.classList.remove('dicht1');
+    if(past()) return 0;
+    r.classList.add('dicht1'); if(past()) return 1;
+  }
   r.classList.add('dicht2'); if(past()) return 2;
   // Pas als laatste de uitlegregel weg: staat er een samenhangmelding boven,
   // dan zegt die hetzelfde.

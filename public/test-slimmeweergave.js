@@ -154,6 +154,7 @@ function maakOmgeving(actief, renderBron, slimBron, oordeelBron) {
 
   const ctx = {
     document: {
+      body: { classList: { toggle() {} } }, querySelector: function () { return null; },
       getElementById: function (id) { return reg[id] || null; },
       createElement: function (t) { return new Element(t); },
       querySelectorAll: function () { return []; }
@@ -449,6 +450,7 @@ function maakViewOmgeving(opgeslagen, bron) {
   const geschreven = {};
   const ctx = {
     document: {
+      body: { classList: { toggle() {} } }, querySelector: function () { return null; },
       getElementById: function () { return null; },
       querySelectorAll: function () { return []; }
     },

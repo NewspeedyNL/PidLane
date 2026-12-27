@@ -14,6 +14,16 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 27-12-2026 — Overzicht en Slim in de nieuwe stijl
+
+`body.g-live` bestaat zolang er een `.g-lv-kop` in `#gGrid` staat (`plLiveBeeld()`), dus elk bouwpad zet hem goed of haalt hem weg. De oude onderdelen eronder krijgen hun kleuren via één brug op `.g-live .gg`.
+
+**Een klevende balk werkte staand niet.** Staand schuift de hele pagina, liggend alleen `.tb`; `position:sticky` binnen `.tb` doet staand dus niets. De smalle balk is `fixed` en krijgt zijn hoogte uit de topbalk.
+
+**De ring moet passen, niet de dia.** Slim belooft één scherm zonder schuiven. `pasIn()` maakt daarom eerst de ring klein en daarna pas de getallen, en houdt dat vast per schermmaat, anders springt de ring bij elke dia.
+
+**Niet aangepakt:** de grafiekkaarten tonen nog 1.53 met een punt.
+
 ## 27-12-2026 — Releasecheck voor de volgende Store-versie
 
 **Repo.** Alle controles op `main` groen, ook de volle tegenproef. `npm audit` vond wat geen eigen test ziet: `@capacitor/android` 8.5.0 heeft een ernstig lek, opgelost in 8.5.1 (#805). Het zit in de Android-schil, dus alleen een nieuwe Store-build helpt.

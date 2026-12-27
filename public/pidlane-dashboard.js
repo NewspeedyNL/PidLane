@@ -233,7 +233,7 @@ function bouw(g){
   // categorie tegelijk, niet bewaard. Aanpassen hoort bij Mijn dashboard.
   if(window.PLRond && PLRond.aan() && !_bewerk){
     _tegels=[];
-    PLRond.bouw(_g);
+    PLRond.bouw(_g); beeld();
     return;
   }
   laad();
@@ -247,7 +247,9 @@ function bouw(g){
     '</div>'+
     (_bewerk ? '<button type="button" class="dash-herstel" onclick="PLDash.herstel()">Standaard voor deze auto herstellen</button>' : '');
   _tegels.forEach(function(t){ t.pids.forEach(function(p){ if(typeof pidVals!=='undefined' && pidVals[p]!==undefined) bij(p, pidVals[p]); }); });
+  beeld();
 }
+function beeld(){ if(typeof plLiveBeeld==='function') plLiveBeeld(); }
 
 // ── Eén binnenkomende waarde ──
 function bij(pid, val){

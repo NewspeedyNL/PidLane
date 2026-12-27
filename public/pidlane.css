@@ -1062,7 +1062,7 @@ body.uiL #vtag{ font-size:10px; padding:1px 5px; }
 .rm-baan { position:relative; height:12px; border-radius:6px; background:var(--sur2); }
 .rm-baan em { position:absolute; left:50%; top:-3px; bottom:-3px; width:2px; margin-left:-1px; background:var(--tx3); }
 .rm-baan i { position:absolute; top:0; bottom:0; left:50%; width:0; border-radius:6px; background:var(--bl); transition:left .3s linear, width .3s linear; }
-.rm.warn i { background:var(--or); } .rm.danger i { background:var(--rd); }
+.rm.warn .rm-baan i { background:var(--or); } .rm.danger .rm-baan i { background:var(--rd); }
 .rm-w { display:flex; align-items:baseline; justify-content:flex-end; gap:2px; font-family:var(--m); }
 .rm-w b { font-size:16px; }
 .rm.warn b { color:var(--or); } .rm.danger b { color:var(--rd); }

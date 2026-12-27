@@ -10,6 +10,14 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 27-12-2026 — Overzicht en Slim in de nieuwe stijl
+ ═════════════════════════════════════════════════════
+   • Overzicht opent met een ring die zegt of alles goed is, met snelheid en toeren ernaast
+   • Naar beneden geschoven blijft er een smalle balk met hetzelfde oordeel staan
+   • Slim heeft een ring in de kleur van de dia en een stip per pagina; de brede stip telt af
+   • Compact en Ruim staan onder Sensoren
+
+ ═════════════════════════════════════════════════════
  27-12-2026 — Live zonder emoji en met komma's, en een wisknop bij Privacy
  ═════════════════════════════════════════════════════
    • Overzicht, Slim en de knoppen onder de meter gebruiken lijniconen

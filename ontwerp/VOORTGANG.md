@@ -5,13 +5,14 @@ Tak: `claude/serene-goodall-p64mwt`. Geen PR, merge of deploy zonder akkoord van
 Terug naar hoe het was: `main` op commit `648b8bf`.
 
 **Besluiten (25-12-2026):** stijl Glas; lijniconen in plaats van emoji, de woorden blijven gelijk;
-Live gaat niet mee. Het getekende landschap is afgekeurd ("lelijk en niet gerelateerd aan autos of wegen"): de achtergrond
+Live ging toen niet mee; op 27-12-2026 koos Nico Overzicht en Slim alsnog om te zetten (Visueel, Mijn dashboard en Hyperlane blijven zoals ze zijn). Het getekende landschap is afgekeurd ("lelijk en niet gerelateerd aan autos of wegen"): de achtergrond
 is een berekende avondweg, alleen bovenaan en nooit onder tegels of tekst door. Een melding is een gewone tegel, zonder gekleurd vlak.
 
 | scherm | stand |
 |---|---|
 | Startscherm + Startscherm aanpassen (`pidlane-thuis.js`) | om, richting met de weg goedgekeurd op 25-12-2026 |
 | Onderbalk | om, op alle schermen |
+| Live: Overzicht en Slim (`body.g-live`, `.g-lv-…`) | om, voorbeeld goedgekeurd 27-12-2026 |
 | Winterkaart (`pidlane-winter.js`) | om zolang hij op Home staat |
 | Intro (`#plIntro`) | om |
 | Inloggen (`#loginOv`) | om |
