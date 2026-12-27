@@ -189,7 +189,8 @@ async function ensurePIDListActive(pidList){
 // ════════════════════════════════════════
 // GAUGES
 // ════════════════════════════════════════
-function renderGauges(){
+function renderGauges(){ try{ _renderGauges(); } finally { plLiveBeeld(); } }
+function _renderGauges(){
   const g=document.getElementById('gGrid'); g.innerHTML='';
   const vast=document.getElementById('vasteData');
   if(vast){ vast.innerHTML=''; vast.style.display='none'; }
@@ -240,12 +241,8 @@ function renderGauges(){
   if(ovz){
     const motor=(typeof detectEngineType==='function') ? detectEngineType() : 'benzine';
     const dicht=ovzDichtLees();
-    g.classList.toggle('ovz-ruim', dicht==='ruim');
-    const bar=document.createElement('div'); bar.className='ovz-balk';
-    bar.innerHTML='<span class="ovz-tel" id="ovzTel"></span><div class="ovz-dicht" role="group" aria-label="Dichtheid">'+
-      '<button type="button" data-d="compact"'+(dicht==='compact'?' class="aan"':'')+' onclick="ovzDicht(\'compact\')">Compact</button>'+
-      '<button type="button" data-d="ruim"'+(dicht==='ruim'?' class="aan"':'')+' onclick="ovzDicht(\'ruim\')">Ruim</button></div>';
-    g.appendChild(bar);
+    g.classList.toggle('ovz-ruim', dicht==='ruim'); ovzDichtKnop(dicht);
+    g.insertAdjacentHTML('beforeend', ovzHeldHtml()); ovzBalkVolg(g);
     ovzVolgorde(motor).forEach(function(k){
       const sec=document.createElement('section'); sec.className='ovz-cat'; sec.id='ovzCat-'+k; sec.style.display='none';
       sec.innerHTML='<div class="ovz-kop"><h3>'+OVZ_CATS[k]+'</h3><span class="ovz-chip">normaal</span></div>';
@@ -337,7 +334,7 @@ function renderGauges(){
     // De 📈-knop (Overzicht): zet de trendlijn van deze tegel vast. Alleen in
     // die weergave zichtbaar; de tik gaat niet door naar de dubbeltik.
     const tk=document.createElement('button');
-    tk.type='button'; tk.className='gc-trendknop'; tk.id='gt-'+pid; tk.textContent='📈';
+    tk.type='button'; tk.className='gc-trendknop'; tk.id='gt-'+pid; tk.innerHTML=plIcoon('grafiek');
     tk.setAttribute('aria-label','Trendlijn vastzetten');
     tk.title='Trendlijn vastzetten (hoogstens '+TREND_MAX+')';
     tk.onclick=function(ev){ ev.stopPropagation(); trendWissel(pid); };
@@ -401,7 +398,7 @@ function renderGauges(){
   g.classList.add('view-'+pidViewMode);
   if(pidViewMode==='overzicht'){
     try{ trendHerkies(); }catch(e){ console.warn('trendkeuze mislukt:', e); }
-    try{ ovzBij(); const t=document.getElementById('ovzTel'); if(t) t.textContent=getoond+' sensor'+(getoond===1?'':'en')+' · per categorie'; }
+    try{ ovzBij(); const t=document.getElementById('ovzTel'); if(t){ t.textContent=getoond; t.nextSibling.textContent=getoond===1?'sensor':'sensoren'; } }
     catch(e){ console.warn('Overzicht: koppen bijwerken mislukt', e); }
   }
   // Tekstblok alleen tonen als er ook echt code-PIDs geselecteerd zijn
@@ -643,6 +640,12 @@ function fv(v, pidOfDef){
     else if(pidOfDef && pidOfDef.unit) unit=pidOfDef.unit;
   }catch(e){ console.warn('getPidDef mislukt:', e); }
   return Number(v).toFixed(fvDec(unit,v));
+}
+/* Voor het scherm: komma in plaats van punt, zoals Visueel al deed. fv() zelf
+   houdt de punt: die gaat ook de AI-prompt, het logboek en de PDF in. */
+function fvNL(v, pidOfDef){
+  const t=fv(v, pidOfDef);
+  return /^-?\d+\.\d+$/.test(t) ? t.replace('.', ',') : t;
 }
 
 // ── PID weergavemodus: 'overzicht' | 'slim' | 'visueel' ──
@@ -910,8 +913,64 @@ function ovzDicht(stand){
   const s=stand==='ruim' ? 'ruim' : 'compact';
   try{ localStorage.setItem(OVZ_DICHT_SLEUTEL, s); }catch(e){ console.warn('Overzicht: dichtheid niet opgeslagen', e); }
   const g=document.getElementById('gGrid'); if(g) g.classList.toggle('ovz-ruim', s==='ruim');
-  document.querySelectorAll('.ovz-dicht button').forEach(function(b){ b.classList.toggle('aan', b.dataset.d===s); });
+  ovzDichtKnop(s);
   return s;
+}
+// De keuze staat sinds 27-12-2026 onder Sensoren: je zet hem één keer.
+function ovzDichtKnop(s){
+  document.querySelectorAll('.ovz-dicht button').forEach(function(b){ b.classList.toggle('aan', b.dataset.d===s); b.setAttribute('aria-pressed', String(b.dataset.d===s)); });
+}
+// ── De kop van Overzicht (27-12-2026) ──
+// Snelheid en toerental naast een ring met het oordeel over alles eronder.
+// Schuif je de ring uit beeld, dan blijft er een smalle balk staan (#ovzBalk).
+const OVZ_KOP = [{ pids:['010D'], e:'km/h' }, { pids:['010C','015B'], e:'toeren', alt:'% accu' }];
+function ovzKopPid(k){ return k.pids.filter(function(p){ return activePIDs.has(p); })[0] || k.pids[0]; }
+function ovzHeldHtml(){
+  const z=OVZ_KOP.map(function(k,i){ const p=ovzKopPid(k); return '<span class="g-lv-z"><b id="ovzZ'+i+'" data-pid="'+p+'">—</b><small>'+(p===k.pids[0] ? k.e : k.alt)+'</small></span>'; });
+  return '<div class="g-lv-balk" id="ovzBalk" aria-hidden="true"><div><b></b><span></span></div></div>'+
+    '<div class="g-lv-kop" id="ovzHeld" data-k="stil"><div class="g-lv-rij">'+z[0]+'<div class="g-lv-ring"><b id="ovzTel"></b><small>sensoren</small></div>'+z[1]+'</div>'+
+    '<div class="g-lv-t" id="ovzOordeel" role="status"></div><div class="g-lv-s" id="ovzUitleg"></div></div>';
+}
+// Het oordeel over alle rijen samen. `n` = { totaal, danger, warn, leeg }.
+// "Alles normaal" mag alleen als er ook echt gemeten is. Puur.
+function ovzOordeel(n){
+  if(!n.totaal || n.leeg>=n.totaal) return { k:'stil', t:'Nog geen verse waarden', s:'Zodra de auto antwoordt, staat het oordeel hier' };
+  if(n.danger) return { k:'fout', t:n.danger+' buiten de grens', s:!n.warn ? 'De rest geeft geen waarschuwing' : n.warn===1 ? 'En 1 vraagt aandacht' : 'En '+n.warn+' vragen aandacht' };
+  if(n.warn) return { k:'let', t:n.warn+(n.warn===1 ? ' vraagt' : ' vragen')+' aandacht', s:'De rest geeft geen waarschuwing' };
+  return { k:'ok', t:'Alles normaal', s:'Geen enkele sensor geeft een waarschuwing' };
+}
+function ovzHeldGetal(pid){
+  const b=document.querySelector('#ovzHeld .g-lv-z b[data-pid="'+pid+'"]'); if(!b) return;
+  const gv=document.getElementById('gv-'+pid), v=pidVals[pid];
+  const t=gv ? gv.textContent : (typeof v==='number' && isFinite(v) ? fvNL(PLToon.waarde(pid, v), getPidDef(pid)) : '—');
+  if(b.textContent!==t) b.textContent=t;
+}
+function ovzHeldBij(n){
+  const h=document.getElementById('ovzHeld'); if(!h) return;
+  OVZ_KOP.forEach(function(k){ ovzHeldGetal(ovzKopPid(k)); });
+  const o=ovzOordeel(n), zet=function(el, t){ if(el && el.textContent!==t) el.textContent=t; };
+  if(h.dataset.k!==o.k) h.dataset.k=o.k;
+  zet(document.getElementById('ovzOordeel'), o.t); zet(document.getElementById('ovzUitleg'), o.s);
+  const b=document.getElementById('ovzBalk'); if(!b) return;
+  b.dataset.k=o.k; zet(b.querySelector('b'), o.t);
+  zet(b.querySelector('span'), [].map.call(h.querySelectorAll('.g-lv-z'), function(z){ return z.firstChild.textContent+' '+z.lastChild.textContent; }).join(' · '));
+}
+let _ovzKijk=null;
+function ovzBalkVolg(g){
+  if(_ovzKijk){ _ovzKijk.disconnect(); _ovzKijk=null; }
+  const r=g.querySelector('.g-lv-ring'), b=g.querySelector('#ovzBalk');
+  if(!r || !b || typeof IntersectionObserver==='undefined') return;
+  _ovzKijk=new IntersectionObserver(function(m){ const x=m[m.length-1]; 
+    const aan=!x.isIntersecting && x.boundingClientRect.height>0;
+    // Staand schuift de hele pagina (onder de topbalk door), liggend alleen het paneel.
+    const top=document.querySelector('.topbar'), tb=g.closest('.tb');
+    if(aan) b.style.top=Math.round(Math.max(top ? top.getBoundingClientRect().bottom : 0, tb ? tb.getBoundingClientRect().top : 0))+'px';
+    b.classList.toggle('aan', aan); }, { rootMargin:'-70px 0px 0px 0px' });
+  _ovzKijk.observe(r);
+}
+// De weg achter Overzicht en Slim hoort bij hun kop: geen kop, geen weg.
+function plLiveBeeld(){
+  document.body.classList.toggle('g-live', !!document.querySelector('#gGrid .g-lv-kop'));
 }
 // De koppen bijwerken en de afwijkende rijen omhoog halen. Draait op de
 // trendklok (3 s), niet per meting: een rij die bij elke meetwaarde van plek
@@ -919,13 +978,16 @@ function ovzDicht(stand){
 function ovzBij(){
   if(pidViewMode!=='overzicht') return;
   const ord={}; (discoveredPIDDefs||[]).forEach(function(d,i){ ord[d.pid]=i; });
+  const alles={ totaal:0, danger:0, warn:0, leeg:0 };
   document.querySelectorAll('.ovz-cat').forEach(function(sec){
     const box=sec.querySelector('.ovz-vak'); if(!box) return;
     const kaarten=[].slice.call(box.querySelectorAll(':scope > .gc'));
     const st={}; let warn=0, danger=0, uit=0;
     kaarten.forEach(function(c){ const p=c.id.slice(3); st[p]=c.classList.contains('danger')?'danger':c.classList.contains('warn')?'warn':'ok';
       if(st[p]==='danger') danger++; else if(st[p]==='warn') warn++;
-      if(c.classList.contains('ovz-uit')) uit++; });
+      if(c.classList.contains('ovz-uit')) uit++;
+      if(c.classList.contains('leeg') || c.classList.contains('stale')) alles.leeg++; });
+    alles.totaal+=kaarten.length; alles.danger+=danger; alles.warn+=warn;
     const k=ovzKop(warn, danger, uit, kaarten.length), chip=sec.querySelector('.ovz-chip');
     if(chip && chip.textContent!==k.tekst){ chip.textContent=k.tekst; chip.className='ovz-chip'+(k.kl?' '+k.kl:''); }
     // #718: een categorie die helemaal "uit" staat (de motor van een hybride op
@@ -937,6 +999,7 @@ function ovzBij(){
     const nu=kaarten.map(function(c){ return c.id.slice(3); }), nieuw=ovzSorteer(nu, st, ord);
     if(nieuw.join()!==nu.join()) nieuw.forEach(function(p){ const c=document.getElementById('gc-'+p); if(c) box.appendChild(c); });
   });
+  ovzHeldBij(alles);
 }
 
 function applyG(pid,val){
@@ -989,7 +1052,7 @@ function applyG(pid,val){
   }
   // In Overzicht met de eenheid erbij (#439): dan geldt de decimalenregel van
   // fvDec(), en staat de accu op 14.10 V in plaats van 14 V.
-  const gv=document.getElementById('gv-'+pid); if(gv) gv.textContent=uit ? 'uit' : (PLToon.tekst(pid,val) || ((pidViewMode==='overzicht') ? fv(val, d) : fv(val)));
+  const gv=document.getElementById('gv-'+pid); if(gv) gv.textContent=uit ? 'uit' : (PLToon.tekst(pid,val) || ((pidViewMode==='overzicht') ? fvNL(val, d) : fvNL(val)));
   const gb=document.getElementById('gb-'+pid);
   if(gb){
     const b=ovzBand(d, val), u=gb.lastChild;
@@ -1138,7 +1201,7 @@ function trendWissel(pid){
   const i=_trendVast.indexOf(pid);
   if(i>-1) _trendVast.splice(i,1);
   else if(_trendVast.length>=TREND_MAX){
-    showToast?.('📈 Hoogstens '+TREND_MAX+' trendlijnen vast — zet er eerst één los');
+    showToast?.('Hoogstens '+TREND_MAX+' trendlijnen vast — zet er eerst één los');
     return false;
   } else _trendVast.push(pid);
   try{ localStorage.setItem('pl_trendvast', JSON.stringify(_trendVast)); }catch(e){ console.warn('pl_trendvast opslaan mislukt:', e); }

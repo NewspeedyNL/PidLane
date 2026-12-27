@@ -2080,6 +2080,7 @@ window.HUD_LABEL_DICT ={
     schoon:    '<path d="M11 3.5l1.8 5.7L18.5 11l-5.7 1.8L11 18.5l-1.8-5.7L3.5 11l5.7-1.8z"/><path d="M18.5 16v5M16 18.5h5"/>',
     potlood:   '<path d="M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19z"/><path d="m14 6.5 3.5 3.5"/>',
     start:     '<path d="M8 5l11 7-11 7z"/>',
+    pauze:     '<path d="M9 5.5v13M15 5.5v13"/>',
     stop:      '<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
     wissel:    '<path d="M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4"/>',
     terug:     '<path d="M20 12H4.5M10.5 6l-6 6 6 6"/>',

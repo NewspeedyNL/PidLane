@@ -4,8 +4,9 @@
    test-stijl.js keurt een losse kleur in zo'n scherm af.
 
    Alle namen beginnen met --g- en .g-. De oude tokens in pidlane.css
-   (--bg, --sur, --tx …) blijven staan en worden hier NIET overschreven: Live
-   (Overzicht, Slim, Visueel, Hyperlane) gebruikt ze en gaat niet mee.
+   (--bg, --sur, --tx …) blijven staan en worden hier NIET overschreven:
+   Visueel, Mijn dashboard en Hyperlane gebruiken ze. Overzicht en Slim zijn
+   sinds 27-12-2026 wel om (body.g-live), met een brug op .gg.
 
    Geen backdrop-filter: het glas is een halfdoorzichtig vlak op een verloop.
    Dat kost niets op een scherm dat steeds ververst. */
@@ -1094,3 +1095,80 @@ html.dark .th-er input { color-scheme:dark; }
 #plAdapterBody .ad-k small { display:block; margin:2px 0 0; color:var(--g-ink2); font-size:var(--g-t1); font-weight:500; } #plAdapterBody .ad-k.rood { background:var(--g-foutv); color:var(--g-fout); }
 /* Laag scherm (telefoon dwars): dan zou de balk de getallen bedekken. */
 @media (max-height:560px) { #plAdapterBody .ad-balk { position:static; } }
+
+/* ══ LIVE: OVERZICHT EN SLIM (.g-live op body, .g-lv-…, 27-12-2026) ══
+   Vast de avondweg, daaroverheen schuift alles: een ring met het oordeel, snelheid
+   en toerental ernaast, dan de kaarten. .g-live staat er alleen zolang de kop
+   (.g-lv-kop) er is: Visueel, Mijn dashboard en een leeg scherm houden hun eigen
+   grond. De kaarten zelf krijgen de nieuwe kleuren via de brug hieronder. */
+.g-lv-land { display:none; position:absolute; inset:0 0 auto; height:min(400px,56vh); --g-hor:calc(var(--pl-sat) + 210px); pointer-events:none; }
+.g-lv-land::after { content:""; position:absolute; inset:0; background:linear-gradient(var(--g-beeldboven),transparent 34%,transparent 52%,var(--g-nacht)); }
+.g-live:has(#pane-live.active) .g-lv-land { display:block; }
+.g-live:has(#pane-live.active) #appScale { position:relative; background:var(--g-nacht); }
+.g-live.pl-op-live:has(#pane-live.active) .topbar { border-color:transparent; background:linear-gradient(var(--g-top) 86%,transparent); }
+.g-live.pl-op-live:has(#pane-live.active) :is(.tb-sensoren,.tchip) { border-color:transparent; background:var(--g-beeldstil); color:var(--g-beeldink); }
+.g-live:has(#pane-live.active) .app { position:relative; } .g-live:has(#pane-live.active) .cc { background:none; }
+.g-live:has(#pane-live.active) .pidview-switch { border-color:transparent; border-radius:var(--g-hvol); background:var(--g-beeldstil); }
+.g-live:has(#pane-live.active) .pidview-btn { flex-direction:row; gap:6px; border-radius:var(--g-hvol); color:var(--g-beeldink); font:600 var(--g-t2)/1.1 var(--g-letter); }
+.g-live:has(#pane-live.active) .pidview-btn.active { background:var(--g-accent); color:var(--g-opaccent); }
+.g-live #corrBanner { background:var(--g-vak); }
+.g-live #aandrijfBalk { border-color:transparent; background:var(--g-beeldstil); color:var(--g-beeldink); font-family:var(--g-letter); }
+.g-live .gg { --f:var(--g-letter); --m:var(--g-letter); --sur:var(--g-vak); --sur2:var(--g-glas2); --bd:var(--g-rand); --tx:var(--g-ink); --tx2:var(--g-ink2); --tx3:var(--g-ink2); --bl:var(--g-schijfink); --blv:var(--g-accent); --bls:var(--g-schijfv); --gn:var(--g-goed); --or:var(--g-let); --ors:var(--g-letv); --rd:var(--g-fout); --rds:var(--g-foutv); --pu:var(--g-schijfink); }
+.g-live .gg.view-slim, .g-live .gg.view-overzicht { display:block; font-family:var(--g-letter); }
+.g-lv-kop { --g-k:var(--g-beeldink2); --g-kv:var(--g-schijfv); color:var(--g-beeldink); text-align:center; text-shadow:var(--g-beeldschim); }
+.g-lv-kop[data-k="ok"], .g-lv-balk[data-k="ok"] { --g-k:var(--g-beeldgoed); --g-kv:var(--g-goedv); } .g-lv-kop[data-k="let"], .g-lv-balk[data-k="let"] { --g-k:var(--g-beeldlet); --g-kv:var(--g-letv); } .g-lv-kop[data-k="fout"], .g-lv-balk[data-k="fout"] { --g-k:var(--g-beeldfout); --g-kv:var(--g-foutv); }
+.g-lv-rij { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:var(--g-a1); padding:6px 0; }
+.g-lv-z { display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; padding:0; border:0; font-family:var(--g-letter); }
+.g-lv-kop .g-lv-z b { color:var(--g-beeldink); font-size:34px; font-weight:600; line-height:1; letter-spacing:0; font-variant-numeric:tabular-nums; } .g-lv-kop .g-lv-z :is(small,i) { color:var(--g-beeldink2); font-size:var(--g-t2); font-style:normal; }
+.g-lv-kop .g-lv-z.warn b { color:var(--g-beeldlet); } .g-lv-kop .g-lv-z.danger b { color:var(--g-beeldfout); }
+.g-lv-ring { position:relative; display:grid; place-content:center; justify-items:center; width:146px; height:146px; border-radius:50%; font-size:32px; background:radial-gradient(closest-side,var(--g-beeldstil) 74%,transparent 75%); box-shadow:0 0 54px var(--g-kv),inset 0 0 34px var(--g-kv); }
+.g-lv-ring::before, .g-lv-ring::after { content:""; position:absolute; inset:0; border-radius:50%; }
+.g-lv-ring::before { background:repeating-conic-gradient(from -1deg,var(--g-k) 0 2deg,transparent 2deg 7.5deg); -webkit-mask:radial-gradient(closest-side,transparent 86%,var(--g-nacht) 87%); mask:radial-gradient(closest-side,transparent 86%,var(--g-nacht) 87%); }
+.g-lv-ring::after { inset:19px; border:3px solid var(--g-k); }
+.g-lv-ring b { font-size:var(--g-t6); font-weight:700; line-height:1; } .g-lv-ring small { color:var(--g-beeldink2); font-size:var(--g-t2); }
+.g-lv-t { margin-top:var(--g-a1); font-size:var(--g-t5); font-weight:700; line-height:1.15; } .g-lv-s { margin:3px 0 var(--g-a4); color:var(--g-beeldink2); font-size:var(--g-t3); line-height:1.35; }
+/* Past een dia niet op het scherm, dan eerst de ring klein (PLRond.pasIn). */
+.g-lv-kop.klein .g-lv-ring { width:48px; height:48px; font-size:15px; box-shadow:none; } .g-lv-kop.klein .g-lv-ring::before { display:none; } .g-lv-kop.klein .g-lv-ring::after { inset:0; }
+.g-lv-kop.klein .g-lv-rij { padding:0; } .g-lv-kop.klein .g-lv-z { flex-direction:row; align-items:baseline; justify-content:center; } .g-lv-kop.klein .g-lv-z b { font-size:var(--g-t5); }
+.g-lv-stuur { display:flex; align-items:center; justify-content:center; gap:var(--g-a3); }
+.g-lv-stuur .rond-k { display:grid; place-items:center; width:44px; height:44px; margin:0; border:0; border-radius:50%; background:var(--g-beeldstil); color:var(--g-beeldink); font-size:15px; } .g-lv-stuur .rond-k.aan { background:var(--g-accent); color:var(--g-opaccent); }
+.g-lv-stippen { display:flex; align-items:center; gap:var(--g-a2); }
+.g-lv-stip { box-sizing:border-box; width:8px; height:8px; margin:0; border-radius:var(--g-hvol); background:var(--g-streep); overflow:hidden; }
+.g-lv-stip.rond-voort { width:28px; } .g-lv-stip.rond-voort i { background:var(--g-beeldink); } .g-lv-stip.rond-voort.alarm i { background:var(--g-beeldfout); }
+/* De smalle balk als de ring uit beeld is. Hij neemt geen plek in. */
+.g-lv-balk { position:fixed; left:var(--pl-sal); right:var(--pl-sar); z-index:5; visibility:hidden; } .g-lv-balk.aan { visibility:visible; }
+.g-lv-balk > div { display:flex; align-items:center; justify-content:space-between; gap:var(--g-a3); min-height:42px; padding:0 18px; border-bottom:2px solid var(--g-k,var(--g-beeldink2)); background:var(--g-nacht); color:var(--g-beeldink); font-size:var(--g-t2); font-variant-numeric:tabular-nums; }
+.g-lv-balk b { color:var(--g-k,var(--g-beeldink)); font-size:var(--g-t3); white-space:nowrap; } .g-lv-balk span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* Overzicht */
+.g-live .ovz-cat { margin-bottom:var(--g-a3); padding:var(--g-a1) var(--g-a4); border-color:var(--g-kader); border-radius:var(--g-h3); box-shadow:none; }
+.g-live .ovz-kop { padding:10px 0 6px; border:0; } .g-live .ovz-kop h3 { color:var(--g-ink); font-size:var(--g-kop2); font-weight:700; letter-spacing:0; text-transform:none; }
+.g-live .ovz-chip { padding:0; background:none; font-size:var(--g-t2); font-weight:600; } .g-live .ovz-chip.uit { color:var(--g-ink2); }
+.g-live .gg.view-overzicht:not(.ovz-ruim) .ovz-vak .gc { grid-template-columns:minmax(min(6.6em,38%),1fr) minmax(24px,20%) auto 36px 24px; padding:9px 0; }
+.g-live .gg.view-overzicht:not(.ovz-ruim) .ovz-vak .gc:first-child { border-top:1px solid var(--g-rand); }
+.g-live .gg.view-overzicht:not(.ovz-ruim) .ovz-vak .gn2 { color:var(--g-ink); font-size:15px; font-weight:500; }
+.g-live .gg.view-overzicht:not(.ovz-ruim) .ovz-vak .gval { min-width:78px; } .g-live .gg.view-overzicht .ovz-vak .gv { font-variant-numeric:tabular-nums; } .g-live .gg.view-overzicht:not(.ovz-ruim) .ovz-vak .gv { font-size:18px; }
+.g-live .gg.view-overzicht .ovz-vak .gunit { color:var(--g-ink2); font-size:13px; } .g-live .gg .gnoot { font-size:var(--g-t2); }
+.g-live .gg.ovz-ruim .ovz-vak { padding:var(--g-a1) 0 var(--g-a2); }
+.g-live .gband { height:6px; } .g-live .gband i { background:var(--g-goedv); box-shadow:none; } .g-live .gband u { top:-4px; width:4px; }
+/* Slim */
+.g-live .rond-dia:not(.dicht1) { gap:var(--g-a3); } .g-live .rond-titel { justify-content:center; padding:0; color:var(--g-beeldink); font-family:var(--g-letter); font-size:var(--g-t5); font-weight:700; line-height:1.15; text-align:center; text-shadow:var(--g-beeldschim); }
+.g-live .rond-titel em { display:block; margin-top:2px; font-size:var(--g-t3); font-style:normal; font-weight:600; } .g-live .rond-dia.dicht1 .rond-titel { font-size:var(--g-t4); } .g-live .rond-dia.dicht1 .rond-titel em { margin-top:0; font-size:var(--g-t2); } .g-live .rond-dia.dicht1:not(.dicht2) .rond-duid { font-size:var(--g-t2); }
+.g-live .g-lv-kop.rond-boven:not(.klein) .g-lv-ring { width:120px; height:120px; } .g-live .g-lv-kop.rond-boven:not(.klein) .g-lv-ring::after { inset:16px; }
+.g-live .rond-titel small { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.g-live .rond-duid { margin-top:calc(var(--g-a2)*-1); padding:0 var(--g-a1); border:0; background:none; color:var(--g-beeldink2); font-size:var(--g-t3); font-weight:500; text-align:center; text-shadow:var(--g-beeldschim); }
+.g-live .rk { padding:var(--g-a3) var(--g-a4); border-color:var(--g-kader); border-radius:var(--g-h3); box-shadow:none; } .g-live .rk h4 { color:var(--g-ink); font-size:var(--g-t3); font-weight:700; letter-spacing:0; text-transform:none; }
+.g-live :is(.rk-w,.rs-w,.rr-w,.rm-w) :is(b,i) { font-variant-numeric:tabular-nums; } .g-live :is(.rk-w,.rs-w,.rr-w,.rm-w) i { font-size:13px; }
+.g-live .rk-rijen { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr)); column-gap:18px; } .g-live .rk-rijen > h4 { grid-column:1 / -1; }
+.g-live .rr { grid-template-columns:minmax(0,1fr); padding:9px 0; } .g-live .rr + .rr { border-top:0; } .g-live .rr-w b { font-size:24px; font-weight:700; }
+.g-live .rm > span, .g-live .rr > span { color:var(--g-ink); font-size:15px; font-weight:500; } .g-live .rr.vul > span { color:var(--g-ink2); }
+.g-live .rs-s span, .g-live .rmtr span { font-size:13px; font-weight:600; letter-spacing:0; text-transform:none; }
+.g-live .rond-mist { min-height:46px; border:0; border-radius:var(--g-hvol); background:var(--g-glas2); color:var(--g-ink); font:600 var(--g-t2)/1.2 var(--g-letter); text-align:center; }
+.g-live .rond-alarm { border:0; border-radius:var(--g-h2); background:var(--g-foutv); color:var(--g-beeldfout); font-size:var(--g-t3); }
+/* Dwars is er geen hoogte voor een ring. */
+@media (max-height:560px) { .g-lv-ring { width:72px; height:72px; font-size:19px; } .g-lv-ring::after { inset:9px; } .g-lv-ring b { font-size:var(--g-t4); } .g-lv-ring small { display:none; } .g-lv-t { font-size:var(--g-t4); } .g-lv-s { margin-bottom:var(--g-a2); } }
+/* Dwars, of bij een volle dia: naam en knoppen op één regel, en van de stippen alleen de afteller. */
+.g-live .rond-dia.dicht2 { grid-template-columns:minmax(0,1fr) auto; align-items:center; } .g-live .rond-dia.dicht2 > * { grid-column:1 / -1; } .g-live .rond-dia.dicht2 > .rond-titel { grid-column:1; justify-content:flex-start; text-align:left; }
+.g-live .rond-dia.dicht2 > .g-lv-stuur { grid-area:1 / 2; } .g-live .rond-dia.dicht2 .g-lv-stip:not(.rond-voort) { display:none; } .g-live .rond-dia.dicht2 .rond-titel { font-size:var(--g-kop2); } .g-live .rond-dia.dicht2 .rond-duid { margin:0; padding:0; text-align:left; } .g-live .rond-dia.dicht3 .rond-mist { display:none; } .g-live .rond-dia.dicht3 .rk h4, .g-live .rond-dia.dicht3 .rm > span { font-size:13px; line-height:1.1; } .g-live .rond-boven:has(~ .rond-dia.dicht3) { margin-bottom:0; } .g-live .rond-boven.klein:has(~ .rond-dia.dicht3) .g-lv-ring { width:34px; height:34px; font-size:12px; } .g-live .rond-dia.dicht2 .rond-mist { min-height:36px; padding-block:4px; }
+/* De dichtheid van Overzicht, onder Sensoren */
+.sk-dicht { flex-wrap:wrap; cursor:default; } .sk-dicht > span { flex:1 1 150px; } .sk-dicht .ovz-dicht { overflow:hidden; border:1px solid var(--g-lijn); border-radius:var(--g-hvol); }
+.sk-dicht .ovz-dicht button { min-height:44px; padding:0 var(--g-a4); color:var(--g-ink2); font:600 var(--g-t2) var(--g-letter); } .sk-dicht .ovz-dicht button.aan { background:var(--g-accent); color:var(--g-opaccent); }

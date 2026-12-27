@@ -220,6 +220,12 @@ console.log('\nOverzicht per categorie (#439)');
   eis(c.ovzKop(1, 1).kl === 'rd' && /gevaar/.test(c.ovzKop(1, 1).tekst), 'gevaar wint van let op');
   eis(c.ovzKop(0, 0, 3, 3).tekst === 'uit' && c.ovzKop(0, 0, 2, 3).tekst === 'normaal', 'kop: uit alleen als elke rij uit staat (#718)');
   eis(c.ovzKop(0, 1, 3, 3).kl === 'rd', 'gevaar wint van uit');
+  // De ring boven Overzicht (27-12-2026): één oordeel over alle rijen.
+  const oo = (totaal, danger, warn, leeg) => c.ovzOordeel({ totaal, danger, warn, leeg });
+  eis(oo(13, 0, 0, 0).k === 'ok' && oo(13, 0, 0, 12).k === 'ok', 'ring: normaal zodra er iets gemeten is');
+  eis(oo(13, 0, 0, 13).k === 'stil' && oo(0, 0, 0, 0).k === 'stil', 'ring: zonder verse waarde nooit "Alles normaal"');
+  eis(oo(13, 0, 1, 0).t === '1 vraagt aandacht' && oo(13, 0, 2, 0).t === '2 vragen aandacht' && oo(13, 0, 2, 0).k === 'let', 'ring: enkelvoud en meervoud');
+  eis(oo(13, 1, 2, 0).k === 'fout' && oo(13, 1, 2, 0).s === 'En 2 vragen aandacht', 'ring: gevaar wint, en de rest telt mee');
 
   // Motor uit (#718): 0,00 van een stilstaande motor is "uit", geen meting.
   const acc = { toestand: 'ACCU_RIJDT', motorDraait: false };

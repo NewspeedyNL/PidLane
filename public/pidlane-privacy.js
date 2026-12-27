@@ -175,7 +175,8 @@
         _regel('bak', 'Je gegevens verwijderen', _verwijderTekst()) + '</div>' +
       '<div class="fc-uitleg kl-noot">Volledige verklaring: <a href="' + PRIVACY_URL + '" target="_blank" rel="noopener">app.pidlane.nl/privacy</a><br>' +
         'Toestemming Bluetooth: <span id="privStatus"></span></div>' +
-      '<button type="button" class="fc-k" onclick="PLPrivacy.trekIn()">Toestemming intrekken</button>');
+      '<button type="button" class="fc-k" onclick="PLPrivacy.trekIn()">Toestemming intrekken</button>' +
+      '<button type="button" class="fc-k" id="privWis" onclick="PLSchoon.start()">Alles wissen</button>');
     document.body.appendChild(ov);
     const st = ov.querySelector('#privStatus');
     if (st) st.textContent = gegeven() ? 'gegeven (versie ' + DISCLOSURE_VERSIE + ')' : 'nog niet gegeven';

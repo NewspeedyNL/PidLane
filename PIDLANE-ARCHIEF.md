@@ -14,6 +14,26 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 27-12-2026 — Overzicht en Slim in de nieuwe stijl
+
+`body.g-live` bestaat zolang er een `.g-lv-kop` in `#gGrid` staat (`plLiveBeeld()`), dus elk bouwpad zet hem goed of haalt hem weg. De oude onderdelen eronder krijgen hun kleuren via één brug op `.g-live .gg`.
+
+**Een klevende balk werkte staand niet.** Staand schuift de hele pagina, liggend alleen `.tb`; `position:sticky` binnen `.tb` doet staand dus niets. De smalle balk is `fixed` en krijgt zijn hoogte uit de topbalk.
+
+**De ring moet passen, niet de dia.** Slim belooft één scherm zonder schuiven. `pasIn()` maakt daarom eerst de ring klein en daarna pas de getallen, en houdt dat vast per schermmaat, anders springt de ring bij elke dia.
+
+**Niet aangepakt:** de grafiekkaarten tonen nog 1.53 met een punt.
+
+## 27-12-2026 — Releasecheck voor de volgende Store-versie
+
+**Repo.** Alle controles op `main` groen, ook de volle tegenproef. `npm audit` vond wat geen eigen test ziet: `@capacitor/android` 8.5.0 heeft een ernstig lek, opgelost in 8.5.1 (#805). Het zit in de Android-schil, dus alleen een nieuwe Store-build helpt.
+
+**Play.** targetSdk 36, permissies en ondertekening kloppen in de laatste bundel. Van de Play-deadlines van 27-01 en 15-02-2027 raakt op papier alleen de geheugengrens de app; die is alleen in de Console af te lezen. De pagina in de Store heeft nog de tekst van 3.4 (#766).
+
+**Een belofte zonder knop.** Privacy zei "Metingen wis je met Alles wissen hieronder", en die knop stond er niet. Al gemeld bij #796 en blijven liggen. `test-account-verwijderen.js` toetste alleen dat de woorden er stonden. De knop roept nu `PLSchoon.start()` aan; `bproef-livetaal.js` tikt erop.
+
+**Punt en komma.** Overzicht en Slim toonden 14.09, Visueel 14,1. Het scherm gebruikt nu `fvNL()`. `fv()` houdt de punt, want die gaat ook de AI-prompt, het logboek en de PDF in.
+
 ## 27-12-2026 — Liggend viel de rechterkant onder de Android-knoppen
 
 `--pl-sat` en `--pl-sab` regelden de rand boven en onder; voor opzij bestond niets. Liggend zet Android zijn drie knoppen rechts, en dan lag de autonaam eronder. Geen proef zag het: in een gewone browser is die marge 0. Nu bestaan `--pl-sal` en `--pl-sar`, en `--pl-szij` (de breedste van de twee) voor wat gecentreerd moet blijven. `bproef-zijkant.js` zet beide kanten 48 px dicht en meet elke knop en elke regel tekst. Een nieuw schermvullend venster hoort in de lijst van die proef.

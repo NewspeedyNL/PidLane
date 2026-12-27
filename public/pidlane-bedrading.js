@@ -57,7 +57,7 @@ var KRITIEK = [
   // achter een typeof-guard omdat de proef ook draait als pidlane-fuel.js niet
   // geladen is. Ontbreekt die functie, dan meldt de proef dat en zwijgt hij
   // niet — maar zonder deze regel zou de guard zelf de stille fout zijn.
-  'applyFeatureToggles','featOn','finishLogin','fv',
+  'applyFeatureToggles','featOn','finishLogin','fv','fvNL','plLiveBeeld',
   // Blok 5 van #584–#589 (22-10-2026): die proeven vragen deze drie achter
   // een typeof-guard, zodat een niet-geladen module een FOUT-regel geeft.
   'decodeVIN','plProtocolBits','plSteunbitsUit','_rdwPlausibleName',

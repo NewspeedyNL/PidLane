@@ -91,7 +91,7 @@ const METER = `(function(sel, norm){
   const slecht = []; let onmeetbaar = 0, gekeken = 0;
   root.querySelectorAll('*').forEach(function(el){
     if (!Array.from(el.childNodes).some(n=>n.nodeType===3 && n.textContent.trim())) return;
-    const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const r = el.getBoundingClientRect(); if (r.width <= 1 || r.height <= 1) return; // 1 px is tekst voor de schermlezer
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) < 0.1) return;
     const tc = rgba(cs.color); if (!tc || tc.a === 0) return;
@@ -278,21 +278,24 @@ function zeg(m) {
        zijn container verborgen is. `offsetParent === null` is wél de vraag
        die hier gesteld moet worden. Zelfde regel als #227: niet gemeten is
        iets anders dan gemeten en niets gevonden. */
+    /* Sinds 27-12-2026 staat de weergaverij van Slim op de avondweg, ook in het
+       lichte thema; daar is deze kleur gewoon leesbaar. De fout gaat dus op een
+       naam in een paneel, dat wél een lichte grond heeft. */
     const knopZichtbaar = await app.ev(`(function(){
-      const b = document.querySelector('.pidview-btn[data-mode="visueel"]');
-      if (!b) return 'de knop Visueel (.pidview-btn[data-mode=visueel]) bestaat niet in de DOM';
-      if (b.offsetParent === null) return 'de knop staat er wel maar is onzichtbaar' +
+      const b = document.querySelector('#appGrid .rond-dia :is(.rk h4, .rm > span)');
+      if (!b) return 'er staat geen paneelnaam in de dia van Slim';
+      if (b.offsetParent === null) return 'de tekst staat er wel maar is onzichtbaar' +
         ' (#pidViewSwitch display=' + (document.getElementById('pidViewSwitch')||{style:{}}).style.display +
         ', activePIDs=' + (typeof activePIDs !== 'undefined' ? activePIDs.size : '?') + ')';
       return true; })()`);
-    toets('de knop waarop de tegenproef zijn fout zet staat op het scherm',
+    toets('de tekst waarop de tegenproef zijn fout zet staat op het scherm',
           knopZichtbaar === true,
           String(knopZichtbaar) + ' — dan meet dit blok iets anders dan het zegt te meten');
 
     const basis = await app.ev(`${METER}('appGrid', ${NORM})`);
     await app.ev(`(function(){
       const st = document.createElement('style'); st.id = 'plProefSlechtContrast';
-      st.textContent = '.pidview-btn[data-mode="visueel"]{ color:#7f93b8 !important; }';
+      st.textContent = '#appGrid .rond-dia :is(.rk h4, .rm > span){ color:#7f93b8 !important; }';
       document.head.appendChild(st); return true; })()`);
     await rust(200);
     const kapot = await app.ev(`${METER}('appGrid', ${NORM})`);

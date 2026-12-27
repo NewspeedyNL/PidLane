@@ -472,7 +472,7 @@ MUTATIES=(
 # dode link in een verplicht veld, een afvinklijst die een oude versie
 # bevestigt, en het woord dat de hele Data safety-form onjuist maakt.
 "PLAY-INZENDING.md@@\`\`\`\nhttps://app.pidlane.nl/privacy.html\n\`\`\`@@\`\`\`\nhttps://pidlane.nl/privacy.html\n\`\`\`@@test-playteksten.js@@de privacy-URL wijst naar een andere host dan de app zelf gebruikt"
-"package.json@@  \"version\": \"3.6.0\",@@  \"version\": \"3.7.0\",@@test-playteksten.js@@de afvinklijst bevestigt een versienummer dat niet meer gebouwd wordt"
+"package.json@@  \"version\": \"3.7.0\",@@  \"version\": \"3.8.0\",@@test-playteksten.js@@de afvinklijst bevestigt een versienummer dat niet meer gebouwd wordt"
 "PLAY-INZENDING.md@@| URL | \`https://app.pidlane.nl/verwijderen.html\` |@@| URL | \`https://pidlane.nl/verwijderen.html\` |@@test-playteksten.js@@de verwijder-URL wijst naar een andere host dan de app zelf gebruikt"
 "PLAY-INZENDING.md@@## 8. Ads@@De gedeelde meetdata is geanonimiseerd.\n\n## 8. Ads@@test-playteksten.js@@het inzenddocument noemt de meetdata weer anoniem in plaats van gepseudonimiseerd"
 # ── de poort voor automerge (03-09-2026) ──
@@ -810,7 +810,7 @@ MUTATIES=(
 # zonder hem in de beschrijving te noemen is precies de vorm die §16 de kop
 # kostte: twee velden die een reviewer allebei leest, met verschillende
 # beloftes. Het valt niemand op tot het in de Console staat.
-"PLAY-INZENDING.md@@Met Caravancoach en Aandrijfaccu-check.@@Met Caravancoach en wielophangingsscanner.@@test-playteksten.js@@de release notes beloven een functie die de beschrijving niet opsomt"
+"PLAY-INZENDING.md@@Met Check mijn auto, Slim en Accu & laadsysteem.@@Met Check mijn auto en wielophangingsscanner.@@test-playteksten.js@@de release notes beloven een functie die de beschrijving niet opsomt"
 # En andersom: §3 hernoemt een functie, §14 blijft de oude naam beloven. Dat is
 # de stillere van de twee — je verbetert de beschrijving en raakt het veld
 # ernaast niet aan.
@@ -1372,7 +1372,7 @@ MUTATIES=(
 "public/pidlane-pids.js@@  const heeft=!!d && (typeof d.wL==='number' || typeof d.wH==='number');@@  const heeft=!!d;@@test-overzicht.js@@een sensor zonder bekende grens krijgt toch een groen vlak: de band beweert normaal zonder grond"
 "public/pidlane-pids.js@@    return sa!==sb ? sa-sb : ovzRang(a, ord)-ovzRang(b, ord);@@    return ovzRang(a, ord)-ovzRang(b, ord);@@test-overzicht.js@@een afwijkende sensor blijft onderaan zijn kaart staan"
 "public/pidlane-pids.js@@  if(hoog!==null) return 'Boven de '+ernst+' van '+f(hoog)+e;@@  if(hoog!==null) return '';@@test-overzicht.js@@te warm koelwater wordt oranje zonder te zeggen waarom"
-"public/pidlane.css@@grid-template-columns:minmax(min(6.6em,34%),1fr) minmax(0,24%) 4.8em 40px 24px;@@grid-template-columns:minmax(0,1fr) 24% 86px 40px 24px;@@bproef-overzicht.js@@in Compact wijkt de naam weer voor de band: bij tekstgrootte L op 384 px staat er Sne… en Toe…"
+"public/pidlane-stijl.css@@grid-template-columns:minmax(min(6.6em,38%),1fr) minmax(24px,20%) auto 36px 24px;@@grid-template-columns:minmax(0,1fr) 24% 86px 40px 24px;@@bproef-overzicht.js@@in Compact wijkt de naam weer voor de band: bij tekstgrootte L op 384 px staat er Sne… en Toe…"
 "public/pidlane-pids.js@@    if(typeof plIsTelemetrie==='function' && plIsTelemetrie(pid)) return;@@    void 0;@@bproef-overzicht.js@@telemetrie staat weer in Overzicht: vier rijen met een streepje onder Rijden"
 "public/pidlane-dashboard.js@@.filter(function(d){ return op.indexOf(d.pid)<0 && !telefoon(d.pid) && @@.filter(function(d){ return op.indexOf(d.pid)<0 && @@bproef-overzicht.js@@telemetrie is weer te kiezen als tegel op het Slim-dashboard"
 # ── Rondgang in Slim (pidlane-rondgang.js, 15-10-2026) ──
@@ -1403,7 +1403,7 @@ MUTATIES=(
 "public/pidlane-rondgang.js@@        if(d.tegels.length>=VUL_TOT) return;@@        void 0;@@test-rondgang.js@@het aanvullen houdt niet op: een volle dia krijgt er nog verwante rijen bij"
 "public/pidlane-rondgang.js@@ && hier.indexOf(p)<0 && inKop@@ && inKop@@test-rondgang.js@@een verwante sensor komt dubbel op een dia waar hij al staat"
 "public/pidlane-rondgang.js@@  pasIn(); volgMaat(r); voortBij(); startKlok();@@  voortBij(); startKlok();@@bproef-rondgang.js@@een volle dia steekt onder de navigatie uit: niet alles is af te lezen"
-"public/pidlane.css@@.rond-dia.dicht3 .rond-titel { font-size:13px; }@@@@bproef-rondgang.js@@de volste dia steekt met de echte letters weer onder de menubalk uit"
+"public/pidlane-stijl.css@@ .g-live .rond-boven.klein:has(~ .rond-dia.dicht3) .g-lv-ring { width:34px; height:34px; font-size:12px; }@@@@bproef-rondgang.js@@de volste dia steekt met de echte letters weer onder de menubalk uit"
 "public/pidlane.css@@.rond-dia.dicht2 .rk { padding:5px 12px; }\n.rond-dia.dicht2 .rk h4 { margin-bottom:2px; }\n.rond-dia.dicht2 .rm { padding:0; line-height:1.15; }\n.rond-dia.dicht2 .rm-w b { font-size:14px; }\n@@@@bproef-rondgang.js@@bij een arm mengsel past de dia ook op de dichtste stand niet"
 "public/pidlane-rondgang.js@@  _maat.observe(r);@@@@bproef-rondgang.js@@een dia die na het tekenen groeit loopt onder de navigatie door"
 "public/pidlane-rondgang.js@@    _maatBeeld=requestAnimationFrame(function(){ _maatBeeld=0; pasIn(); });@@    pasIn();@@bproef-rondgang.js@@de dia past zich aan binnen zijn eigen meting: ResizeObserver loop"
@@ -1424,6 +1424,11 @@ MUTATIES=(
 "public/pidlane-pids.js@@  '0108':'Trim kort B2', '0109':'Trim lang B2', '0124':'Lambda B1S1',@@  '0108':'Trim kort B2', '0109':'Trim lang B2', '0124':'Lambda B1S1', '0106':'Brandstoftrim kort B1', '0107':'Brandstoftrim lang B1',@@test-overzicht.js@@de brandstoftrims krijgen weer hun lange naam: drie rijen 'Brandsto…' onder elkaar"
 "public/pidlane-pids.js@@  return OVZ_MOTORLOOP.indexOf(pid)>-1 && !!aandr && aandr.motorDraait===false &&@@  return !!aandr && aandr.motorDraait===false &&@@test-overzicht.js@@ook snelheid en de aandrijfaccu zeggen uit als de motor stilstaat (#718)"
 "public/pidlane-pids.js@@    !!aandr.toestand && aandr.toestand!=='ONBEKEND';@@    true;@@test-overzicht.js@@een onbekende aandrijfstatus (bus kwijt) leest als motor uit (#718)"
+"public/pidlane-pids.js@@  if(!n.totaal || n.leeg>=n.totaal) return@@  if(!n.totaal) return@@test-overzicht.js@@de ring zegt Alles normaal terwijl er niets vers gemeten is"
+"public/pidlane-pids.js@@b.classList.toggle('aan', aan); }@@b.classList.toggle('aan', false); }@@bproef-livekop.js@@de smalle balk komt niet als de ring uit beeld schuift"
+"public/pidlane-pids.js@@'g-live', !!document.querySelector('#gGrid .g-lv-kop')@@'g-live', true@@bproef-livekop.js@@de weg blijft staan achter Visueel en Mijn dashboard"
+"public/pidlane-rondgang.js@@o.indexOf('warn')>-1 ? 'let' : 'ok'@@'ok'@@bproef-livekop.js@@de ring in Slim blijft groen terwijl de dia een waarschuwing toont"
+"public/pidlane-rondgang.js@@    _ringKlein=true; boven.classList.add('klein');@@    boven.classList.add('klein');@@bproef-rondgang.js@@de ring springt per dia van klein naar groot"
 "public/pidlane-pids.js@@  const gv=document.getElementById('gv-'+pid); if(gv) gv.textContent=uit ? 'uit' : (@@  const gv=document.getElementById('gv-'+pid); if(gv) gv.textContent=false ? 'uit' : (@@bproef-overzicht.js@@Overzicht toont weer 0 bij een stilstaande motor (#718)"
 "public/pidlane-archief.js@@    return {waarde:'', reden:'geen start/stop-stop gezien; dat kan ook betekenen dat je niet lang genoeg stilstond met een warme motor'};@@    return {waarde:'nee', reden:'geen start/stop-stop gezien'};@@test-meetcontext.js@@niets-gezien wordt als 'nee' voorgesteld, en dan leest de AI een normale start/stop-stop als afslaan"
 "public/pidlane-archief.js@@        gekozen[v]=b.dataset.waarde;\n        geklikt[v]=true;@@        gekozen[v]=b.dataset.waarde;@@test-meetcontext.js@@een aangeklikt antwoord is niet meer van een blijven-staand voorstel te onderscheiden: punt 3 van #64 meet zichzelf kapot"
@@ -1606,6 +1611,9 @@ MUTATIES=(
 "public/pidlane-intro.js@@    return { Z: t * .22, D: Math.min(1, .35 + t / 1.2), beweegt: !rust && ms < DEUR_MS };@@    return { Z: t * .22, D: Math.min(1, .35 + t / 1.2), beweegt: !rust };@@test-intro.js@@de tunnel achter inloggen blijft eindeloos bewegen en kost accu"
 "public/pidlane.css@@#plIntro:not(.pli-speel){ animation:pliNood .01s@@#plIntro:not(.pli-speel){ animation:pliKlaar .01s@@test-intro.js@@noodrem en eindregel delen één keyframe: Chromium telt de 2,85 s dan vanaf het laden en de intro valt midden in het beeld weg"
 "public/pidlane.css@@#plIntro.pli-speel .pli-logo{ animation:pliOverend @@#plIntro.pli-speel .pli-logo{ animation:pliOverEnd @@bproef-intro.js@@een verschreven keyframe-naam: geen fout in de console, maar het logo blijft de hele intro onzichtbaar"
+"public/pidlane-pids.js@@return /^-?\d+\.\d+$/.test(t) ? t.replace('.', ',') : t;@@return t;@@bproef-livetaal.js@@Overzicht en Slim tonen 14.09 naast 14,1 in Visueel"
+"public/pidlane-privacy.js@@id=\"privWis\" onclick=\"PLSchoon.start()\"@@id=\"privWis\"@@bproef-livetaal.js@@de knop Alles wissen bij Privacy doet niets"
+"public/pidlane-rondgang.js@@ico:'motor', vul@@ico:'⚙️', vul@@bproef-rondgang.js@@een categorie in Slim heeft geen icoon"
 "public/pidlane-wenk.js@@if (!s || !s.scherm || s.rijdt || (g && g.uit)) return null;@@if (!s || !s.scherm || (g && g.uit)) return null;@@test-wenk.js@@een tip verschijnt tijdens het rijden"
 "public/pidlane-wenk.js@@if (_nu) { if (s.rijdt || !_nu.als(s)) sluit(); return; }@@if (_nu) { if (!_nu.als(s)) sluit(); return; }@@bproef-wenk.js@@een tip blijft in beeld staan terwijl je wegrijdt"
 "public/pidlane-visueel.js@@try{ if(window.PLWenk) PLWenk.geleerd('veeg'); }@@try{ }@@bproef-wenk.js@@wie al veegt krijgt de tip over vegen toch steeds weer"
@@ -1697,7 +1705,7 @@ MUTATIES=(
 "public/pidlane-visueel.js@@  if(hoofd.length<HOOFD_MAX) HOOFD.forEach(@@  HOOFD.forEach(@@test-visueel.js@@met rit-monitor én recorder aan staan er nog snelkoppelingen naar een derde"
 "public/pidlane-visueel.js@@    if(MONITOREN.indexOf(h.id)>-1 && hoofd.some(@@    if(false && hoofd.some(@@test-visueel.js@@terwijl de caravanrit loopt staat er een snelkoppeling naar de rit-monitor"
 "public/pidlane-visueel.js@@const HOOFD_MAX = 2;@@const HOOFD_MAX = 1;@@test-visueel.js@@met de recorder aan is de rit-monitor niet meer te starten"
-"public/pidlane-visueel.js@@icoon:'⏺',  snel:true, vanaf:'kenner' },@@icoon:'⏺',  snel:true, admin:true },@@test-visueel.js@@een gewone gebruiker krijgt de snelkoppeling naar de bulk-recorder weer niet (#478)"
+"public/pidlane-visueel.js@@icoon:'opname', snel:true, vanaf:'kenner' },@@icoon:'opname', snel:true, admin:true },@@test-visueel.js@@een gewone gebruiker krijgt de snelkoppeling naar de bulk-recorder weer niet (#478)"
 "public/pidlane-visueel.js@@  Y_LOGO: 112, LOGO_B: 56,@@  Y_LOGO: 140, LOGO_B: 56,@@test-visueel.js@@het embleem zakt op de naaf en de naald draait er niet meer omheen maar erdoorheen"
 "public/pidlane-visueel.js@@    const b=draait ? pct(extra.belasting) : null;@@    const b=pct(extra.belasting);@@test-visueel.js@@in een start/stop-stop staat er een motorbelasting bij een motor die stilstaat"
 "public/pidlane-visueel.js@@  if(ind.lamp){ if(ind.lamp.belasting) s.add(ind.lamp.belasting);@@  if(false){ if(ind.lamp.belasting) s.add(ind.lamp.belasting);@@test-visueel.js@@de belasting op het lampje wordt geremd tot eens per twee seconden en loopt achter op het gaspedaal"

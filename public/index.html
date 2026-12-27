@@ -747,6 +747,7 @@ function closeConnOv(){
 
 <!-- ══ TOPBAR ══ -->
 <div id="appScale">
+<div class="g-lv-land g-donker" aria-hidden="true"></div>
 <div class="topbar">
   <!-- ☰ en 🏠 zijn op 29-09-2026 naar de onderbalk verhuisd (#plNav onderaan
        deze pagina): 🏠 werd "Mijn auto", ☰ werd "Meer". Het menu hieronder is
@@ -971,6 +972,8 @@ function closeConnOv(){
       <div id="pidList"></div>
       <div class="sk-groep sk-meer">
         <button type="button" class="sk-rij" id="showAllPidBtn" onclick="toggleShowAllPIDs()" aria-pressed="false" hidden><i data-ic="lijst"></i><span><b>Toon alles</b><small id="showAllPidSub"></small></span></button>
+        <div class="sk-rij sk-dicht vanaf-kenner"><i data-ic="lijst"></i><span><b>Rijen in Overzicht</b><small>Compact is één regel per sensor, Ruim twee tegels naast elkaar</small></span>
+          <div class="ovz-dicht" role="group" aria-label="Rijen in Overzicht"><button type="button" data-d="compact" onclick="ovzDicht('compact')">Compact</button><button type="button" data-d="ruim" onclick="ovzDicht('ruim')">Ruim</button></div></div>
         <button type="button" class="sk-rij" id="pidGarSens" onclick="confirmPidLive();PLGarage.openSensoren()" style="display:none"><i data-ic="auto"></i><span><b>Eigen sensoren</b><small>Zelf toegevoegd of berekend, in Mijn voertuigen</small></span></button>
         <button type="button" class="sk-rij" id="pidRefreshBtn" onclick="deepRefreshPIDs()"><i data-ic="radar"></i><span><b>Diep zoeken</b><small id="pidRefreshStatus">Zoekt sensoren die de auto niet zelf meldt</small></span></button>
       </div>

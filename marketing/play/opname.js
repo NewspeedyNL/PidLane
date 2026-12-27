@@ -10,7 +10,7 @@ const UIT = path.join(__dirname, 'rauw');
 const z = ms => new Promise(r => setTimeout(r, ms));
 
 const KAAL = `(function(){
-  document.head.insertAdjacentHTML('beforeend','<style>#bronBanner,#plZonderKaart{display:none!important}</style>');
+  document.head.insertAdjacentHTML('beforeend','<style>::-webkit-scrollbar{display:none}#bronBanner,#plZonderKaart{display:none!important}</style>');
   const lo=document.getElementById('loginOv'); if(lo) lo.classList.add('hidden');
   const w=document.getElementById('welcomeScreen'); if(w) w.classList.add('hidden');
   return true; })()`;

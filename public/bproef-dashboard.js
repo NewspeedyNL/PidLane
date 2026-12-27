@@ -67,7 +67,7 @@ function toets(naam, waar, uitleg) {
       const tg=v ? v.closest('.dt') : null;
       return { volt:v ? v.textContent : null, oranje:!!(tg && tg.classList.contains('warn')), streep:u ? u.style.left : '' };
     })()`);
-    toets('de accu met de decimalen van volt', twee.volt === '11.20', twee.volt);
+    toets('de accu met de decimalen van volt', twee.volt === '11,20', twee.volt);
     toets('11,2 V maakt de tegel oranje', twee.oranje);
     toets('het streepje van koelwater staat op zijn plek', /calc\(/.test(twee.streep), twee.streep);
 
@@ -109,7 +109,7 @@ function toets(naam, waar, uitleg) {
       try{ applyG('0142', 14.4); return document.getElementById('dv-0142').textContent; }
       finally{ PLDash.bij=echt; }
     })()`);
-    toets('zonder PLDash.bij() blijft 11.20 staan', vijf === '11.20', vijf);
+    toets('zonder PLDash.bij() blijft 11,20 staan', vijf === '11,20', vijf);
 
     toets('geen fouten in de console', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
   } finally {

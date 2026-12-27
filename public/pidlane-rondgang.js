@@ -81,12 +81,12 @@ const KOP = [
 // van een categorie wordt aangevuld met sensoren die je zelf aan hebt
 // staan — als rij.
 const CATS = [
-  { id:'motor', naam:'Motor en rijden', ico:'⚙️', vul:['rijden','motor'] },
-  { id:'temp', naam:'Temperaturen', ico:'🌡️', vul:['temp'] },
-  { id:'brandstof', naam:'Brandstof en mengsel', ico:'⛽', vul:['brandstof'] },
-  { id:'lucht', naam:'Lucht en turbo', ico:'🌀', vul:[] },
-  { id:'uitlaat', naam:'Uitlaat en emissie', ico:'💨', vul:['uitlaat'] },
-  { id:'elektrisch', naam:'Elektrisch', ico:'🔋', vul:['elektrisch'] }
+  { id:'motor', naam:'Motor en rijden', ico:'motor', vul:['rijden','motor'] },
+  { id:'temp', naam:'Temperaturen', ico:'koelwater', vul:['temp'] },
+  { id:'brandstof', naam:'Brandstof en mengsel', ico:'brandstof', vul:['brandstof'] },
+  { id:'lucht', naam:'Lucht en turbo', ico:'turbo', vul:[] },
+  { id:'uitlaat', naam:'Uitlaat en emissie', ico:'verbruik', vul:['uitlaat'] },
+  { id:'elektrisch', naam:'Elektrisch', ico:'accu', vul:['elektrisch'] }
 ];
 // Een pagina vertelt één VERHAAL (15-10-2026, tweede ronde): niet "alles
 // van één soort", maar de keten die je tegen elkaar afleest — pedaal →
@@ -398,6 +398,7 @@ function schoonEigen(o){
 // laatste 30 s op en neer ging, o.diesel. null = geen uitspraak: liever
 // niets dan een zin die bij deze auto of dit moment niet klopt.
 function getal(x){ return typeof x==='number' && isFinite(x); }
+function ic(naam){ return typeof plIcoon==='function' ? plIcoon(naam) : ''; }
 function nl(x, d){ return x.toFixed(d).replace('.', ','); }
 function duiding(k, v, o){
   v=v||{}; o=o||{};
@@ -595,8 +596,18 @@ function mistHtml(d){
   if(!n) return '';
   return '<button type="button" class="rond-mist" id="rondMist" onclick="PLRond.alleAan()">+ '+n+(n===1 ? ' sensor ' : ' sensoren ')+(c ? 'van '+esc(catDef(c).naam.toLowerCase())+' ' : '')+(n===1 ? 'staat uit — zet hem aan' : 'staan uit — zet ze aan')+'</button>';
 }
-function kopHtml(){
-  return _ind.kop.map(function(t){ const p=t.pids[0]; return '<span class="rond-kv" id="rt-'+p+'" data-s="kop">'+wHtml(p)+'</span>'; }).join('');
+function kopHtml(p){ return '<span class="rond-kv g-lv-z" id="rt-'+p+'" data-s="kop"><b id="rv-'+p+'">—</b><i>'+(p==='010C' ? 'toeren' : esc(eenheid(p)))+'</i></span>'; }
+// "Motor en rijden · Van pedaal tot motor": de categorie groot, het onderwerp eronder.
+function titelHtml(naam){
+  const i=naam.indexOf(' · ');
+  return i<0 ? '<span>'+esc(naam)+'</span>' : '<span>'+esc(naam.slice(0, i))+' <em>'+esc(naam.slice(i+3))+'</em></span>';
+}
+// De ring heeft de kleur van het slechtste oordeel op deze dia; zonder waarde geen kleur.
+function ringBij(){
+  const b=document.getElementById('rondBoven'), d=_ind.dias[_st.i]; if(!b || !d) return;
+  const o=pidsVan(d.tegels).filter(function(p){ return vers(p)!==undefined; }).map(oordeel);
+  const k=!o.length ? 'stil' : o.indexOf('danger')>-1 ? 'fout' : o.indexOf('warn')>-1 ? 'let' : 'ok';
+  if(b.dataset.k!==k) b.dataset.k=k;
 }
 
 // Het hele scherm, in de plek van PLDash (pidlane-dashboard.js).
@@ -605,22 +616,25 @@ function bouw(g){
   const n=_ind.dias.length, d=_ind.dias[_st.i];
   const alarmPid=(_st.alarm>=0 && d) ? pidsVan(d.tegels).filter(function(p){ return oordeel(p)==='danger'; })[0] : null;
   const ad=alarmPid ? def(alarmPid) : null;
-  g.innerHTML='<div class="rond-boven">'+
-      '<div class="rond-kop">'+kopHtml()+
-        '<button type="button" class="rond-k'+(_st.pauze?' aan':'')+'" id="rondPauze" onclick="PLRond.pauze()" aria-label="'+(_st.pauze?'Verder':'Pauze')+'">'+(_st.pauze?'▶':'⏸')+'</button>'+
-        '<button type="button" class="rond-k" onclick="PLRond.instellingen()" aria-label="Rondgang instellen">⚙</button></div>'+
-      '<div class="rond-voort'+(_st.alarm>=0?' alarm':'')+(_st.pauze?' stil':'')+'" id="rondVoort"><i></i></div></div>'+
+  // De stip van de dia in beeld loopt vol: dat is de afteller (#rondVoort).
+  const stippen=_ind.dias.map(function(x, i){ return i===_st.i ? '<span class="g-lv-stip rond-voort'+(_st.alarm>=0?' alarm':'')+(_st.pauze?' stil':'')+'" id="rondVoort"><i></i></span>' : '<span class="g-lv-stip"></span>'; }).join('');
+  const kop=_ind.kop.map(function(t){ return kopHtml(t.pids[0]); });
+  g.innerHTML='<div class="rond-boven g-lv-kop" id="rondBoven" data-k="stil"><div class="g-lv-rij">'+(kop[0] || '<span></span>')+
+      '<div class="g-lv-ring" aria-hidden="true">'+ic(d ? d.ico : 'tandwiel')+'</div>'+(kop[1] || '<span></span>')+'</div></div>'+
     (alarmPid ? '<div class="rond-alarm" id="rondAlarm">⚠ '+esc((ad && ad.name) || alarmPid)+' buiten de grens — de rondgang blijft hier staan</div>' : '')+
     '<div class="rond-dia" id="rondDia">'+
-      '<button type="button" class="rond-titel" id="rondTitel" onclick="PLRond.stap(1)" aria-label="Volgende categorie">'+
-        (d ? esc(d.ico+' '+d.naam) : 'Nog geen sensoren aan — ⚙ zet ze aan')+'<small>'+(n ? (_st.i+1)+' / '+n : '')+'</small></button>'+
+      '<button type="button" class="rond-titel" id="rondTitel" onclick="PLRond.stap(1)" aria-label="'+(d ? esc(d.naam)+', '+(_st.i+1)+' van '+n+'. Tik voor de volgende categorie' : 'Rondgang')+'">'+
+        (d ? titelHtml(d.naam) : '<span>Nog geen sensoren aan — tik op het tandwiel</span>')+'<small>'+(n ? (_st.i+1)+' / '+n : '')+'</small></button>'+
       (d && d.duid.length ? '<p class="rond-duid" id="rondDuid" hidden></p>' : '')+
+      '<div class="g-lv-stuur"><button type="button" class="rond-k'+(_st.pauze?' aan':'')+'" id="rondPauze" onclick="PLRond.pauze()" aria-label="'+(_st.pauze?'Verder':'Pauze')+'">'+ic(_st.pauze?'start':'pauze')+'</button>'+
+        '<span class="g-lv-stippen" aria-hidden="true">'+stippen+'</span>'+
+        '<button type="button" class="rond-k" onclick="PLRond.instellingen()" aria-label="Rondgang instellen">'+ic('tandwiel')+'</button></div>'+
       (d ? groepen(d.tegels).map(paneelHtml).join('') : '')+
       mistHtml(d)+
     '</div>';
   _ind.kop.concat(d ? d.tegels : []).forEach(function(t){ t.pids.forEach(function(p){
     if(typeof pidVals!=='undefined' && pidVals[p]!==undefined) bij(p, pidVals[p]); }); });
-  duidBij();
+  duidBij(); ringBij();
   na();
 }
 
@@ -632,7 +646,7 @@ function bij(pid, val){
   const st=(typeof pidOordeel==='function') ? pidOordeel(d, v, pid) : 'ok';
   const w=document.getElementById('rv-'+pid);
   if(w){
-    const t=((window.PLToon && PLToon.tekst(pid, v)) || ((typeof fv==='function') ? fv(v, d) : String(v)));
+    const t=((window.PLToon && PLToon.tekst(pid, v)) || ((typeof fvNL==='function') ? fvNL(v, d) : String(v)));
     if(w.textContent!==t) w.textContent=t;
   }
   el.classList.toggle('warn', st==='warn'); el.classList.toggle('danger', st==='danger');
@@ -647,7 +661,7 @@ function bij(pid, val){
     b.classList.toggle('warn', st==='warn'); b.classList.toggle('danger', st==='danger');
   }
   if(s==='held') _lijnVuil[pid]=1;
-  if(!_lijnGepland){ _lijnGepland=true; setTimeout(function(){ _lijnGepland=false; Object.keys(_lijnVuil).forEach(lijn); duidBij(); }, 400); }
+  if(!_lijnGepland){ _lijnGepland=true; setTimeout(function(){ _lijnGepland=false; Object.keys(_lijnVuil).forEach(lijn); duidBij(); ringBij(); }, 400); }
 }
 // De regel "wat dit zegt": de verse waarden die duiding() leest.
 const DUID_PIDS=['0104','010C','010D','010B','0187','0133','0106','0107','0105','0167','0146','0142'];
@@ -728,7 +742,7 @@ function grens(){
 // hoogte past hem opnieuw (24-12-2026). Schuift er iets bóven de dia in, dan
 // roept dat zelf PLRond.pasIn() aan (renderCorrelationBanner). pasIn() zet bij dezelfde inhoud dezelfde klassen terug, dus de
 // hoogte blijft dan gelijk en de waarnemer zwijgt.
-let _maat=null, _maatBeeld=0;
+let _maat=null, _maatBeeld=0, _ringMaat='', _ringKlein=false;
 function volgMaat(r){
   if(_maat){ _maat.disconnect(); _maat=null; }
   if(!r || typeof ResizeObserver==='undefined') return;
@@ -744,8 +758,19 @@ function pasIn(){
   const r=document.getElementById('rondDia'); if(!r || !r.getClientRects().length) return 0;
   r.classList.remove('dicht1', 'dicht2', 'dicht3');
   const past=function(){ return r.getBoundingClientRect().bottom<=grens(); };
+  // Eerst lagere staven, dan de ring klein. Die blijft dat zolang het scherm en
+  // wat erboven staat gelijk blijven: een ring die per categorie groeit en
+  // krimpt, springt elke tien seconden.
+  const boven=document.getElementById('rondBoven'), g=document.getElementById('gGrid'), maat=window.innerWidth+'x'+window.innerHeight+'+'+(g ? g.offsetTop : 0);
+  if(_ringMaat!==maat){ _ringMaat=maat; _ringKlein=false; }
+  if(boven) boven.classList.toggle('klein', _ringKlein);
   if(past()) return 0;
   r.classList.add('dicht1'); if(past()) return 1;
+  if(boven && !_ringKlein){
+    _ringKlein=true; boven.classList.add('klein'); r.classList.remove('dicht1');
+    if(past()) return 0;
+    r.classList.add('dicht1'); if(past()) return 1;
+  }
   r.classList.add('dicht2'); if(past()) return 2;
   // Pas als laatste de uitlegregel weg: staat er een samenhangmelding boven,
   // dan zegt die hetzelfde.
@@ -796,7 +821,7 @@ function instellingen(){
     '<div class="dash-keus rond-tijd">'+KEUZES_MS.map(function(m){ return '<button type="button"'+(m===nu?' class="aan"':'')+' onclick="PLRond.zetMs('+m+')">'+(m/1000)+' s</button>'; }).join('')+'</div>'+
     '<p>Welke categorieën meedoen — met ＋ zet je er zelf een sensor bij</p>'+CATS.map(function(d){
       const op=uit.indexOf(d.id)<0, mijn=eigen[d.id]||[];
-      return '<button type="button" class="dash-regel" role="switch" aria-checked="'+op+'" data-dia="'+d.id+'" onclick="PLRond.zetDia(\''+d.id+'\')">'+esc(d.ico+' '+d.naam)+'<small>'+(op?'☑':'☐')+'</small></button>'+
+      return '<button type="button" class="dash-regel" role="switch" aria-checked="'+op+'" data-dia="'+d.id+'" onclick="PLRond.zetDia(\''+d.id+'\')">'+ic(d.ico)+' '+esc(d.naam)+'<small>'+(op?'☑':'☐')+'</small></button>'+
         '<div class="rond-eigen" data-cat="'+d.id+'">'+mijn.map(function(p){
           return '<button type="button" class="rond-chip" title="Weghalen" onclick="PLRond.eigenWeg(\''+d.id+'\',\''+esc(p)+'\')">'+esc(naamVan(p))+' ✕</button>';
         }).join('')+'<button type="button" class="rond-chip plus" onclick="PLRond.kies(\''+d.id+'\')">＋ Sensor</button></div>';
@@ -833,7 +858,7 @@ function kies(c){
   const d=catDef(c);
   _blad=document.createElement('div'); _blad.className='dash-blad-ov'; _blad.id='rondBlad'; _blad.style.zIndex='9900';
   _blad.onclick=function(e){ if(e.target===_blad) instellingen(); };
-  _blad.innerHTML='<div class="dash-blad"><h5>'+esc(d.ico+' '+d.naam)+': sensor erbij</h5>'+
+  _blad.innerHTML='<div class="dash-blad"><h5>'+ic(d.ico)+' '+esc(d.naam)+': sensor erbij</h5>'+
     '<p>Komt op de laatste pagina van deze categorie, en nergens anders meer.</p>'+
     '<input id="rondKiesZoek" type="search" placeholder="Zoek op naam of PID…" oninput="PLRond.kiesZoek()" style="width:100%;box-sizing:border-box;margin:0 0 8px">'+
     '<div id="rondKiesLijst" style="max-height:50vh;overflow:auto"></div>'+

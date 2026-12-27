@@ -10,6 +10,27 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 27-12-2026 — Versie 3.7.0, Capacitor 8.5.3
+ ═════════════════════════════════════════════════════
+   • De Android-schil gaat naar Capacitor 8.5.3, dat een ernstig lek dicht (#805)
+   • Nieuwe Store-beelden en releasetekst voor 3.7
+
+ ═════════════════════════════════════════════════════
+ 27-12-2026 — Overzicht en Slim in de nieuwe stijl
+ ═════════════════════════════════════════════════════
+   • Overzicht opent met een ring die zegt of alles goed is, met snelheid en toeren ernaast
+   • Naar beneden geschoven blijft er een smalle balk met hetzelfde oordeel staan
+   • Slim heeft een ring in de kleur van de dia en een stip per pagina; de brede stip telt af
+   • Compact en Ruim staan onder Sensoren
+
+ ═════════════════════════════════════════════════════
+ 27-12-2026 — Live zonder emoji en met komma's, en een wisknop bij Privacy
+ ═════════════════════════════════════════════════════
+   • Overzicht, Slim en de knoppen onder de meter gebruiken lijniconen
+   • Getallen in Live met een komma, net als bij Visueel
+   • Privacy: de beloofde knop Alles wissen staat er nu ook
+
+ ═════════════════════════════════════════════════════
  27-12-2026 — Tips over gebaren, en kleine verbeteringen in Live
  ═════════════════════════════════════════════════════
    • Nieuw: tips op het scherm waar ze gelden (vegen, tikken op een getal, telefoon draaien bij Hyperlane en zes andere), één tegelijk en nooit tijdens het rijden
