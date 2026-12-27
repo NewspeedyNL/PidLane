@@ -50,7 +50,7 @@ function ecu(s) {
 /* De server, voor zover de app hem ziet. Alleen het netwerk: geen enkele
    functie van de app wordt hier vervangen. */
 const NEP_SERVER = `(function(){
-  document.head.insertAdjacentHTML('beforeend','<style>#bronBanner,#plZonderKaart{display:none!important}</style>');
+  document.head.insertAdjacentHTML('beforeend','<style>::-webkit-scrollbar{display:none}#bronBanner,#plZonderKaart{display:none!important}</style>');
   const echt = window.fetch.bind(window);
   const J = o => new Response(JSON.stringify(o), {status:200, headers:{'Content-Type':'application/json'}});
   window.fetch = async function(u, o){
