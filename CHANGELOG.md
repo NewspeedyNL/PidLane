@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 27-12-2026 — Liggend: niets meer onder de Android-knoppen
+ ═════════════════════════════════════════════════════
+   • De bovenbalk, de onderbalk, de vensters en Visueel op volscherm houden de zijkant vrij
+   • De teller staat liggend op het icoon in plaats van midden in het woord Rapporten
+   • Nieuwe proef bproef-zijkant.js
+
+ ═════════════════════════════════════════════════════
  26-12-2026 — Statusvenster en intro
  ═════════════════════════════════════════════════════
    • Het venster onder de naam van je auto heeft de stijl van Meer: bovenaan het oordeel, daaronder vijf regels

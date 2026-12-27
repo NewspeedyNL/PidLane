@@ -64,7 +64,7 @@ html, body { overflow-x:clip; }
 #appScale { transform-origin:0 0; }
 
 /* ══ OVERLAYS ══ */
-.ov { position:fixed; inset:0; background:rgba(15,20,35,.6); backdrop-filter:blur(8px); z-index:9600; display:flex; align-items:center; justify-content:center; padding:calc(12px + var(--pl-sat)) 12px calc(12px + var(--pl-sab)); }
+.ov { position:fixed; inset:0; background:rgba(15,20,35,.6); backdrop-filter:blur(8px); z-index:9600; display:flex; align-items:center; justify-content:center; padding:calc(12px + var(--pl-sat)) calc(12px + var(--pl-szij)) calc(12px + var(--pl-sab)); }
 .ov.hidden { display:none; }
 /* max-height:100% en niet calc(100vh - 24px): .ov houdt de veilige zones al
    uit de padding, dus 100% van de contentbox is precies wat er past. Met
@@ -292,7 +292,7 @@ body:has(#welcomeScreen:not(.hidden)) .cc { visibility:hidden; }
 
 /* ══ AI-OUTPUT: verdict + acties + rapport-sheet ══ */
 .ai-verdict { display:flex; align-items:center; gap:10px; padding:12px 13px; border-radius:var(--r); margin-bottom:12px; }
-.ai-sheet-ov { position:fixed; inset:0; background:rgba(10,14,23,.6); backdrop-filter:blur(6px); z-index:9900; display:none; align-items:flex-end; justify-content:center; }
+.ai-sheet-ov { position:fixed; inset:0; background:rgba(10,14,23,.6); backdrop-filter:blur(6px); z-index:9900; display:none; align-items:flex-end; justify-content:center; padding:0 var(--pl-szij); }
 .ai-sheet { background:var(--sur); width:100%; max-width:620px; max-height:92vh; border-radius:18px 18px 0 0; display:flex; flex-direction:column; box-shadow:var(--sl); animation:sheetUp .25s ease; }
 @keyframes sheetUp { from{transform:translateY(40px);opacity:.6} to{transform:none;opacity:1} }
 .ai-sheet-h { display:flex; align-items:center; justify-content:space-between; padding:13px 16px; border-bottom:1px solid var(--bd); font-size:14px; }
@@ -557,10 +557,18 @@ body:has(#connOv:not(.hidden)) .lade-handles { display:none; }
      twee regels en niet twaalf. */
   --pl-sat-fysiek: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --pl-sab-fysiek: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  /* Liggend staan de drie knoppen (of de camera) opzij (27-12-2026: de autonaam
+     rechtsboven viel eronder). --pl-szij is de breedste van de twee, voor wat
+     gecentreerd hoort te blijven. */
+  --pl-sal-fysiek: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --pl-sar-fysiek: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
   /* Op :root staan ze ongeschaald — dat is wat het toestel meldt. Binnen body
      worden ze omgerekend naar gezoomde px; zie het blok bij --pl-zoom. */
   --pl-sat: var(--pl-sat-fysiek);
   --pl-sab: var(--pl-sab-fysiek);
+  --pl-sal: var(--pl-sal-fysiek);
+  --pl-sar: var(--pl-sar-fysiek);
+  --pl-szij: max(var(--pl-sal), var(--pl-sar));
 
   /* De ONDERKANT van de topbalk. Die balk is 46px hoog PLUS de veilige zone
      erboven, maar op negen plekken stond alleen dat getal 46 als offset —
@@ -601,6 +609,9 @@ body {
   --pl-vh:  calc(100dvh / var(--pl-zoom));
   --pl-sat: calc(var(--pl-sat-fysiek) / var(--pl-zoom));
   --pl-sab: calc(var(--pl-sab-fysiek) / var(--pl-zoom));
+  --pl-sal: calc(var(--pl-sal-fysiek) / var(--pl-zoom));
+  --pl-sar: calc(var(--pl-sar-fysiek) / var(--pl-zoom));
+  --pl-szij: max(var(--pl-sal), var(--pl-sar));
   --pl-top: calc(var(--pl-topbar) + var(--pl-sat));
 }
 
@@ -617,7 +628,7 @@ body {
    weergavefout. De volgorde is nu expliciet: chips gaan vóór het ☰/🏠-paar, en
    die twee gaan vóór het logo. Onder 480px is er per definitie te weinig
    ruimte, dus verdwijnt het logo daar in zijn geheel (zie de media query). */
-.topbar { background:var(--sur); border-bottom:1px solid var(--bd); padding:var(--pl-sat) 14px 0; height:var(--pl-top); display:flex; align-items:center; justify-content:space-between; gap:8px; position:sticky; top:0; z-index:var(--z-topbar); box-shadow:var(--ss); overflow:hidden; }
+.topbar { background:var(--sur); border-bottom:1px solid var(--bd); padding:var(--pl-sat) calc(14px + var(--pl-sar)) 0 calc(14px + var(--pl-sal)); height:var(--pl-top); display:flex; align-items:center; justify-content:space-between; gap:8px; position:sticky; top:0; z-index:var(--z-topbar); box-shadow:var(--ss); overflow:hidden; }
 .topbar > * { min-width:0; }
 .topbar > div:first-child { flex:0 0 auto; }
 .logo { display:flex; align-items:center; gap:7px; font-weight:700; font-size:14px; flex:0 1 auto; min-width:0; overflow:hidden; white-space:nowrap; }
@@ -693,7 +704,7 @@ body:not(.pl-op-live) .tb-sensoren { display:none; }
 .tchip.sys { gap:7px; padding:0 12px; }
 /* Smalle schermen: logo-tekst weg, chips compacter, autonaam korter */
 @media (max-width:480px){
-  .topbar{ padding:var(--pl-sat) 8px 0; }
+  .topbar{ padding:var(--pl-sat) calc(8px + var(--pl-sar)) 0 calc(8px + var(--pl-sal)); }
   /* Geen font-size:0 meer om alleen de tekst te verbergen: op deze breedte
      paste het icoon zelf ook niet meer naast de chips en werd het afgesneden.
      Het logo is versiering, de chips zijn bediening — dus gaat het logo weg. */
@@ -722,7 +733,7 @@ body.uiS{ --pl-zoom:0.9; } body.uiL{ --pl-zoom:1.13; --pl-topbar:42px; }
    een vaste hoogte en een vaste set chips: die past dan niet meer, en de balk
    is bewust niet horizontaal scrollbaar. Daarom groeit alleen de topbalk niet
    mee — de rest van de app wel. Zo blijft alles bovenaan altijd zichtbaar. */
-body.uiL .topbar{ padding:var(--pl-sat) 9px 0; gap:6px; }
+body.uiL .topbar{ padding:var(--pl-sat) calc(9px + var(--pl-sar)) 0 calc(9px + var(--pl-sal)); gap:6px; }
 
 body.uiL .topbar .tchip{ height:27px; padding:0 8px; gap:5px; font-size:10.5px; }
 body.uiL .topbar .tdot, body.uiL #obdChip .dot{ width:8px; height:8px; }
@@ -747,7 +758,7 @@ body.uiL #vtag{ font-size:10px; padding:1px 5px; }
 .kebab-item.api-pill.set { color:var(--gn); }
 
 /* ══ AI-AUTOMONTEUR SHEET ══ */
-.aex-sheet{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.aex-sheet{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px);padding:0 var(--pl-szij)}
 .aex-sheet.hidden{display:none}
 .aex-panel{background:var(--sur);border:1px solid var(--bd);border-radius:16px 16px 0 0;width:100%;max-width:560px;max-height:88vh;display:flex;flex-direction:column;padding:16px;box-shadow:0 -8px 40px rgba(0,0,0,.4)}
 @media(min-width:640px){.aex-sheet{align-items:center}.aex-panel{border-radius:16px;max-height:82vh}}
@@ -777,7 +788,7 @@ body.uiL #vtag{ font-size:10px; padding:1px 5px; }
 /* Hoogte = scherm min de topbalk (inclusief zijn veilige zone) min de
    navigatiebalk onderin. Stond hier calc(100vh - 46px): dat is precies
    --pl-sat + --pl-sab te lang, en dat teveel valt er onderaan uit. */
-.app { display:grid; grid-template-columns:1fr; height:calc(var(--pl-vh) - var(--pl-top) - var(--pl-sab)); transition:grid-template-columns .25s; }
+.app { display:grid; grid-template-columns:1fr; height:calc(var(--pl-vh) - var(--pl-top) - var(--pl-sab)); margin:0 var(--pl-sar) 0 var(--pl-sal); transition:grid-template-columns .25s; }
 .app.sl-col { grid-template-columns:1fr; }
 .app.sr-col { grid-template-columns:1fr; }
 .app.sl-col.sr-col { grid-template-columns:1fr; }
@@ -985,7 +996,7 @@ body.uiL #vtag{ font-size:10px; padding:1px 5px; }
 .dt-knop button { width:30px; height:30px; padding:0; border-radius:8px; border:1px solid var(--bd); background:var(--sur2); color:var(--tx); font-size:13px; cursor:pointer; }
 .dt-voeg { min-height:92px; border:1.5px dashed var(--bd); border-radius:var(--r); background:transparent; color:var(--tx3); font-family:var(--f); font-size:14px; font-weight:700; cursor:pointer; }
 .dash-herstel { display:block; margin:12px auto 0; font-family:var(--f); font-size:12px; color:var(--tx3); background:none; border:0; text-decoration:underline; cursor:pointer; }
-.dash-blad-ov { position:fixed; inset:0; z-index:9800; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; }
+.dash-blad-ov { position:fixed; inset:0; z-index:9800; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; padding:0 var(--pl-szij); }
 .dash-blad { width:100%; max-height:80vh; overflow:auto; background:var(--sur); border-top:1px solid var(--bd); border-radius:18px 18px 0 0; padding:16px 16px calc(18px + env(safe-area-inset-bottom)); box-shadow:var(--sl); }
 .dash-blad h5 { margin:0 0 4px; font-size:16px; color:var(--tx); } .dash-blad p { margin:10px 0 8px; font-size:12px; color:var(--tx3); }
 .dash-keus { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:8px; }
@@ -1511,13 +1522,13 @@ body:not(.pl-vis-vol) .vis[data-vthema]:not([data-vthema="standaard"]) { backgro
 body:not(.pl-vis-vol) .vt-strook { position:absolute; bottom:auto; top:44px; animation:none; }
 body.pl-vis-vol { overflow:hidden; }
 body.pl-vis-vol .vis { position:fixed; inset:0; z-index:var(--z-modal); margin:0; overflow:auto; justify-content:center;
-  padding:calc(var(--pl-sat, 0px) + 56px) 14px calc(var(--pl-sab, 0px) + 16px); box-sizing:border-box;
+  padding:calc(var(--pl-sat, 0px) + 56px) calc(14px + var(--pl-szij, 0px)) calc(var(--pl-sab, 0px) + 16px); box-sizing:border-box;
   background:var(--vt-bg, radial-gradient(ellipse at 50% 35%, #16213a, var(--bg) 70%)); color:var(--tx); }
 body.pl-vis-vol .vis-bak { max-width:min(100%, calc(var(--pl-vh) - 140px), 760px); }
 body.pl-vis-vol .vis-meter { max-width:none; position:relative; z-index:0; overflow:visible; }
 body.pl-vis-vol .vis-rail, body.pl-vis-vol .vis-snelk { display:none; }
 body.pl-vis-vol .vis-meldingen { max-width:min(100%, 560px); }
-body.pl-vis-vol .vt-knoppen { position:fixed; top:calc(var(--pl-sat, 0px) + 10px); right:12px; left:auto; transform:none; }
+body.pl-vis-vol .vt-knoppen { position:fixed; top:calc(var(--pl-sat, 0px) + 10px); right:calc(12px + var(--pl-sar, 0px)); left:auto; transform:none; }
 body.pl-vis-vol .vt-knop { width:42px; height:42px; font-size:19px; background:rgba(0,0,0,.35); border-color:rgba(255,255,255,.18); color:#fff;
   -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
 body.pl-vis-vol .vt-vol { display:none; }
@@ -1529,7 +1540,7 @@ body.pl-vis-vol .vt-thema, body.pl-vis-vol .vt-uit { display:inline-flex; }
   body.pl-vis-vol .vis.vhl-basis { padding-top:calc(var(--pl-sat, 0px) + 62px); }
   body.pl-vis-vol .vis.vhl-basis .vis-bak { max-width:min(100%, calc(var(--pl-vh) - 76px), 760px); }
   /* Liggend staan meldingen en trekstrook rechts naast de meter, niet eronder. */
-  body.pl-vis-vol .vis-meldingen, body.pl-vis-vol .vis-onder { position:fixed; right:12px; width:min(30%, 340px); }
+  body.pl-vis-vol .vis-meldingen, body.pl-vis-vol .vis-onder { position:fixed; right:calc(12px + var(--pl-sar, 0px)); width:min(30%, 340px); }
   body.pl-vis-vol .vis-meldingen { bottom:calc(var(--pl-sab, 0px) + 12px); }
   body.pl-vis-vol .vis-onder { top:calc(var(--pl-sat, 0px) + 64px); max-height:calc(var(--pl-vh) - var(--pl-sat, 0px) - var(--pl-sab, 0px) - 150px); overflow:auto; }
 }
@@ -1632,7 +1643,7 @@ body.pl-vis-vol .vt-thema, body.pl-vis-vol .vt-uit { display:inline-flex; }
 .vhl-schil > :not(.vhl-bg):not(.vhl-vorm) { position:relative; z-index:1; }
 .vhl-schil.vhl-zonder > .vhl-bg { visibility:hidden; }
 body.pl-vis-vol .vhl-schil { position:fixed; inset:0; margin:0; border:0; border-radius:0; z-index:1; display:flex; flex-direction:column;
-  justify-content:center; padding:calc(var(--pl-sat, 0px) + 64px) 4vw calc(var(--pl-sab, 0px) + 24px); }
+  justify-content:center; padding:calc(var(--pl-sat, 0px) + 64px) calc(4vw + var(--pl-szij, 0px)) calc(var(--pl-sab, 0px) + 24px); }
 body.pl-vis-vol .vis:has(.vhl-schil) { overflow:hidden; }
 body.pl-vis-vol .vis:has(.vhl-schil) .vt-thema, body.pl-vis-vol .vis:has(.vhl-schil) .vt-strook { display:none; }
 body.pl-vis-vol .vis:has(.vhl-schil) .vis-meldingen, body.pl-vis-vol .vis:has(.vhl-schil) .vis-onder { position:relative; z-index:2; }
@@ -1967,6 +1978,8 @@ body.pl-vis-vol .vpf-lcd-rij .vpf-w { font-size:min(6vh, 7vw, 44px); }
    statusbalk van de telefoon (--pl-sat). Het midden telde die rand niet mee,
    en dan schoven de schakellampjes er half onder. Staand heeft eigen maten. */
 body.pl-vis-vol .vhl-mid { padding-top:calc(8cqh + var(--pl-sat, 0px)); }
+body.pl-vis-vol .vhl-podium { padding-inline:calc(3cqw + var(--pl-szij, 0px)); }
+body.pl-vis-vol .vhl-pod { width:min(calc(37cqw - .8*var(--pl-szij, 0px)), 92cqh); }
 /* De schakellampjes als losse ronde lampjes (01-11-2026): op verzoek terug
    zoals ze vóór 2bb846a (28-10-2026) waren, toen ze een lichtstreep werden.
    Het midden is sindsdien smaller (de ringen en de strook kwamen erbij):
@@ -2111,14 +2124,14 @@ body.pl-vis-vol .vis:has(.vpf-hyper) .vis-meldingen, body.pl-vis-vol .vis:has(.v
   -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
 .vhl-vorm::before { content:'◐ '; color:var(--vhl-c); }
 .vhl-vorm:active { transform:scale(.94); }
-body.pl-vis-vol .vhl-vorm { position:fixed; top:calc(var(--pl-sat, 0px) + 18px); left:14px; }
+body.pl-vis-vol .vhl-vorm { position:fixed; top:calc(var(--pl-sat, 0px) + 18px); left:calc(14px + var(--pl-sal, 0px)); }
 /* Het midden kiezen: onder het achtergrondknopje, net zo klein. */
 .vhl-midden { position:absolute; top:40px; left:10px; z-index:3; padding:4px 10px; border-radius:999px; font:600 11px/1.2 system-ui, sans-serif;
   letter-spacing:.08em; color:rgba(255,255,255,.75); background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.18); cursor:pointer;
   -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
 .vhl-midden::before { content:'⇄ '; color:var(--vhl-c); }
 .vhl-midden:active { transform:scale(.94); }
-body.pl-vis-vol .vhl-midden { position:fixed; top:calc(var(--pl-sat, 0px) + 50px); left:14px; }
+body.pl-vis-vol .vhl-midden { position:fixed; top:calc(var(--pl-sat, 0px) + 50px); left:calc(14px + var(--pl-sal, 0px)); }
 /* In het kleine vak lag het knopje over de toerenring: daar wissel je met een tik op het getal. */
 body:not(.pl-vis-vol) .vhl-midden { display:none; }
 .vhl-held { cursor:pointer; }
@@ -2139,7 +2152,7 @@ body:not(.pl-vis-vol) .vhl-midden { display:none; }
   background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.18); cursor:pointer; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
 .vhl-ritknop:active { transform:scale(.92); }
 .vpf-hyper.vhl-score-aan .vhl-ritknop { border-color:var(--vhl-c); box-shadow:0 0 12px var(--vhl-c); }
-body.pl-vis-vol .vhl-ritknop { position:fixed; top:auto; right:18px; bottom:calc(var(--pl-sab, 0px) + 16px); width:40px; height:40px; font-size:18px; }
+body.pl-vis-vol .vhl-ritknop { position:fixed; top:auto; right:calc(18px + var(--pl-sar, 0px)); bottom:calc(var(--pl-sab, 0px) + 16px); width:40px; height:40px; font-size:18px; }
 /* Versnelling groot in het midden: het kleine label ernaast zou dubbel zijn. */
 .vpf-hyper.vhl-m-versn .vhl-gear { display:none; }
 /* Stil: geen achtergrond, en de tekenlus slaat de shader over. */
@@ -2660,7 +2673,7 @@ body:has(#loginOv.hidden):has(#connOv.hidden) #lgWaveBg{ display:none; }
    ══════════════════════════════════════════════════════════════════ */
 
 .wz-ov{
-  position:fixed; inset:0; z-index:9800; display:none;
+  position:fixed; inset:0; z-index:9800; display:none; padding:0 var(--pl-szij);
   flex-direction:column; background:#0a0e17;
 }
 .wz-top{
@@ -3093,7 +3106,7 @@ body.pl-nav-aan .pl-nav { display:grid; }
    gewoon, en de klikluisteraar in pidlane-uihelpers.js sluit het blad. */
 .kebab-menu.pl-meer { position:fixed !important; left:50% !important; right:auto !important; top:auto !important;
   bottom:calc(var(--pl-nav-h) + var(--pl-sab) + 8px); transform:translateX(-50%);
-  width:min(440px, calc(100vw - 20px)); max-height:calc(var(--pl-vh) - var(--pl-top) - var(--pl-nav-h) - var(--pl-sab) - 24px);
+  width:min(440px, calc(100vw - 20px - 2*var(--pl-szij))); max-height:calc(var(--pl-vh) - var(--pl-top) - var(--pl-nav-h) - var(--pl-sab) - 24px);
   z-index:9540 !important; }
 body:not(.pl-nav-aan) .kebab-menu.pl-meer { bottom:calc(var(--pl-sab) + 12px); }
 /* De tegels in Meer staan in pidlane-stijl.css. */
@@ -3203,7 +3216,7 @@ html.dark .plh-i, .mbtn.p > .plh-i {
 
 /* ── Slim visueel: een plek zelf kiezen (06-10-2026) ── */
 .vpf [id^="vpf-p-"] { cursor:pointer; }
-#plVisKies { position:fixed; inset:0; z-index:var(--z-modal); display:flex; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.5); }
+#plVisKies { position:fixed; inset:0; z-index:var(--z-modal); display:flex; align-items:flex-end; justify-content:center; padding:0 var(--pl-szij); background:rgba(0,0,0,.5); }
 #plVisKies .vk-vel { width:100%; max-width:480px; max-height:80vh; overflow:auto; background:var(--sur); color:var(--tx); border-radius:16px 16px 0 0;
   padding:14px 16px calc(16px + var(--pl-sab, 0px)); box-sizing:border-box; }
 #plVisKies .vk-kop { display:flex; align-items:center; }

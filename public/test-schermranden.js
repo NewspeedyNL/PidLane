@@ -215,8 +215,8 @@ console.log('\n3. De app-schil zelf — issue #58 (29-08-2026)');
         '#welcomeScreen loopt met opzet tot ónder de veilige zone door; de padding daar compenseert ' +
         'alleen die overhang, dus de scrollende inhoud heeft zijn eigen marge nodig');
 
-  toets('.ov (gedeelde overlay) houdt boven én onder ruimte vrij',
-        /^\.ov \{[^}]*padding:calc\(12px \+ var\(--pl-sat\)\) 12px calc\(12px \+ var\(--pl-sab\)\)/m.test(css));
+  toets('.ov (gedeelde overlay) houdt boven, onder en opzij ruimte vrij',
+        /^\.ov \{[^}]*padding:calc\(12px \+ var\(--pl-sat\)\) calc\(12px \+ var\(--pl-szij\)\) calc\(12px \+ var\(--pl-sab\)\)/m.test(css));
 
   toets('volschermlade op de telefoon gebruikt beide zones',
         /#slPanel\.lade-open, #logLade\.lade-open \{ padding-bottom:var\(--pl-sab\)/.test(css) &&

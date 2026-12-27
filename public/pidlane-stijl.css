@@ -167,7 +167,7 @@ body:has(#loginOv:not(.hidden)) #lgWaveBg { display:none; }
 /* ══ ONDERBALK (pidlane-nav.js) ══
    Op elk scherm dezelfde, ook in Live. De hoogte die hij inneemt is
    --pl-nav-h in pidlane.css: balk plus lucht eronder. */
-.pl-nav { position:fixed; z-index:9550; left:10px; right:10px; bottom:calc(8px + var(--pl-sab)); grid-template-columns:repeat(4,minmax(0,1fr)); max-width:560px; margin-inline:auto; padding:5px;
+.pl-nav { position:fixed; z-index:9550; left:calc(10px + var(--pl-szij)); right:calc(10px + var(--pl-szij)); bottom:calc(8px + var(--pl-sab)); grid-template-columns:repeat(4,minmax(0,1fr)); max-width:560px; margin-inline:auto; padding:5px;
   border:1px solid var(--g-rand); border-radius:var(--g-hvol); background:var(--g-glas2); box-shadow:var(--g-schaduw); }
 .pl-nav-tab { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:0; height:58px; padding:0; border:0; border-radius:var(--g-hvol); background:none; color:var(--g-ink);
   font:600 var(--g-t1)/1.2 var(--g-letter); cursor:pointer; -webkit-tap-highlight-color:transparent; }
@@ -179,6 +179,8 @@ body:has(#loginOv:not(.hidden)) #lgWaveBg { display:none; }
 @media (max-height:480px) {
   .pl-nav { bottom:calc(4px + var(--pl-sab)); padding:4px; }
   .pl-nav-tab { flex-direction:row; gap:7px; height:46px; }
+  /* De teller hoort op het icoon; naast elkaar viel hij midden in het woord. */
+  .pl-nav-tab svg { order:-2; } .pl-nav-tel { position:relative; order:-1; left:auto; top:-9px; margin:0 -7px 0 -19px; }
 }
 
 /* ══ STATUSVENSTER (#tprDetail) ══
@@ -261,7 +263,7 @@ body.pl-zonder-auto .wm-door-panel .choice-card .choice-head::after { content:'a
    De onderdelen heten fc-…, naar Check mijn auto waar ze begonnen. Bovenaan de ring op de weg met het oordeel; daaronder de
    codes, één volle knop en de rest als regels. De ring is een kegelverloop met
    een masker: geen vervaging, en hij draait alleen tijdens het uitlezen. */
-.g-vol { position:fixed; inset:0; z-index:9600; display:none; justify-content:center; align-items:flex-start; overflow:hidden auto; background:var(--g-nacht); color:var(--g-ink); font-family:var(--g-letter); }
+.g-vol { position:fixed; inset:0; z-index:9600; padding:0 var(--pl-szij); display:none; justify-content:center; align-items:flex-start; overflow:hidden auto; background:var(--g-nacht); color:var(--g-ink); font-family:var(--g-letter); }
 .g-vol .fc-doos { position:relative; isolation:isolate; box-sizing:border-box; width:100%; max-width:560px; min-height:100%; padding:calc(var(--g-a2) + var(--pl-sat)) 14px calc(24px + var(--pl-sab)); }
 /* Op een preview-adres ligt een balk boven alles (#bronBanner): daar begint een volscherm eronder, anders ligt hij op het kruisje. */
 body:has(> #bronBanner) .g-vol .fc-doos { padding-top:calc(44px + var(--pl-sat)); }
@@ -634,7 +636,7 @@ html.dark .kl-vol { color-scheme:dark; }
 .si-kop button { display:flex; flex:1; align-items:center; justify-content:space-between; gap:var(--g-a2); min-width:0; min-height:var(--g-raak); padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; } .si-pijl { flex:none; color:var(--g-ink2); transition:transform .15s; } .si-kop [aria-expanded="true"] .si-pijl { transform:rotate(90deg); } .kl-vol .fc-bh .si-pijl .g-ic { color:inherit; }
 .plc-ov .si-kop + .fc-uitleg + .chips { margin:var(--g-a3) 0; } .si-uitleg { margin:var(--g-a3) 0; } .si-uitleg b { display:flex; align-items:center; gap:var(--g-a2); } .si-uitleg .g-ic { flex:none; width:20px; height:20px; } .si-uitleg ul { margin:var(--g-a1) 0 var(--g-a3); padding-left:28px; color:var(--g-ink2); font-size:var(--g-t2); line-height:1.45; }
 .g-toast { position:fixed; z-index:10060; left:50%; bottom:calc(24px + var(--pl-sab,0px) + var(--pl-nav-h,0px)); box-sizing:border-box; width:max-content; max-width:min(440px,calc(100vw - 28px)); padding:14px 20px; border-radius:var(--g-h2); background:var(--g-glas2); color:var(--g-ink); font:600 var(--g-t3)/1.35 var(--g-letter); text-align:center; white-space:pre-line; overflow-wrap:anywhere; box-shadow:0 10px 34px var(--g-nacht); transform:translateX(-50%); }
-.g-bezigbalk { position:fixed; z-index:9700; left:10px; right:10px; bottom:calc(10px + var(--pl-sab)); display:flex; align-items:center; gap:14px; padding:14px 16px; border-radius:var(--g-h3); background:var(--g-glas2); color:var(--g-ink); font:500 var(--g-t3)/1.3 var(--g-letter); box-shadow:0 10px 34px var(--g-nacht); } .g-bezigbalk small { display:block; margin-top:2px; color:var(--g-ink2); font-size:var(--g-t2); line-height:1.4; } .g-bezigbalk span { color:var(--g-ink2); font-weight:500; font-variant-numeric:tabular-nums; } .g-draai { flex:none; width:36px; height:36px; box-sizing:border-box; border:3px solid var(--g-lijn); border-top-color:var(--g-schijfink); border-radius:50%; animation:plFcDraai 1s linear infinite; }
+.g-bezigbalk { position:fixed; z-index:9700; left:calc(10px + var(--pl-sal)); right:calc(10px + var(--pl-sar)); bottom:calc(10px + var(--pl-sab)); display:flex; align-items:center; gap:14px; padding:14px 16px; border-radius:var(--g-h3); background:var(--g-glas2); color:var(--g-ink); font:500 var(--g-t3)/1.3 var(--g-letter); box-shadow:0 10px 34px var(--g-nacht); } .g-bezigbalk small { display:block; margin-top:2px; color:var(--g-ink2); font-size:var(--g-t2); line-height:1.4; } .g-bezigbalk span { color:var(--g-ink2); font-weight:500; font-variant-numeric:tabular-nums; } .g-draai { flex:none; width:36px; height:36px; box-sizing:border-box; border:3px solid var(--g-lijn); border-top-color:var(--g-schijfink); border-radius:50%; animation:plFcDraai 1s linear infinite; }
 .g-omroep { margin:0 0 var(--g-a3); padding:var(--g-a3) 16px; border-radius:var(--g-h3); background:var(--g-glas); color:var(--g-ink); font:600 var(--g-t3)/1.4 var(--g-letter); }
 
 /* ── Alles zonder adapter: het vel van PLZonder (#plZonderOv) en dezelfde uitslag in Mijn voertuigen (.plz-los) ── */
@@ -702,7 +704,7 @@ html.dark .kl-vol { color-scheme:dark; }
 @media (prefers-reduced-motion:reduce){.pk-szuiger,.pk-schema .pk-aan,.pk-sring,.pk-scallout{animation:none}.pk-sring{display:none}}
 /* ── Kentekenvraag en wekker (pidlane-opstart.js); de vraag om te bevestigen (plBevestig) ligt als blad over elk scherm ── */
 .kl-vol .fc-blok .pl-opk-st { margin:0 var(--g-a1); } .pl-opk-st:empty { display:none; } #plOpWek .fc-k, #plOpKent .fc-k { margin-bottom:var(--g-a2); }
-.plBevestigOv { position:fixed; inset:0; z-index:9990; display:flex; align-items:flex-end; justify-content:center; padding:14px 14px calc(14px + var(--pl-sab)); background:var(--g-sluier); font-family:var(--g-letter); animation:pidFadeUp .2s ease both; } @media (min-width:640px) { .plBevestigOv { align-items:center; } }
+.plBevestigOv { position:fixed; inset:0; z-index:9990; display:flex; align-items:flex-end; justify-content:center; padding:14px calc(14px + var(--pl-szij)) calc(14px + var(--pl-sab)); background:var(--g-sluier); font-family:var(--g-letter); animation:pidFadeUp .2s ease both; } @media (min-width:640px) { .plBevestigOv { align-items:center; } }
 .plBevestigBox { box-sizing:border-box; width:100%; max-width:440px; max-height:100%; padding:22px 18px 18px; overflow:auto; border:1px solid var(--g-rand); border-radius:var(--g-h3); background:var(--g-nacht); color:var(--g-ink); box-shadow:var(--g-schaduw); } .plBevestigTitel { margin-bottom:var(--g-a2); font-size:var(--g-t4); font-weight:700; line-height:1.25; } .plBevestigTxt { color:var(--g-ink2); font-size:var(--g-t3); line-height:1.45; white-space:pre-line; overflow-wrap:anywhere; }
 .plBevestigRij { display:flex; flex-wrap:wrap; gap:var(--g-a2); margin-top:20px; } .plBevestigBtn { flex:1 1 120px; min-width:min-content; min-height:56px; padding:var(--g-a2) 14px; border:0; border-radius:var(--g-h2); background:var(--g-glas2); color:var(--g-ink); font:600 var(--g-t3)/1.2 var(--g-letter); cursor:pointer; } .plBevestigBtn.ja { background:var(--g-hoofd); color:var(--g-ophoofd); } .plBevestigBtn:focus-visible { outline:3px solid var(--g-focus); outline-offset:2px; }
 @media (prefers-reduced-motion:reduce) { .plBevestigOv { animation:none!important; } }
@@ -890,7 +892,7 @@ body:has(#connOv:not(.hidden)) #lgWaveBg { display:none; }
    De grond en de kop gelden zolang het startscherm in beeld is: Home en
    Alle functies. Live eronder houdt zijn eigen uiterlijk. */
 #welcomeScreen { background:var(--g-grond); }
-#welcomeScreen .welcome-scroll { padding-top:var(--g-a2); overflow-x:hidden; }
+#welcomeScreen .welcome-scroll { padding-top:var(--g-a2); padding-inline:calc(16px + var(--pl-szij)); overflow-x:hidden; }
 /* De lucht begint in de kleur van de bovenbalk. */
 #welcomeScreen .welcome-scroll::before { content:""; position:absolute; z-index:0; left:0; right:0; top:0; height:110px; background:linear-gradient(var(--g-top),transparent); pointer-events:none; }
 /* Onder de zwevende balk loopt de lijst weg in de grond, anders steekt er een halve regel onderuit. */
@@ -1034,7 +1036,7 @@ body:has(> #bronBanner) .sk-top { padding-top:36px; }
 .sk-kop:focus-visible, .sk-rij:focus-visible, .sk-doel:focus-visible, #pidList .pr:focus-visible, .sk-acties button:focus-visible { outline:3px solid var(--g-focus); outline-offset:-2px; }
 
 /* Startscherm aanpassen */
-#plThuisOv { position:fixed; inset:0; z-index:var(--z-modal,9600); display:flex; align-items:flex-end; justify-content:center; background:var(--g-sluier); }
+#plThuisOv { position:fixed; inset:0; padding:0 var(--pl-szij); z-index:var(--z-modal,9600); display:flex; align-items:flex-end; justify-content:center; background:var(--g-sluier); }
 .th-doos { display:flex; flex-direction:column; gap:var(--g-a3); width:100%; max-width:560px; max-height:88vh; overflow-y:auto; padding:var(--g-a4) var(--g-a4) calc(18px + var(--pl-sab,0px)); border:1px solid var(--g-rand);
   border-radius:var(--g-h3) var(--g-h3) 0 0; background:var(--g-glas2); color:var(--g-ink); font-family:var(--g-letter); }
 .th-ek { display:flex; align-items:center; justify-content:space-between; } .th-ek b { font-size:var(--g-t4); }
