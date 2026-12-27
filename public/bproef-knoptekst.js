@@ -38,6 +38,8 @@ const MEET = `(function(){
     await app.ev(`document.body.classList.add('uiL'); if(!PLNav.garage()) PLNav.wisselGarage(); document.head.insertAdjacentHTML('beforeend','<style>.g-toast,.g-wenk,.g-wenk-hand,.vis-pop{display:none!important}</style>'); 1`);
     for (const [naam, js] of Object.entries(SCHERMEN)) {
       await app.ev(js + '; 1'); await rust(600);
+      // De knoppen onder de meter komen pas met de eerste tik van Visueel; zonder ze meet dit niets.
+      if (naam === 'Visueel') { let er = false; for (let i = 0; i < 50 && !er; i++) { er = await app.ev(`document.querySelectorAll('.vis-snelk button').length>0`); if (!er) await rust(100); } toets('Visueel: de knoppen onder de meter staan er', er); }
       const m = await app.ev(MEET);
       toets(naam + ': ' + m.n + ' knoppen, elk woord past', m.n >= 3 && !m.mis.length, JSON.stringify(m));
       if (naam === 'Overzicht') toets('vier weergaven naast elkaar, en het toerental raakt de ring niet', await app.ev(`(function(){

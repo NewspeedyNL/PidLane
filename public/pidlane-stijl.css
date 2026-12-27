@@ -1109,7 +1109,7 @@ html.dark .th-er input { color-scheme:dark; }
 .g-live.pl-op-live:has(#pane-live.active) :is(.tb-sensoren,.tchip) { border-color:transparent; background:var(--g-beeldstil); color:var(--g-beeldink); }
 .g-live:has(#pane-live.active) .app { position:relative; } .g-live:has(#pane-live.active) .cc { background:none; }
 .g-live:has(#pane-live.active) .pidview-switch { border-color:transparent; border-radius:var(--g-hvol); background:var(--g-beeldstil); }
-.g-live:has(#pane-live.active) .pidview-btn { flex-direction:column; gap:3px; border-radius:var(--g-hvol); color:var(--g-beeldink); font:600 var(--g-t2)/1.1 var(--g-letter); }
+.g-live:has(#pane-live.active) .pidview-btn { flex-direction:column; gap:1px; padding-block:2px; border-radius:var(--g-hvol); color:var(--g-beeldink); font:600 var(--g-t2)/1.1 var(--g-letter); }
 @media (max-height:560px) and (min-width:620px) { .g-live:has(#pane-live.active) .pidview-btn { flex-direction:row; gap:6px; } }
 .g-live:has(#pane-live.active) .pidview-btn.active { background:var(--g-accent); color:var(--g-opaccent); }
 .g-live #corrBanner { background:var(--g-vak); }
