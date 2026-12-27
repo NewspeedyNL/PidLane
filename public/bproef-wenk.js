@@ -45,7 +45,8 @@ const rust = ms => new Promise(r => setTimeout(r, ms));
     await app.nepAdapter({ '010D': '410D00', '010C': '410C0C80', '0105': '410582', 'ATRV': '14.1V' });
     // Eerst hetzelfde bij stilstand: blijft hij dan staan, dan komt het verdwijnen echt door de snelheid.
     const bij = kmu => app.ev(`(async function(){ const d=demoMode, c=connected, v=pidVals['010D']; demoMode=false; const k=setInterval(()=>{ pidVals['010D']=${kmu}; },20); connected=true;
-      await new Promise(r=>setTimeout(r,2200)); const m=document.elementFromPoint(innerWidth/2,300), r={ nu:PLWenk.nu(), boven:(m&&(m.id||m.className))+'', verbonden:connected }; clearInterval(k); demoMode=d; connected=c; pidVals['010D']=v; return r; })()`);
+      for(const t=Date.now(); Date.now()-t<${kmu ? 4600 : 2200} && !(${kmu} && !PLWenk.nu());) await new Promise(r=>setTimeout(r,50)); const m=document.elementFromPoint(innerWidth/2,300), r={ nu:PLWenk.nu(), boven:(m&&(m.id||m.className))+'', verbonden:connected }; clearInterval(k); demoMode=d; connected=c; pidVals['010D']=v; return r; })()`);
+    // De tip kijkt elke 1,5 s; op een drukke machine viel precies die ene keer op een demowaarde (main rood, 28-12-2026). Rijdend dus drie keer de kans.
     const stil = await bij(0), rijd = await bij(50);
     toets('stil met een echte verbinding blijft hij staan', stil.nu === 'status' && stil.verbonden, JSON.stringify(stil));
     toets('rijd je weg, dan verdwijnt hij', rijd.nu === '' && rijd.verbonden, JSON.stringify(rijd));
