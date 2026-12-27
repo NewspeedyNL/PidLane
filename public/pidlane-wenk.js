@@ -152,7 +152,8 @@
       var t = e.target; if (!t || !t.closest) return;
       WENKEN.forEach(function (w) { if (w.leer && t.closest(w.leer)) geleerd(w.id); });
     }, true);
-    setInterval(kijk, KIJK);
+    // Slaapt mee als de app niet in beeld is (#691).
+    if (window.PLRust) PLRust.elke(KIJK, kijk, 'wenk'); else setInterval(kijk, KIJK);
   }
   if (typeof document !== 'undefined' && document.addEventListener) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
