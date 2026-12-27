@@ -28,7 +28,7 @@
    ══════════════════════════════════════════════════════════════════ */
 var PL_HULP = {
 
-  gecontroleerd: { datum: '2026-12-27', app: '3.6.0' },
+  gecontroleerd: { datum: '2026-12-27', app: '3.7.0' },
 
   groepen: [
     { id: 'start', titel: 'Beginnen' },

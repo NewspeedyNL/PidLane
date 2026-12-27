@@ -9,7 +9,8 @@ en §14; beeld-in-beeld in §13 en §16b) en 08-10-2026 (3.2.0: één contactadr
 aankooprapport en wintercheck in §3, nieuwe release notes in §14, §16b voor
 3.4) en 06-11-2026 (3.5.0: nieuwe release notes in §14, §16b voor 3.5) en
 24-11-2026 (3.6.0: caravancoach en aandrijfaccu-check in §3, aircocheck weg, nieuwe
-release notes in §14 en §4, §16b voor 3.6). Dit
+release notes in §14 en §4, §16b voor 3.6) en 27-12-2026 (3.7.0: het nieuwe
+uiterlijk, Capacitor 8.5.3, nieuwe beelden in §4, nieuwe release notes in §14). Dit
 bestand is
 **kopieerwerk**: elk kopje hieronder is
 een veld in de Play Console, en wat eronder staat gaat er letterlijk in.
@@ -199,7 +200,7 @@ Vragen: support@pidlane.nl
 ## 4. Grafisch materiaal
 
 **Sinds 02-11-2026 staat alles in de repo**, in `marketing/play/uit/`; opnieuw
-opgenomen op 24-11-2026 voor 3.6.0 (Hyperlane staand vult nu het scherm). Bron:
+opgenomen op 27-12-2026 voor 3.7.0 (het nieuwe uiterlijk). Bron:
 `marketing/play/opname.js` neemt de echte app op in demomodus (de
 meekijkschermen komen uit `marketing/meekijken/opname.js`), `schermen.html` en
 `grafiek.html` zetten er een kop en lijst omheen, `render.js` maakt de PNG's.
@@ -736,20 +737,26 @@ toetst hij niet.
 `pidlane-plload.js` en de versiemelding `pidlane-versie.js`. De aircocheck is
 weg (23-11-2026): niet professioneel genoeg.
 
-```
-Versie 3.6
-Met Caravancoach en Aandrijfaccu-check.
+**Nagelezen tegen de code op 27-12-2026, voor 3.7.0.** Het uiterlijk is
+`pidlane-stijl.css` met `pidlane-thuis.js`; de ring in Overzicht en Slim is
+`ovzOordeel()` in `pidlane-pids.js` en `ringBij()` in `pidlane-rondgang.js`; de
+tips zijn `pidlane-wenk.js`; de wisknop staat in `pidlane-privacy.js`.
 
-- Schakeladvies bergop en lampjes op het koppelbereik met een caravan.
-- Hybride en EV: de gezondheid van de aandrijfaccu (SoH).
-- Slim visueel: profiel Klassiek voor een oudere auto.
-- Accuspanning ook als de auto hem niet doorgeeft.
-- Een melding zodra er een nieuwe versie klaarstaat.
+```
+Versie 3.7: een nieuw uiterlijk.
+Met Check mijn auto, Slim en Accu & laadsysteem.
+
+- Grotere letters, rustige kaarten en iconen in plaats van plaatjes.
+- Een ring zegt meteen of alles goed is.
+- Korte tips laten zien wat je kunt vegen of aantikken.
+- Alles wissen staat nu ook bij Privacy.
+- Bijgewerkte beveiliging van de app zelf.
 
 Geen adapter? Probeer de demomodus op het startscherm.
 ```
 
-De vorige tekst (3.5) is nooit geüpload; hij staat in `git log` van dit bestand.
+De tekst van 3.6 is nooit in de Store gezet (daar staat "Release in de Play
+Store", #766); hij staat in `git log` van dit bestand.
 
 ---
 
@@ -810,7 +817,7 @@ zijn.
 
 | punt | bewaakt door |
 |---|---|
-| `versionName` in `package.json`, `public/config.js` en dit document gelijk (3.6.0) | `test-playteksten.js` |
+| `versionName` in `package.json`, `public/config.js` en dit document gelijk (3.7.0) | `test-playteksten.js` |
 | Geen locatie: manifest, code en de drie verklaringen zeggen hetzelfde | `test-geen-gps.js` |
 | Foutpagina in de schil als de app niet laadt (`server.errorPath`) | `test-foutpagina.js` |
 | `feat_demo` dekt beide demoknoppen — geen dode knop op het loginscherm | `test-demo-toegang.js` |
@@ -840,7 +847,7 @@ want hij gaat over één bepaalde bundel. Vul hem dus bij, tik hem niet af.
 > buildnummer bij waarop je het gezien hebt. Staat er een ouder nummer dan de
 > build hierboven, dan is dat punt niet nagekeken.
 >
-> **Upload-build: nog te bouwen  (datum: —, versie 3.6.0)** — de vorige was `#559` (22-10-2026, 3.4.0)
+> **Upload-build: nog te bouwen  (datum: —, versie 3.7.0)** — de vorige was `#620` (3.6.0, sinds 25-11-2026 in de Store)
 
 | punt | laatst bewezen op |
 |---|---|
@@ -865,6 +872,13 @@ want hij gaat over één bepaalde bundel. Vul hem dus bij, tik hem niet af.
 | Beeld-in-beeld-klokje (sinds 3.4.0): vierkant venster met naald; de stopknop van Android verbreekt de verbinding en sluit het venster | nog niet bewezen |
 | Wintercheck (sinds 3.4.0): winterkaart op het startscherm, plaats uit de lijst, weerbericht komt binnen zonder locatiepermissie | nog niet bewezen |
 | Herverbinden (08-10-2026, #453): adapter even uit de OBD-poort trekken met de motor aan, terugsteken, niets aanraken — de app hervat zonder protocolvraag. Daarna blok 5 draaien | nog niet bewezen |
+
+**Let op bij 3.7.0.** Elk scherm heeft een nieuw uiterlijk en Capacitor ging
+van 8.5.0 naar 8.5.3 (lek GHSA-rvm3-566m-v7fv, #805). Die versie verandert ook
+`SystemBars.java`: kijk op een toestel naar de boven- en onderrand, staand en
+liggend, en loop daarna verbinden, camera en meldingen na. Geen regel in de
+tabel is op een build van ná 25-11 bewezen; de demo en de disclosure vóór de
+permissie eerst.
 
 **Let op bij 3.6.0.** 3.5.0 is nooit geüpload, dus alles sinds 22-10 is nieuw
 voor de Store: Hyperlane, de accu- en dynamotest, het startscherm in lagen, en

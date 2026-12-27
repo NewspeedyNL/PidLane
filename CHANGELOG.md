@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 27-12-2026 — Versie 3.7.0, Capacitor 8.5.3
+ ═════════════════════════════════════════════════════
+   • De Android-schil gaat naar Capacitor 8.5.3, dat een ernstig lek dicht (#805)
+   • Nieuwe Store-beelden en releasetekst voor 3.7
+
+ ═════════════════════════════════════════════════════
  27-12-2026 — Overzicht en Slim in de nieuwe stijl
  ═════════════════════════════════════════════════════
    • Overzicht opent met een ring die zegt of alles goed is, met snelheid en toeren ernaast
