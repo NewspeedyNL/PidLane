@@ -14,6 +14,10 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 27-12-2026 — Liggend viel de rechterkant onder de Android-knoppen
+
+`--pl-sat` en `--pl-sab` regelden de rand boven en onder; voor opzij bestond niets. Liggend zet Android zijn drie knoppen rechts, en dan lag de autonaam eronder. Geen proef zag het: in een gewone browser is die marge 0. Nu bestaan `--pl-sal` en `--pl-sar`, en `--pl-szij` (de breedste van de twee) voor wat gecentreerd moet blijven. `bproef-zijkant.js` zet beide kanten 48 px dicht en meet elke knop en elke regel tekst. Een nieuw schermvullend venster hoort in de lijst van die proef.
+
 ## 26-12-2026 — Let op (de rit-monitor) kijkt weer vanzelf mee: een besluit herzien
 
 Van 26-07 tot vandaag begon de rit-monitor elke sessie uit. De reden was goed: hij trok in de eerste seconden na het verbinden, en vlak na een wissel van de sensorset, conclusies (`STAT_RPM`, `RPM_CONST`) uit een bus die nog inregelde. Het gevolg was dat hij voor bijna iedereen uit bleef: wie niet weet wat een rit-monitor is, zet hem niet aan.
