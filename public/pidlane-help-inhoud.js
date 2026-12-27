@@ -318,7 +318,7 @@ var PL_HULP = {
       tip: 'Een dubbeltik op een tegel verbergt hem. Hij wordt wel gewoon gemeten.',
       tekst:
         '<p><b>Live</b> in de onderbalk toont de metingen van de auto op dit moment. Bovenaan kies je hoe je kijkt: Slim of Visueel, en vanaf het niveau <b>Kenner</b> ook Overzicht en <b>Grafiek</b> (kiezen bij Meer → Startscherm aanpassen). ' +
-        'Welke sensoren er gemeten worden kies je met <b>🎛️ Sensoren</b> linksboven.</p>' +
+        'Welke sensoren er gemeten worden kies je met <b>Sensoren</b> linksboven.</p>' +
         '<ul>' +
         '<li><b>Overzicht</b> — alle sensoren, per categorie (Rijden, Motor, Temperaturen, Brandstof, Uitlaat, Elektrisch). Bij een hybride of elektrische auto staat Elektrisch boven Motor; staat de motor stil (rijden op de accu, start/stop), dan zeggen toerental, belasting en de andere motorwaarden <b>uit</b> in plaats van 0. ' +
         'Per sensor één rij met een balkje: het groene stuk is normaal voor die sensor, het streepje is nu. Valt hij erbuiten, dan kleurt hij oranje of rood ' +
@@ -466,10 +466,12 @@ var PL_HULP = {
         'Het scherm blijft aan zolang de rijmodus aan staat en de adapter verbonden is. Met <b>volledige app</b> onderaan ga je terug tot de volgende verbinding.</p>',
       zie: ['meer'] },
 
-    { id: 'uitroeptekens', groep: 'gebruik', titel: 'De i-rondjes',
-      icoon: 'info', kort: 'Kleine i-rondjes op knoppen met een korte uitleg. Standaard uit.',
+    { id: 'uitroeptekens', groep: 'gebruik', titel: 'Tips en i-rondjes',
+      icoon: 'info', kort: 'Tips over gebaren op het scherm, en i-rondjes op knoppen.',
       tekst:
-        '<p>Bij sommige knoppen staat een klein glazen rondje met een <b>i</b>. Tik erop voor een korte uitleg; de knop zelf wordt dan niet ingedrukt. ' +
+        '<p><b>Tips</b> vertellen wat je niet kunt zien, zoals vegen voor een ander dashboard. Ze komen alleen als je stilstaat, één tegelijk. Doe je wat er staat, dan komt die tip niet meer; met <b>Geen tips meer</b> zet je ze allemaal uit.</p>' +
+        '<p><button type="button" data-hulp-doe="tips">Toon de tips opnieuw</button></p>' +
+        '<p><b>I-rondjes</b> leggen een knop uit. Bij sommige knoppen staat een klein glazen rondje met een <b>i</b>. Tik erop voor een korte uitleg; de knop zelf wordt dan niet ingedrukt. ' +
         'Onder de uitleg staat een link naar het onderwerp in deze handleiding.</p>' +
         '<p>Ze staan standaard uit. Aanzetten doe je met <b>Meer → Mijn voorkeuren → Uitleg bij knoppen</b>. Deze handleiding blijft altijd bereikbaar.</p>',
       zie: ['meer'] },

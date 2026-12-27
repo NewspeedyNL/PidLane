@@ -1058,7 +1058,7 @@ function veegAan(vis){
     const t=e.changedTouches && e.changedTouches[0]; const begin=x0; x0=null;
     if(!t) return;
     const r=veegRichting(t.clientX-begin, t.clientY-y0);
-    if(r && veegMag(e.target, vis)) wissel(r);
+    if(r && veegMag(e.target, vis)){ wissel(r); try{ if(window.PLWenk) PLWenk.geleerd('veeg'); }catch(err){ console.warn('PLVisueel: tip niet afgevinkt', err); } }
   }, { passive:true });
 }
 function volgende(){ wissel(1); }
@@ -1068,8 +1068,9 @@ function wissel(stap){
   P.bewaar(_staat.profiel);
   const g=el('gGrid');
   if(g && typeof pidViewMode!=='undefined' && pidViewMode==='visueel') bouw(g, 'profiel');
-  // Zonder strook zegt niets meer welke weergave er nu staat: kort melden.
-  try{ if(typeof showToast==='function') showToast(P.voor(_staat.profiel, leesMotor()).naam, 1200); }
+  // Zonder strook zegt niets meer welke weergave er nu staat: kort melden, met
+  // het hoeveelste het is — zo zie je dat er meer zijn (27-12-2026).
+  try{ if(typeof showToast==='function') showToast(P.voor(_staat.profiel, leesMotor()).naam+' · '+(P.PROFIELEN.findIndex(function(p){ return p.id===_staat.profiel; })+1)+' van '+P.PROFIELEN.length, 1600); }
   catch(e){ console.warn('PLVisueel: weergavenaam niet gemeld', e); }
 }
 

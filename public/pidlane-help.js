@@ -38,6 +38,7 @@
   /* Wat een knop in de handleiding mag openen. Het venster gaat eerst
      dicht: die vensters liggen niet allemaal boven dit venster. */
   var DOE = {
+    tips: function () { if (!window.PLWenk) { melding('De tips zijn niet geladen'); return; } PLWenk.opnieuw(); melding('De tips komen weer langs'); },
     bug: function () { if (typeof openBugReport === 'function') openBugReport(); else melding('De bugmelder is niet geladen'); },
     privacy: function () { if (typeof openPrivacy === 'function') openPrivacy(); else melding('Het privacyscherm is niet geladen'); },
     logboek: function () { if (typeof openLogboek === 'function') openLogboek(); else melding('Het logboek is niet geladen'); }

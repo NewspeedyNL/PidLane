@@ -833,7 +833,7 @@ function closeConnOv(){
   <!-- Sensoren kiezen (15-10-2026): stond als laatste tab boven het midden;
        die tabbalk is weg. Links in de topbalk; de statuschip blijft rechts.
        Alleen in beeld als Live open is (body.pl-op-live, PLNav). -->
-  <button type="button" class="tb-sensoren" id="tbSensoren" onclick="openPidChoice()" title="Sensoren kiezen">🎛️ Sensoren</button>
+  <button type="button" class="tb-sensoren" id="tbSensoren" onclick="openPidChoice()" title="Sensoren kiezen"><i data-ic="schuif"></i>Sensoren</button>
   <div class="tpr">
     <!-- 🔵 Systeem-chip — samengevoegd 27-08-2026 uit de vier losse chips
          hieronder (voertuig/OBD/AI/Run), die vier stuks brede ruimte kostten
@@ -992,7 +992,7 @@ function closeConnOv(){
            run-paneel en in het meldingenvak van Slim visueel. -->
       <!-- Overzicht (01-10-2026, #302): vervangt Trends, Getallen en Puntjes.
            Getal en statuspuntje per sensor, hoogstens vier trendlijnen. -->
-      <button class="pidview-btn vanaf-kenner" data-mode="overzicht" onclick="setPidView('overzicht')" title="Overzicht"><i>📋</i>Overzicht</button>
+      <button class="pidview-btn vanaf-kenner" data-mode="overzicht" onclick="setPidView('overzicht')" title="Overzicht"><i data-ic="lijst"></i>Overzicht</button>
       <!-- Slimme weergave (#61, #68) en sinds 01-09-2026 de STANDAARD:
            dashboardwaarden groot, een tellerplaat met verticale meters
            voor toerental/pedaal/klep/belasting, alle temperaturen als één
@@ -1000,13 +1000,13 @@ function closeConnOv(){
            De active-klasse staat hier omdat dit de startweergave is;
            plPidViewHerstel() zet hem meteen goed als er een andere
            voorkeur is opgeslagen. -->
-      <button class="pidview-btn active" data-mode="slim" onclick="setPidView('slim')" title="Slim"><i>🧠</i>Slim</button>
+      <button class="pidview-btn active" data-mode="slim" onclick="setPidView('slim')" title="Slim"><i data-ic="pols"></i>Slim</button>
       <!-- Slim visueel (25-09-2026): één vaste meter voor wat er vloeiend
            ververst — toerental, snelheid, gaspedaal, laaddruk of verbruik —
            met een rustige rand voor koelwater, olie, tank en accu. Zie
            pidlane-visueel.js. -->
-      <button class="pidview-btn" data-mode="visueel" onclick="setPidView('visueel')" title="Slim visueel"><i>🎯</i>Visueel</button>
-      <button class="pidview-btn vanaf-kenner" id="tabGraph" onclick="sw('graph',this)" title="Grafiek"><i>📈</i>Grafiek</button>
+      <button class="pidview-btn" data-mode="visueel" onclick="setPidView('visueel')" title="Slim visueel"><i data-ic="meter"></i>Visueel</button>
+      <button class="pidview-btn vanaf-kenner" id="tabGraph" onclick="sw('graph',this)" title="Grafiek"><i data-ic="grafiek"></i>Grafiek</button>
     </div>
     <div class="tb">
 
@@ -1477,6 +1477,7 @@ function closeConnOv(){
 <script src="pidlane-visprofiel.js"></script><!-- PLVisProfiel: de vier profielweergaven van Slim visueel — vóór pidlane-visueel.js, geen bus-I/O -->
 <script src="pidlane-vispaneel.js"></script><!-- PLVisPaneel: trek- en rit-monitorpaneel onder Slim visueel — puur, geen bus-I/O -->
 <script src="pidlane-visthema.js"></script><!-- PLVisThema: volledig scherm en thema's van Slim visueel — alleen CSS-klassen, geen bus-I/O -->
+<script src="pidlane-wenk.js"></script><!-- PLWenk: tips over gebaren die je niet ziet, één tegelijk en nooit tijdens het rijden — puur scherm, geen bus-I/O -->
 <script src="pidlane-wow.js"></script><!-- PLWow: vier eenmalige momenten (verbonden, uitslag, meter, rit) — puur scherm, geen bus-I/O -->
 <script src="pidlane-visueel.js"></script>
 <script src="pidlane-dashboard.js"></script><!-- PLDash: Slim als eigen dashboard (#439) — ná pidlane-pids.js (ovzBand, pidOordeel, fv) -->

@@ -593,7 +593,7 @@ function paneelHtml(g){
 function mistHtml(d){
   const c=d ? d.cat : null, n=nogUit(c).length;
   if(!n) return '';
-  return '<button type="button" class="rond-mist" id="rondMist" onclick="PLRond.alleAan()">+ '+n+' sensoren '+(c ? 'van '+esc(catDef(c).naam.toLowerCase())+' ' : '')+'staan uit — zet ze aan</button>';
+  return '<button type="button" class="rond-mist" id="rondMist" onclick="PLRond.alleAan()">+ '+n+(n===1 ? ' sensor ' : ' sensoren ')+(c ? 'van '+esc(catDef(c).naam.toLowerCase())+' ' : '')+(n===1 ? 'staat uit — zet hem aan' : 'staan uit — zet ze aan')+'</button>';
 }
 function kopHtml(){
   return _ind.kop.map(function(t){ const p=t.pids[0]; return '<span class="rond-kv" id="rt-'+p+'" data-s="kop">'+wHtml(p)+'</span>'; }).join('');
@@ -709,7 +709,7 @@ function na(){
     r.addEventListener('touchend', function(e){
       if(x0===null) return;
       const t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; x0=null;
-      if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5) api.stap(dx<0 ? 1 : -1);
+      if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5){ api.stap(dx<0 ? 1 : -1); try{ if(window.PLWenk) PLWenk.geleerd('rond'); }catch(err){ console.warn('PLRond: tip niet afgevinkt', err); } }
     }, { passive:true });
   }
   pasIn(); volgMaat(r); voortBij(); startKlok();

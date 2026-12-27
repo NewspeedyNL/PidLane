@@ -2008,6 +2008,9 @@ window.HUD_LABEL_DICT ={
      icoon voor een sensor die nergens getoond wordt is een tweede lijst die
      niemand bijhoudt. */
   window.PL_ICOON = {
+    vinger:    '<path d="M9 13.5V5a1.6 1.6 0 0 1 3.2 0v5.6l4.9 1a2.4 2.4 0 0 1 1.9 2.4V16a5 5 0 0 1-5 5h-1.4a5 5 0 0 1-3.9-1.9l-3.3-4.2a1.5 1.5 0 0 1 2.2-2z"/>',
+    meter:     '<path d="M5.2 18.5a9 9 0 1 1 13.6 0"/><path d="m12 13 4-4.5"/><circle cx="12" cy="13" r="1.4"/>',
+    draai:     '<rect x="3" y="9" width="8" height="12" rx="1.6"/><path d="M14 21h5.4a1.6 1.6 0 0 0 1.6-1.6V15a1.6 1.6 0 0 0-1.6-1.6H14"/><path d="M10 4h4.5a3.5 3.5 0 0 1 3.5 3.5V10M15.6 7.8 18 10.2l2.4-2.4"/>',
     koelwater: '<path d="M10.5 3.5a1.5 1.5 0 0 1 3 0V11a3 3 0 1 1-3 0z"/><path d="M13.5 5.5h2M13.5 8h2"/><path d="M2.5 20.5c1.6-1.1 3.2-1.1 4.8 0s3.2 1.1 4.7 0 3.2-1.1 4.7 0 3.2 1.1 4.8 0"/>',
     olie:      '<path d="M3 11h9.5l2.2 2 5.8-3.4-5.6 6.9H3z"/><path d="M6.5 11V8.6h4V11M5 8.6h7"/><path d="M20.6 15.8c0 .9-.6 1.5-1.3 1.5s-1.3-.6-1.3-1.5c0-.8 1.3-2.3 1.3-2.3s1.3 1.5 1.3 2.3z"/><path d="M4 20h8"/>',
     brandstof: '<path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15"/><path d="M3.5 20h12"/><path d="M7 8h5"/><path d="M14 10h2a1.5 1.5 0 0 1 1.5 1.5v4a1 1 0 0 0 2 0V8.5L17 6"/>',

@@ -67,7 +67,7 @@ function toets(naam, waar, uitleg) {
     const telt = n => !(b.batKlaar && n === 'batterij');
     const scherm = (b.taken || []).filter(t => !t.meet).map(t => t.naam).filter(telt).sort().join(',');
     const meetN = (b.taken || []).filter(t => t.meet).map(t => t.naam);
-    const VERWACHT = ['ai-ping', 'batterij', 'bulkdashboard', 'dienst', 'grafiek', 'help', 'herinneringen', 'monitorchip', 'monitorknop', 'onderbalk', 'ritverslag', 'run-stip', 'scherm-aan', 'startscherm', 'topbar', 'versie', 'weer', 'weer-opstart', 'winterkaart', 'zonder-adapter'];
+    const VERWACHT = ['ai-ping', 'batterij', 'bulkdashboard', 'dienst', 'grafiek', 'help', 'herinneringen', 'monitorchip', 'monitorknop', 'onderbalk', 'ritverslag', 'run-stip', 'scherm-aan', 'startscherm', 'topbar', 'versie', 'weer', 'weer-opstart', 'wenk', 'winterkaart', 'zonder-adapter'];
     toets('de schermtimers hangen eraan', scherm === VERWACHT.filter(telt).join(','), scherm);
     toets('de meettimers ook (versnelling, telemetrie, berekend, garage, accu, caravanwachter)', ['versnelling', 'telemetrie', 'berekend', 'garage', 'accu', 'caravanwachter'].every(x => meetN.indexOf(x) >= 0), meetN.join(','));
     toets('en ze lopen', (b.taken || []).every(t => t.loopt), JSON.stringify(b.taken));

@@ -10,6 +10,15 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 27-12-2026 — Tips over gebaren, en kleine verbeteringen in Live
+ ═════════════════════════════════════════════════════
+   • Nieuw: tips op het scherm waar ze gelden (vegen, tikken op een getal, telefoon draaien bij Hyperlane en zes andere), één tegelijk en nooit tijdens het rijden
+   • Wie het gebaar doet ziet die tip niet meer; Geen tips meer zet alles uit, de handleiding zet ze weer aan
+   • De melding na het vegen zegt het hoeveelste dashboard dit is
+   • Slim en Visueel vullen samen de rij, met lijniconen in plaats van emoji
+   • Een lange sensornaam breekt af in plaats van over het stipje te lopen; 1 sensor in plaats van 1 sensoren
+
+ ═════════════════════════════════════════════════════
  27-12-2026 — Liggend: niets meer onder de Android-knoppen
  ═════════════════════════════════════════════════════
    • De bovenbalk, de onderbalk, de vensters en Visueel op volscherm houden de zijkant vrij
