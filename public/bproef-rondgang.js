@@ -67,20 +67,26 @@ const wacht = (ms) => `await new Promise(function(r){ setTimeout(r, ${ms}); });`
     const pas = await app.ev(`(async function(){
       PLRond.alleAan(); PLRond.pauze(); ${wacht(300)}
       const n=PLRond.staat().dias.length, nav=document.getElementById('plNav').getBoundingClientRect().top, uit=[];
-      let dicht=0;
+      let dicht=0, icoonloos=0;
       for(let i=0;i<n;i++){
         // Ná drie beeldjes (meten, passen, tekenen): ertussenin kan een waarde net gegroeid en nog niet gepast zijn.
         await new Promise(function(z){ requestAnimationFrame(function(){ requestAnimationFrame(function(){ requestAnimationFrame(z); }); }); });
         const r=document.getElementById('rondDia'), b=Math.round(r.getBoundingClientRect().bottom);
         if(/dicht/.test(r.className)) dicht++;
+        if(!document.querySelector('#rondBoven .g-lv-ring svg')) icoonloos++;
         if(b>nav) uit.push(PLRond.staat().dias[PLRond.staat().i].id+':'+b+'>'+Math.round(nav));
         PLRond.stap(1); ${wacht(150)}
       }
       PLRond.pauze();
-      return { n:n, uit:uit, dicht:dicht, nav:Math.round(nav), klein:document.getElementById('rondBoven').classList.contains('klein'), kop:Math.round(document.getElementById('rondBoven').getBoundingClientRect().height) };
+      // Een dia die ook met de grote ring zou passen: de ring blijft toch klein.
+      const st=document.createElement('style'); st.textContent='#rondDia > :not(.rond-titel){display:none !important}'; document.head.appendChild(st); ${wacht(300)}
+      const blijft=document.getElementById('rondBoven').classList.contains('klein'); st.remove(); ${wacht(300)}
+      return { icoonloos:icoonloos, blijft:blijft, n:n, uit:uit, dicht:dicht, nav:Math.round(nav), klein:document.getElementById('rondBoven').classList.contains('klein'), kop:Math.round(document.getElementById('rondBoven').getBoundingClientRect().height) };
     })()`);
     toets('elke dia past boven de navigatie, zonder splitsen', pas.n >= 3 && pas.uit.length === 0, JSON.stringify(pas));
     toets('daarvoor is de ring klein geworden: de kop hoogstens 60 px', pas.klein && pas.kop <= 60, JSON.stringify(pas));
+    toets('en hij blijft klein, ook bij een dia die met de grote ring past', pas.blijft, JSON.stringify(pas));
+    toets('elke categorie heeft een lijnicoon in de ring', pas.icoonloos === 0, JSON.stringify(pas));
     toets('en minstens één dia werd daarvoor dichter getekend', pas.dicht >= 1, JSON.stringify(pas));
     // De volste dia: mengsel met de langste uitleg. Stak 73 px uit, ook op de
     // dichtste stand (24-12-2026). De tekst staat er vast in, want de demo wisselt.
