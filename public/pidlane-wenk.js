@@ -32,7 +32,7 @@
       als: function (s) { return s.scherm === 'visueel' && !s.vol; } },
     { id: 'grond', ic: 'vinger', tekst: 'Met de knop linksboven kies je een andere achtergrond.', leer: '.vhl-vorm',
       als: function (s) { return s.scherm === 'visueel' && s.vol; } },
-    { id: 'rond', ic: 'vinger', gebaar: 'veeg', tekst: 'Veeg voor de volgende groep metingen. Met ⏸ blijft deze staan.',
+    { id: 'rond', ic: 'vinger', gebaar: 'veeg', tekst: 'Veeg voor de volgende groep metingen. Met de pauzeknop blijft deze staan.',
       als: function (s) { return s.scherm === 'slim' && s.rondgang; } },
     { id: 'status', ic: 'vinger', tekst: 'Tik rechtsboven op de knop met het stipje: daar zie je of alles werkt.', leer: '#sysChip',
       als: function (s) { return s.scherm === 'home' && s.verbonden; } },

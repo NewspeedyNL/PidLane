@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 27-12-2026 — Live zonder emoji en met komma's, en een wisknop bij Privacy
+ ═════════════════════════════════════════════════════
+   • Overzicht, Slim en de knoppen onder de meter gebruiken lijniconen
+   • Getallen in Live met een komma, net als bij Visueel
+   • Privacy: de beloofde knop Alles wissen staat er nu ook
+
+ ═════════════════════════════════════════════════════
  27-12-2026 — Tips over gebaren, en kleine verbeteringen in Live
  ═════════════════════════════════════════════════════
    • Nieuw: tips op het scherm waar ze gelden (vegen, tikken op een getal, telefoon draaien bij Hyperlane en zes andere), één tegelijk en nooit tijdens het rijden

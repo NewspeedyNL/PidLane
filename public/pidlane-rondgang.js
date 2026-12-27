@@ -81,12 +81,12 @@ const KOP = [
 // van een categorie wordt aangevuld met sensoren die je zelf aan hebt
 // staan — als rij.
 const CATS = [
-  { id:'motor', naam:'Motor en rijden', ico:'⚙️', vul:['rijden','motor'] },
-  { id:'temp', naam:'Temperaturen', ico:'🌡️', vul:['temp'] },
-  { id:'brandstof', naam:'Brandstof en mengsel', ico:'⛽', vul:['brandstof'] },
-  { id:'lucht', naam:'Lucht en turbo', ico:'🌀', vul:[] },
-  { id:'uitlaat', naam:'Uitlaat en emissie', ico:'💨', vul:['uitlaat'] },
-  { id:'elektrisch', naam:'Elektrisch', ico:'🔋', vul:['elektrisch'] }
+  { id:'motor', naam:'Motor en rijden', ico:'motor', vul:['rijden','motor'] },
+  { id:'temp', naam:'Temperaturen', ico:'koelwater', vul:['temp'] },
+  { id:'brandstof', naam:'Brandstof en mengsel', ico:'brandstof', vul:['brandstof'] },
+  { id:'lucht', naam:'Lucht en turbo', ico:'turbo', vul:[] },
+  { id:'uitlaat', naam:'Uitlaat en emissie', ico:'verbruik', vul:['uitlaat'] },
+  { id:'elektrisch', naam:'Elektrisch', ico:'accu', vul:['elektrisch'] }
 ];
 // Een pagina vertelt één VERHAAL (15-10-2026, tweede ronde): niet "alles
 // van één soort", maar de keten die je tegen elkaar afleest — pedaal →
@@ -398,6 +398,7 @@ function schoonEigen(o){
 // laatste 30 s op en neer ging, o.diesel. null = geen uitspraak: liever
 // niets dan een zin die bij deze auto of dit moment niet klopt.
 function getal(x){ return typeof x==='number' && isFinite(x); }
+function ic(naam){ return typeof plIcoon==='function' ? plIcoon(naam) : ''; }
 function nl(x, d){ return x.toFixed(d).replace('.', ','); }
 function duiding(k, v, o){
   v=v||{}; o=o||{};
@@ -607,13 +608,13 @@ function bouw(g){
   const ad=alarmPid ? def(alarmPid) : null;
   g.innerHTML='<div class="rond-boven">'+
       '<div class="rond-kop">'+kopHtml()+
-        '<button type="button" class="rond-k'+(_st.pauze?' aan':'')+'" id="rondPauze" onclick="PLRond.pauze()" aria-label="'+(_st.pauze?'Verder':'Pauze')+'">'+(_st.pauze?'▶':'⏸')+'</button>'+
-        '<button type="button" class="rond-k" onclick="PLRond.instellingen()" aria-label="Rondgang instellen">⚙</button></div>'+
+        '<button type="button" class="rond-k'+(_st.pauze?' aan':'')+'" id="rondPauze" onclick="PLRond.pauze()" aria-label="'+(_st.pauze?'Verder':'Pauze')+'">'+ic(_st.pauze?'start':'pauze')+'</button>'+
+        '<button type="button" class="rond-k" onclick="PLRond.instellingen()" aria-label="Rondgang instellen">'+ic('tandwiel')+'</button></div>'+
       '<div class="rond-voort'+(_st.alarm>=0?' alarm':'')+(_st.pauze?' stil':'')+'" id="rondVoort"><i></i></div></div>'+
     (alarmPid ? '<div class="rond-alarm" id="rondAlarm">⚠ '+esc((ad && ad.name) || alarmPid)+' buiten de grens — de rondgang blijft hier staan</div>' : '')+
     '<div class="rond-dia" id="rondDia">'+
       '<button type="button" class="rond-titel" id="rondTitel" onclick="PLRond.stap(1)" aria-label="Volgende categorie">'+
-        (d ? esc(d.ico+' '+d.naam) : 'Nog geen sensoren aan — ⚙ zet ze aan')+'<small>'+(n ? (_st.i+1)+' / '+n : '')+'</small></button>'+
+        (d ? ic(d.ico)+'<span>'+esc(d.naam)+'</span>' : '<span>Nog geen sensoren aan — tik op het tandwiel</span>')+'<small>'+(n ? (_st.i+1)+' / '+n : '')+'</small></button>'+
       (d && d.duid.length ? '<p class="rond-duid" id="rondDuid" hidden></p>' : '')+
       (d ? groepen(d.tegels).map(paneelHtml).join('') : '')+
       mistHtml(d)+
@@ -632,7 +633,7 @@ function bij(pid, val){
   const st=(typeof pidOordeel==='function') ? pidOordeel(d, v, pid) : 'ok';
   const w=document.getElementById('rv-'+pid);
   if(w){
-    const t=((window.PLToon && PLToon.tekst(pid, v)) || ((typeof fv==='function') ? fv(v, d) : String(v)));
+    const t=((window.PLToon && PLToon.tekst(pid, v)) || ((typeof fvNL==='function') ? fvNL(v, d) : String(v)));
     if(w.textContent!==t) w.textContent=t;
   }
   el.classList.toggle('warn', st==='warn'); el.classList.toggle('danger', st==='danger');
@@ -796,7 +797,7 @@ function instellingen(){
     '<div class="dash-keus rond-tijd">'+KEUZES_MS.map(function(m){ return '<button type="button"'+(m===nu?' class="aan"':'')+' onclick="PLRond.zetMs('+m+')">'+(m/1000)+' s</button>'; }).join('')+'</div>'+
     '<p>Welke categorieën meedoen — met ＋ zet je er zelf een sensor bij</p>'+CATS.map(function(d){
       const op=uit.indexOf(d.id)<0, mijn=eigen[d.id]||[];
-      return '<button type="button" class="dash-regel" role="switch" aria-checked="'+op+'" data-dia="'+d.id+'" onclick="PLRond.zetDia(\''+d.id+'\')">'+esc(d.ico+' '+d.naam)+'<small>'+(op?'☑':'☐')+'</small></button>'+
+      return '<button type="button" class="dash-regel" role="switch" aria-checked="'+op+'" data-dia="'+d.id+'" onclick="PLRond.zetDia(\''+d.id+'\')">'+ic(d.ico)+' '+esc(d.naam)+'<small>'+(op?'☑':'☐')+'</small></button>'+
         '<div class="rond-eigen" data-cat="'+d.id+'">'+mijn.map(function(p){
           return '<button type="button" class="rond-chip" title="Weghalen" onclick="PLRond.eigenWeg(\''+d.id+'\',\''+esc(p)+'\')">'+esc(naamVan(p))+' ✕</button>';
         }).join('')+'<button type="button" class="rond-chip plus" onclick="PLRond.kies(\''+d.id+'\')">＋ Sensor</button></div>';
@@ -833,7 +834,7 @@ function kies(c){
   const d=catDef(c);
   _blad=document.createElement('div'); _blad.className='dash-blad-ov'; _blad.id='rondBlad'; _blad.style.zIndex='9900';
   _blad.onclick=function(e){ if(e.target===_blad) instellingen(); };
-  _blad.innerHTML='<div class="dash-blad"><h5>'+esc(d.ico+' '+d.naam)+': sensor erbij</h5>'+
+  _blad.innerHTML='<div class="dash-blad"><h5>'+ic(d.ico)+' '+esc(d.naam)+': sensor erbij</h5>'+
     '<p>Komt op de laatste pagina van deze categorie, en nergens anders meer.</p>'+
     '<input id="rondKiesZoek" type="search" placeholder="Zoek op naam of PID…" oninput="PLRond.kiesZoek()" style="width:100%;box-sizing:border-box;margin:0 0 8px">'+
     '<div id="rondKiesLijst" style="max-height:50vh;overflow:auto"></div>'+

@@ -1273,10 +1273,10 @@ function isOud(pid, nu){ return plOud(pid, nu); }
 // Een item met admin:true staat alleen bij de beheerder als snelkoppeling.
 // De bulk-recorder had dat tot #478; sinds dan is hij voor iedereen.
 const HOOFD = [
-  { id:'monitor', naam:'Let op tijdens het rijden', kort:'Let op', icoon:'🔔', snel:true },
-  { id:'caravan', naam:'Caravanrit',    kort:'Caravanrit',  icoon:'🚐', snel:false },
-  { id:'bulk',    naam:'Alles opnemen', kort:'Opname',    icoon:'⏺',  snel:true, vanaf:'kenner' },
-  { id:'rit',     naam:'Proefrit',      kort:'Proefrit',    icoon:'🎒', snel:false }
+  { id:'monitor', naam:'Let op tijdens het rijden', kort:'Let op', icoon:'radar', snel:true },
+  { id:'caravan', naam:'Caravanrit',    kort:'Caravanrit',  icoon:'caravan', snel:false },
+  { id:'bulk',    naam:'Alles opnemen', kort:'Opname',    icoon:'opname', snel:true, vanaf:'kenner' },
+  { id:'rit',     naam:'Proefrit',      kort:'Proefrit',    icoon:'route', snel:false }
 ];
 // Twee tegelijk (15-10-2026, uit het gebruik): met de recorder aan kon de
 // rit-monitor niet meer gestart worden. Bus en PLRun.schakel kunnen het aan;
@@ -1362,21 +1362,21 @@ function meldingen(run, bev, admin, nu, vanaf){
   // nieuwe komt even als balk bovenin (popBij), daarna is het één chip.
   if(bev && bev.length){
     const n=bev.length, ernstig=bev.some(function(b){ return b.ernst>=2; });
-    uit.lopend.push({ id:'bev', icoon:'🔗', naam:'Bevindingen', kort:n+' open', let:n, ernstig:ernstig, opname:false });
+    uit.lopend.push({ id:'bev', icoon:'ketting', naam:'Bevindingen', kort:n+' open', let:n, ernstig:ernstig, opname:false });
   }
   if(hoofd.length<HOOFD_MAX) HOOFD.forEach(function(h){
     if(!h.snel || !run[h.id] || run[h.id].aan || (h.admin && !admin) || !mag(h.vanaf)) return;
     if(MONITOREN.indexOf(h.id)>-1 && hoofd.some(function(x){ return MONITOREN.indexOf(x.id)>-1; })) return;
     uit.snel.push({ id:h.id, icoon:h.icoon, naam:h.naam });
   });
-  if(run.waak && !run.waak.aan && mag('garage')) uit.snel.push({ id:'waak', icoon:'👁', naam:'Waakronde' });
+  if(run.waak && !run.waak.aan && mag('garage')) uit.snel.push({ id:'waak', icoon:'kijker', naam:'Waakronde' });
   return uit;
 }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 function chipHtml(c){
   return '<button type="button" class="vis-chip'+(c.let?' let':'')+(c.ernstig?' ernstig':'')+(c.opname?' opname':'')+'"'+
          ' data-id="'+c.id+'" onclick="PLVisueel.open(\''+c.id+'\')" title="'+esc(c.naam)+' openen">'+
-         '<span class="vis-chip-ic">'+c.icoon+'</span><b>'+esc(c.naam)+'</b>'+
+         '<span class="vis-chip-ic">'+plIcoon(c.icoon)+'</span><b>'+esc(c.naam)+'</b>'+
          '<small data-kort>'+esc(c.kort)+'</small></button>';
 }
 function meldHtml(m){
@@ -1384,7 +1384,7 @@ function meldHtml(m){
   if(m.lopend.length) h+='<div class="vis-rail">'+m.lopend.map(chipHtml).join('')+'</div>';
   if(m.snel.length){
     h+='<div class="vis-snelk">'+m.snel.map(function(s){
-      return '<button type="button" class="pidview-btn" onclick="PLVisueel.schakel(\''+s.id+'\')">'+s.icoon+' '+esc(s.naam)+'</button>';
+      return '<button type="button" class="pidview-btn" onclick="PLVisueel.schakel(\''+s.id+'\')">'+plIcoon(s.icoon)+' '+esc(s.naam)+'</button>';
     }).join('')+'</div>';
   }
   return h;
@@ -2106,7 +2106,7 @@ function ritBij(){
   try{ r=(window.PLGarage && typeof window.PLGarage.ritKort==='function') ? window.PLGarage.ritKort() : null; }
   catch(e){ console.warn('PLVisueel: rit onleesbaar voor het vak', e); }
   zetTekst('visv-vak', r ? plekGetal(r.km, 'km') : '—');
-  zetTekst('vise-vak', r ? 'km · '+r.min+' min' : 'nog geen rit');
+  zetTekst('vise-vak', r ? 'km · '+r.min+' min' : 'geen rit');
   klasse(el('visp-vak'), r ? 'ok' : 'geen');
 }
 

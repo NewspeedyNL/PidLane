@@ -337,7 +337,7 @@ function renderGauges(){
     // De 📈-knop (Overzicht): zet de trendlijn van deze tegel vast. Alleen in
     // die weergave zichtbaar; de tik gaat niet door naar de dubbeltik.
     const tk=document.createElement('button');
-    tk.type='button'; tk.className='gc-trendknop'; tk.id='gt-'+pid; tk.textContent='📈';
+    tk.type='button'; tk.className='gc-trendknop'; tk.id='gt-'+pid; tk.innerHTML=plIcoon('grafiek');
     tk.setAttribute('aria-label','Trendlijn vastzetten');
     tk.title='Trendlijn vastzetten (hoogstens '+TREND_MAX+')';
     tk.onclick=function(ev){ ev.stopPropagation(); trendWissel(pid); };
@@ -643,6 +643,12 @@ function fv(v, pidOfDef){
     else if(pidOfDef && pidOfDef.unit) unit=pidOfDef.unit;
   }catch(e){ console.warn('getPidDef mislukt:', e); }
   return Number(v).toFixed(fvDec(unit,v));
+}
+/* Voor het scherm: komma in plaats van punt, zoals Visueel al deed. fv() zelf
+   houdt de punt: die gaat ook de AI-prompt, het logboek en de PDF in. */
+function fvNL(v, pidOfDef){
+  const t=fv(v, pidOfDef);
+  return /^-?\d+\.\d+$/.test(t) ? t.replace('.', ',') : t;
 }
 
 // ── PID weergavemodus: 'overzicht' | 'slim' | 'visueel' ──
@@ -989,7 +995,7 @@ function applyG(pid,val){
   }
   // In Overzicht met de eenheid erbij (#439): dan geldt de decimalenregel van
   // fvDec(), en staat de accu op 14.10 V in plaats van 14 V.
-  const gv=document.getElementById('gv-'+pid); if(gv) gv.textContent=uit ? 'uit' : (PLToon.tekst(pid,val) || ((pidViewMode==='overzicht') ? fv(val, d) : fv(val)));
+  const gv=document.getElementById('gv-'+pid); if(gv) gv.textContent=uit ? 'uit' : (PLToon.tekst(pid,val) || ((pidViewMode==='overzicht') ? fvNL(val, d) : fvNL(val)));
   const gb=document.getElementById('gb-'+pid);
   if(gb){
     const b=ovzBand(d, val), u=gb.lastChild;
@@ -1138,7 +1144,7 @@ function trendWissel(pid){
   const i=_trendVast.indexOf(pid);
   if(i>-1) _trendVast.splice(i,1);
   else if(_trendVast.length>=TREND_MAX){
-    showToast?.('📈 Hoogstens '+TREND_MAX+' trendlijnen vast — zet er eerst één los');
+    showToast?.('Hoogstens '+TREND_MAX+' trendlijnen vast — zet er eerst één los');
     return false;
   } else _trendVast.push(pid);
   try{ localStorage.setItem('pl_trendvast', JSON.stringify(_trendVast)); }catch(e){ console.warn('pl_trendvast opslaan mislukt:', e); }

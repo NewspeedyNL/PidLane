@@ -121,7 +121,7 @@ const KAARTEN = `(function(){ return [].filter.call(document.querySelectorAll('#
     toets('met een opmerking eronder', /Boven de waarschuwingsgrens van 100/.test(twee.noot || ''), twee.noot);
     toets('de kop telt mee', twee.chip === '1 let op', twee.chip);
     toets('de rij staat bovenaan zijn kaart', twee.eerste);
-    toets('de accu met de decimalen van volt', !twee.gv || /\.\d\d$/.test(twee.gv), twee.gv);
+    toets('de accu met de decimalen van volt', !twee.gv || /,\d\d$/.test(twee.gv), twee.gv);
 
     console.log('\n2a. Motor uit (#718): toerental 0 op de accu is "uit", geen meting');
     const uit = await app.ev(`(async function(){

@@ -930,8 +930,8 @@ body.uiL #vtag{ font-size:10px; padding:1px 5px; }
 .gg.view-overzicht .ovz-vak .gspark { grid-column:4; grid-row:1; margin:0; width:40px; height:18px; visibility:hidden; }
 .gg.view-overzicht .ovz-vak .gc.gc-trend .gspark { visibility:visible; }
 .gg.view-overzicht .ovz-vak .gc-trendknop { grid-column:5; grid-row:1; display:flex; align-items:center; justify-content:center; position:static;
-  width:24px; height:24px; padding:0; border:1px solid transparent; border-radius:8px; background:transparent; font-size:11px; line-height:1; opacity:.3; cursor:pointer; }
-.gg.view-overzicht .ovz-vak .gc-trend-vast .gc-trendknop { opacity:1; background:var(--bls); border-color:var(--bl); }
+  width:24px; height:24px; padding:0; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--tx2); font-size:16px; line-height:1; opacity:.55; cursor:pointer; }
+.gg.view-overzicht .ovz-vak .gc-trend-vast .gc-trendknop { opacity:1; color:var(--bl); background:var(--bls); border-color:var(--bl); }
 .gg.view-overzicht .ovz-vak .gc.stale .gv { color:var(--or); opacity:.7; }
 .gg.view-overzicht .ovz-vak .gc.ovz-uit { opacity:.45; }
 .gg.view-overzicht .ovz-vak .gc.ovz-uit .gv { color:var(--tx3); font-weight:600; }
@@ -1019,6 +1019,7 @@ body.uiL #vtag{ font-size:10px; padding:1px 5px; }
 .rond-kv + .rond-kv { padding-left:10px; border-left:1px solid var(--bd); }
 .rond-kv.warn b { color:var(--or); } .rond-kv.danger b { color:var(--rd); }
 .rond-k { flex:none; width:32px; height:32px; padding:0; border-radius:9px; border:1px solid var(--bd); background:var(--sur); color:var(--tx2); font-size:13px; cursor:pointer; }
+.rond-k .g-ic { margin:auto; }
 .rond-k:first-of-type { margin-left:auto; }
 .rond-k.aan { background:var(--blv); border-color:var(--blv); color:#fff; }
 .rond-voort { height:2px; border-radius:1px; background:var(--sur2); overflow:hidden; margin-top:8px; }
@@ -1027,6 +1028,8 @@ body.uiL #vtag{ font-size:10px; padding:1px 5px; }
 .rond-voort.alarm i { background:var(--rd); }
 .rond-alarm { margin:0 0 8px; padding:8px 10px; border-radius:10px; border:1px solid var(--rd); color:var(--rd); font-size:12px; font-weight:700; }
 .rond-titel { display:flex; align-items:baseline; gap:8px; width:100%; margin:0 0 10px; padding:0 2px; border:0; background:none; color:var(--tx); font-family:var(--f); font-size:17px; font-weight:800; text-align:left; cursor:pointer; }
+.rond-titel > .g-ic { align-self:center; font-size:15px; }
+.dash-blad .g-ic { display:inline-block; vertical-align:-4px; margin-right:4px; }
 .rond-titel small { margin-left:auto; flex:none; white-space:nowrap; font-size:11px; font-weight:700; color:var(--tx3); font-family:var(--m); }
 .rond-duid { margin:0; padding:8px 12px; border-left:3px solid var(--bl); border-radius:0 10px 10px 0; background:var(--sur); color:var(--tx2); font-size:13px; font-weight:600; line-height:1.4; white-space:pre-line; }
 .rond-duid[hidden] { display:none; }
@@ -2412,6 +2415,7 @@ body.pl-vis-vol .vis:has(.vpf-hyper) .vt-thema, body.pl-vis-vol .vis:has(.vpf-hy
 .vis-chip { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:6px 11px 6px 9px; border-radius:18px;
             border:1px solid var(--bd); background:var(--sur); color:var(--tx); font-family:var(--f); font-size:12.5px; cursor:pointer; }
 .vis-chip-ic { font-size:14px; line-height:1; }
+.vis-snelk .g-ic { display:inline-block; font-size:14px; vertical-align:-4px; }
 .vis-chip b { font-weight:700; }
 .vis-chip small { font-family:var(--m); font-size:11.5px; color:var(--tx2); white-space:nowrap; }
 .vis-chip.let { border-color:var(--or); background:var(--ors); }

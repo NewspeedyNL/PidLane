@@ -260,7 +260,7 @@ function bij(pid, val){
   const st=(window.pidOordeel) ? pidOordeel(d, val, pid) : 'ok';
   const w=el('dv-'+pid);
   if(w){
-    const t=PLToon.tekst(pid, val) || ((typeof fv==='function') ? fv(val, d) : String(val));
+    const t=PLToon.tekst(pid, val) || ((typeof fvNL==='function') ? fvNL(val, d) : String(val));
     if(w.textContent!==t) w.textContent=t;
   }
   // De kleur van de tegel: de slechtste van zijn sensoren (een duo heeft er twee).

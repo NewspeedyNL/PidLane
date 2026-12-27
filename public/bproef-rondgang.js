@@ -200,12 +200,12 @@ const wacht = (ms) => `await new Promise(function(r){ setTimeout(r, ${ms}); });`
       PLRond.zetMs(5000); PLRond.sluit();
       const i0=PLRond.staat().i; ${wacht(5800)}
       const i1=PLRond.staat().i;
-      PLRond.pauze(); const knop=document.getElementById('rondPauze').textContent; ${wacht(5800)}
+      PLRond.pauze(); const knop=document.getElementById('rondPauze').getAttribute('aria-label'); ${wacht(5800)}
       const i2=PLRond.staat().i; PLRond.pauze();
       return { i0:i0, i1:i1, i2:i2, knop:knop, dias:PLRond.staat().dias.length };
     })()`);
     toets('na 5 s de volgende dia', twee.i1 === (twee.i0 + 1) % twee.dias, JSON.stringify(twee));
-    toets('Pauze: de knop wordt ▶ en de dia blijft staan', twee.knop === '▶' && twee.i2 === twee.i1, JSON.stringify(twee));
+    toets('Pauze: de knop wordt verder en de dia blijft staan', twee.knop === 'Verder' && twee.i2 === twee.i1, JSON.stringify(twee));
 
     console.log('\n3. › met de hand');
     const drie = await app.ev(`(async function(){
