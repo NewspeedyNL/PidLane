@@ -21,6 +21,9 @@ const rust = ms => new Promise(r => setTimeout(r, ms));
     await app.venster(360, 740);
     await app.ev(`plDemoZonderLogin(); setTimeout(()=>startDemoCar(0),700); 1`);
     await wacht(`document.body.classList.contains('pl-nav-aan')`, 15000);
+    // De demo toont soms een waakmelding van 12 s. De tip wacht daar terecht op, maar dan
+    // is 15 s te krap: zo werd main rood op 27-12-2026. Die melding hoort niet bij deze proef.
+    await app.ev(`document.head.insertAdjacentHTML('beforeend','<style>.vis-pop{display:none!important}</style>'); 1`);
     await app.ev(`PLWenk.opnieuw(); PLVisProfiel.bewaar('basis'); PLNav.tab('live'); setPidView('visueel'); 1`);
     toets('op Visueel komt de tip over vegen', await wacht(nu('veeg'), 15000), await app.ev(`PLWenk.nu()+' '+[...document.querySelectorAll('.g-toast')].map(e=>e.textContent)`));
     const p = await app.ev(`(function(){ const k=document.querySelector('.g-wenk').getBoundingClientRect(), n=document.querySelector('.pl-nav').getBoundingClientRect(), h=document.querySelector('.g-wenk-hand');
