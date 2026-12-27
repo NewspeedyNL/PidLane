@@ -172,6 +172,8 @@ function maakOmgeving(actief, renderBron, slimBron, oordeelBron) {
     pidTileTap: function () {},
     slimGroep: D.slimGroep,
     fv: function (v) { return String(v); },
+    fvNL: function (v) { return String(v).replace('.', ','); },
+    plIcoon: function (n) { return '<svg data-n="' + n + '"></svg>'; },
     applyG: function () {},
     showToast: undefined,
     PID_ALT_KANAAL: {}

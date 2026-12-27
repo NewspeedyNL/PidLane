@@ -180,6 +180,8 @@ function maakOmgeving(actief, weergave, verbergBron, renderBron) {
     pidIsTekst: function () { return false; },
     pidTegelLeeg: function () { return false; },
     fv: function (v) { return String(v); },
+    fvNL: function (v) { return String(v).replace('.', ','); },
+    plIcoon: function (n) { return '<svg data-n="' + n + '"></svg>'; },
     applyG: function () {},
     PID_ALT_KANAAL: {},
     showToast: function (t) { toasts.push(String(t)); },
