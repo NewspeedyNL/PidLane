@@ -1527,7 +1527,7 @@ MUTATIES=(
 "public/pidlane-fuel.js@@    if(_ant && _ant.geannuleerd){@@    if(false){@@bproef-aanlevering.js@@een geannuleerde analyse wordt alsnog verstuurd"
 "public/pidlane-fuel.js@@    if(e && e.plAfgebroken) throw e;                 // bewuste keuze van de gebruiker\n    console.warn('Eerdere rapporten@@    console.warn('Eerdere rapporten@@bproef-aanlevering.js@@de annulering wordt ingeslikt door de catch om de rapportenvraag heen en de analyse loopt door"
 "public/pidlane-fuel.js@@    if(e && e.plAfgebroken){\n      contentEl.innerHTML=@@    if(false){\n      contentEl.innerHTML=@@test-analysestart.js@@een geannuleerde analyse krijgt een noodrapport alsof de AI stuk was"
-"public/pidlane-stijl.css@@right:10px; bottom:calc(10px + var(--pl-sab)); display:flex@@right:10px; bottom:10px; display:flex@@bproef-schermranden.js@@de balk AI analyseert valt weer achter de Android-knoppenbalk"
+"public/pidlane-stijl.css@@right:calc(10px + var(--pl-sar)); bottom:calc(10px + var(--pl-sab)); display:flex@@right:calc(10px + var(--pl-sar)); bottom:10px; display:flex@@bproef-schermranden.js@@de balk AI analyseert valt weer achter de Android-knoppenbalk"
 "public/pidlane-diagnose.js@@  if(!uit || !uit.ai) return;\n  const v=getVehicle();\n  const desc=@@  const v=getVehicle();\n  const desc=@@test-analysestart.js@@de AI-monteur werkt een oorzaak weer uit zonder dat de klant op het verzamelscherm ja zei"
 "schema.sql@@  Message       TEXT,@@  Bericht       TEXT,@@test-logschema.js@@een kolom in D1 hernoemd zonder de app mee te nemen: het berichtveld komt nergens meer aan"
 # ── De logroute schrijft sinds #262 naar D1. Deze drie bouwen de fouten na

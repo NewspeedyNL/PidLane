@@ -892,7 +892,7 @@ body:has(#connOv:not(.hidden)) #lgWaveBg { display:none; }
    De grond en de kop gelden zolang het startscherm in beeld is: Home en
    Alle functies. Live eronder houdt zijn eigen uiterlijk. */
 #welcomeScreen { background:var(--g-grond); }
-#welcomeScreen .welcome-scroll { padding:var(--g-a2) calc(16px + var(--pl-szij)) 28px; overflow-x:hidden; }
+#welcomeScreen .welcome-scroll { padding-top:var(--g-a2); padding-inline:calc(16px + var(--pl-szij)); overflow-x:hidden; }
 /* De lucht begint in de kleur van de bovenbalk. */
 #welcomeScreen .welcome-scroll::before { content:""; position:absolute; z-index:0; left:0; right:0; top:0; height:110px; background:linear-gradient(var(--g-top),transparent); pointer-events:none; }
 /* Onder de zwevende balk loopt de lijst weg in de grond, anders steekt er een halve regel onderuit. */
