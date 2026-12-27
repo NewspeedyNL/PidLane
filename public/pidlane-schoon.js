@@ -34,7 +34,7 @@
     'pl_adaptertype', 'pl_lastTransport', 'pl_autoconn', 'pl_verbind_hand',
     'pl_spp_poll', 'pl_spp_flush', 'pl_spp_aangetast',
     'pl_bt_disclosure', 'pl_tester_consent', 'pl_lampfoto_akkoord', 'pl_intro_gezien', 'pl_veldlab_uit',
-    'pl_uiscale', 'pl_vis_thema', 'pl_expertweergave', 'pl_help_tips', 'pl_tip_dubbeltik',
+    'pl_uiscale', 'pl_vis_thema', 'pl_expertweergave', 'pl_help_tips', 'pl_tip_dubbeltik', 'pl_wenken',
     'pl_demobar_collapsed', 'pl_vehsec_collapsed', 'pl_ovz_dicht', 'pl_hl_vorm', 'pl_garagemodus',
     'pl_remote_config', 'pl_vl_endpoint'
   ];
