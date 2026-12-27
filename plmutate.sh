@@ -1700,7 +1700,7 @@ MUTATIES=(
 "public/pidlane-visueel.js@@  if(hoofd.length<HOOFD_MAX) HOOFD.forEach(@@  HOOFD.forEach(@@test-visueel.js@@met rit-monitor én recorder aan staan er nog snelkoppelingen naar een derde"
 "public/pidlane-visueel.js@@    if(MONITOREN.indexOf(h.id)>-1 && hoofd.some(@@    if(false && hoofd.some(@@test-visueel.js@@terwijl de caravanrit loopt staat er een snelkoppeling naar de rit-monitor"
 "public/pidlane-visueel.js@@const HOOFD_MAX = 2;@@const HOOFD_MAX = 1;@@test-visueel.js@@met de recorder aan is de rit-monitor niet meer te starten"
-"public/pidlane-visueel.js@@icoon:'⏺',  snel:true, vanaf:'kenner' },@@icoon:'⏺',  snel:true, admin:true },@@test-visueel.js@@een gewone gebruiker krijgt de snelkoppeling naar de bulk-recorder weer niet (#478)"
+"public/pidlane-visueel.js@@icoon:'opname',  snel:true, vanaf:'kenner' },@@icoon:'opname',  snel:true, admin:true },@@test-visueel.js@@een gewone gebruiker krijgt de snelkoppeling naar de bulk-recorder weer niet (#478)"
 "public/pidlane-visueel.js@@  Y_LOGO: 112, LOGO_B: 56,@@  Y_LOGO: 140, LOGO_B: 56,@@test-visueel.js@@het embleem zakt op de naaf en de naald draait er niet meer omheen maar erdoorheen"
 "public/pidlane-visueel.js@@    const b=draait ? pct(extra.belasting) : null;@@    const b=pct(extra.belasting);@@test-visueel.js@@in een start/stop-stop staat er een motorbelasting bij een motor die stilstaat"
 "public/pidlane-visueel.js@@  if(ind.lamp){ if(ind.lamp.belasting) s.add(ind.lamp.belasting);@@  if(false){ if(ind.lamp.belasting) s.add(ind.lamp.belasting);@@test-visueel.js@@de belasting op het lampje wordt geremd tot eens per twee seconden en loopt achter op het gaspedaal"
