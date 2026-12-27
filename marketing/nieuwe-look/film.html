@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><title>PidLane — De nieuwe look (film)</title>
-<!-- Voor en na, 1080x1920, 16 s. Beelden: opname.js. Elk beeld komt uit render(t), zonder CSS-animaties. -->
+<!-- Voor en na, 1080x1920, 18 s. Beelden: opname.js. Elk beeld komt uit render(t), zonder CSS-animaties. -->
 <style>
 @font-face{font-family:Figtree;src:url(../../letters/figtree.woff2) format("woff2");font-weight:300 900}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -29,7 +29,7 @@ h1{position:absolute;left:70px;right:70px;text-align:center;font-weight:700;lett
 <div class="sc" id="eind"><img src="../icon.png" alt=""><h1>Nieuw jasje, zelfde meetwerk</h1><p>pidlane.nl</p></div>
 </div>
 <script>
-const S=[['check','Check mijn auto'],['accu','Accu en laadsysteem'],['rapporten','Rapporten'],['winter','Klaar voor de winter'],['meer','Het menu']];
+const S=[['home','Je startscherm'],['verbinden','Verbinden'],['slim','Live metingen'],['sensoren','Je sensoren'],['banden','Je banden'],['check','Check mijn auto']];
 const T0=1.9, PER=2.3, E0=T0+S.length*PER;
 window.DUUR=E0+2.6;
 const $=i=>document.getElementById(i), kl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), ez=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
