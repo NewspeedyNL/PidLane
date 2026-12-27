@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><title>PidLane — De nieuwe look (film)</title>
+<!-- Voor en na, 1080x1920, 16 s. Beelden: opname.js. Elk beeld komt uit render(t), zonder CSS-animaties. -->
+<style>
+@font-face{font-family:Figtree;src:url(../../letters/figtree.woff2) format("woff2");font-weight:300 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0a0e16;overflow:hidden}
+#v{position:relative;width:1080px;height:1920px;overflow:hidden;color:#fff;font-family:Figtree,sans-serif;background:#0a1631}
+#weg{position:absolute;inset:-60px;background:url(../../public/beeld/weg-donker.webp) center/cover}
+#sluier{position:absolute;inset:0;background:linear-gradient(rgba(8,13,28,.62),rgba(8,13,28,.28) 35%,rgba(8,13,28,.9))}
+.sc{position:absolute;inset:0;opacity:0}
+h1{position:absolute;left:70px;right:70px;text-align:center;font-weight:700;letter-spacing:-3px;text-wrap:balance}
+#open h1{top:760px;font-size:136px;line-height:1.02}
+#open img{position:absolute;left:50%;top:480px;width:200px;margin-left:-100px;border-radius:46px}
+#kop{top:120px;font-size:84px;line-height:1.05}
+#tel{position:absolute;left:50%;top:370px;width:700px;height:1469px;margin-left:-350px;border-radius:86px;background:#10182a;padding:20px;box-shadow:0 0 0 3px rgba(255,255,255,.2),0 50px 120px -20px rgba(0,0,0,.85)}
+#glas{position:relative;width:660px;height:1429px;border-radius:66px;overflow:hidden;background:#000}
+#glas img{position:absolute;left:0;top:0;width:660px;height:auto}
+#naad{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:#fff;box-shadow:0 0 40px 8px rgba(120,170,255,.75)}
+.bord{position:absolute;top:246px;left:50%;transform:translateX(-50%);font-size:42px;font-weight:700;line-height:1;padding:20px 40px;border-radius:99px;background:#171f2e;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
+#bn{background:#1668d8}
+#eind img{position:absolute;left:50%;top:560px;width:240px;margin-left:-120px;border-radius:56px}
+#eind h1{top:870px;font-size:124px;line-height:1.04}
+#eind p{position:absolute;left:0;right:0;top:1200px;text-align:center;font-size:56px;font-weight:500;color:#d5deec}
+</style></head><body>
+<div id="v"><div id="weg"></div><div id="sluier"></div>
+<div class="sc" id="open"><img src="../icon.png" alt=""><h1>PidLane heeft een nieuwe look</h1></div>
+<div class="sc" id="vn"><h1 id="kop"></h1><div id="tel"><div id="glas"><img id="voor" alt=""><img id="na" alt=""><i id="naad"></i></div></div><span class="bord" id="bv">Eerst</span><span class="bord" id="bn">Nu</span></div>
+<div class="sc" id="eind"><img src="../icon.png" alt=""><h1>Nieuw jasje, zelfde meetwerk</h1><p>pidlane.nl</p></div>
+</div>
+<script>
+const S=[['check','Check mijn auto'],['accu','Accu en laadsysteem'],['rapporten','Rapporten'],['winter','Klaar voor de winter'],['meer','Het menu']];
+const T0=1.9, PER=2.3, E0=T0+S.length*PER;
+window.DUUR=E0+2.6;
+const $=i=>document.getElementById(i), kl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), ez=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const beeld={};
+window.KLAAR=Promise.all(S.flatMap(([n])=>['voor','na'].map(k=>{const i=new Image();i.src='opname/'+k+'/'+n+'.png';beeld[k+n]=i;return i.decode();})));
+function render(t){
+  $('weg').style.transform=`scale(${1+t*.006})`;
+  $('open').style.opacity=kl(Math.min((t+.4)/.3,(T0-t)/.3));
+  $('open').style.transform=`scale(${.94+.06*ez(kl(t/.8))})`;
+  $('eind').style.opacity=kl((t-E0)/.35);
+  $('eind').style.transform=`translateY(${40*(1-ez(kl((t-E0)/.7)))}px)`;
+  $('vn').style.opacity=kl(Math.min((t-T0+.1)/.3,(E0-t+.05)/.3));
+  const i=kl(Math.floor((t-T0)/PER),0,S.length-1), u=t-T0-i*PER, [n,kop]=S[i];
+  $('kop').textContent=kop;
+  $('kop').style.opacity=i?kl(u/.2):1;
+  $('voor').src=beeld['voor'+n].src; $('na').src=beeld['na'+n].src;
+  // 0,55 s het oude scherm, dan veegt het nieuwe eroverheen en blijft ruim een seconde staan
+  const p=ez(kl((u-.55)/.6)), x=660*(1-p);
+  $('na').style.clipPath=`inset(0 0 0 ${x}px)`;
+  $('naad').style.left=x+'px'; $('naad').style.opacity=p>0&&p<1?1:0;
+  $('glas').style.opacity=i?kl(u/.15,.35):1;
+  $('bv').style.opacity=kl(1-2*p); $('bn').style.opacity=kl(2*p-1);
+  return window.KLAAR.then(()=>Promise.all([$('voor').decode(),$('na').decode()])).then(()=>true);
+}
+if(!location.search.includes('opname')) window.KLAAR.then(()=>{const t0=performance.now();(function f(){render(((performance.now()-t0)/1000)%DUUR);requestAnimationFrame(f)})()});
+</script></body></html>
