@@ -286,13 +286,29 @@ function _dossierLees(){
    staat het dossier (19-11-2026; tot dan telde alleen de lokale kopie, en die
    is in de demo of zonder akkoord leeg). Puur op de twee argumenten na. */
 function dossierPct(gd){
+  const checks=dossierVelden(gd);
+  return Math.round(checks.filter(x=>x[1]).length/checks.length*100);
+}
+/* Wat er nog leeg is, bij naam: een stip die oranje blijft zonder te zeggen
+   waarom is niet op te lossen (28-12-2026). */
+function dossierLeeg(gd){ return dossierVelden(gd).filter(x=>!x[1]).map(x=>x[0]); }
+/* [naam, gevuld] per veld dat voor déze auto telt. Onderhoud op "uit" verbergt
+   beurt en distributie in het profiel; die telden toch mee en dan was 75% het
+   hoogst haalbare. Een elektrische auto heeft geen distributie, en een
+   gekoppeld voertuig is al op zijn VIN herkend. */
+function dossierVelden(gd){
   const v=(typeof vehicleInfo!=='undefined'&&vehicleInfo)||{};
   const u=userVehicleData||{};
   const d=gd===undefined ? _dossierLees() : gd;
   const k=function(a,b){ return (d&&String(d[a]||'').trim()) ? d[a] : b; };
-  const checks=[k('merk',v.merk),k('model',v.model),k('year',v.year),k('brandstof',v.brandstof),v.vin,k('km',u.km),k('beurt',u.beurt),k('distributie',u.distributie)];
-  const filled=checks.filter(x=>String(x||'').trim()).length;
-  return Math.round(filled/checks.length*100);
+  const brandstof=k('brandstof',v.brandstof);
+  const lijst=[['merk',k('merk',v.merk)],['model',k('model',v.model)],['bouwjaar',k('year',v.year)],['brandstof',brandstof],
+    ['VIN',v.vin||(d&&d.gekoppeld?'gekoppeld':'')],['kilometerstand',k('km',u.km)]];
+  if(!(d && d.onderhoud===false)){
+    lijst.push(['laatste onderhoudsbeurt',k('beurt',u.beurt)]);
+    if(!/^elektr[a-z]*$/i.test(String(brandstof||'').trim())) lijst.push(['distributie',k('distributie',u.distributie)]);
+  }
+  return lijst.map(x=>[x[0], !!String(x[1]||'').trim()]);
 }
 /* ── Aandachtspunten bij het voertuigdossier ─────────────────────────
    Toegevoegd 21-08-2026. Er zijn dingen die tijdens het verbinden misgaan
@@ -386,12 +402,13 @@ function openVehicleOverview(){
   // of zonder akkoord; bewaren gaat daar dan via het profiel.
   const gd=_dossierLees();
   const pct=dossierPct(gd);
+  const leeg=dossierLeeg(gd);
   const kern=k=>(gd&&gd[k])||v[k]||'';
   const koppeling=gd
     ? `<div class="fc-uitleg kl-noot">Gekoppeld aan <b>${esc(gd.naam)}</b> in Mijn voertuigen. Wat je hier bewaart, staat daar ook. <a href="#" onclick="event.preventDefault();document.getElementById('vehOverview').style.display='none';PLGarage.open('${esc(gd.id)}')">Volledig profiel →</a></div>`
     : '';
   const dicht="document.getElementById('vehOverview').style.display='none'";
-  m.innerHTML=PLCheck.pagina(PLCheck.kop({ getal:pct+'%', eenheid:'compleet', soort:pct>=80?'groen':'oranje', deel:pct, titel:'Voertuigoverzicht', sluit:dicht })+`
+  m.innerHTML=PLCheck.pagina(PLCheck.kop({ getal:pct+'%', eenheid:'compleet', soort:pct>=80?'groen':'oranje', deel:pct, titel:'Voertuigoverzicht', tekst:leeg.length?'Nog leeg: '+leeg.join(', ')+'.':'', sluit:dicht })+`
     <div class="fc-uitleg">Alle data die de app nu kent (RDW + VIN + eerdere invoer). Pas aan of vul aan — <b>jouw invoer is leidend</b> en weegt mee in elke AI-analyse.</div>
     ${gd?'':koppeling}${plVoertuigWaarschuwingen()}
     ${gd?_uvInfo(gd):`<div class="fc-blok vo-velden">

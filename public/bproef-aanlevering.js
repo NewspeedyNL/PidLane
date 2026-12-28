@@ -288,6 +288,36 @@ function toets(naam, waar, uitleg) {
     toets('en apiFetch meldt het als bewust afgebroken', annuleer.afgebroken === true, JSON.stringify(annuleer));
     toets('en de balk "AI analyseert" komt niet in beeld', annuleer.balk === false, JSON.stringify(annuleer));
 
+    /* 28-12-2026: tijdens de analyse stonden de grote ring en de balk onderaan
+       allebei in beeld, en het landschap hield halverwege op. */
+    console.log('\n5. Eén melding tijdens de analyse');
+    const bezig = JSON.parse(await app.ev(`(async function(){
+      const rust = ms => new Promise(r => setTimeout(r, ms)), echt = apiFetch;
+      let klaar; apiFetch = async function(){ aiBusyBegin(); try { return await new Promise(r => { klaar = r; }); } finally { aiBusyEnd(); } };
+      // Alles wat over de app heen ligt (inloggen, demo-start) hoort hier niet bij.
+      const weg = document.createElement('style'); weg.textContent = 'body > *:not(#appScale):not(#aiBusyBar), #appScale > *:not(#appGrid) { display:none !important; }'; document.head.appendChild(weg);
+      const vlag = document.body.className;
+      activateAIPane();
+      const loopt = callAI('x', document.getElementById('aiContent'));
+      await rust(300);
+      const balk = () => { const b = document.getElementById('aiBusyBar'); return !!b && b.style.display !== 'none'; };
+      const tb = document.querySelector('.tb');
+      const uit = { ring: _aiRingInBeeld(), balk: balk(), tijd: (document.querySelector('[data-ai-tijd]')||{}).textContent,
+                    land: document.querySelector('#pane-ai .fc-land').offsetHeight, hoogte: tb.clientHeight };
+      document.getElementById('pane-ai').classList.remove('active');
+      await rust(1300);
+      uit.elders = balk();
+      klaar('Voertuigscore: 80/100'); await loopt;
+      uit.na = balk();
+      apiFetch = echt; weg.remove(); document.body.className = vlag;
+      return JSON.stringify(uit);
+    })()`));
+    toets('de ring staat in beeld, met de tijd erbij', bezig.ring && /^\(\d+s\)$/.test(bezig.tijd), JSON.stringify(bezig));
+    toets('en dan geen tweede melding onderaan', bezig.balk === false, JSON.stringify(bezig));
+    toets('het landschap past helemaal in het paneel', bezig.hoogte >= bezig.land, JSON.stringify(bezig));
+    toets('kijk je ergens anders, dan staat de balk er wel', bezig.elders === true, JSON.stringify(bezig));
+    toets('na de analyse is hij weg', bezig.na === false, JSON.stringify(bezig));
+
   } finally {
     await app.stop();
   }

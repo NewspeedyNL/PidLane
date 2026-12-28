@@ -251,7 +251,11 @@ function updateTopbarStatus(){
   // Wat elke regel in het uitklapmenu dóet, in gewone woorden (02-10-2026):
   // "OBD", "AI" en "Run" waren namen voor wie de code kent.
   const zetSub=function(id, t){ const e=document.getElementById(id); if(e && e.textContent!==t) e.textContent=t; };
-  zetSub('vSub', known ? 'wat de app van je auto weet' : 'nog geen auto herkend');
+  let leeg=[]; try{ leeg=dossierLeeg(); }catch(e){ console.warn('dossierLeeg mislukt:', e); }
+  zetSub('vSub', !known ? 'nog geen auto herkend' : pct<80 && leeg.length ? 'nog leeg: '+leeg.join(', ') : 'wat de app van je auto weet');
+  // Het percentage volgt de stip: het profiel kan intussen aangevuld zijn.
+  const vp=document.getElementById('vtagPct');
+  if(vp){ zetSub('vtagPct', pct+'%'); vp.dataset.k=pct>=80?'goed':'let'; }
   const vc=document.getElementById('vchip');
   if(vc) vc.title=known?(naam+' — dossier '+pct+'%, tik voor overzicht'):'Nog geen voertuig herkend — verbind eerst';
   // De ingeklapte voertuigkop in de sensorkeuze: welke auto, in één regel.

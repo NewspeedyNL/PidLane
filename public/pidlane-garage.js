@@ -830,6 +830,7 @@
   function dossierVan(v) {
     return { id: v.id, naam: v.naam || [v.merk, v.model].filter(Boolean).join(' ') || 'je voertuig',
       km: v.kmstand != null ? String(v.kmstand) : '', beurt: v.onderhoud_laatst || '', distributie: v.distributie || '', bijz: v.notities || '',
+      onderhoud: onderhoudAan(v), gekoppeld: !!v.vin_pseudo,
       merk: v.merk || '', model: v.model || '', year: v.bouwjaar != null ? String(v.bouwjaar) : '', brandstof: v.brandstof || '' };
   }
   async function dossierBewaar(d) {

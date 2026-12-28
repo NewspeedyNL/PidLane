@@ -847,6 +847,8 @@ body.uiL #vtag{ font-size:10px; padding:1px 5px; }
    brede lege stroken op tablet/desktop. Gauges-grid en tabellen zijn fluid
    (auto-fill), dus het scherm mag gewoon de hele ruimte gebruiken. */
 .cc { display:flex; flex-direction:column; overflow-y:auto; background:var(--bg); width:100%; }
+/* Kort paneel op een telefoon: zonder dit stopt het midden waar de tekst stopt, en is het landschap halverwege afgekapt. */
+.app .cc:has(> .tb > .pane.active > .g-in) { flex:1 0 auto; }
 .tabs { display:flex; gap:1px; padding:7px 12px 0; background:var(--sur); border-bottom:1px solid var(--bd); overflow-x:auto; }
 .tabs::-webkit-scrollbar { height:0; }
 .tab { font-family:var(--f); font-size:12px; font-weight:600; padding:5px 10px; border:none; background:transparent; color:var(--tx2); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; border-radius:5px 5px 0 0; transition:all .15s; white-space:nowrap; }

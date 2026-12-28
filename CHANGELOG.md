@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 28-12-2026 — Data verzamelen telt het rijden mee, één AI-melding, dossierstip klopt
+ ═════════════════════════════════════════════════════
+   • Data verzamelen: hoort er rijden bij, dan is stilstaand meten hoogstens 50% en het rijden de andere helft
+   • AI analyseert: de balk onderaan komt alleen nog als de grote ring niet in beeld is, en het landschap wordt niet meer afgekapt
+   • Auto-dossier: onderhoud op uit, elektrisch rijden en een gekoppelde auto houden de stip niet meer op oranje; het zegt erbij wat nog leeg is
+
+ ═════════════════════════════════════════════════════
  28-12-2026 — Overzicht voor iedereen, en woorden passen weer in hun knop
  ═════════════════════════════════════════════════════
    • Overzicht en Compact/Ruim staan er nu ook zonder garagemodus of het niveau Kenner
