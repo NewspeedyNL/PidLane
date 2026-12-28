@@ -2876,6 +2876,8 @@ MUTATIES=(
 # Grondig niet naar het bouwjaar; zonder toepassen na bewaren staat er niets aan.
 "public/pidlane-garage.js@@        var direct = await PLEigen.zoekObdb(v, obdbHaal, obdbHaalSteun);@@        var direct = await PLEigen.zoekObdb(v, obdbHaal);@@bproef-wizard.js@@Grondig in de wizard vraagt de steunlijst van het bouwjaar niet meer: weer de gok met de kap van 60"
 "public/pidlane-garage.js@@          try { pasSelectieToe(v); } catch (x) { console.warn('PLGarage: selectie', x); }@@          try { } catch (x) { console.warn('PLGarage: selectie', x); }@@bproef-wizard.js@@opnemen bewaart de sensoren wel, maar zet ze niet aan: de pollus vraagt ze pas na een nieuwe verbinding"
+"public/pidlane-garage.js@@s = v ? fotoVoor(v) : foto(kentVerbinding());@@s = fotoVoor(v) || foto(kentVerbinding());@@test-autofoto.js@@Home toont de foto van een andere auto dan de actieve (#812)"
+"public/pidlane-garage.js@@return /^data:image\\//.test(s) ? s : null; }@@return s || null; }@@test-autofoto.js@@wie de oude standaardfoto koos krijgt een gebroken plaatje (#812)"
 "public/pidlane-conditie.js@@    if (s.t1 === t) return s.v1;\n    if (s.t0 === undefined@@    return s.v1;\n    if (s.t0 === undefined@@test-winterrit.js@@de assen worden weer op verschillende momenten vergeleken: elke optrekking telt als slip (rit 24-10, #560)"
 "public/pidlane-conditie.js@@hi - lo >= c.minKmh && @@@@test-winterrit.js@@bij lage snelheid telt één km/h verschil als 10 % slip (#560)"
 # De conditiekaart (30-10-2026): de ring, een lege meting, de oorzaak en het teken van het verloop.

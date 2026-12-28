@@ -10,6 +10,11 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 28-12-2026 — Geen witte Mazda meer bij andere auto's
+ ═════════════════════════════════════════════════════
+   • De ingebouwde foto van een witte CX-5 is weg: Home en Mijn voertuigen tonen alleen een foto die je zelf koos, anders de lege weg (#812)
+
+ ═════════════════════════════════════════════════════
  28-12-2026 — Data verzamelen telt het rijden mee, één AI-melding, dossierstip klopt
  ═════════════════════════════════════════════════════
    • Data verzamelen: hoort er rijden bij, dan is stilstaand meten hoogstens 50% en het rijden de andere helft

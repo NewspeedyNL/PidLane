@@ -384,7 +384,7 @@ body:has(> #bronBanner) .g-vol .fc-doos { padding-top:calc(44px + var(--pl-sat))
 /* ══ MIJN VOERTUIGEN (pidlane-garage.js, met conditie, tankbeurten en RR) ══
    Bovenaan de auto op de weg, zoals op Home; zonder foto de ring in de kleur
    van de status. Eronder één stille balk met tabbladen en rustige vlakken. */
-#plGarOv [data-view="formulier"] > .fc-land, #plGarOv [data-view="rapport"] > .fc-land, #plGarOv [data-view="vergelijk"] > .fc-land, #plGarOv .gr-doos:has(.gr-land) > .fc-land { display:none; }
+#plGarOv [data-view="formulier"] > .fc-land, #plGarOv [data-view="rapport"] > .fc-land, #plGarOv [data-view="vergelijk"] > .fc-land { display:none; }
 html.dark #plGarOv { color-scheme:dark; }   /* de kalender in een datumveld is anders zwart op zwart */
 #plGarOv .gr-t { min-width:0; overflow-wrap:anywhere; }
 #plGarOv .gr-sub { margin:2px 0 var(--g-a3); color:var(--g-beeldink2); font-size:var(--g-t2); line-height:1.4; text-shadow:var(--g-beeldschim); }
@@ -393,7 +393,6 @@ html.dark #plGarOv { color-scheme:dark; }   /* de kalender in een datumveld is a
 #plGarOv .gr-heldfoto { display:block; width:min(92%,384px); max-height:230px; object-fit:contain; }
 #plGarOv [data-view="voertuig"] .gr-heldfoto { width:min(74%,320px); }
 #plGarOv .gr-held::before { content:""; position:absolute; z-index:-1; left:10%; right:8%; bottom:-14px; height:52px; background:var(--g-band); }
-/* De weg zelf (.gr-land) staat bij het startscherm, want het is dezelfde: .th-land. */
 #plGarOv .gr-held.eigen::before { display:none; } #plGarOv .gr-held.eigen .gr-heldfoto { width:100%; border-radius:var(--g-h3); object-fit:cover; }
 #plGarOv .gr-ring { color:var(--g-beeldink); --g-k:var(--g-schijfink); --g-kv:var(--g-schijfv); }
 #plGarOv .groen { --g-k:var(--g-goed); --g-kv:var(--g-goedv); } #plGarOv .oranje { --g-k:var(--g-let); --g-kv:var(--g-letv); } #plGarOv .rood { --g-k:var(--g-fout); --g-kv:var(--g-foutv); }
@@ -935,13 +934,12 @@ body:has(#welcomeScreen:not(.hidden)) .topbar { background:var(--g-top); border-
 #plThuis { position:relative; }
 .th-held { position:relative; z-index:0; }
 .th-rijder { position:relative; flex:1; display:flex; align-items:flex-end; justify-content:center; min-height:150px; margin:0 0 var(--g-a4); cursor:pointer; }
-.th-land, #plGarOv .gr-land { position:absolute; z-index:-2; left:50%; bottom:-104px; width:100vw; height:calc(var(--g-w)*1.36 + 104px); margin-left:-50vw; pointer-events:none;
+.th-land { position:absolute; z-index:-2; left:50%; bottom:-104px; width:100vw; height:calc(var(--g-w)*1.36 + 104px); margin-left:-50vw; pointer-events:none;
   --g-w:max(100vw,412px); --g-hor:calc(var(--g-w)*1.36 - 148px); background:url(beeld/plek.webp) 50% calc(var(--g-hor) - var(--g-w)*1.3611)/var(--g-w) auto no-repeat; }
-.th-land::after, #plGarOv .gr-land::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent calc(100% - 150px),var(--g-onder) 98%); }
+.th-land::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent calc(100% - 150px),var(--g-onder) 98%); }
 /* Geen foto van de auto: dan de weg zelf. */
 .th-beeld[data-foto="geen"] .th-land { --g-hor:calc(var(--g-w)*1.36 - 106px); background-image:url(beeld/weg.webp); background-position-y:calc(var(--g-hor) - var(--g-w)*1.1444); }
 .th-foto { display:block; width:min(92%,384px); max-height:230px; object-fit:contain; }
-.th-beeld[data-foto="los"] .th-rijder::before { content:""; position:absolute; z-index:-1; left:6%; right:4%; bottom:-14px; height:52px; background:var(--g-band); }
 /* Een eigen foto vult het hele beeld; de weg is er dan niet. */
 .th-beeld[data-foto="eigen"] { padding:14px; border:1px solid var(--g-rand); border-radius:var(--g-h3); overflow:hidden; isolation:isolate; }
 .th-beeld[data-foto="eigen"]::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(var(--g-beeldboven),transparent 45%,transparent 55%,var(--g-beeldonder)); pointer-events:none; }
