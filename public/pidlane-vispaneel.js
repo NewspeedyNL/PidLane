@@ -226,7 +226,8 @@ function ritHtml(m){
    In Overzicht, Slim en de andere tabbladen één regel in #fabLane met de
    stand; een tik brengt je naar Slim visueel. Caravanrit en rit-monitor
    lopen nooit tegelijk; mocht het toch, dan wint de caravanrit (zoals bij
-   het starten). null = geen pil: niets loopt, of Slim visueel is in beeld.
+   het starten). null = geen pil: niets loopt, Let op
+   heeft niets te melden, of Slim visueel is in beeld.
    i = { caravan: caravanInvoer() of null, mon: { aan, draait, meldingen,
    ernstig, mil } of null, visueelInBeeld }. */
 function ritPilModel(i){
@@ -235,7 +236,13 @@ function ritPilModel(i){
   const c=caravanModel(i.caravan);
   if(c) return { soort:'caravan', ic:'🚐', st:'ok',
     tekst:'Caravanrit · '+(c.actief ? c.tekst+' · max '+c.limiet+' km/u' : c.tekst) };
-  const mo=i.mon;
+  // In rust staat Let op alleen in de status bovenin (28-12-2026, #811): een
+  // pil die "niets bijzonders" zegt lag op Home over de knoppen.
+  const m=letopModel(i.mon);
+  return m && (m.st==='let' || m.st==='ernstig') ? m : null;
+}
+/* De stand van Let op, voor de pil én de regel in het statusvenster. */
+function letopModel(mo){
   if(!mo || !mo.aan) return null;
   const n=getal(mo.meldingen)||0;
   const st=!mo.draait ? 'wacht' : (mo.ernstig || mo.mil===true) ? 'ernstig' : n>0 ? 'let' : 'ok';
@@ -250,5 +257,5 @@ function ritPilHtml(m){
 window.PLVisPaneel = { TEMP:TEMP, ZWAAR:ZWAAR, HELLING_BEELD:HELLING_BEELD, TIP_MS:TIP_MS,
   tempFrac:tempFrac, procent:procent, hellingTekst:hellingTekst, hellingBeeld:hellingBeeld, zwaarAandeel:zwaarAandeel,
   tipKort:tipKort, tipVan:tipVan, caravanModel:caravanModel, trekModel:trekModel, trekHtml:trekHtml, ritModel:ritModel, ritHtml:ritHtml,
-  ritPilModel:ritPilModel, ritPilHtml:ritPilHtml };
+  ritPilModel:ritPilModel, letopModel:letopModel, ritPilHtml:ritPilHtml };
 })();

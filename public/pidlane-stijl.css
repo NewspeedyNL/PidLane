@@ -194,6 +194,9 @@ body:has(#loginOv:not(.hidden)) #lgWaveBg { display:none; }
 .g-status-n { display:flex; flex:1; flex-direction:column; gap:2px; min-width:0; text-align:left; overflow-wrap:anywhere; } .g-status-n b { font-size:var(--g-t3); font-weight:600; line-height:1.2; } .g-status-n small { color:var(--g-ink2); font-size:var(--g-t2); font-weight:400; line-height:1.3; } .g-status-n small:empty { display:none; }
 .g-status-r { position:relative; display:flex; align-items:center; gap:var(--g-a3); box-sizing:border-box; width:100%; min-height:62px; padding:var(--g-a2) 10px; border:0; border-radius:var(--g-h2); background:none; color:var(--g-ink); font:inherit; cursor:pointer; }
 .g-status-r + .g-status-r { border-top:1px solid var(--g-rand); border-radius:0; } .g-status-r:active { background:var(--g-glas); } .g-status-r:focus-visible { outline:3px solid var(--g-focus); outline-offset:-3px; }
+.g-status-r[hidden], .g-rec[hidden] { display:none; }
+/* Opname loopt: een rode stip op de statusknop (#811); gepauzeerd is een ring. */
+.g-rec { flex:none; box-sizing:border-box; width:10px; height:10px; border:2px solid var(--g-fout); border-radius:50%; background:var(--g-fout); } .g-rec.pauze { background:none; }
 .g-status-r > i { display:grid; place-items:center; flex:none; width:42px; height:42px; border-radius:50%; background:var(--g-schijfv); color:var(--g-schijfink); font-size:21px; }
 .g-status-r > :is(.tdot, .dot) { position:absolute; left:41px; top:calc(50% + 9px); width:12px; height:12px; border:2px solid var(--g-onder); border-radius:50%; box-shadow:none; }
 .g-status-r #vtag { flex:none; margin:0; padding:0; background:none; } .g-status-pct { color:var(--g-goed); font-size:var(--g-t3); font-weight:700; } .g-status-pct[data-k="let"] { color:var(--g-let); }

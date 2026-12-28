@@ -850,7 +850,7 @@ function closeConnOv(){
          de tab Sensoren af. showPill() in pidlane-remote.js zet hem aan. -->
     <button type="button" id="remPill" onclick="PLRemote.pillTik()" title="Diagnose delen loopt — tik voor wat de expert ziet en doet, of voor de code">📡<span class="rem-pill-tx">delen</span>👁 <span id="remPillN">0</span></button>
     <div class="tchip sys" id="sysChip" onclick="toggleSysStatus(event)" title="Verbinding — tik voor details">
-      <div class="tdot" id="sysdot"></div><span id="sysTxt">Niet verbonden</span><span id="sysTel" style="font-weight:800;color:var(--gn)"></span>
+      <div class="tdot" id="sysdot"></div><span id="sysTxt">Niet verbonden</span><span id="sysRec" class="g-rec" role="img" aria-label="Opname loopt" hidden></span><span id="sysTel" style="font-weight:800;color:var(--gn)"></span>
     </div>
     <!-- Het statusvenster (26-12-2026 in de stijl Glas): bovenaan het oordeel, daaronder
          vijf regels. De stippen en hun ids zijn die van de oude losse chips;
@@ -874,6 +874,13 @@ function closeConnOv(){
       <!-- Achtergrond: grijs=niets draait, groen=er loopt iets; noemt wat er loopt. Zie pidlane-run.js -->
       <button type="button" class="g-status-r" id="runChip" onclick="closeSysStatus();try{PLRun.open()}catch(e){console.warn('Achtergrondoverzicht niet geopend',e)}" title="Niets actief op de achtergrond">
         <i data-ic="tandwiel"></i><span class="tdot" id="rdot"></span><span class="g-status-n"><b>Achtergrond</b><small id="runSub">er loopt niets</small></span>
+      </button>
+      <!-- Wat er loopt met zijn stand (#811): PLRun._loopRegels() toont en vult ze. -->
+      <button type="button" class="g-status-r" id="recChip" hidden onclick="closeSysStatus();openBulkRecorder()" title="Opname openen">
+        <i data-ic="opname"></i><span class="tdot r"></span><span class="g-status-n"><b>Recorder</b><small id="recChipSub"></small></span>
+      </button>
+      <button type="button" class="g-status-r" id="letopChip" hidden onclick="closeSysStatus();ritPilOpen()" title="Let op openen">
+        <i data-ic="radar"></i><span class="g-status-n"><b>Let op</b><small id="letopChipSub"></small></span>
       </button>
     </div>
   </div>
@@ -1563,7 +1570,7 @@ function closeConnOv(){
 
 <!-- ══ GERESERVEERDE BAAN RECHTSONDER ══
      Zwevende status-chips stapelen hier automatisch op (kolom, van onder naar
-     boven). Voorheen stonden #monChipFab en #remDrivePill allebei hard op
+     boven). Voorheen stonden een monitor-chip en #remDrivePill allebei hard op
      bottom:14-16px/right:12px en lagen ze dus bovenop elkaar zodra de
      Rit-monitor geminimaliseerd was tijdens een expert-sessie. Chips hebben nu
      géén eigen positionering meer; nieuwe chips hoeven alleen in #fabLane

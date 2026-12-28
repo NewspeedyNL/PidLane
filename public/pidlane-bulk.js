@@ -309,7 +309,6 @@ function tick() {
     _blkS._laatsteTick = t;
 
     if (_blkS.buf.length >= BUF_MAX) flush();
-    chipBij();
   } catch (e) {
     _blkS.fout = String(e && e.message || e);
   }
@@ -375,41 +374,10 @@ function metaWeg() {
   try { localStorage.removeItem(META_KEY); } catch(e){ /* stil: opslag kan vol of geblokkeerd zijn */ }
 }
 
-/* ═══════════════════ ZWEVENDE CHIP ═══════════════════ */
-/* Zelfde baan als de wizard-chip en de totalcheck-chip: #fabLane regelt
-   positie en stapeling, de chip zelf doet alleen zijn eigen uiterlijk. */
-
-function _blkChipMaak() {
-  var c = _blkEl('blkChipFab');
-  if (c) return c;
-  c = document.createElement('div');
-  c.id = 'blkChipFab';
-  c.style.cssText = 'display:none;align-items:center;gap:7px;background:var(--sur,#151b24);' +
-    'border:1.5px solid var(--bd,#26303b);color:var(--tx,#e6e9ef);border-radius:22px;' +
-    'padding:7px 13px;font-family:var(--f);font-size:13px;font-weight:800;' +
-    'box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;user-select:none;' +
-    '-webkit-tap-highlight-color:transparent';
-  c.title = 'Opname openen';
-  c.onclick = function () { openDash(); };
-  var lane = _blkEl('fabLane');
-  if (lane) lane.appendChild(c); else document.body.appendChild(c);
-  return c;
-}
-
-function chipBij() {
-  var c = _blkEl('blkChipFab');
-  if (!c) return;
-  if (!_blkS.actief) { c.style.display = 'none'; return; }
-  c.style.display = 'flex';
-  var bol = _blkS.gepauzeerd ? '⏸️' : '🔴';
-  var tekst = _blkS.gepauzeerd ? 'gepauzeerd' : tijdKort(_blkNu() - _blkS.gestart);
-  c.innerHTML = '<span>' + bol + '</span><span>Recorder ' + tekst + '</span>' +
-    '<span style="opacity:.7;font-weight:600">' + _blkS.nRegels + '</span>';
-}
-
-function chipWeg() {
-  var c = _blkEl('blkChipFab');
-  if (c) c.style.display = 'none';
+/* De opname staat in de status bovenin (PLRun.verversDot), niet meer als
+   zwevende chip: die lag op Home over de knoppen (28-12-2026, #811). */
+function statusBij() {
+  try { if (window.PLRun) PLRun.verversDot(); } catch (e) { console.warn('PLBulk: statusknop niet bij', e); }
 }
 
 /* ═══════════════════ PUBLIEKE BEDIENING ═══════════════════ */
@@ -443,7 +411,7 @@ async function start(stil) {
 
   _blkS.timer      = setInterval(tick, TICK_MS);
   _blkS.flushTimer = setInterval(function () { flush(); }, FLUSH_MS);
-  _blkChipMaak(); chipBij();
+  statusBij();
   metaBewaar();
   logg('bulk-recorder gestart (' + _blkS.sessieId + ')', 'ok');
   if (!stil) toast('Recorder loopt — PidLane blijft gewoon bruikbaar');
@@ -455,7 +423,7 @@ function pauzeer() {
   _blkS.gepauzeerd = true;
   _blkS.buf.push({ t: _blkNu(), seg: 'pauze', n: 0, v: {}, mark: 'pauze-start' });
   flush();
-  metaBewaar(); chipBij(); dashBij();
+  metaBewaar(); statusBij(); dashBij();
   logg('gepauzeerd', 'info');
 }
 
@@ -464,7 +432,7 @@ function hervat() {
   _blkS.gepauzeerd = false;
   _blkS._stilSinds = _blkS._klimSinds = _blkS._motorUit = 0;   // drempels opnieuw opbouwen
   _blkS.buf.push({ t: _blkNu(), seg: 'hervat', n: 0, v: {}, mark: 'pauze-eind' });
-  metaBewaar(); chipBij(); dashBij();
+  metaBewaar(); statusBij(); dashBij();
   logg('hervat', 'ok');
 }
 
@@ -476,7 +444,7 @@ async function stop() {
   if (_blkS.flushTimer) { clearInterval(_blkS.flushTimer); _blkS.flushTimer = null; }
   await flush();
   metaWeg();
-  chipWeg(); dashBij();
+  statusBij(); dashBij();
   logg('gestopt — ' + _blkS.nRegels + ' regels in ' + _blkS.nBlokken + ' blokken', 'ok');
   toast('Recorder gestopt. Vergeet niet te exporteren.');
 }
@@ -568,7 +536,6 @@ function openDash() {
 function sluitDash() {
   var o = _blkEl('blkOverlay');
   if (o) o.style.display = 'none';
-  if (_blkS.actief) { _blkChipMaak(); chipBij(); }
 }
 
 function bouwDash() {
@@ -629,13 +596,12 @@ function dashBij() {
   }
 }
 
-/* Elke seconde de chip en (indien open) het dashboard bijwerken. Los van
+/* Elke seconde het dashboard bijwerken als het open staat. Los van
    de meet-tick, zodat een trage DOM de meting nooit ophoudt. Alleen zolang
    de app in beeld is (#691): de opname zelf loopt in de meet-tick door. */
 (function () {
   var tik = function () {
     try {
-      if (_blkS.actief) chipBij();
       var o = _blkEl('blkOverlay');
       if (o && o.style.display !== 'none') dashBij();
     } catch(e){ console.warn('dashBij mislukt:', e); }

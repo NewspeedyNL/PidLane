@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 28-12-2026 — Recorder en Let op zweven niet meer over Home
+ ═════════════════════════════════════════════════════
+   • Een opname is een rode stip op de statusknop bovenin; tijd en aantal regels staan in het statusvenster, met één tik naar de opname (#811)
+   • Let op zonder melding staat alleen in het statusvenster; meldt hij iets, dan komt de pil rechtsonder
+
+ ═════════════════════════════════════════════════════
  28-12-2026 — Geen witte Mazda meer bij andere auto's
  ═════════════════════════════════════════════════════
    • De ingebouwde foto van een witte CX-5 is weg: Home en Mijn voertuigen tonen alleen een foto die je zelf koos, anders de lege weg (#812)

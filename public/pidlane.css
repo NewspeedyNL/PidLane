@@ -395,7 +395,7 @@ body:has(#connOv:not(.hidden)) .lade-handles { display:none; }
 .welcome-header-row { flex-wrap:wrap; gap:8px; }
 
 /* ══ GERESERVEERDE BAAN RECHTSONDER ══
-   2026-07-22: #monChipFab (geminimaliseerde Rit-monitor) en #remDrivePill
+   2026-07-22: een monitor-chip (sinds #811 weg) en #remDrivePill
    (expert draait op remote data) stonden allebei hard op bottom:14-16px /
    right:12px. Zodra je de monitor minimaliseerde tijdens een expert-sessie
    lagen ze exact op elkaar. Ze hangen nu in #fabLane, die ze als kolom van
@@ -2443,8 +2443,6 @@ body.pl-visueel #wkStrook, body.pl-visueel #aandrijfBalk { display:none !importa
    in het meldingenvak. Bewaken is dezelfde waakronde, en de PID-recorder
    (Opnemen) is een aparte functie die bij de andere weergaven blijft. */
 body.pl-visueel #plLiveWaak, body.pl-visueel #plLiveRec { display:none !important; }
-body.pl-visueel:has(#pane-live.active) #monChipFab,
-body.pl-visueel:has(#pane-live.active) #blkChipFab { display:none !important; }
 .vis-leeg { display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:16px; border:1px solid var(--bd); border-radius:var(--r); background:var(--sur); color:var(--tx2); font-size:13px; }
 @media (prefers-reduced-motion:reduce){ .vis-vul, .vis-naald, .vis-piek { transition:none; } .vis-chip.opname .vis-chip-ic { animation:none; } }
 @keyframes cardStale { 0%,100%{background:rgba(247,127,0,.04);} 50%{background:rgba(247,127,0,.14);} }
