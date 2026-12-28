@@ -28,7 +28,7 @@
    ══════════════════════════════════════════════════════════════════ */
 var PL_HULP = {
 
-  gecontroleerd: { datum: '2026-12-27', app: '3.7.0' },
+  gecontroleerd: { datum: '2026-12-28', app: '3.7.0' },
 
   groepen: [
     { id: 'start', titel: 'Beginnen' },
@@ -317,7 +317,7 @@ var PL_HULP = {
         { i: 'grafiek', t: 'Grafiek', u: 'tot drie sensoren in de tijd' }] },
       tip: 'Een dubbeltik op een tegel verbergt hem. Hij wordt wel gewoon gemeten.',
       tekst:
-        '<p><b>Live</b> in de onderbalk toont de metingen van de auto op dit moment. Bovenaan kies je hoe je kijkt: Slim of Visueel, en vanaf het niveau <b>Kenner</b> ook Overzicht en <b>Grafiek</b> (kiezen bij Meer → Startscherm aanpassen). ' +
+        '<p><b>Live</b> in de onderbalk toont de metingen van de auto op dit moment. Bovenaan kies je hoe je kijkt: Overzicht, Slim of Visueel, en vanaf het niveau <b>Kenner</b> ook <b>Grafiek</b> (kiezen bij Meer → Startscherm aanpassen). ' +
         'Welke sensoren er gemeten worden kies je met <b>Sensoren</b> linksboven.</p>' +
         '<ul>' +
         '<li><b>Overzicht</b> — bovenaan een ring met het oordeel over alle sensoren samen: groen is alles normaal, oranje vraagt aandacht, rood is buiten de grens. Snelheid en toerental staan ernaast; schuif je naar beneden, dan blijft er een smalle balk met hetzelfde oordeel staan. Daaronder alle sensoren, per categorie (Rijden, Motor, Temperaturen, Brandstof, Uitlaat, Elektrisch). Bij een hybride of elektrische auto staat Elektrisch boven Motor; staat de motor stil (rijden op de accu, start/stop), dan zeggen toerental, belasting en de andere motorwaarden <b>uit</b> in plaats van 0. ' +

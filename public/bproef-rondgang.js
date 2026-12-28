@@ -79,8 +79,15 @@ const wacht = (ms) => `await new Promise(function(r){ setTimeout(r, ${ms}); });`
       }
       PLRond.pauze();
       // Een dia die ook met de grote ring zou passen: de ring blijft toch klein.
-      const st=document.createElement('style'); st.textContent='#rondDia > :not(.rond-titel){display:none !important}'; document.head.appendChild(st); ${wacht(300)}
-      const blijft=document.getElementById('rondBoven').classList.contains('klein'); st.remove(); ${wacht(300)}
+      // Schuift er intussen een bevinding boven, dan is het een andere maat en begint de ring terecht opnieuw: dan over.
+      const st=document.createElement('style'); st.textContent='#rondDia > :not(.rond-titel){display:none !important}';
+      const top=()=>document.getElementById('gGrid').offsetTop, kl=()=>document.getElementById('rondBoven').classList.contains('klein');
+      let blijft=null;
+      for(let k=0;k<8 && blijft===null;k++){
+        const t0=top(), was=kl(); document.head.appendChild(st); ${wacht(300)}
+        const na=kl(); if(was && top()===t0) blijft=na;
+        st.remove(); ${wacht(300)}
+      }
       return { icoonloos:icoonloos, blijft:blijft, n:n, uit:uit, dicht:dicht, nav:Math.round(nav), klein:document.getElementById('rondBoven').classList.contains('klein'), kop:Math.round(document.getElementById('rondBoven').getBoundingClientRect().height) };
     })()`);
     toets('elke dia past boven de navigatie, zonder splitsen', pas.n >= 3 && pas.uit.length === 0, JSON.stringify(pas));

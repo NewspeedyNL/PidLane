@@ -56,7 +56,7 @@ const toets = (n, ok, extra) => { console.log((ok ? '  ok  ' : '  FOUT ') + n + 
     toets('de weg staat er bij Overzicht en Slim', waar.slim && waar.ovz, waar);
     toets('en niet bij Visueel, Mijn dashboard of een leeg scherm', !waar.visueel && !waar.dash && !waar.leeg, waar);
 
-    const dicht = await app.ev(`(function(){ document.body.classList.add('pl-kenner'); document.getElementById('tbSensoren').click(); const v=document.querySelector('#slPanel .sk-dicht'), k=[...v.querySelectorAll('button')]; v.scrollIntoView();
+    const dicht = await app.ev(`(function(){ document.getElementById('tbSensoren').click(); const v=document.querySelector('#slPanel .sk-dicht'), k=[...v.querySelectorAll('button')]; v.scrollIntoView();
       const r={ hoog:Math.round(k[1].getBoundingClientRect().height), zicht:k[1].getClientRects().length>0, inOvz:document.querySelectorAll('#gGrid .ovz-dicht').length };
       k[1].click(); r.ruim=document.getElementById('gGrid').classList.contains('ovz-ruim'); r.aan=k[1].getAttribute('aria-pressed'); k[0].click(); r.terug=!document.getElementById('gGrid').classList.contains('ovz-ruim'); return r; })()`);
     toets('Compact/Ruim staat onder Sensoren, is goed te raken en werkt', dicht.zicht && dicht.hoog >= 44 && dicht.ruim && dicht.aan === 'true' && dicht.terug && dicht.inOvz === 0, dicht);

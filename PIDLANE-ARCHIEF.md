@@ -14,6 +14,10 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 28-12-2026 — "Overzich" en "Visuee": afgekapte knoppen
+
+De nieuwe weergaverij zette icoon en woord naast elkaar. Bij drie weergaven paste dat, met de garagemodus erbij (vier) en grote letters niet. Mijn beelden waren met drie weergaven en normale letters gemaakt, en een afgekapt woord geeft geen fout. `bproef-knoptekst.js` meet nu op 360 px met tekstgrootte L in de garagemodus of elk woord in zijn knop past, op zeventien schermen.
+
 ## 27-12-2026 — Overzicht en Slim in de nieuwe stijl
 
 `body.g-live` bestaat zolang er een `.g-lv-kop` in `#gGrid` staat (`plLiveBeeld()`), dus elk bouwpad zet hem goed of haalt hem weg. De oude onderdelen eronder krijgen hun kleuren via één brug op `.g-live .gg`.
