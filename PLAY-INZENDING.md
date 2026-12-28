@@ -200,7 +200,7 @@ Vragen: support@pidlane.nl
 ## 4. Grafisch materiaal
 
 **Sinds 02-11-2026 staat alles in de repo**, in `marketing/play/uit/`; opnieuw
-opgenomen op 27-12-2026 voor 3.7.0 (het nieuwe uiterlijk). Bron:
+opgenomen op 28-12-2026 voor 3.7.0 (het nieuwe uiterlijk). Bron:
 `marketing/play/opname.js` neemt de echte app op in demomodus (de
 meekijkschermen komen uit `marketing/meekijken/opname.js`), `schermen.html` en
 `grafiek.html` zetten er een kop en lijst omheen, `render.js` maakt de PNG's.
@@ -746,7 +746,7 @@ tips zijn `pidlane-wenk.js`; de wisknop staat in `pidlane-privacy.js`.
 Versie 3.7: een nieuw uiterlijk.
 Met Check mijn auto, Slim en Accu & laadsysteem.
 
-- Grotere letters, rustige kaarten en iconen in plaats van plaatjes.
+- Grotere letters, rustige kaarten en iconen in plaats van emoji.
 - Een ring zegt meteen of alles goed is.
 - Korte tips laten zien wat je kunt vegen of aantikken.
 - Alles wissen staat nu ook bij Privacy.
@@ -847,7 +847,7 @@ want hij gaat over één bepaalde bundel. Vul hem dus bij, tik hem niet af.
 > buildnummer bij waarop je het gezien hebt. Staat er een ouder nummer dan de
 > build hierboven, dan is dat punt niet nagekeken.
 >
-> **Upload-build: nog te bouwen  (datum: —, versie 3.7.0)** — de vorige was `#620` (3.6.0, sinds 25-11-2026 in de Store)
+> **Upload-build: `#622`  (datum: 28-12-2026, versie 3.7.0)** — de vorige was `#620` (3.6.0, sinds 25-11-2026 in de Store)
 
 | punt | laatst bewezen op |
 |---|---|
