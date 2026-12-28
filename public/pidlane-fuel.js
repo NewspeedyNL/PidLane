@@ -113,12 +113,26 @@ function aiBusyBegin(){
       +'<small>Even geduld — dit proces loopt door, ook terwijl je live-data of logs bekijkt.</small></div>';
     document.body.appendChild(bar);
   }
-  bar.style.display='flex';
-  const tick=()=>{ const el=document.getElementById('aiBusyTime'); if(el) el.textContent='('+Math.round((Date.now()-_aiBusyT0)/1000)+'s)'; };
+  const tick=()=>{
+    const t='('+Math.round((Date.now()-_aiBusyT0)/1000)+'s)';
+    document.querySelectorAll('#aiBusyTime, [data-ai-tijd]').forEach(el=>{ el.textContent=t; });
+    bar.style.display=_aiRingInBeeld() ? 'none' : 'flex';
+  };
   tick();
   _aiBusyTimer=setInterval(tick,1000);
   if(_aiBusySafety) clearTimeout(_aiBusySafety);
   _aiBusySafety=setTimeout(function(){ _aiBusy=0; aiBusyEnd(); },300000); // fail-safe: nooit langer dan 5 min blijven hangen
+}
+/* Staat de grote ring "AI analyseert" zelf in beeld, dan zegt de balk eronder
+   hetzelfde nog een keer (28-12-2026). Hij is er voor wie intussen ergens
+   anders kijkt: ring uit beeld of bedekt, dan komt de balk terug. */
+function _aiRingInBeeld(){
+  return [...document.querySelectorAll('.fc-ring.bezig')].some(r=>{
+    const b=r.getBoundingClientRect();
+    if(!b.width) return false;
+    const op=document.elementFromPoint(b.left+b.width/2, b.top+b.height/2);
+    return !!op && r.contains(op);
+  });
 }
 function aiBusyEnd(){
   _aiBusy=Math.max(0,_aiBusy-1);
@@ -1099,7 +1113,7 @@ function plVerifyAugment(el){
 // tweede beslissing over wat er wel of niet in mag, want dan weet de aanroeper
 // niet meer wat hij verstuurt.
 async function callAI(prompt,contentEl,aanlevering){
-  contentEl.innerHTML=PLCheck.uitslag({ic:'loep', soort:'bezig', tekst:'AI analyseert...'});
+  contentEl.innerHTML=PLCheck.uitslag({ic:'loep', soort:'bezig', tekst:'AI analyseert… <span data-ai-tijd></span><br>Dit loopt door, ook terwijl je iets anders bekijkt.'});
   try{
     if(!dataStable&&connected&&!demoMode&&activePIDs.size>0){
       contentEl.innerHTML=PLCheck.uitslag({ic:'klok', soort:'oranje', titel:'Data stabiliseert', tekst:'Even geduld — app valideert sensorwaarden voor betrouwbare analyse.'});

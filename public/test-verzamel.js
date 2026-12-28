@@ -331,6 +331,15 @@ console.log('\nG. Het scherm zelf: bron, de rit van zojuist, terugkeer na een ri
   toets('precies één keer', terug === 1 && V.naRit() === false, 'terug=' + terug);
 }
 
+{
+  const st = { sec: 200, eisSec: 180, kern: 1, verstreken: 9e4, minMs: 3e4, eisRij: 90 };
+  toets('28-12: stilstaand klaar en niet gereden is 50%, geen 100%', V.voortgang(Object.assign({ rijSec: 0 }, st)) === 50);
+  toets('...halverwege het rijden 75%', V.voortgang(Object.assign({ rijSec: 45 }, st)) === 75);
+  toets('...zonder snelheidssensor telt het rijden als nul', V.voortgang(Object.assign({ rijSec: null }, st)) === 50);
+  toets('zonder rij-eis telt alleen de meting', V.voortgang({ sec: 30, eisSec: 60, kern: 1, verstreken: 3e4, minMs: 3e4, eisRij: 0 }) === 50);
+  toets('de traagste maat bepaalt de meting', V.voortgang({ sec: 60, eisSec: 60, kern: 0.2, verstreken: 3e4, minMs: 3e4, eisRij: 0 }) === 20);
+}
+
 console.log('\n' + (fout ? 'FOUT: ' + fout + ' van ' + n : 'Alles goed — ' + n + ' controles'));
 process.exit(fout ? 1 : 0);
 })();

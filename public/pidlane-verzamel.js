@@ -400,6 +400,18 @@
     }
   }
 
+  /* ── Hoe ver is de meting, in procenten ────────────────────────────
+     Vraagt de analyse om rijden, dan is de meting de ene helft en het rijden
+     de andere (28-12-2026): de ring stond stilstaand op 100% met "0 van 90 s
+     gereden" eronder. Boven de 99 komt hij niet: klaar is de uitslag zelf.
+     t: {sec, eisSec, kern (0-1 of null), verstreken, minMs, rijSec, eisRij} */
+  function voortgang(t) {
+    const deel = (a, b) => b ? Math.max(0, Math.min(1, (a || 0) / b)) : 1;
+    const meting = Math.min(deel(t.sec, t.eisSec), getal(t.kern) ? t.kern : 1, deel(t.verstreken, t.minMs));
+    const alles = t.eisRij ? (meting + deel(t.rijSec, t.eisRij)) / 2 : meting;
+    return Math.max(0, Math.min(99, Math.floor(alles * 100)));
+  }
+
   /* ── De rit van zojuist als meting ─────────────────────────────────
      Een rit bewaart elke fase volledig (ritFaseData); pidHist houdt maar 120
      monsters per sensor, op een rit een paar minuten. Is er net gereden, dan
@@ -551,12 +563,9 @@
       };
       const tekenMeten = (m, sam) => {
         const st = m.r.st;
-        const frac = Math.max(0, Math.min(1, Math.min(
-          eis.sec ? st.sec / eis.sec : 1,
-          m.k ? m.k.pctHaalbaar : 1,
-          minMs ? Math.max(verstreken / minMs, 0) : 1 )));
+        const pct = voortgang({ sec: st.sec, eisSec: eis.sec, kern: m.k ? m.k.pctHaalbaar : null, verstreken, minMs, rijSec: st.rijSec, eisRij: eis.rij });
         const over = Math.max(0, Math.ceil((Math.max(eis.sec - st.sec, (minMs - verstreken) / 1000))));
-        ring({ getal: Math.round(frac * 100) + '%', eenheid: 'klaar', deel: frac * 100 });
+        ring({ getal: pct + '%', eenheid: 'klaar', deel: pct });
         document.getElementById('plVzSub').innerHTML = 'Voor ' + esc(o.watVoor || 'deze analyse') + ' haal ik de sensoren binnen' +
           (m.k ? ': <b>' + m.k.gereed.length + ' van ' + m.k.haalbaar.length + '</b> zijn klaar' : '') +
           (over ? ' — nog zo’n ' + over + ' s.' : '.') +
@@ -768,6 +777,6 @@
     return h;
   }
 
-  window.PLVerzamel = { MIN_MS, RIT_GELDIG_MS, EIGEN_MAX, rijTel, samenvoeg, toestandUit, beoordeel, samenvatting, promptBlok, aanlevering, fase, meet, naRit, maat, histUit, vanBron, rijSecUit, metSamenhang,
+  window.PLVerzamel = { MIN_MS, RIT_GELDIG_MS, EIGEN_MAX, rijTel, samenvoeg, toestandUit, beoordeel, samenvatting, promptBlok, aanlevering, fase, voortgang, meet, naRit, maat, histUit, vanBron, rijSecUit, metSamenhang,
     open: function () { return !!lopend; } };
 })();

@@ -258,7 +258,7 @@ var PL_HULP = {
       icoon: 'radar', kort: 'Eerst genoeg metingen, dan pas een oordeel van de AI.',
       tekst:
         '<p>Elke analyse die de AI om een oordeel vraagt, begint met hetzelfde scherm: <b>📡 Data verzamelen</b>. Dat geldt voor de AI-monteur, het AI-rapport, de brede controle, de verbruiksanalyse, onderhoud, de EV-check, de lange-rit-check en de diepe storingsanalyse. ' +
-        'Je ziet per sensor de waarde binnenkomen; een ✓ betekent dat er genoeg metingen van zijn. Een waarde die nu al opvalt, krijgt meteen een kleur.</p>' +
+        'Je ziet per sensor de waarde binnenkomen; een ✓ betekent dat er genoeg metingen van zijn. Een waarde die nu al opvalt, krijgt meteen een kleur. Hoort er rijden bij, dan telt de ring de meting en het rijden elk voor de helft: stilstaand komt hij tot 50%.</p>' +
         '<p>Is er genoeg gemeten, dan staat er <b>Data verzameld</b> met bovenaan wat er opviel: rood is over de alarmgrens, oranje over de waarschuwingsgrens of buiten het gebruikelijke bereik. ' +
         'Daarbij staat het laagste en hoogste wat er gemeten is, en hoe vaak het buiten de grens kwam. Opvallend is nog geen defect: of het in deze toestand van de motor normaal is, weegt de AI.</p>' +
         '<p>Bovenaan staat <b>Samenhang</b>. Daar leest PidLane de meting zoals een monteur: eerst in welke toestand de motor was (koud of warm, stationair, rijdend, vollast), en dan alleen de controles die in díé toestand iets zeggen. ' +
@@ -302,7 +302,7 @@ var PL_HULP = {
       tekst:
         '<p>Rechtsboven staat één knop met een gekleurde stip en de naam van de auto, of <b>Niet verbonden</b>. ' +
         'De kleur is de ernstigste van auto-dossier, adapter, AI en de diensten samen.</p>' +
-        '<p>Tik erop voor het oordeel (bijvoorbeeld <b>Alles in orde</b>) en vijf regels, elk met hoe het nu staat: <b>Auto-dossier</b> (wat PidLane over de auto weet, met het percentage), ' +
+        '<p>Tik erop voor het oordeel (bijvoorbeeld <b>Alles in orde</b>) en vijf regels, elk met hoe het nu staat: <b>Auto-dossier</b> (wat PidLane over de auto weet, met het percentage en wat er nog leeg is), ' +
         '<b>Adapter (OBD)</b> (hoe de verbinding met de auto het doet), <b>AI-uitleg</b> (of de AI bereikbaar is; één gemiste verbinding onderweg maakt hem nog niet rood, pas twee op rij — tik erop voor wat de AI doet, hoe tokens werken en hoe je ze aanvraagt, en hoe je ze niet verspilt aan onvolledige data), <b>Diensten</b> en <b>Achtergrond</b> (wat er op de achtergrond loopt). ' +
         '<b>Diensten</b> kijkt elke vijf minuten of het RDW (kentekenregister), de AI en de PidLane-server het doen. Heeft een van hen een storing, dan wordt de stip oranje of rood en zegt de app één keer wat er stoort en wat nog wel werkt: de meting via de adapter werkt altijd. Tik op Diensten voor een venster met per dienst de stand, wanneer hij gecontroleerd is en wat je ervan merkt; daar staat ook Nu controleren. ' +
         'Een getal bij de statusknop zegt hoeveel dingen er lopen; Let op telt pas mee als hij iets zag of als je hem zelf aanzette.</p>',
