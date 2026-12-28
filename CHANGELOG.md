@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 28-12-2026 — Kaartvak: een vaste plek voor Google Maps op het volle scherm
+ ═════════════════════════════════════════════════════
+   • Visueel, volledig scherm, staand: de routeknop naast het kruisje maakt onderin een kader vrij waar het zwevende Maps-venster in past
+   • De ring vult de hele breedte erboven; naast de kaart staan je eigen vak, de banden en de rit (km, rijtijd, gemiddelde, verbruik), met de lampjes erboven
+   • Kant en grootte van het kader zijn te wisselen en worden onthouden; tips blijven weg zolang het er staat
+
+ ═════════════════════════════════════════════════════
  28-12-2026 — Recorder en Let op zweven niet meer over Home
  ═════════════════════════════════════════════════════
    • Een opname is een rode stip op de statusknop bovenin; tijd en aantal regels staan in het statusvenster, met één tik naar de opname (#811)

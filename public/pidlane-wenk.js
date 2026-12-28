@@ -82,6 +82,8 @@
     s.rijdt = !demo && kmu > 3;
     s.staand = innerHeight > innerWidth;
     s.vol = document.body.classList.contains('pl-vis-vol');
+    // Een tip komt onderin en ligt dan op, of onder, het Maps-venster.
+    if (window.PLVisKaart && PLVisKaart.actief()) return s;
     var vis = document.querySelector('.gg.view-visueel .vis'), rond = document.getElementById('rondDia');
     if (bovenop(vis)) { s.scherm = 'visueel'; s.anker = vis; s.profiel = window.PLVisueel && PLVisueel.profiel ? PLVisueel.profiel() : ''; }
     else if (bovenop(rond)) { s.scherm = 'slim'; s.anker = rond; s.rondgang = true; }

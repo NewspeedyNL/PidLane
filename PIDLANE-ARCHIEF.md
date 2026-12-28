@@ -14,6 +14,21 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 28-12-2026 — Wat er over Home en de meter heen lag (#811, #812, Kaartvak)
+
+- **`PLRun.staat()` gaf `stil` niet door.** `_monitor()` kende hem, `staat()` liet
+  hem weg, en drie lezers (rit-pil, meldingenvak, paneel onder de meter) vroegen
+  erom. Let op dat vanzelf en stil meeloopt kreeg daardoor toch een pil.
+- **Een gekrompen meter groeide niet terug.** `volPas()` meet het laagste punt van
+  `.vis-bak`, maar die vult staand altijd de hele hoogte (`flex:1`). Er is dus nooit
+  ruimte "over" en `--vis-pas` bleef op 0,62 staan. Met het Kaartvak wordt de maat nu
+  uitgerekend; zonder Kaartvak bestaat de val nog.
+- **Het Maps-venster is niet te lezen of te plaatsen** vanuit de app. De maat van het
+  kader komt uit één schermafdruk (923 × 1999); of hij op een ander toestel past is
+  niet gemeten, vandaar dat kant en maat instelbaar zijn.
+
+---
+
 ## 28-12-2026 — "Overzich" en "Visuee": afgekapte knoppen
 
 De nieuwe weergaverij zette icoon en woord naast elkaar. Bij drie weergaven paste dat, met de garagemodus erbij (vier) en grote letters niet. Mijn beelden waren met drie weergaven en normale letters gemaakt, en een afgekapt woord geeft geen fout. `bproef-knoptekst.js` meet nu op 360 px met tekstgrootte L in de garagemodus of elk woord in zijn knop past, op zeventien schermen.

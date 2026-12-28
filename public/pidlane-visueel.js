@@ -2010,6 +2010,18 @@ function volPas(){
     const aan=document.body.classList.contains('pl-vis-vol') && innerHeight>innerWidth && !v.querySelector('.vpf-hyper');
     const nu=parseFloat(v.style.getPropertyValue('--vis-pas'))||1;
     if(!aan){ if(nu!==1) v.style.removeProperty('--vis-pas'); return; }
+    // Met het Kaartvak onderin ligt de ruimte vast, dus uitrekenen in plaats van
+    // in stapjes: .vis-bak vult altijd alles, en dan groeit een meter die even
+    // kromp nooit terug (gemeten 28-12-2026: hij bleef op 0,62 staan).
+    if(window.PLVisKaart && PLVisKaart.actief()){
+      const m=v.querySelector('.vis-meter'), cs=getComputedStyle(v);
+      let vrij=v.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-12;
+      v.querySelectorAll(':scope > .vis-onder, :scope > .vis-meldingen').forEach(function(k){ const h=k.getBoundingClientRect().height; if(h>0) vrij-=h+12; });
+      const vol=m ? m.getBoundingClientRect().height/nu : 0;
+      const p=vol>0 ? Math.round(Math.max(VOL_PAS.min, Math.min(1, vrij/vol))*1000)/1000 : nu;
+      if(Math.abs(p-nu)>0.004) v.style.setProperty('--vis-pas', String(p));
+      return;
+    }
     // Gemeten tegen de veilige onderrand, niet tegen scrollHeight: in een
     // flexkolom telt de opvulling onderaan (de navigatiebalk) niet mee, dus
     // "niets te scrollen" kon toch onder de balk liggen (bproef-volscherm).
