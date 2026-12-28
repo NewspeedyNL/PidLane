@@ -101,6 +101,7 @@ function pas(vis){
     bak.insertAdjacentHTML('afterbegin', knoppenHtml());
   }
   vis.querySelectorAll('svg.vis-meter').forEach(function(s){ if(!s.querySelector('.vt-defs')) s.insertAdjacentHTML('afterbegin', DEFS); });
+  try{ if(window.PLVisKaart) PLVisKaart.pas(vis); }catch(e){ console.warn('PLVisThema: Kaartvak niet opgebouwd', e); }
   if(_st.strook && !vis.querySelector('.vt-strook')) vis.insertAdjacentHTML('beforeend', strookHtml(lees()));
 }
 

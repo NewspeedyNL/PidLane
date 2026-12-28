@@ -127,6 +127,12 @@ console.log('\nGaragemodus bij bulk-recorder en waakronde\n');
   toets('Let op loopt stil mee: genoemd in de regel, geen getal op de knop', /Let op/.test(e.runSub.textContent) && e.sysTel.textContent === '', JSON.stringify(e));
   v.ctx.PLMon.stil = () => false; v.R.verversDot();
   toets('zag hij iets, dan telt hij mee', e.sysTel.textContent === '1', JSON.stringify(e));
+  // Recorder en Let op als regel in het statusvenster, met een rode stip op de knop (#811).
+  toets('zonder opname geen recorderregel en geen stip', e.recChip.hidden === true && e.sysRec.hidden === true, JSON.stringify(e));
+  v.ctx.PLBulk = { status: () => ({ actief: true, gepauzeerd: false, regels: 306, gestart: Date.now() - 306500 }) }; v.R.verversDot();
+  toets('opname loopt: regel met tijd en aantal, en een rode stip', e.recChip.hidden === false && e.recChipSub.textContent === '5:06 · 306 regels' && e.sysRec.hidden === false, JSON.stringify(e));
+  toets('gepauzeerd staat er als gepauzeerd, en een uur telt door', K.opnameTekst({ gepauzeerd: true, regels: 4, gestart: 0 }, 9000) === 'gepauzeerd · 4 regels' && K.opnameTekst({ regels: 4, gestart: 0 }, 3725000) === '1:02:05 · 4 regels');
+  toets('staat() zegt erbij of Let op stil meeloopt', (v.ctx.PLMon.stil = () => true, v.R.staat().monitor.stil === true));
   const g = zandbak(true); g.R.schakel('waak');
   toets('stond de garagemodus al aan, dan wordt hij niet nog eens gezet', g.st.gezet.length === 0, JSON.stringify(g.st));
 }

@@ -174,7 +174,7 @@ const SAB = 48;
       const zicht=function(e){ return !!e && getComputedStyle(e).display!=='none' && e.getBoundingClientRect().height>0; };
       const p=document.getElementById('ritPil'), r=p ? p.getBoundingClientRect() : null;
       return { view:pidViewMode, pil:zicht(p), tekst:p ? p.textContent : '', paneel:[...document.querySelectorAll('.vtp, .vrm')].some(zicht),
-               chip:zicht(document.getElementById('monChipFab')), onder:r ? Math.round(r.bottom) : null, h:innerHeight,
+               onder:r ? Math.round(r.bottom) : null, h:innerHeight,
                venster:document.getElementById('monVenster').classList.contains('open') }; })()`);
     await app.ev(`setPidView('overzicht'); true`);
     await situatie(true); await W(2500);
@@ -193,7 +193,11 @@ const SAB = 48;
     toets('rit-monitor aanzetten met de knop: naar Slim visueel, het venster dicht', b.view === 'visueel' && !b.venster, JSON.stringify(b));
     await app.ev(`setPidView('slim'); true`); await W(1800);
     b = await buiten();
-    toets('zelf naar Slim: die keuze blijft, met de rit-pil en zonder de oude chip ernaast', b.view === 'slim' && b.pil && /Let op/.test(b.tekst) && !b.chip && !b.paneel, JSON.stringify(b));
+    toets('zelf naar Slim: die keuze blijft, en zonder melding geen pil (#811)', b.view === 'slim' && !b.pil && !b.paneel, JSON.stringify(b));
+    await app.ev(`window.__was=[PLMon.active, PLMon._order]; Object.defineProperty(PLMon,'active',{ configurable:true, get:function(){ return true; }, set:function(){} }); PLMon._order=['PROEF']; true`); await W(1800);
+    b = await buiten();
+    toets('met een melding komt de pil vanzelf', b.pil && /Let op · 1 melding/.test(b.tekst), JSON.stringify(b));
+    await app.ev(`delete PLMon.active; PLMon.active=window.__was[0]; PLMon._order=window.__was[1]; true`);
     await app.ev(`openMonitorView(); ritMonitorKnop(); true`); await W(1800);
     b = await buiten();
     toets('uitzetten springt nergens heen, en de pil verdwijnt', b.view === 'slim' && !b.pil, JSON.stringify(b));

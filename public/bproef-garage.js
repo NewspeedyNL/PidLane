@@ -395,7 +395,7 @@ const NEPSERVER = `(function(){
       // De groepen erven niets van de groepsknoppen van de grafiek.
       uit.nowrap = Array.prototype.filter.call(document.querySelectorAll('#plGarBody .gr-sgroep, #plGarBody .gr-groep'), x => getComputedStyle(x).whiteSpace === 'nowrap').length;
       const rand = document.getElementById('plGarBody').getBoundingClientRect().right;
-      uit.buiten = Array.prototype.filter.call(document.querySelectorAll('#plGarBody *'), x => x.offsetParent && !x.matches('.gr-land,.gr-bewaarbalk') && x.getBoundingClientRect().right > rand + 1)
+      uit.buiten = Array.prototype.filter.call(document.querySelectorAll('#plGarBody *'), x => x.offsetParent && !x.matches('.gr-bewaarbalk') && x.getBoundingClientRect().right > rand + 1)
         .map(x => x.tagName + '.' + x.className + ':' + x.textContent.trim().slice(0, 30)).slice(0, 5);
       PLGarage._sensBanden(false);
       uit.uit = PLGarage.staat().sens.sel.join();
@@ -457,7 +457,7 @@ const NEPSERVER = `(function(){
       PLGarage._sensSub('zoeken');
       uit.zoeken = zicht('.gr-pz').length === 1 && zicht('.gr-srij').length === 0;
       const rand = document.getElementById('plGarBody').getBoundingClientRect().right;
-      uit.buiten = Array.prototype.filter.call(document.querySelectorAll('#plGarBody *'), x => x.offsetParent && !x.matches('.gr-land,.gr-bewaarbalk') && x.getBoundingClientRect().right > rand + 1).length;
+      uit.buiten = Array.prototype.filter.call(document.querySelectorAll('#plGarBody *'), x => x.offsetParent && !x.matches('.gr-bewaarbalk') && x.getBoundingClientRect().right > rand + 1).length;
       PLGarage.sluit();
       alle.forEach((x, i) => { x.eigen_pids = voor[i][0]; x.pid_selectie = voor[i][1]; });
       PLGarage.staat().sens = null;
@@ -793,14 +793,16 @@ const NEPSERVER = `(function(){
 
     console.log('\n── 4u. uiterlijk: de auto op de weg, en 125% tekst op 360 px ──');
     await app.venster(360, 740);
-    const zicht = await app.ev(`(function () { const v = PLGarage.actief(), was = [v.model, v.apk_tot, v.transmissie]; v.model = 'X-geen-foto'; v.apk_tot = '2020-01-01'; v.transmissie = 'handgeschakeld'; PLGarage.open(v.id);
+    const zicht = await app.ev(`(function () { const v = PLGarage.actief(), was = [v.model, v.apk_tot, v.transmissie]; v.apk_tot = '2020-01-01'; v.transmissie = 'handgeschakeld'; PLGarage.open(v.id);
       const k = getComputedStyle(document.querySelector('#plGarBody .gr-ring'), '::after').borderTopColor, el = [...document.querySelectorAll('#plGarOv *')].filter(e => !e.closest('svg'));
       el.map(e => [e, parseFloat(getComputedStyle(e).fontSize)]).forEach(([e, p]) => e.style.setProperty('font-size', p * 1.25 + 'px', 'important'));
       const mis = el.filter(e => e.offsetParent && !e.matches('.fc-land,.gr-ring,#plGarBody') && (e.getBoundingClientRect().right > 361 || (e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 0))).map(e => e.className + ' ' + e.textContent.slice(0, 30));
-      v.model = was[0]; PLGarage.open(v.id); const h = document.querySelector('#plGarBody .gr-held'), uit = { kleur: k, mis: mis, held: !!h && !!h.querySelector('.gr-land') && !!h.querySelector('img') };
+      const fk = 'pl_autofoto_' + v.kenteken.toUpperCase().replace(/[^A-Z0-9]/g, ''), vf = localStorage.getItem(fk); localStorage.setItem(fk, 'data:image/gif;base64,R0lGODlhAQABAAAAACw=');
+      PLGarage.open(v.id); const h = document.querySelector('#plGarBody .gr-held'), uit = { kleur: k, mis: mis, held: !!h && !!h.querySelector('img') };
+      if (vf === null) localStorage.removeItem(fk); else localStorage.setItem(fk, vf);
       v.apk_tot = was[1]; v.transmissie = was[2]; [...document.querySelectorAll('.gr-kop, .gr-kop *')].forEach(e => e.style.removeProperty('font-size')); PLGarage.sluit(); return uit; })()`);
     toets('zonder foto: de ring, rood bij een verlopen APK', zicht.kleur === 'rgb(255, 143, 135)', zicht.kleur);
-    toets('met foto staat de auto op de weg', zicht.held);
+    toets('met een eigen foto staat die bovenaan', zicht.held);
     toets('niets loopt uit beeld', zicht.mis.length === 0, zicht.mis.join(' | '));
     await app.venster(412, 915);
 

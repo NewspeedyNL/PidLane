@@ -359,6 +359,7 @@ function toggleSysStatus(e){
   d.style.left='auto';
   d.style.zIndex='9560';
   d.classList.add('open');
+  try{ if(window.PLRun) PLRun.verversDot(); }catch(err){ console.warn('Statusregels niet ververst', err); }
 }
 function closeSysStatus(){
   const d=document.getElementById('tprDetail'); if(d) d.classList.remove('open');

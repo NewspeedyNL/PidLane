@@ -262,25 +262,29 @@ function beoordeel(m) {
       // Dubbel in beeld (schermafdruk 25-09): de zwevende pil van de
       // rit-monitor hoort weg zolang de rail hem draagt, en terug in Slim.
       // In demo komt de monitor niet verder dan "wacht op verbinding", en dan
-      // toont _monChipTick() nooit een pil: zonder deze vlag bewijst de proef niets.
+      // komt er nooit een pil: zonder deze vlag bewijst de proef niets.
       // Sinds 20-11-2026 neemt de rit-pil (#ritPil) die plek in Slim over:
       // één regel met de stand, tik = terug naar Slim visueel.
       const wasActief=PLMon.active; PLMon.active=true;
+      // In rust geen pil (#811), dus hier met één melding.
+      const wasOrder=PLMon._order; PLMon._order=[];
       const zicht=function(id){ const e=document.getElementById(id); return !!e && getComputedStyle(e).display!=='none'; };
-      try{ _ritPilTick(); _monChipTick(); }catch(e){}
+      try{ _ritPilTick(); }catch(e){}
       const chip=!!document.querySelector('#visMeld .vis-rail .vis-chip[data-id="monitor"]');
-      const pilWeg=!zicht('monChipFab') && !zicht('ritPil');
-      setPidView('slim'); try{ _ritPilTick(); _monChipTick(); }catch(e){}
-      const pilTerug=zicht('ritPil') && !zicht('monChipFab');
+      const pilWeg=!zicht('ritPil');
+      setPidView('slim'); try{ _ritPilTick(); }catch(e){}
+      const pilRust=zicht('ritPil');
+      PLMon._order=['PROEF']; try{ _ritPilTick(); }catch(e){}
+      const pilTerug=zicht('ritPil');
       const pilTekst=(document.getElementById('ritPil')||{}).textContent||'';
       try{ ritPilOpen(); }catch(e){}
       const pilTik=pidViewMode==='visueel' && !zicht('ritPil');
-      setPidView('slim'); try{ _ritPilTick(); _monChipTick(); }catch(e){}
-      PLMon.active=wasActief; try{ _ritPilTick(); _monChipTick(); }catch(e){}
+      setPidView('slim'); try{ _ritPilTick(); }catch(e){}
+      PLMon.active=wasActief; PLMon._order=wasOrder; try{ _ritPilTick(); }catch(e){}
       setPidView('visueel');
       PLVisueel.schakel('monitor');
       return { admin:isAdmin(), voor:voor, aan:aan, tekst:tekst, knoppen:knoppen, uit:!PLRun.staat().monitor.aan,
-               chip:chip, pilWeg:pilWeg, pilTerug:pilTerug, pilTekst:pilTekst, pilTik:pilTik };
+               chip:chip, pilWeg:pilWeg, pilRust:pilRust, pilTerug:pilTerug, pilTekst:pilTekst, pilTik:pilTik };
     })()`);
     toets('de bulk-recorder staat als snelkoppeling, ook zonder beheer (#478)',
       meld.voor.some(k => /Alles opnemen/.test(k)), 'admin ' + meld.admin + ': ' + meld.voor.join(', '));
@@ -293,7 +297,7 @@ function beoordeel(m) {
     toets('nog een keer tikken zet hem weer uit', meld.uit === true);
     toets('de rit-monitor staat als chip op de rail', meld.chip, JSON.stringify(meld));
     toets('…en zijn zwevende pil is weg zolang Slim visueel open is', meld.pilWeg, JSON.stringify(meld));
-    toets('…en in Slim staat de rit-pil, niet de oude chip ernaast', meld.pilTerug && /Let op/.test(meld.pilTekst), JSON.stringify(meld));
+    toets('…en in Slim komt de rit-pil pas bij een melding (#811)', !meld.pilRust && meld.pilTerug && /Let op · 1 melding/.test(meld.pilTekst), JSON.stringify(meld));
     toets('…en een tik op de rit-pil opent Slim visueel', meld.pilTik, JSON.stringify(meld));
     const dubbel = await app.ev(`(function(){
       const w=document.getElementById('wkStrook'), a=document.getElementById('aandrijfBalk');

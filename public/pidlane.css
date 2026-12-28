@@ -395,7 +395,7 @@ body:has(#connOv:not(.hidden)) .lade-handles { display:none; }
 .welcome-header-row { flex-wrap:wrap; gap:8px; }
 
 /* ══ GERESERVEERDE BAAN RECHTSONDER ══
-   2026-07-22: #monChipFab (geminimaliseerde Rit-monitor) en #remDrivePill
+   2026-07-22: een monitor-chip (sinds #811 weg) en #remDrivePill
    (expert draait op remote data) stonden allebei hard op bottom:14-16px /
    right:12px. Zodra je de monitor minimaliseerde tijdens een expert-sessie
    lagen ze exact op elkaar. Ze hangen nu in #fabLane, die ze als kolom van
@@ -1551,6 +1551,48 @@ body.pl-vis-vol .vt-thema, body.pl-vis-vol .vt-uit { display:inline-flex; }
   body.pl-vis-vol .vis-meldingen { bottom:calc(var(--pl-sab, 0px) + 12px); }
   body.pl-vis-vol .vis-onder { top:calc(var(--pl-sat, 0px) + 64px); max-height:calc(var(--pl-vh) - var(--pl-sat, 0px) - var(--pl-sab, 0px) - 150px); overflow:auto; }
 }
+/* ══ HET KAARTVAK (28-12-2026, pidlane-viskaart.js) ══
+   Een vrije plek voor het zwevende venster van Google Maps, alleen staand op het
+   volle scherm en in de basisweergave. De maten (--vk-*) zet PLVisKaart. */
+.vk, .vt-kaart { display:none; }
+@media (orientation:portrait) {
+  body.pl-vis-vol .vis.vhl-basis .vt-kaart { display:inline-flex; margin-right:8px; }
+  body.pl-vis-vol .vt-kaart .pl-ic, body.pl-vis-vol .vt-kaart svg { width:21px; height:21px; }
+  body.pl-vis-vol .vt-kaart[aria-pressed="true"] { border-color:var(--vhl-c); color:var(--vhl-c); box-shadow:0 0 14px color-mix(in srgb, var(--vhl-c) 45%, transparent); }
+  body.pl-vis-vol .vis.met-kaart { padding-inline:2px; padding-top:calc(var(--pl-sat, 0px) + 54px); padding-bottom:calc(var(--pl-sab, 0px) + var(--vk-hoog) + 8px); }
+  body.pl-vis-vol .met-kaart > .vk { display:block; position:fixed; z-index:2; right:var(--vk-rand); bottom:calc(var(--pl-sab, 0px) + var(--vk-rand)); width:var(--vk-b); }
+  body.pl-vis-vol .met-kaart[data-kaartkant="l"] > .vk { right:auto; left:var(--vk-rand); }
+  .vk-kop { display:flex; justify-content:flex-end; gap:8px; height:40px; margin-bottom:6px; }
+  .vk-kop button { width:40px; height:40px; padding:0; border-radius:50%; border:1px solid rgba(255,255,255,.18); background:rgba(0,0,0,.35); color:#fff; font:400 20px/1 system-ui, sans-serif; cursor:pointer; }
+  .met-kaart[data-kaartkant="l"] .vk-kop { justify-content:flex-start; }
+  .vk-gat { position:relative; box-sizing:border-box; height:var(--vk-h); padding:10px; border-radius:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center;
+    background:rgba(2,4,12,.5); border:1px solid color-mix(in srgb, var(--vhl-c) 40%, transparent); box-shadow:0 0 26px color-mix(in srgb, var(--vhl-c) 28%, transparent), inset 0 0 22px color-mix(in srgb, var(--vhl-c) 14%, transparent); }
+  .vk-gat p { margin:0; font-size:13px; line-height:1.3; color:rgba(255,255,255,.8); }
+  .vk-gat button { min-height:40px; padding:0 14px; border-radius:999px; border:1px solid var(--vhl-c); background:rgba(0,0,0,.35); color:#fff; font:600 13px/1 var(--f); cursor:pointer; }
+  .vk-ic { color:var(--vhl-c); font-size:26px; line-height:1; } .vk-ic svg { width:26px; height:26px; }
+  /* De vier hoeken lichten op in de kleur van je rijgedrag. */
+  .vk-gat i { position:absolute; width:22px; height:22px; border:3px solid var(--vhl-c); filter:drop-shadow(0 0 5px var(--vhl-c)); pointer-events:none; }
+  .vk-gat i:nth-child(1) { left:-3px; top:-3px; border-right:0; border-bottom:0; border-top-left-radius:22px; }
+  .vk-gat i:nth-child(2) { right:-3px; top:-3px; border-left:0; border-bottom:0; border-top-right-radius:22px; }
+  .vk-gat i:nth-child(3) { left:-3px; bottom:-3px; border-right:0; border-top:0; border-bottom-left-radius:22px; }
+  .vk-gat i:nth-child(4) { right:-3px; bottom:-3px; border-left:0; border-top:0; border-bottom-right-radius:22px; }
+  /* De lampjes op de regel van de knoppen, zodat de meter de hele breedte houdt. */
+  body.pl-vis-vol .vis.vhl-basis.met-kaart .vis-lampen { top:auto; bottom:calc(var(--pl-sab, 0px) + var(--vk-rand) + var(--vk-h) + 6px); left:14px; transform:none; max-width:calc(100vw - 124px); }
+  body.pl-vis-vol .vis.vhl-basis.met-kaart[data-kaartkant="l"] .vis-lampen { left:auto; right:14px; }
+  /* Naast de kaart: het eigen vak en de banden, dezelfde elementen als in de
+     hoeken van de meter, met daaronder de rit. */
+  .met-kaart { --vk-zij:calc(100vw - var(--vk-b) - var(--vk-rand) - 24px); --vk-links:14px; --vk-boven:calc(var(--vk-h)*.4 - 4px); }
+  .met-kaart[data-kaartkant="l"] { --vk-links:calc(var(--vk-b) + var(--vk-rand) + 10px); }
+  body.pl-vis-vol .met-kaart .vis-vak, body.pl-vis-vol .met-kaart .vis-lamp-banden { position:fixed; right:auto; left:var(--vk-links); width:calc(var(--vk-zij)*.5 - 4px); height:var(--vk-boven); border-radius:18px;
+    bottom:calc(var(--pl-sab, 0px) + var(--vk-rand) + var(--vk-h)*.6 + 4px); }
+  body.pl-vis-vol .met-kaart .vis-lamp-banden { left:calc(var(--vk-links) + var(--vk-zij)*.5 + 4px); }
+  body.pl-vis-vol .met-kaart .vis-bak:has(.vis-lamp-banden[style*="none"]) .vis-vak { width:var(--vk-zij); }
+  body.pl-vis-vol .met-kaart .vis-vak b { font-size:24px; font-weight:400; }
+  .vk-rit { position:fixed; left:var(--vk-links); bottom:calc(var(--pl-sab, 0px) + var(--vk-rand)); width:var(--vk-zij); height:calc(var(--vk-h)*.6 - 4px); box-sizing:border-box; padding:6px;
+    display:grid; grid-template-columns:1fr 1fr; align-items:center; border-radius:18px; border:1px solid rgba(255,255,255,.14); background:rgba(0,0,0,.35); text-align:center; }
+  .vk-rit div { display:flex; flex-direction:column; min-width:0; } .vk-rit b { font-size:20px; font-weight:400; line-height:1.15; color:#fff; font-variant-numeric:tabular-nums; }
+  .vk-rit small { font-size:9px; font-weight:700; letter-spacing:.04em; color:var(--vhl-c); } .vk-rit span { font-size:10px; color:rgba(255,255,255,.65); }
+}
 /* De keuzestrook onderin: een rondje per thema, met de naam eronder. */
 .vt-strook { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(var(--pl-sab, 0px) + 14px); z-index:3; display:flex; gap:10px;
   max-width:calc(100% - 24px); overflow-x:auto; padding:10px 12px; border-radius:20px; box-sizing:border-box;
@@ -2443,8 +2485,6 @@ body.pl-visueel #wkStrook, body.pl-visueel #aandrijfBalk { display:none !importa
    in het meldingenvak. Bewaken is dezelfde waakronde, en de PID-recorder
    (Opnemen) is een aparte functie die bij de andere weergaven blijft. */
 body.pl-visueel #plLiveWaak, body.pl-visueel #plLiveRec { display:none !important; }
-body.pl-visueel:has(#pane-live.active) #monChipFab,
-body.pl-visueel:has(#pane-live.active) #blkChipFab { display:none !important; }
 .vis-leeg { display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:16px; border:1px solid var(--bd); border-radius:var(--r); background:var(--sur); color:var(--tx2); font-size:13px; }
 @media (prefers-reduced-motion:reduce){ .vis-vul, .vis-naald, .vis-piek { transition:none; } .vis-chip.opname .vis-chip-ic { animation:none; } }
 @keyframes cardStale { 0%,100%{background:rgba(247,127,0,.04);} 50%{background:rgba(247,127,0,.14);} }

@@ -636,11 +636,9 @@ function openMonitorView(){
   _monLaatstGetekend='';
   try{ if(typeof window.updateMonitorBtn==='function') window.updateMonitorBtn(); }catch(e){ console.warn('updateMonitorBtn mislukt:', e); }
   try{ _monTick(); }catch(e){ console.warn('_monTick mislukt:', e); }
-  try{ _monChipTick(); }catch(e){ console.warn('_monChipTick mislukt:', e); }
 }
 function monVensterSluit(){
   const v=document.getElementById('monVenster'); if(v) v.classList.remove('open');
-  try{ _monChipTick(); }catch(e){ console.warn('_monChipTick mislukt:', e); }
 }
 // Staat het venster open? Dan verversen we het, en hoeft het chipje niet.
 function _monPaneZichtbaar(){
@@ -718,54 +716,20 @@ function _monTick(){
       +(knop?'<div class="fc-knoppen">'+knop+'</div>':'')+fbKeuze+'</span></div>';
   }).join('')+'</div>';
 }
-/* ── 🛡️ Zwevend monitor-chipje: zichtbaar zodra de monitor waakt terwijl de
-   pane niet in beeld is. Toont snelheid + waarschuwingsteller; rand/teller
-   kleuren oranje bij bevindingen en rood bij een ernstige. Tik = pane open.
-   Via JS aan document.body gehangen (buiten #appScale, dus position:fixed
-   blijft echt viewport-vast, net als de toast). ── */
-let _monChipEl=null;
-function _monChipMaak(){
-  if(_monChipEl) return _monChipEl;
-  const c=document.createElement('div');
-  c.id='monChipFab';
-  /* Geen eigen bottom/right/z-index meer: de chip hangt in #fabLane (zie
-     pidlane.css), die de stapeling rechtsonder regelt. Zo botst hij niet meer
-     met #remDrivePill wanneer de monitor geminimaliseerd is tijdens een
-     expert-sessie. */
-  c.style.cssText='display:none;align-items:center;gap:7px;background:var(--sur,#151b24);border:1.5px solid var(--bd,#26303b);color:var(--tx,#e6e9ef);border-radius:22px;padding:7px 13px;font-family:var(--f);font-size:13px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent';
-  c.innerHTML='<span>🛡️</span><span id="monChipSpd">— km/u</span><span id="monChipCnt" style="display:none;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--or,#f2820c);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center"></span>';
-  c.title='Let op openen';
-  c.onclick=()=>{ try{ openMonitorView(); }catch(e){ console.warn('openMonitorView mislukt:', e); } };
-  const lane=document.getElementById('fabLane');
-  if(lane){ lane.appendChild(c); }
-  else{
-    // Baan nog niet geparsed (praktisch onmogelijk: _monChipTick draait pas na
-    // een timer of gebruikersactie). Dan positioneert de chip zichzelf, zodat
-    // hij nooit als los blok in de body-flow belandt.
-    c.style.position='fixed'; c.style.right='12px'; c.style.bottom='14px'; c.style.zIndex='9600';
-    document.body.appendChild(c);
-  }
-  _monChipEl=c;
-  return c;
-}
 /* ── De rit-pil (20-11-2026): caravanrit of rit-monitor buiten Slim visueel ──
    Het volle paneel staat alleen onder de meter in Slim visueel; overal anders
    één regel in #fabLane (model: PLVisPaneel.ritPilModel). Tik = Live, Slim
-   visueel. Staat hij er, dan neemt hij de plaats in van de monitor-chip
-   hierboven: twee pillen voor één monitor is dezelfde dubbeling als #371. */
+   visueel. Let op krijgt pas een pil als hij iets meldt (#811). */
 let _ritPilEl=null;
 function ritPilOpen(){
   try{ if(window.PLNav && PLNav.tab) PLNav.tab('live'); }catch(e){ console.warn('Rit-pil: naar Live mislukt', e); }
   try{ if(typeof setPidView==='function') setPidView('visueel'); }catch(e){ console.warn('Rit-pil: Slim visueel openen mislukt', e); }
-  try{ _ritPilTick(); _monChipTick(); }catch(e){ console.warn('Rit-pil: verversen mislukt', e); }
+  try{ _ritPilTick(); }catch(e){ console.warn('Rit-pil: verversen mislukt', e); }
 }
 window.ritPilOpen=ritPilOpen;
-function _ritPilInvoer(){
-  const live=document.getElementById('pane-live');
-  const inBeeld=!!(live && live.classList.contains('active')) && (typeof pidViewMode!=='undefined' && pidViewMode==='visueel');
-  let caravan=null, mon=null;
-  try{ caravan=(window.PLVisueel && PLVisueel.caravanInvoer) ? PLVisueel.caravanInvoer(Date.now()) : null; }
-  catch(e){ console.warn('Rit-pil: caravanrit onleesbaar', e); }
+/* Wat Let op nu doet, voor de pil en de statusregel (PLRun). null = uit of stil. */
+function letopInvoer(){
+  let mon=null;
   try{
     const r=(window.PLRun && PLRun.staat) ? PLRun.staat().monitor : null;
     if(r && r.aan && !r.stil){
@@ -773,7 +737,16 @@ function _ritPilInvoer(){
       mon={ aan:true, draait:!!r.draait, meldingen:o.length, ernstig:o.some(k=>_MON_ERNSTIG.test(k)), mil:M.prev ? M.prev.mil : null };
     }
   }catch(e){ console.warn('Rit-pil: rit-monitor onleesbaar', e); }
-  return { caravan:caravan, mon:mon, visueelInBeeld:inBeeld };
+  return mon;
+}
+window.letopInvoer=letopInvoer;
+function _ritPilInvoer(){
+  const live=document.getElementById('pane-live');
+  const inBeeld=!!(live && live.classList.contains('active')) && (typeof pidViewMode!=='undefined' && pidViewMode==='visueel');
+  let caravan=null;
+  try{ caravan=(window.PLVisueel && PLVisueel.caravanInvoer) ? PLVisueel.caravanInvoer(Date.now()) : null; }
+  catch(e){ console.warn('Rit-pil: caravanrit onleesbaar', e); }
+  return { caravan:caravan, mon:letopInvoer(), visueelInBeeld:inBeeld };
 }
 function _ritPilTick(){
   const P=window.PLVisPaneel;
@@ -797,28 +770,10 @@ function _ritPilTick(){
   b.setAttribute('aria-label', m.tekst+'. Tik voor Slim visueel.');
   return true;
 }
-function _monChipTick(){
-  const M=window.PLMon;
-  const toon=!!(M&&M.active)&&!(M.stil&&M.stil())&&!_monPaneZichtbaar()&&!(_ritPilEl && _ritPilEl.style.display!=='none');
-  const c=_monChipEl||(toon?_monChipMaak():null);
-  if(!c) return;                                        // nog nooit nodig geweest
-  c.style.display=toon?'flex':'none';
-  if(!toon) return;
-  const spd=pidVals['010D'];
-  const s=document.getElementById('monChipSpd');
-  if(s) s.textContent=(typeof spd==='number'&&!isNaN(spd))?Math.round(spd)+' km/u':'— km/u';
-  const orde=(M&&M._order)||[];
-  const n=orde.length;
-  const ernstig=orde.some(k=>_MON_ERNSTIG.test(k));
-  const kleur=n?(ernstig?'var(--rd,#e5484d)':'var(--or,#f2820c)'):'var(--bd,#26303b)';
-  const b=document.getElementById('monChipCnt');
-  if(b){ b.style.display=n?'':'none'; b.textContent=n; b.style.background=n?kleur:''; }
-  c.style.borderColor=kleur;
-}
-// Chip élke seconde verversen (ook buiten de pane); pane alleen indien zichtbaar
+// De pil élke seconde verversen (ook buiten de pane); pane alleen indien zichtbaar
 // — die guard zit in _monTick zelf. Alleen zolang de app in beeld is (#691).
 (function(){
-  const tik=()=>{ try{ _ritPilTick(); }catch(e){ console.warn('_ritPilTick mislukt:', e); } try{ _monChipTick(); }catch(e){ console.warn('_monChipTick mislukt:', e); } try{ _monTick(); }catch(e){ console.warn('_monTick mislukt:', e); } };
+  const tik=()=>{ try{ _ritPilTick(); }catch(e){ console.warn('_ritPilTick mislukt:', e); } try{ _monTick(); }catch(e){ console.warn('_monTick mislukt:', e); } };
   if(typeof window!=='undefined' && window.PLRust) PLRust.elke(1000, tik, 'monitorchip'); else setInterval(tik, 1000);
 })();
 

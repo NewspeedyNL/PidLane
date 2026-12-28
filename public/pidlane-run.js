@@ -210,6 +210,33 @@
     // Let op dat vanzelf en stil meekijkt telt niet mee: dat hoort er niet bij te staan.
     const luid = loopt.filter(function (x) { return !x.stil; }).length;
     if (sysTel) sysTel.textContent = luid ? String(luid) : '';
+    _loopRegels();
+  }
+
+  /* Recorder en Let op als regel in het statusvenster, en de rode stip op de
+     knop zolang er een opname loopt (28-12-2026, #811). Tot die datum zweefden
+     ze rechtsonder over de knoppen van Home. */
+  function _loopRegels() {
+    const zet = function (id, tekst) {
+      const rij = document.getElementById(id), sub = document.getElementById(id + 'Sub');
+      if (rij) rij.hidden = !tekst;
+      if (sub && tekst) sub.textContent = tekst;
+    };
+    let b = null, m = null;
+    try { b = typeof PLBulk !== 'undefined' && PLBulk ? PLBulk.status() : null; } catch (e) { console.warn('PLRun: recorder onleesbaar', e); }
+    try { m = window.PLVisPaneel && window.letopInvoer ? PLVisPaneel.letopModel(window.letopInvoer()) : null; } catch (e) { console.warn('PLRun: Let op onleesbaar', e); }
+    zet('recChip', b && b.actief ? opnameTekst(b, Date.now()) : '');
+    zet('letopChip', m ? m.tekst.replace('Let op · ', '') : '');
+    const stip = document.getElementById('sysRec');
+    if (stip) {
+      stip.hidden = !(b && b.actief);
+      stip.className = 'g-rec' + (b && b.gepauzeerd ? ' pauze' : '');
+    }
+  }
+  // Puur: "5:06 · 306 regels", of "gepauzeerd · 306 regels".
+  function opnameTekst(b, nu) {
+    const s = Math.max(0, Math.floor((nu - b.gestart) / 1000)), u = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), nul = function (x) { return ('0' + x).slice(-2); };
+    return (b.gepauzeerd ? 'gepauzeerd' : (u ? u + ':' + nul(m) : m) + ':' + nul(s % 60)) + ' · ' + (b.regels || 0) + ' regels';
   }
 
   /* Hoort deze regel op dit niveau? (26-12-2026) Wat loopt staat er altijd:
@@ -358,6 +385,10 @@
     };
     // Schermtimer (PLRust, #691): alleen de stip en het paneel.
     _tikker = window.PLRust ? PLRust.elke(4000, t, 'run-stip') : setInterval(t, 4000);
+    // De looptijd van de recorder telt per seconde, maar alleen zolang het
+    // statusvenster open staat.
+    const venster = function () { const d = document.getElementById('tprDetail'); if (d && d.classList.contains('open')) verversDot(); };
+    if (window.PLRust) PLRust.elke(1000, venster, 'statusvenster'); else setInterval(venster, 1000);
   }
 
   // De chip zelf zit in index.html, naast de andere drie. Zodra de DOM er
@@ -380,12 +411,12 @@
       ITEMS.forEach(function (it) {
         let s = null;
         try { s = it.lees(); } catch(e){ console.warn('it.lees mislukt:', e); }
-        uit[it.id] = s ? { aan: !!s.aan, draait: !!s.draait, detail: s.detail } : null;
+        uit[it.id] = s ? { aan: !!s.aan, draait: !!s.draait, stil: !!s.stil, detail: s.detail } : null;
       });
       return uit;
     },
     versie: RUN_VERSIE,
-    _kern: { garageNodig: garageNodig, zichtbaar: function (id) { return _zichtbaar(ITEMS.filter(function (x) { return x.id === id; })[0]); } }
+    _kern: { garageNodig: garageNodig, opnameTekst: opnameTekst, zichtbaar: function (id) { return _zichtbaar(ITEMS.filter(function (x) { return x.id === id; })[0]); } }
   };
 
   try { if (typeof btDiag === 'function') btDiag('pidlane-run.js geladen — ' + RUN_VERSIE, 'info'); } catch(e){ /* stil: melding mag nooit de stroom breken */ }

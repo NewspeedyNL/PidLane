@@ -93,14 +93,15 @@ ok(pl.soort === 'caravan' && pl.tekst === 'Caravanrit · 2:05 · 2,3 km · max 9
 ok(P.ritPilModel({ caravan: { actief: false } }).tekst === 'Caravanrit · start zodra de adapter klaar is', 'gekozen maar nog niet gestart: dat staat er', P.ritPilModel({ caravan: { actief: false } }));
 ok(P.ritPilModel({ caravan: car, mon }).soort === 'caravan', 'mochten ze toch allebei lopen: de caravanrit wint, zoals bij het starten');
 pl = P.ritPilModel({ mon });
-ok(pl.soort === 'monitor' && pl.st === 'ok' && pl.tekst === 'Let op · niets bijzonders', 'rit-monitor rustig', pl);
+ok(pl === null, 'Let op in rust: geen pil, die lag op Home over de knoppen (#811)', pl);
+ok(P.letopModel(mon).st === 'ok' && P.letopModel(mon).tekst === 'Let op · niets bijzonders' && P.letopModel(null) === null, '…maar het statusvenster kent zijn stand', P.letopModel(mon));
 pl = P.ritPilModel({ mon: { aan: true, draait: true, meldingen: 0, mil: true } });
 ok(pl.st === 'ernstig' && /motorlampje AAN/.test(pl.tekst), 'motorlampje aan is nooit "niets bijzonders"', pl);
 pl = P.ritPilModel({ mon: { aan: true, draait: true, meldingen: 1 } });
 ok(pl.st === 'let' && pl.tekst === 'Let op · 1 melding', 'één melding: oranje, enkelvoud', pl);
 ok(P.ritPilModel({ mon: { aan: true, draait: true, meldingen: 2, ernstig: true } }).st === 'ernstig', 'een ernstige melding: rood');
 pl = P.ritPilModel({ mon: { aan: true, draait: false, meldingen: 3 } });
-ok(pl.st === 'wacht' && pl.tekst === 'Let op · wacht op verbinding', 'zonder verbinding: wacht, ook met oude meldingen', pl);
+ok(pl === null && P.letopModel({ aan: true, draait: false, meldingen: 3 }).tekst === 'Let op · wacht op verbinding', 'zonder verbinding: geen pil, ook met oude meldingen; de status zegt wacht', pl);
 ok(P.ritPilHtml(null) === '' && !/<img/i.test(P.ritPilHtml({ ic: '🛡️', tekst: '<img onerror=1>' })), 'geen pil, geen html; tekst ontsnapt');
 
 console.log('\n' + (fouten ? fouten + ' van ' + n + ' FOUT' : 'Alle ' + n + ' goed'));

@@ -67,15 +67,15 @@ function toets(naam, waar, uitleg) {
     const telt = n => !(b.batKlaar && n === 'batterij');
     const scherm = (b.taken || []).filter(t => !t.meet).map(t => t.naam).filter(telt).sort().join(',');
     const meetN = (b.taken || []).filter(t => t.meet).map(t => t.naam);
-    const VERWACHT = ['ai-ping', 'batterij', 'bulkdashboard', 'dienst', 'grafiek', 'help', 'herinneringen', 'monitorchip', 'monitorknop', 'onderbalk', 'ritverslag', 'run-stip', 'scherm-aan', 'startscherm', 'topbar', 'versie', 'weer', 'weer-opstart', 'wenk', 'winterkaart', 'zonder-adapter'];
+    const VERWACHT = ['ai-ping', 'batterij', 'bulkdashboard', 'dienst', 'grafiek', 'help', 'herinneringen', 'kaartvak', 'monitorchip', 'monitorknop', 'onderbalk', 'ritverslag', 'run-stip', 'scherm-aan', 'startscherm', 'statusvenster', 'topbar', 'versie', 'weer', 'weer-opstart', 'wenk', 'winterkaart', 'zonder-adapter'];
     toets('de schermtimers hangen eraan', scherm === VERWACHT.filter(telt).join(','), scherm);
     toets('de meettimers ook (versnelling, telemetrie, berekend, garage, accu, caravanwachter)', ['versnelling', 'telemetrie', 'berekend', 'garage', 'accu', 'caravanwachter'].every(x => meetN.indexOf(x) >= 0), meetN.join(','));
     toets('en ze lopen', (b.taken || []).every(t => t.loopt), JSON.stringify(b.taken));
 
-    // De chip tellen: _monChipTick is een globale functie, de timer roept hem bij naam
+    // De pil tellen: _ritPilTick is een globale functie, de timer roept hem bij naam
     const meet = (melden) => app.ev(`(async function(){
       const wacht = ms => new Promise(r => setTimeout(r, ms));
-      let n = 0; const echt = window._monChipTick; window._monChipTick = function(){ n++; return echt.apply(this, arguments); };
+      let n = 0; const echt = window._ritPilTick; window._ritPilTick = function(){ n++; return echt.apply(this, arguments); };
       Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
       if (${melden ? 'true' : 'false'}) document.dispatchEvent(new Event('visibilitychange'));
       await wacht(2600);
@@ -83,14 +83,14 @@ function toets(naam, waar, uitleg) {
       delete document.visibilityState;
       document.dispatchEvent(new Event('visibilitychange'));
       r.terugMeteen = n - r.verborgen; r.terugActief = PLRust.actief(); r.terugTaken = PLRust.taken().length;
-      window._monChipTick = echt;
+      window._ritPilTick = echt;
       return r;
     })()`);
 
     console.log('\n2. Uit beeld en terug');
     const r = await meet(true);
     toets('uit beeld: geen timer meer', r.actief === 0, JSON.stringify(r));
-    toets('uit beeld: de chip niet één keer ververst in 2,6 s', r.verborgen === 0, JSON.stringify(r));
+    toets('uit beeld: de pil niet één keer ververst in 2,6 s', r.verborgen === 0, JSON.stringify(r));
     toets('terug: meteen één keer ververst', r.terugMeteen === 1, JSON.stringify(r));
     toets('terug: alle timers lopen weer', r.terugActief > 0 && r.terugActief === r.terugTaken, JSON.stringify(r));
 

@@ -322,10 +322,9 @@
     var foto = el('plThuisFoto'), ring = el('plThuisRing');
     if (c.foto) { if (foto.getAttribute('src') !== c.foto) foto.src = c.foto; foto.hidden = false; } else foto.hidden = true;
     ring.dataset.k = ringKleur(ch);
-    // Een eigen foto (data-URI, PLGarage) heeft een achtergrond en vult het beeld; de standaardfoto's zijn uitgeknipt.
-    var eigen = /^data:/.test(c.foto || '');
-    el('plThuisBeeld').dataset.foto = c.foto ? (eigen ? 'eigen' : 'los') : 'geen';
-    el('plThuisLand').style.display = eigen ? 'none' : '';
+    // Een foto is altijd een eigen foto (PLGarage, #812): hij heeft een achtergrond en vult het beeld.
+    el('plThuisBeeld').dataset.foto = c.foto ? 'eigen' : 'geen';
+    el('plThuisLand').style.display = c.foto ? 'none' : '';
     el('plThuisChips').innerHTML = ch.map(function (x) { return '<div class="th-chip" data-k="' + x.k + '" data-n="' + x.n + '"><b>' + esc(x.w) + '</b><small>' + esc(x.l) + '</small></div>'; }).join('');
     el('plVerbindBtn').hidden = hk !== 'verbind';
     el('plCheckBtn').hidden = hk !== 'check';

@@ -234,13 +234,14 @@ const PROEVEN_B5 = [
       if (!car && !mon) return { staat: 'LET OP', detail: 'geen caravanrit en geen rit-monitor: het model klopt, de pil zelf niet gemeten · rij: zet de rit-monitor aan met de knop in zijn venster (de app gaat naar Visueel), wissel naar Overzicht en kijk of rechtsonder één regel staat; tik erop' };
       var vorige = (typeof pidViewMode !== 'undefined') ? pidViewMode : 'visueel';
       setPidView(vorige === 'visueel' ? 'slim' : vorige);
-      _ritPilTick(); _monChipTick();
-      var pil = document.getElementById('ritPil'), chip = document.getElementById('monChipFab');
-      var zicht = function (e) { return !!e && getComputedStyle(e).display !== 'none'; };
-      var tekst = pil ? pil.textContent : '', dubbel = zicht(chip);
-      setPidView(vorige); _ritPilTick(); _monChipTick();
+      _ritPilTick();
+      var pil = document.getElementById('ritPil');
+      var tekst = pil && getComputedStyle(pil).display !== 'none' ? pil.textContent : '';
+      var stand = car ? null : P.letopModel(window.letopInvoer());
+      setPidView(vorige); _ritPilTick();
+      // Let op zonder melding staat alleen in het statusvenster (#811).
+      if (!car && !(stand && /let|ernstig/.test(stand.st))) return tekst ? { staat: 'FOUT', detail: 'Let op heeft niets te melden, en toch staat er een pil: ' + tekst } : { staat: 'OK', detail: 'Let op in rust: geen pil, wel een regel in het statusvenster' };
       if (!/Caravanrit|Let op/.test(tekst)) return { staat: 'FOUT', detail: 'buiten Slim visueel staat geen rit-pil (' + (car ? 'caravanrit' : 'rit-monitor') + ' loopt)' };
-      if (dubbel) return { staat: 'FOUT', detail: 'de rit-pil en de oude monitor-chip staan naast elkaar' };
       return { staat: 'OK', detail: 'buiten Slim visueel: "' + tekst.replace('›', '').trim() + '" · rij: tik op de pil en kijk of Slim visueel opent' };
     }
   },

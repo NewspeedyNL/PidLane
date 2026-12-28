@@ -1430,14 +1430,13 @@
       '<div class="gr-knoppen"><button class="gr-k" onclick="PLGarage._nuNiet()">Nu niet</button></div>';
   }
 
-  /* Het beeld bovenaan: de auto op de weg. Zonder foto de ring met de status
-     als kleur; een eigen foto is een plaatje en staat niet op de weg. */
+  /* Het beeld bovenaan: de eigen foto, en zonder foto de ring met de status
+     als kleur. */
   function ring(kleur) { return '<div class="fc-ring klein gr-ring ' + kleur + '" aria-hidden="true">' + gi('auto') + '</div>'; }
   function held(v, kleur, klik) {
-    var s = fotoVoor(v), los = /^auto\//.test(s || '');
-    if (!s) return ring(kleur);
-    return '<div class="gr-held' + (los ? '' : ' eigen') + '"' + (klik ? ' onclick="PLGarage._open(\'' + esc(v.id) + '\')"' : '') + '>' +
-      (los ? '<div class="gr-land" aria-hidden="true"></div>' : '') + fotoHtml(v, 'gr-heldfoto') + '</div>';
+    if (!fotoVoor(v)) return ring(kleur);
+    return '<div class="gr-held eigen"' + (klik ? ' onclick="PLGarage._open(\'' + esc(v.id) + '\')"' : '') + '>' +
+      fotoHtml(v, 'gr-heldfoto') + '</div>';
   }
   function plaatEnType(v) {
     return (v.kenteken ? '<span class="gr-kent">' + esc(kentekenNl(v.kenteken)) + '</span> ' : '') + esc([v.merk, v.model, v.bouwjaar].filter(Boolean).join(' '));
@@ -2445,12 +2444,16 @@
   // Alleen op dit toestel (localStorage, sleutel per kenteken), nooit naar de
   // server: een foto plus kenteken is meer dan het platform nodig heeft.
   var FOTO_SLEUTEL = 'pl_autofoto_';
-  var FOTO_STANDAARD = [{ merk: /mazda/i, model: /cx-?5/i, src: 'auto/mazda-cx-5-wit.webp', naam: 'witte Mazda CX-5' }];
+  // Alleen een foto die de gebruiker zelf koos (28-12-2026, #812). Tot dan stond
+  // er een witte CX-5 in de app: elke CX-5 én CX-50 kreeg hem, en een andere
+  // auto ook als er eerder in de sessie een CX-5 of de Mazda-demo was herkend.
   function fotoKenteken(k) { return String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
   function foto(kenteken) {
     var k = fotoKenteken(kenteken);
     if (k.length < 4) return null;
-    try { return localStorage.getItem(FOTO_SLEUTEL + k) || null; }
+    // Alleen een echte foto (data:): wie ooit de standaardfoto koos heeft nog een
+    // pad naar een bestand staan dat er niet meer is.
+    try { var s = localStorage.getItem(FOTO_SLEUTEL + k) || ''; return /^data:image\//.test(s) ? s : null; }
     catch (e) { console.warn('PLGarage: autofoto onleesbaar', e); return null; }
   }
   function fotoZet(kenteken, src) {
@@ -2466,15 +2469,7 @@
     catch (e) { console.warn('PLGarage: autofoto\'s niet gewist', e); }
     welkomFoto();
   }
-  function fotoStandaard(v) {
-    return FOTO_STANDAARD.filter(function (f) { return f.merk.test(v.merk || '') && f.model.test(v.model || ''); })[0] || null;
-  }
-  // Eigen foto bij het kenteken, anders de standaardfoto van merk en model.
-  function fotoVoor(v) {
-    if (!v) return null;
-    var std = fotoStandaard(v);
-    return foto(v.kenteken) || (std ? std.src : null);
-  }
+  function fotoVoor(v) { return v ? foto(v.kenteken) : null; }
   function fotoHtml(v, klas) {
     var s = fotoVoor(v);
     return s ? '<img class="' + klas + '" src="' + esc(s) + '" alt="">' : '';
@@ -2482,12 +2477,11 @@
   // `kaal`: het tabblad Profiel, waar de auto al groot bovenaan staat.
   function fotoBlok(v, kaal) {
     if (!v || !v.id || !v.kenteken) return '';
-    var std = fotoStandaard(v), id = esc(v.id), heeft = !!foto(v.kenteken);
+    var id = esc(v.id), heeft = !!foto(v.kenteken);
     return '<div class="gr-blok"><div class="gr-bh">Foto</div>' +
       (fotoVoor(v) ? (kaal ? '' : fotoHtml(v, 'gr-foto groot')) : '<div class="gr-klein">Nog geen foto bij dit kenteken.</div>') +
-      '<div class="gr-klein">' + (heeft ? 'Eigen foto bij dit kenteken, alleen op dit toestel.' : std ? 'Standaardfoto van de ' + esc(std.naam) + '. Kies een eigen foto voor dit kenteken.' : 'Hoort bij het kenteken en blijft op dit toestel.') + '</div>' +
+      '<div class="gr-klein">' + (heeft ? 'Eigen foto bij dit kenteken, alleen op dit toestel.' : 'Hoort bij het kenteken en blijft op dit toestel.') + '</div>' +
       '<div class="gr-knoppen"><button class="gr-k klein" onclick="PLGarage._fotoKies(\'' + id + '\')">' + gi('foto') + 'Kies foto</button>' +
-      (std && foto(v.kenteken) !== std.src ? '<button class="gr-k klein" onclick="PLGarage._fotoStandaard(\'' + id + '\')">Gebruik ' + esc(std.naam) + '</button>' : '') +
       (heeft ? '<button class="gr-k klein" onclick="PLGarage._fotoWeg(\'' + id + '\')">Verwijder foto</button>' : '') + '</div></div>';
   }
   // Verkleind tot hoogstens 560 px, zodat localStorage het houdt.
@@ -2522,20 +2516,12 @@
     };
     inp.click();
   }
-  // De foto op het startscherm: van het actieve voertuig, anders van het
-  // kenteken uit de verbindingsstap (pl_kenteken).
-  // Zonder voertuig in het platform: de auto die showWelcome() herkende.
-  var _welkomAuto = null;
-  function welkomFoto(herkend) {
-    if (herkend && herkend.merk) _welkomAuto = { merk: herkend.merk, model: herkend.model };
+  // De foto op het startscherm: van het actieve voertuig, en alleen zonder
+  // actief voertuig van het kenteken uit de verbindingsstap (pl_kenteken).
+  function welkomFoto() {
     var img = document.getElementById('welcomeAuto');
     if (!img) return;
-    var v = magPlatform() ? actief() : null, s = fotoVoor(v);
-    if (!s) {
-      var k = '';
-      k = kentVerbinding();
-      s = foto(k) || (_welkomAuto && fotoStandaard(_welkomAuto) ? fotoStandaard(_welkomAuto).src : null);
-    }
+    var v = magPlatform() ? actief() : null, s = v ? fotoVoor(v) : foto(kentVerbinding());
     if (s) { img.src = s; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
   }
 
@@ -2715,7 +2701,6 @@
     foto: foto,
     welkomFoto: welkomFoto,
     _fotoKies: fotoKies,
-    _fotoStandaard: function (id) { var v = voertuig(id), f = v && fotoStandaard(v); if (f && fotoZet(v.kenteken, f.src)) teken(); },
     _fotoWeg: function (id) { var v = voertuig(id); if (v && fotoZet(v.kenteken, null)) teken(); },
     zetInterval: zetInterval,
     inrichtVoertuig: inrichtVoertuig,

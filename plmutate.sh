@@ -1291,6 +1291,9 @@ MUTATIES=(
 "public/pidlane-hyperlane.js@@querySelector('.vpf-hyper, .vhl-schil, .vhl-basis');@@querySelector('.vpf-hyper, .vhl-schil');@@bproef-hyperlane.js@@de basismeter blijft zonder achtergrond en kleur"
 "public/pidlane-visthema.js@@vis.classList.contains('vhl-basis') ? STANDAARD : themaVoor(lees())@@themaVoor(lees())@@bproef-visthema.js@@de basismeter krijgt weer een thema tot de volgende herbouw (de race van 28-10-2026)"
 "public/pidlane-visthema.js@@  if(_st.strook && !vis.querySelector('.vt-strook')) vis.insertAdjacentHTML('beforeend', strookHtml(lees()));\n@@@@bproef-visthema.js@@een herbouw van Slim visueel gooit de open themastrook weg: wat je wilde kiezen is ineens verdwenen (#657)"
+"public/pidlane-viskaart.js@@MARGE = 16, SPELING = 6;@@MARGE = 16, SPELING = -6;@@test-viskaart.js@@het Maps-venster past niet in het kader dat ervoor gemaakt is"
+"public/pidlane-visueel.js@@    if(window.PLVisKaart && PLVisKaart.actief()){@@    if(false){@@bproef-viskaart.js@@met het Kaartvak blijft een gekrompen ring klein en is de helft van het scherm leeg"
+"public/pidlane.css@@  body.pl-vis-vol .met-kaart[data-kaartkant=\"l\"] > .vk { right:auto; left:var(--vk-rand); }@@@@bproef-viskaart.js@@de kaart naar links zetten laat het kader rechts staan, over de ritcijfers"
 "public/pidlane-wow.js@@    if (document.hidden) return true;\n    return !!window.matchMedia@@    return false && !!window.matchMedia@@test-wow.js@@wie minder beweging vraagt krijgt toch de volle show"
 "public/pidlane-wow.js@@    if (!_wek || !inBeeld(@@    if (!_wek || false && !inBeeld(@@test-wow.js@@het moment na het verbinden speelt onzichtbaar achter de check"
 "public/pidlane-wow.js@@      if (e.textContent !== laatst) return;@@@@test-wow.js@@de oplopende teller schrijft over een verse meting heen"
@@ -2876,6 +2879,8 @@ MUTATIES=(
 # Grondig niet naar het bouwjaar; zonder toepassen na bewaren staat er niets aan.
 "public/pidlane-garage.js@@        var direct = await PLEigen.zoekObdb(v, obdbHaal, obdbHaalSteun);@@        var direct = await PLEigen.zoekObdb(v, obdbHaal);@@bproef-wizard.js@@Grondig in de wizard vraagt de steunlijst van het bouwjaar niet meer: weer de gok met de kap van 60"
 "public/pidlane-garage.js@@          try { pasSelectieToe(v); } catch (x) { console.warn('PLGarage: selectie', x); }@@          try { } catch (x) { console.warn('PLGarage: selectie', x); }@@bproef-wizard.js@@opnemen bewaart de sensoren wel, maar zet ze niet aan: de pollus vraagt ze pas na een nieuwe verbinding"
+"public/pidlane-garage.js@@s = v ? fotoVoor(v) : foto(kentVerbinding());@@s = fotoVoor(v) || foto(kentVerbinding());@@test-autofoto.js@@Home toont de foto van een andere auto dan de actieve (#812)"
+"public/pidlane-garage.js@@return /^data:image\\//.test(s) ? s : null; }@@return s || null; }@@test-autofoto.js@@wie de oude standaardfoto koos krijgt een gebroken plaatje (#812)"
 "public/pidlane-conditie.js@@    if (s.t1 === t) return s.v1;\n    if (s.t0 === undefined@@    return s.v1;\n    if (s.t0 === undefined@@test-winterrit.js@@de assen worden weer op verschillende momenten vergeleken: elke optrekking telt als slip (rit 24-10, #560)"
 "public/pidlane-conditie.js@@hi - lo >= c.minKmh && @@@@test-winterrit.js@@bij lage snelheid telt één km/h verschil als 10 % slip (#560)"
 # De conditiekaart (30-10-2026): de ring, een lege meting, de oorzaak en het teken van het verloop.
@@ -3145,7 +3150,8 @@ MUTATIES=(
 "public/pidlane-vispaneel.js@@  if(!c || !(c.t>(nu||Date.now())-TIP_MS)) return null;@@  if(!c) return null;@@test-vispaneel.js@@een coachtip van een uur geleden blijft in beeld staan"
 "public/pidlane-vispaneel.js@@  if(i.visueelInBeeld) return null;\n  const c=caravanModel(i.caravan);@@  const c=caravanModel(i.caravan);@@test-vispaneel.js@@de rit-pil staat óók in Slim visueel, naast het paneel dat hetzelfde zegt"
 "public/pidlane-vispaneel.js@@  const st=!mo.draait ? 'wacht' : (mo.ernstig || mo.mil===true) ? 'ernstig'@@  const st=!mo.draait ? 'wacht' : mo.ernstig ? 'ernstig'@@test-vispaneel.js@@het motorlampje brandt en de rit-pil zegt kijkt mee"
-"public/pidlane-totalcheck.js@@&&!_monPaneZichtbaar()&&!(_ritPilEl && _ritPilEl.style.display!=='none');@@&&!_monPaneZichtbaar();@@bproef-visueel.js@@buiten Slim visueel staan de rit-pil en de oude monitor-chip naast elkaar"
+"public/pidlane-vispaneel.js@@  return m && (m.st==='let' || m.st==='ernstig') ? m : null;@@  return m;@@test-vispaneel.js@@de pil zegt weer niets bijzonders en ligt over de knoppen van Home (#811)"
+"public/pidlane-run.js@@      stip.hidden = !(b && b.actief);@@      stip.hidden = true;@@test-run.js@@een opname loopt en nergens is dat te zien (#811)"
 "public/pidlane-stijl.css@@.sk-acties button { min-height:44px;@@.sk-acties button { height:18px;@@bproef-panelen.js@@de knopjes in het sensorpaneel zijn 18 px hoog en niet te raken"
 "public/pidlane-stijl.css@@--g-kop:21px;@@--g-kop:16px;@@test-stijl.js@@de kop van een blok is niet groter dan de regels eronder"
 "public/pidlane-rijsituatie.js@@  if(document.getElementById('pidList')._set!==_pidSetSleutel()) buildPIDList(document.getElementById('psrch')?.value||'');@@@@bproef-sensorkeuze.js@@de vinkjes lopen achter als een weergave zelf een sensor aanzet"
