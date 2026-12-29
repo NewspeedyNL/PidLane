@@ -14,6 +14,21 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 29-12-2026 — In de browser liep verbinden dood op de COM-lijst
+
+- `connectSerial()` zette Web Serial en Web Bluetooth achter elkaar, maar een
+  weggeklikte COM-lijst stopte de keten met opzet (anders kwam er een lege tweede
+  kiezer). Op Windows was een BLE-adapter daardoor onbereikbaar. Eén weg per poging
+  lost beide op: `PLBrowser.keuze()` kiest, en na wegklikken staan er twee knoppen.
+- Wie al een COM-poort koos (`serial.getPorts()`) krijgt de vraag niet.
+- Android-app en COM-poort zijn oud tegen nieuw naast elkaar gelegd: de eerste 110
+  commando's naar een nagebouwde Golf zijn gelijk, net als de 57 sensoren.
+- Scherm aan houden deed `PLWake` al in de browser; daar is niets voor bijgekomen.
+- Niet op een echte iPhone, Windows-pc of adapter gezien. Of Bluefy het deelvenster
+  en de schermvergrendeling toelaat, is onbekend; lukt delen niet, dan volgt de download.
+
+---
+
 ## 29-12-2026 — Een sensorronde overleefde zijn eigen verbinding (#815)
 
 - `startDiscovery()` keek na geen enkele `await` of de verbinding er nog was. Een ronde

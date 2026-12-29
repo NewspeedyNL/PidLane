@@ -11,6 +11,8 @@
 //   vgate   dezelfde plugin, met de dienst en het kenmerk van een Vgate
 //   web     een browser zonder writeValueWithoutResponse; daarna drie keer
 //           opnieuw: na wegvallen, na Verbreken, en over een open verbinding heen
+//   windows Chrome die ook COM-poorten kan: vragen, onthouden, en na wegklikken
+//           opnieuw kunnen kiezen; plus wat een iPhone zonder Bluetooth te lezen krijgt
 //   traag   een K-lijn-auto die 8 s zoekt; te vroeg vragen geeft STOPPED
 //
 // Wat dit niet zegt: hoe een echte iPhone, Bluefy of een echt radiosignaal
@@ -105,10 +107,30 @@ function alsWeb() {
   R.weg = () => dev.dispatchEvent(new Event('gattserverdisconnected'));
   dev.gatt = { async connect() { if (!R.open) paar = nieuwPaar(); R.open = true; return dev.gatt; }, disconnect() { if (R.open) R.valWeg(); },
     async getPrimaryServices() { return [{ getCharacteristics: async () => paar }]; } };
-  Object.defineProperty(navigator, 'bluetooth', { value: { requestDevice: async () => dev } });
+  Object.defineProperty(navigator, 'bluetooth', { configurable: true, value: { requestDevice: async () => {
+    R.ble = (R.ble || 0) + 1;
+    if (R.nee) throw new DOMException(R.nee[1], R.nee[0]);
+    return dev; } } });
   Object.defineProperty(Navigator.prototype, 'serial', { value: undefined, configurable: true });
   delete Navigator.prototype.serial;                // Safari en Bluefy kennen geen Web Serial
 }
+
+// Chrome op Windows: Bluetooth én COM-poorten. De COM-kiezer wordt weggeklikt,
+// zoals iemand met een BLE-adapter doet.
+function alsWindows() {
+  const R = window._lucht; R.poorten = []; R.com = 0;
+  function poort() {                                // een COM-poort met de nagebouwde adapter erachter
+    let naar = null;
+    R.rx = (b) => naar.enqueue(b);
+    return { addEventListener() {}, async open() { R.open = true; }, async close() { R.open = false; },
+      readable: new ReadableStream({ start(c) { naar = c; } }), writable: new WritableStream({ write: (d) => R.schrijf(d) }) };
+  }
+  Object.defineProperty(navigator, 'serial', { configurable: true, value: { addEventListener() {}, getPorts: async () => R.poorten,
+    requestPort: async () => { R.com++; if (R.poort) return poort(); throw new DOMException('No port selected by the user.', 'NotFoundError'); } } });
+}
+const VRAAG = `(function(){ const a = document.getElementById('btnWebBle'), b = document.getElementById('btnWebCom'), o = document.getElementById('connOv');
+  return !!a && !!b && a.getClientRects().length > 0 && !o.classList.contains('hidden') && !PLStrook.actief(); })()`;
+const TEKST = `document.getElementById('connActions').textContent`;
 
 const FFF = (x) => '0000fff' + x + '-0000-1000-8000-00805f9b34fb';
 const CX = ['OBDLink CX', FFF(0), FFF(1), FFF(2)];
@@ -156,7 +178,7 @@ async function metApp(app, werk) { try { await werk(app); } finally { await app.
 (async () => {
   try {
     await Promise.all([
-      start(GOLF, 0, alsApp, ...CX).then((a) => metApp(a, (app) => rit('app', app, 'BLE', 'CAN'))),
+      start(GOLF, 0, alsApp, ...CX).then((a) => metApp(a, (app) => rit('app', app, 'BLE', 'CAN').then(async () => toets('app: de Android-app gebruikt de browserkeuze niet', await app.ev(`localStorage.getItem('pl_webroute') === null && !document.getElementById('btnWebBle')`))))),
       start(GOLF, 0, alsApp, ...VGATE).then((a) => metApp(a, (app) => rit('vgate', app, 'BLE', 'CAN'))),
       start(GOLF, 0, alsWeb).then((a) => metApp(a, async (app) => {
         await rit('web', app, 'Web Bluetooth', 'CAN');
@@ -178,6 +200,41 @@ async function metApp(app, werk) { try { await werk(app); } finally { await app.
         toets('web: de laatste ronde maakt het verbinden af', await wacht(app, `!!window._plVerbindingKlaar && connected`, 20000), await app.ev(LAATSTE));
         toets('web: de oude rondes zijn gestopt', await app.ev(`_diag.filter(function(x){ return /^Sensorronde gestopt/.test(x); }).length`) === 3, await app.ev(LAATSTE));
         toets('web: één gezondheidscheck, niet vier', await app.ev(`_diag.filter(function(x){ return /Gezondheidscheck van/.test(x); }).length`) === 1);
+      })),
+      start(GOLF, 0, `function(){ (${alsWeb})(); (${alsWindows})(); }`).then((a) => metApp(a, async (app) => {
+        await app.ev(VERBIND);
+        toets('windows: de eerste keer vraagt de app COM-poort of Bluetooth', await wacht(app, VRAAG, 5000), await app.ev(LAATSTE));
+        toets('windows: en zegt niet dat hij aan het zoeken is', !/Verbinding zoeken/.test(await app.ev(`document.getElementById('step1').textContent`)));
+        toets('windows: en opent zelf nog geen kiezer', await app.ev(`!_lucht.com && !_lucht.ble`));
+        await app.ev(`document.getElementById('btnWebCom').click(); true`);
+        toets('windows: COM-lijst weggeklikt → de keuze komt terug', await wacht(app, `_lucht.com === 1 && /Geen COM-poort/.test(${TEKST}) && ${VRAAG}`, 5000), await app.ev(TEKST));
+        await app.ev(`_lucht.nee = ['NotFoundError', 'User cancelled the requestDevice() chooser.']; document.getElementById('btnWebBle').click(); true`);
+        toets('windows: Bluetooth-lijst weggeklikt → gewone taal en weer de keuze', await wacht(app, `/Geen adapter gekozen/.test(${TEKST}) && ${VRAAG}`, 5000), await app.ev(TEKST));
+        await new Promise((r) => setTimeout(r, 1500));
+        toets('windows: de kiezer springt niet nog eens open', await app.ev(`_lucht.ble`) === 2, 'kiezers: ' + await app.ev(`_lucht.ble`));
+        await app.ev(`_lucht.nee = null; document.getElementById('btnWebBle').click(); true`);
+        toets('windows: Bluetooth gekozen → verbonden en sensoren', await wacht(app, `connected && supportedPIDs.size >= 10`, 30000), await app.ev(LAATSTE));
+        toets('windows: de COM-lijst bleef daarbij dicht', await app.ev(`_lucht.com`) === 1);
+        await opKenteken(app, 'op Windows');
+        await app.ev(`handleConnect()`);
+        await opnieuw(app, 'op Windows, zonder vraag');
+        toets('windows: onthouden, dus geen COM-lijst', await app.ev(`_lucht.com`) === 1);
+        await app.ev(`handleConnect()`);
+        // Wie altijd al via een COM-poort reed, merkt niets van de nieuwe vraag.
+        await app.ev(`localStorage.removeItem('pl_webroute'); _lucht.poorten = [{}]; _lucht.ble = 0; connectSerial(); true`);
+        toets('windows: bekende COM-poort → meteen de COM-lijst', await wacht(app, `_lucht.com === 2`, 5000));
+        toets('windows: zonder Bluetooth-lijst', await app.ev(`_lucht.ble`) === 0);
+        await app.ev(`_lucht.poort = true; supportedPIDs.clear(); true`);
+        await wacht(app, VRAAG, 5000);
+        await app.ev(`document.getElementById('btnWebCom').click(); true`);
+        toets('windows: COM-poort gekozen → verbonden en sensoren', await wacht(app, `connected && supportedPIDs.size >= 10 && !!window._webSerialWrite`, 30000), await app.ev(LAATSTE));
+        toets('windows: en die weg is nu onthouden', await app.ev(`localStorage.getItem('pl_webroute')`) === 'com');
+        await opKenteken(app, 'via de COM-poort');
+        await app.ev(`handleConnect()`);
+        // iPhone met Safari of Chrome: geen van beide.
+        await app.ev(`delete navigator.serial; delete navigator.bluetooth; delete Navigator.prototype.bluetooth;
+          Object.defineProperty(navigator, 'userAgent', { configurable: true, value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)' }); connectSerial(); true`);
+        toets('iphone: zonder Bluetooth wijst de app naar een browser die het kan', await wacht(app, `/Bluefy/.test(${TEKST}) && /BLE-adapter/.test(${TEKST})`, 5000), await app.ev(TEKST));
       })),
       start(KLIJN, 8000, alsWeb).then((a) => metApp(a, async (app) => {
         await rit('traag', app, 'Web Bluetooth', '9141');

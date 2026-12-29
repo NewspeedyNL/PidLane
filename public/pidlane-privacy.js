@@ -86,6 +86,20 @@
       'In de demo wordt niets bewaard en gaat er niets naar onze server.']
   ];
 
+  /* In een browser vraagt Android niets: daar toont de browser zelf een lijst.
+     Alleen de uitleg over de vraag verschilt, niet wat er met gegevens gebeurt;
+     daarom geen nieuwe versie van het akkoord. */
+  const BROWSER = {
+    0: 'PidLane gebruikt Bluetooth om te praten met de adapter in de OBD2-poort van je auto. ' +
+      'Je browser toont zo een lijst met apparaten; alleen de adapter die je daar kiest, wordt gebruikt.',
+    1: 'PidLane vraagt je locatie niet op en slaat hem niet op. ' +
+      'De ritopname kon tot augustus 2026 optioneel de hoogte meenemen; die functie is verwijderd.'
+  };
+  function _regels(native) {
+    return native ? REGELS : REGELS.map(function (r, i) { return BROWSER[i] ? [r[0], r[1], BROWSER[i]] : r; });
+  }
+  function _isNative() { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
+
   function _esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
@@ -106,7 +120,7 @@
       PLCheck.ov(ov);
       ov.style.cssText = 'display:flex;z-index:10020';
       ov.innerHTML = PLCheck.pagina(PLCheck.kop({ ic: 'zender', titel: 'Voordat we verbinden', tekst: 'PidLane vraagt zo toegang tot Bluetooth. Dit is waarvoor.' }) +
-        '<div class="fc-blok">' + REGELS.map(function (r) { return _regel(r[0], r[1], r[2]); }).join('') + '</div>' +
+        '<div class="fc-blok">' + _regels(_isNative()).map(function (r) { return _regel(r[0], r[1], r[2]); }).join('') + '</div>' +
         '<div class="fc-uitleg kl-noot">De volledige privacyverklaring staat op ' +
           '<a href="' + PRIVACY_URL + '" target="_blank" rel="noopener">app.pidlane.nl/privacy</a>. ' +
           'Je kunt deze uitleg later teruglezen via het menu.</div>' +
@@ -171,7 +185,7 @@
     PLCheck.ov(ov);
     ov.style.cssText = 'display:flex;z-index:10015';
     ov.innerHTML = PLCheck.pagina(PLCheck.kop({ ic: 'slot', titel: 'Privacy', sluit: "document.getElementById('privacyOv').remove()" }) +
-      '<div class="fc-blok">' + REGELS.map(function (r) { return _regel(r[0], r[1], r[2]); }).join('') +
+      '<div class="fc-blok">' + _regels(_isNative()).map(function (r) { return _regel(r[0], r[1], r[2]); }).join('') +
         _regel('bak', 'Je gegevens verwijderen', _verwijderTekst()) + '</div>' +
       '<div class="fc-uitleg kl-noot">Volledige verklaring: <a href="' + PRIVACY_URL + '" target="_blank" rel="noopener">app.pidlane.nl/privacy</a><br>' +
         'Toestemming Bluetooth: <span id="privStatus"></span></div>' +

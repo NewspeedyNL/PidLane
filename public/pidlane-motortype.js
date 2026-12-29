@@ -565,6 +565,9 @@ async function plBewaarBestand(blob,name){
   }
   if(await nativeShareFile(blob,name)) return true;
   if(window.Capacitor?.isNativePlatform?.()){ showNeedsUpdate(); return false; }
+  // iPhone/iPad in de browser: het deelvenster ("Bewaar in Bestanden").
+  const via=window.PLBrowser ? await PLBrowser.bewaar(blob,name) : '';
+  if(via) return via==='klaar';
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
   document.body.appendChild(a); a.click();
   setTimeout(()=>{ try{ URL.revokeObjectURL(a.href); a.remove(); }catch(e){ console.warn('Downloadlink opruimen mislukt', e); } },30000);
