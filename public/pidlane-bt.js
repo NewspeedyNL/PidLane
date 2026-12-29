@@ -1098,7 +1098,25 @@ async function initELM327Serial(){
 //  MODUS 3 — Web Bluetooth (browser-fallback)
 //  Gooit een error bij mislukken — de cascade vangt 'm op.
 // ════════════════════════════════════════════════════════════════════
+/* DE VERBINDING ECHT SLUITEN (29-12-2026). Verbreken wiste alleen onze eigen
+   verwijzing; de browser hield de adapter vast en de oude luisteraar bleef
+   hangen. De volgende verbinding kreeg dezelfde kenmerkobjecten terug, met
+   twee luisteraars: elke byte dubbel, protocol "A6A6" en spooksensoren.
+   Eerst de luisteraars eraf, dan pas dicht: anders zet het afscheid van de
+   oude verbinding de nieuwe op "verbroken". */
+let _webBt = null;
+function webBtDicht(){
+  const w = _webBt;
+  _webBt = null; window._webBtWrite = null;
+  if (!w) return;
+  if (w.notify) w.notify.removeEventListener('characteristicvaluechanged', w.opData);
+  w.device.removeEventListener('gattserverdisconnected', w.opWeg);
+  try { w.device.gatt.disconnect(); }
+  catch(e){ btDiag('Web Bluetooth sluiten mislukt (kan al weg zijn): '+(e.message||e),'warn'); }
+}
+
 async function connectWebBluetooth(){
+  webBtDicht();   // ook na een zwijgende adapter: daar ging geen Verbreken aan vooraf
   log('Web Bluetooth zoeken...', 'info');
   // Eerst gefilterd (nette lijst). OBDLink MX+ heet vaak "OBDLink MX+ 9xxxx"
   // → namePrefix 'OBDLink'/'OBDL' toegevoegd. Vindt de scan niets, dan een
@@ -1126,6 +1144,15 @@ async function connectWebBluetooth(){
   }
   log('Apparaat: ' + device.name, 'ok');
 
+  const w = _webBt = {
+    device, notify: null,
+    opData: e => { btBuffer += new TextDecoder().decode(e.target.value); },
+    opWeg: () => {
+      connected = false; setConn(false);
+      const vt = document.getElementById('vtag'); if (vt) vt.style.display = 'none';
+      log('Web BT verbroken', 'warn');
+    }
+  };
   const server = await device.gatt.connect();
   let writeChar = null, notifyChar = null;
   const services = await server.getPrimaryServices();
@@ -1143,14 +1170,10 @@ async function connectWebBluetooth(){
 
   if (notifyChar){
     await notifyChar.startNotifications();
-    notifyChar.addEventListener('characteristicvaluechanged',
-      e => { btBuffer += new TextDecoder().decode(e.target.value); });
+    w.notify = notifyChar;
+    notifyChar.addEventListener('characteristicvaluechanged', w.opData);
   }
-  device.addEventListener('gattserverdisconnected', () => {
-    connected = false; setConn(false);
-    const vt = document.getElementById('vtag'); if (vt) vt.style.display = 'none';
-    log('Web BT verbroken', 'warn');
-  });
+  device.addEventListener('gattserverdisconnected', w.opWeg);
 
   window._webBtWrite = writeChar;
   if (demoMode) plDemoStop(); connected = true; demoMode = false;
@@ -2923,7 +2946,8 @@ async function _plVerbindingDicht(){
   catch(e){ btDiag('BLE sluiten mislukt (kan al weg zijn): '+(e.message||e),'warn'); }
   try{ if(window._webSerialWrite && typeof disconnectWebSerial==='function') await disconnectWebSerial(); }
   catch(e){ btDiag('Web Serial sluiten mislukt: '+(e.message||e),'warn'); }
-  window._sppConn=null; window._bleConn=null; window._webBtWrite=null;
+  webBtDicht();
+  window._sppConn=null; window._bleConn=null;
   try{ if(typeof setConn==='function') setConn(false); }catch(e){ btDiag('Verbindingsstand niet bijgewerkt: '+(e.message||e),'warn'); }
 }
 /* De knop Stoppen in de strook. Geen herverbinden na een herlaad: dit is
@@ -2952,7 +2976,8 @@ async function adapterOpnieuw(){
   catch(e){ btDiag('BLE sluiten mislukt (kan al weg zijn): '+(e.message||e),'warn'); }
   try{ if(window._webSerialWrite && typeof disconnectWebSerial==='function') await disconnectWebSerial(); }
   catch(e){ btDiag('Web Serial sluiten mislukt: '+(e.message||e),'warn'); }
-  window._sppConn=null; window._bleConn=null; window._webBtWrite=null;
+  webBtDicht();
+  window._sppConn=null; window._bleConn=null;
   resetToStep1();
   return connectSerial();
 }

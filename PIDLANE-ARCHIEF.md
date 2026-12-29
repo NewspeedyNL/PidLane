@@ -14,6 +14,18 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 29-12-2026 — Web Bluetooth: opnieuw verbinden gaf elk antwoord dubbel
+
+- **Verbreken zette alleen `_webBtWrite` op null.** De GATT-verbinding bleef open, en
+  een browser geeft dan bij opnieuw verbinden dezelfde kenmerkobjecten terug, met de
+  oude luisteraar er nog aan. In de simulatie: `ATDPN` gaf `A6A6`, CAN werd niet
+  herkend en er kwamen 9 sensoren bij die de auto niet heeft.
+- **De proef van eerder die dag zag het niet**: die controleerde alleen of er na het
+  herverbinden genoeg sensoren waren, en met dubbele antwoorden zijn dat er juist méér.
+- Gevonden in WebKitGTK met een nagebouwde adapter; niet op een iPhone of laptop gezien.
+
+---
+
 ## 29-12-2026 — De BLE-route heeft nooit kunnen werken
 
 - **`connectBLE()` was geschreven op `BleClient`**, het hulpobject uit het npm-pakket
