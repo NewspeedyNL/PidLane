@@ -198,6 +198,16 @@ async function main() {
     toets('010D is kiesbaar', vm.runInContext("_pidHealth['010D']", s), 'ok');
   }
 
+  console.log('\n9b. Verbinding weg tijdens de check: geen oordeel (#815)');
+  {
+    const s = bouw({});
+    s.supportedPIDs.add('010C'); s.supportedPIDs.add('010D');
+    vm.runInContext("var _dood=false; plRondeVoorbij=function(){ return function(){ return _dood; }; }; sendCmd=function(c){ if(c==='010C1') return Promise.resolve('41 0C 1A F8'); _dood=true; return Promise.resolve(''); };", s);
+    await s.initialHealthScan();
+    toets('wat vóór de wegval antwoordde is ok', vm.runInContext("_pidHealth['010C']", s), 'ok');
+    toets('wat door de wegval leeg bleef krijgt geen "niet aanwezig"', vm.runInContext("String(_pidHealth['010D'])", s), 'undefined');
+  }
+
   console.log('\n10. TEGENPROEVEN — de oude vorm wordt rood');
   {
     const een = BRON.replace('const PL_STEUN_POGINGEN = 3;', 'const PL_STEUN_POGINGEN = 1;');

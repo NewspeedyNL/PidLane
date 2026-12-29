@@ -39,7 +39,7 @@ var KRITIEK = [
   '_niceReportName','aiBusyBegin','aiBusyEnd','_srUpdateBadge','_noteMap','_recStats',
   'appBack','btDiag','btLogAfkappen','btLogDomAfkappen','sppOudeSluiten','isObdNaam','plSnelBekend','_kentNaVerbinden','plVerbindOpen','_pollWacht','buildDiscoveredPIDList',
   'clearDTC','clearSLAutoHide','closeKebab','closeLades','closeRitAnalyse',
-  'demo','detectEngineType','disconnectWebSerial','webBtDicht','doLogin','download','dtcInfo','dtcPlan',
+  'demo','detectEngineType','disconnectWebSerial','webBtDicht','plRondeVoorbij','doLogin','download','dtcInfo','dtcPlan',
   // obdChipTap erbij op 06-11-2026: "Verbind adapter" op het startscherm (PLThuis) opent er het verbindscherm mee.
   'obdChipTap',
   // aandrijfUitRdw erbij op 07-11-2026: PLGarage leidt er de brandstof van een

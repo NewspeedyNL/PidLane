@@ -522,8 +522,11 @@ async function profielTegenSteunbits(){
   _steunbits = {};                                        // geen woord van een vorige auto laten staan
   _steunNee = new Set();
   const bits={}, uitslag={};
+  // Verbinding weg of vervangen: antwoorden van een ander horen niet in dit profiel (#815).
+  const voorbij=(typeof plRondeVoorbij==='function') ? plRondeVoorbij() : ()=>false;
   for(const q of PL_STEUN_BLOKKEN){
     const u=await plLeesSteunbitmap(q, plBlokVerwacht(q, uitslag));
+    if(voorbij()) return 0;
     uitslag[parseInt(q.slice(2),16)]=u;
     if(u.status==='nee') _steunNeeBlok(parseInt(q.slice(2),16));
     if(u.status!=='ok') continue;
@@ -587,9 +590,11 @@ async function discoverPIDsBitmap(){
   _steunbits = {};                                        // geen woord van een vorige auto laten staan
   _steunNee = new Set();
   const uitslag={};
+  const voorbij=(typeof plRondeVoorbij==='function') ? plRondeVoorbij() : ()=>false;   // #815
   for(const rangeCmd of PL_STEUN_BLOKKEN){
     const base=parseInt(rangeCmd.slice(2),16);
     const u=await plLeesSteunbitmap(rangeCmd, plBlokVerwacht(rangeCmd, uitslag));
+    if(voorbij()) return { uitslag, gemeten:0, onleesbaar:[] };
     uitslag[base]=u;
     if(u.status==='nee') _steunNeeBlok(base);
     if(u.status!=='ok') continue;
@@ -627,8 +632,10 @@ async function discoverPIDsBitmap(){
 async function discoverPIDsDirect(){
   const testPIDs=['010C','010D','0105','010B','010F','0111','0104','0146','0142','015C'];
   let found=0;
+  const voorbij=(typeof plRondeVoorbij==='function') ? plRondeVoorbij() : ()=>false;   // #815
   for(const pid of testPIDs){
     const resp=await sendCmd(pid);
+    if(voorbij()) return;
     if(resp&&!resp.includes('NO DATA')&&!resp.includes('ERROR')&&!resp.includes('UNABLE')&&resp.includes('41')){
       supportedPIDs.add(pid);
       found++;
@@ -981,16 +988,18 @@ async function initialHealthScan(){
   const pids=[...supportedPIDs];
   btDiag(`🔬 Gezondheidscheck van ${pids.length} sensoren…`,'info');
   let ok=0, geen=0, onzin=0;
+  const voorbij=(typeof plRondeVoorbij==='function') ? plRondeVoorbij() : ()=>false;   // #815
   const herkans=[];   // geen of onleesbaar antwoord: één keer te traag is geen oordeel
   // Zware sweep: de bus is hier van ÓNS. De poll-loop slaat z'n rondes over
   // en de stale-watchdog krijgt de pauzetijd als krediet, dus de live view
   // kleurt niet onterecht rood.
   await withBus('gezondheidscheck', async()=>{
   for(const pid of pids){
-    if(_healthAbort) break;
+    if(_healthAbort || voorbij()) break;
     try{
       // 1 read per PID in scanMode — history is leeg en irrelevant
       const raw=await sendCmd((typeof pidCmd==='function')?pidCmd(pid,true):('01'+pid.slice(2)+'1'),1500);
+      if(voorbij()) break;   // leeg door een weggevallen verbinding is geen oordeel over de sensor
       // NO DATA = sensor niet aanwezig op dit voertuig (grijs maar ander label)
       if(!raw || raw.includes('NO DATA') || raw.includes('UNABLE') || raw.includes('ERROR') || raw.includes('STOPPED')){
         _pidHealth[pid]='nodata'; geen++; herkans.push(pid); continue;
@@ -1030,6 +1039,7 @@ async function initialHealthScan(){
     ok+=r2.ok; geen-=r2.uitGeen; onzin-=r2.uitOnzin;
   }
   }, 8000);
+  if(voorbij()){ btDiag('Gezondheidscheck gestopt: de verbinding viel weg of is vervangen','warn'); return; }
   // Veiligheidsfallback: als 0 PIDs ok zijn maar wel data was, check gefaald
   if(ok===0 && geen<pids.length){
     btDiag('⚠ Gezondheidscheck: 0 geldig — fallback alles beschikbaar','warn');
@@ -1056,12 +1066,14 @@ async function initialHealthScan(){
 // de aanroeper heeft hem al (initialHealthScan) of claimt hem (plHerkansNodata).
 async function _healthHerkans(pids){
   let ok=0, uitGeen=0, uitOnzin=0;
+  const voorbij=(typeof plRondeVoorbij==='function') ? plRondeVoorbij() : ()=>false;   // #815
   for(const pid of pids){
-    if(_healthAbort) break;
+    if(_healthAbort || voorbij()) break;
     const voor=_pidHealth[pid];
     let raw='';
     try{ raw=await sendCmd((typeof pidCmd==='function')?pidCmd(pid,false):pid, 3000); }
     catch(e){ console.warn('herkansing '+pid+' mislukt:', e); continue; }
+    if(voorbij()) break;
     if(!raw || /NO DATA|UNABLE|ERROR|STOPPED/.test(raw)) continue;
     const val=parsePID(pid, raw);
     if(val==null) continue;

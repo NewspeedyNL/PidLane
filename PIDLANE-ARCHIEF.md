@@ -14,6 +14,20 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 29-12-2026 — Een sensorronde overleefde zijn eigen verbinding (#815)
+
+- `startDiscovery()` keek na geen enkele `await` of de verbinding er nog was. Een ronde
+  die op het kenteken wachtte, maakte zichzelf later af: "verbonden" op een dode
+  verbinding, en `_plHervat` van de nieuwe poging gewist, die daardoor op de
+  kentekenstap bleef staan. `_sendBTOnce()` had die controle wel, per commando.
+- `plRondeVoorbij()` onthoudt poging, `_btGen` en demostand. De stille
+  SPP-herverbinding verhoogt `_btGen` niet, dus die ronde loopt bewust door.
+- Dezelfde controle zit in de lussen van `pidlane-rijsituatie.js`: lege antwoorden na
+  een wegval telden als "sensor niet aanwezig" en konden zo het profiel in.
+- Gevonden en getoetst met een nagebouwde adapter, niet in een auto.
+
+---
+
 ## 29-12-2026 — Web Bluetooth: opnieuw verbinden gaf elk antwoord dubbel
 
 - **Verbreken zette alleen `_webBtWrite` op null.** De GATT-verbinding bleef open, en

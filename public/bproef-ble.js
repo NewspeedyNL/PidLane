@@ -144,12 +144,11 @@ async function opnieuw(app, wanneer) {
   toets('web: ' + wanneer + ' komt elk antwoord één keer', /^A?6$/.test(rauw), 'ATDPN gaf ' + rauw);
 }
 
-// De ronde afmaken zoals een gebruiker: "Later" bij het kenteken. Een ronde die
-// nog loopt als de verbinding valt, wist later de stand van de nieuwe; dat is
-// een eigen fout, los van BLE, en staat als issue open.
-async function rondAf(app) {
-  const af = await wacht(app, `(function(){ if (window._plHervat) PLStrook._kentLater(); return !window._plHervat; })()`, 20000);
-  toets('web: de verbindronde loopt af', af, await app.ev(LAATSTE));
+// Wacht tot de ronde op het kenteken staat: precies daar bleef hij hangen als
+// de verbinding wegviel (#815).
+async function opKenteken(app, wanneer) {
+  toets('web: ' + wanneer + ' staat de ronde op het kenteken',
+    await wacht(app, `(PLStrook.staat().st || {}).vraag === 'kenteken'`, 20000), await app.ev(LAATSTE));
 }
 
 async function metApp(app, werk) { try { await werk(app); } finally { await app.stop(); } }
@@ -161,16 +160,24 @@ async function metApp(app, werk) { try { await werk(app); } finally { await app.
       start(GOLF, 0, alsApp, ...VGATE).then((a) => metApp(a, (app) => rit('vgate', app, 'BLE', 'CAN'))),
       start(GOLF, 0, alsWeb).then((a) => metApp(a, async (app) => {
         await rit('web', app, 'Web Bluetooth', 'CAN');
-        await rondAf(app);
+        await opKenteken(app, 'eerste keer');
         await app.ev(`_lucht.valWeg(); true`);
         toets('web: de app merkt dat de verbinding weg is', await app.ev(`connected === false`));
         await opnieuw(app, 'na wegvallen');
-        await rondAf(app);
+        await opKenteken(app, 'na wegvallen');
         await app.ev(`handleConnect()`);
         toets('web: Verbreken laat de adapter los', await app.ev(`_lucht.open === false && connected === false`));
+        await wacht(app, 'false', 1500);
+        toets('web: na Verbreken zegt de oude ronde niet alsnog "verbonden"', await app.ev(`connected === false && !window._plVerbindingKlaar && !PLStrook.actief()`));
         await opnieuw(app, 'na Verbreken');
-        await rondAf(app);
+        await opKenteken(app, 'na Verbreken');
         await opnieuw(app, 'terwijl de oude nog openstond');   // zoals na een zwijgende adapter
+        // Drie rondes zijn onderweg gestorven; alleen de laatste mag afmaken.
+        await opKenteken(app, 'aan het eind');
+        await app.ev(`PLStrook._kentLater(); true`);
+        toets('web: de laatste ronde maakt het verbinden af', await wacht(app, `!!window._plVerbindingKlaar && connected`, 20000), await app.ev(LAATSTE));
+        toets('web: de oude rondes zijn gestopt', await app.ev(`_diag.filter(function(x){ return /^Sensorronde gestopt/.test(x); }).length`) === 3, await app.ev(LAATSTE));
+        toets('web: één gezondheidscheck, niet vier', await app.ev(`_diag.filter(function(x){ return /Gezondheidscheck van/.test(x); }).length`) === 1);
       })),
       start(KLIJN, 8000, alsWeb).then((a) => metApp(a, async (app) => {
         await rit('traag', app, 'Web Bluetooth', '9141');
