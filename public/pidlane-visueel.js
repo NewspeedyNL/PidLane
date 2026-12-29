@@ -1048,6 +1048,7 @@ function veegMag(doel, vis){
 }
 function veegAan(vis){
   if(!vis) return;
+  sleepAan(vis, function(d){ return veegMag(d, vis); }, function(r){ wissel(r); geleerd('veeg'); });
   let x0=null, y0=0;
   vis.addEventListener('touchstart', function(e){
     const t=e.touches && e.touches[0];
@@ -1061,6 +1062,47 @@ function veegAan(vis){
     if(r && veegMag(e.target, vis)){ wissel(r); try{ if(window.PLWenk) PLWenk.geleerd('veeg'); }catch(err){ console.warn('PLVisueel: tip niet afgevinkt', err); } }
   }, { passive:true });
 }
+/* ── ZONDER AANRAAKSCHERM (29-12-2026) ──
+   Een muis geeft geen touchstart: op een laptop viel er niets te wisselen.
+   Slepen doet daar hetzelfde als vegen, en de pijltjestoetsen ook. Het
+   vak wordt bij het loslaten opnieuw opgebouwd, dus de klik erna raakt geen
+   getal meer. Slim (PLRond) gebruikt dezelfde twee. */
+function sleepAan(bak, mag, doe){
+  if(!bak) return;
+  bak.addEventListener('dragstart', function(e){ e.preventDefault(); });
+  bak.addEventListener('mousedown', function(e){
+    if(e.button!==0 || !mag(e.target)) return;
+    const x0=e.clientX, y0=e.clientY;
+    document.addEventListener('mouseup', function(o){
+      const r=veegRichting(o.clientX-x0, o.clientY-y0);
+      if(!r) return;
+      const s=window.getSelection && window.getSelection(); if(s) s.removeAllRanges();
+      doe(r);
+    }, { once:true });
+  });
+}
+// Ligt dit vak echt bovenop? Achter een venster of op een ander scherm doen de
+// pijltjes niets.
+function vakBovenop(v){
+  if(!v || !v.getClientRects().length) return false;
+  const r=v.getBoundingClientRect(), x=(Math.max(r.left,0)+Math.min(r.right,innerWidth))/2, y=(Math.max(r.top,0)+Math.min(r.bottom,innerHeight))/2;
+  const m=document.elementFromPoint(x, y);
+  return !!m && v.contains(m);
+}
+function pijl(e){
+  const r=e.key==='ArrowRight' ? 1 : e.key==='ArrowLeft' ? -1 : 0;
+  if(!r || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+  if(e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable], [role="slider"], [role="tablist"]')) return;
+  const vis=document.querySelector('.vis'), rond=document.getElementById('rondDia');
+  let tip='';
+  if(vakBovenop(vis)){ if(!veegMag(null, vis)) return; wissel(r); tip='veeg'; }
+  else if(window.PLRond && vakBovenop(rond)){ PLRond.stap(r); tip='rond'; }
+  else return;
+  e.preventDefault();
+  geleerd(tip);
+}
+function geleerd(tip){ try{ if(window.PLWenk) PLWenk.geleerd(tip); }catch(err){ console.warn('PLVisueel: tip niet afgevinkt', err); } }
+if(typeof document!=='undefined' && document.addEventListener) document.addEventListener('keydown', pijl);
 function volgende(){ wissel(1); }
 function wissel(stap){
   const P=PF(); if(!P) return;
@@ -2326,7 +2368,7 @@ window.PLVisueel = {
   sessie:sessie, ritOordeel:ritOordeel, trekOordeel:trekOordeel, rustOordeel:rustOordeel, herbouwKlant:herbouwKlant, maat:maat,
   rijVenster:rijVenster, VENSTER_MS:VIS_VENSTER_MS, koelAlarm:koelAlarm, ALARM_MS:ALARM_MS, _nieuweSessie:function(){ _sessie=leegSessie(); _laatsteAlarm=0; },
   remt:remt, isOud:isOud, bouw:bouw, bij:bij, tik:tik, start:start, stop:stop,
-  volgende:volgende, wissel:wissel, veegRichting:veegRichting, veegMag:veegMag, profiel:profielNu, kiesPlek:kiesPlek, kandidaten:kandidaten, profielOpts:profielOpts,
+  volgende:volgende, wissel:wissel, veegRichting:veegRichting, veegMag:veegMag, sleepAan:sleepAan, profiel:profielNu, kiesPlek:kiesPlek, kandidaten:kandidaten, profielOpts:profielOpts,
   ververs:function(){ if(!_staat.aan) return; _staat.meldSleutel=''; meldBij(); },
   staat:function(){ return { aan:_staat.aan, start:_staat.start, traag:Array.from(_staat.traag),
                              turboVast:_staat.turboVast, gebruik:Array.from(_staat.gebruik), ind:_staat.ind, rijdtSinds:_staat.rijdtSinds }; }

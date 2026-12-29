@@ -393,6 +393,7 @@ async function startApp(opties) {
 
   return {
     ev,
+    cdp: cmd,   // echte muis- en toetsgebeurtenissen (bproef-muis.js)
     fouten, dialogen, verzoeken, gemist,
     // De nep-adapter aanzetten. Geeft terug hoeveel commando's er in de
     // tabel staan, zodat een proef kan controleren dat hij echt aan staat.

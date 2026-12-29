@@ -22,7 +22,7 @@
   var WENKEN = [
     { id: 'draai', ic: 'draai', tekst: 'Draai je telefoon: Hyperlane is liggend op zijn mooist.',
       als: function (s) { return s.scherm === 'visueel' && s.profiel === 'hyperlane' && s.staand; } },
-    { id: 'veeg', ic: 'vinger', gebaar: 'veeg', tekst: 'Veeg naar links of rechts voor een ander dashboard.',
+    { id: 'veeg', ic: 'vinger', gebaar: 'veeg', tekst: 'Veeg naar links of rechts voor een ander dashboard.', muis: 'Sleep met de muis, of druk op ← of →, voor een ander dashboard.',
       als: function (s) { return s.scherm === 'visueel'; } },
     { id: 'getal', ic: 'vinger', gebaar: 'tik', doel: '#visp-midden, [id^="vpf-p-"]', tekst: 'Tik op een getal om zelf te kiezen wat daar staat.', leer: '.vis [data-plek], .vis [id^="vpf-p-"]',
       als: function (s) { return s.scherm === 'visueel' && s.profiel !== 'telemetrie' && s.profiel !== 'hyperlane'; } },
@@ -32,7 +32,7 @@
       als: function (s) { return s.scherm === 'visueel' && !s.vol; } },
     { id: 'grond', ic: 'vinger', tekst: 'Met de knop linksboven kies je een andere achtergrond.', leer: '.vhl-vorm',
       als: function (s) { return s.scherm === 'visueel' && s.vol; } },
-    { id: 'rond', ic: 'vinger', gebaar: 'veeg', tekst: 'Veeg voor de volgende groep metingen. Met de pauzeknop blijft deze staan.',
+    { id: 'rond', ic: 'vinger', gebaar: 'veeg', tekst: 'Veeg voor de volgende groep metingen. Met de pauzeknop blijft deze staan.', muis: 'Sleep met de muis, of druk op →, voor de volgende groep metingen. Met de pauzeknop blijft deze staan.',
       als: function (s) { return s.scherm === 'slim' && s.rondgang; } },
     { id: 'status', ic: 'vinger', tekst: 'Tik rechtsboven op de knop met het stipje: daar zie je of alles werkt.', leer: '#sysChip',
       als: function (s) { return s.scherm === 'home' && s.verbonden; } },
@@ -97,7 +97,7 @@
     _kaart = document.createElement('div');
     _kaart.className = 'g-wenk'; _kaart.setAttribute('role', 'status');
     _kaart.innerHTML = '<i>' + ic(w.ic) + '</i><p></p><div><button type="button" data-w="uit">Geen tips meer</button><button type="button" data-w="ok">Begrepen</button></div>';
-    _kaart.querySelector('p').textContent = w.tekst;
+    _kaart.querySelector('p').textContent = (w.muis && window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches) ? w.muis : w.tekst;
     _kaart.addEventListener('click', function (e) {
       var k = e.target.closest('[data-w]'); if (!k) return;
       if (k.getAttribute('data-w') === 'uit') { zetUit(true); sluit(); } else geleerd(w.id);

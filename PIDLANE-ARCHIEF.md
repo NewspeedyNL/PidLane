@@ -14,6 +14,15 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 29-12-2026 — Live wisselde op een laptop niet
+
+- Vegen luisterde alleen naar `touchstart`/`touchend`, en een muis geeft die niet. De knop
+  "Volgende" was op 15-10 weggehaald, dus zonder aanraakscherm was er geen enkele weg.
+- `sleepAan()` en `pijl()` in `pidlane-visueel.js` bedienen Visueel én Slim. De klik
+  na het slepen hoeft niet ingeslikt: het vak is dan al opnieuw opgebouwd (nagemeten).
+
+---
+
 ## 29-12-2026 — `7F0111` werd koelwater van −23 °C (#820)
 
 - `parsePID()` sloeg zonder echo in het antwoord blind vier tekens over en rekende met de
