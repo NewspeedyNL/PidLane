@@ -9,8 +9,8 @@
 //
 //   app     de plugin zoals JSExport.swift/.java hem aanbiedt: één optie-object
 //   vgate   dezelfde plugin, met de dienst en het kenmerk van een Vgate
-//   web     een browser zonder writeValueWithoutResponse; daarna valt de
-//           verbinding weg en komt hij terug
+//   web     een browser zonder writeValueWithoutResponse; daarna drie keer
+//           opnieuw: na wegvallen, na Verbreken, en over een open verbinding heen
 //   traag   een K-lijn-auto die 8 s zoekt; te vroeg vragen geeft STOPPED
 //
 // Wat dit niet zegt: hoe een echte iPhone, Bluefy of een echt radiosignaal
@@ -92,12 +92,19 @@ function alsApp(naam, dienst, lees, schrijf) {
 function alsWeb() {
   const R = window._lucht, uuid = (x) => '0000' + x + '-0000-1000-8000-00805f9b34fb';
   const maak = (u, p) => Object.assign(new EventTarget(), { uuid: uuid(u), properties: p, value: null });
-  const lees = maak('fff1', { notify: true }), schrijf = maak('fff2', { write: true, writeWithoutResponse: true });
-  lees.startNotifications = async () => { R.rx = (b) => { lees.value = new DataView(b.buffer); lees.dispatchEvent(new Event('characteristicvaluechanged')); }; };
-  schrijf.writeValue = (d) => R.schrijf(d);         // en géén writeValueWithoutResponse
+  // Zolang de verbinding open is geeft een browser steeds dezelfde objecten,
+  // mét de luisteraars die er nog aan hangen; na verbreken nieuwe.
+  let paar = null;
+  const nieuwPaar = () => {
+    const lees = maak('fff1', { notify: true }), schrijf = maak('fff2', { write: true, writeWithoutResponse: true });
+    lees.startNotifications = async () => { R.rx = (b) => { lees.value = new DataView(b.buffer); lees.dispatchEvent(new Event('characteristicvaluechanged')); }; };
+    schrijf.writeValue = (d) => R.schrijf(d);       // en géén writeValueWithoutResponse
+    return [lees, schrijf];
+  };
   const dev = Object.assign(new EventTarget(), { name: 'OBDLink CX' });
   R.weg = () => dev.dispatchEvent(new Event('gattserverdisconnected'));
-  dev.gatt = { async connect() { R.open = true; return dev.gatt; }, async getPrimaryServices() { return [{ getCharacteristics: async () => [lees, schrijf] }]; } };
+  dev.gatt = { async connect() { if (!R.open) paar = nieuwPaar(); R.open = true; return dev.gatt; }, disconnect() { if (R.open) R.valWeg(); },
+    async getPrimaryServices() { return [{ getCharacteristics: async () => paar }]; } };
   Object.defineProperty(navigator, 'bluetooth', { value: { requestDevice: async () => dev } });
   Object.defineProperty(Navigator.prototype, 'serial', { value: undefined, configurable: true });
   delete Navigator.prototype.serial;                // Safari en Bluefy kennen geen Web Serial
@@ -128,6 +135,23 @@ async function rit(naam, app, transport, proto) {
   toets(naam + ': toerental 780 komt door de hele keten', rpm === 780, 'kreeg ' + rpm);
 }
 
+// Eén antwoord per vraag: met een achtergebleven luisteraar komt alles dubbel
+// ("66"). De A staat er alleen bij een automatisch gekozen protocol.
+async function opnieuw(app, wanneer) {
+  await app.ev(`supportedPIDs.clear(); connected = false; connectSerial(); true`);
+  toets('web: opnieuw verbinden ' + wanneer, await wacht(app, `connected && supportedPIDs.size >= 10`, 45000), await app.ev(LAATSTE));
+  const rauw = await app.ev(`(async function(){ return String(await sendCmd('ATDPN')).replace(/\\s/g, ''); })()`);
+  toets('web: ' + wanneer + ' komt elk antwoord één keer', /^A?6$/.test(rauw), 'ATDPN gaf ' + rauw);
+}
+
+// De ronde afmaken zoals een gebruiker: "Later" bij het kenteken. Een ronde die
+// nog loopt als de verbinding valt, wist later de stand van de nieuwe; dat is
+// een eigen fout, los van BLE, en staat als issue open.
+async function rondAf(app) {
+  const af = await wacht(app, `(function(){ if (window._plHervat) PLStrook._kentLater(); return !window._plHervat; })()`, 20000);
+  toets('web: de verbindronde loopt af', af, await app.ev(LAATSTE));
+}
+
 async function metApp(app, werk) { try { await werk(app); } finally { await app.stop(); } }
 
 (async () => {
@@ -137,10 +161,16 @@ async function metApp(app, werk) { try { await werk(app); } finally { await app.
       start(GOLF, 0, alsApp, ...VGATE).then((a) => metApp(a, (app) => rit('vgate', app, 'BLE', 'CAN'))),
       start(GOLF, 0, alsWeb).then((a) => metApp(a, async (app) => {
         await rit('web', app, 'Web Bluetooth', 'CAN');
+        await rondAf(app);
         await app.ev(`_lucht.valWeg(); true`);
         toets('web: de app merkt dat de verbinding weg is', await app.ev(`connected === false`));
-        await app.ev(`supportedPIDs.clear(); connectSerial(); true`);
-        toets('web: opnieuw verbinden lukt', await wacht(app, `connected && supportedPIDs.size >= 10`, 45000), await app.ev(LAATSTE));
+        await opnieuw(app, 'na wegvallen');
+        await rondAf(app);
+        await app.ev(`handleConnect()`);
+        toets('web: Verbreken laat de adapter los', await app.ev(`_lucht.open === false && connected === false`));
+        await opnieuw(app, 'na Verbreken');
+        await rondAf(app);
+        await opnieuw(app, 'terwijl de oude nog openstond');   // zoals na een zwijgende adapter
       })),
       start(KLIJN, 8000, alsWeb).then((a) => metApp(a, async (app) => {
         await rit('traag', app, 'Web Bluetooth', '9141');

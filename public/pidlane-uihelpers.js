@@ -480,6 +480,7 @@ async function handleConnect(){
     // en gaf de volgende verbinding "The port is already open".
     try{ if(window._webSerialWrite && typeof disconnectWebSerial==='function') await disconnectWebSerial(); }
     catch(e){ console.warn('Web Serial-poort niet gesloten bij verbreken:', e); }
+    if(typeof webBtDicht==='function') webBtDicht();
     window._sppConn=null; window._bleConn=null; window._webBtWrite=null;
     setConn(false);
     try{ const _vt=document.getElementById('vtag'); if(_vt){ _vt.style.display='none'; _vt.dataset.naam=''; } }catch(e){ /* stil: element bestaat niet of DOM is nog niet klaar */ }

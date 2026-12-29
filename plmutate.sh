@@ -2773,6 +2773,8 @@ MUTATIES=(
 "public/pidlane-bt.js@@  if(!heeftAuto){\n    const hint=document.createElement('div');@@  if(false){\n    const hint=document.createElement('div');@@test-protocolkeuze.js@@een mislukte detectie zegt niet meer groot dat het contact waarschijnlijk uit staat"
 "public/pidlane-bt.js@@return p ? _bleLaag(p) : null; }@@return p || null; }@@bproef-ble.js@@de BLE-plugin krijgt weer losse argumenten: geen enkele BLE-adapter wordt gevonden"
 "public/pidlane-bt.js@@ && typeof ch.writeValueWithoutResponse==='function') await@@) await@@bproef-ble.js@@een browser zonder de nieuwere schrijffunctie meldt weer verbonden zonder dat er iets verstuurd wordt"
+"public/pidlane-bt.js@@  try { w.device.gatt.disconnect(); }@@  try { void 0; }@@bproef-ble.js@@Verbreken laat de adapter in de browser niet los: een andere app of telefoon komt er niet bij"
+"public/pidlane-bt.js@@  webBtDicht();   // ook na@@  // ook na@@bproef-ble.js@@herverbinden na een zwijgende adapter laat de oude luisteraar hangen: elk antwoord dubbel"
 "public/pidlane-bt.js@@  [BLE_SERVICE2, BLE_CHAR2, BLE_CHAR2],@@  [BLE_SERVICE2, BLE_SERVICE2, BLE_SERVICE2],@@bproef-ble.js@@het Vgate-kanaal vraagt weer het dienstnummer als kenmerk en gaat nooit open"
 "public/pidlane-bt.js@@  let eind=start+timeoutMs;\n  while(Date.now()<eind){@@  let eind=start+4000;\n  while(Date.now()<start+4000){@@bproef-ble.js@@BLE wacht weer vast 4 s: het zoeken van een K-lijn-auto wordt afgebroken"
 "public/pidlane-bt.js@@  const PL_0100_POGINGEN=3;@@  const PL_0100_POGINGEN=1;@@bproef-storing.js@@één NO DATA op de eerste 0100 en de Fiat 500 (29-bit) draait weer op CAN 11-bit (#614)"

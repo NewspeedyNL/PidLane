@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 29-12-2026 — Opnieuw verbinden in de browser geeft geen dubbele antwoorden meer
+ ═════════════════════════════════════════════════════
+   • BLE via de browser: Verbreken laat de adapter nu echt los
+   • Na opnieuw verbinden kwam elk antwoord dubbel binnen: verkeerd protocol en sensoren die niet bestaan. Dat is weg
+
+ ═════════════════════════════════════════════════════
  29-12-2026 — BLE-adapters verbinden
  ═════════════════════════════════════════════════════
    • In de app werd een BLE-adapter nooit gevonden: de Bluetooth-plugin kreeg de vraag in de verkeerde vorm. Nu wel
