@@ -24,9 +24,11 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
   BLE-adapter is het niet gezien.
 - **Waarom niemand het zag.** De proeven vervangen `_sendBTOnce()` en beginnen dus na
   het verbinden, en elke rit liep over een Classic-adapter. `bproef-ble.js` zit eronder.
-- **Niet gerepareerd, wel gezien:** `BLE_CHANNELS` gebruikt voor de Vgate-dienst
-  `e7810a71…` hetzelfde nummer als kenmerk. Een dienst en zijn kenmerk hebben
-  verschillende nummers, dus dat kanaal kan vermoedelijk niet openen.
+- **Het Vgate-kanaal** gebruikte het dienstnummer `e7810a71…` ook als kenmerk. Het
+  kenmerk is `bef8d6c9…`, voor lezen en schrijven. Bron: ediabaslib (vLinker) en een
+  melding op Stack Overflow over de iCar Pro; niet van Vgate zelf en niet op een adapter
+  gemeten. Die melding noemt ook een dienst `18f0`, die daar niet antwoordde; die staat
+  er met opzet niet in.
 - De simulatie draaide ook in WebKitGTK 2.52 (de motor van Safari) met de echte
   `native-bridge.js` van iOS; daar gaf hij hetzelfde beeld. Een iPhone is dat niet.
 

@@ -13,6 +13,7 @@
  29-12-2026 — BLE-adapters verbinden
  ═════════════════════════════════════════════════════
    • In de app werd een BLE-adapter nooit gevonden: de Bluetooth-plugin kreeg de vraag in de verkeerde vorm. Nu wel
+   • Vgate iCar Pro en vLinker: hun eigen BLE-kanaal ging nooit open door een verkeerd nummer; dat klopt nu
    • In een browser zonder de nieuwere schrijffunctie stond er "verbonden" terwijl er niets verstuurd werd
    • Een oudere auto die langer dan 4 s naar zijn protocol zoekt, wordt via BLE niet meer halverwege afgebroken
 

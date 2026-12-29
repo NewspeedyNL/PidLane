@@ -66,11 +66,13 @@ const BLE_SERVICE  = '0000fff0-0000-1000-8000-00805f9b34fb';
 const BLE_WRITE    = '0000fff2-0000-1000-8000-00805f9b34fb';
 const BLE_NOTIFY   = '0000fff1-0000-1000-8000-00805f9b34fb';
 const BLE_SERVICE2 = 'e7810a71-73ae-499d-8c15-faa9aef0c3f2';
+// Het ene kenmerk van die dienst, voor lezen én schrijven (Vgate iCar Pro, vLinker).
+const BLE_CHAR2    = 'bef8d6c9-9c21-4c9e-b632-bd58c1009f9f';
 // [service, notifyChar, writeChar] — in volgorde van waarschijnlijkheid
 const BLE_CHANNELS = [
   ['0000fff0-0000-1000-8000-00805f9b34fb','0000fff1-0000-1000-8000-00805f9b34fb','0000fff2-0000-1000-8000-00805f9b34fb'],
   ['0000ffe0-0000-1000-8000-00805f9b34fb','0000ffe1-0000-1000-8000-00805f9b34fb','0000ffe1-0000-1000-8000-00805f9b34fb'],
-  [BLE_SERVICE2, BLE_SERVICE2, BLE_SERVICE2],
+  [BLE_SERVICE2, BLE_CHAR2, BLE_CHAR2],
 ];
 const OBD_NAME_RX = /obd|elm|vgate|mx\+|icar|viecar|konnwei|v-?link|obdii|obd2|eobd|scantool/i;
 // Apparaten die zéker geen OBD2-adapter zijn — nooit als kandidaat scoren.

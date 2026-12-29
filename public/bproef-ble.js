@@ -8,6 +8,7 @@
 // óf navigator.bluetooth. connectSerial() en alles erna is de echte code.
 //
 //   app     de plugin zoals JSExport.swift/.java hem aanbiedt: één optie-object
+//   vgate   dezelfde plugin, met de dienst en het kenmerk van een Vgate
 //   web     een browser zonder writeValueWithoutResponse; daarna valt de
 //           verbinding weg en komt hij terug
 //   traag   een K-lijn-auto die 8 s zoekt; te vroeg vragen geeft STOPPED
@@ -62,7 +63,7 @@ function lucht(profiel, zoekMs) {
 }
 
 // De kale plugin: elke methode leest alleen zijn eerste argument, als object.
-function alsApp() {
+function alsApp(naam, dienst, lees, schrijf) {
   const R = window._lucht, L = {};
   const eis = (o, ...velden) => { velden.forEach((v) => { if (!o || typeof o !== 'object' || !o[v]) throw new Error(v + ' required.'); }); };
   const meld = (n, d) => (L[n] || []).forEach((f) => f(d));
@@ -71,17 +72,19 @@ function alsApp() {
   const P = {
     addListener(n, f) { (L[n] = L[n] || []).push(f); return { remove: async () => { L[n] = L[n].filter((x) => x !== f); } }; },
     async initialize() {}, async requestEnable() {},
-    async requestLEScan() { scan = setInterval(() => meld('onScanResult', { device: { deviceId: 'ABC', name: 'OBDLink CX' }, rssi: -45, uuids: [] }), 200); },
+    async requestLEScan() { scan = setInterval(() => meld('onScanResult', { device: { deviceId: 'ABC', name: naam }, rssi: -45, uuids: [] }), 200); },
     async stopLEScan() { clearInterval(scan); },
     async connect(o) { eis(o, 'deviceId'); R.open = true; },
     async disconnect(o) { eis(o, 'deviceId'); R.valWeg(); },
     async startNotifications(o) {
       eis(o, 'deviceId', 'service', 'characteristic');
-      if (!/^0000fff0/.test(o.service)) throw new Error('Service not found.');
+      if (o.service !== dienst || o.characteristic !== lees) throw new Error('Characteristic not found.');
       R.rx = (b) => meld('notification|ABC|' + o.service + '|' + o.characteristic, { value: [...b].map((x) => x.toString(16).padStart(2, '0')).join('') });
     },
     async stopNotifications(o) { eis(o, 'deviceId'); R.rx = null; },
-    async write(o) { eis(o, 'deviceId', 'service', 'characteristic', 'value'); await R.schrijf(Uint8Array.from(o.value.match(/../g), (x) => parseInt(x, 16))); }
+    async write(o) { eis(o, 'deviceId', 'service', 'characteristic', 'value');
+      if (o.service !== dienst || o.characteristic !== schrijf) throw new Error('Characteristic not found.');
+      await R.schrijf(Uint8Array.from(o.value.match(/../g), (x) => parseInt(x, 16))); }
   };
   window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { BluetoothLe: P } };
 }
@@ -100,8 +103,11 @@ function alsWeb() {
   delete Navigator.prototype.serial;                // Safari en Bluefy kennen geen Web Serial
 }
 
-const start = (profiel, zoekMs, kant) => startApp({ root: __dirname, vooraf:
-  NEP + `;(${lucht})(${JSON.stringify(profiel)},${zoekMs});(${kant})();` });
+const FFF = (x) => '0000fff' + x + '-0000-1000-8000-00805f9b34fb';
+const CX = ['OBDLink CX', FFF(0), FFF(1), FFF(2)];
+const VGATE = ['IOS-Vlink', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2', 'bef8d6c9-9c21-4c9e-b632-bd58c1009f9f', 'bef8d6c9-9c21-4c9e-b632-bd58c1009f9f'];
+const start = (profiel, zoekMs, kant, ...adapter) => startApp({ root: __dirname, vooraf:
+  NEP + `;(${lucht})(${JSON.stringify(profiel)},${zoekMs});(${kant})(...${JSON.stringify(adapter)});` });
 
 async function wacht(app, expr, ms) {
   for (let i = 0; i < ms / 250; i++) { if (await app.ev(expr)) return true; await new Promise((r) => setTimeout(r, 250)); }
@@ -127,7 +133,8 @@ async function metApp(app, werk) { try { await werk(app); } finally { await app.
 (async () => {
   try {
     await Promise.all([
-      start(GOLF, 0, alsApp).then((a) => metApp(a, (app) => rit('app', app, 'BLE', 'CAN'))),
+      start(GOLF, 0, alsApp, ...CX).then((a) => metApp(a, (app) => rit('app', app, 'BLE', 'CAN'))),
+      start(GOLF, 0, alsApp, ...VGATE).then((a) => metApp(a, (app) => rit('vgate', app, 'BLE', 'CAN'))),
       start(GOLF, 0, alsWeb).then((a) => metApp(a, async (app) => {
         await rit('web', app, 'Web Bluetooth', 'CAN');
         await app.ev(`_lucht.valWeg(); true`);
