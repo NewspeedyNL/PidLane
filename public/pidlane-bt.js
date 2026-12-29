@@ -73,6 +73,8 @@ const BLE_CHANNELS = [
   ['0000fff0-0000-1000-8000-00805f9b34fb','0000fff1-0000-1000-8000-00805f9b34fb','0000fff2-0000-1000-8000-00805f9b34fb'],
   ['0000ffe0-0000-1000-8000-00805f9b34fb','0000ffe1-0000-1000-8000-00805f9b34fb','0000ffe1-0000-1000-8000-00805f9b34fb'],
   [BLE_SERVICE2, BLE_CHAR2, BLE_CHAR2],
+  // Vgate iCar Pro volgens gebruikers van ABRP (29-12-2026); niet op een echte adapter gezien
+  ['000018f0-0000-1000-8000-00805f9b34fb','00002af0-0000-1000-8000-00805f9b34fb','00002af1-0000-1000-8000-00805f9b34fb'],
 ];
 const OBD_NAME_RX = /obd|elm|vgate|mx\+|icar|viecar|konnwei|v-?link|obdii|obd2|eobd|scantool/i;
 // Apparaten die zéker geen OBD2-adapter zijn — nooit als kandidaat scoren.
@@ -692,7 +694,7 @@ async function connectBLE(ble){
       const id   = r.device.deviceId;
       const name = r.device.name || '';
       const adv  = (r.uuids || r.serviceUuids || []).map(u => String(u).toLowerCase());
-      const uuidHit = adv.some(u => /fff0|ffe0|e7810a71/.test(u));
+      const uuidHit = adv.some(u => /fff0|ffe0|e7810a71|000018f0/.test(u));
       const nameHit = OBD_NAME_RX.test(name);
       btDiagDevice(name || '?', id, r.rssi);
       // Bekend NIET-OBD apparaat (Shelly/buds/watch/tv...)? Nooit kandidaat,
@@ -1141,7 +1143,7 @@ async function connectWebBluetooth(){
   // Eerst gefilterd (nette lijst). OBDLink MX+ heet vaak "OBDLink MX+ 9xxxx"
   // → namePrefix 'OBDLink'/'OBDL' toegevoegd. Vindt de scan niets, dan een
   // tweede poging met acceptAllDevices zodat élke adapter kiesbaar is.
-  const OPT_SVC = [BLE_SERVICE, '0000ffe0-0000-1000-8000-00805f9b34fb', BLE_SERVICE2];
+  const OPT_SVC = BLE_CHANNELS.map(c => c[0]);   // wat hier niet staat, verbergt de browser
   let device;
   try {
     device = await navigator.bluetooth.requestDevice({
@@ -1149,7 +1151,7 @@ async function connectWebBluetooth(){
         { services: [BLE_SERVICE] },
         { namePrefix: 'OBDLink' }, { namePrefix: 'OBDL' },
         { namePrefix: 'OBDII' }, { namePrefix: 'OBD2' }, { namePrefix: 'ELM327' },
-        { namePrefix: 'Vgate' }, { namePrefix: 'MX+' }, { namePrefix: 'iCar' }
+        { namePrefix: 'Vgate' }, { namePrefix: 'IOS-Vlink' }, { namePrefix: 'MX+' }, { namePrefix: 'iCar' }
       ],
       optionalServices: OPT_SVC
     });
@@ -1178,15 +1180,31 @@ async function connectWebBluetooth(){
   };
   const server = await device.gatt.connect();
   let writeChar = null, notifyChar = null;
-  const services = await server.getPrimaryServices();
-  for (const svc of services){
-    const chars = await svc.getCharacteristics();
+  let services = [];
+  try { services = await server.getPrimaryServices(); }
+  catch(e){
+    // Zo zegt de browser dat er geen dienst van onze lijst op zit. Hetzelfde
+    // foutnummer als "niets gekozen", dus hier al vertalen.
+    if (!e || e.name !== 'NotFoundError') throw e;
+    btDiag('Web BT: geen bekende dienst op deze adapter ('+(e.message||e)+')','warn');
+    throw new Error('PidLane kent het Bluetooth-kanaal van deze adapter niet: ' + (device.name || 'zonder naam') + '.');
+  }
+  // Eerst een bekend kanaal, op volledig nummer: een adapter kan meer diensten
+  // hebben, en schrijven op de ene en luisteren op de andere levert niets op.
+  const perDienst = new Map();
+  for (const svc of services) perDienst.set(svc.uuid, await svc.getCharacteristics());
+  for (const [svc, lees, schrijf] of BLE_CHANNELS){
+    const chars = perDienst.get(svc) || [];
+    const n = chars.find(c => c.uuid === lees), w2 = chars.find(c => c.uuid === schrijf);
+    if (n && w2){ notifyChar = n; writeChar = w2; btDiag('Web BT kanaal: ' + (svc === BLE_SERVICE2 ? 'e7810a71' : svc.slice(4,8)), 'proto'); break; }
+  }
+  // Anders wat erop lijkt, met in het log wat de adapter wél aanbiedt.
+  if (!writeChar) for (const chars of perDienst.values()){
     for (const ch of chars){
-      if (ch.uuid.includes('fff2') || ch.uuid.includes('ffe2')) writeChar = ch;
-      if (ch.uuid.includes('fff1') || ch.uuid.includes('ffe1')) notifyChar = ch;
       if (!writeChar  && (ch.properties.write || ch.properties.writeWithoutResponse)) writeChar  = ch;
       if (!notifyChar && (ch.properties.notify || ch.properties.indicate))           notifyChar = ch;
     }
+    btDiag('Web BT kenmerken: ' + chars.map(c => c.uuid.slice(4,8)).join(', '), 'info');
     if (writeChar && notifyChar) break;
   }
   if (!writeChar) throw new Error('Geen write-karakteristiek gevonden.');

@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 29-12-2026 — Vgate: tweede Bluetooth-kanaal (18F0)
+ ═════════════════════════════════════════════════════
+   • Een Vgate iCar Pro met dienst 18F0 verbindt nu ook, in de app en in de browser
+   • Een adapter met een onbekend kanaal krijgt een eigen melding in plaats van "geen adapter gekozen"
+
+ ═════════════════════════════════════════════════════
  29-12-2026 — PidLane in de browser: COM-poort of Bluetooth, en uitleg voor iPhone
  ═════════════════════════════════════════════════════
    • Chrome en Edge op Windows: de app vraagt één keer of de adapter via Bluetooth (BLE) of een COM-poort zit, en onthoudt wat werkte
