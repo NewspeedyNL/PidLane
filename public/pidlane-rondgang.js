@@ -718,6 +718,8 @@ function na(){
   if(r){
     if(_vorigeI!==_st.i) r.classList.add('rond-in');
     _vorigeI=_st.i;
+    // Met de muis: slepen (29-12-2026), zie sleepAan in pidlane-visueel.js.
+    if(window.PLVisueel && PLVisueel.sleepAan) PLVisueel.sleepAan(r, function(){ return true; }, function(d){ api.stap(d); try{ if(window.PLWenk) PLWenk.geleerd('rond'); }catch(err){ console.warn('PLRond: tip niet afgevinkt', err); } });
     let x0=null, y0=null;
     r.addEventListener('touchstart', function(e){ const t=e.touches[0]; x0=t.clientX; y0=t.clientY; }, { passive:true });
     r.addEventListener('touchend', function(e){

@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 29-12-2026 — Live: wisselen van weergave op een laptop
+ ═════════════════════════════════════════════════════
+   • Visueel en Slim wisselen nu ook door te slepen met de muis of met ← en →
+   • De tip over vegen zegt dat op een toestel met muis
+
+ ═════════════════════════════════════════════════════
  29-12-2026 — Een weigering van de auto is geen meetwaarde meer (#820)
  ═════════════════════════════════════════════════════
    • Weigerde de auto een losse vraag, dan toonde de app een verzonnen waarde (koelwater −23 °C bij een warme motor). Nu telt dat als geen meting
