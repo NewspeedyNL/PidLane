@@ -14,6 +14,24 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 29-12-2026 — De BLE-route heeft nooit kunnen werken
+
+- **`connectBLE()` was geschreven op `BleClient`**, het hulpobject uit het npm-pakket
+  (losse argumenten, terugroepfuncties). De app laadt dat pakket niet: in
+  `Capacitor.Plugins` staat de kale plugin, die één optie-object leest. De scan gooide
+  zijn terugroep weg en vond dus altijd nul adapters, na twee keer 12 s. Nagelezen in
+  `JSExport.swift` en `JSExport.java` van Capacitor 8.5.3; op een echt toestel met een
+  BLE-adapter is het niet gezien.
+- **Waarom niemand het zag.** De proeven vervangen `_sendBTOnce()` en beginnen dus na
+  het verbinden, en elke rit liep over een Classic-adapter. `bproef-ble.js` zit eronder.
+- **Niet gerepareerd, wel gezien:** `BLE_CHANNELS` gebruikt voor de Vgate-dienst
+  `e7810a71…` hetzelfde nummer als kenmerk. Een dienst en zijn kenmerk hebben
+  verschillende nummers, dus dat kanaal kan vermoedelijk niet openen.
+- De simulatie draaide ook in WebKitGTK 2.52 (de motor van Safari) met de echte
+  `native-bridge.js` van iOS; daar gaf hij hetzelfde beeld. Een iPhone is dat niet.
+
+---
+
 ## 28-12-2026 — Wat er over Home en de meter heen lag (#811, #812, Kaartvak)
 
 - **`PLRun.staat()` gaf `stil` niet door.** `_monitor()` kende hem, `staat()` liet

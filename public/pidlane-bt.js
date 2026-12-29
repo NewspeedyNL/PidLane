@@ -17,7 +17,48 @@
    antwoordformaat ({value:"..."} bij read), dus hieronder verandert niets.
    Die naam is de koppeling: hij staat nergens in een import maar alleen hier. */
 function getSPP(){ return window.Capacitor?.Plugins?.BluetoothSerial || null; }
-function getBLE(){ return window.Capacitor?.Plugins?.BluetoothLe   || null; }
+function getBLE(){ const p = window.Capacitor?.Plugins?.BluetoothLe; return p ? _bleLaag(p) : null; }
+
+/* DE PLUGIN KENT ÉÉN OPTIE-OBJECT, GEEN LOSSE ARGUMENTEN (29-12-2026).
+   connectBLE() is geschreven op BleClient, het hulpobject uit het npm-pakket.
+   Dat pakket laden wij niet: hier is alleen de kale plugin, en die nam van
+   connect(id, terugroep) niets aan en gooide de terugroep van de scan weg.
+   Een BLE-adapter werd dus nooit gevonden. Dit is de vertaling, en de enige
+   plek waar hij staat. Meldingen komen als gebeurtenis; bytes als hextekst. */
+let _bleLaagVan = null, _bleLaagNu = null;
+function _bleLaag(p){
+  if (_bleLaagVan === p) return _bleLaagNu;
+  const luister = new Map();
+  const uit = async (naam) => { const h = luister.get(naam); luister.delete(naam); if (h) await (await h).remove(); };
+  const aan = async (naam, fn) => { await uit(naam); luister.set(naam, p.addListener(naam, fn)); await luister.get(naam); };
+  const meld = (id, svc, ch) => `notification|${id}|${svc}|${ch}`;
+  _bleLaagVan = p;
+  _bleLaagNu = {
+    initialize: (o) => p.initialize(o),
+    requestEnable: () => p.requestEnable(),
+    async requestLEScan(o, fn){ await aan('onScanResult', fn); return p.requestLEScan(o); },
+    async stopLEScan(){ await uit('onScanResult'); return p.stopLEScan(); },
+    async connect(id, weg){ await aan('disconnected|' + id, () => weg(id)); return p.connect({ deviceId: id }); },
+    disconnect: (id) => p.disconnect({ deviceId: id }),
+    async startNotifications(id, svc, ch, fn){
+      await aan(meld(id, svc, ch), (e) => fn({ value: _hexNaarView(e && e.value) }));
+      return p.startNotifications({ deviceId: id, service: svc, characteristic: ch });
+    },
+    async stopNotifications(id, svc, ch){
+      await uit(meld(id, svc, ch));
+      return p.stopNotifications({ deviceId: id, service: svc, characteristic: ch });
+    },
+    write: (id, svc, ch, view) => p.write({ deviceId: id, service: svc, characteristic: ch, value: _viewNaarHex(view) })
+  };
+  return _bleLaagNu;
+}
+function _viewNaarHex(v){
+  return [...new Uint8Array(v.buffer, v.byteOffset, v.byteLength)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function _hexNaarView(h){
+  const paren = String(h || '').replace(/[^0-9a-f]/gi, '').match(/../g) || [];
+  return new DataView(Uint8Array.from(paren, x => parseInt(x, 16)).buffer);
+}
 
 // ── BLE service/kanaal-definities ──────────────────────────────────
 // fff0 = standaard, ffe0 = veel ELM327-klonen, e7810a71 = oudere Vgate
@@ -1412,6 +1453,29 @@ async function _sppVraagEvent(spp, address, cmd, str, TIMEOUT, myGen){
   return out;
 }
 
+/* Wachten op '>' bij BLE en Web Bluetooth: dezelfde regels als bij SPP
+   (29-12-2026). Hier stond vast 4 s, wat de aanroeper ook vroeg. Een K-lijn-
+   auto zoekt langer; het volgende commando brak dat zoeken af (STOPPED) en
+   de app vond geen protocol. */
+async function _bleAntwoord(cmd, timeoutMs, myGen, soort){
+  const start=Date.now();
+  let eind=start+timeoutMs;
+  while(Date.now()<eind){
+    await delay(50);
+    // Zonder deze regel leest een commando uit de vórige sessie hier de
+    // buffer van de nieuwe leeg, en is dat antwoord spoorloos.
+    if((window._btGen||0)!==myGen){
+      btDiag(`"${cmd}" afgebroken: nieuwe verbindsessie gestart (${soort})`,'warn');
+      return '';
+    }
+    if(btBuffer.includes('>')) break;
+    if(btBuffer.includes('SEARCHING')) eind=Math.max(eind, start+13000);
+  }
+  const raw=btBuffer;
+  btBuffer='';
+  return raw.replace(/>/g,'').trim();
+}
+
 async function _sendBTOnce(cmd, timeoutMs){
   if(!window._sppConn&&!window._bleConn&&!window._webBtWrite&&!window._webSerialWrite){
     btDiag(`sendBT "${cmd}" geblokkeerd: GEEN actieve verbinding (spp=${!!window._sppConn} ble=${!!window._bleConn} web=${!!window._webBtWrite} serial=${!!window._webSerialWrite})`,'err');
@@ -1512,41 +1576,17 @@ async function _sendBTOnce(cmd, timeoutMs){
       const data=new TextEncoder().encode(str);
       const {ble,id,svc,write}=window._bleConn;
       await ble.write(id,svc,write,new DataView(data.buffer));
-      // Accumulator wacht tot '>' in buffer
-      const start=Date.now();
-      while(Date.now()-start<4000){
-        await delay(50);
-        // Generatiecheck — stond alleen in de SPP-tak. Zonder deze regel leest
-        // een commando uit de vórige sessie hier de buffer van de nieuwe leeg,
-        // en dan is het antwoord van de nieuwe sessie spoorloos.
-        if((window._btGen||0)!==myGen){
-          btDiag(`"${cmd}" afgebroken: nieuwe verbindsessie gestart (BLE)`,'warn');
-          return '';
-        }
-        if(typeof btBuffer==='string' && btBuffer.includes('>')) break;
-      }
-      const raw = typeof btBuffer==='string' ? btBuffer : '';
-      btBuffer='';
-      return raw.replace(/>/g,'').trim();
+      return await _bleAntwoord(cmd, TIMEOUT, myGen, 'BLE');
 
     } else if(window._webBtWrite){
       btBuffer='';
       const data=new TextEncoder().encode(str);
       const ch=window._webBtWrite;
-      if(ch.properties?.writeWithoutResponse) await ch.writeValueWithoutResponse(data);
+      // Niet elke browser heeft de nieuwere schrijffunctie; zonder deze
+      // controle stond er "verbonden" terwijl er geen byte de lucht in ging.
+      if(ch.properties?.writeWithoutResponse && typeof ch.writeValueWithoutResponse==='function') await ch.writeValueWithoutResponse(data);
       else await ch.writeValue(data);
-      const start=Date.now();
-      while(Date.now()-start<4000){
-        await delay(50);
-        if((window._btGen||0)!==myGen){          // zelfde reden als in de BLE-tak
-          btDiag(`"${cmd}" afgebroken: nieuwe verbindsessie gestart (Web BT)`,'warn');
-          return '';
-        }
-        if(typeof btBuffer==='string' && btBuffer.includes('>')) break;
-      }
-      const raw = typeof btBuffer==='string' ? btBuffer : '';
-      btBuffer='';
-      return raw.replace(/>/g,'').trim();
+      return await _bleAntwoord(cmd, TIMEOUT, myGen, 'Web BT');
     }
 
   }catch(e){
