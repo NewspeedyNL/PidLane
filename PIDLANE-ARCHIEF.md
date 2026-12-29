@@ -14,6 +14,18 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 29-12-2026 — Vgate: dienst 18F0 naast e7810a71
+
+- Gebruikers van ABRP melden voor de Vgate iCar Pro dienst `18F0`, lezen op `2AF0` en
+  schrijven op `2AF1`. Dat staat nu in `BLE_CHANNELS`; de browserroute haalt zijn lijst
+  daar ook vandaan. Een browser verbergt elke dienst die niet vooraf is opgegeven.
+- `getPrimaryServices()` zonder bekende dienst geeft `NotFoundError`, net als een
+  weggeklikte lijst. De app zei daardoor "Geen adapter gekozen" terwijl er wel gekozen was.
+- Alleen nagebouwd. Welk kanaal een echte Vgate gebruikt, staat na het verbinden in
+  📡 Log als `Web BT kanaal`.
+
+---
+
 ## 29-12-2026 — In de browser liep verbinden dood op de COM-lijst
 
 - `connectSerial()` zette Web Serial en Web Bluetooth achter elkaar, maar een

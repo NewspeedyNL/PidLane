@@ -9,6 +9,8 @@
 //
 //   app     de plugin zoals JSExport.swift/.java hem aanbiedt: één optie-object
 //   vgate   dezelfde plugin, met de dienst en het kenmerk van een Vgate
+//   vgate18 de Vgate met dienst 18F0, in de app en in de browser; en een
+//           Vgate die in de browser allebei zijn diensten laat zien
 //   web     een browser zonder writeValueWithoutResponse; daarna drie keer
 //           opnieuw: na wegvallen, na Verbreken, en over een open verbinding heen
 //   windows Chrome die ook COM-poorten kan: vragen, onthouden, en na wegklikken
@@ -91,25 +93,34 @@ function alsApp(naam, dienst, lees, schrijf) {
   window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { BluetoothLe: P } };
 }
 
-function alsWeb() {
+// diensten: [[dienst, lezen, schrijven], …]. Zoals een browser het doet: alleen
+// wat de app vooraf opgaf is te zien, en de eerste lijst toont alleen wat past.
+function alsWeb(naam, diensten) {
   const R = window._lucht, uuid = (x) => '0000' + x + '-0000-1000-8000-00805f9b34fb';
-  const maak = (u, p) => Object.assign(new EventTarget(), { uuid: uuid(u), properties: p, value: null });
+  const maak = (u, p) => Object.assign(new EventTarget(), { uuid: u, properties: p, value: null });
+  naam = naam || 'OBDLink CX'; diensten = diensten || [[uuid('fff0'), uuid('fff1'), uuid('fff2')]];
+  let mag = [];
   // Zolang de verbinding open is geeft een browser steeds dezelfde objecten,
   // mét de luisteraars die er nog aan hangen; na verbreken nieuwe.
   let paar = null;
-  const nieuwPaar = () => {
-    const lees = maak('fff1', { notify: true }), schrijf = maak('fff2', { write: true, writeWithoutResponse: true });
+  const nieuwPaar = ([, l, s]) => {
+    const lees = maak(l, { notify: true, write: l === s }), schrijf = l === s ? lees : maak(s, { write: true, writeWithoutResponse: true });
     lees.startNotifications = async () => { R.rx = (b) => { lees.value = new DataView(b.buffer); lees.dispatchEvent(new Event('characteristicvaluechanged')); }; };
     schrijf.writeValue = (d) => R.schrijf(d);       // en géén writeValueWithoutResponse
-    return [lees, schrijf];
+    return l === s ? [lees] : [lees, schrijf];
   };
-  const dev = Object.assign(new EventTarget(), { name: 'OBDLink CX' });
+  const dev = Object.assign(new EventTarget(), { name: naam });
   R.weg = () => dev.dispatchEvent(new Event('gattserverdisconnected'));
-  dev.gatt = { async connect() { if (!R.open) paar = nieuwPaar(); R.open = true; return dev.gatt; }, disconnect() { if (R.open) R.valWeg(); },
-    async getPrimaryServices() { return [{ getCharacteristics: async () => paar }]; } };
-  Object.defineProperty(navigator, 'bluetooth', { configurable: true, value: { requestDevice: async () => {
+  dev.gatt = { async connect() { if (!R.open) paar = diensten.map(nieuwPaar); R.open = true; return dev.gatt; }, disconnect() { if (R.open) R.valWeg(); },
+    async getPrimaryServices() {
+      const zicht = diensten.map((d, i) => ({ uuid: d[0], getCharacteristics: async () => paar[i] })).filter((d) => mag.includes(d.uuid));
+      if (!zicht.length) throw new DOMException('No Services found in device.', 'NotFoundError');
+      return zicht; } };
+  Object.defineProperty(navigator, 'bluetooth', { configurable: true, value: { requestDevice: async (o) => {
     R.ble = (R.ble || 0) + 1;
     if (R.nee) throw new DOMException(R.nee[1], R.nee[0]);
+    if (!o.acceptAllDevices && !o.filters.some((f) => f.namePrefix && naam.startsWith(f.namePrefix))) throw new DOMException('User cancelled the requestDevice() chooser.', 'NotFoundError');
+    mag = o.optionalServices || [];
     return dev; } } });
   Object.defineProperty(Navigator.prototype, 'serial', { value: undefined, configurable: true });
   delete Navigator.prototype.serial;                // Safari en Bluefy kennen geen Web Serial
@@ -135,6 +146,8 @@ const TEKST = `document.getElementById('connActions').textContent`;
 const FFF = (x) => '0000fff' + x + '-0000-1000-8000-00805f9b34fb';
 const CX = ['OBDLink CX', FFF(0), FFF(1), FFF(2)];
 const VGATE = ['IOS-Vlink', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2', 'bef8d6c9-9c21-4c9e-b632-bd58c1009f9f', 'bef8d6c9-9c21-4c9e-b632-bd58c1009f9f'];
+const KORT = (x) => '0000' + x + '-0000-1000-8000-00805f9b34fb';
+const VGATE18 = ['IOS-Vlink', KORT('18f0'), KORT('2af0'), KORT('2af1')];
 const start = (profiel, zoekMs, kant, ...adapter) => startApp({ root: __dirname, vooraf:
   NEP + `;(${lucht})(${JSON.stringify(profiel)},${zoekMs});(${kant})(...${JSON.stringify(adapter)});` });
 
@@ -180,6 +193,19 @@ async function metApp(app, werk) { try { await werk(app); } finally { await app.
     await Promise.all([
       start(GOLF, 0, alsApp, ...CX).then((a) => metApp(a, (app) => rit('app', app, 'BLE', 'CAN').then(async () => toets('app: de Android-app gebruikt de browserkeuze niet', await app.ev(`localStorage.getItem('pl_webroute') === null && !document.getElementById('btnWebBle')`))))),
       start(GOLF, 0, alsApp, ...VGATE).then((a) => metApp(a, (app) => rit('vgate', app, 'BLE', 'CAN'))),
+      start(GOLF, 0, alsApp, ...VGATE18).then((a) => metApp(a, (app) => rit('vgate18', app, 'BLE', 'CAN'))),
+      start(GOLF, 0, alsWeb, VGATE18[0], [VGATE18.slice(1)]).then((a) => metApp(a, async (app) => {
+        await rit('vgate18 web', app, 'Web Bluetooth', 'CAN');
+        toets('vgate18 web: hij staat meteen in de eerste lijst', await app.ev(`_lucht.ble`) === 1);
+        toets('vgate18 web: het log noemt het kanaal', await app.ev(`_diag.some((x) => /Web BT kanaal: 18f0/.test(x))`), await app.ev(LAATSTE));
+      })),
+      start(GOLF, 0, alsWeb, 'IOS-Vlink', [[KORT('ab00'), KORT('ab01'), KORT('ab02')]]).then((a) => metApp(a, async (app) => {
+        await app.ev(VERBIND);
+        toets('onbekend kanaal: de app zegt dat, en niet "geen adapter gekozen"', await wacht(app, `/kent het Bluetooth-kanaal van deze adapter niet/.test(PLStrook.staat().st.fout || '')`, 8000), await app.ev(LAATSTE));
+      })),
+      start(GOLF, 0, alsWeb, VGATE[0], [VGATE18.slice(1), VGATE.slice(1)]).then((a) => metApp(a, async (app) => {
+        await rit('vgate web, twee diensten', app, 'Web Bluetooth', 'CAN');
+      })),
       start(GOLF, 0, alsWeb).then((a) => metApp(a, async (app) => {
         await rit('web', app, 'Web Bluetooth', 'CAN');
         await opKenteken(app, 'eerste keer');
