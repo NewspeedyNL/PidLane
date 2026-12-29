@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 29-12-2026 — Een oude sensorronde verstoort de nieuwe verbinding niet meer (#815)
+ ═════════════════════════════════════════════════════
+   • Valt de verbinding weg tijdens het klaarzetten, dan stopt die ronde en zegt de app dat
+   • Verbreken tijdens het verbinden sluit ook de verbindstrook
+   • Een gezondheidscheck die halverwege de verbinding verliest keurt geen sensoren meer af
+
+ ═════════════════════════════════════════════════════
  29-12-2026 — Opnieuw verbinden in de browser geeft geen dubbele antwoorden meer
  ═════════════════════════════════════════════════════
    • BLE via de browser: Verbreken laat de adapter nu echt los

@@ -3153,6 +3153,18 @@ function resetToStep1(){
 }
 
 // ── STAP 3: PID DISCOVERY + VIN ──
+/* HOORT DEZE RONDE NOG BIJ DE VERBINDING? (#815, 29-12-2026)
+   Een sensorronde duurt een halve minuut en kan op het kenteken wachten. Viel
+   de verbinding intussen weg, dan liep hij gewoon door en zette aan zijn eind
+   "verbonden", startte de pollus en wiste de stand van de nieuwe verbinding.
+   Geeft een functie terug die na elke await zegt of het voorbij is. De
+   stille SPP-herverbinding (sppReconnectGuard) verhoogt _btGen niet: die
+   ronde hoort door te lopen. */
+function plRondeVoorbij(){
+  const poging=_plPoging, gen=window._btGen||0, demo=demoMode;
+  return ()=> _plPoging!==poging || (window._btGen||0)!==gen || demoMode!==demo || !connected;
+}
+
 async function startDiscovery(){
   const net=selectedNetwork;
   btDiag(`Discovery start — spp=${!!window._sppConn} demo=${demoMode} connected=${connected} net=${net?.id}`,'info');
@@ -3183,6 +3195,19 @@ async function startDiscovery(){
       return;
     }
   }
+  // Pas hier: het herverbinden hierboven begint zelf een nieuwe sessie.
+  const _voorbij=plRondeVoorbij(), _poging=_plPoging, _gen=window._btGen||0;
+  const _weg=()=>{
+    if(!_voorbij()) return false;
+    btDiag('Sensorronde gestopt: '+(connected?'een nieuwe verbinding nam het over':'de verbinding viel weg'),'warn');
+    // Alleen opruimen als er niets nieuws begon: de rest is dan van de ander.
+    if(!connected && _plPoging===_poging && (window._btGen||0)===_gen){
+      window._plHervat=null;
+      if(window.PLStrook && PLStrook.actief()) showConnError('De verbinding viel weg tijdens het klaarzetten.');
+      else { _snelScherm(false); resetToStep1(); }
+    }
+    return true;
+  };
   document.getElementById('step1').style.display='none';
   document.getElementById('step2').style.display='none';
   document.getElementById('step3').style.display='';
@@ -3204,6 +3229,7 @@ async function startDiscovery(){
   const protoId=net.id==='?'?'0':net.id;
   await sendCmd('ATSP'+protoId);
   await delay(200);
+  if(_weg()) return;
   _onthoudProtocol(protoId);   // herverbindpad kan hier straks op terugvallen
   addProg('vink',`Protocol ingesteld: ${net.name}`);
 
@@ -3223,10 +3249,12 @@ async function startDiscovery(){
     }
   }
 
+  if(_weg()) return;
   // VIN uitlezen
   _strook(function(S){ S.stap('protocol','ok'); S.stap('auto','bezig','VIN lezen'); });
   addProg('loep','VIN uitlezen...');
   const vinInfo=await tryReadVIN();
+  if(_weg()) return;
   if(vinInfo?.vin){
     try{ await PLVerbind.naVin(vinInfo.vin); }
     catch(e){ btDiag('Verbindprofiel-geheugen overgeslagen: '+(e.message||e),'warn'); }
@@ -3241,6 +3269,7 @@ async function startDiscovery(){
     try{ await Promise.race([rdwLookup(false,{kenteken:_kentVin}), delay(8000)]); }
     catch(e){ btDiag('Kenteken '+_kentVin+' niet opgezocht bij de RDW: '+(e.message||e),'warn'); }
   }
+  if(_weg()) return;
   if(vinInfo?.vin){
     addProg('vink',`VIN: ${vinInfo.vin}`);
     if(vinInfo.merk) addProg('auto',`${vinInfo.merk}${vinInfo.year?' '+vinInfo.year:''}`);
@@ -3280,6 +3309,7 @@ async function startDiscovery(){
       addProg('ververs',`${_ds.onleesbaar.length} bitmap(s) onleesbaar — per sensor nagemeten, +${_ds.gemeten} PIDs`);
 
     // Stap 2: als geen PIDs gevonden → probeer directe PID polling (fallback)
+    if(_weg()) return;
     if(supportedPIDs.size===0){
       addProg('info','Bitmap methode gaf 0 PIDs — directe poll fallback');
       btDiag('PID bitmap leeg — directe poll proberen','warn');
@@ -3294,6 +3324,7 @@ async function startDiscovery(){
     }
   }
 
+  if(_weg()) return;
   addProg('vink',`${supportedPIDs.size} PIDs gevonden`);
   buildDiscoveredPIDList();
   addProg('vink',`${discoveredPIDDefs.length} sensoren beschikbaar`);
@@ -3319,6 +3350,7 @@ async function startDiscovery(){
     }
   }catch(e){ btDiag('Brandstofpoort overgeslagen: '+(e.message||e), 'warn'); }
 
+  if(_weg()) return;
   // Wachtmoment (10-11-2026): een nieuwe auto zonder kenteken houdt hier
   // stil tot Opzoeken of Later in de strook — vóór Klaarzetten, zodat de RDW-
   // brandstof de scan nog stuurt. Rijdend wacht hij niet (wachtKenteken()).
@@ -3335,6 +3367,7 @@ async function startDiscovery(){
     try{ const _k=await _kentWacht; btDiag('Kentekenstap: '+(_k?'kenteken bevestigd':'zonder kenteken verder'),'info'); }
     catch(e){ btDiag('Kentekenstap mislukt — zonder kenteken verder: '+((e&&e.message)||e),'warn'); }
   }
+  if(_weg()) return;
   _strook(function(S){ S.stap('klaar','bezig', supportedPIDs.size+' sensoren nakijken'); });
   // Eerste gezondheidsscan: lees elke PID 1x en beoordeel of die gezond/bij
   // de auto hoort. Ongezonde/dode PIDs worden in de lijst uitgegrijsd.
@@ -3365,6 +3398,7 @@ async function startDiscovery(){
     }catch(e){ _slaScanOver=false; }
   }
 
+  if(_weg()) return;
   if(_slaScanOver && typeof healthUitProfiel==='function' && healthUitProfiel(_ph)){
     addProg('start','Gezondheidscheck overgeslagen — oordeel uit profiel');
     // Wat het profiel afkeurde krijgt één herkansing: licht, alleen die PIDs.
@@ -3383,13 +3417,15 @@ async function startDiscovery(){
     catch(_){ console.warn('hideBusyPill mislukt: '+(_.message||_)); }
   }
 
+  if(_weg()) return;
   // Connectie-snelheid meten en strategie STIL toepassen (geen popup hier).
   // De strategie-keuze komt pas later in de wizard (na PID-verbetering),
   // niet als losse popup vóór de wizard opent.
   try{
     const _sp=await measureConnSpeed(demoMode?0:6);
-    if(_sp) applyStrategy(suggestStrategy(_sp));
+    if(_sp && !_voorbij()) applyStrategy(suggestStrategy(_sp));
   }catch(e){ btDiag('Snelheidsmeting overgeslagen: '+e.message,'warn'); }
+  if(_weg()) return;
 
   // ── IDEE 1: nieuw voertuig met verse discovery? Profiel opslaan ──
   // Ook opslaan als we WEL van een profiel startten maar de gebruiker de
@@ -3421,6 +3457,7 @@ async function startDiscovery(){
     }
   }
 
+  if(_weg()) return;
   if(!_rdwOk){
     try{
       if(typeof plVoertuigLet==='function')
@@ -3439,6 +3476,7 @@ async function startDiscovery(){
   _sessionStats={};
 
   await delay(600);
+  if(_weg()) return;
 
   // Sluit verbind-modal, open wizard
   document.getElementById('connOv').classList.add('hidden');

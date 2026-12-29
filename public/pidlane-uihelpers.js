@@ -461,6 +461,10 @@ async function handleConnect(){
     _scenario={ enabled:false, pids:{}, dtcs:[], vehicle:null };
     try{ updateScenarioBadge(); }catch(e){ console.warn('updateScenarioBadge mislukt:', e); }
     try{ localStorage.removeItem('pl_autoconn'); }catch(e){ /* stil: opslag kan vol of geblokkeerd zijn */ } // bewust verbroken — niet auto-herverbinden
+    // Verbroken tijdens het verbinden: de strook vroeg anders door om het
+    // kenteken (#815). Sluiten laat de wachtende ronde los, en die stopt dan.
+    try{ if(window.PLStrook && PLStrook.actief()) PLStrook.sluit(); }
+    catch(e){ console.warn('Verbindstrook niet gesloten bij verbreken:', e); }
     // De bus netjes vrijgeven vóór de socket dichtgaat (29-09-2026). Pas ná
     // connected=false, de pollus uit en de vlag weg: dan komt er achter ATPC
     // niets meer in de rij dat het protocol weer opent, en herverbindt niets
