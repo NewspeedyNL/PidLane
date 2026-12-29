@@ -965,7 +965,7 @@ async function _pollRonde(alsBezet){
           const _w0=_plWeigeringen(), _ruw=await plVraagSolo(pid);
           if(_plWeigeringen()!==_w0){ _plGeweigerdeRonde(pid); break; }
           const resp=parsePID(pid,_ruw);
-          _plNoteVerbind(resp==null && _plKortGeledenOk(pid));
+          _plNoteVerbind(resp==null && !plIsWeigering(_ruw) && _plKortGeledenOk(pid));
           if(resp!=null){ markPidData(pid); updPID(pid,resp); checkStability(pid,resp); feedDatalog(pid,resp); feedSessionStat(pid,resp); }
           else markPidNoData(pid);
         }
@@ -976,7 +976,7 @@ async function _pollRonde(alsBezet){
           const _w0=_plWeigeringen(), _ruw=await plVraagSolo(pid);
           if(_plWeigeringen()!==_w0){ _plGeweigerdeRonde(pid); break; }
           const resp=parsePID(pid,_ruw);
-          _plNoteVerbind(resp==null && _plKortGeledenOk(pid));
+          _plNoteVerbind(resp==null && !plIsWeigering(_ruw) && _plKortGeledenOk(pid));
           if(resp!=null){ markPidData(pid); updPID(pid,resp); checkStability(pid,resp); feedDatalog(pid,resp); feedSessionStat(pid,resp); }
           else markPidNoData(pid);
         }

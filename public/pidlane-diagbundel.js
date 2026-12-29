@@ -299,7 +299,10 @@ function parsePID(pid,raw){
   // Vind data bytes na mode+pid echo
   const hdr=((parseInt(pid.slice(0,2),16)+0x40).toString(16).toUpperCase().padStart(2,'0'))+pid.slice(2).toUpperCase();
   const idx=cleaned.toUpperCase().indexOf(hdr);
-  const ds=idx>=0?idx+hdr.length:4;
+  // Geen echo = geen meting (#820). Tot 29-12-2026 sloeg hij dan blind vier
+  // tekens over: een weigering 7F0111 werd zo koelwater van -23 °C.
+  if(idx<0) return null;
+  const ds=idx+hdr.length;
   const b=[];
   for(let i=ds;i<cleaned.length-1;i+=2) b.push(parseInt(cleaned.slice(i,i+2),16));
   if(!b.length) return null;
@@ -333,6 +336,13 @@ function plIsoTpHex(raw){
   return hex;
 }
 window.plIsoTpHex=plIsoTpHex;
+
+// Puur. Weigerde de regeleenheid de vraag (7F, dienst, reden)? Dat is geen
+// waarde, maar ook geen stilte: hij was op tijd (#820).
+function plIsWeigering(raw){
+  return /^7F(01|21|22)[0-9A-F]{2}/i.test(String(raw||'').replace(/\s+/g,''));
+}
+window.plIsWeigering=plIsWeigering;
 
 // Verwerk al-gesplitste bytes voor één PID (uit een batch-respons)
 function applyParsedBytes(pid,bytes){

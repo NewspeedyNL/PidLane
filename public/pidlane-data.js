@@ -104,7 +104,7 @@ window.PID_HARD_LIMITS = {
 window.PID_LET_OP = {
   // −10 was te streng: een gezonde SkyActiv-G ging op 23-09 naar −20° (#231).
   '010E':{min:-25, max:55,  waarom:'sterke terugregeling van de ontsteking — katalysator-opwarming of klopregeling'},
-  '0105':{min:-15, max:112, waarom:'koelwater boven bedrijfstemperatuur'},   // 112 = PLKenmerk.KOEL_HARD (#532)
+  '0105':{min:-15, max:112, waarom:'koelwater buiten bedrijfstemperatuur'},   // 112 = PLKenmerk.KOEL_HARD (#532)
   '015C':{min:-15, max:140, waarom:'olietemperatuur boven normaal'},
   '010F':{min:-25, max:70,  waarom:'inlaatlucht warm — heat-soak of hoge buitentemperatuur'},
   '0142':{min:11.5,max:15.2,waarom:'boordspanning buiten het normale laadbereik'},

@@ -335,6 +335,26 @@ function hz(tijden, van, tot) {
     else eis(signalen.length > 0 && !signalen.some(Boolean), 'tegenproef — niets bekends weg: alleen "goed" (' + signalen.length + '×)');
   }
 
+  // ── 9. een weigering (7F) is geen gemiste vraag (#820) ──
+  // De auto antwoordde op tijd, dus de wachttijd hoeft niet omhoog. Tegenproef:
+  // zweeg hij echt, dan hoort de regelaar wél "mist".
+  console.log('— weigering of stilte bij een losse vraag —');
+  for (const [raw, mist] of [['7F0111', false], ['NO DATA', true]]) {
+    const { s, loop, nu } = bouw();
+    s.activePIDs.add('0105');
+    const signalen = [];
+    s.PLVerbind = { noteAntwoord: (m) => signalen.push(m) };
+    const D = fs.readFileSync(__dirname + '/pidlane-diagbundel.js', 'utf8');
+    const m = D.match(/function plIsWeigering\(raw\)\{[\s\S]*?\n\}\n/);
+    if (!m) { console.log('FOUT anker plIsWeigering verdwenen uit pidlane-diagbundel.js'); process.exit(1); }
+    vm.runInContext(m[0] + 'window._batchSupported = false; parsePID = function(){ return null; }; _pidLastOk["0105"] = ' + nu() + ';', s);
+    s.sendCmd = () => Promise.resolve(raw);
+    s.startPoll();
+    await loop(3000);
+    s.stopPoll();
+    eis(signalen.length > 0 && signalen.every((x) => x === mist), raw + ': de regelaar hoort ' + (mist ? '"mist"' : '"goed"') + ' (' + signalen.length + '×)');
+  }
+
   if (fouten) { console.log('FOUT — ' + fouten + ' eis(en) niet gehaald'); process.exit(1); }
   console.log('Alles goed — de pollus vraagt wat zijn klassen beloven');
 })().catch((e) => { console.log('FOUT ' + (e && e.stack || e)); process.exit(1); });
