@@ -2571,7 +2571,7 @@ MUTATIES=(
 "public/pidlane-bt.js@@  let target = devices.find(d => isObdNaam(d.name));@@  let target = devices.find(d => d.name && d.name !== '?');@@test-obdnaam.js@@connectSPP pakt weer het eerste apparaat met een naam, adapter of niet"
 "public/pidlane-bt.js@@  if(!lees('spp_address') || !lees('pl_kenteken') || !lees('pl_proto_id')) return false;@@  if(!lees('spp_address')) return false;@@test-snelverbinden.js@@een nieuwe auto met een oude adapter krijgt geen kentekenvraag en het kenteken van gisteren"
 "public/pidlane-bt.js@@  if(!ingelogd) return false;@@  if(false) return false;@@test-snelverbinden.js@@zonder login loopt de snelle stand toch"
-"public/pidlane-bt.js@@  const rondes = snel ? 1 : 2;@@  const rondes = 2;@@test-snelverbinden.js@@een bekende adapter die niet antwoordt kost weer twee volle rondes"
+"public/pidlane-bt.js@@  const rondes = (snel || web) ? 1 : 2;@@  const rondes = 2;@@test-snelverbinden.js@@een bekende adapter die niet antwoordt kost weer twee volle rondes"
 "public/pidlane-bt.js@@      : { t: Date.now(), reden: 'stil verbinden', stil: true, ms: STIL_MS });@@      : null);@@test-snelverbinden.js@@verbinden met de knop is weer venster na venster: kenteken, protocol, samenvatting (08-11-2026)"
 "public/pidlane-bt.js@@function _kentNaVerbinden(){ return _isOpstart() || _isStil(); }@@function _kentNaVerbinden(){ return _isOpstart(); }@@test-snelverbinden.js@@stil verbinden vraagt het kenteken weer vóór het protocol, in een venster"
 "public/pidlane-bt.js@@  return !!(h && (Date.now() - h.t) < (h.ms || HERVAT_MS));@@  return !!(h && (Date.now() - h.t) < HERVAT_MS);@@test-snelverbinden.js@@een eerste verbinding met volle scan valt na drie minuten terug op de vensters"
