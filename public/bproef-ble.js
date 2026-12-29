@@ -1,0 +1,156 @@
+// ══════════════════════════════════════════════════════════════════
+// bproef-ble.js — verbinden via BLE, van de knop tot de meetwaarde
+// ──────────────────────────────────────────────────────────────────
+// Op 29-12-2026 bleek de BLE-route nooit te hebben kunnen werken, en geen
+// enkele test zag het: elke proef verving _sendBTOnce() en begon dus NA het
+// verbinden. Deze proef zit eronder. Nagebouwd is alleen wat buiten de app
+// ligt: de lucht (20 bytes per melding), en daarboven óf de Capacitor-plugin
+// óf navigator.bluetooth. connectSerial() en alles erna is de echte code.
+//
+//   app     de plugin zoals JSExport.swift/.java hem aanbiedt: één optie-object
+//   vgate   dezelfde plugin, met de dienst en het kenmerk van een Vgate
+//   web     een browser zonder writeValueWithoutResponse; daarna valt de
+//           verbinding weg en komt hij terug
+//   traag   een K-lijn-auto die 8 s zoekt; te vroeg vragen geeft STOPPED
+//
+// Wat dit niet zegt: hoe een echte iPhone, Bluefy of een echt radiosignaal
+// zich gedraagt. De 8 s is een aanname, geen meting.
+//
+// Draaien:  node bproef-ble.js      (vanuit public/)
+// ══════════════════════════════════════════════════════════════════
+'use strict';
+const path = require('path');
+const fs = require('fs');
+const { startApp } = require(path.join(__dirname, '..', 'plbrowser.js'));
+const NEP = fs.readFileSync(path.join(__dirname, 'nepauto.js'), 'utf8');
+const PROFIELEN = require('./nepauto-profielen.js');
+const GOLF = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'nepvloot', 'profielen.json'), 'utf8')).auto.find((x) => x.id === 'golf19');
+const KLIJN = PROFIELEN.find((x) => x.proto === '3');
+
+let fouten = 0;
+function toets(naam, waar, uitleg) {
+  if (waar) console.log('  ok  ' + naam);
+  else { console.log('  FOUT ' + naam + (uitleg ? ' — ' + uitleg : '')); fouten++; }
+}
+
+// De lucht: draait in de pagina, vóór de eerste module.
+function lucht(profiel, zoekMs) {
+  const auto = PLNepAuto.maak(profiel);
+  const R = window._lucht = { open: false, rx: null, weg: null, bezig: false, beurt: 0, tx: 0, stopped: 0 };
+  const zend = (t) => {
+    const b = new TextEncoder().encode(t);
+    for (let i = 0; i < b.length; i += 20) if (R.open && R.rx) R.rx(b.slice(i, i + 20));
+  };
+  R.schrijf = async (bytes) => {
+    if (!R.open) throw new Error('niet verbonden');
+    await new Promise((r) => setTimeout(r, 15));
+    const cmd = new TextDecoder().decode(bytes).replace(/\r/g, '');
+    const mijn = ++R.beurt;
+    R.tx++;
+    if (R.bezig) { R.bezig = false; R.stopped++; zend('STOPPED\r\r>'); return; }
+    R.bezig = true;
+    const a = auto.stuur(cmd);
+    const zoekt = zoekMs && /^SEARCHING\.\.\./.test(a.tekst.replace(cmd + '\r', ''));
+    if (zoekt) zend('SEARCHING...');               // een ELM zegt dit meteen
+    setTimeout(() => {
+      if (mijn !== R.beurt) return;
+      R.bezig = false;
+      zend((zoekt ? a.tekst.replace('SEARCHING...', '') : a.tekst) + '\r\r>');
+    }, zoekt ? zoekMs : a.ms);
+  };
+  R.valWeg = () => { R.open = false; R.rx = null; R.bezig = false; R.beurt++; if (R.weg) R.weg(); };
+  localStorage.setItem('pl_bt_disclosure', '3');
+}
+
+// De kale plugin: elke methode leest alleen zijn eerste argument, als object.
+function alsApp(naam, dienst, lees, schrijf) {
+  const R = window._lucht, L = {};
+  const eis = (o, ...velden) => { velden.forEach((v) => { if (!o || typeof o !== 'object' || !o[v]) throw new Error(v + ' required.'); }); };
+  const meld = (n, d) => (L[n] || []).forEach((f) => f(d));
+  let scan = null;
+  R.weg = () => meld('disconnected|ABC', {});
+  const P = {
+    addListener(n, f) { (L[n] = L[n] || []).push(f); return { remove: async () => { L[n] = L[n].filter((x) => x !== f); } }; },
+    async initialize() {}, async requestEnable() {},
+    async requestLEScan() { scan = setInterval(() => meld('onScanResult', { device: { deviceId: 'ABC', name: naam }, rssi: -45, uuids: [] }), 200); },
+    async stopLEScan() { clearInterval(scan); },
+    async connect(o) { eis(o, 'deviceId'); R.open = true; },
+    async disconnect(o) { eis(o, 'deviceId'); R.valWeg(); },
+    async startNotifications(o) {
+      eis(o, 'deviceId', 'service', 'characteristic');
+      if (o.service !== dienst || o.characteristic !== lees) throw new Error('Characteristic not found.');
+      R.rx = (b) => meld('notification|ABC|' + o.service + '|' + o.characteristic, { value: [...b].map((x) => x.toString(16).padStart(2, '0')).join('') });
+    },
+    async stopNotifications(o) { eis(o, 'deviceId'); R.rx = null; },
+    async write(o) { eis(o, 'deviceId', 'service', 'characteristic', 'value');
+      if (o.service !== dienst || o.characteristic !== schrijf) throw new Error('Characteristic not found.');
+      await R.schrijf(Uint8Array.from(o.value.match(/../g), (x) => parseInt(x, 16))); }
+  };
+  window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { BluetoothLe: P } };
+}
+
+function alsWeb() {
+  const R = window._lucht, uuid = (x) => '0000' + x + '-0000-1000-8000-00805f9b34fb';
+  const maak = (u, p) => Object.assign(new EventTarget(), { uuid: uuid(u), properties: p, value: null });
+  const lees = maak('fff1', { notify: true }), schrijf = maak('fff2', { write: true, writeWithoutResponse: true });
+  lees.startNotifications = async () => { R.rx = (b) => { lees.value = new DataView(b.buffer); lees.dispatchEvent(new Event('characteristicvaluechanged')); }; };
+  schrijf.writeValue = (d) => R.schrijf(d);         // en géén writeValueWithoutResponse
+  const dev = Object.assign(new EventTarget(), { name: 'OBDLink CX' });
+  R.weg = () => dev.dispatchEvent(new Event('gattserverdisconnected'));
+  dev.gatt = { async connect() { R.open = true; return dev.gatt; }, async getPrimaryServices() { return [{ getCharacteristics: async () => [lees, schrijf] }]; } };
+  Object.defineProperty(navigator, 'bluetooth', { value: { requestDevice: async () => dev } });
+  Object.defineProperty(Navigator.prototype, 'serial', { value: undefined, configurable: true });
+  delete Navigator.prototype.serial;                // Safari en Bluefy kennen geen Web Serial
+}
+
+const FFF = (x) => '0000fff' + x + '-0000-1000-8000-00805f9b34fb';
+const CX = ['OBDLink CX', FFF(0), FFF(1), FFF(2)];
+const VGATE = ['IOS-Vlink', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2', 'bef8d6c9-9c21-4c9e-b632-bd58c1009f9f', 'bef8d6c9-9c21-4c9e-b632-bd58c1009f9f'];
+const start = (profiel, zoekMs, kant, ...adapter) => startApp({ root: __dirname, vooraf:
+  NEP + `;(${lucht})(${JSON.stringify(profiel)},${zoekMs});(${kant})(...${JSON.stringify(adapter)});` });
+
+async function wacht(app, expr, ms) {
+  for (let i = 0; i < ms / 250; i++) { if (await app.ev(expr)) return true; await new Promise((r) => setTimeout(r, 250)); }
+  return false;
+}
+const VERBIND = `(function(){ window._diag = []; const o = btDiag; btDiag = function(m){ _diag.push(String(m)); return o.apply(this, arguments); };
+  connectSerial(); return true; })()`;
+const LAATSTE = `_diag.filter(function(x){ return !/^(TX|RX)/.test(x); }).slice(-6).join(' | ')`;
+
+async function rit(naam, app, transport, proto) {
+  toets(naam + ': de app start zonder JS-fouten', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
+  await app.ev(VERBIND);
+  const klaar = await wacht(app, `connected && supportedPIDs.size >= 10`, 45000);
+  toets(naam + ': verbonden en sensoren ontdekt', klaar, await app.ev(LAATSTE));
+  toets(naam + ': via ' + transport, await app.ev(`_diag.some(function(x){ return x.indexOf('✓ Verbonden via ${transport}') === 0; })`));
+  toets(naam + ': protocol herkend', await app.ev(`_diag.some(function(x){ return /^Protocol gevonden/.test(x) && x.indexOf('${proto}') > 0; })`), await app.ev(LAATSTE));
+  const rpm = await app.ev(`(async function(){ return parsePID('010C', await sendCmd('010C')); })()`);
+  toets(naam + ': toerental 780 komt door de hele keten', rpm === 780, 'kreeg ' + rpm);
+}
+
+async function metApp(app, werk) { try { await werk(app); } finally { await app.stop(); } }
+
+(async () => {
+  try {
+    await Promise.all([
+      start(GOLF, 0, alsApp, ...CX).then((a) => metApp(a, (app) => rit('app', app, 'BLE', 'CAN'))),
+      start(GOLF, 0, alsApp, ...VGATE).then((a) => metApp(a, (app) => rit('vgate', app, 'BLE', 'CAN'))),
+      start(GOLF, 0, alsWeb).then((a) => metApp(a, async (app) => {
+        await rit('web', app, 'Web Bluetooth', 'CAN');
+        await app.ev(`_lucht.valWeg(); true`);
+        toets('web: de app merkt dat de verbinding weg is', await app.ev(`connected === false`));
+        await app.ev(`supportedPIDs.clear(); connectSerial(); true`);
+        toets('web: opnieuw verbinden lukt', await wacht(app, `connected && supportedPIDs.size >= 10`, 45000), await app.ev(LAATSTE));
+      })),
+      start(KLIJN, 8000, alsWeb).then((a) => metApp(a, async (app) => {
+        await rit('traag', app, 'Web Bluetooth', '9141');
+        toets('traag: het zoeken is niet onderbroken', await app.ev(`_lucht.stopped`) === 0, 'STOPPED: ' + await app.ev(`_lucht.stopped`));
+      }))
+    ]);
+  } catch (e) {
+    if (e.message === 'GEEN_CHROMIUM') { console.log('  LET OP  overgeslagen: ' + e.uitleg.split('\n')[0]); process.exit(0); }
+    throw e;
+  }
+  console.log(fouten ? '\n' + fouten + ' FOUT' : '\nAlles goed');
+  process.exit(fouten ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
