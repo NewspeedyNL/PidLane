@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 29-12-2026 — Een weigering van de auto is geen meetwaarde meer (#820)
+ ═════════════════════════════════════════════════════
+   • Weigerde de auto een losse vraag, dan toonde de app een verzonnen waarde (koelwater −23 °C bij een warme motor). Nu telt dat als geen meting
+   • Zo'n weigering rekt de wachttijd van de adapter niet op
+
+ ═════════════════════════════════════════════════════
  29-12-2026 — Vgate: tweede Bluetooth-kanaal (18F0)
  ═════════════════════════════════════════════════════
    • Een Vgate iCar Pro met dienst 18F0 verbindt nu ook, in de app en in de browser

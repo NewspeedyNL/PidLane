@@ -14,6 +14,17 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 29-12-2026 — `7F0111` werd koelwater van −23 °C (#820)
+
+- `parsePID()` sloeg zonder echo in het antwoord blind vier tekens over en rekende met de
+  rest: `0x11 − 40 = −23`. De waarde viel binnen de harde grenzen en bleef dus staan. De
+  batchroute eiste de echo al; alleen losse vragen hadden de fout, in app en browser.
+- Geen echo is nu geen meting. Omdat een weigering wél op tijd komt, telt hij niet als
+  gemiste vraag voor de wachttijd (ATST), anders kwam de ratel van #414 langs een zijdeur terug.
+- Onbekend: waarom de CX-5 hier weigerde. Dat stuk log was al uit het geheugen gevallen.
+
+---
+
 ## 29-12-2026 — Vgate: dienst 18F0 naast e7810a71
 
 - Gebruikers van ABRP melden voor de Vgate iCar Pro dienst `18F0`, lezen op `2AF0` en

@@ -258,6 +258,14 @@ console.log('\n── parsePID: wat er geen waarde is ──');
   ['NO DATA', 'BUS ERROR', 'UNABLE TO CONNECT', '?', ''].forEach(r =>
     toets('"' + r + '" geeft null', s.parsePID('0105', r), null));
   toets('te kort geeft null', s.parsePID('0105', '41'), null);
+  // #820: uit een rit, stationair op 63 °C. Zonder echo is er niets gemeten.
+  toets('een weigering 7F0111 is geen koelwater van -23 °C', s.parsePID('0105', '7F0111'), null);
+  toets('… en geen brandstoftrim van -87%', s.parsePID('0106', '7F 01 11'), null);
+  toets('… ook niet bij een eigen sensor (mode 22)', s.parsePID('222A06', '7F2231'), null);
+  toets('het antwoord op een andere vraag telt niet', s.parsePID('0105', '410C0ADC'), null);
+  toets('een echte -23 °C blijft gewoon staan', s.parsePID('0105', '410511'), -23);
+  toets('plIsWeigering herkent een weigering', ['7F0111', '7F 01 12', '7F2231'].map(s.plIsWeigering), [true, true, true]);
+  toets('… maar niet stilte of een meting', ['NO DATA', '', null, '41057F', '410C7F01'].map(s.plIsWeigering), [false, false, false, false, false]);
 }
 
 console.log('\n── applyParsedBytes: dezelfde waarde uit losse bytes ──');
