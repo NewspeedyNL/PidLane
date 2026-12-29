@@ -197,6 +197,7 @@
           }).join('') +
         '</div>' +
         '<div class="pls-let" title="' + _esc(WIFI_WAARSCHUWING) + '">WiFi-adapters werken niet — PidLane gebruikt Bluetooth</div>' +
+        (window.PLBrowser && PLBrowser.apple() === 'ios' ? '<div class="pls-let">' + _esc(PLBrowser.ALLEEN_BLE) + '</div>' : '') +
       '</div>';
   }
 
@@ -287,6 +288,10 @@
     tekenCascade();
   }
 
+  // De app wacht op een keuze (toonWebKeuze in pidlane-bt.js): dan geen
+  // "Verbinding zoeken", want er wordt niets gezocht.
+  function wacht() { _pogingen = []; VAK.innerHTML = ''; }
+
   // ── HULPSCHERM ────────────────────────────────────────────────────
   function toonHulp() {
     const type = gekozenType() || 'onbekend';
@@ -368,6 +373,7 @@
     poging: poging,
     gelukt: gelukt,
     mislukt: mislukt,
+    wacht: wacht,
     adapters: ADAPTERS,
     versie: START_VERSIE
   };

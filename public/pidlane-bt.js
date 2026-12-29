@@ -359,15 +359,21 @@ async function connectSerial(opt){
   }
   // Desktop (Chrome): Web Serial eerst — de OBDLink MX+ verschijnt op Windows
   // als seriële Bluetooth-COM-poort en werkt daar het betrouwbaarst.
-  if (('serial' in navigator) && !env.native)
+  // Kan de browser beide, dan kiest PLBrowser er één (29-12-2026): achter
+  // elkaar kon niet, want de COM-kiezer wegklikken stopte de hele keten.
+  const web = (!env.native && window.PLBrowser) ? PLBrowser : null;
+  const webRoute = web ? await web.keuze(opt && opt.route) : '';
+  if (plPogingGestopt(_poging)) return;
+  if (webRoute === 'vraag'){ toonWebKeuze(''); return; }
+  if (('serial' in navigator) && !env.native && webRoute !== 'ble')
                           chain.push(['Web Serial (COM-poort)',     () => connectWebSerial()]);
-  if (('bluetooth' in navigator) && !env.native)
+  if (('bluetooth' in navigator) && !env.native && webRoute !== 'com')
                           chain.push(['Web Bluetooth',              () => connectWebBluetooth()]);
 
   if (!chain.length){
     btDiag('Geen Bluetooth-transport beschikbaar', 'err');
     resetConnectBtn();
-    showConnError(('bluetooth' in navigator)
+    showConnError(web ? web.geenBluetooth() : ('bluetooth' in navigator)
       ? 'Kon geen verbinding maken.\nZet de OBDLink MX+ aan, zorg dat hij in bereik is en kies hem in de Chrome-popup.'
       : 'Web Bluetooth is niet beschikbaar in deze browser.\nGebruik Google Chrome (of Edge) op de desktop, via https.');
     return;
@@ -394,7 +400,8 @@ async function connectSerial(opt){
   // Antwoordt hij niet, dan staat hij vrijwel altijd niet op pair.
   const snel = !!(window._plHervat && window._plHervat.snel);
   if (snel && chain.length && /laatst gebruikte adapter/.test(chain[0][0])) chain.splice(1);
-  const rondes = snel ? 1 : 2;
+  // In de browser geen tweede ronde: die opent de kiezer nog eens zonder tik.
+  const rondes = (snel || web) ? 1 : 2;
 
   let lastErr = null;
   let permissionBlocked = false;
@@ -416,6 +423,7 @@ async function connectSerial(opt){
         }
         if (connected){
           btDiag(`✓ Verbonden via ${label}`, 'ok');
+          if (web) web.onthoud(webRoute);
           /* DE WENS OM VERBONDEN TE BLIJVEN (#229). Drie paden herverbinden
              vanzelf: na een herlaad (rendercrash, proceskill), na zes lege
              antwoorden, en bij terugkeer naar de app. Alle drie lezen deze
@@ -439,6 +447,9 @@ async function connectSerial(opt){
         if (e.__plCancel){
           btDiag('Poortkeuze geannuleerd — cascade gestopt', 'warn');
           resetConnectBtn();
+          // 'al bezig' (dubbeltik) is geen keuze: dan staat de kiezer nog open.
+          if (web && e.name === 'NotFoundError') webFout('Geen COM-poort gekozen.');
+          else if (web && web.fout(e)) webFout(web.fout(e));
           return;
         }
         // COM-poort geselecteerd maar openen mislukte → dit is de bedoelde
@@ -455,6 +466,15 @@ async function connectSerial(opt){
           lastErr = new Error(BT_UIT_TEKST);
           permissionBlocked = true;   // hergebruikt: stopt beide lussen
           break;
+        }
+        // Een fout van de browser zelf: in gewone taal, en niet de Android-uitleg
+        // over machtigingen hieronder.
+        const webTekst = web ? web.fout(e) : '';
+        if (webTekst){
+          connected = false; webBtDicht();
+          resetConnectBtn();
+          webFout(webTekst);
+          return;
         }
         // Permissie permanent geweigerd → doorgaan is zinloos
         if (/denied|permission|toestemming|geweigerd/i.test(e.message || '')){
@@ -485,7 +505,7 @@ async function connectSerial(opt){
     showConnError('De adapter antwoordt niet.\n\nDruk op de pair-knop van de adapter en tik op Opnieuw proberen.');
     return;
   }
-  showConnError((lastErr?.message || 'Geen OBD2-adapter gevonden.') +
+  (web ? webFout : showConnError)((lastErr?.message || 'Geen OBD2-adapter gevonden.') +
     '\n\n💡 Open 📡 Log en kopieer de inhoud voor diagnose.');
 }
 
@@ -1151,6 +1171,9 @@ async function connectWebBluetooth(){
       connected = false; setConn(false);
       const vt = document.getElementById('vtag'); if (vt) vt.style.display = 'none';
       log('Web BT verbroken', 'warn');
+      // Vanzelf terugkomen kan hier niet: zeg het, anders staan de tegels stil.
+      try{ showToast('Verbinding met de adapter viel weg. Tik op Verbinden om verder te gaan.', 6000); }
+      catch(e){ btDiag('Melding verbinding weg niet getoond: '+(e.message||e),'warn'); }
     }
   };
   const server = await device.gatt.connect();
@@ -2012,6 +2035,34 @@ function showConnError(msg){
   const _ca=document.getElementById('connActions');
   _ca.querySelector('#btnConnect').onclick=()=>connectSerial();
   _ca.querySelector('#btnDemo').onclick=()=>startDemo();
+}
+
+/* COM-POORT OF BLUETOOTH (29-12-2026). Alleen in een browser die beide kan:
+   Chrome en Edge op Windows. Elke knop is een verse tik, en die eist de
+   browser voor zijn kiezer. */
+function toonWebKeuze(msg){
+  try{ if(window.PLStart) PLStart.wacht(); }
+  catch(e){ btDiag('Startscherm (keuze) mislukt: '+(e.message||e),'warn'); }
+  window._plHervat = null;
+  _snelScherm(false);
+  resetConnectBtn();
+  resetToStep1();
+  const ov=document.getElementById('connOv'); if(ov) ov.classList.remove('hidden');
+  _strook(function(S){ S.sluit(); });   // de vraag staat in het verbindscherm; twee vragen tegelijk is er één te veel
+  const ca=document.getElementById('connActions');
+  ca.innerHTML=`
+    <div class="cv-fout">${_btIc('info')}<span>${msg ? msg+'\n\n' : ''}Hoe is de adapter verbonden?</span></div>
+    <button class="mbtn p" id="btnWebBle">${_btIc('zender')}Bluetooth (BLE)</button>
+    <button class="mbtn s" id="btnWebCom">${_btIc('stekker')}COM-poort (OBDLink MX+ of USB)</button>
+    <button class="mbtn s" id="btnDemo">${_btIc('start')}Demo modus</button>`;
+  ca.querySelector('#btnWebBle').onclick=()=>connectSerial({ route:'ble' });
+  ca.querySelector('#btnWebCom').onclick=()=>connectSerial({ route:'com' });
+  ca.querySelector('#btnDemo').onclick=()=>startDemo();
+}
+// Na een fout in de browser: waar beide wegen kunnen, beide aanbieden.
+function webFout(msg){
+  const k=PLBrowser.kan();
+  if(k.com && k.ble) toonWebKeuze(msg); else { window._plHervat=null; showConnError(msg); }
 }
 
 // ── PROTOCOLGEHEUGEN ──────────────────────────────────────────────────────

@@ -10,6 +10,16 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 29-12-2026 — PidLane in de browser: COM-poort of Bluetooth, en uitleg voor iPhone
+ ═════════════════════════════════════════════════════
+   • Chrome en Edge op Windows: de app vraagt één keer of de adapter via Bluetooth (BLE) of een COM-poort zit, en onthoudt wat werkte
+   • Lijst weggeklikt? Dan komt de keuze terug in plaats van niets
+   • iPhone/iPad: Safari en Chrome kunnen geen Bluetooth; de app zegt nu welke browser en adapter wel werken
+   • Fouten van de browser in gewone taal; valt de verbinding weg, dan zegt de app dat
+   • iPhone/iPad: bestanden opslaan gaat via het deelvenster
+   • De Android-app verandert niet
+
+ ═════════════════════════════════════════════════════
  29-12-2026 — Een oude sensorronde verstoort de nieuwe verbinding niet meer (#815)
  ═════════════════════════════════════════════════════
    • Valt de verbinding weg tijdens het klaarzetten, dan stopt die ronde en zegt de app dat
