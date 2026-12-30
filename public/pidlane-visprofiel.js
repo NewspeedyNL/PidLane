@@ -387,14 +387,21 @@ function voor(id, motor, stand){
 }
 function geldig(id){ return !!zoek(id); }
 /* Het profiel na `id`, rond. Onbekend = het eerste na de basis. */
-function volgende(id){
-  const i=RONDE.indexOf(id);
-  return RONDE[(i<0 ? 1 : i+1) % RONDE.length];
+function volgende(id, motor){
+  const R=ronde(motor), i=R.indexOf(id);
+  return R[(i<0 ? 1 : i+1) % R.length];
+}
+/* Het rondje van deze auto. Vermogen draait om terugwinnen en de aandrijfaccu;
+   op een gewone benzine of diesel blijft er weinig meer over dan het gaspedaal
+   (30-12-2026, uit het gebruik). Zonder `motor` het hele rondje. Puur. */
+const ALLEEN_ELEKTRISCH = ['vermogen'];
+function ronde(motor){
+  return motor && !elektrisch(motor) ? RONDE.filter(function(id){ return ALLEEN_ELEKTRISCH.indexOf(id)<0; }) : RONDE;
 }
 /* Het profiel vóór `id`, rond (vegen naar rechts, 15-10-2026). Onbekend = de basis. */
-function vorige(id){
-  const i=RONDE.indexOf(id);
-  return RONDE[i<0 ? 0 : (i-1+RONDE.length) % RONDE.length];
+function vorige(id, motor){
+  const R=ronde(motor), i=R.indexOf(id);
+  return R[i<0 ? 0 : (i-1+R.length) % R.length];
 }
 // Wie een weergave gekozen had die uit het rondje is, komt uit op zijn opvolger
 // (30-12-2026). Temperatuur en Emissie hebben er geen: die vallen terug op de
@@ -407,7 +414,7 @@ function standaard(motor){ return elektrisch(motor) ? 'vermogen' : 'basis'; }
 // (bewaar(), de browserproeven): na een herstart geldt de opvolger.
 let _gezet=null;
 function lees(motor){
-  try{ let v=localStorage.getItem(SLEUTEL); if(v===_gezet && geldig(v)) return v; if(OUD_PROFIEL[v]) v=OUD_PROFIEL[v]; return RONDE.indexOf(v)>=0 ? v : standaard(motor); }
+  try{ let v=localStorage.getItem(SLEUTEL); if(v===_gezet && geldig(v)) return v; if(OUD_PROFIEL[v]) v=OUD_PROFIEL[v]; return ronde(motor).indexOf(v)>=0 ? v : standaard(motor); }
   catch(e){ console.warn('PLVisProfiel: keuze niet te lezen, standaard', e); return standaard(motor); }
 }
 function bewaar(id){
@@ -1197,7 +1204,7 @@ function pids(ind){
 }
 
 window.PLVisProfiel = {
-  PROFIELEN:PROFIELEN, RONDE:RONDE, SEG:SEG, SLEUTEL:SLEUTEL, SCHIL:SCHIL,
+  PROFIELEN:PROFIELEN, RONDE:RONDE, ronde:ronde, SEG:SEG, SLEUTEL:SLEUTEL, SCHIL:SCHIL,
   zoek:zoek, voor:voor, geldig:geldig, plekkenVan:plekkenVan, volgende:volgende, vorige:vorige, lees:lees, bewaar:bewaar,
   standaard:standaard, energie:energie, toestandTekst:toestandTekst, tegelTekst:tegelTekst,
   indeling:indeling, ketens:ketens, deel:deel, tekst:tekst, html:html, bij:bij, dof:dof, pids:pids,

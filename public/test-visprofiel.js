@@ -53,7 +53,7 @@ function keurRond(bron) {
 const r1 = keurRond(BRON);
 waar('basis → hyperlane → analoog → vermogen → ritlandschap → rust → klassiek → basis (30-12-2026)', r1.length === 0, r1.join('; '));
 waar('tegenproef: zonder de rond-modulo loopt hij niet rond',
-  keurRond(BRON.replace('(i<0 ? 1 : i+1) % RONDE.length', 'Math.min(RONDE.length-1, i<0 ? 1 : i+1)')).length > 0);
+  keurRond(BRON.replace('(i<0 ? 1 : i+1) % R.length', 'Math.min(R.length-1, i<0 ? 1 : i+1)')).length > 0);
 
 const C = laad(BRON), P = C.PLVisProfiel;
 // Vegen naar rechts (15-10-2026): vorige() is het omgekeerde van volgende(),
@@ -62,6 +62,11 @@ console.log('\n1b. Vorige is het omgekeerde van Volgende');
 waar('vorige(volgende(x)) === x voor elke weergave in het rondje', P.RONDE.every(function (p) { return P.vorige(P.volgende(p)) === p; }),
   P.RONDE.map(function (p) { return p + '→' + P.volgende(p) + '→' + P.vorige(P.volgende(p)); }).join(' '));
 waar('vóór de basis komt de laatste', P.vorige('basis') === P.RONDE[P.RONDE.length - 1], P.vorige('basis'));
+const rondje = motor => { const uit = ['basis']; for (let i = 0; i < 20 && (i === 0 || uit[i] !== 'basis'); i++) uit.push(P.volgende(uit[i], motor)); return uit.join(); };
+waar('benzine en diesel: zes weergaven, zonder Vermogen', ['benzine', 'diesel'].every(m => rondje(m) === 'basis,hyperlane,analoog,landschap,rust,klassiek,basis' && P.vorige('landschap', m) === 'analoog'), rondje('benzine'));
+waar('hybride en EV houden Vermogen', ['hybride', 'ev'].every(m => rondje(m).split(',').includes('vermogen')), rondje('hybride'));
+{ const V = laad(BRON); V.localStorage.setItem(V.PLVisProfiel.SLEUTEL, 'vermogen');
+  waar('wie Vermogen had staan: op benzine na een herstart basis, op een hybride blijft het', V.PLVisProfiel.lees('benzine') === 'basis' && V.PLVisProfiel.lees('hybride') === 'vermogen'); }
 waar('zonder opgeslagen keuze: basis', P.lees() === 'basis');
 P.bewaar('motor');
 waar('een opgeslagen keuze wordt teruggelezen', P.lees() === 'motor');
