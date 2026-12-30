@@ -58,9 +58,9 @@ const HEUVELS = `(function(){ const B=PLVisBeeld; let m=B.leegRit(0), t=0; for(l
           PLVisProfiel.bewaar('rontgen'); setPidView('overzicht'); await new Promise(r=>setTimeout(r, 100)); setPidView('visueel'); ${vol} ? PLVisThema.aan() : PLVisThema.uit();
           let V=[]; for(let i=0;i<40;i++){ await new Promise(r=>setTimeout(r, 150)); V=PLVisBeeld.stats().vlak; if(i>7 && V.length>5) break; }
           const dub=[]; V.forEach((a, i)=>V.slice(i+1).forEach(b=>{ if(Math.min(a.r, b.r)-Math.max(a.l, b.l)>3 && Math.min(a.b, b.b)-Math.max(a.o, b.o)>3) dub.push(a.t+' × '+b.t); }));
-          return { uitleg:V.some(v=>/niet in 3D/.test(v.t)), dub, n:V.length };
+          const u=V.find(v=>/niet in 3D/.test(v.t)); return { uitleg:!!u, hoog:u ? Math.round(u.b-u.o) : 0, dub, n:V.length };
         } finally { HTMLCanvasElement.prototype.getContext=g; } })()`);
-      toets('rontgen zonder WebGL ' + bw + '×' + bh + (vol ? ' vol' : ' gewoon') + ': uitleg, vrij van de getallen', r.uitleg && r.n > 5 && !r.dub.length, JSON.stringify(r));
+      toets('rontgen zonder WebGL ' + bw + '×' + bh + (vol ? ' vol' : ' gewoon') + ': leesbare uitleg, vrij van de getallen', r.uitleg && r.hoog >= 10 && r.n > 5 && !r.dub.length, JSON.stringify(r));
     }
 
     console.log('\nHet rondje en Nulstellen');

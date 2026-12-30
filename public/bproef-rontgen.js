@@ -39,7 +39,8 @@ function toets(naam, waar, uitleg) { if (waar) console.log('  ok  ' + naam); els
         z({ verbruik:6 }); await tot(()=>S().toeren>2700);
         // De app zet 'oud' zelf ook aan en uit; vasthouden, anders wint de een of de ander.
         const niets=()=>{}, vast=()=>{ const p=document.getElementById('vpf-p-toeren'); if(p) Object.defineProperty(p, 'classList', { configurable:true, value:{ contains:q=>q==='oud', add:niets, remove:niets, toggle:niets } }); return p; };
-        uit.oud=await tot(()=>{ vast(); return S().toeren<200; }, 120); delete vast().classList;
+        // Een seconde lang stil: net na een herbouw staat de motor ook heel even op nul.
+        let stil=0; uit.oud=await tot(()=>{ vast(); stil=S().toeren<200 ? stil+1 : 0; return stil>=10; }, 120); delete vast().classList;
         uit.glfout=S().glfout;
         // Een herbouw van het vak: de motor draait door, de opbouw speelt niet opnieuw.
         await tot(()=>S().toeren>2700); const oudDoek=c(); setPidView('overzicht'); setPidView('visueel'); await tot(()=>S().actief && c()!==oudDoek); uit.verder={ open:S().open, toeren:S().toeren, nieuw:c()!==oudDoek };
