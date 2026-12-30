@@ -3295,17 +3295,17 @@ const PROEVEN_B5 = [
   // ── de energieweergave voor hybride en EV (#435) ──
   {
     issue: '#435',
-    naam: 'Slim visueel: een hybride opent op Energie (vermogen, accu, motor) en de ring volgt het pedaal',
+    naam: 'Slim visueel: een hybride opent op Vermogen (vraag, terugwinnen, accu, motor) en de ring volgt het pedaal',
     waarom: 'De Neon-weergave toonde op een hybride een toerental van 0 terwijl de auto reed; hybride-dashboards tonen energie, en dat is nu de standaard.',
     proef: async function () {
       var Q = window.PLVisProfiel;
       if (!Q || !Q.voor || !Q.toestandTekst || !Q.standaard) return { staat: 'FOUT', detail: 'PLVisProfiel.voor/toestandTekst ontbreekt — pidlane-visprofiel.js is niet de nieuwe' };
-      var h = Q.voor('motor', 'hybride');
-      if (h.naam !== 'Energie' || h.plekken[0].rol !== 'energie') return { staat: 'FOUT', detail: 'een hybride ziet ' + h.naam + ' met ' + h.plekken[0].rol };
-      if (Q.standaard('hybride') !== 'motor' || Q.standaard('benzine') !== 'basis') return { staat: 'FOUT', detail: 'de standaardweergave klopt niet' };
+      var h = Q.voor('vermogen', 'hybride');
+      if (!h.plekken.some(function (x) { return x.rol === 'hvaccu'; }) || h.plekken[0].rol !== 'energie') return { staat: 'FOUT', detail: 'een hybride ziet ' + h.naam + ' met ' + h.plekken[0].rol };
+      if (Q.standaard('hybride') !== 'vermogen' || Q.standaard('benzine') !== 'basis') return { staat: 'FOUT', detail: 'de standaardweergave klopt niet' };
       if (Q.toestandTekst({ toestand: 'ACCU_RIJDT' }, { laden: true }) !== 'Laden') return { staat: 'FOUT', detail: 'laden wint niet van de toestand' };
       var nu = (typeof detectEngineType === 'function') ? detectEngineType() : '?';
-      return { staat: 'OK', detail: 'Energie bij hybride/EV; deze auto: ' + nu + (nu === 'hybride' || nu === 'ev' ? ' — opent op Energie' : ' — opent op Basis') };
+      return { staat: 'OK', detail: 'Vermogen bij hybride/EV; deze auto: ' + nu + (nu === 'hybride' || nu === 'ev' ? ' — opent op Vermogen' : ' — opent op Basis') };
     }
   },
 
@@ -3624,10 +3624,10 @@ const PROEVEN_B5 = [
       var sv = { adapter: { id: 'ELM327', volt: '14.0' }, veh: { vin: 'X' }, bitmaps: { '0100': '41 00' }, readiness: { monitors: [] },
         pids: { total: det.length, transport: 0, detail: det }, timing: { rpm5: [60, 60, 60], avgMs: 60 } };
       var r = F.beoordeel(sv, { brandstofOpgegeven: 'diesel', can: true });
-      var v = r.delen.weergaven.lijst.filter(function (x) { return x.id === 'verbruik'; })[0];
-      if (!v || v.oordeel !== 'ongeschikt') return { staat: 'FOUT', detail: 'diesel zonder 015E: Verbruik is ' + (v ? v.oordeel : 'onbekend') };
+      var v = r.delen.weergaven.lijst.filter(function (x) { return x.id === 'landschap'; })[0];
+      if (!v || v.oordeel !== 'matig' || v.indeling.verbruik) return { staat: 'FOUT', detail: 'diesel zonder 015E: Ritlandschap is ' + (v ? v.oordeel : 'onbekend') };
       if (!(r.cijfer >= 1 && r.cijfer <= 10)) return { staat: 'FOUT', detail: 'cijfer ' + r.cijfer + ' buiten 1–10' };
-      return { staat: 'OK', detail: 'nagebouwde diesel: cijfer ' + r.cijfer + ' · Verbruik ongeschikt · ' + r.pids.length + ' PIDs ingedeeld' };
+      return { staat: 'OK', detail: 'nagebouwde diesel: cijfer ' + r.cijfer + ' · Ritlandschap zonder verbruik · ' + r.pids.length + ' PIDs ingedeeld' };
     }
   },
 
@@ -3732,18 +3732,18 @@ const PROEVEN_B5 = [
   // profiel waar niets op komt is op deze auto een lege kaart.
   {
     issue: '—',
-    naam: 'Slim visueel heeft acht weergaven en Volgende loopt ze rond',
+    naam: 'Slim visueel heeft zeven weergaven en Volgende loopt ze rond',
     waarom: 'Een weergave die op deze auto geen enkele sensor vindt, toont een lege kaart — en dat zie je pas als je er tijdens het rijden naartoe tikt.',
     proef: async function () {
       var P = window.PLVisProfiel;
       if (!P) return { staat: 'FOUT', detail: 'PLVisProfiel ontbreekt — pidlane-visprofiel.js is niet geladen' };
       var id = 'basis', rond = [id];
-      for (var i = 0; i < P.PROFIELEN.length; i++) { id = P.volgende(id); rond.push(id); }
-      if (rond.join(',') !== 'basis,temp,emissie,verbruik,motor,telemetrie,hyperlane,klassiek,basis') return { staat: 'FOUT', detail: 'de rondgang is ' + rond.join(' → ') };
+      for (var i = 0; i < P.RONDE.length; i++) { id = P.volgende(id); rond.push(id); }
+      if (rond.join(',') !== 'basis,hyperlane,analoog,vermogen,landschap,rust,klassiek,basis') return { staat: 'FOUT', detail: 'de rondgang is ' + rond.join(' → ') };
       var mag = function (p) { return typeof activePIDs !== 'undefined' && activePIDs.has(p) || (typeof discoveredPIDDefs !== 'undefined' && (discoveredPIDDefs || []).some(function (d) { return d.pid === p; })); };
       var leeg = [], tel = [];
       P.PROFIELEN.forEach(function (pr) {
-        if (!pr.plekken) return;
+        if (!pr.plekken || P.RONDE.indexOf(pr.id) < 0) return;
         var ind = P.indeling(pr.id, mag), n = Object.keys(ind.plekken).filter(function (k) { return ind.plekken[k]; }).length;
         tel.push(pr.naam.toLowerCase() + ' ' + n + '/' + pr.plekken.length);
         if (!n) leeg.push(pr.naam);

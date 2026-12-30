@@ -1697,6 +1697,17 @@ body.pl-vis-vol .vis:has(.vhl-schil) { overflow:hidden; }
 body.pl-vis-vol .vis:has(.vhl-schil) .vt-thema, body.pl-vis-vol .vis:has(.vhl-schil) .vt-strook { display:none; }
 body.pl-vis-vol .vis:has(.vhl-schil) .vis-meldingen, body.pl-vis-vol .vis:has(.vhl-schil) .vis-onder { position:relative; z-index:2; }
 
+/* BEELD — Vermogen, Ritlandschap en Rust (30-12-2026): één canvas in de schil. */
+.vpf-beeld { background:#030303; border-color:#1b2028; height:max(300px, calc(var(--pl-vh) - 150px)); padding:0; }
+@media (orientation:portrait) { body:not(.pl-vis-vol) .vpf-beeld { height:max(440px, calc(var(--pl-vh) - 320px)); } }
+body.pl-vis-vol .vpf-beeld { height:auto; padding:0; }
+.vpf-beeld.vhl-schil > .vhl-sr.vhl-sr, .vpf-beeld.vhl-schil > .vbl-voet.vbl-voet { position:absolute; }
+.vbl-voet { display:flex; align-items:center; gap:10px; max-width:min(460px, calc(100% - 36px)); font-size:13px; color:#d8cde0; }
+.vbl-nul { flex:none; min-height:44px; padding:0 14px; border-radius:22px; border:1px solid rgba(255,255,255,.35); background:rgba(10,7,16,.6); color:#fff; font:inherit; font-weight:600; }
+.vbl-nul[hidden] { display:none; }
+/* Rust zwijgt: een lampje alleen als het iets te melden heeft. */
+.vis:has([data-profiel="rust"]) .vis-lamp:not(.warn):not(.danger), .vis:has([data-profiel="rust"]) .vis-lampen:not(:has(.warn, .danger)) { display:none; }
+
 /* GLAS — temperatuur: vijf neonbuizen. De vulling gloeit in de kleur van
    het rijgedrag, warn amber en danger rood; het getal dun en gloeiend. */
 .vpf-buizen { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; align-items:end; padding:8px 4px 4px; }

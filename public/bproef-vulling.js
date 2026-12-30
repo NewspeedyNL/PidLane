@@ -35,7 +35,7 @@ const W = (ms) => new Promise((r) => setTimeout(r, ms));
     await app.venster(412, 892);
     await app.ev(`window.currentUser = { user:'proef', role:'klant', label:'proef' }; startDemoCar(0); true`); await W(2500);
     await app.ev(`(function(){ const o = document.getElementById('loginOv'); if (o) o.style.display = 'none'; PLNav.tab('live'); return true; })()`);
-    const toon = async (p) => { await app.ev(`localStorage.setItem('pl_vis_profiel','${p}'); setPidView('slim'); setPidView('visueel'); if(window.PLVisThema) PLVisThema.uit(); true`); await W(1500); };
+    const toon = async (p) => { await app.ev(`PLVisProfiel.bewaar('${p}'); setPidView('slim'); setPidView('visueel'); if(window.PLVisThema) PLVisThema.uit(); true`); await W(1500); };
     const hoog = (sel) => app.ev(`(function(){ const e=document.querySelector('${sel}'); return e ? Math.round(e.getBoundingClientRect().height) : -1; })()`);
     const breed = (sel) => app.ev(`(function(){ const e=document.querySelector('${sel}'); return e ? Math.round(e.getBoundingClientRect().width) : -1; })()`);
 

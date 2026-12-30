@@ -96,7 +96,7 @@ function toets(naam, waar, uitleg) {
     console.log('\n4. Het telemetriescherm: Nulstellen op het scherm zelf');
     const tel = await app.ev(`(async function(){
       const wacht = ms => new Promise(r => setTimeout(r, ms));
-      for (let i = 0; i < 8 && PLVisueel.profiel() !== 'telemetrie'; i++) PLVisueel.volgende();
+      PLVisProfiel.bewaar('telemetrie'); setPidView('slim'); setPidView('visueel');   // uit het rondje sinds 30-12-2026
       await wacht(300);
       const k = document.querySelector('.vpf-tel-nul');
       let geroepen = 0; const echt = window.PLTelemetrie && PLTelemetrie.nulstellen;
@@ -168,8 +168,7 @@ function toets(naam, waar, uitleg) {
       localStorage.removeItem('pl_weergave');
       localStorage.setItem('pl_vis_keuze', JSON.stringify({ 'temp/buiten': '221003' }));
       PLVisProfiel.bewaar('temp');
-      setPidView('visueel');
-      for (let i = 0; i < 8 && PLVisueel.profiel() !== 'temp'; i++) PLVisueel.volgende();
+      setPidView('slim'); setPidView('visueel');
       await wacht(600);
       const ind = PLVisueel.staat().ind.profiel, w = () => (document.getElementById('vpf-w-buiten') || {}).textContent;
       const r = { plek: ind.plekken.buiten };

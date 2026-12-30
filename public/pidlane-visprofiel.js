@@ -15,10 +15,15 @@
 //   hyperlane    HYPER    de blikvanger: neon-tunnel, toeren en snelheid in
 //                         perspectief, kleur volgt het rijgedrag (27-10-2026;
 //                         de tekening zelf staat in pidlane-hyperlane.js)
+//   analoog, vermogen, landschap, rust   BEELD  tekent pidlane-visbeeld.js (30-12-2026)
 //   klassiek     KLASSIEK een oude auto met weinig sensoren: snelheid,
 //                         versnelling en toeren bovenin, de temperaturen die
 //                         hij geeft, en het werkgebied last × toeren met de
 //                         trim per gebied (22-11-2026; PLWerkgebied rekent)
+//
+// NIET ALLES STAAT IN HET RONDJE (30-12-2026): RONDE hieronder is wat je bij
+// het vegen tegenkomt. Temperatuur, Emissie, Verbruik, Motor en Telemetrie
+// staan er niet meer in; hun tekening en tests blijven.
 //
 // HET KADER BLIJFT. Lampjes bovenaan, meldingen en snelkoppelingen onderaan,
 // de trekstrook: dat tekent pidlane-visueel.js zoals altijd. Alleen het vak
@@ -227,6 +232,62 @@ const PROFIELEN = [
       { rol:'helling',   naam:'Helling',   keten:['TL01'], eenheid:'°', soort:'hyper', lo:-45, hi:45, dec:0, cockpit:true },
       { rol:'kanteling', naam:'Kanteling', keten:['TL02'], eenheid:'°', soort:'hyper', lo:-45, hi:45, dec:0, cockpit:true }
     ] },
+  // Vermogen, Ritlandschap en Rust (30-12-2026): soort 'beeld' tekent hier niet,
+  // bij() geeft de waarde aan PLVisBeeld (pidlane-visbeeld.js).
+  { id:'analoog', naam:'Analoog', stijl:'beeld', ondertitel:'Sportmeter met naald',
+    plekken:[
+      { rol:'toeren',   naam:'Toerental',   keten:['010C'], eenheid:'tpm', soort:'beeld', lo:0, hi:8000, dec:0, diesel:{ hi:6000 } },
+      { rol:'snel',     naam:'Snelheid',    keten:['010D'], eenheid:'km/h', soort:'beeld', lo:0, hi:250, dec:0 },
+      { rol:'koel',     naam:'Koelwater',   keten:['0105','0167'], eenheid:'°', soort:'beeld', lo:-40, hi:130, dec:0 },
+      { rol:'tank',     naam:'Tank',        keten:['012F'], eenheid:'%', soort:'beeld', lo:0, hi:100, dec:0 },
+      { rol:'olie',     naam:'Motorolie',   keten:['015C'], eenheid:'°', soort:'beeld', lo:-40, hi:160, dec:0 },
+      { rol:'inlaat',   naam:'Inlaatlucht', keten:['010F','0168'], eenheid:'°', soort:'beeld', lo:-40, hi:100, dec:0 },
+      { rol:'verbruik', naam:'Verbruik nu', keten:['CA03'], eenheid:'l/100 km', soort:'beeld', lo:0, hi:50, dec:1 }
+    ],
+    // Hybride en EV: de naald is wat je vraagt, het toerental staat daar te vaak op 0.
+    hybride:{ naam:'Analoog', ondertitel:'Sportmeter met naald', plekken:[
+      { rol:'energie',  naam:'Vraag',        keten:['015A','0149','014A'], eenheid:'%', soort:'energie', lo:0, hi:100, dec:0 },
+      { rol:'snel',     naam:'Snelheid',     keten:['010D'], eenheid:'km/h', soort:'beeld', lo:0, hi:250, dec:0 },
+      { rol:'koel',     naam:'Koelwater',    keten:['0105','0167'], eenheid:'°', soort:'beeld', lo:-40, hi:130, dec:0 },
+      { rol:'tank',     naam:'Tank',         keten:['012F'], eenheid:'%', soort:'beeld', lo:0, hi:100, dec:0 },
+      { rol:'hvaccu',   naam:'Aandrijfaccu', keten:['015B'], eenheid:'%', soort:'beeld', lo:0, hi:100, dec:0 },
+      { rol:'inlaat',   naam:'Inlaatlucht',  keten:['010F','0168'], eenheid:'°', soort:'beeld', lo:-40, hi:100, dec:0 },
+      { rol:'verbruik', naam:'Verbruik nu',  keten:['CA03'], eenheid:'l/100 km', soort:'beeld', lo:0, hi:50, dec:1 }
+    ] } },
+  { id:'vermogen', naam:'Vermogen', stijl:'beeld', ondertitel:'Wat je nu vraagt',
+    plekken:[
+      { rol:'energie',  naam:'Vraag',       keten:['0149','015A','014A','0111'], eenheid:'%', soort:'energie', lo:0, hi:100, dec:0 },
+      { rol:'snel',     naam:'Snelheid',    keten:['010D'], eenheid:'km/h', soort:'beeld', lo:0, hi:250, dec:0 },
+      { rol:'kw',       naam:'Vermogen',    keten:['CA06'], eenheid:'kW', soort:'beeld', lo:0, hi:600, dec:0 },
+      { rol:'verbruik', naam:'Verbruik nu', keten:['CA03'], eenheid:'l/100 km', soort:'beeld', lo:0, hi:50, dec:1 },
+      { rol:'koel',     naam:'Koelwater',   keten:['0105','0167'], eenheid:'°', soort:'beeld', lo:-40, hi:130, dec:0 },
+      { rol:'bereik',   naam:'Bereik',      keten:['CA09'], eenheid:'km', soort:'beeld', lo:0, hi:3000, dec:0 }
+    ],
+    // Hybride en EV: hier opent Visueel (#435). Dezelfde bronnen als de
+    // energieringen van Motor, die hij vervangt.
+    hybride:{ naam:'Vermogen', ondertitel:'Vragen en terugwinnen', plekken:[
+      { rol:'energie', naam:'Vraag',        keten:['015A','0149','014A'], eenheid:'%', soort:'energie', lo:0, hi:100, dec:0 },
+      { rol:'snel',    naam:'Snelheid',     keten:['010D'], eenheid:'km/h', soort:'beeld', lo:0, hi:250, dec:0 },
+      { rol:'hvaccu',  naam:'Aandrijfaccu', keten:['015B'], eenheid:'%', soort:'beeld', lo:0, hi:100, dec:0 },
+      { rol:'toeren',  naam:'Motor',        keten:['010C'], eenheid:'tpm', soort:'beeld', lo:0, hi:6000, dec:0 },
+      { rol:'bereik',  naam:'Bereik',       keten:['CA09','012F'], eenheid:'km', soort:'afgeleid', dec:0 }
+    ] } },
+  { id:'landschap', naam:'Ritlandschap', stijl:'beeld', ondertitel:'De weg en wat hij kost',
+    plekken:[
+      { rol:'verbruik',  naam:'Verbruik nu', keten:['CA03'], eenheid:'l/100 km', soort:'beeld', lo:0, hi:50, dec:1 },
+      { rol:'snel',      naam:'Snelheid',    keten:['010D'], eenheid:'km/h', soort:'beeld', lo:0, hi:250, dec:0 },
+      { rol:'helling',   naam:'Helling',     keten:['TL01'], eenheid:'°', soort:'beeld', lo:-45, hi:45, dec:1 },
+      { rol:'kanteling', naam:'Kanteling',   keten:['TL02'], eenheid:'°', soort:'beeld', lo:-45, hi:45, dec:1 },
+      { rol:'lengte',    naam:'Lengte-G',    keten:['TL03'], eenheid:'g', soort:'beeld', lo:-1.2, hi:1.2, dec:2 },
+      { rol:'dwars',     naam:'Zij-G',       keten:['TL04'], eenheid:'g', soort:'beeld', lo:-1.2, hi:1.2, dec:2 },
+      { rol:'bereik',    naam:'Bereik',      keten:['CA09'], eenheid:'km', soort:'beeld', lo:0, hi:3000, dec:0 }
+    ] },
+  { id:'rust', naam:'Rust', stijl:'beeld', ondertitel:'Alleen je snelheid',
+    plekken:[
+      { rol:'snel',   naam:'Snelheid',  keten:['010D'], eenheid:'km/h', soort:'beeld', lo:0, hi:250, dec:0 },
+      { rol:'toeren', naam:'Toerental', keten:['010C'], eenheid:'tpm', soort:'beeld', lo:0, hi:8000, dec:0, diesel:{ hi:6000 } },
+      { rol:'koel',   naam:'Koelwater', keten:['0105','0167'], eenheid:'°', soort:'beeld', lo:-40, hi:130, dec:0 }
+    ] },
   // Klassiek (22-11-2026): een oude auto met weinig sensoren. Uit het gebruik:
   // "auto met weinig pids, veel lege plekken". Boven een strook met snelheid,
   // versnelling en toeren; daaronder alleen de temperatuurbalken die de auto
@@ -254,6 +315,9 @@ const PROFIELEN = [
       { rol:'o2',     naam:'Lambdasonde voor de kat', keten:['0114'], eenheid:'V', soort:'golf', lo:0, hi:1, dec:2, diesel:false, weg:true }
     ] }
 ];
+/* Het rondje van het vegen (30-12-2026), in deze volgorde. Een profiel dat hier
+   niet staat is verborgen: niet te bereiken, wel nog te tekenen. */
+const RONDE = ['basis','hyperlane','analoog','vermogen','landschap','rust','klassiek'];
 // De ringen van buiten naar binnen; de straal staat hier en niet in de CSS,
 // want de tekening is een SVG met een vaste viewBox.
 const RING_R = { toeren:86, last:68, gasklep:50, energie:86, hvaccu:68, motor:50 };
@@ -324,25 +388,30 @@ function voor(id, motor, stand){
 function geldig(id){ return !!zoek(id); }
 /* Het profiel na `id`, rond. Onbekend = het eerste na de basis. */
 function volgende(id){
-  const i=PROFIELEN.findIndex(function(p){ return p.id===id; });
-  return PROFIELEN[(i<0 ? 1 : i+1) % PROFIELEN.length].id;
+  const i=RONDE.indexOf(id);
+  return RONDE[(i<0 ? 1 : i+1) % RONDE.length];
 }
 /* Het profiel vóór `id`, rond (vegen naar rechts, 15-10-2026). Onbekend = de basis. */
 function vorige(id){
-  const i=PROFIELEN.findIndex(function(p){ return p.id===id; });
-  return PROFIELEN[i<0 ? 0 : (i-1+PROFIELEN.length) % PROFIELEN.length].id;
+  const i=RONDE.indexOf(id);
+  return RONDE[i<0 ? 0 : (i-1+RONDE.length) % RONDE.length];
 }
-// De drie losse telemetrieschermen van vóór 06-10-2026: wie er een gekozen
-// had, komt op het samengevoegde scherm uit en niet terug op Basis.
-const OUD_PROFIEL = { 'tel-horizon':'telemetrie', 'tel-offroad':'telemetrie', 'tel-g':'telemetrie' };
+// Wie een weergave gekozen had die uit het rondje is, komt uit op zijn opvolger
+// (30-12-2026). Temperatuur en Emissie hebben er geen: die vallen terug op de
+// standaard. De tel-* zijn de losse telemetrieschermen van vóór 06-10-2026.
+const OUD_PROFIEL = { 'tel-horizon':'landschap', 'tel-offroad':'landschap', 'tel-g':'landschap', telemetrie:'landschap', verbruik:'landschap', motor:'vermogen' };
 /* `motor` mag weg. Heeft de bestuurder nog niets gekozen, dan opent een
    hybride of EV op de energieweergave (#435); een eigen keuze gaat altijd voor. */
-function standaard(motor){ return elektrisch(motor) ? 'motor' : 'basis'; }
+function standaard(motor){ return elektrisch(motor) ? 'vermogen' : 'basis'; }
+// Een verborgen weergave opent alleen als hij in deze sessie bij naam is gezet
+// (bewaar(), de browserproeven): na een herstart geldt de opvolger.
+let _gezet=null;
 function lees(motor){
-  try{ let v=localStorage.getItem(SLEUTEL); if(OUD_PROFIEL[v]) v=OUD_PROFIEL[v]; return geldig(v) ? v : standaard(motor); }
+  try{ let v=localStorage.getItem(SLEUTEL); if(v===_gezet && geldig(v)) return v; if(OUD_PROFIEL[v]) v=OUD_PROFIEL[v]; return RONDE.indexOf(v)>=0 ? v : standaard(motor); }
   catch(e){ console.warn('PLVisProfiel: keuze niet te lezen, standaard', e); return standaard(motor); }
 }
 function bewaar(id){
+  _gezet=id;
   try{ localStorage.setItem(SLEUTEL, id); }
   catch(e){ console.warn('PLVisProfiel: keuze niet op te slaan', e); }
 }
@@ -892,17 +961,27 @@ function klOordeel(pre, o){
   zetTekst(pre+'-u', o.uitleg);
 }
 
+/* Vermogen, Ritlandschap en Rust: een canvas, en elke waarde ook als tekst voor
+   de schermlezer en de proeven. De knop Nulstellen staat alleen bij het
+   landschap, want daar bepaalt hij de hoogte van de weg. */
+function htmlBeeld(p, ind){
+  const t=plekVan(p, 'toeren');
+  return '<canvas class="vhl-bg vbl-doek" aria-hidden="true"'+(t ? ' data-hi="'+t.hi+'"' : '')+'></canvas><div class="vhl-sr">'+
+    p.plekken.map(function(x){ return '<span id="vpf-p-'+x.rol+'">'+esc(x.naam)+' <b id="vpf-w-'+x.rol+'">—</b> '+esc(x.eenheid)+'</span>'; }).join(' ')+'</div>'+
+    (p.id==='landschap' ? '<div class="vbl-voet"><button type="button" class="vbl-nul" hidden onclick="PLVisProfiel.nulstellen()">Nulstellen</button><span class="vbl-uitleg"></span></div>' : '');
+}
+
 const SCHIL = ['glas','licht','digitaal','neon','telemetrie'];
 function html(id, ind){
   const p=voorInd(id, ind);
   if(!p || !p.plekken || !ind) return '';
-  const schil=SCHIL.indexOf(p.stijl)>=0;
-  const binnen = p.stijl==='glas' ? htmlGlas(p, ind) : p.stijl==='licht' ? htmlLicht(p, ind)
+  const schil=SCHIL.indexOf(p.stijl)>=0, beeld=p.stijl==='beeld';
+  const binnen = beeld ? htmlBeeld(p, ind) : p.stijl==='glas' ? htmlGlas(p, ind) : p.stijl==='licht' ? htmlLicht(p, ind)
                : p.stijl==='digitaal' ? htmlDigitaal(p, ind) : p.stijl==='telemetrie' ? htmlTelemetrie(p, ind)
                : p.stijl==='hyper' ? htmlHyper(p, ind) : p.stijl==='klassiek' ? htmlKlassiek(p, ind) : htmlNeon(p, ind);
   const geen=p.plekken.every(function(x){ return !ind.plekken[x.rol]; });
   const ck=p.stijl==='hyper' && !!plekVan(p, 'rem');
-  return '<div class="vpf vpf-'+p.stijl+(schil ? ' vhl-schil' : '')+(ck ? ' vhl-tablet' : '')+'" data-profiel="'+p.id+'">'+
+  return '<div class="vpf vpf-'+p.stijl+(schil || beeld ? ' vhl-schil' : '')+(ck ? ' vhl-tablet' : '')+'" data-profiel="'+p.id+'">'+
     (schil ? '<canvas class="vhl-bg" aria-hidden="true"></canvas><button type="button" class="vhl-vorm" aria-label="Achtergrond wisselen"></button>' : '')+binnen+
     (geen ? '<p class="vpf-geen">Deze auto geeft geen van de sensoren voor '+esc(p.naam.toLowerCase())+'. Veeg opzij voor een andere weergave.</p>' : '')+'</div>';
 }
@@ -951,6 +1030,7 @@ function bij(id, ind, pid, val, st){
     // Hyperlane tekent zelf; een vervangen plek telt alleen als getal, niet als
     // gas, koelwater of snelheid in de scènes (27-10-2026).
     if(x.soort==='hyper'){ if(window.PLHyperlane) PLHyperlane.zet(x.rol, vx, st, !!(ind.vervang && ind.vervang[x.rol]) || !!(w && w.factor) || !!x.eigenRing); return; }
+    if(x.soort==='beeld'){ if(window.PLVisBeeld) PLVisBeeld.zet(x.rol, vx, st); return; }
     if(!f) return;
     const v=d===null ? 0 : d;
     if(x.soort==='thermo' || x.soort==='staand') f.style.height=v.toFixed(1)+'%';
@@ -1078,6 +1158,7 @@ function energie(id, ind, stand, res, extra){
   if(g){ g.classList.toggle('laden', !!(stand && stand.laden)); g.classList.toggle('leeg', !stand || stand.leeg); }
   zetTekst('vpf-w-energie', stand ? stand.tekst : '—');
   const t=toestandTekst(res, stand, extra && extra.beeld), m=el('vpf-w-toestand');
+  if(p.stijl==='beeld' && window.PLVisBeeld) PLVisBeeld.energie(stand, Object.assign({}, extra, { elektrisch:elektrisch(ind.motor), woord:t }));
   zetTekst('vpf-w-toestand', t);
   if(m) m.setAttribute('data-t', t);
   ['aandeel','versn','bereik'].forEach(function(r){ zetTekst('vpf-w-'+r, tegelTekst(r, extra)); });
@@ -1113,7 +1194,7 @@ function pids(ind){
 }
 
 window.PLVisProfiel = {
-  PROFIELEN:PROFIELEN, SEG:SEG, SLEUTEL:SLEUTEL, SCHIL:SCHIL,
+  PROFIELEN:PROFIELEN, RONDE:RONDE, SEG:SEG, SLEUTEL:SLEUTEL, SCHIL:SCHIL,
   zoek:zoek, voor:voor, geldig:geldig, plekkenVan:plekkenVan, volgende:volgende, vorige:vorige, lees:lees, bewaar:bewaar,
   standaard:standaard, energie:energie, toestandTekst:toestandTekst, tegelTekst:tegelTekst,
   indeling:indeling, ketens:ketens, deel:deel, tekst:tekst, html:html, bij:bij, dof:dof, pids:pids,

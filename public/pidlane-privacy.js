@@ -77,7 +77,7 @@
       'Het chassisnummer zelf blijft op je toestel, ook bij een AI-analyse: waar de app een auto moet ' +
       'herkennen, gaat er een uit dat nummer berekende code mee. Dat is een pseudoniem, geen anonimisering.'],
     ['tablet', 'Sensoren van je telefoon',
-      'Het scherm Telemetrie leest de oriëntatie- en bewegingssensor van je telefoon: helling, kanteling en ' +
+      'De weergave Ritlandschap leest de oriëntatie- en bewegingssensor van je telefoon: helling, kanteling en ' +
       'G-kracht. Geen positie. De waarden blijven op je toestel, behalve als je met telemetrie aan om een ' +
       'AI-analyse vraagt; in de gedeelde referentiedata gaan ze niet mee.'],
     ['bewaar', 'Wat er bewaard wordt',

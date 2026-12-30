@@ -56,7 +56,7 @@ const SAB = 48;
     if (zicht !== 'visible') { console.log('  FOUT de app staat niet in beeld (' + zicht + ') — deze proef meet dan niets'); process.exit(1); }
     await app.ev(`document.documentElement.style.setProperty('--safe-area-inset-bottom','${SAB}px');
       if(!situatieActief().some(function(x){ return x.id==='caravan'; })) toggleSituatie('caravan');
-      localStorage.setItem('pl_vis_profiel','basis'); setPidView('slim'); setPidView('visueel'); PLVisThema.aan(); true`);
+      PLVisProfiel.bewaar('basis'); setPidView('slim'); setPidView('visueel'); PLVisThema.aan(); true`);
     // volPas() loopt met de tik van één seconde mee
     let m = null;
     for (let i = 0; i < 15; i++) {
@@ -73,7 +73,7 @@ const SAB = 48;
 
     console.log('\n2. Hyperlane + trekpaneel');
     await app.venster(412, 915);
-    await app.ev(`localStorage.setItem('pl_vis_profiel','hyperlane'); setPidView('slim'); setPidView('visueel'); PLVisThema.aan(); true`);
+    await app.ev(`PLVisProfiel.bewaar('hyperlane'); setPidView('slim'); setPidView('visueel'); PLVisThema.aan(); true`);
     await W(3000);
     const h = await app.ev(`(function(){ const o=document.querySelector('.vis-onder').getBoundingClientRect(), pods=[...document.querySelectorAll('.vhl-pod')].map(function(p){ return p.getBoundingClientRect(); });
       const mid=document.querySelector('.vis .vpf-hyper .vhl-mid');
@@ -90,7 +90,7 @@ const SAB = 48;
     toets('het standmenu valt onder de ringen, niet eroverheen (#767)', mn.vol && mn.hoog > 0 && mn.boven >= mn.podOnder, JSON.stringify(mn));
 
     console.log('\n3. Motor zonder paneel vult de hoogte');
-    await app.ev(`toggleSituatie('caravan'); localStorage.setItem('pl_vis_profiel','motor'); setPidView('slim'); setPidView('visueel'); PLVisThema.aan(); true`);
+    await app.ev(`toggleSituatie('caravan'); PLVisProfiel.bewaar('motor'); setPidView('slim'); setPidView('visueel'); PLVisThema.aan(); true`);
     await W(3000);
     const v = await app.ev(`(function(){ const p=document.querySelector('.vpf').getBoundingClientRect(); return { onder:Math.round(p.bottom), h:innerHeight }; })()`);
     toets('het profiel loopt door tot onderin (geen lege onderste 40%)', v.onder >= (v.h - SAB) * 0.85, JSON.stringify(v));
@@ -118,7 +118,7 @@ const SAB = 48;
       console.log('\n' + kop);
       for (const [p, hoog, vol] of [['basis', 892, true], ['verbruik', 892, true], ['motor', 892, true], ['hyperlane', 892, true], ['hyperlane', 740, true], ['basis', 892, false], ['hyperlane', 892, false]]) {
         await app.venster(412, hoog);
-        await app.ev(`localStorage.setItem('pl_vis_profiel','${p}'); setPidView('slim'); setPidView('visueel'); ${vol ? 'PLVisThema.aan()' : 'PLVisThema.uit()'}; true`);
+        await app.ev(`PLVisProfiel.bewaar('${p}'); setPidView('slim'); setPidView('visueel'); ${vol ? 'PLVisThema.aan()' : 'PLVisThema.uit()'}; true`);
         await zet(lopend);
         await W(4000);   // volPas() loopt met de tik mee: na vier tikken hoort hij stil te staan
         const r = await meetOnder(vol);
@@ -165,7 +165,7 @@ const SAB = 48;
     toets('tijdens de caravanrit gaat de rit-monitor niet aan', st === '{"monitor":false,"caravan":true,"ring":false}', st);
     await zet([]);
     await situatie(false);
-    await app.ev(`PLVisThema.uit(); localStorage.setItem('pl_vis_profiel','basis'); true`);
+    await app.ev(`PLVisThema.uit(); PLVisProfiel.bewaar('basis'); true`);
 
     // 20-11-2026: het volle paneel alleen in Slim visueel; elders de rit-pil.
     console.log('\n7. Buiten Slim visueel: geen paneel, wel de rit-pil');

@@ -446,7 +446,7 @@ function beoordeel(m) {
     toets('hybride: vermogensplaat, geen toerenplaat', hyb.vraagboog && !hyb.toerenboog, JSON.stringify(hyb));
     toets('hybride: de naald staat in rust op nul en gaat naar rechts bij gas', hyb.rust !== null && hyb.vol > hyb.rust + 100, JSON.stringify(hyb));
 
-    console.log('\n9. Een hybride zonder eigen keuze opent op de energieweergave (#435)');
+    console.log('\n9. Een hybride zonder eigen keuze opent op Vermogen (#435)');
     const en = await app.ev(`(async function(){
       const echt=window.detectEngineType;
       window.detectEngineType=function(){ return 'hybride'; };
@@ -455,11 +455,10 @@ function beoordeel(m) {
         setPidView('slim'); setPidView('visueel');
         await new Promise(function(r){ setTimeout(r, 50); });
         const r={ naam:PLVisProfiel.voor(PLVisueel.profiel(), 'hybride').naam,
-                  toestand:!!document.getElementById('vpf-w-toestand'), ring:!!document.getElementById('vpf-f-energie'),
-                  toerenGetal:!!document.getElementById('vpf-w-toeren') };
+                  id:PLVisueel.profiel(), accu:!!document.getElementById('vpf-w-hvaccu') };
         PLVisueel.bij('0149', 0); PLVisueel.bij('0149', 60);
-        r.vol=document.getElementById('vpf-f-energie').getAttribute('stroke-dasharray');
         r.tekst=(document.getElementById('vpf-w-energie')||{}).textContent;
+        for(let i=0;i<20;i++){ await new Promise(function(x){ setTimeout(x, 100); }); r.doek=PLVisBeeld.stats().vlak.map(function(v){ return v.t; }); if(r.doek.length) break; }
         return r;
       } finally {
         window.detectEngineType=echt;
@@ -467,9 +466,8 @@ function beoordeel(m) {
         setPidView('slim'); setPidView('visueel');
       }
     })()`);
-    toets('hybride: de weergave heet Energie', en.naam === 'Energie', JSON.stringify(en));
-    toets('hybride: toestand en energiering in beeld, geen toerental-getal', en.toestand && en.ring && !en.toerenGetal, JSON.stringify(en));
-    toets('gas geven vult de energiering', /^[1-9]/.test(en.vol || '') && /%$/.test(en.tekst || ''), JSON.stringify(en));
+    toets('hybride: opent op Vermogen, met de aandrijfaccu', en.id === 'vermogen' && en.accu, JSON.stringify(en));
+    toets('gas geven staat op de ring als percentage', /^[1-9]\d*%?$/.test(en.tekst || '') && en.doek.some(t => /[1-9]\d*%$/.test(t)), JSON.stringify(en));
 
     toets('geen fouten in de console', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
   } finally {
