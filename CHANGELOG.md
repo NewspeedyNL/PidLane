@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 30-12-2026 — Röntgen: cilinders die uitgaan bij rustig rijden
+ ═════════════════════════════════════════════════════
+   • Nieuwe keuze bij Mijn voertuigen: kan de motor cilinders uitzetten? Met een hint bij blokken die dat kennen
+   • Bij warm en rustig rijden doven die cilinders en staat er "Rijdt waarschijnlijk op 2 cilinders"; het is een schatting
+
+ ═════════════════════════════════════════════════════
  30-12-2026 — Röntgen: inlaatdruk, brandstofdruk en de uitlaat met katalysator
  ═════════════════════════════════════════════════════
    • Kleiner blok, met een brandstofrail en verstuivers die meespuiten, en een uitlaat met een gloeiende katalysator

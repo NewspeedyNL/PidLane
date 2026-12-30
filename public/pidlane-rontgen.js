@@ -83,8 +83,41 @@ function mengsel(volt, lambda){
 /* Brandstofdruk komt in kPa; een rail met directe inspuiting haalt er duizenden van. */
 function brandstofBar(kpa){ if(!isN(kpa) || kpa<0) return null; const b=kpa/100; return b<10 ? Math.round(b*10)/10 : Math.round(b); }
 
+// ── CILINDERS UITZETTEN (puur) ────────────────────────────────────
+// Een auto geeft via standaard-OBD niet door of een cilinder uit staat. Dit is
+// dus een schatting uit belasting, toeren en koelwater, en zo staat het er ook.
+/* Welke cilinders zo'n motor uitzet: om en om in de ontstekingsvolgorde, zodat de
+   rest gelijk verdeeld blijft lopen. Drie cilinders: nummer 1 (Ford). Mazda zet op
+   een viercilinder juist de buitenste uit. */
+function uitzetbaar(b, merk){
+  if(!b.bekend || b.n<3 || b.n===5) return [];
+  if(b.n===3) return [1];
+  const rij=b.cil.slice().sort(function(p, q){ return p.vuur-q.vuur; }).map(function(c){ return c.nr; });
+  const eerste=b.n===4 && !/mazda/i.test(String(merk||'')) ? 1 : 0;
+  return rij.filter(function(_, i){ return i%2===eerste; }).sort(function(p, q){ return p-q; });
+}
+/* Bestaat dit blok met cilinderuitschakeling? Alleen voor de hint in het profiel;
+   het RDW zegt het niet en niet elke uitvoering heeft het. */
+function uitzetKandidaat(v){
+  v=v||{}; const m=String(v.merk||'').toLowerCase(), t=String(v.motor||''), j=Number(v.bouwjaar)||0, l=t.match(/(\d)[.,](\d)\s*l/i);
+  if(/diesel|elektrisch/i.test(String(v.brandstof||''))) return false;
+  const cc=Number(v.cilinderinhoud) || (l ? Number(l[1]+l[2])*100 : 0), rond=function(q){ return Math.round(cc/100)===q; };
+  if(/ford/.test(m)) return rond(10) && j>=2018;
+  if(/volkswagen|audi|seat|skoda|škoda|cupra/.test(m)) return rond(14) && j>=2012 || rond(15) && j>=2017;
+  return /mazda/.test(m) && rond(25) && j>=2018;
+}
+const RUST_S = 1.5;
+/* Rijdt hij zo rustig dat hij cilinders kan uitzetten? `nu` = het staat al aan: de
+   grens ligt dan ruimer, anders knippert hij. Een ontbrekende waarde (null) haalt
+   zijn ondergrens niet: zonder belasting of koelwater is het dus nee. */
+function rustig(d, nu){
+  if(isN(d.verbruik) && d.verbruik<.3) return false;   // dan gaat er nergens brandstof in
+  const s=nu ? 1 : 0;
+  return d.koel>=70 && d.koel<HEET && d.snel>=30-5*s && d.toeren>=1400-100*s && d.toeren<=4000+200*s && d.last>=8-3*s && d.last<=38+8*s;
+}
+
 /* Wat de motor doet en wat dat waard is om te zeggen. d = { toeren, snel, last,
-   koel, verbruik, kat } (null = niet gemeten), x = { elektrisch, fout:[nr], heet }.
+   koel, verbruik, kat } (null = niet gemeten), x = { elektrisch, fout:[nr], heet, uit:[nr], n }.
    brandt = 0–1. Een brandstofauto met de motor aan en verbruik nul wint niets
    terug, maar verbruikt ook niets: dan gaat het vuur echt uit. */
 function toestand(d, x){
@@ -100,6 +133,7 @@ function toestand(d, x){
   if(isN(d.kat) && d.kat>=KAT_HEET) return zeg('Katalysator te heet', 'rood');
   if(gratis) return zeg('Geen brandstof, je rolt gratis', 'groen');
   if(isN(d.koel) && d.koel<KOUD) return zeg('Motor nog koud', 'oranje');
+  if(x.uit && x.uit.length) return zeg('Rijdt waarschijnlijk op '+(x.n-x.uit.length)+' cilinders', 'groen');
   if(isN(d.last) && d.last>=80) return zeg('Volle belasting', 'oranje');
   return zeg('', '');
 }
@@ -329,8 +363,8 @@ function bouw(cv, b){
 function start(cv, b){
   stop();
   const v=_vorig && Date.now()-_vorig.om<VERDER_MS && _vorig.vorm===b.vorm+b.n ? _vorig.m : null;
-  _m={ cv:cv, b:b, r:bouw(cv, b), theta:200, t:0, tijd:0, gem:1/60, zuinig:false, warmT:0, fel:0, toeren:0, beelden:0, stil:false };
-  if(v) ['theta','t','tijd','gem','zuinig','warmT','fel','toeren','kwaliteit'].forEach(function(k){ if(v[k]!==undefined) _m[k]=v[k]; });
+  _m={ cv:cv, b:b, r:bouw(cv, b), theta:200, t:0, tijd:0, gem:1/60, zuinig:false, warmT:0, fel:0, slaap:0, toeren:0, beelden:0, stil:false };
+  if(v) ['theta','t','tijd','gem','zuinig','warmT','fel','slaap','toeren','kwaliteit'].forEach(function(k){ if(v[k]!==undefined) _m[k]=v[k]; });
   try{ _m.stil=!!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ console.warn('PLRontgen: prefers-reduced-motion niet leesbaar', e); }
   _m.kwijt=function(e){ e.preventDefault(); if(_m && _m.cv===cv) _m.r=null; };
   _m.terug=function(){ if(_m && _m.cv===cv) _m.r=bouw(cv, _m.b); };
@@ -375,7 +409,7 @@ function passend(b, lig, yaw, pitch, asp, fw, fh){
 }
 
 /* Eén beeld. o = { vak:{l,r,t,b} in css-punten, w, h, dt, toeren, stand (van
-   toestand()), koel, olie, map, fuel (kPa), kat, voor, na (mengsel()), fout:[nr] }. Geeft de plekken terug waar de getallen
+   toestand()), uit:[nr] (cilinders die uit staan), koel, olie, map, fuel (kPa), kat, voor, na (mengsel()), fout:[nr] }. Geeft de plekken terug waar de getallen
    naar wijzen, in css-punten, of null zonder 3D. */
 function beeld(o){
   const m=_m; if(!m) return null;
@@ -384,6 +418,7 @@ function beeld(o){
   m.toeren+=((isN(o.toeren) ? o.toeren : 0)-m.toeren)*(1-Math.exp(-dt/.25));
   m.theta=(m.theta+m.toeren*6/VERTRAAGD*dt)%720;
   m.fel+=(o.stand.brandt-m.fel)*(1-Math.exp(-dt/.2));
+  const slapers=o.uit || []; m.slaap+=((slapers.length ? 1 : 0)-m.slaap)*(1-Math.exp(-dt/.3)); if(slapers.length) m.slapers=slapers;
   const I=m.stil ? 0 : Math.pow(1-klem(m.t/INTRO_S, 0, 1), 3), lig=o.w>o.h;
   const sway=m.stil ? 0 : Math.sin(m.tijd*.17), yaw=(lig ? -.52 : -.86)+sway*.13-I*.9, pitch=(b.vorm==='boxer' ? .5 : .27)+(m.stil ? 0 : Math.sin(m.tijd*.11)*.035);
   const vb=(o.vak.r-o.vak.l)/o.w, vh=(o.vak.b-o.vak.t)/o.h, asp=o.w/o.h, sx=(o.vak.l+o.vak.r)/o.w-1, sy=1-(o.vak.t+o.vak.b)/o.h;
@@ -411,8 +446,8 @@ function beeld(o){
   const lucht=isN(o.map) ? klem(o.map/100, .15, 2) : .6, druk=isN(o.fuel) ? klem(Math.log(Math.max(1, o.fuel/100))/Math.log(2000), .1, 1) : 0;
   // De stand van elke cilinder, één keer per beeld.
   const C=b.cil.map(function(c){
-    const f=fase(m.theta, c.vuur), a=f*Math.PI/180, h=zuigerHoogte(f), v=vuur(f, m.fel), B=draaiX(c.bank), k=c.bank>0 ? -1 : 1;
-    return { c:c, f:f, a:a, h:h, v:v, k:k, fout:o.fout.indexOf(c.nr)>=0 ? 1 : 0, B:maal(B, schuif(c.x, 0, 0)), li:kleplift(f, IN), lu:kleplift(f, UIT),
+    const f=fase(m.theta, c.vuur), a=f*Math.PI/180, h=zuigerHoogte(f), aan=(m.slapers||[]).indexOf(c.nr)>=0 ? 1-m.slaap : 1, v=vuur(f, m.fel*aan), B=draaiX(c.bank), k=c.bank>0 ? -1 : 1;
+    return { c:c, f:f, a:a, h:h, v:v, k:k, aan:aan, fout:o.fout.indexOf(c.nr)>=0 ? 1 : 0, B:maal(B, schuif(c.x, 0, 0)), li:kleplift(f, IN)*aan, lu:kleplift(f, UIT)*aan,
       vp:inB(c, c.x, (h+.31+2.18)/2, 0), beta:-Math.asin(RK*Math.sin(a)/STANG) };
   });
   // Bij veel cilinders branden er meer tegelijk en liggen de mantels over elkaar: elk wat zachter.
@@ -446,7 +481,7 @@ function beeld(o){
   const glas=function(){
     const z=1-I, banken=b.vorm==='lijn' ? [0] : [-b.half, b.half];
     _spiegel=false; neem(P.glas); gl.uniform1f(_p.U.B, 0); gl.uniform1f(_p.U.T, 0); gl.uniform1f(_p.U.F, 0);
-    C.forEach(function(q){ gl.uniform3fv(_p.U.FP, q.vp); gl.uniform1f(_p.U.F, q.v*1.2*zacht); licht(q.fout ? [1,.12,.08] : water, .85*z*(q.fout ? 1 : mantel), 2.2, .035*z*mantel); deel('mantel', q.B); });
+    C.forEach(function(q){ gl.uniform3fv(_p.U.FP, q.vp); gl.uniform1f(_p.U.F, q.v*1.2*zacht); const dof=.22+.78*q.aan; licht(q.fout ? [1,.12,.08] : water, .85*z*(q.fout ? 1 : mantel*dof), 2.2, .035*z*mantel*dof); deel('mantel', q.B); });
     gl.uniform1f(_p.U.F, 0);
     banken.forEach(function(h){ licht([.10,.42,.72], .30*z, 2.6, .006*z); deel('blok', draaiX(h)); licht([.14,.50,.80], .34*z, 2.4, .008*z); deel('deksel', keten(draaiX(h), schuif(0, I*2, 0))); });
     licht([.10,.40,.70], .28*z, 2.6, .006*z); deel('carter', schuif(0, -I, 0));
@@ -455,10 +490,10 @@ function beeld(o){
     gl.uniform1f(_p.U.T, m.tijd*1.4);
     const stroom=o.stand.draait ? 1 : 0;
     C.forEach(function(q){ const M=keten(q.B, schaal(1, 1, q.k));
-      gl.uniform1f(_p.U.B, stroom*(.10+q.li*1.1)*(.4+.6*Math.min(lucht, 1.6))*z); licht([.12,.72,1], .42*z, 2, .01*z); deel('inlaat', M);
-      gl.uniform1f(_p.U.B, stroom*(.06+q.lu*(.35+m.fel*1.1))*z); licht([1,.38,.10], (.16+.34*m.fel)*z, 2, .01*z); deel('uitlaat', M); });
+      gl.uniform1f(_p.U.B, stroom*(.10+q.li*1.1)*(.4+.6*Math.min(lucht, 1.6))*z); licht([.12,.72,1], .42*z*(.4+.6*q.aan), 2, .01*z); deel('inlaat', M);
+      gl.uniform1f(_p.U.B, stroom*(.06+q.lu*(.35+m.fel*1.1))*z); licht([1,.38,.10], (.16+.34*m.fel*q.aan)*z, 2, .01*z); deel('uitlaat', M); });
     // Brandstof: de rail licht op met de druk, de verstuiver als hij spuit.
-    C.forEach(function(q){ gl.uniform1f(_p.U.B, spuit(q.f, m.fel)*1.5*z); licht([.72,1,.25], .45*z, 1.8, .03*z); deel('spuit', keten(q.B, schaal(1, 1, q.k))); });
+    C.forEach(function(q){ gl.uniform1f(_p.U.B, spuit(q.f, m.fel*q.aan)*1.5*q.aan*z); licht([.72,1,.25], .45*z, 1.8, .03*z); deel('spuit', keten(q.B, schaal(1, 1, q.k))); });
     gl.uniform1f(_p.U.B, 0);
     banken.forEach(function(h){ licht([.72,1,.25], (.35+.5*druk)*z, 1.5, (.03+.30*druk)*z); deel('rail', keten(draaiX(h), schaal(1, 1, h>0 ? -1 : 1))); });
     // Uitlaat: heet gas naar de katalysator, die gloeit met zijn temperatuur, en koeler gas eruit.
@@ -515,8 +550,8 @@ function beeld(o){
   return wijs;
 }
 
-window.PLRontgen = { motorbouw:motorbouw, fase:fase, zuigerHoogte:zuigerHoogte, kleplift:kleplift, vuur:vuur, spuit:spuit, toestand:toestand, warmteKleur:warmteKleur, katGloei:katGloei, mengsel:mengsel, brandstofBar:brandstofBar, foutCilinders:foutCilinders,
+window.PLRontgen = { motorbouw:motorbouw, fase:fase, zuigerHoogte:zuigerHoogte, kleplift:kleplift, vuur:vuur, spuit:spuit, toestand:toestand, warmteKleur:warmteKleur, katGloei:katGloei, mengsel:mengsel, brandstofBar:brandstofBar, foutCilinders:foutCilinders, uitzetbaar:uitzetbaar, uitzetKandidaat:uitzetKandidaat, rustig:rustig, RUST_S:RUST_S,
   IN:IN, UIT:UIT, RK:RK, STANG:STANG, VERTRAAGD:VERTRAAGD, start:start, stop:stop, beeld:beeld,
-  stats:function(){ return { actief:!!_m, gl:!!(_m && _m.r), beelden:_m ? _m.beelden : 0, theta:_m ? _m.theta : null, tijd:_m ? _m.tijd : 0, open:_m ? _m.t : 0, toeren:_m ? _m.toeren : null, fel:_m ? _m.fel : null, zuinig:!!(_m && _m.zuinig), glfout:_m && _m.r ? _m.r.gl.getError() : 0, bouw:_m ? _m.b : null }; },
+  stats:function(){ return { actief:!!_m, gl:!!(_m && _m.r), beelden:_m ? _m.beelden : 0, theta:_m ? _m.theta : null, tijd:_m ? _m.tijd : 0, open:_m ? _m.t : 0, toeren:_m ? _m.toeren : null, fel:_m ? _m.fel : null, slaap:_m ? _m.slaap : 0, zuinig:!!(_m && _m.zuinig), glfout:_m && _m.r ? _m.r.gl.getError() : 0, bouw:_m ? _m.b : null }; },
   _zet:function(o){ if(_m) Object.assign(_m, o); } };
 })();

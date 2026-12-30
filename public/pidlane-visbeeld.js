@@ -432,13 +432,21 @@ function tekenAnaloog(x, v, dt){
 /* Röntgen: de getallen om de motor heen, met een lijn naar het deel waar ze over
    gaan. De motor zelf tekent PLRontgen op het doek eronder. */
 function auto(naam){ try{ return typeof vehicleInfo!=='undefined' && vehicleInfo ? vehicleInfo[naam] : ''; }catch(e){ console.warn('PLVisBeeld: voertuig onleesbaar', e); return ''; } }
+/* Kan deze motor cilinders uitzetten? Wat bij Mijn voertuigen staat; leeg = alleen als de motornaam het zegt. */
+function kanUit(){
+  let v=null; try{ v=window.PLGarage && typeof PLGarage.actief==='function' ? PLGarage.actief() : null; }catch(e){ if(!_s.kanFout){ _s.kanFout=true; console.warn('PLVisBeeld: voertuigprofiel onleesbaar', e); } }
+  return v && v.cilinderuit ? v.cilinderuit==='ja' : /\bACT\b|cilinderuitschakeling|cylinder deactivation/i.test(String(auto('motor')||''));
+}
 function tekenRontgen(x, v, dt){
   const s=_s, X=window.PLRontgen, d=Object.assign({}, s.doel), lig=v.w>v.h, f=lig ? klem(v.h/460, 1, 1.6) : 1; if(!X) return;
   if(oud('toeren')) d.toeren=null;   // een oud toerental laat de motor niet doordraaien
   const cil=typeof vehicleCylinderCount==='function' ? vehicleCylinderCount() : 0, sl=[auto('motor'), cil, auto('merk')].join('|');
   if(s.bouwS!==sl){ s.bouwS=sl; s.bouw=X.motorbouw(auto('motor'), cil, auto('merk')); X.start(s.w.querySelector('.vrg-doek'), s.bouw); }
   const codes=typeof dtcCodes!=='undefined' ? dtcCodes : [], fout=X.foutCilinders(codes, s.bouw.bekend ? s.bouw.n : 12);
-  const z=X.toestand({ toeren:d.toeren, snel:d.snel, last:d.last, koel:d.koel, verbruik:d.verbruik, kat:oud('kat') ? null : d.kat }, { elektrisch:!!s.x.elektrisch, fout:fout, heet:s.st.koel==='danger' });
+  // Uitgezette cilinders: een schatting, pas na anderhalve seconde rustig rijden.
+  const vs=function(rol){ return oud(rol) ? null : d[rol]; }, rust=kanUit() && X.rustig({ toeren:d.toeren, snel:vs('snel'), last:vs('last'), koel:vs('koel'), verbruik:d.verbruik }, !!s.uitAan);
+  s.rustT=rust ? (s.rustT||0)+dt : 0; s.uitAan=s.rustT>=X.RUST_S; const uit=s.uitAan ? X.uitzetbaar(s.bouw, auto('merk')) : [];
+  const z=X.toestand({ toeren:d.toeren, snel:d.snel, last:d.last, koel:d.koel, verbruik:d.verbruik, kat:oud('kat') ? null : d.kat }, { elektrisch:!!s.x.elektrisch, fout:fout, heet:s.st.koel==='danger', uit:uit, n:s.bouw.n });
   const snel=volg('snel', dt), tpm=volg('toeren', dt, .2), last=volg('last', dt), g=gear();
   const C={}, bij=function(rol, bron, w, l, k, wijs){ if(isN(d[bron])) C[rol]={ rol:wijs||rol, w:w, l:l, k:oud(bron) ? 'rgba(255,255,255,.35)' : k||WIT }; };
   const rgb=function(k){ return 'rgb('+k.join(',')+')'; }, komma=function(q, n){ return q.toFixed(n).replace('.', ','); };
@@ -474,7 +482,7 @@ function tekenRontgen(x, v, dt){
     if(hoog>360 && rij(['inlaat','map','fuel'], yt+20, true)) yt+=46;
     vak={ l:v.l-6, r:v.r+6, t:yt, b:yb-6 }; s.kop=kop; kopH=m;
   }
-  const w=X.beeld({ vak:vak, w:v.w, h:v.h, dt:dt, toeren:d.toeren, stand:z, koel:d.koel, olie:d.olie, map:vers('map'), fuel:vers('fuel'), kat:isN(d.kat) ? vers('kat') : vers('gas'), voor:voor, na:na, fout:fout });
+  const w=X.beeld({ vak:vak, w:v.w, h:v.h, dt:dt, toeren:d.toeren, stand:z, koel:d.koel, olie:d.olie, map:vers('map'), fuel:vers('fuel'), kat:isN(d.kat) ? vers('kat') : vers('gas'), voor:voor, na:na, uit:uit, fout:fout });
   if(!w || w.zonder){ x.fillStyle='#04070d'; x.fillRect(0, 0, v.w, v.h); 
     // Liggend staan de getallen links en rechts: dan in regels, ertussen.
     const R=lig ? ['Dit toestel kan', 'de motor niet in 3D', 'tekenen'] : ['Dit toestel kan de motor niet in 3D tekenen'], m=past(x, R[R.length>>1], 16, 500, lig ? v.r-v.l-220 : v.r-v.l);

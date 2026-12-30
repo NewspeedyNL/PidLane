@@ -36,6 +36,10 @@ function toets(naam, waar, uitleg) { if (waar) console.log('  ok  ' + naam); els
         z({ kat:890 }); await tot(()=>W().includes('890°')); uit.heet=await lees(); uit.uitlaat=W();
         z({ verbruik:0 }); await tot(()=>S().fel<.02); uit.gratis=S().fel; const T=()=>PLVisBeeld.stats().vlak.map(v=>v.t); await tot(()=>T().includes('Geen brandstof, je rolt gratis')); uit.zin=T(); uit.gewoon=await lees();
         dtcCodes=['P0303']; await tot(()=>T().includes('Foutcode op cilinder 3')); uit.defect=await lees(); await tot(()=>T().includes('Foutcode op cilinder 3')); uit.foutzin=T(); dtcCodes=[];
+        // Rustig rijden met een motor die cilinders kan uitzetten; bij gas geven meteen weer op vier.
+        const ga=PLGarage.actief; let kan='nee'; PLGarage.actief=()=>({ cilinderuit:kan }); z({ verbruik:4, last:25 }); await tot(()=>S().fel>.4); await wacht(2500); uit.nietUit=S().slaap;
+        kan='ja'; await tot(()=>S().slaap>.9); uit.slaap=S().slaap; await tot(()=>T().includes('Rijdt waarschijnlijk op 2 cilinders')); uit.slaapzin=T();
+        z({ last:75 }); await tot(()=>S().slaap<.1); uit.wakker=S().slaap; PLGarage.actief=ga;
         z({ verbruik:6 }); await tot(()=>S().toeren>2700);
         // De app zet 'oud' zelf ook aan en uit; vasthouden, anders wint de een of de ander.
         const niets=()=>{}, vast=()=>{ const p=document.getElementById('vpf-p-toeren'); if(p) Object.defineProperty(p, 'classList', { configurable:true, value:{ contains:q=>q==='oud', add:niets, remove:niets, toggle:niets } }); return p; };
@@ -62,6 +66,7 @@ function toets(naam, waar, uitleg) { if (waar) console.log('  ok  ' + naam); els
     toets('inlaatdruk, brandstofdruk, katalysator en beide sondes staan erbij', ['78 kPa', '52 bar', '890°', '0,72 V', '0,66 V', 'O₂ voor kat', 'O₂ na kat', 'Katalysator'].every(t => r.uitlaat.includes(t)), JSON.stringify(r.uitlaat));
     toets('een hete katalysator gloeit', r.heet.gloed > r.koud.gloed + 40, JSON.stringify([r.koud, r.heet]));
     toets('P0303: cilinder 3 kleurt rood en het staat erbij', r.defect.rood > r.gewoon.rood + 20 && r.foutzin.includes('Foutcode op cilinder 3'), j);
+    toets('rustig rijden: twee cilinders doven, met waarschijnlijk erbij, en bij gas geven niet meer', r.nietUit < .01 && r.slaap > .9 && r.slaapzin.includes('Rijdt waarschijnlijk op 2 cilinders') && r.wakker < .1, j);
     toets('een oud toerental laat de motor niet doordraaien', r.oud === true, j);
     toets('een kwijtgeraakte WebGL-context komt terug', r.kwijt && r.terug === true, j);
     toets('na een andere weergave is de context teruggegeven', r.weg === true && r.vrij === true, j);
