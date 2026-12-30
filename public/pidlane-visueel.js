@@ -1106,13 +1106,14 @@ if(typeof document!=='undefined' && document.addEventListener) document.addEvent
 function volgende(){ wissel(1); }
 function wissel(stap){
   const P=PF(); if(!P) return;
-  _staat.profiel=stap<0 ? P.vorige(profielNu()) : P.volgende(profielNu());
+  const motor=leesMotor(), rij=P.ronde(motor);
+  _staat.profiel=stap<0 ? P.vorige(profielNu(), motor) : P.volgende(profielNu(), motor);
   P.bewaar(_staat.profiel);
   const g=el('gGrid');
   if(g && typeof pidViewMode!=='undefined' && pidViewMode==='visueel') bouw(g, 'profiel');
   // Zonder strook zegt niets meer welke weergave er nu staat: kort melden, met
   // het hoeveelste het is — zo zie je dat er meer zijn (27-12-2026).
-  try{ if(typeof showToast==='function') showToast(P.voor(_staat.profiel, leesMotor()).naam+' · '+(P.RONDE.indexOf(_staat.profiel)+1)+' van '+P.RONDE.length, 1600); }
+  try{ if(typeof showToast==='function') showToast(P.voor(_staat.profiel, motor).naam+' · '+(rij.indexOf(_staat.profiel)+1)+' van '+rij.length, 1600); }
   catch(e){ console.warn('PLVisueel: weergavenaam niet gemeld', e); }
 }
 

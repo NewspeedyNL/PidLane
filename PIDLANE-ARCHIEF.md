@@ -14,6 +14,13 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 30-12-2026 — Vermogen hoort bij een hybride of EV
+
+- Uit het gebruik op een benzineauto: geen toegevoegde waarde. Zonder terugwinnen en aandrijfaccu
+  blijft van de ring het gaspedaal over. Hij is daar uit het rondje, niet verwijderd.
+
+---
+
 ## 30-12-2026 — Kaartvak: waarom niet in elke weergave
 
 - Alleen Basis, Rust en Analoog. Hyperlane en Klassiek vullen staand het hele scherm; het

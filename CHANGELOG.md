@@ -10,6 +10,11 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 30-12-2026 — Weergave Vermogen alleen nog bij een hybride of EV
+ ═════════════════════════════════════════════════════
+   • Benzine en diesel vegen langs zes weergaven; wie Vermogen had staan, komt na een herstart uit op Basis
+
+ ═════════════════════════════════════════════════════
  30-12-2026 — Kaartvak voor Google Maps, ook in Rust en Analoog
  ═════════════════════════════════════════════════════
    • Staand op het volle scherm houden Rust en Analoog een plek vrij voor het Maps-venster, met dezelfde knop als in Basis

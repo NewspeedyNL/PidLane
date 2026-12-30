@@ -55,7 +55,7 @@ const HEUVELS = `(function(){ const B=PLVisBeeld; let m=B.leegRit(0), t=0; for(l
       PLVisThema.uit(); PLVisProfiel.bewaar('basis'); setPidView('overzicht'); await wacht(100); setPidView('visueel'); await wacht(300);
       const uit=[PLVisueel.profiel()]; for(let i=0;i<7;i++){ PLVisueel.volgende(); uit.push(PLVisueel.profiel()); await wacht(60); }
       return uit; })()`);
-    toets('vegen gaat langs zeven weergaven, zonder Temperatuur, Emissie en Telemetrie', rond.join() === 'basis,hyperlane,analoog,vermogen,landschap,rust,klassiek,basis', rond.join());
+    toets('vegen gaat op een benzineauto langs zes weergaven, zonder Vermogen', rond.join() === 'basis,hyperlane,analoog,landschap,rust,klassiek,basis,hyperlane', rond.join());
     const nul = await app.ev(`(async function(){
       const wacht=ms=>new Promise(r=>setTimeout(r, ms)), T=PLTelemetrie, e1=T.beschikbaar, e2=T.nulstellen; let n=0;
       PLVisProfiel.bewaar('landschap'); setPidView('overzicht'); await wacht(100); setPidView('visueel'); await wacht(600);

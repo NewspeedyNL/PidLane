@@ -278,8 +278,12 @@ function beoordeel(sv, ctx){
   if(!ctx.hard) ctx.hard=g('PID_HARD_LIMITS')||{};
   if(!ctx.slimGroep) ctx.slimGroep=g('slimGroep');
   if(!ctx.profielen){ const V=g('PLVisProfiel'); ctx.profielen=((V && V.PROFIELEN) || []).filter(function(p){ return !V.RONDE || V.RONDE.indexOf(p.id)>=0; }); if(!ctx.plekkenVan && V) ctx.plekkenVan=V.plekkenVan; }
+  const VP=g('PLVisProfiel');
   if(ctx.can===undefined) ctx.can=!(sv.batch && sv.batch.reden==='geen CAN-protocol');
   const brandstof=brandstofVan(ctx.brandstofOpgegeven, sv.ecuFuel);
+  // Alleen wat deze auto in het rondje krijgt; een hybride meldt zich als benzine en houdt Vermogen.
+  if(VP && VP.ronde && !ctx.motor) ctx.motor=brandstof==='elektrisch' ? 'ev' : (typeof g('detectEngineType')==='function' ? g('detectEngineType')() : brandstof);
+  if(VP && VP.ronde && ctx.motor && ctx.motor!=='onbekend'){ const R=VP.ronde(ctx.motor); ctx.profielen=ctx.profielen.filter(function(p){ return VP.RONDE.indexOf(p.id)<0 || R.indexOf(p.id)>=0; }); }
   const verbinding=oordeelVerbinding(sv, ctx);
   const basis=oordeelBasis(sv, ctx);
   const dekking=oordeelDekking(sv, brandstof);

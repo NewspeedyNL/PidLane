@@ -2861,8 +2861,10 @@ MUTATIES=(
 "public/pidlane-visprofiel.js@@        diesel:{ hi:6000 } },@@        diesel:{} },@@test-visprofiel.js@@de neonring van een diesel loopt tot 8000 tpm: 3000 staat er als bijna stationair — #393"
 "public/pidlane-visueel.js@@  if(Math.abs(dx)<VEEG_MIN || Math.abs(dx)<1.5*Math.abs(dy)) return 0;@@  if(Math.abs(dx)<VEEG_MIN) return 0;@@test-visueel.js@@een schuine scroll over de meter wisselt de weergave"
 "public/pidlane-visueel.js@@  return dx<0 ? 1 : -1;@@  return dx<0 ? -1 : 1;@@test-visueel.js@@naar links vegen gaat terug in plaats van verder"
-"public/pidlane-visprofiel.js@@  return RONDE[i<0 ? 0 : (i-1+RONDE.length) % RONDE.length];@@  return RONDE[i<0 ? 0 : Math.max(0, i-1)];@@test-visprofiel.js@@naar rechts vegen blijft op Basis hangen in plaats van rond te gaan"
+"public/pidlane-visprofiel.js@@  return R[i<0 ? 0 : (i-1+R.length) % R.length];@@  return R[i<0 ? 0 : Math.max(0, i-1)];@@test-visprofiel.js@@naar rechts vegen blijft op Basis hangen in plaats van rond te gaan"
 # ── Vermogen, Ritlandschap en Rust (30-12-2026) ──
+"public/pidlane-visprofiel.js@@  return motor && !elektrisch(motor) ? RONDE.filter(@@  return motor && elektrisch(motor) ? RONDE.filter(@@test-visprofiel.js@@Vermogen staat bij benzine en is bij een hybride weg"
+"public/pidlane-visueel.js@@P.volgende(profielNu(), motor);@@P.volgende(profielNu());@@bproef-visbeeld.js@@vegen op een benzineauto komt toch langs Vermogen"
 "public/pidlane-visprofiel.js@@const RONDE = ['basis','hyperlane',@@const RONDE = ['basis','temp','hyperlane',@@test-visprofiel.js@@een verborgen weergave staat weer in het rondje"
 "public/pidlane-visprofiel.js@@    if(x.soort==='beeld'){ if(window.PLVisBeeld) PLVisBeeld.zet(x.rol, vx, st); return; }@@    if(x.soort==='beeld') return;@@bproef-visbeeld.js@@de waarden bereiken het doek niet: Rust toont een streepje"
 "public/pidlane-visbeeld.js@@function isDag(t){ return zonHoogte(t)>0; }@@function isDag(t){ const u=new Date(t).getUTCHours(); return u>=5 && u<20; }@@test-visbeeld.js@@een vast uur in plaats van de zon: de witte ring verblindt op een decemberavond"

@@ -71,14 +71,14 @@ const F = laad(BRON);
 console.log('\n1. Een gezonde benzine-auto');
 const goed = keur(F, survey(BENZINE), { brandstofOpgegeven: 'benzine' });
 waar('cijfer ≥ 8 (' + goed.cijfer + ')', goed.cijfer >= 8, JSON.stringify(F.compact(goed)));
-waar('het rondje, en niets wat verborgen is', goed.delen.weergaven.lijst.map(r => r.id).sort().join() === 'analoog,basis,hyperlane,klassiek,landschap,rust,vermogen', JSON.stringify(goed.delen.weergaven.lijst.map(r => r.id)));
+waar('het rondje, en niets wat verborgen is', goed.delen.weergaven.lijst.map(r => r.id).sort().join() === 'analoog,basis,hyperlane,klassiek,landschap,rust', JSON.stringify(goed.delen.weergaven.lijst.map(r => r.id)));
 waar('…en goed', goed.delen.weergaven.lijst.every(r => r.oordeel === 'goed'),
   goed.delen.weergaven.lijst.map(r => r.id + ':' + r.oordeel + ' ' + r.reden).join('; '));
 waar('PID-overzicht kent categorie en weergave', goed.pids.some(p => p.pid === '0105' && p.cat === 'Temperatuur' && p.visueel.indexOf('rust') > -1),
   JSON.stringify(goed.pids.filter(p => p.pid === '0105')));
 waar('Telemetrie krijgt geen oordeel, ook niet als hij wordt meegegeven', keurAlles(F, survey(BENZINE), { brandstofOpgegeven: 'benzine' }).delen.weergaven.lijst.every(r => r.id !== 'telemetrie'));
 const zonderPedaal = Object.assign({}, BENZINE); ['0149', '014A', '015A', '0111'].forEach(p => delete zonderPedaal[p]);
-waar('zonder pedaal en gasklep is Vermogen ongeschikt', wg(keur(F, survey(zonderPedaal), { brandstofOpgegeven: 'benzine' }), 'vermogen').oordeel === 'ongeschikt');
+waar('zonder pedaal en gasklep is Vermogen ongeschikt', wg(keur(F, survey(zonderPedaal), { brandstofOpgegeven: 'benzine', motor: 'hybride' }), 'vermogen').oordeel === 'ongeschikt');
 waar('html bevat het cijfer', F.html(goed).indexOf(goed.cijfer.toFixed(1)) > -1);
 
 console.log('\n2. Diesel zonder 015E — dezelfde PIDs, andere weergaven');
