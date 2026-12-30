@@ -23,7 +23,8 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     await app.ev(`(function(){ const o=document.getElementById('loginOv'); if(o) o.style.display='none'; PLNav.tab('auto');
       const echt=PLBulk.status, begin=Date.now()-306500; PLBulk.status=function(){ return Object.assign(echt.call(PLBulk), { actief:true, gepauzeerd:false, regels:306, gestart:begin }); };
       PLMon.userAan=true; Object.defineProperty(PLMon,'active',{ configurable:true, get:function(){ return true; }, set:function(){} });   // in de demo zet de app hem steeds uit
-      PLMon._order=[]; return true; })()`);
+      // De demo-auto geeft soms zelf een melding; die hoort niet bij deze proef (rood op GitHub, 30-12-2026).
+      window._proefOrde=[]; Object.defineProperty(PLMon,'_order',{ configurable:true, get:function(){ return window._proefOrde.slice(); }, set:function(){} }); return true; })()`);
     const lees = () => app.ev(`(function(){ const z=e=>!!e && getComputedStyle(e).display!=='none' && e.getBoundingClientRect().height>0;
       const c=document.getElementById('sysChip').getBoundingClientRect(), d=document.getElementById('tprDetail'), r=d.getBoundingClientRect();
       return { zweeft:[...document.getElementById('fabLane').children].filter(z).map(e=>e.id), tel:document.getElementById('sysTel').textContent, stip:z(document.getElementById('sysRec')),
@@ -47,7 +48,7 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     toets('een tik op Recorder opent de opname en sluit het venster', o.dash === 'flex' && o.dicht, JSON.stringify(o));
     await app.ev(`PLBulk.sluit(); true`);
     console.log('\n3. Een melding zweeft wel');
-    await app.ev(`PLMon._order=['PROEF']; true`); await W(1500);
+    await app.ev(`window._proefOrde=['PROEF']; true`); await W(1500);
     r = await lees();
     toets('alleen de pil van Let op', r.zweeft.join() === 'ritPil', JSON.stringify(r));
     toets('geen fouten in de console', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
