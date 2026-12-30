@@ -93,6 +93,8 @@ const HEUVELS = `(function(){ const B=PLVisBeeld; let m=B.leegRit(0), t=0; for(l
     toets('het landschap ligt op de achtergrond van Hyperlane, met de knop om hem te wisselen', bg.landschap.lus && !!bg.landschap.knop && bg.landschap.doeken === 2 && bg.landschap.vol, JSON.stringify(bg));
     toets('Vermogen houdt zijn eigen, stille achtergrond', !bg.vermogen.lus && bg.vermogen.knop === null && bg.vermogen.doeken === 1, JSON.stringify(bg));
     // Met de caravan: het advies groot onder de helling, het trekpaneel als strook eronder.
+    // Caravan uit = rit klaar: na genoeg meting legt de app het rapport over het hele scherm. Hier niet de vraag.
+    await app.ev(`generateCaravanRapport=async function(){}; true`);
     for (const [bw, bh] of [[915, 412], [412, 892]]) {
       await app.venster(bw, bh);
       const t = await app.ev(`(async function(){
