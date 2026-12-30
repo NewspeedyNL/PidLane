@@ -23,7 +23,7 @@ function toets(naam, waar, uitleg) {
   else { console.log('  FOUT ' + naam + (uitleg ? ' — ' + uitleg : '')); fouten++; }
 }
 
-const PROFIELEN = ['basis', 'temp', 'emissie', 'verbruik', 'motor', 'telemetrie', 'hyperlane', 'analoog', 'vermogen', 'landschap', 'rust', 'klassiek'];
+const PROFIELEN = ['basis', 'temp', 'emissie', 'verbruik', 'motor', 'telemetrie', 'hyperlane', 'rontgen', 'analoog', 'vermogen', 'landschap', 'rust', 'klassiek'];
 
 (async () => {
   let app;

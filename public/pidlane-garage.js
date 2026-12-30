@@ -557,6 +557,9 @@
     else if (el) p.brandstof = 'elektrisch';
     else if (fos === 'benzine' || fos === 'diesel' || fos === 'lpg' || fos === 'cng') p.brandstof = fos;
     if (p.cilinderinhoud) p.motor = (Math.round(p.cilinderinhoud / 100) / 10).toFixed(1).replace('.', ',') + ' liter' + (p.vermogen_kw ? ', ' + p.vermogen_kw + ' kW (' + Math.round(p.vermogen_kw * 1.36) + ' pk)' : '');
+    // Het aantal cilinders erachter (30-12-2026): vehicleCylinderCount() leest het daar, voor Röntgen en voor overslaan-codes.
+    var cil = parseInt(rij.aantal_cilinders, 10);
+    if (p.motor && cil > 0 && cil <= 16) p.motor += ', ' + cil + ' cilinder' + (cil === 1 ? '' : 's');
     return p;
   }
 
@@ -3400,6 +3403,8 @@
     if (mild) uit.brandstof = mild;
     if (p.apk_tot && p.apk_tot !== v.apk_tot) uit.apk_tot = p.apk_tot;
     RDW_LEEG_ALLEEN.forEach(function (k) { if (p[k] != null && p[k] !== '' && (v[k] == null || v[k] === '')) uit[k] = p[k]; });
+    // Een motortekst die nog van het RDW zelf is, krijgt er zijn cilinders bij; wat de klant typte blijft staan.
+    if (v.motor && p.motor && p.motor !== v.motor && p.motor.replace(/, \d+ cilinders?$/, '') === v.motor) uit.motor = p.motor;
     return uit;
   }
   /* Eén voertuig bij het RDW naleggen: haalt, slaat op wat rdwBijwerken()

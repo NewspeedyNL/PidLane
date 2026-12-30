@@ -45,13 +45,13 @@ function keurRond(bron) {
   const P = laad(bron).PLVisProfiel, uit = [];
   if (P.RONDE.some(x => !P.geldig(x))) uit.push('het rondje noemt een weergave die niet bestaat: ' + P.RONDE);
   let id = 'basis'; const gezien = [id];
-  for (let i = 0; i < 7; i++) { id = P.volgende(id); gezien.push(id); }
-  if (gezien.join(',') !== 'basis,hyperlane,analoog,vermogen,landschap,rust,klassiek,basis') uit.push('de rondgang is ' + gezien.join(' → '));
+  for (let i = 0; i < 8; i++) { id = P.volgende(id); gezien.push(id); }
+  if (gezien.join(',') !== 'basis,hyperlane,rontgen,analoog,vermogen,landschap,rust,klassiek,basis') uit.push('de rondgang is ' + gezien.join(' → '));
   if (P.volgende('onzin') !== 'hyperlane') uit.push('na een onbekende keuze komt ' + P.volgende('onzin'));
   return uit;
 }
 const r1 = keurRond(BRON);
-waar('basis → hyperlane → analoog → vermogen → ritlandschap → rust → klassiek → basis (30-12-2026)', r1.length === 0, r1.join('; '));
+waar('basis → hyperlane → röntgen → analoog → vermogen → ritlandschap → rust → klassiek → basis (30-12-2026)', r1.length === 0, r1.join('; '));
 waar('tegenproef: zonder de rond-modulo loopt hij niet rond',
   keurRond(BRON.replace('(i<0 ? 1 : i+1) % R.length', 'Math.min(R.length-1, i<0 ? 1 : i+1)')).length > 0);
 
@@ -63,7 +63,8 @@ waar('vorige(volgende(x)) === x voor elke weergave in het rondje', P.RONDE.every
   P.RONDE.map(function (p) { return p + '→' + P.volgende(p) + '→' + P.vorige(P.volgende(p)); }).join(' '));
 waar('vóór de basis komt de laatste', P.vorige('basis') === P.RONDE[P.RONDE.length - 1], P.vorige('basis'));
 const rondje = motor => { const uit = ['basis']; for (let i = 0; i < 20 && (i === 0 || uit[i] !== 'basis'); i++) uit.push(P.volgende(uit[i], motor)); return uit.join(); };
-waar('benzine en diesel: zes weergaven, zonder Vermogen', ['benzine', 'diesel'].every(m => rondje(m) === 'basis,hyperlane,analoog,landschap,rust,klassiek,basis' && P.vorige('landschap', m) === 'analoog'), rondje('benzine'));
+waar('benzine en diesel: zeven weergaven, zonder Vermogen', ['benzine', 'diesel'].every(m => rondje(m) === 'basis,hyperlane,rontgen,analoog,landschap,rust,klassiek,basis' && P.vorige('landschap', m) === 'analoog'), rondje('benzine'));
+waar('Röntgen: niet bij een volledig elektrische auto, wel bij een hybride', !rondje('ev').split(',').includes('rontgen') && rondje('hybride').split(',').includes('rontgen'), rondje('ev'));
 waar('hybride en EV houden Vermogen', ['hybride', 'ev'].every(m => rondje(m).split(',').includes('vermogen')), rondje('hybride'));
 { const V = laad(BRON); V.localStorage.setItem(V.PLVisProfiel.SLEUTEL, 'vermogen');
   waar('wie Vermogen had staan: op benzine na een herstart basis, op een hybride blijft het', V.PLVisProfiel.lees('benzine') === 'basis' && V.PLVisProfiel.lees('hybride') === 'vermogen'); }
