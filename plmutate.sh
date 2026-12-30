@@ -2872,6 +2872,7 @@ MUTATIES=(
 "public/pidlane-rontgen.js@@if(k && k<=n && r.indexOf(k)<0)@@if(k && r.indexOf(k)<0)@@test-rontgen.js@@een code voor een cilinder die er niet is kleurt toch iets rood"
 "public/pidlane-rontgen.js@@  if(!isN(d.toeren)) return zeg('Toerental niet gemeten', '');@@@@test-rontgen.js@@zonder toerental heet de motor stil te staan"
 "public/pidlane-visbeeld.js@@  if(oud('toeren')) d.toeren=null;@@@@bproef-rontgen.js@@de motor draait door op een oud toerental"
+"public/pidlane-rontgen.js@@const VERDER_MS = 4000;@@const VERDER_MS = 0;@@bproef-rontgen.js@@bij elke herbouw van de meter valt de motor uit elkaar en bouwt hij zich weer op"
 "public/pidlane-rontgen.js@@if(x) x.loseContext(); }@@}@@bproef-rontgen.js@@elke keer openen houdt een WebGL-context vast"
 "public/pidlane-garage.js@@    if (v.motor && p.motor && p.motor !== v.motor && p.motor.replace(/, \d+ cilinders?$/, '') === v.motor) uit.motor = p.motor;@@    if (v.motor && p.motor && p.motor !== v.motor) uit.motor = p.motor;@@test-garage.js@@het RDW overschrijft de motornaam die de klant zelf typte"
 "public/pidlane-visbeeld.js@@function isDag(t){ return zonHoogte(t)>0; }@@function isDag(t){ const u=new Date(t).getUTCHours(); return u>=5 && u<20; }@@test-visbeeld.js@@een vast uur in plaats van de zon: de witte ring verblindt op een decemberavond"

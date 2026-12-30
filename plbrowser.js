@@ -211,6 +211,8 @@ async function startApp(opties) {
   const profiel = fs.mkdtempSync(path.join(require('os').tmpdir(), 'plbrowser-'));
   _profielen.add(profiel);
   const ch = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu',
+    // Een nieuwe Chrome geeft zonder deze vlag geen WebGL op een machine zonder videokaart (GitHub).
+    ...(opties && opties.gl ? ['--enable-unsafe-swiftshader'] : []),
     '--disable-dev-shm-usage', '--remote-debugging-port=0',
     '--user-data-dir=' + profiel, '--window-size=412,915', 'about:blank'],
     { stdio: ['ignore', 'ignore', 'pipe'] });

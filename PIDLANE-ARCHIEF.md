@@ -25,6 +25,10 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 - Het RDW kent `aantal_cilinders`, maar het profiel sloeg het niet op. Het staat nu achter de motortekst,
   waar `vehicleCylinderCount()` al zocht. Daarmee herkent ook de poort tegen onmogelijke
   overslaan-codes (P0306 op een viercilinder) meer auto's.
+- PR #828 hing 50 minuten op GitHub: een nieuwe Chrome geeft zonder videokaart geen WebGL, en de proef
+  wachtte zonder eind op een volgend beeld. `startApp({ gl:true })` zet software-WebGL aan en elke
+  wachtlus heeft een grens. Onder belasting bleek ook dat een herbouw van de meter de opbouw opnieuw
+  afspeelde; de motor draait nu door.
 
 ---
 

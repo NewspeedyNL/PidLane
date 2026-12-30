@@ -270,7 +270,8 @@ function programma(gl, vs, fs){
   for(let i=0;i<n;i++){ const q=gl.getActiveUniform(p, i).name; U[q]=gl.getUniformLocation(p, q); }
   return { p:p, U:U };
 }
-let _m=null;
+let _m=null, _vorig=null;
+const VERDER_MS = 4000;
 function bouw(cv, b){
   let gl=null;
   try{ gl=cv.getContext('webgl', { antialias:true, alpha:false, powerPreference:'high-performance' }); }
@@ -284,9 +285,13 @@ function bouw(cv, b){
     return { gl:gl, P:P, G:G, q:q, doek:null };
   }catch(e){ console.warn('PLRontgen: het 3D-beeld is niet te bouwen, alleen de getallen', e); return null; }
 }
+/* De meter bouwt het vak soms opnieuw op. Binnen VERDER_MS draait dezelfde motor
+   door waar hij was, anders speelt de opbouw midden in een rit nog eens. */
 function start(cv, b){
   stop();
-  _m={ cv:cv, b:b, r:bouw(cv, b), theta:200, t:0, tijd:0, gem:1/60, zuinig:false, warmT:0, fel:0, toeren:0, beelden:0, weg:false, stil:false };
+  const v=_vorig && Date.now()-_vorig.om<VERDER_MS && _vorig.vorm===b.vorm+b.n ? _vorig.m : null;
+  _m={ cv:cv, b:b, r:bouw(cv, b), theta:200, t:0, tijd:0, gem:1/60, zuinig:false, warmT:0, fel:0, toeren:0, beelden:0, stil:false };
+  if(v) ['theta','t','tijd','gem','zuinig','warmT','fel','toeren','kwaliteit'].forEach(function(k){ if(v[k]!==undefined) _m[k]=v[k]; });
   try{ _m.stil=!!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ console.warn('PLRontgen: prefers-reduced-motion niet leesbaar', e); }
   _m.kwijt=function(e){ e.preventDefault(); if(_m && _m.cv===cv) _m.r=null; };
   _m.terug=function(){ if(_m && _m.cv===cv) _m.r=bouw(cv, _m.b); };
@@ -297,6 +302,7 @@ function stop(){
   if(!_m) return;
   _m.cv.removeEventListener('webglcontextlost', _m.kwijt); _m.cv.removeEventListener('webglcontextrestored', _m.terug);
   if(_m.r){ const x=_m.r.gl.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); }
+  _vorig={ om:Date.now(), vorm:_m.b.vorm+_m.b.n, m:_m }; _vorig.m.r=null; _vorig.m.cv=null;
   _m=null;
 }
 function doeken(gl, w, h){
@@ -449,6 +455,6 @@ function beeld(o){
 
 window.PLRontgen = { motorbouw:motorbouw, fase:fase, zuigerHoogte:zuigerHoogte, kleplift:kleplift, vuur:vuur, toestand:toestand, warmteKleur:warmteKleur, foutCilinders:foutCilinders,
   IN:IN, UIT:UIT, RK:RK, STANG:STANG, VERTRAAGD:VERTRAAGD, start:start, stop:stop, beeld:beeld,
-  stats:function(){ return { actief:!!_m, gl:!!(_m && _m.r), beelden:_m ? _m.beelden : 0, theta:_m ? _m.theta : null, toeren:_m ? _m.toeren : null, fel:_m ? _m.fel : null, zuinig:!!(_m && _m.zuinig), glfout:_m && _m.r ? _m.r.gl.getError() : 0, bouw:_m ? _m.b : null }; },
+  stats:function(){ return { actief:!!_m, gl:!!(_m && _m.r), beelden:_m ? _m.beelden : 0, theta:_m ? _m.theta : null, tijd:_m ? _m.tijd : 0, open:_m ? _m.t : 0, toeren:_m ? _m.toeren : null, fel:_m ? _m.fel : null, zuinig:!!(_m && _m.zuinig), glfout:_m && _m.r ? _m.r.gl.getError() : 0, bouw:_m ? _m.b : null }; },
   _zet:function(o){ if(_m) Object.assign(_m, o); } };
 })();
