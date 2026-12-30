@@ -14,6 +14,20 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 30-12-2026 — Röntgen: de motor zelf als weergave
+
+- Gevraagd: een tweede blikvanger naast Hyperlane. Geen enkele gevonden OBD-app laat de motor zelf
+  bewegen; dichtbij komen alleen motorgeluid en meters met een ander uiterlijk.
+- Een motor op 3000 tpm draait 50 keer per seconde, sneller dan een scherm kan tonen. Daarom een vaste
+  vertraging van 40, evenredig met het toerental, en die staat in beeld.
+- Een auto geeft de krukasstand en de ontstekende cilinder niet door. De volgorde is de gangbare per
+  motortype en de help zegt dat het een tekening is. Een foutcode per cilinder is wél een meting.
+- Het RDW kent `aantal_cilinders`, maar het profiel sloeg het niet op. Het staat nu achter de motortekst,
+  waar `vehicleCylinderCount()` al zocht. Daarmee herkent ook de poort tegen onmogelijke
+  overslaan-codes (P0306 op een viercilinder) meer auto's.
+
+---
+
 ## 30-12-2026 — Vermogen hoort bij een hybride of EV
 
 - Uit het gebruik op een benzineauto: geen toegevoegde waarde. Zonder terugwinnen en aandrijfaccu

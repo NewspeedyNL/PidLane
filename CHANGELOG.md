@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 30-12-2026 — Nieuwe weergave Röntgen: je motor van binnen, live in 3D
+ ═════════════════════════════════════════════════════
+   • Zuigers, krukas, nokkenassen en kleppen draaien mee met je toerental; het vuur volgt de belasting en gaat uit als er geen brandstof in gaat
+   • Koelwater en olie kleuren met hun temperatuur; een foutcode voor overslaan of een injector kleurt die cilinder rood
+   • Met jouw aantal cilinders uit het RDW, op een rij, in V of als boxer
+
+ ═════════════════════════════════════════════════════
  30-12-2026 — Weergave Vermogen alleen nog bij een hybride of EV
  ═════════════════════════════════════════════════════
    • Benzine en diesel vegen langs zes weergaven; wie Vermogen had staan, komt na een herstart uit op Basis

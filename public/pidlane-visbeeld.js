@@ -1,7 +1,8 @@
 // ══════════════════════════════════════════════════════════════════
-// pidlane-visbeeld.js — PLVisBeeld: Analoog, Vermogen, Ritlandschap en Rust (30-12-2026)
+// pidlane-visbeeld.js — PLVisBeeld: Röntgen, Analoog, Vermogen, Ritlandschap en Rust (30-12-2026)
 // ──────────────────────────────────────────────────────────────────
 // Weergaven van Slim visueel die elk één vraag beantwoorden:
+//   rontgen    wat doet mijn motor nu? (de motor zelf tekent PLRontgen)
 //   analoog    een sportmeter met naald: overdag een witte ring, 's avonds donker
 //   vermogen   hoeveel vraag ik nu, en wanneer kost rijden niets?
 //   landschap  wat doet de weg met mijn verbruik?
@@ -212,7 +213,7 @@ function start(w){
   _s.font=getComputedStyle(w).fontFamily || 'sans-serif';
   _s.raf=requestAnimationFrame(frame);
 }
-function stop(){ if(_s){ cancelAnimationFrame(_s.raf); _s=null; } }
+function stop(){ if(window.PLRontgen) PLRontgen.stop(); if(_s){ cancelAnimationFrame(_s.raf); _s=null; } }
 function wek(g){
   const w=(g || document).querySelector('.vpf-beeld');
   if(!w) stop(); else if(!_s || _s.w!==w) start(w);
@@ -259,7 +260,7 @@ function frame(t){
   if(!_s) return;
   if(!_s.w.isConnected || !_s.w.getClientRects().length){ stop(); return; }
   _s.raf=requestAnimationFrame(frame);
-  if(t-_s.last<BEELD_MS) return;
+  if(t-_s.last<(_s.id==='rontgen' ? 12 : BEELD_MS)) return;   // de motor draait: zo vloeiend als het scherm kan
   const dt=Math.min(.2, (t-(_s.last||t))/1000); _s.last=t;
   try{
     if(!_s.vr || t-_s.maatT>400){ _s.maatT=t; _s.vr=ruimte(); }
@@ -267,7 +268,7 @@ function frame(t){
     if(!w || !h) return;
     if(c.width!==w || c.height!==h){ c.width=w; c.height=h; _s.vr=ruimte(); }
     const x=c.getContext('2d'); x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,w,h); _s.vlak=[];
-    (_s.id==='analoog' ? tekenAnaloog : _s.id==='vermogen' ? tekenVermogen : _s.id==='rust' ? tekenRust : tekenLandschap)(x, _s.vr, dt);
+    (_s.id==='rontgen' ? tekenRontgen : _s.id==='analoog' ? tekenAnaloog : _s.id==='vermogen' ? tekenVermogen : _s.id==='rust' ? tekenRust : tekenLandschap)(x, _s.vr, dt);
   }catch(e){ if(!_s.fout){ _s.fout=true; console.warn('PLVisBeeld: tekenen mislukt', e); } }
 }
 /* Tekst, en onthouden waar hij staat: de proef meet daar overlap mee. */
@@ -426,6 +427,63 @@ function tekenAnaloog(x, v, dt){
       lijn(x, px, py+14, px+b, py+14, 2, '#3a4048'); if(f>.01) lijn(x, px, py+14, px+b*f, py+14, 5, kl);
     }
   });
+}
+
+/* Röntgen: de getallen om de motor heen, met een lijn naar het deel waar ze over
+   gaan. De motor zelf tekent PLRontgen op het doek eronder. */
+function auto(naam){ try{ return typeof vehicleInfo!=='undefined' && vehicleInfo ? vehicleInfo[naam] : ''; }catch(e){ console.warn('PLVisBeeld: voertuig onleesbaar', e); return ''; } }
+function tekenRontgen(x, v, dt){
+  const s=_s, X=window.PLRontgen, d=Object.assign({}, s.doel), lig=v.w>v.h, f=lig ? klem(v.h/460, 1, 1.6) : 1; if(!X) return;
+  if(oud('toeren')) d.toeren=null;   // een oud toerental laat de motor niet doordraaien
+  const cil=typeof vehicleCylinderCount==='function' ? vehicleCylinderCount() : 0, sl=[auto('motor'), cil, auto('merk')].join('|');
+  if(s.bouwS!==sl){ s.bouwS=sl; s.bouw=X.motorbouw(auto('motor'), cil, auto('merk')); X.start(s.w.querySelector('.vrg-doek'), s.bouw); }
+  const codes=typeof dtcCodes!=='undefined' ? dtcCodes : [], fout=X.foutCilinders(codes, s.bouw.bekend ? s.bouw.n : 12);
+  const z=X.toestand({ toeren:d.toeren, snel:d.snel, last:d.last, koel:d.koel, verbruik:d.verbruik }, { elektrisch:!!s.x.elektrisch, fout:fout, heet:s.st.koel==='danger' });
+  const snel=volg('snel', dt), tpm=volg('toeren', dt, .2), last=volg('last', dt), g=gear();
+  const C=[]; const bij=function(rol, w, l, k){ if(isN(d[rol])) C.push({ rol:rol, w:w, l:l, k:oud(rol) ? 'rgba(255,255,255,.35)' : k||WIT }); };
+  const rgb=function(k){ return 'rgb('+k.join(',')+')'; };
+  bij('koel', nl(d.koel)+'°', 'Koelwater', rgb(X.warmteKleur(d.koel))); bij('olie', nl(d.olie)+'°', 'Motorolie', d.olie>=130 ? ROOD : AMBER);
+  bij('last', nl(last)+'%', 'Belasting', last>=80 ? AMBER : WIT); bij('inlaat', nl(d.inlaat)+'°', 'Inlaatlucht', '#7fdcff');
+  const klein=Math.round(X.VERTRAAGD)+'× vertraagd'+(s.bouw.bekend ? '' : ', '+s.bouw.n+' cilinders aangenomen'), zk=z.soort==='rood' ? ROOD : z.soort==='groen' ? GROEN : AMBER;
+  const top=v.boven(v.l, v.l+230), topR=v.boven(v.r-230, v.r), P=[];
+  let vak;
+  if(lig){
+    const kol=Math.min(230*f, v.w*.24); vak={ l:v.l+kol*.72, r:v.r-kol*.72, t:v.boven(v.w*.35, v.w*.65)-4, b:v.onder-(z.zin ? 50 : 26)*f };
+    P.push(['koel','left',v.l,v.onder-22*f], ['olie','right',v.r,v.onder-22*f], ['inlaat','right',v.r,topR+100*f], ['last','right',v.r,topR+100*f+(v.onder-22*f-topR-100*f)/2]);
+    s.kop=top;
+  } else {
+    const kop=v.boven(0, v.w), m=Math.min(120, (v.onder-kop)*.17), y=kop+m*.8;
+    vak={ l:v.l-6, r:v.r+6, t:y+(z.zin ? 104 : 74), b:v.onder-92 };
+    C.forEach(function(q, i){ P.push([q.rol, 'center', v.l+(v.r-v.l)*(i+.5)/C.length, v.onder-24]); });
+    s.kop=kop;
+  }
+  const w=X.beeld({ vak:vak, w:v.w, h:v.h, dt:dt, toeren:d.toeren, stand:z, koel:d.koel, olie:d.olie, fout:fout });
+  if(!w || w.zonder){ x.fillStyle='#04070d'; x.fillRect(0, 0, v.w, v.h); T(x, 'Dit toestel kan de motor niet in 3D tekenen', v.w/2, (vak.t+vak.b)/2, past(x, 'Dit toestel kan de motor niet in 3D tekenen', 16, 500, vak.r-vak.l), 500, GR); }
+  P.forEach(function(p){
+    const q=C.filter(function(c){ return c.rol===p[0]; })[0]; if(!q) return;
+    const m=lig ? 30*f : 27, a=p[1];
+    // De wijslijn: van het getal naar het onderdeel, met een knik.
+    if(w && !w.zonder){
+      const e=w[p[0]], sx=a==='left' ? p[2]+92*f : a==='right' ? p[2]-92*f : p[2], sy=a==='center' ? p[3]-m-6 : p[3]-9, kx=a==='left' ? sx+22 : a==='right' ? sx-22 : sx, ky=a==='center' ? sy-14 : sy;
+      x.globalAlpha=.75*klem(w.klaar*3-2, 0, 1); x.beginPath(); x.moveTo(sx, sy); x.lineTo(kx, ky); x.lineTo(e[0], e[1]); x.lineWidth=1; x.strokeStyle=q.k; x.stroke();
+      x.beginPath(); x.arc(e[0], e[1], 3, 0, 7); x.fillStyle=q.k; x.fill(); x.globalAlpha=1;
+    }
+    T(x, q.w, p[2], p[3], m, 300, q.k, a); T(x, q.l, p[2], p[3]+18*f, 13*f, 500, GR, a);
+  });
+  if(lig){
+    const h=Math.min(92*f, v.onder-s.kop-110), y=s.kop+h*.78;
+    const b=T(x, nl(snel), v.l-4, y, h, 200, wit('snel'), 'left'); T(x, 'km/h', v.l, y+20*f, 14*f, 500, GR, 'left');
+    if(g) T(x, g, v.l+Math.max(48*f, b*.45), y+22*f, 20*f, 600, CYAAN, 'left');
+    T(x, nl(isN(tpm) ? Math.round(tpm/10)*10 : null), v.r, topR+34*f, 38*f, 300, wit('toeren'), 'right'); T(x, 'toeren', v.r, topR+52*f, 13*f, 500, GR, 'right');
+    if(z.zin) T(x, z.zin, v.w/2, v.onder-22*f, past(x, z.zin, 19*f, 600, vak.r-vak.l-60), 600, z.soort ? zk : GR);
+    T(x, klein, v.w/2, v.onder-3, past(x, klein, 12*f, 500, v.r-v.l-190*f), 500, 'rgba(200,215,230,.55)');
+  } else {
+    const kop=s.kop, m=Math.min(120, (v.onder-kop)*.17), y=kop+m*.8;
+    T(x, nl(snel), v.w/2, y, m, 200, wit('snel')); T(x, 'km/h', v.w/2, y+20, 14, 500, GR);
+    const r=nl(isN(tpm) ? Math.round(tpm/10)*10 : null)+' toeren'; T(x, r, v.w/2, y+46, 19, 500, wit('toeren')); if(g) T(x, g, v.r-6, y, 34, 500, CYAAN, 'right');
+    if(z.zin) T(x, z.zin, v.w/2, y+94, past(x, z.zin, 20, 600, v.r-v.l), 600, z.soort ? zk : GR);
+    T(x, klein, v.w/2, y+66, 12, 500, 'rgba(200,215,230,.55)');
+  }
 }
 
 function tekenRust(x, v, dt){

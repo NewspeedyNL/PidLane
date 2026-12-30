@@ -321,6 +321,11 @@ function laad(opties) {
     [{ brandstof_omschrijving: 'Benzine', nettomaximumvermogen: '121.00' }]);
   eis(p.merk === 'MAZDA' && p.model === 'CX-5' && p.bouwjaar === 2018 && p.apk_tot === '2027-03-14', 'merk, model, bouwjaar en APK', JSON.stringify(p));
   eis(p.brandstof === 'benzine' && p.vermogen_kw === 121 && /2,0 liter, 121 kW \(165 pk\)/.test(p.motor), 'brandstof en motoromschrijving', p.motor);
+  // Het aantal cilinders (30-12-2026): achter de motortekst, waar vehicleCylinderCount() het leest.
+  const cil = K.rdwNaarProfiel({ cilinderinhoud: '1998', aantal_cilinders: '4' }, []);
+  eis(cil.motor === '2,0 liter, 4 cilinders', 'het aantal cilinders uit het RDW staat in de motortekst', cil.motor);
+  eis(K.rdwBijwerken({ motor: '2,0 liter' }, cil).motor === '2,0 liter, 4 cilinders', 'RDW dagelijks: een motortekst van het RDW zelf krijgt zijn cilinders erbij');
+  eis(!('motor' in K.rdwBijwerken({ motor: '2.0 SkyActiv' }, cil)) && !('motor' in K.rdwBijwerken({ motor: cil.motor }, cil)), 'RDW dagelijks: een eigen motortekst blijft staan');
   // RDW elke dag (31-10-2026): de APK volgt het RDW, de rest alleen als hij leeg is.
   const rb = K.rdwBijwerken({ merk: 'Mazda', model: 'CX-5 eigen naam', apk_tot: '2026-03-14', bouwjaar: null }, { merk: 'MAZDA', model: 'CX-5', apk_tot: '2027-03-14', bouwjaar: 2018 });
   eis(rb.apk_tot === '2027-03-14' && rb.bouwjaar === 2018 && !('merk' in rb) && !('model' in rb), 'RDW dagelijks: nieuwe APK-datum en een leeg bouwjaar, eigen merk en model blijven', JSON.stringify(rb));

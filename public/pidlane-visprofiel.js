@@ -15,7 +15,7 @@
 //   hyperlane    HYPER    de blikvanger: neon-tunnel, toeren en snelheid in
 //                         perspectief, kleur volgt het rijgedrag (27-10-2026;
 //                         de tekening zelf staat in pidlane-hyperlane.js)
-//   analoog, vermogen, landschap, rust   BEELD  tekent pidlane-visbeeld.js (30-12-2026)
+//   rontgen, analoog, vermogen, landschap, rust   BEELD  tekent pidlane-visbeeld.js (30-12-2026)
 //   klassiek     KLASSIEK een oude auto met weinig sensoren: snelheid,
 //                         versnelling en toeren bovenin, de temperaturen die
 //                         hij geeft, en het werkgebied last × toeren met de
@@ -254,6 +254,17 @@ const PROFIELEN = [
       { rol:'inlaat',   naam:'Inlaatlucht',  keten:['010F','0168'], eenheid:'°', soort:'beeld', lo:-40, hi:100, dec:0 },
       { rol:'verbruik', naam:'Verbruik nu',  keten:['CA03'], eenheid:'l/100 km', soort:'beeld', lo:0, hi:50, dec:1 }
     ] } },
+  // Röntgen (30-12-2026): de motor zelf in 3D. PLRontgen tekent hem, PLVisBeeld de getallen.
+  { id:'rontgen', naam:'Röntgen', stijl:'beeld', ondertitel:'Je motor van binnen',
+    plekken:[
+      { rol:'toeren',   naam:'Toerental',   keten:['010C'], eenheid:'tpm', soort:'beeld', lo:0, hi:8000, dec:0, diesel:{ hi:6000 } },
+      { rol:'snel',     naam:'Snelheid',    keten:['010D'], eenheid:'km/h', soort:'beeld', lo:0, hi:250, dec:0 },
+      { rol:'last',     naam:'Belasting',   keten:['0104','0143'], eenheid:'%', soort:'beeld', lo:0, hi:100, dec:0 },
+      { rol:'koel',     naam:'Koelwater',   keten:['0105','0167'], eenheid:'°', soort:'beeld', lo:-40, hi:130, dec:0 },
+      { rol:'olie',     naam:'Motorolie',   keten:['015C'], eenheid:'°', soort:'beeld', lo:-40, hi:160, dec:0 },
+      { rol:'inlaat',   naam:'Inlaatlucht', keten:['010F','0168'], eenheid:'°', soort:'beeld', lo:-40, hi:100, dec:0 },
+      { rol:'verbruik', naam:'Verbruik nu', keten:['CA03'], eenheid:'l/100 km', soort:'beeld', lo:0, hi:50, dec:1 }
+    ] },
   { id:'vermogen', naam:'Vermogen', stijl:'beeld', ondertitel:'Wat je nu vraagt',
     plekken:[
       { rol:'energie',  naam:'Vraag',       keten:['0149','015A','014A','0111'], eenheid:'%', soort:'energie', lo:0, hi:100, dec:0 },
@@ -317,7 +328,7 @@ const PROFIELEN = [
 ];
 /* Het rondje van het vegen (30-12-2026), in deze volgorde. Een profiel dat hier
    niet staat is verborgen: niet te bereiken, wel nog te tekenen. */
-const RONDE = ['basis','hyperlane','analoog','vermogen','landschap','rust','klassiek'];
+const RONDE = ['basis','hyperlane','rontgen','analoog','vermogen','landschap','rust','klassiek'];
 // De ringen van buiten naar binnen; de straal staat hier en niet in de CSS,
 // want de tekening is een SVG met een vaste viewBox.
 const RING_R = { toeren:86, last:68, gasklep:50, energie:86, hvaccu:68, motor:50 };
@@ -395,7 +406,10 @@ function volgende(id, motor){
    op een gewone benzine of diesel blijft er weinig meer over dan het gaspedaal
    (30-12-2026, uit het gebruik). Zonder `motor` het hele rondje. Puur. */
 const ALLEEN_ELEKTRISCH = ['vermogen'];
+// Röntgen toont een verbrandingsmotor: een volledig elektrische auto heeft er geen.
+const ALLEEN_MOTOR = ['rontgen'];
 function ronde(motor){
+  if(motor==='ev') return RONDE.filter(function(id){ return ALLEEN_MOTOR.indexOf(id)<0; });
   return motor && !elektrisch(motor) ? RONDE.filter(function(id){ return ALLEEN_ELEKTRISCH.indexOf(id)<0; }) : RONDE;
 }
 /* Het profiel vóór `id`, rond (vegen naar rechts, 15-10-2026). Onbekend = de basis. */
@@ -974,9 +988,9 @@ function klOordeel(pre, o){
 function htmlBeeld(p, ind){
   const t=plekVan(p, 'toeren');
   // Het landschap ligt op de bewegende achtergrond van Hyperlane (30-12-2026).
-  const land=p.id==='landschap';
-  return (land ? '<canvas class="vhl-bg" aria-hidden="true"></canvas><button type="button" class="vhl-vorm" aria-label="Achtergrond wisselen"></button>' : '')+
-    '<canvas class="'+(land ? '' : 'vhl-bg ')+'vbl-doek" aria-hidden="true"'+(t ? ' data-hi="'+t.hi+'"' : '')+'></canvas><div class="vhl-sr">'+
+  const land=p.id==='landschap', gl=p.id==='rontgen';
+  return (land ? '<canvas class="vhl-bg" aria-hidden="true"></canvas><button type="button" class="vhl-vorm" aria-label="Achtergrond wisselen"></button>' : gl ? '<canvas class="vhl-bg vrg-doek" aria-hidden="true"></canvas>' : '')+
+    '<canvas class="'+(land || gl ? '' : 'vhl-bg ')+'vbl-doek" aria-hidden="true"'+(t ? ' data-hi="'+t.hi+'"' : '')+'></canvas><div class="vhl-sr">'+
     p.plekken.map(function(x){ return '<span id="vpf-p-'+x.rol+'">'+esc(x.naam)+' <b id="vpf-w-'+x.rol+'">—</b> '+esc(x.eenheid)+'</span>'; }).join(' ')+'</div>'+
     (land ? '<div class="vbl-voet"><button type="button" class="vbl-nul" hidden onclick="PLVisProfiel.nulstellen()">Nulstellen</button><span class="vbl-uitleg"></span></div>' : '');
 }
