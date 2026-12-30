@@ -475,7 +475,10 @@ function tekenRontgen(x, v, dt){
     vak={ l:v.l-6, r:v.r+6, t:yt, b:yb-6 }; s.kop=kop; kopH=m;
   }
   const w=X.beeld({ vak:vak, w:v.w, h:v.h, dt:dt, toeren:d.toeren, stand:z, koel:d.koel, olie:d.olie, map:vers('map'), fuel:vers('fuel'), kat:isN(d.kat) ? vers('kat') : vers('gas'), voor:voor, na:na, fout:fout });
-  if(!w || w.zonder){ x.fillStyle='#04070d'; x.fillRect(0, 0, v.w, v.h); T(x, 'Dit toestel kan de motor niet in 3D tekenen', v.w/2, (vak.t+vak.b)/2, past(x, 'Dit toestel kan de motor niet in 3D tekenen', 16, 500, vak.r-vak.l), 500, GR); }
+  if(!w || w.zonder){ x.fillStyle='#04070d'; x.fillRect(0, 0, v.w, v.h); 
+    // Liggend staan de getallen links en rechts: dan in regels, ertussen.
+    const R=lig ? ['Dit toestel kan', 'de motor niet in 3D', 'tekenen'] : ['Dit toestel kan de motor niet in 3D tekenen'], m=past(x, R[R.length>>1], 16, 500, lig ? v.r-v.l-220 : v.r-v.l);
+    R.forEach(function(q, i){ T(x, q, v.w/2, (vak.t+vak.b)/2+(i-(R.length-1)/2)*m*1.4, m, 500, GR); }); }
   P.forEach(function(p){
     const q=C[p[0]], m=p[4], a=p[1], kl=Math.max(11, m*.44); if(!q) return;
     x.font='300 '+m+'px '+s.font; const br=x.measureText(q.w).width;

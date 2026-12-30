@@ -49,6 +49,20 @@ const HEUVELS = `(function(){ const B=PLVisBeeld; let m=B.leegRit(0), t=0; for(l
       }
     }
 
+    // Zonder WebGL staat er uitleg in beeld; die mag geen getal raken (rood op GitHub, 30-12-2026).
+    for (const [bw, bh] of [[915, 412], [412, 892]]) for (const vol of [true, false]) {
+      await app.venster(bw, bh);
+      const r = await app.ev(`(async function(){
+        const g=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(s){ return s==='webgl' ? null : g.apply(this, arguments); };
+        try{
+          PLVisProfiel.bewaar('rontgen'); setPidView('overzicht'); await new Promise(r=>setTimeout(r, 100)); setPidView('visueel'); ${vol} ? PLVisThema.aan() : PLVisThema.uit();
+          let V=[]; for(let i=0;i<40;i++){ await new Promise(r=>setTimeout(r, 150)); V=PLVisBeeld.stats().vlak; if(i>7 && V.length>5) break; }
+          const dub=[]; V.forEach((a, i)=>V.slice(i+1).forEach(b=>{ if(Math.min(a.r, b.r)-Math.max(a.l, b.l)>3 && Math.min(a.b, b.b)-Math.max(a.o, b.o)>3) dub.push(a.t+' × '+b.t); }));
+          return { uitleg:V.some(v=>/niet in 3D/.test(v.t)), dub, n:V.length };
+        } finally { HTMLCanvasElement.prototype.getContext=g; } })()`);
+      toets('rontgen zonder WebGL ' + bw + '×' + bh + (vol ? ' vol' : ' gewoon') + ': uitleg, vrij van de getallen', r.uitleg && r.n > 5 && !r.dub.length, JSON.stringify(r));
+    }
+
     console.log('\nHet rondje en Nulstellen');
     const rond = await app.ev(`(async function(){
       const wacht=ms=>new Promise(r=>setTimeout(r, ms));

@@ -2877,6 +2877,7 @@ MUTATIES=(
 "public/pidlane-rontgen.js@@return volt>.45 ? 'rijk' : 'arm';@@return volt>.45 ? 'arm' : 'rijk';@@test-rontgen.js@@de lambdasondes kleuren arm als rijk"
 "public/pidlane-rontgen.js@@const b=kpa/100; return b<10@@const b=kpa; return b<10@@test-rontgen.js@@brandstofdruk staat in kPa met bar erachter"
 "public/pidlane-rontgen.js@@f<370 || f>480 || !(kracht>0) ? 0@@f<370 || f>480 ? 0@@test-rontgen.js@@de verstuivers spuiten door terwijl je gratis rolt"
+"public/pidlane-visbeeld.js@@const R=lig ? ['Dit toestel kan', 'de motor niet in 3D', 'tekenen'] :@@const R=false ? [] :@@bproef-visbeeld.js@@zonder WebGL staat de uitleg dwars over de brandstofdruk"
 "public/pidlane-visbeeld.js@@kat:isN(d.kat) ? vers('kat') : vers('gas'), @@@@bproef-rontgen.js@@de katalysator blijft koud getekend, hoe heet hij ook is"
 "public/pidlane-rontgen.js@@if(x) x.loseContext(); }@@}@@bproef-rontgen.js@@elke keer openen houdt een WebGL-context vast"
 "public/pidlane-garage.js@@    if (v.motor && p.motor && p.motor !== v.motor && p.motor.replace(/, \d+ cilinders?$/, '') === v.motor) uit.motor = p.motor;@@    if (v.motor && p.motor && p.motor !== v.motor) uit.motor = p.motor;@@test-garage.js@@het RDW overschrijft de motornaam die de klant zelf typte"
