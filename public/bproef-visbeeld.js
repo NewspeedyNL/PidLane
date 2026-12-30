@@ -37,7 +37,7 @@ const HEUVELS = `(function(){ const B=PLVisBeeld; let m=B.leegRit(0), t=0; for(l
           const d=c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let licht=0; for(let i=0;i<d.length;i+=16) if(d[i]>200 && d[i+1]>200) licht++;
           const V=s.vlak.map(v=>({ t:v.t, l:q.left+v.l*z, r:q.left+v.r*z, b:q.top+v.b*z, o:q.top+v.o*z }));
           const uit=V.filter(v=>v.l<q.left-1 || v.r>q.right+1 || v.o<q.top-1 || v.b>q.bottom+1).map(v=>v.t);
-          const K=[...document.querySelectorAll('.vis .vis-lamp:not(.leeg), .vis .vt-knop')].map(e=>e.getBoundingClientRect()).filter(k=>k.width>2);
+          const K=[...document.querySelectorAll('.vis .vis-lamp:not(.leeg), .vis .vt-knop, .vis .vhl-vorm, .vis .vbl-uitleg')].map(e=>e.getBoundingClientRect()).filter(k=>k.width>2);
           const raak=(a, k)=>Math.min(a.r, k.right)-Math.max(a.l, k.left)>3 && Math.min(a.b, k.bottom)-Math.max(a.o, k.top)>3;
           const bots=V.filter(v=>K.some(k=>raak(v, k))).map(v=>v.t);
           const dub=[]; V.forEach((a, i)=>V.slice(i+1).forEach(b=>{ if(raak(a, { left:b.l, right:b.r, top:b.o, bottom:b.b })) dub.push(a.t+' × '+b.t); }));
@@ -65,6 +65,38 @@ const HEUVELS = `(function(){ const B=PLVisBeeld; let m=B.leegRit(0), t=0; for(l
       return { zonder, met, n, hoog:Math.round(b.height), past:b.left>=0 && b.right<=innerWidth, uitleg:document.querySelector('.vbl-uitleg').textContent }; })()`);
     toets('Nulstellen staat er alleen met een telefoonsensor, is te raken en doet het', nul.zonder && nul.met && nul.n === 1 && nul.hoog >= 44 && nul.past, JSON.stringify(nul));
     toets('het landschap zegt wat het reliëf is', nul.uitleg.length > 10, JSON.stringify(nul));
+    // Hetzelfde beeld als Hyperlane: de bewegende achtergrond ligt eronder, en alleen hier.
+    const bg = await app.ev(`(async function(){
+      const wacht=ms=>new Promise(r=>setTimeout(r, ms)), uit={};
+      for(const id of ['landschap','vermogen']){
+        PLVisProfiel.bewaar(id); setPidView('overzicht'); await wacht(100); setPidView('visueel');
+        const w=()=>document.querySelector('.vpf-beeld'), k=()=>w() && w().querySelector('.vhl-vorm');
+        for(let i=0;i<20 && !(w() && w().style.getPropertyValue('--vhl-c'));i++) await wacht(100);
+        const d=document.querySelector('.vbl-doek'), h=w().getBoundingClientRect(), q=d.getBoundingClientRect();
+        uit[id]={ lus:!!w().style.getPropertyValue('--vhl-c'), knop:k() ? k().textContent : null, doeken:w().querySelectorAll('canvas').length, vol:Math.abs(h.height-q.height)<4 && Math.abs(h.width-q.width)<4 };
+      }
+      return uit; })()`);
+    toets('het landschap ligt op de achtergrond van Hyperlane, met de knop om hem te wisselen', bg.landschap.lus && !!bg.landschap.knop && bg.landschap.doeken === 2 && bg.landschap.vol, JSON.stringify(bg));
+    toets('Vermogen houdt zijn eigen, stille achtergrond', !bg.vermogen.lus && bg.vermogen.knop === null && bg.vermogen.doeken === 1, JSON.stringify(bg));
+    // Met de caravan: het advies groot onder de helling, het trekpaneel als strook eronder.
+    for (const [bw, bh] of [[915, 412], [412, 892]]) {
+      await app.venster(bw, bh);
+      const t = await app.ev(`(async function(){
+        const wacht=ms=>new Promise(r=>setTimeout(r, ms)), aan=()=>situatieActief().some(x=>x.id==='caravan'), P=PLVisPaneel, echt=P.trekModel;
+        if(!aan()) toggleSituatie('caravan');
+        P.trekModel=i=>{ const m=echt(i); m.schakel=Object.assign({}, m.schakel, { advies:'terug', doel:3 }); return m; };
+        try{
+          PLVisBeeld._zetRit(${HEUVELS}, 'weg'); PLVisProfiel.bewaar('landschap'); setPidView('overzicht'); await wacht(100); setPidView('visueel'); await wacht(300); PLVisThema.aan();
+          const heeft=()=>PLVisBeeld.stats().vlak.some(v=>v.t==='Schakel terug naar 3');
+          for(let i=0;i<40 && !(heeft() && document.querySelector('.vtp-limiet'));i++) await wacht(150);
+          await wacht(300);
+          const s=PLVisBeeld.stats(), c=document.querySelector('.vbl-doek').getBoundingClientRect(), p=document.querySelector('.vtp').getBoundingClientRect(), l=document.querySelector('.vtp-limiet').getBoundingClientRect();
+          const laag=Math.max.apply(null, s.vlak.map(v=>v.o)), raak=document.elementFromPoint(l.left+l.width/2, l.top+l.height/2);
+          return { advies:heeft(), max:s.vlak.some(v=>/^MAX \\d+$/.test(v.t)), onder:Math.round(p.top-c.top-laag), in:p.bottom<=innerHeight+1 && p.left>=0 && p.right<=innerWidth, hoog:Math.round(p.height), knop:!!(raak && raak.closest('.vtp-limiet')), maat:Math.round(l.height), helling:document.querySelector('.vtp-helling').getClientRects().length };
+        } finally { P.trekModel=echt; if(aan()) toggleSituatie('caravan'); PLVisThema.uit(); await wacht(200); } })()`);
+      toets('caravan ' + bw + '×' + bh + ': het schakeladvies en de limiet staan in het landschap', t.advies && t.max, JSON.stringify(t));
+      toets('caravan ' + bw + '×' + bh + ': het trekpaneel is een strook onder de tekening, met een limiet die je kunt raken', t.onder >= 0 && t.in && t.hoog < 130 && t.knop && t.maat >= 44 && !t.helling, JSON.stringify(t));
+    }
     const ring = await app.ev(`(async function(){
       const wacht=ms=>new Promise(r=>setTimeout(r, ms));
       PLVisProfiel.bewaar('analoog'); setPidView('overzicht'); await wacht(100); setPidView('visueel'); await wacht(600);

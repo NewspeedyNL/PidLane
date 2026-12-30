@@ -10,6 +10,14 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 30-12-2026 — Ritlandschap opnieuw getekend, met rijadvies voor de caravan
+ ═════════════════════════════════════════════════════
+   • De weg die je net reed is een lint van licht op de achtergrond van Hyperlane; zon, bergen en autootje zijn weg
+   • Eén kleurbetekenis: blauw zuinig, wit gemiddeld, oranje duur, grijs niet gemeten
+   • De helling staat groot in het midden, zonder telefoon in de houder het verbruik; Klimmen, Vlak en Dalen zijn drie balken
+   • Rijsituatie caravan of beladen: het schakeladvies of de coachtip staat onder de helling, met een strook onderin; met een caravan staat je limiet bij de snelheid
+
+ ═════════════════════════════════════════════════════
  30-12-2026 — Visueel: Analoog, Vermogen, Ritlandschap en Rust
  ═════════════════════════════════════════════════════
    • Analoog: een sportmeter met naald, overdag met een witte ring en na zonsondergang donker
