@@ -11,8 +11,8 @@
 // keer in, daarna onthoudt Android de plek meestal. Daarom ook zijn kant en
 // maat instelbaar: een ander toestel maakt een ander venster.
 //
-// Alleen staand, op het volle scherm en in de basisweergave (.vhl-basis):
-// daar kwam de vraag vandaan. De maten van het vak rekent maat() uit, puur,
+// Alleen staand, op het volle scherm en waar er ruimte voor is: Basis, en sinds
+// 30-12-2026 Rust en Analoog (kan()). Hyperlane en Klassiek zijn staand te vol. De maten van het vak rekent maat() uit, puur,
 // en gaan als --vk-* naar pidlane.css. volPas() in pidlane-visueel.js maakt
 // de meter erboven passend zolang actief() waar is; PLWenk zwijgt zolang het
 // vak er staat. Geen bus-I/O. Tests: test-viskaart.js, bproef-viskaart.js.
@@ -56,10 +56,19 @@ function zet(wijziging){
   try{ if(window.PLVisueel) PLVisueel.volPas(); }catch(e){ console.warn('PLVisKaart: meter niet passend gemaakt', e); }
 }
 function visEl(){ return document.querySelector('.gg.view-visueel .vis') || document.querySelector('.vis'); }
+/* De weergaven met plek voor het vak. Rust en Analoog tekenen zichzelf erboven
+   (ruimte() in pidlane-visbeeld.js leest waar het vak staat). */
+const BEELD = ['rust','analoog'];
+function kan(v){
+  if(!v) return false;
+  if(v.classList.contains('vhl-basis')) return true;
+  const p=v.querySelector('.vpf-beeld');
+  return !!p && BEELD.indexOf(p.getAttribute('data-profiel'))>=0;
+}
 /* Staat het vak nu echt in beeld? */
 function actief(){
   const v=visEl();
-  return !!v && stand().aan && v.classList.contains('vhl-basis') && document.body.classList.contains('pl-vis-vol') && window.innerHeight>window.innerWidth;
+  return !!v && stand().aan && kan(v) && document.body.classList.contains('pl-vis-vol') && window.innerHeight>window.innerWidth;
 }
 
 function ic(n){ return typeof plIcoon==='function' ? plIcoon(n) : ''; }
@@ -109,15 +118,16 @@ function openMaps(){
 function pas(vis){
   vis=vis || visEl();
   if(!vis) return;
-  const s=stand(), basis=vis.classList.contains('vhl-basis');
+  const s=stand(), past=kan(vis);
   let knop=vis.querySelector('.vt-kaart'), vak=vis.querySelector('.vk');
   const rij=vis.querySelector('.vt-knoppen');
-  if(basis && rij && !knop){
+  if(!past && knop){ knop.remove(); knop=null; }
+  if(past && rij && !knop){
     rij.insertAdjacentHTML('afterbegin', '<button type="button" class="vt-knop vt-kaart" aria-label="Kaartvak voor Maps" title="Kaartvak voor Maps" onclick="PLVisKaart.wissel()">'+ic('route')+'</button>');
     knop=rij.querySelector('.vt-kaart');
   }
   if(knop) knop.setAttribute('aria-pressed', String(s.aan));
-  const toon=basis && s.aan;
+  const toon=past && s.aan;
   vis.classList.toggle('met-kaart', toon);
   if(!toon){ if(vak) vak.remove(); return; }
   if(!vak){
@@ -137,5 +147,5 @@ if(typeof window.addEventListener==='function') window.addEventListener('resize'
 
 if(window.PLRust) PLRust.elke(1000, ritBij, 'kaartvak');
 
-window.PLVisKaart = { ritTegels:ritTegels, SLEUTEL:SLEUTEL, MATEN:MATEN, geldig:geldig, maat:maat, stand:stand, zet:zet, actief:actief, pas:pas, wissel:wissel, openMaps:openMaps };
+window.PLVisKaart = { ritTegels:ritTegels, SLEUTEL:SLEUTEL, MATEN:MATEN, geldig:geldig, maat:maat, stand:stand, zet:zet, kan:kan, actief:actief, pas:pas, wissel:wissel, openMaps:openMaps };
 })();

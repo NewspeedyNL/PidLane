@@ -1295,6 +1295,8 @@ MUTATIES=(
 "public/pidlane-visthema.js@@vis.classList.contains('vhl-basis') ? STANDAARD : themaVoor(lees())@@themaVoor(lees())@@bproef-visthema.js@@de basismeter krijgt weer een thema tot de volgende herbouw (de race van 28-10-2026)"
 "public/pidlane-visthema.js@@  if(_st.strook && !vis.querySelector('.vt-strook')) vis.insertAdjacentHTML('beforeend', strookHtml(lees()));\n@@@@bproef-visthema.js@@een herbouw van Slim visueel gooit de open themastrook weg: wat je wilde kiezen is ineens verdwenen (#657)"
 "public/pidlane-viskaart.js@@MARGE = 16, SPELING = 6;@@MARGE = 16, SPELING = -6;@@test-viskaart.js@@het Maps-venster past niet in het kader dat ervoor gemaakt is"
+"public/pidlane-visbeeld.js@@    onder=Math.min(onder, a.t-10); kaart=@@    kaart=@@bproef-viskaart.js@@de ring van Analoog loopt onder het venster van Google Maps door"
+"public/pidlane-viskaart.js@@const BEELD = ['rust','analoog'];@@const BEELD = ['rust','analoog','vermogen'];@@bproef-viskaart.js@@een weergave die er niet op gemaakt is biedt toch een Kaartvak aan"
 "public/pidlane-visueel.js@@    if(window.PLVisKaart && PLVisKaart.actief()){@@    if(false){@@bproef-viskaart.js@@met het Kaartvak blijft een gekrompen ring klein en is de helft van het scherm leeg"
 "public/pidlane.css@@  body.pl-vis-vol .met-kaart[data-kaartkant=\"l\"] > .vk { right:auto; left:var(--vk-rand); }@@@@bproef-viskaart.js@@de kaart naar links zetten laat het kader rechts staan, over de ritcijfers"
 "public/pidlane-wow.js@@    if (document.hidden) return true;\n    return !!window.matchMedia@@    return false && !!window.matchMedia@@test-wow.js@@wie minder beweging vraagt krijgt toch de volle show"

@@ -1553,10 +1553,10 @@ body.pl-vis-vol .vt-thema, body.pl-vis-vol .vt-uit { display:inline-flex; }
 }
 /* ══ HET KAARTVAK (28-12-2026, pidlane-viskaart.js) ══
    Een vrije plek voor het zwevende venster van Google Maps, alleen staand op het
-   volle scherm en in de basisweergave. De maten (--vk-*) zet PLVisKaart. */
+   volle scherm, in Basis, Rust en Analoog. De maten (--vk-*) zet PLVisKaart. */
 .vk, .vt-kaart { display:none; }
 @media (orientation:portrait) {
-  body.pl-vis-vol .vis.vhl-basis .vt-kaart { display:inline-flex; margin-right:8px; }
+  body.pl-vis-vol .vis .vt-kaart { display:inline-flex; margin-right:8px; }
   body.pl-vis-vol .vt-kaart .pl-ic, body.pl-vis-vol .vt-kaart svg { width:21px; height:21px; }
   body.pl-vis-vol .vt-kaart[aria-pressed="true"] { border-color:var(--vhl-c); color:var(--vhl-c); box-shadow:0 0 14px color-mix(in srgb, var(--vhl-c) 45%, transparent); }
   body.pl-vis-vol .vis.met-kaart { padding-inline:2px; padding-top:calc(var(--pl-sat, 0px) + 54px); padding-bottom:calc(var(--pl-sab, 0px) + var(--vk-hoog) + 8px); }
@@ -1579,6 +1579,21 @@ body.pl-vis-vol .vt-thema, body.pl-vis-vol .vt-uit { display:inline-flex; }
   /* De lampjes op de regel van de knoppen, zodat de meter de hele breedte houdt. */
   body.pl-vis-vol .vis.vhl-basis.met-kaart .vis-lampen { top:auto; bottom:calc(var(--pl-sab, 0px) + var(--vk-rand) + var(--vk-h) + 6px); left:14px; transform:none; max-width:calc(100vw - 124px); }
   body.pl-vis-vol .vis.vhl-basis.met-kaart[data-kaartkant="l"] .vis-lampen { left:auto; right:14px; }
+  /* Rust en Analoog tekenen zelf wat ernaast staat, in een rustige kleur. */
+  .vis:not(.vhl-basis):has(.vpf-beeld) { --vhl-c:rgb(170,186,200); }
+  .met-kaart:has(.vpf-beeld) .vk-rit { display:none; }
+  /* Met een caravan erbij: het trekpaneel als strook, anders blijft er van de meter niets over. */
+  body.pl-vis-vol .vis.met-kaart:has(.vpf-beeld) .vis-onder:has(.vtp) { position:fixed; top:calc(var(--pl-sat, 0px) + 136px); left:10px; right:10px; width:auto; max-width:none; }
+  body.pl-vis-vol .met-kaart:has(.vpf-beeld) .vtp { flex-flow:row wrap; align-items:center; gap:4px 12px; padding:6px 10px; background:rgba(12,14,18,.8); }
+  body.pl-vis-vol .met-kaart:has(.vpf-beeld) :is(.vtp-helling, .vtp-voet, .vtp-kop, .vtp-rit-tx, .vtp-cel small, .vtp-temp em, .vtp-limiet small) { display:none; }
+  body.pl-vis-vol .met-kaart:has(.vpf-beeld) .vtp-top { display:flex; align-items:center; gap:12px; }
+  body.pl-vis-vol .met-kaart:has(.vpf-beeld) .vtp-rad { width:44px; height:44px; }
+  body.pl-vis-vol .met-kaart:has(.vpf-beeld) .vtp-last svg { width:64px; }
+  body.pl-vis-vol .met-kaart:has(.vpf-beeld) .vtp-temps { flex:1; min-width:0; grid-template-columns:1fr; gap:4px; }
+  body.pl-vis-vol .met-kaart:has(.vpf-beeld) .vtp-temp { grid-template-areas:"tn b" "bar bar"; }
+  body.pl-vis-vol .met-kaart:has(.vpf-beeld) .vtp-rit { flex:none; margin:0; padding:0; border:0; }
+  body.pl-vis-vol .met-kaart:has(.vpf-beeld) .vtp-limiet { width:48px; height:48px; }
+  body.pl-vis-vol .met-kaart:has(.vpf-beeld) .vtp-tip { order:9; flex:1 0 100%; }
   /* Naast de kaart: het eigen vak en de banden, dezelfde elementen als in de
      hoeken van de meter, met daaronder de rit. */
   .met-kaart { --vk-zij:calc(100vw - var(--vk-b) - var(--vk-rand) - 24px); --vk-links:14px; --vk-boven:calc(var(--vk-h)*.4 - 4px); }
