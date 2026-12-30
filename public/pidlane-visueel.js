@@ -2030,7 +2030,9 @@ function limiet(){
 function trekBij(){
   const ind=_staat.ind, e=el('visTrek'), P=VP();
   if(!ind || !ind.trek || !e || !P) return;
-  const h=P.trekHtml(P.trekModel(trekInvoer(ind, Date.now())));
+  const m=P.trekModel(trekInvoer(ind, Date.now())), h=P.trekHtml(m);
+  // Het Ritlandschap zet het advies zelf groot onder de helling (30-12-2026).
+  try{ if(window.PLVisBeeld) PLVisBeeld.trek(m); }catch(e2){ console.warn('PLVisueel: rijadvies niet naar het landschap', e2); }
   if(e._sleutel!==h){ e.innerHTML=h; e._sleutel=h; }
 }
 /* Het volle scherm staand passend maken (19-11-2026). Loopt de inhoud

@@ -966,9 +966,12 @@ function klOordeel(pre, o){
    landschap, want daar bepaalt hij de hoogte van de weg. */
 function htmlBeeld(p, ind){
   const t=plekVan(p, 'toeren');
-  return '<canvas class="vhl-bg vbl-doek" aria-hidden="true"'+(t ? ' data-hi="'+t.hi+'"' : '')+'></canvas><div class="vhl-sr">'+
+  // Het landschap ligt op de bewegende achtergrond van Hyperlane (30-12-2026).
+  const land=p.id==='landschap';
+  return (land ? '<canvas class="vhl-bg" aria-hidden="true"></canvas><button type="button" class="vhl-vorm" aria-label="Achtergrond wisselen"></button>' : '')+
+    '<canvas class="'+(land ? '' : 'vhl-bg ')+'vbl-doek" aria-hidden="true"'+(t ? ' data-hi="'+t.hi+'"' : '')+'></canvas><div class="vhl-sr">'+
     p.plekken.map(function(x){ return '<span id="vpf-p-'+x.rol+'">'+esc(x.naam)+' <b id="vpf-w-'+x.rol+'">—</b> '+esc(x.eenheid)+'</span>'; }).join(' ')+'</div>'+
-    (p.id==='landschap' ? '<div class="vbl-voet"><button type="button" class="vbl-nul" hidden onclick="PLVisProfiel.nulstellen()">Nulstellen</button><span class="vbl-uitleg"></span></div>' : '');
+    (land ? '<div class="vbl-voet"><button type="button" class="vbl-nul" hidden onclick="PLVisProfiel.nulstellen()">Nulstellen</button><span class="vbl-uitleg"></span></div>' : '');
 }
 
 const SCHIL = ['glas','licht','digitaal','neon','telemetrie'];

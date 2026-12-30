@@ -831,7 +831,7 @@ function stop(){
 function wek(g){
   // Hyperlane zelf, of een profiel in de Hyperlane-schil (.vhl-schil)
   const w=(g || document).querySelector('.vpf-hyper, .vhl-schil, .vhl-basis');
-  if(w && w.classList.contains('vpf-beeld')) return;   // die tekent PLVisBeeld
+  if(w && w.classList.contains('vpf-beeld') && !w.querySelector('.vhl-vorm')) return;   // die tekent PLVisBeeld zelf; het Ritlandschap wil wel de achtergrond
   if(w && (!_s || _s.wortel!==w)) start(w);
 }
 /* De schil van een ander profiel: welke rol een binnenkomende PID speelt

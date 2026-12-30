@@ -14,6 +14,20 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 30-12-2026 — Ritlandschap: waarom de eerste versie niet deugde
+
+- De eerste versie was een illustratie (zon, bergen, autootje) naast weergaven die instrumenten zijn:
+  veel kleuren, geen schaal en bijna geen beweging. De metingen klopten, alleen de tekening niet;
+  het ritmodel is dan ook ongewijzigd.
+- Een blik recht langs de weg (echt perspectief) is geprobeerd en afgevallen: juist de hoogte
+  verdwijnt dan. Nu schuin van boven, en de hoogte krimpt met de wortel van de afstand.
+- De weg vóór de auto wordt niet getekend: die is niet gemeten.
+- Op de weg is de schaal minstens 24 m van laag naar hoog, anders lijkt een vlakke weg een bergrit.
+- Het advies met een caravan rekent hier niets uit; het komt uit `trekModel()`, dezelfde bron als
+  het trekpaneel. Terugschakelen gaat vóór een coachtip.
+
+---
+
 ## 30-12-2026 — Vijf weergaven van Visueel uit het rondje
 
 - Alleen Basis en Hyperlane werden gebruikt; de rest herhaalde wat Slim en Overzicht al

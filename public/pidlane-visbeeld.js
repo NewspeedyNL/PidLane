@@ -11,7 +11,7 @@
 // HET RITLANDSCHAP IS DE WEG ZELF. De telefoon in de houder meet de helling
 // (PLTelemetrie.hellingVast()), de snelheid geeft de afstand, samen is dat
 // het hoogteprofiel. De kleur is het verbruik op dat stuk tegen het
-// gemiddelde van de rit: klimmen kleurt warm, dalen koel, en waar dat níét
+// gemiddelde van de rit: klimmen kleurt amber, dalen cyaan, en waar dat níét
 // zo is zie je wat je zelf deed. Zonder vaste telefoon is er geen hoogte; dan
 // is het reliëf het verbruik, en dat staat er in woorden bij (reliefModus()).
 // Een hoogte in meters staat er bewust niet: een graad scheef in de houder is
@@ -21,7 +21,7 @@
 // de telefoon; er gaat niets de bus op. Na 15 minuten stilte een nieuwe rit.
 //
 // Puur en getoetst in test-visbeeld.js: ritStap(), reliefModus(), hoogtes(),
-// kostKleur(), wegZin(), kwSchaal(), rolStand(), rustZin(),
+// lint(), trekAdvies(), kostKleur(), wegZin(), kwSchaal(), rolStand(), rustZin(),
 // zonHoogte(), isDag(), ringHoek(). De tekening staat
 // in bproef-visbeeld.js. Laadt vóór pidlane-visprofiel.js.
 // ══════════════════════════════════════════════════════════════════
@@ -89,7 +89,7 @@ function hoogtes(pts, modus){
 /* De kleur van een stuk weg: verbruik tegen het gemiddelde. −1 = de helft of
    minder, +1 = anderhalf keer of meer, null = onbekend. */
 function kost(l, gem){ return isN(l) && isN(gem) && gem>0 ? klem((l-gem)/(gem*.5), -1, 1) : null; }
-const KLEUR = [[24,150,160],[92,78,150],[255,112,60]], GRIJS = [86,92,128];
+const KLEUR = [[0,225,255],[235,246,255],[255,150,40]], GRIJS = [74,96,122];   // zuinig, gemiddeld, duur, onbekend
 function kostKleur(k){
   if(k===null) return GRIJS;
   const a=k<0 ? KLEUR[0] : KLEUR[2], u=Math.abs(k);
@@ -101,6 +101,38 @@ function wegZin(g, l, gem){
   if(!isN(l) || !isN(gem)) return w;
   const d=l-gem, k=Math.abs(d)<.5 ? 'rond je gemiddelde' : nl(Math.abs(d), 1)+(d>0 ? ' boven' : ' onder')+' je gemiddelde';
   return w ? w+', '+k : k.charAt(0).toUpperCase()+k.slice(1);
+}
+
+/* Het lint: hoogte `h` en verbruik `l` op `s` meter achter de auto, voor elke s
+   in `stappen`. `d` = de afstand van de rit nu, `nu` = {h, l} van het open stuk.
+   Voorbij het begin van de rit loopt het vlak door (`echt` false), zodat er
+   vanaf de eerste meter een weg ligt en geen gat. Puur. */
+function lint(r, H, d, nu, stappen){
+  const P=[]; let e=r ? r.km*1000-r.buf.m : 0;
+  for(let i=H.length-1;i>=0;i--){ P.unshift({ p:e-r.pts[i].m/2, h:H[i], l:r.pts[i].l }); e-=r.pts[i].m; }
+  P.push({ p:Math.max(d, P.length ? P[P.length-1].p+1 : 0), h:nu.h, l:nu.l });
+  let i=P.length-1;
+  return stappen.map(function(s){
+    const a=d-s;
+    while(i>0 && P[i-1].p>a) i--;                          // stappen lopen op: nooit terugzoeken
+    const b=P[i], o=P[i-1];
+    if(a<0) return { s:s, h:P[0].h, l:null, echt:false };
+    if(!o || a>=b.p) return { s:s, h:b.h, l:b.l, echt:true };
+    const t=klem((a-o.p)/(b.p-o.p), 0, 1);
+    return { s:s, h:o.h+(b.h-o.h)*t, l:o.l===null || b.l===null ? (t<.5 ? o.l : b.l) : o.l+(b.l-o.l)*t, echt:true };
+  });
+}
+
+/* Met een caravan of volle auto: het rijadvies uit het trekpaneel (PLVisPaneel.trekModel)
+   als één regel onder de helling. Terugschakelen gaat voor, dan een waarschuwing
+   van de coach, dan opschakelen, dan een gewone tip. null = niets te zeggen. Puur. */
+function trekAdvies(m){
+  if(!m) return null;
+  const s=m.schakel||{}, t=m.tip, groot=function(x){ return x.charAt(0).toUpperCase()+x.slice(1); };
+  if(s.advies==='terug') return { tekst:s.doel ? 'Schakel terug naar '+s.doel : 'Schakel terug', soort:'let' };
+  if(t && t.level==='warn') return { tekst:groot(t.tekst), soort:'let' };
+  if(s.advies==='op') return { tekst:s.doel ? 'Schakel op naar '+s.doel : 'Schakel op', soort:'op' };
+  return t && t.tekst ? { tekst:groot(t.tekst), soort:'tip' } : null;
 }
 
 // ── VERMOGEN EN RUST (puur) ───────────────────────────────────────
@@ -173,7 +205,7 @@ let _s = null;
 function css(n){ return parseFloat(getComputedStyle(document.body).getPropertyValue(n))||0; }
 function start(w){
   stop();
-  _s={ w:w, c:w.querySelector('canvas'), id:w.getAttribute('data-profiel'), doel:{}, st:{}, toon:{}, e:null, x:{},
+  _s={ w:w, c:w.querySelector('.vbl-doek'), id:w.getAttribute('data-profiel'), doel:{}, st:{}, toon:{}, e:null, x:{},
        hist:[], hT:0, piek:0, spoor:[], raf:0, last:0, maatT:0, vlak:[], vr:null };
   try{ const b=window.PLBerekend && PLBerekend.stats().voertuig; _s.kwAuto=b ? Number(b.vermogen)||null : null; }
   catch(e){ console.warn('PLVisBeeld: vermogen van de auto onbekend', e); }
@@ -207,7 +239,7 @@ function ruimte(){
   const vol=document.body.classList.contains('pl-vis-vol');
   const knop=[], h=r.height/z;
   let onder=h-(vol ? css('--pl-sab') : 0)-14;
-  vis.querySelectorAll('.vis-lamp:not(.leeg), .vt-knop, .vis-onder > *, .vis-meldingen > *').forEach(function(e){
+  vis.querySelectorAll('.vis-lamp:not(.leeg), .vt-knop, .vhl-vorm, .vis-onder > *, .vis-meldingen > *').forEach(function(e){
     const b=e.getBoundingClientRect(); if(b.width<2 || b.height<2 || b.bottom<=r.top || b.top>=r.bottom) return;
     if(getComputedStyle(e).visibility==='hidden') return;
     const k={ l:(b.left-r.left)/z, r:(b.right-r.left)/z, t:(b.top-r.top)/z, b:(b.bottom-r.top)/z };
@@ -406,70 +438,106 @@ function tekenRust(x, v, dt){
   T(x, z.t, cx, lijnY+50, past(x, z.t, 18, 600, v.r-v.l), z.soort ? 600 : 400, z.soort==='rood' ? ROOD : z.soort ? AMBER : '#66717b');
 }
 
+let _trek=null;   // het model van het trekpaneel, van trekBij() in pidlane-visueel.js
+/* Een label in de stijl van Hyperlane: kapitalen, ruim gespatieerd, in accent. */
+function L(x, s, px, py, m, k, al){
+  const kan='letterSpacing' in x; if(kan) x.letterSpacing=(m*.16).toFixed(1)+'px';
+  T(x, s.toUpperCase(), px, py, m, 600, k, al); if(kan) x.letterSpacing='0px';
+}
+const CYAAN='rgb(0,225,255)', ZACHT='rgba(210,235,250,.6)';
+const LINT_M=5000, LINT=[]; for(let i=0;i<=110;i++) LINT.push(1200*(Math.pow(1+LINT_M/1200, i/110)-1));
+
+/* De weg die je net reed als lint van licht, gezien vanaf nu naar achteren: hij
+   begint bij jou (vooraan) en stroomt met je snelheid weg. De hoogte is de
+   helling, de kleur wat dat stuk kostte. Er is geen weg vóór je: die is niet
+   gemeten. De achtergrond is die van Hyperlane, eronder. */
 function tekenLandschap(x, v, dt){
   const s=_s, r=_rit, lig=v.w>v.h, weg=_modus==='weg', snel=volg('snel', dt), nu=volg('verbruik', dt, .8);
-  const gem=gemiddeld(r), nuV=s.doel.snel>=VERGELIJK_KMH ? nu : null, kant=isN(s.doel.kanteling) && !oud('kanteling') ? volg('kanteling', dt, .5) : 0;
-  const h=isN(s.doel.helling) && !oud('helling') ? volg('helling', dt, .5) : null, g=h===null ? null : Math.tan(h*Math.PI/180)*100;
-  x.fillStyle=verloop(x, 0, 0, 0, v.h, [[0,'#0b0f2c'],[.45,'#37214e'],[.75,'#9c473f'],[1,'#160b16']]); x.fillRect(0, 0, v.w, v.h);
-  const cx=v.w*(lig ? .7 : .76), strook=lig ? 48 : 58, vloer=v.onder-strook, kt=lig ? v.boven(v.l, v.l+200) : v.boven(v.l, v.r);
-  // Staand is er veel hoogte; daar blijft het reliëf heuvels en geen naalden.
-  const ty=Math.min(vloer-60, Math.max(kt+(lig ? 138 : 190), vloer-v.w*.72)), hz=vloer-ty;
-  x.fillStyle=gloed(x, cx, ty+hz*.1, Math.min(v.w, v.h)*.45, [[0,'#ffd9a0'],[.18,'rgba(255,176,102,.75)'],[1,'rgba(255,128,96,0)']]); x.fillRect(0, 0, v.w, v.h);
-  // De verre bergen zijn de horizon: ze staan scheef zoals de auto scheef staat.
-  x.save(); x.translate(v.w/2, ty+hz*.4); x.rotate(-klem(kant, -15, 15)*Math.PI/180);
-  const km=r ? r.km : 0;
-  [[.25,'rgba(74,42,82,.65)',.34,1.1],[.6,'#2b1a3a',.2,2.7]].forEach(function(q){
-    x.beginPath(); x.moveTo(-v.w, v.h);
-    for(let i=-v.w*.7;i<=v.w*.7;i+=6){ const u=i/v.w*2.4+km*q[0]*.5; x.lineTo(i, -hz*q[2]*(.6+.5*Math.sin(u*2.1+q[3])+.3*Math.sin(u*5.3+q[3]*2))+hz*.12); }
-    x.lineTo(v.w, v.h); x.closePath(); x.fillStyle=q[1]; x.fill();
-  });
+  const gem=gemiddeld(r), nuV=s.doel.snel>=VERGELIJK_KMH ? nu : null;
+  const kant=isN(s.doel.kanteling) && !oud('kanteling') ? volg('kanteling', dt, .5) : 0;
+  const h=isN(s.doel.helling) && !oud('helling') ? volg('helling', dt, .7) : null, g=h===null ? null : Math.tan(h*Math.PI/180)*100;
+  const strook=lig ? 52 : 66, vloer=v.onder-strook, cx=v.w/2, top=v.boven(cx-80, cx+80), groot=lig ? Math.min(88, (vloer-top)*.36) : Math.min(120, v.w*.28);
+  // Donker waar getallen staan; ertussen schijnt de achtergrond door.
+  x.fillStyle=verloop(x, 0, 0, 0, v.h, [[0,'rgba(2,3,10,.55)'],[.45,'rgba(2,3,10,.35)'],[.8,'rgba(2,3,10,.72)'],[1,'rgba(2,3,10,.96)']]); x.fillRect(0, 0, v.w, v.h);
+
+  // De afstand loopt per beeld door; de rit telt per seconde en trekt hem bij.
+  const doel=r ? r.km*1000 : 0, vm=isN(snel) ? snel/3.6 : 0;
+  s.d=isN(s.d) && Math.abs(s.d-doel)<120 ? s.d+vm*dt+(doel+vm*.5-s.d)*Math.min(1, dt*1.2) : doel;
+  const pts=r ? r.pts : [], H=hoogtes(pts, _modus), n=H.length, laatst=n ? H[n-1] : 0;
+  const eind=weg ? laatst+(g===null || !r ? 0 : g/100*r.buf.m) : n && isN(nu) ? laatst+(nu-laatst)*.5 : laatst;
+  const Q=lint(r, H, s.d, { h:eind, l:nuV }, LINT);
+  // Schaal: op de weg minstens 24 m van laag naar hoog, zodat vlak ook vlak lijkt.
+  let lo=Infinity, hi=-Infinity; Q.forEach(function(q){ lo=Math.min(lo, q.h); hi=Math.max(hi, q.h); });
+  if(weg){ const e=Math.max(0, 24-(hi-lo))/2; lo-=e; hi+=e; } else if(n) { lo=Math.min(lo, Math.max(0, hi-8)); hi=Math.max(hi, lo+8); }
+  const zelfde=s.mod===_modus; s.mod=_modus;
+  s.lo=zelfde && isN(s.lo) ? s.lo+(lo-s.lo)*.06 : lo; s.hi=zelfde && isN(s.hi) ? s.hi+(hi-s.hi)*.06 : hi;
+
+  // Schuin van boven: rechts is nu, links wat je al reed. Een blik recht langs de
+  // weg is mooier perspectief, maar dan verdwijnt juist de hoogte.
+  const ruim=vloer-top, voor=vloer-(lig ? 4 : ruim*.1), diep=lig ? ruim*.2 : v.w*.26, hz=voor-diep;
+  const ox=v.w*(lig ? .032 : .06), oy=lig ? ruim*.075 : v.w*.085, nx=v.r-ox-(lig ? 26 : 6), vx=-v.w*.3;
+  const til=lig ? ruim*.36 : Math.min(ruim*.3, v.w*.34), bank=klem(kant, -15, 15)/15*oy*.8;
+  const Z=function(m){ return 1+m/(lig ? 1500 : 900); };
+  const bodem=function(m, zij){ const z=Z(m), k=1/Math.sqrt(z); return [vx+(nx-vx)/z+zij*ox*k, hz+diep/z-(zij+1)*oy*k]; };
+  const P=function(q, zij){ const p=bodem(q.s, zij), f=(q.h-s.lo)/((s.hi-s.lo)||1);
+    return [p[0], p[1]-klem(f, 0, 1.1)*til/Math.sqrt(Z(q.s))+zij*bank*Math.exp(-q.s/300)]; };
+  // De vloer: lijnen dwars op de weg die met je snelheid wegstromen.
+  const net=function(p, q, c){ x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.lineWidth=1; x.strokeStyle='rgba(120,210,240,'+c.toFixed(3)+')'; x.stroke(); };
+  x.save(); x.beginPath(); x.rect(0, 0, v.w, vloer+4); x.clip();
+  for(let m=s.d%200;m<LINT_M*1.4;m+=200) net(bodem(m, -7), bodem(m, 9), .15/Z(m));
+  for(let k=-7;k<=9;k+=2) net(bodem(0, k), bodem(LINT_M*1.4, k), .09);
   x.restore();
-  const pts=r ? r.pts : [], H=hoogtes(pts, _modus);
-  // Schaal: op de weg minstens 30 m van laag naar hoog, zodat vlak ook vlak lijkt.
-  let lo=Math.min.apply(null, H.length ? H : [0]), hi=Math.max.apply(null, H.length ? H : [0]);
-  if(weg){ const d=Math.max(0, 30-(hi-lo))/2; lo-=d; hi+=d; } else { lo=0; hi=Math.max(10, hi); }
-  s.lo=isN(s.lo) && s.mod===_modus ? s.lo+(lo-s.lo)*.08 : lo; s.hi=isN(s.hi) && s.mod===_modus ? s.hi+(hi-s.hi)*.08 : hi; s.mod=_modus;
-  const y=function(q){ return vloer-hz*.1-klem((q-s.lo)/((s.hi-s.lo)||1), 0, 1.05)*hz*.8; };
-  // De stap tussen twee punten schuift mee, zodat de weg stroomt in plaats van springt.
-  const n=H.length, toonN=klem(n, 40, MAX_PTS), dx=cx/toonN, schuif=r ? klem(r.buf.m/STAP_M, 0, 1)*dx : 0;
-  const eind=n ? H[n-1]+(weg && g!==null ? g/100*r.buf.m : 0) : 0, P=[];
-  for(let i=0;i<n;i++) P.push([cx-(n-1-i)*dx-schuif, y(H[i]), kost(pts[i].l, gem)]);
-  P.push([cx, y(eind), kost(nuV, gem)]);
-  if(P.length===1) P.unshift([0, P[0][1], null]);
-  else if(P[0][0]>0) P.unshift([0, P[0][1], null]);
-  for(let i=1;i<P.length;i++){
-    const a=P[i-1], b=P[i]; if(b[0]<0) continue;
-    x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0]+.7, b[1]); x.lineTo(b[0]+.7, v.h); x.lineTo(a[0], v.h); x.closePath();
-    x.fillStyle='rgb('+kostKleur(b[2]).join(',')+')'; x.fill();
+  const kl=Q.map(function(q){ return kostKleur(q.echt ? kost(q.l, gem) : null); }), rgb=function(c, a){ return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a.toFixed(3)+')'; };
+  const zicht=function(q){ return (q.echt ? 1 : .7)*klem(1.15-q.s/LINT_M, .08, 1); };
+  // Eén vlak en één lijn per deel, met de kleuren als verloop van links (ver) naar
+  // rechts (nu): losse stukjes gaven naden in het wegdek.
+  const li=Q.map(function(q){ return P(q, -1); }), re=Q.map(function(q){ return P(q, 1); }), gr=Q.map(function(q){ return bodem(q.s, -1); });
+  const tint=function(R, al){ const a=R[R.length-1][0], b=R[0][0], q=x.createLinearGradient(a, 0, b, 0);
+    for(let i=R.length-1;i>=0;i-=2) q.addColorStop(klem((R[i][0]-a)/((b-a)||1), 0, 1), rgb(kl[i], al*zicht(Q[i]))); return q; };
+  const baan=function(A, B){ x.beginPath(); A.forEach(function(p){ x.lineTo(p[0], p[1]); }); if(B) for(let i=B.length-1;i>=0;i--) x.lineTo(B[i][0], B[i][1]); };
+  baan(li, gr); x.closePath(); x.fillStyle='rgba(2,5,14,.55)'; x.fill(); x.fillStyle=tint(li, .38); x.fill();
+  x.fillStyle=verloop(x, 0, voor-til, 0, voor, [[0,'rgba(2,4,12,0)'],[1,'rgba(2,4,12,.9)']]); x.fill();
+  baan(li, re); x.closePath(); x.fillStyle='rgba(3,8,18,.85)'; x.fill(); x.fillStyle=tint(li, .3); x.fill();
+  x.lineJoin='round'; x.lineCap='round';
+  [re, li].forEach(function(R){ [[14, .1], [7, .2], [2.6, 1]].forEach(function(q){ baan(R); x.lineWidth=q[0]; x.strokeStyle=tint(R, q[1]); x.stroke(); }); });
+  // Strepen op het wegdek, elke 60 meter: daaraan zie je de snelheid.
+  for(let m=s.d%60;m<3000;m+=60){
+    let i=1; while(i<Q.length-1 && Q[i].s<m) i++;
+    const a=Q[i-1], b=Q[i], t=(m-a.s)/((b.s-a.s)||1), q={ s:m, h:a.h+(b.h-a.h)*t }, p=P(q, -.08), o=P(q, .08), w=P({ s:m+22, h:q.h }, .08), u=P({ s:m+22, h:q.h }, -.08);
+    x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(o[0], o[1]); x.lineTo(w[0], w[1]); x.lineTo(u[0], u[1]); x.closePath(); x.fillStyle='rgba(255,255,255,'+(.6*klem(1-m/3000, 0, 1)).toFixed(3)+')'; x.fill();
   }
-  x.beginPath(); P.forEach(function(p){ x.lineTo(p[0], p[1]); }); x.lineTo(cx+1, P[P.length-1][1]); x.lineTo(cx+1, v.h); x.lineTo(P[0][0], v.h); x.closePath();
-  x.fillStyle=verloop(x, 0, ty, 0, vloer, [[0,'rgba(8,6,20,0)'],[1,'rgba(8,6,20,.82)']]); x.fill();
-  x.fillStyle=verloop(x, 0, vloer-26, 0, vloer+8, [[0,'rgba(10,7,16,0)'],[1,'#0a0710']]); x.fillRect(0, vloer-26, v.w, v.h-vloer+26);
-  x.beginPath(); P.forEach(function(p){ x.lineTo(p[0], p[1]); });
-  x.lineWidth=3; x.lineJoin='round'; x.lineCap='round'; x.strokeStyle='#fff3e0'; x.shadowBlur=10; x.shadowColor='#ffb066'; x.stroke(); x.shadowBlur=0;
-  if(!weg && gem!==null){ x.setLineDash([3, 8]); lijn(x, 0, y(gem), cx-24, y(gem), 1.5, 'rgba(255,255,255,.6)'); x.setLineDash([]); }
-  auto(x, cx, P[P.length-1][1], h===null ? 0 : h);
-  // De kop: verbruik nu groot, de zin eronder; de snelheid rechts.
-  const heeft=isN(nu) || isN(gem);
-  T(x, heeft ? nl(nu, 1) : '—', v.l, kt+58, 68, 300, wit('verbruik'), 'left'); T(x, 'l/100 km nu', v.l+2, kt+82, 15, 500, '#e6dcf0', 'left');
-  const zin=wegZin(g, nuV, gem), zb=lig ? v.w*.5 : v.r-v.l;
-  T(x, zin, v.l+2, kt+108, past(x, zin, 17, 600, zb), 600, kost(nuV, gem)===null ? '#e6dcf0' : kost(nuV, gem)>.1 ? AMBER : '#7cf0c0', 'left');
-  const st=v.boven(v.r-110, v.r); T(x, nl(snel), v.r, st+44, 52, 300, wit('snel'), 'right'); T(x, 'km/h', v.r, st+66, 15, 500, '#e6dcf0', 'right');
-  vizier(x, v, lig ? v.w-(v.w-cx)/2+14 : v.r-34, lig ? vloer-50 : ty-6, kant);
-  // Onderin wat klimmen, vlak en dalen deze rit kosten; zonder helling het gemiddelde.
-  const S=weg ? [['Klimmen', bakGem(r, 'op')], ['Vlak', bakGem(r, 'vlak')], ['Dalen', bakGem(r, 'af')], ['Gemiddeld', gem]] : [['Gemiddeld', gem]];
-  const br=isN(s.doel.bereik) ? s.doel.bereik : null, K=S.map(function(q){ return [nl(q[1], 1), q[0]]; }); if(br!==null) K.push([nl(br)+' km', 'Bereik']);
-  const vak=(v.r-v.l)/Math.max(K.length, weg ? 4 : 2);
-  K.forEach(function(q, i){ T(x, q[0], v.l+i*vak, v.onder-20, 22, 500, WIT, 'left'); T(x, q[1], v.l+i*vak, v.onder-2, 13, 500, '#c9bed3', 'left'); });
-  uitleg(weg, n, kt+(zin ? 116 : 92));
-}
-/* Het autootje op de weg, met de neus zoals de auto staat. */
-function auto(x, cx, cy, h){
-  x.save(); x.translate(cx, cy-1); x.rotate(-klem(h*1.6, -25, 25)*Math.PI/180);
-  x.shadowBlur=14; x.shadowColor='#ffd9a0'; x.fillStyle=WIT;
-  x.beginPath(); x.moveTo(-17, -5); x.lineTo(-17, -11); x.quadraticCurveTo(-16, -13, -11, -13.5); x.lineTo(-6, -19); x.lineTo(4, -19); x.lineTo(10, -13); x.quadraticCurveTo(17, -12, 17, -8); x.lineTo(17, -5); x.closePath(); x.fill();
-  x.shadowBlur=0; x.fillStyle='#2b1a3a'; [-9, 9].forEach(function(q){ x.beginPath(); x.arc(q, -4.5, 4.5, 0, 7); x.fill(); }); x.fillStyle=WIT; [-9, 9].forEach(function(q){ x.beginPath(); x.arc(q, -4.5, 2, 0, 7); x.fill(); });
-  x.restore();
+  // Waar je nu bent: een lichtstreep dwars over het begin van het lint.
+  const p0=P(Q[0], -1), p1=P(Q[0], 1), c0=rgb(kl[0], 1);
+  x.shadowBlur=24; x.shadowColor=c0; lijn(x, p0[0], p0[1], p1[0], p1[1], 5, WIT); x.shadowBlur=0;
+
+  // Eén getal voorop: de helling, en zonder telefoon in de houder het verbruik.
+  const kc=kost(nuV, gem), kk=kc===null ? ZACHT : 'rgb('+kostKleur(kc).join(',')+')', hel=g!==null;
+  const w0=hel ? nl(Math.abs(g)) : nl(nu, 1), y0=top+groot*.86, gm=past(x, w0, groot, 200, v.w-2*(v.l+(lig ? 120 : 82)));
+  x.shadowBlur=22; x.shadowColor=kc===null ? CYAAN : kk;
+  const b0=T(x, w0, cx, y0, gm, 200, hel || !oud('verbruik') ? WIT : 'rgba(255,255,255,.35)'); x.shadowBlur=0;
+  if(hel) T(x, '%', cx+b0/2+8, y0, groot*.26, 500, CYAAN, 'left');
+  L(x, !hel ? 'l/100 km nu' : g>HELT ? 'Omhoog' : g<-HELT ? 'Omlaag' : 'Vlakke weg', cx, y0+32, 12, ZACHT);
+  const tm=_trek && Date.now()-_trek.t<VERS_MS ? _trek.m : null, adv=trekAdvies(tm), zin=adv ? adv.tekst : wegZin(null, nuV, gem);
+  T(x, zin, cx, y0+58, past(x, zin, adv ? 24 : 19, 600, lig ? v.w*.4 : v.w-2*(v.l+72)), 600, !adv ? kk : adv.soort==='let' ? 'rgb('+KLEUR[2].join(',')+')' : adv.soort==='op' ? CYAAN : WIT);
+  const hl=Math.max(v.boven(v.l, v.l+80), v.boven(v.r-100, v.r)), hr=hl;   // op één hoogte
+  const max=tm && tm.caravan ? tm.caravan.limiet : null, hard=max!==null && isN(snel) && Math.round(snel)>max;
+  T(x, nl(snel), v.l, hl+36, 44, 200, hard ? 'rgb('+KLEUR[2].join(',')+')' : wit('snel'), 'left'); L(x, max!==null ? 'max '+max : 'km/h', v.l+1, hl+55, 11, hard ? 'rgb('+KLEUR[2].join(',')+')' : CYAAN, 'left');
+  if(hel){ T(x, nl(nu, 1), v.r, hr+36, 44, 200, wit('verbruik'), 'right'); L(x, 'l/100 nu', v.r, hr+55, 11, CYAAN, 'right'); }
+  if(lig && v.w>700) vizier(x, v, v.l+136, hl+32, kant); else vizier(x, v, v.l+32, hl+(lig ? 104 : 108), kant);
+
+  // Onderin de drie balken: wat klimmen, vlak en dalen deze rit kosten.
+  const br3=isN(s.doel.bereik) ? s.doel.bereik : null;
+  const S=weg ? [['Klimmen', bakGem(r, 'op')], ['Vlak', bakGem(r, 'vlak')], ['Dalen', bakGem(r, 'af')]] : [['Gemiddeld', gem]].concat(br3!==null ? [['Bereik', br3]] : []);
+  const mx=Math.max.apply(null, S.map(function(q){ return q[1]||0; }).concat([gem ? gem*1.2 : 1])), vak=(v.r-v.l+18)/S.length;
+  S.forEach(function(q, i){
+    const px=v.l+i*vak, bb=vak-18, y=v.onder-6, c='rgb('+kostKleur(kost(q[1], gem)).join(',')+')';
+    L(x, q[0], px, y-13, 11, ZACHT, 'left'); T(x, q[0]==='Bereik' ? nl(q[1])+' km' : nl(q[1], 1), px+bb, y-12, lig ? 24 : 22, 300, WIT, 'right');
+    if(!weg) return;
+    lijn(x, px+2, y, px+bb-2, y, 4, 'rgba(255,255,255,.1)');
+    if(isN(q[1])){ x.shadowBlur=12; x.shadowColor=c; lijn(x, px+2, y, px+2+(bb-4)*klem(q[1]/mx, .02, 1), y, 4, c); x.shadowBlur=0; }
+    if(gem!==null){ const gx=px+2+(bb-4)*klem(gem/mx, 0, 1); lijn(x, gx, y-5, gx, y+5, 2, WIT); }
+  });
+  uitleg(weg, n, y0+(zin ? 68 : 42));
 }
 /* De G-kracht uit Telemetrie, klein: de stip gaat waar je lichaam heen gaat
    (rechtsaf = naar links, #407), de streep is de kanteling. */
@@ -479,9 +547,9 @@ function vizier(x, v, cx, cy, kant){
   const r=26, a=oud('dwars') ? .3 : 1, px=cx-klem((gx||0)/.6, -1, 1)*r, py=cy-klem((gy||0)/.6, -1, 1)*r;
   s.spoor.push([px, py]); if(s.spoor.length>30) s.spoor.shift();
   x.globalAlpha=a;
-  x.beginPath(); x.arc(cx, cy, r+4, 0, 7); x.fillStyle='rgba(8,5,18,.55)'; x.fill(); boog(x, cx, cy, r, 0, 7, 1.2, 'rgba(255,255,255,.5)');
-  const k=-klem(kant, -15, 15)*Math.PI/180; lijn(x, cx-Math.cos(k)*r, cy-Math.sin(k)*r, cx+Math.cos(k)*r, cy+Math.sin(k)*r, 1, 'rgba(255,217,160,.7)');
-  x.beginPath(); s.spoor.forEach(function(q){ x.lineTo(q[0], q[1]); }); x.lineWidth=2; x.strokeStyle='rgba(255,217,160,.55)'; x.stroke();
+  x.beginPath(); x.arc(cx, cy, r+4, 0, 7); x.fillStyle='rgba(2,6,14,.55)'; x.fill(); boog(x, cx, cy, r, 0, 7, 1.2, 'rgba(255,255,255,.5)');
+  const k=-klem(kant, -15, 15)*Math.PI/180; lijn(x, cx-Math.cos(k)*r, cy-Math.sin(k)*r, cx+Math.cos(k)*r, cy+Math.sin(k)*r, 1, 'rgba(0,225,255,.7)');
+  x.beginPath(); s.spoor.forEach(function(q){ x.lineTo(q[0], q[1]); }); x.lineWidth=2; x.strokeStyle='rgba(0,225,255,.6)'; x.stroke();
   x.beginPath(); x.arc(px, py, 4.5, 0, 7); x.fillStyle=WIT; x.fill();
   T(x, nl(Math.hypot(gx||0, gy||0), 2)+' g', cx, cy+r+19, 13, 600, WIT);
   x.globalAlpha=1;
@@ -491,15 +559,14 @@ let _uitlegT='';
 function uitleg(weg, n, top){
   const p=_s.w.querySelector('.vbl-uitleg'), b=_s.w.querySelector('.vbl-nul'); if(!p || !b) return;
   const kan=!!tele('beschikbaar');
-  const t=n<4 ? 'Het landschap groeit vanaf de eerste '+(4*STAP_M)+' meter' : weg ? 'De weg van je laatste kilometers' : kan ? 'Reliëf is je verbruik. Telefoon vast in de houder? Tik op Nulstellen voor de echte weg.' : 'Reliëf is je verbruik';
+  const t=n<4 ? 'De weg bouwt zich op terwijl je rijdt' : weg ? 'De weg achter je' : kan ? 'Hoogte is je verbruik. Telefoon vast? Nulstellen voor de echte weg.' : 'Hoogte is je verbruik';
   if(t!==_uitlegT || p.textContent!==t){ p.textContent=t; _uitlegT=t; }
   if(b.hidden===kan) b.hidden=!kan;
   const bak=_s.w.querySelector('.vbl-voet'), o=Math.round(top)+'px';
   if(bak.style.top!==o) bak.style.top=o;
-  const l=_s.vr.l+'px'; if(bak.style.left!==l) bak.style.left=l;
 }
 
-window.PLVisBeeld = { leegRit:leegRit, ritStap:ritStap, gemiddeld:gemiddeld, bakGem:bakGem, reliefModus:reliefModus, hoogtes:hoogtes, kost:kost,
+window.PLVisBeeld = { leegRit:leegRit, ritStap:ritStap, gemiddeld:gemiddeld, bakGem:bakGem, reliefModus:reliefModus, hoogtes:hoogtes, lint:lint, trekAdvies:trekAdvies, trek:function(m){ _trek=m ? { m:m, t:Date.now() } : null; }, kost:kost,
   kostKleur:kostKleur, wegZin:wegZin, kwSchaal:kwSchaal, rolStand:rolStand, rustZin:rustZin, zonHoogte:zonHoogte, isDag:isDag, ringHoek:ringHoek, STAP_M:STAP_M, MAX_PTS:MAX_PTS, HELT:HELT,
   voed:voed, wek:wek, zet:zet, energie:energie,
   stats:function(){ return { actief:!!_s, id:_s && _s.id, vlak:_s ? _s.vlak.slice() : [], modus:_modus, rit:_rit, fout:!!(_s && _s.fout) }; },

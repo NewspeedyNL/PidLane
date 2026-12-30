@@ -1702,9 +1702,30 @@ body.pl-vis-vol .vis:has(.vhl-schil) .vis-meldingen, body.pl-vis-vol .vis:has(.v
 @media (orientation:portrait) { body:not(.pl-vis-vol) .vpf-beeld { height:max(440px, calc(var(--pl-vh) - 320px)); } }
 body.pl-vis-vol .vpf-beeld { height:auto; padding:0; }
 .vpf-beeld.vhl-schil > .vhl-sr.vhl-sr, .vpf-beeld.vhl-schil > .vbl-voet.vbl-voet { position:absolute; }
-.vbl-voet { display:flex; align-items:center; gap:10px; max-width:min(460px, calc(100% - 36px)); font-size:13px; color:#d8cde0; }
-.vbl-nul { flex:none; min-height:44px; padding:0 14px; border-radius:22px; border:1px solid rgba(255,255,255,.35); background:rgba(10,7,16,.6); color:#fff; font:inherit; font-weight:600; }
+.vpf-beeld.vhl-schil > .vbl-doek:not(.vhl-bg):not(.vhl-vorm) { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.vbl-voet { left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:10px; width:max-content; max-width:min(460px, calc(100% - 36px)); font-size:12px; color:rgba(210,235,250,.6); }
+.vbl-nul { flex:none; min-height:44px; padding:0 14px; border-radius:22px; border:1px solid rgba(0,225,255,.45); background:rgba(2,6,14,.6); color:#fff; font:inherit; font-weight:600; }
 .vbl-nul[hidden] { display:none; }
+/* Trekken in het Ritlandschap: de helling en de tip staan al groot in beeld, dus
+   van het trekpaneel blijft een strook over: versnelling, belasting, temperaturen, limiet. */
+.vis:has(.vbl-voet) .vis-onder { max-width:none; }
+.vis:has(.vbl-voet) .vtp { flex-flow:row; align-items:center; gap:14px; padding:8px 12px; background:rgba(2,6,14,.72); border-color:rgba(0,225,255,.22); }
+.vis:has(.vbl-voet) :is(.vtp-helling, .vtp-tip, .vtp-voet, .vtp-kop, .vtp-rit-tx) { display:none; }
+.vis:has(.vbl-voet) .vtp-top { display:flex; align-items:center; gap:14px; }
+.vis:has(.vbl-voet) .vtp-last svg { width:70px; }
+.vis:has(.vbl-voet) .vtp-rad { width:48px; height:48px; }
+.vis:has(.vbl-voet) .vtp-temps { flex:1; min-width:0; grid-template-columns:1fr; gap:4px; }
+.vis:has(.vbl-voet) .vtp-temp { grid-template-areas:"tn b" "bar bar"; }
+.vis:has(.vbl-voet) .vtp-temp em { display:none; }
+.vis:has(.vbl-voet) .vtp-limiet { width:52px; height:52px; }
+.vis:has(.vbl-voet) .vtp-limiet small { display:none; }
+.vis:has(.vbl-voet) .vtp-rit { flex:none; margin:0; padding:0; border:0; background:none; }
+body.pl-vis-vol .vis:has(.vbl-voet) .vis-onder:has(.vtp) { position:fixed; z-index:3; top:auto; max-height:none; margin:0; transform:none; left:calc(12px + var(--pl-szij, 0px)); right:calc(12px + var(--pl-szij, 0px)); width:auto; bottom:calc(var(--pl-sab, 0px) + 10px); }
+@media (orientation:landscape) {
+  body.pl-vis-vol .vis:has(.vbl-voet) .vtp { padding:4px 12px; }
+  body.pl-vis-vol .vis:has(.vbl-voet) .vtp-cel small { display:none; }
+  body.pl-vis-vol .vis:has(.vbl-voet) .vtp-temps { grid-template-columns:1fr 1fr; gap:4px 18px; }
+}
 /* Rust zwijgt: een lampje alleen als het iets te melden heeft. */
 .vis:has([data-profiel="rust"]) .vis-lamp:not(.warn):not(.danger), .vis:has([data-profiel="rust"]) .vis-lampen:not(:has(.warn, .danger)) { display:none; }
 

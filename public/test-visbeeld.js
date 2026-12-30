@@ -43,6 +43,25 @@ const half = Array(5).fill(pt(1)).concat(Array(5).fill(pt(null)));
 waar('halverwege blijft het zoals het was: geen gespring', B.reliefModus(half, 'weg') === 'weg' && B.reliefModus(half, 'verbruik') === 'verbruik');
 waar('verbruik als reliëf: een gat houdt de vorige waarde vast', B.hoogtes([pt(1), { m: 50, l: null, g: null }, pt(1)], 'verbruik').every(x => x === 6));
 
+// Het lint: 0 = bij de auto, oplopend = verder terug. Dezelfde rit: 600 m vlak, 600 m omhoog.
+const M = [], stap = 25; for (let a = 0; a <= 3000; a += stap) M.push(a);
+let q = rij(B.leegRit(0), 30, { v: 72, l: 6, h: 0 }); q = rij(q, 30, { v: 72, l: 11, h: 3 });
+const QH = B.hoogtes(q.pts, 'weg'), lint = B.lint(q, QH, q.km * 1000, { h: QH[QH.length - 1], l: 11 }, M);
+const bij = a => lint[a / stap];
+waar('lint: de klim die je net reed ligt bij de auto, het vlakke stuk verderop', bij(100).h > bij(500).h && bij(500).h > bij(900).h + 1 && dicht(bij(900).h, bij(1100).h, .5), [bij(100).h, bij(500).h, bij(900).h, bij(1100).h].join());
+waar('lint: het verbruik ligt op hetzelfde stuk als de klim', bij(200).l > 9 && bij(900).l < 7);
+waar('lint: vóór het begin van de rit loopt de weg vlak door, zonder verbruik', bij(2000).echt === false && bij(2000).l === null && bij(2000).h === bij(3000).h);
+const eerste = B.lint(rij(B.leegRit(0), 1, { v: 20, l: 9, h: 0 }), [], 0, { h: 0, l: 9 }, M);
+waar('lint: vanaf de eerste meter ligt er een weg, zonder gat of NaN', eerste.length === M.length && eerste.every(x => Number.isFinite(x.h)) && eerste[1].echt === false);
+waar('lint: zonder rit ook', B.lint(null, [], 0, { h: 0, l: null }, M).every(x => x.h === 0));
+
+console.log('\n3b. Rijadvies met een caravan');
+const A = (advies, doel, tip) => B.trekAdvies({ schakel: { advies, doel }, tip }), warn = { tekst: 'koelwater loopt op', level: 'warn' }, tip = { tekst: 'laat hem uitrollen', level: 'tip' };
+waar('terugschakelen gaat voor alles, met de versnelling erbij', A('terug', 3, warn).tekst === 'Schakel terug naar 3' && A('terug', 3, warn).soort === 'let');
+waar('zonder bekende versnelling geen verzonnen getal', A('terug', null).tekst === 'Schakel terug' && A('op', null).tekst === 'Schakel op');
+waar('een waarschuwing van de coach gaat vóór opschakelen, een gewone tip erna', A('op', 5, warn).tekst === 'Koelwater loopt op' && A('op', 5, tip).tekst === 'Schakel op naar 5' && A('ok', null, tip).tekst === 'Laat hem uitrollen');
+waar('niets te melden: dan blijft de zin over het verbruik staan', A('ok', null, null) === null && B.trekAdvies(null) === null);
+
 console.log('\n4. Kleur en zin');
 const warm = B.kostKleur(B.kost(12, 6)), koel = B.kostKleur(B.kost(2, 6));
 waar('duur is warm, zuinig is koel', warm[0] > warm[2] && koel[2] > koel[0], [warm, koel]);
