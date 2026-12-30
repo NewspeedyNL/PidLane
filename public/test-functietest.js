@@ -76,6 +76,7 @@ waar('…en goed', goed.delen.weergaven.lijst.every(r => r.oordeel === 'goed'),
   goed.delen.weergaven.lijst.map(r => r.id + ':' + r.oordeel + ' ' + r.reden).join('; '));
 waar('PID-overzicht kent categorie en weergave', goed.pids.some(p => p.pid === '0105' && p.cat === 'Temperatuur' && p.visueel.indexOf('rust') > -1),
   JSON.stringify(goed.pids.filter(p => p.pid === '0105')));
+waar('Telemetrie krijgt geen oordeel, ook niet als hij wordt meegegeven', keurAlles(F, survey(BENZINE), { brandstofOpgegeven: 'benzine' }).delen.weergaven.lijst.every(r => r.id !== 'telemetrie'));
 const zonderPedaal = Object.assign({}, BENZINE); ['0149', '014A', '015A', '0111'].forEach(p => delete zonderPedaal[p]);
 waar('zonder pedaal en gasklep is Vermogen ongeschikt', wg(keur(F, survey(zonderPedaal), { brandstofOpgegeven: 'benzine' }), 'vermogen').oordeel === 'ongeschikt');
 waar('html bevat het cijfer', F.html(goed).indexOf(goed.cijfer.toFixed(1)) > -1);

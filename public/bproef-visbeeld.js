@@ -41,10 +41,10 @@ const HEUVELS = `(function(){ const B=PLVisBeeld; let m=B.leegRit(0), t=0; for(l
           const raak=(a, k)=>Math.min(a.r, k.right)-Math.max(a.l, k.left)>3 && Math.min(a.b, k.bottom)-Math.max(a.o, k.top)>3;
           const bots=V.filter(v=>K.some(k=>raak(v, k))).map(v=>v.t);
           const dub=[]; V.forEach((a, i)=>V.slice(i+1).forEach(b=>{ if(raak(a, { left:b.l, right:b.r, top:b.o, bottom:b.b })) dub.push(a.t+' × '+b.t); }));
-          return { id:s.id, n:V.length, licht, uit, bots, dub, fout:s.fout, hoog:Math.round(q.height), snel:(document.getElementById('vpf-w-snel')||{}).textContent };
+          return { id:s.id, n:V.length, getal:s.vlak.some(v=>v.o<v.b-35 && /^\\d+$/.test(v.t)), licht, uit, bots, dub, fout:s.fout, hoog:Math.round(q.height), snel:(document.getElementById('vpf-w-snel')||{}).textContent };
         })()`);
         const n = id + ' ' + bw + '×' + bh + (vol ? ' vol' : ' gewoon');
-        toets(n + ': getekend, met een snelheid', r.id === id && r.licht > 50 && !r.fout && /^\d+$/.test(r.snel || ''), JSON.stringify(r));
+        toets(n + ': getekend, met een snelheid', r.id === id && r.licht > 50 && r.getal && !r.fout && /^\d+$/.test(r.snel || ''), JSON.stringify(r));
         toets(n + ': alle tekst in beeld, vrij van knoppen en van elkaar', r.n > 1 && !r.uit.length && !r.bots.length && !r.dub.length, JSON.stringify(r));
       }
     }
