@@ -2867,7 +2867,7 @@ MUTATIES=(
 "public/pidlane-visprofiel.js@@  return motor && !elektrisch(motor) ? RONDE.filter(@@  return motor && elektrisch(motor) ? RONDE.filter(@@test-visprofiel.js@@Vermogen staat bij benzine en is bij een hybride weg"
 "public/pidlane-visueel.js@@P.volgende(profielNu(), motor);@@P.volgende(profielNu());@@bproef-visbeeld.js@@vegen op een benzineauto komt toch langs Vermogen"
 "public/pidlane-visprofiel.js@@const RONDE = ['basis','hyperlane',@@const RONDE = ['basis','temp','hyperlane',@@test-visprofiel.js@@een verborgen weergave staat weer in het rondje"
-"public/pidlane-visprofiel.js@@    if(x.soort==='beeld'){ if(window.PLVisBeeld) PLVisBeeld.zet(x.rol, vx, st); return; }@@    if(x.soort==='beeld') return;@@bproef-visbeeld.js@@de waarden bereiken het doek niet: Rust toont een streepje"
+"public/pidlane-visprofiel.js@@    if(x.soort==='beeld'){ if(window.PLVisBeeld) PLVisBeeld.zet(x.rol, x.ruw ? val : vx, st); return; }@@    if(x.soort==='beeld') return;@@bproef-visbeeld.js@@de waarden bereiken het doek niet: Rust toont een streepje"
 "public/pidlane-rontgen.js@@  const gratis=draait && isN(d.verbruik)@@  const gratis=false && isN(d.verbruik)@@test-rontgen.js@@de motor brandt door terwijl er geen brandstof in gaat"
 "public/pidlane-rontgen.js@@vuur:orde.indexOf(i+1)*720/aantal@@vuur:i*720/aantal@@test-rontgen.js@@de cilinders ontsteken op volgorde in plaats van 1-3-4-2"
 "public/pidlane-rontgen.js@@if(k && k<=n && r.indexOf(k)<0)@@if(k && r.indexOf(k)<0)@@test-rontgen.js@@een code voor een cilinder die er niet is kleurt toch iets rood"
