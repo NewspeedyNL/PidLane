@@ -356,7 +356,7 @@ function tekenLandschap(x, v, dt){
   const heeft=isN(nu) || isN(gem);
   T(x, heeft ? nl(nu, 1) : '—', v.l, kt+58, 68, 300, wit('verbruik'), 'left'); T(x, 'l/100 km nu', v.l+2, kt+82, 15, 500, '#e6dcf0', 'left');
   const zin=wegZin(g, nuV, gem), zb=lig ? v.w*.5 : v.r-v.l;
-  T(x, zin, v.l+2, kt+108, past(x, zin, 17, 600, zb), 600, kost(nuV, gem)>.1 ? AMBER : '#7cf0c0', 'left');
+  T(x, zin, v.l+2, kt+108, past(x, zin, 17, 600, zb), 600, kost(nuV, gem)===null ? '#e6dcf0' : kost(nuV, gem)>.1 ? AMBER : '#7cf0c0', 'left');
   const st=v.boven(v.r-110, v.r); T(x, nl(snel), v.r, st+44, 52, 300, wit('snel'), 'right'); T(x, 'km/h', v.r, st+66, 15, 500, '#e6dcf0', 'right');
   vizier(x, v, lig ? v.w-(v.w-cx)/2+14 : v.r-34, lig ? vloer-50 : ty-6, kant);
   // Onderin wat klimmen, vlak en dalen deze rit kosten; zonder helling het gemiddelde.
