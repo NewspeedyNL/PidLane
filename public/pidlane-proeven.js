@@ -3732,14 +3732,14 @@ const PROEVEN_B5 = [
   // profiel waar niets op komt is op deze auto een lege kaart.
   {
     issue: '—',
-    naam: 'Slim visueel heeft zes weergaven en Volgende loopt ze rond',
+    naam: 'Slim visueel heeft zeven weergaven en Volgende loopt ze rond',
     waarom: 'Een weergave die op deze auto geen enkele sensor vindt, toont een lege kaart — en dat zie je pas als je er tijdens het rijden naartoe tikt.',
     proef: async function () {
       var P = window.PLVisProfiel;
       if (!P) return { staat: 'FOUT', detail: 'PLVisProfiel ontbreekt — pidlane-visprofiel.js is niet geladen' };
       var id = 'basis', rond = [id];
       for (var i = 0; i < P.RONDE.length; i++) { id = P.volgende(id); rond.push(id); }
-      if (rond.join(',') !== 'basis,hyperlane,vermogen,landschap,rust,klassiek,basis') return { staat: 'FOUT', detail: 'de rondgang is ' + rond.join(' → ') };
+      if (rond.join(',') !== 'basis,hyperlane,analoog,vermogen,landschap,rust,klassiek,basis') return { staat: 'FOUT', detail: 'de rondgang is ' + rond.join(' → ') };
       var mag = function (p) { return typeof activePIDs !== 'undefined' && activePIDs.has(p) || (typeof discoveredPIDDefs !== 'undefined' && (discoveredPIDDefs || []).some(function (d) { return d.pid === p; })); };
       var leeg = [], tel = [];
       P.PROFIELEN.forEach(function (pr) {

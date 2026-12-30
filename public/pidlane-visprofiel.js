@@ -15,7 +15,7 @@
 //   hyperlane    HYPER    de blikvanger: neon-tunnel, toeren en snelheid in
 //                         perspectief, kleur volgt het rijgedrag (27-10-2026;
 //                         de tekening zelf staat in pidlane-hyperlane.js)
-//   vermogen, landschap, rust   BEELD  tekent pidlane-visbeeld.js (30-12-2026)
+//   analoog, vermogen, landschap, rust   BEELD  tekent pidlane-visbeeld.js (30-12-2026)
 //   klassiek     KLASSIEK een oude auto met weinig sensoren: snelheid,
 //                         versnelling en toeren bovenin, de temperaturen die
 //                         hij geeft, en het werkgebied last × toeren met de
@@ -234,6 +234,26 @@ const PROFIELEN = [
     ] },
   // Vermogen, Ritlandschap en Rust (30-12-2026): soort 'beeld' tekent hier niet,
   // bij() geeft de waarde aan PLVisBeeld (pidlane-visbeeld.js).
+  { id:'analoog', naam:'Analoog', stijl:'beeld', ondertitel:'Sportmeter met naald',
+    plekken:[
+      { rol:'toeren',   naam:'Toerental',   keten:['010C'], eenheid:'tpm', soort:'beeld', lo:0, hi:8000, dec:0, diesel:{ hi:6000 } },
+      { rol:'snel',     naam:'Snelheid',    keten:['010D'], eenheid:'km/h', soort:'beeld', lo:0, hi:250, dec:0 },
+      { rol:'koel',     naam:'Koelwater',   keten:['0105','0167'], eenheid:'°', soort:'beeld', lo:-40, hi:130, dec:0 },
+      { rol:'tank',     naam:'Tank',        keten:['012F'], eenheid:'%', soort:'beeld', lo:0, hi:100, dec:0 },
+      { rol:'olie',     naam:'Motorolie',   keten:['015C'], eenheid:'°', soort:'beeld', lo:-40, hi:160, dec:0 },
+      { rol:'inlaat',   naam:'Inlaatlucht', keten:['010F','0168'], eenheid:'°', soort:'beeld', lo:-40, hi:100, dec:0 },
+      { rol:'verbruik', naam:'Verbruik nu', keten:['CA03'], eenheid:'l/100 km', soort:'beeld', lo:0, hi:50, dec:1 }
+    ],
+    // Hybride en EV: de naald is wat je vraagt, het toerental staat daar te vaak op 0.
+    hybride:{ naam:'Analoog', ondertitel:'Sportmeter met naald', plekken:[
+      { rol:'energie',  naam:'Vraag',        keten:['015A','0149','014A'], eenheid:'%', soort:'energie', lo:0, hi:100, dec:0 },
+      { rol:'snel',     naam:'Snelheid',     keten:['010D'], eenheid:'km/h', soort:'beeld', lo:0, hi:250, dec:0 },
+      { rol:'koel',     naam:'Koelwater',    keten:['0105','0167'], eenheid:'°', soort:'beeld', lo:-40, hi:130, dec:0 },
+      { rol:'tank',     naam:'Tank',         keten:['012F'], eenheid:'%', soort:'beeld', lo:0, hi:100, dec:0 },
+      { rol:'hvaccu',   naam:'Aandrijfaccu', keten:['015B'], eenheid:'%', soort:'beeld', lo:0, hi:100, dec:0 },
+      { rol:'inlaat',   naam:'Inlaatlucht',  keten:['010F','0168'], eenheid:'°', soort:'beeld', lo:-40, hi:100, dec:0 },
+      { rol:'verbruik', naam:'Verbruik nu',  keten:['CA03'], eenheid:'l/100 km', soort:'beeld', lo:0, hi:50, dec:1 }
+    ] } },
   { id:'vermogen', naam:'Vermogen', stijl:'beeld', ondertitel:'Wat je nu vraagt',
     plekken:[
       { rol:'energie',  naam:'Vraag',       keten:['0149','015A','014A','0111'], eenheid:'%', soort:'energie', lo:0, hi:100, dec:0 },
@@ -297,7 +317,7 @@ const PROFIELEN = [
 ];
 /* Het rondje van het vegen (30-12-2026), in deze volgorde. Een profiel dat hier
    niet staat is verborgen: niet te bereiken, wel nog te tekenen. */
-const RONDE = ['basis','hyperlane','vermogen','landschap','rust','klassiek'];
+const RONDE = ['basis','hyperlane','analoog','vermogen','landschap','rust','klassiek'];
 // De ringen van buiten naar binnen; de straal staat hier en niet in de CSS,
 // want de tekening is een SVG met een vaste viewBox.
 const RING_R = { toeren:86, last:68, gasklep:50, energie:86, hvaccu:68, motor:50 };

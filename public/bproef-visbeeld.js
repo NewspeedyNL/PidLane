@@ -26,7 +26,7 @@ const HEUVELS = `(function(){ const B=PLVisBeeld; let m=B.leegRit(0), t=0; for(l
 
     for (const [bw, bh] of [[915, 412], [412, 892]]) {
       await app.venster(bw, bh);
-      for (const id of ['vermogen', 'landschap', 'rust']) for (const vol of [true, false]) {
+      for (const id of ['analoog', 'vermogen', 'landschap', 'rust']) for (const vol of [true, false]) {
         const r = await app.ev(`(async function(){
           const wacht=ms=>new Promise(r=>setTimeout(r, ms));
           PLVisBeeld._zetRit(${HEUVELS}, 'weg');
@@ -41,7 +41,7 @@ const HEUVELS = `(function(){ const B=PLVisBeeld; let m=B.leegRit(0), t=0; for(l
           const raak=(a, k)=>Math.min(a.r, k.right)-Math.max(a.l, k.left)>3 && Math.min(a.b, k.bottom)-Math.max(a.o, k.top)>3;
           const bots=V.filter(v=>K.some(k=>raak(v, k))).map(v=>v.t);
           const dub=[]; V.forEach((a, i)=>V.slice(i+1).forEach(b=>{ if(raak(a, { left:b.l, right:b.r, top:b.o, bottom:b.b })) dub.push(a.t+' × '+b.t); }));
-          return { id:s.id, n:V.length, getal:s.vlak.some(v=>v.o<v.b-35 && /^\\d+$/.test(v.t)), licht, uit, bots, dub, fout:s.fout, hoog:Math.round(q.height), snel:(document.getElementById('vpf-w-snel')||{}).textContent };
+          return { id:s.id, n:V.length, getal:s.vlak.some(v=>v.o<v.b-26 && /^\\d+$/.test(v.t)), licht, uit, bots, dub, fout:s.fout, hoog:Math.round(q.height), snel:(document.getElementById('vpf-w-snel')||{}).textContent };
         })()`);
         const n = id + ' ' + bw + '×' + bh + (vol ? ' vol' : ' gewoon');
         toets(n + ': getekend, met een snelheid', r.id === id && r.licht > 50 && r.getal && !r.fout && /^\d+$/.test(r.snel || ''), JSON.stringify(r));
@@ -53,9 +53,9 @@ const HEUVELS = `(function(){ const B=PLVisBeeld; let m=B.leegRit(0), t=0; for(l
     const rond = await app.ev(`(async function(){
       const wacht=ms=>new Promise(r=>setTimeout(r, ms));
       PLVisThema.uit(); PLVisProfiel.bewaar('basis'); setPidView('overzicht'); await wacht(100); setPidView('visueel'); await wacht(300);
-      const uit=[PLVisueel.profiel()]; for(let i=0;i<6;i++){ PLVisueel.volgende(); uit.push(PLVisueel.profiel()); await wacht(60); }
+      const uit=[PLVisueel.profiel()]; for(let i=0;i<7;i++){ PLVisueel.volgende(); uit.push(PLVisueel.profiel()); await wacht(60); }
       return uit; })()`);
-    toets('vegen gaat langs zes weergaven, zonder Temperatuur, Emissie en Telemetrie', rond.join() === 'basis,hyperlane,vermogen,landschap,rust,klassiek,basis', rond.join());
+    toets('vegen gaat langs zeven weergaven, zonder Temperatuur, Emissie en Telemetrie', rond.join() === 'basis,hyperlane,analoog,vermogen,landschap,rust,klassiek,basis', rond.join());
     const nul = await app.ev(`(async function(){
       const wacht=ms=>new Promise(r=>setTimeout(r, ms)), T=PLTelemetrie, e1=T.beschikbaar, e2=T.nulstellen; let n=0;
       PLVisProfiel.bewaar('landschap'); setPidView('overzicht'); await wacht(100); setPidView('visueel'); await wacht(600);
@@ -65,6 +65,17 @@ const HEUVELS = `(function(){ const B=PLVisBeeld; let m=B.leegRit(0), t=0; for(l
       return { zonder, met, n, hoog:Math.round(b.height), past:b.left>=0 && b.right<=innerWidth, uitleg:document.querySelector('.vbl-uitleg').textContent }; })()`);
     toets('Nulstellen staat er alleen met een telefoonsensor, is te raken en doet het', nul.zonder && nul.met && nul.n === 1 && nul.hoog >= 44 && nul.past, JSON.stringify(nul));
     toets('het landschap zegt wat het reliëf is', nul.uitleg.length > 10, JSON.stringify(nul));
+    const ring = await app.ev(`(async function(){
+      const wacht=ms=>new Promise(r=>setTimeout(r, ms));
+      PLVisProfiel.bewaar('analoog'); setPidView('overzicht'); await wacht(100); setPidView('visueel'); await wacht(600);
+      const licht=()=>{ const c=document.querySelector('.vbl-doek'), d=c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n=0; for(let i=0;i<d.length;i+=16) if(d[i]>220 && d[i+1]>220 && d[i+2]>220) n++; return n/(d.length/16); };
+      PLVisBeeld._zetKlok(Date.UTC(2026,11,30,12)); await wacht(200); const dag=licht();
+      PLVisBeeld._zetKlok(Date.UTC(2026,11,30,17)); await wacht(200); const avond=licht(); PLVisBeeld._zetKlok(null);
+      const echt=PLGear.toonbaar, tekst=()=>PLVisBeeld.stats().vlak.filter(v=>v.b-v.o>22).map(v=>v.t);
+      PLGear.toonbaar=()=>4; await wacht(200); const vier=tekst(); PLGear.toonbaar=()=>null; await wacht(200); const geen=tekst(); PLGear.toonbaar=echt;
+      return { dag, avond, vier, geen }; })()`);
+    toets('Analoog: overdag een witte ring, op een decemberavond om zes uur donker', ring.dag > .1 && ring.avond < .05, JSON.stringify(ring));
+    toets('Analoog: de versnelling staat in het midden, en is weg als hij onbekend is', ring.vier.length === ring.geen.length + 1 && ring.vier.includes('4'), JSON.stringify(ring));
     const na = await app.ev(`(async function(){ setPidView('overzicht'); await new Promise(r=>setTimeout(r, 300)); return PLVisBeeld.stats().actief; })()`);
     toets('na een andere weergave tekent hij niet door', na === false);
     toets('geen fouten in de console', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));

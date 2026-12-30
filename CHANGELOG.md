@@ -10,8 +10,9 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
- 30-12-2026 — Visueel: Vermogen, Ritlandschap en Rust
+ 30-12-2026 — Visueel: Analoog, Vermogen, Ritlandschap en Rust
  ═════════════════════════════════════════════════════
+   • Analoog: een sportmeter met naald, overdag met een witte ring en na zonsondergang donker
    • Vermogen: één ring voor wat je vraagt, groen bij gas los of terugwinnen. Een hybride of EV opent hier
    • Ritlandschap: de weg van je laatste kilometers, gemeten met de telefoon in de houder en gekleurd naar verbruik, met wat klimmen, vlak en dalen kosten. Helling, kanteling en G-kracht uit Telemetrie zitten erin
    • Rust: alleen de snelheid, tot er iets is

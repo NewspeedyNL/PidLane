@@ -22,6 +22,8 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
   het verbruik door de weg komt of door de rijder. Er staat bewust geen hoogte in meters:
   één graad scheef in de houder is al 17 m per kilometer.
 - Onder 20 km/u vergelijkt hij niet met het gemiddelde: l/100 km loopt daar vanzelf op.
+- Analoog wisselt van wit naar donker op de zonnestand en niet op een vast uur: het witte
+  Emissiescherm verblindde (06-10), en in december is het om half vijf al donker.
 - Een brandstofauto "laadt" niet; "Je rolt gratis" alleen als CA03 vrijwel nul is.
 
 ---

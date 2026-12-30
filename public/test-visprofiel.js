@@ -45,13 +45,13 @@ function keurRond(bron) {
   const P = laad(bron).PLVisProfiel, uit = [];
   if (P.RONDE.some(x => !P.geldig(x))) uit.push('het rondje noemt een weergave die niet bestaat: ' + P.RONDE);
   let id = 'basis'; const gezien = [id];
-  for (let i = 0; i < 6; i++) { id = P.volgende(id); gezien.push(id); }
-  if (gezien.join(',') !== 'basis,hyperlane,vermogen,landschap,rust,klassiek,basis') uit.push('de rondgang is ' + gezien.join(' → '));
+  for (let i = 0; i < 7; i++) { id = P.volgende(id); gezien.push(id); }
+  if (gezien.join(',') !== 'basis,hyperlane,analoog,vermogen,landschap,rust,klassiek,basis') uit.push('de rondgang is ' + gezien.join(' → '));
   if (P.volgende('onzin') !== 'hyperlane') uit.push('na een onbekende keuze komt ' + P.volgende('onzin'));
   return uit;
 }
 const r1 = keurRond(BRON);
-waar('basis → hyperlane → vermogen → ritlandschap → rust → klassiek → basis (30-12-2026)', r1.length === 0, r1.join('; '));
+waar('basis → hyperlane → analoog → vermogen → ritlandschap → rust → klassiek → basis (30-12-2026)', r1.length === 0, r1.join('; '));
 waar('tegenproef: zonder de rond-modulo loopt hij niet rond',
   keurRond(BRON.replace('(i<0 ? 1 : i+1) % RONDE.length', 'Math.min(RONDE.length-1, i<0 ? 1 : i+1)')).length > 0);
 

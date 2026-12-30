@@ -71,7 +71,7 @@ const F = laad(BRON);
 console.log('\n1. Een gezonde benzine-auto');
 const goed = keur(F, survey(BENZINE), { brandstofOpgegeven: 'benzine' });
 waar('cijfer ≥ 8 (' + goed.cijfer + ')', goed.cijfer >= 8, JSON.stringify(F.compact(goed)));
-waar('het rondje, en niets wat verborgen is', goed.delen.weergaven.lijst.map(r => r.id).sort().join() === 'basis,hyperlane,klassiek,landschap,rust,vermogen', JSON.stringify(goed.delen.weergaven.lijst.map(r => r.id)));
+waar('het rondje, en niets wat verborgen is', goed.delen.weergaven.lijst.map(r => r.id).sort().join() === 'analoog,basis,hyperlane,klassiek,landschap,rust,vermogen', JSON.stringify(goed.delen.weergaven.lijst.map(r => r.id)));
 waar('…en goed', goed.delen.weergaven.lijst.every(r => r.oordeel === 'goed'),
   goed.delen.weergaven.lijst.map(r => r.id + ':' + r.oordeel + ' ' + r.reden).join('; '));
 waar('PID-overzicht kent categorie en weergave', goed.pids.some(p => p.pid === '0105' && p.cat === 'Temperatuur' && p.visueel.indexOf('rust') > -1),

@@ -66,5 +66,13 @@ waar('koud en heet krijgen een kleur', B.rustZin(40).soort === 'oranje' && B.rus
 waar('gewoon warm: de temperatuur, geen oordeel', B.rustZin(90).t === 'Koelwater 90°' && B.rustZin(90).soort === '');
 waar('geen koelwater: niets', B.rustZin(null).t === '');
 
+console.log('\n7. Analoog');
+const op = (...a) => B.isDag(Date.UTC(...a));
+waar('december: 12 uur dag, 16.00 nog dag, 17.00 donker (UTC+1)', op(2026, 11, 30, 11) && op(2026, 11, 30, 15) && !op(2026, 11, 30, 16));
+waar('juni: 21.30 nog dag, 22.30 donker (UTC+2)', op(2026, 5, 21, 19, 30) && !op(2026, 5, 21, 20, 30));
+waar('ochtend in december: 8.00 donker, 9.30 dag', !op(2026, 11, 30, 7) && op(2026, 11, 30, 8, 30));
+waar('hoogste stand op 21 juni zo\'n 61°', dicht(B.zonHoogte(Date.UTC(2026, 5, 21, 11, 41)), 61.3, .3), B.zonHoogte(Date.UTC(2026, 5, 21, 11, 41)));
+waar('de naald begint onderaan en gaat nooit voorbij de schaal', dicht(B.ringHoek(0, 8000), Math.PI / 2, 1e-9) && B.ringHoek(9999, 8000) === B.ringHoek(8000, 8000) && B.ringHoek(4000, 8000) > Math.PI);
+
 console.log('\n' + ok + ' ok, ' + fout + ' fout');
 process.exit(fout ? 1 : 0);

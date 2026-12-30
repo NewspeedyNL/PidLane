@@ -168,6 +168,11 @@ function oordeelWeergaven(sv, ctx, brandstof){
     // Vermogen, Ritlandschap en Rust (30-12-2026): één sensor draagt de weergave,
     // de rest is bijschrift. Een deel van de plekken tellen zegt daar niets.
     if(p.id==='rust'){ r.oordeel=r.indeling.snel ? 'goed' : 'ongeschikt'; r.reden=r.indeling.snel ? 'snelheid lezen' : 'snelheid ontbreekt'; }
+    else if(p.id==='analoog'){   // een EV heeft geen toerental: daar volgt de naald het pedaal
+      const naald=elektrisch ? ['015A','0149','014A'].some(function(k){ return okSet.has(k); }) : !!r.indeling.toeren;
+      const m=!r.indeling.snel ? 'snelheid' : !naald ? (elektrisch ? 'gaspedaal' : 'toerental') : '';
+      r.oordeel=m ? 'ongeschikt' : 'goed'; r.reden=m ? m+' ontbreekt' : (elektrisch ? 'pedaal' : 'toerental')+' en snelheid lezen';
+    }
     else if(p.id==='vermogen'){
       const m=!r.indeling.snel ? 'snelheid' : !r.indeling.energie ? 'gaspedaal' : '';
       r.oordeel=m ? 'ongeschikt' : 'goed'; r.reden=m ? m+' ontbreekt' : r.indeling.kw ? 'vermogen in kW' : 'vermogen als percentage van het pedaal';

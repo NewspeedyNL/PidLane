@@ -2863,6 +2863,8 @@ MUTATIES=(
 # ── Vermogen, Ritlandschap en Rust (30-12-2026) ──
 "public/pidlane-visprofiel.js@@const RONDE = ['basis','hyperlane',@@const RONDE = ['basis','temp','hyperlane',@@test-visprofiel.js@@een verborgen weergave staat weer in het rondje"
 "public/pidlane-visprofiel.js@@    if(x.soort==='beeld'){ if(window.PLVisBeeld) PLVisBeeld.zet(x.rol, vx, st); return; }@@    if(x.soort==='beeld') return;@@bproef-visbeeld.js@@de waarden bereiken het doek niet: Rust toont een streepje"
+"public/pidlane-visbeeld.js@@function isDag(t){ return zonHoogte(t)>0; }@@function isDag(t){ const u=new Date(t).getUTCHours(); return u>=5 && u<20; }@@test-visbeeld.js@@een vast uur in plaats van de zon: de witte ring verblindt op een decemberavond"
+"public/pidlane-visbeeld.js@@RING[isDag(_klok || Date.now()) ? 'dag' : 'nacht']@@RING.dag@@bproef-visbeeld.js@@Analoog blijft 's avonds wit"
 "public/pidlane-visbeeld.js@@dt<=0 || dt>GAT_S) return m;@@dt<=0) return m;@@test-visbeeld.js@@een gat in de meting telt als gereden afstand"
 "public/pidlane-visbeeld.js@@p.g>HELT ? 'op' : p.g<-HELT ? 'af' : 'vlak'@@p.g>HELT ? 'af' : p.g<-HELT ? 'op' : 'vlak'@@test-visbeeld.js@@klimmen en dalen zijn verwisseld"
 "public/pidlane-visbeeld.js@@  return d>=.6 ? 'weg' : d<=.3 ? 'verbruik' : (vorig || 'verbruik');@@  return 'weg';@@test-visbeeld.js@@zonder telefoon in de houder beweert het landschap toch een weg"
