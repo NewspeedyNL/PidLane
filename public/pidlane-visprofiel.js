@@ -263,7 +263,15 @@ const PROFIELEN = [
       { rol:'koel',     naam:'Koelwater',   keten:['0105','0167'], eenheid:'°', soort:'beeld', lo:-40, hi:130, dec:0 },
       { rol:'olie',     naam:'Motorolie',   keten:['015C'], eenheid:'°', soort:'beeld', lo:-40, hi:160, dec:0 },
       { rol:'inlaat',   naam:'Inlaatlucht', keten:['010F','0168'], eenheid:'°', soort:'beeld', lo:-40, hi:100, dec:0 },
-      { rol:'verbruik', naam:'Verbruik nu', keten:['CA03'], eenheid:'l/100 km', soort:'beeld', lo:0, hi:50, dec:1 }
+      { rol:'verbruik', naam:'Verbruik nu', keten:['CA03'], eenheid:'l/100 km', soort:'beeld', lo:0, hi:50, dec:1 },
+      // ruw: de tekening rekent hier in de eenheid van de sensor (kPa, V, λ).
+      { rol:'map',      naam:'Inlaatdruk',  keten:['010B'], eenheid:'kPa', soort:'beeld', lo:0, hi:255, dec:0, ruw:true, diesel:{ keten:['0170','0187','010B'], hi:300 } },
+      { rol:'fuel',     naam:'Brandstofdruk', keten:['0123','0122','0159','010A'], eenheid:'kPa', soort:'beeld', lo:0, hi:30000, dec:0, ruw:true, diesel:{ hi:200000 } },
+      { rol:'o2v',      naam:'O₂ voor de kat', keten:['0114'], eenheid:'V', soort:'beeld', lo:0, hi:1, dec:2, ruw:true },
+      { rol:'lamv',     naam:'Lambda voor de kat', keten:['0124','0134'], eenheid:'λ', soort:'beeld', lo:0.8, hi:1.2, dec:2, ruw:true },
+      { rol:'kat',      naam:'Katalysator', keten:['013C','013E'], eenheid:'°C', soort:'beeld', lo:100, hi:950, dec:0, ruw:true },
+      { rol:'gas',      naam:'Uitlaatgas',  keten:['0178'], eenheid:'°C', soort:'beeld', lo:100, hi:950, dec:0, ruw:true },
+      { rol:'o2n',      naam:'O₂ na de kat', keten:['0115'], eenheid:'V', soort:'beeld', lo:0, hi:1, dec:2, ruw:true }
     ] },
   { id:'vermogen', naam:'Vermogen', stijl:'beeld', ondertitel:'Wat je nu vraagt',
     plekken:[
@@ -1054,7 +1062,7 @@ function bij(id, ind, pid, val, st){
     // Hyperlane tekent zelf; een vervangen plek telt alleen als getal, niet als
     // gas, koelwater of snelheid in de scènes (27-10-2026).
     if(x.soort==='hyper'){ if(window.PLHyperlane) PLHyperlane.zet(x.rol, vx, st, !!(ind.vervang && ind.vervang[x.rol]) || !!(w && w.factor) || !!x.eigenRing); return; }
-    if(x.soort==='beeld'){ if(window.PLVisBeeld) PLVisBeeld.zet(x.rol, vx, st); return; }
+    if(x.soort==='beeld'){ if(window.PLVisBeeld) PLVisBeeld.zet(x.rol, x.ruw ? val : vx, st); return; }
     if(!f) return;
     const v=d===null ? 0 : d;
     if(x.soort==='thermo' || x.soort==='staand') f.style.height=v.toFixed(1)+'%';

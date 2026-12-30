@@ -29,13 +29,18 @@ function toets(naam, waar, uitleg) { if (waar) console.log('  ok  ' + naam); els
         // Tegen de tijd van het beeld zelf: een drukke machine slaat beelden over.
         let a=S(), t=a.tijd, som=0; for(let i=0;i<10;i++){ await wacht(60); const b=S(); som+=(b.theta-a.theta+720)%720; a=b; } uit.tempo=som/(a.tijd-t);
         // Wat staat er op het doek? Binnen hetzelfde beeld lezen, daarna is het gewist.
-        const c=()=>document.querySelector('.vrg-doek'), lees=async()=>{ const n=S().beelden; const eind=performance.now()+8000; return await new Promise(function(klaar){ (function kijk(){ requestAnimationFrame(function(){ if(S().beelden===n && performance.now()<eind) return kijk(); const d=document.createElement('canvas'); d.width=160; d.height=80; const x=d.getContext('2d'); x.drawImage(c(), 0, 0, 160, 80); const p=x.getImageData(0, 0, 160, 80).data; let licht=0, rood=0; for(let i=0;i<p.length;i+=4){ if(p[i]+p[i+1]+p[i+2]>150) licht++; if(p[i]>110 && p[i]>p[i+1]*1.7 && p[i]>p[i+2]*1.7) rood++; } klaar({ licht:licht, rood:rood }); }); })(); }); };
+        const c=()=>document.querySelector('.vrg-doek'), lees=async()=>{ const n=S().beelden; const eind=performance.now()+8000; return await new Promise(function(klaar){ (function kijk(){ requestAnimationFrame(function(){ if(S().beelden===n && performance.now()<eind) return kijk(); const d=document.createElement('canvas'); d.width=160; d.height=80; const x=d.getContext('2d'); x.drawImage(c(), 0, 0, 160, 80); const p=x.getImageData(0, 0, 160, 80).data; let licht=0, rood=0, gloed=0; for(let i=0;i<p.length;i+=4){ if(p[i]+p[i+1]+p[i+2]>150) licht++; if(p[i]>110 && p[i]>p[i+1]*1.7 && p[i]>p[i+2]*1.7) rood++; const px=i/4%160; if(px>=92 && px<=112 && i/640>35 && i/640<62 ) gloed+=Math.max(0, p[i]-p[i+2])/100;   // hoeveel oranje er in het uitlaatvak staat
+          } klaar({ licht:licht, rood:rood, gloed:Math.round(gloed) }); }); })(); }); };
+        // De uitlaat: elke waarde op het scherm, in bar en volt; een hete katalysator gloeit.
+        const W=()=>PLVisBeeld.stats().vlak.map(v=>v.t); z({ map:78, fuel:5200, o2v:.72, o2n:.66, kat:250, gas:null, olie:98, inlaat:24 }); await tot(()=>W().includes('250°')); uit.koud=await lees();
+        z({ kat:890 }); await tot(()=>W().includes('890°')); uit.heet=await lees(); uit.uitlaat=W();
         z({ verbruik:0 }); await tot(()=>S().fel<.02); uit.gratis=S().fel; const T=()=>PLVisBeeld.stats().vlak.map(v=>v.t); await tot(()=>T().includes('Geen brandstof, je rolt gratis')); uit.zin=T(); uit.gewoon=await lees();
         dtcCodes=['P0303']; await tot(()=>T().includes('Foutcode op cilinder 3')); uit.defect=await lees(); await tot(()=>T().includes('Foutcode op cilinder 3')); uit.foutzin=T(); dtcCodes=[];
         z({ verbruik:6 }); await tot(()=>S().toeren>2700);
         // De app zet 'oud' zelf ook aan en uit; vasthouden, anders wint de een of de ander.
         const niets=()=>{}, vast=()=>{ const p=document.getElementById('vpf-p-toeren'); if(p) Object.defineProperty(p, 'classList', { configurable:true, value:{ contains:q=>q==='oud', add:niets, remove:niets, toggle:niets } }); return p; };
-        uit.oud=await tot(()=>{ vast(); return S().toeren<200; }, 120); delete vast().classList;
+        // Een seconde lang stil: net na een herbouw staat de motor ook heel even op nul.
+        let stil=0; uit.oud=await tot(()=>{ vast(); stil=S().toeren<200 ? stil+1 : 0; return stil>=10; }, 120); delete vast().classList;
         uit.glfout=S().glfout;
         // Een herbouw van het vak: de motor draait door, de opbouw speelt niet opnieuw.
         await tot(()=>S().toeren>2700); const oudDoek=c(); setPidView('overzicht'); setPidView('visueel'); await tot(()=>S().actief && c()!==oudDoek); uit.verder={ open:S().open, toeren:S().toeren, nieuw:c()!==oudDoek };
@@ -54,6 +59,8 @@ function toets(naam, waar, uitleg) { if (waar) console.log('  ok  ' + naam); els
     toets('WebGL tekent een motor met vier cilinders', r.gl && r.n === 4 && r.gewoon.licht > 300 && r.glfout === 0, j);
     toets('3000 toeren: de krukas draait 40 keer vertraagd mee (450° per seconde)', r.tempo > 330 && r.tempo < 560, String(r.tempo));
     toets('onder belasting brandt hij, zonder brandstof gaat het vuur uit', r.fel > .7 && r.gratis < .02 && r.zin.includes('Geen brandstof, je rolt gratis'), j);
+    toets('inlaatdruk, brandstofdruk, katalysator en beide sondes staan erbij', ['78 kPa', '52 bar', '890°', '0,72 V', '0,66 V', 'O₂ voor kat', 'O₂ na kat', 'Katalysator'].every(t => r.uitlaat.includes(t)), JSON.stringify(r.uitlaat));
+    toets('een hete katalysator gloeit', r.heet.gloed > r.koud.gloed + 40, JSON.stringify([r.koud, r.heet]));
     toets('P0303: cilinder 3 kleurt rood en het staat erbij', r.defect.rood > r.gewoon.rood + 20 && r.foutzin.includes('Foutcode op cilinder 3'), j);
     toets('een oud toerental laat de motor niet doordraaien', r.oud === true, j);
     toets('een kwijtgeraakte WebGL-context komt terug', r.kwijt && r.terug === true, j);

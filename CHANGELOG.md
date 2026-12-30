@@ -10,6 +10,17 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 30-12-2026 — Röntgen: inlaatdruk, brandstofdruk en de uitlaat met katalysator
+ ═════════════════════════════════════════════════════
+   • Kleiner blok, met een brandstofrail en verstuivers die meespuiten, en een uitlaat met een gloeiende katalysator
+   • Nieuwe getallen: inlaatdruk, brandstofdruk, katalysator, en O₂ voor en na de kat, voor zover je auto ze geeft
+
+ ═════════════════════════════════════════════════════
+ 30-12-2026 — Tests op GitHub: een vastloper wordt vanzelf rood
+ ═════════════════════════════════════════════════════
+   • Elke taak heeft een tijdslimiet van 5 tot 20 minuten; zonder grens hing een run vijftig minuten
+
+ ═════════════════════════════════════════════════════
  30-12-2026 — Nieuwe weergave Röntgen: je motor van binnen, live in 3D
  ═════════════════════════════════════════════════════
    • Zuigers, krukas, nokkenassen en kleppen draaien mee met je toerental; het vuur volgt de belasting en gaat uit als er geen brandstof in gaat

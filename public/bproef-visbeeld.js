@@ -49,6 +49,20 @@ const HEUVELS = `(function(){ const B=PLVisBeeld; let m=B.leegRit(0), t=0; for(l
       }
     }
 
+    // Zonder WebGL staat er uitleg in beeld; die mag geen getal raken (rood op GitHub, 30-12-2026).
+    for (const [bw, bh] of [[915, 412], [412, 892]]) for (const vol of [true, false]) {
+      await app.venster(bw, bh);
+      const r = await app.ev(`(async function(){
+        const g=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(s){ return s==='webgl' ? null : g.apply(this, arguments); };
+        try{
+          PLVisProfiel.bewaar('rontgen'); setPidView('overzicht'); await new Promise(r=>setTimeout(r, 100)); setPidView('visueel'); ${vol} ? PLVisThema.aan() : PLVisThema.uit();
+          let V=[]; for(let i=0;i<40;i++){ await new Promise(r=>setTimeout(r, 150)); V=PLVisBeeld.stats().vlak; if(i>7 && V.length>5) break; }
+          const dub=[]; V.forEach((a, i)=>V.slice(i+1).forEach(b=>{ if(Math.min(a.r, b.r)-Math.max(a.l, b.l)>3 && Math.min(a.b, b.b)-Math.max(a.o, b.o)>3) dub.push(a.t+' × '+b.t); }));
+          const u=V.find(v=>/niet in 3D/.test(v.t)); return { uitleg:!!u, hoog:u ? Math.round(u.b-u.o) : 0, dub, n:V.length };
+        } finally { HTMLCanvasElement.prototype.getContext=g; } })()`);
+      toets('rontgen zonder WebGL ' + bw + '×' + bh + (vol ? ' vol' : ' gewoon') + ': leesbare uitleg, vrij van de getallen', r.uitleg && r.hoog >= 10 && r.n > 5 && !r.dub.length, JSON.stringify(r));
+    }
+
     console.log('\nHet rondje en Nulstellen');
     const rond = await app.ev(`(async function(){
       const wacht=ms=>new Promise(r=>setTimeout(r, ms));
@@ -101,8 +115,10 @@ const HEUVELS = `(function(){ const B=PLVisBeeld; let m=B.leegRit(0), t=0; for(l
       const wacht=ms=>new Promise(r=>setTimeout(r, ms));
       PLVisProfiel.bewaar('analoog'); setPidView('overzicht'); await wacht(100); setPidView('visueel'); await wacht(600);
       const licht=()=>{ const c=document.querySelector('.vbl-doek'), d=c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n=0; for(let i=0;i<d.length;i+=16) if(d[i]>220 && d[i+1]>220 && d[i+2]>220) n++; return n/(d.length/16); };
-      PLVisBeeld._zetKlok(Date.UTC(2026,11,30,12)); await wacht(200); const dag=licht();
-      PLVisBeeld._zetKlok(Date.UTC(2026,11,30,17)); await wacht(200); const avond=licht(); PLVisBeeld._zetKlok(null);
+      // Net na een herbouw is het doek even leeg, en leeg leest als donker: daarom een seconde lang meten.
+      const tot=async f=>{ for(let i=0;i<60 && !f();i++) await wacht(100); };
+      PLVisBeeld._zetKlok(Date.UTC(2026,11,30,12)); await tot(()=>licht()>.1); const dag=licht();
+      PLVisBeeld._zetKlok(Date.UTC(2026,11,30,17)); await wacht(200); await tot(()=>licht()<.05); let avond=0; for(let i=0;i<10;i++){ await wacht(100); avond=Math.max(avond, licht()); } PLVisBeeld._zetKlok(null);
       const echt=PLGear.toonbaar, tekst=()=>PLVisBeeld.stats().vlak.filter(v=>v.b-v.o>22).map(v=>v.t);
       PLGear.toonbaar=()=>4; await wacht(200); const vier=tekst(); PLGear.toonbaar=()=>null; await wacht(200); const geen=tekst(); PLGear.toonbaar=echt;
       return { dag, avond, vier, geen }; })()`);

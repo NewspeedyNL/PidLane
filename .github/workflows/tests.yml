@@ -62,9 +62,12 @@ env:
   TZ: Europe/Amsterdam
 
 jobs:
+  # timeout-minutes op elke job (30-12-2026): ruim twee keer de langste gemeten duur.
+  # Zonder grens hing PR #828 vijftig minuten zonder dat er iets rood werd.
   plcheck:
     name: plcheck (syntax, tests, structuur)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4.2.2
@@ -82,6 +85,7 @@ jobs:
   soort:
     name: kort of vol
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     # Eén besluit voor alle acht de delen (26-12-2026). Als stap in elk deel kon
     # deel 1 door een API-hapering "vol" zeggen en de rest "kort": dan draaide
     # niemand de andere zeven achtsten en stond het toch groen.
@@ -140,6 +144,7 @@ jobs:
     name: tegenproef deel ${{ matrix.deel }}/8
     needs: soort
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # Apart van plcheck en niet ervoor: plcheck is de poort, dit is de vraag of
     # die poort iets voorstelt. Draait ook als plcheck faalt, want juist dan wil
     # je weten of de reeks nog onderscheidt.
@@ -186,6 +191,7 @@ jobs:
   tegenproef:
     name: tegenproef (bouwt fouten na, verwacht rood)
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     # Draagt de naam die branch protection als verplicht kent. De matrix
     # hierboven heeft vier andere namen; zonder deze job zou de verplichte
     # check nooit meer rapporteren. always(): ook bij een rood deel moet hier
@@ -201,6 +207,7 @@ jobs:
   browserproeven-deel:
     name: browserproeven deel ${{ matrix.deel }}/4
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     # In vier delen sinds 26-12-2026: op één runner was dit met 7,3 minuut de
     # traagste job, en de enige die in de laatste twaalf rode runs altijd rood
     # was. fail-fast uit: zie in één ronde alles wat stuk is.
@@ -242,6 +249,7 @@ jobs:
   browserproeven:
     name: browserproeven (de echte app in een echte browser)
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     # De naam waar de ruleset op wacht; zie bij `tegenproef` waarom always().
     needs: browserproeven-deel
     if: always()
@@ -254,6 +262,7 @@ jobs:
   geheimen:
     name: Geen sleutels in de repo
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4.2.2

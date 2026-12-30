@@ -438,47 +438,66 @@ function tekenRontgen(x, v, dt){
   const cil=typeof vehicleCylinderCount==='function' ? vehicleCylinderCount() : 0, sl=[auto('motor'), cil, auto('merk')].join('|');
   if(s.bouwS!==sl){ s.bouwS=sl; s.bouw=X.motorbouw(auto('motor'), cil, auto('merk')); X.start(s.w.querySelector('.vrg-doek'), s.bouw); }
   const codes=typeof dtcCodes!=='undefined' ? dtcCodes : [], fout=X.foutCilinders(codes, s.bouw.bekend ? s.bouw.n : 12);
-  const z=X.toestand({ toeren:d.toeren, snel:d.snel, last:d.last, koel:d.koel, verbruik:d.verbruik }, { elektrisch:!!s.x.elektrisch, fout:fout, heet:s.st.koel==='danger' });
+  const z=X.toestand({ toeren:d.toeren, snel:d.snel, last:d.last, koel:d.koel, verbruik:d.verbruik, kat:oud('kat') ? null : d.kat }, { elektrisch:!!s.x.elektrisch, fout:fout, heet:s.st.koel==='danger' });
   const snel=volg('snel', dt), tpm=volg('toeren', dt, .2), last=volg('last', dt), g=gear();
-  const C=[]; const bij=function(rol, w, l, k){ if(isN(d[rol])) C.push({ rol:rol, w:w, l:l, k:oud(rol) ? 'rgba(255,255,255,.35)' : k||WIT }); };
-  const rgb=function(k){ return 'rgb('+k.join(',')+')'; };
-  bij('koel', nl(d.koel)+'°', 'Koelwater', rgb(X.warmteKleur(d.koel))); bij('olie', nl(d.olie)+'°', 'Motorolie', d.olie>=130 ? ROOD : AMBER);
-  bij('last', nl(last)+'%', 'Belasting', last>=80 ? AMBER : WIT); bij('inlaat', nl(d.inlaat)+'°', 'Inlaatlucht', '#7fdcff');
+  const C={}, bij=function(rol, bron, w, l, k, wijs){ if(isN(d[bron])) C[rol]={ rol:wijs||rol, w:w, l:l, k:oud(bron) ? 'rgba(255,255,255,.35)' : k||WIT }; };
+  const rgb=function(k){ return 'rgb('+k.join(',')+')'; }, komma=function(q, n){ return q.toFixed(n).replace('.', ','); };
+  const vers=function(rol){ return oud(rol) ? null : d[rol]; }, kMeng=function(m){ return m==='rijk' ? AMBER : m==='arm' ? '#6db8ff' : GROEN; };
+  const voor=X.mengsel(vers('o2v'), vers('lamv')), na=X.mengsel(vers('o2n'), null), bar=X.brandstofBar(d.fuel);
+  bij('koel', 'koel', nl(d.koel)+'°', 'Koelwater', rgb(X.warmteKleur(d.koel))); bij('olie', 'olie', nl(d.olie)+'°', 'Motorolie', d.olie>=130 ? ROOD : AMBER);
+  bij('last', 'last', nl(last)+'%', 'Belasting', last>=80 ? AMBER : WIT); bij('inlaat', 'inlaat', nl(d.inlaat)+'°', 'Inlaatlucht', '#7fdcff');
+  bij('map', 'map', nl(d.map)+' kPa', 'Inlaatdruk', '#7fdcff'); if(bar!==null) bij('fuel', 'fuel', komma(bar, bar<10 ? 1 : 0)+' bar', 'Brandstofdruk', '#c8ff5a');
+  if(isN(d.o2v)) bij('voor', 'o2v', komma(d.o2v, 2)+' V', 'O₂ voor kat', kMeng(voor)); else bij('voor', 'lamv', komma(d.lamv||0, 2)+' λ', 'O₂ voor kat', kMeng(voor));
+  bij('na', 'o2n', komma(d.o2n||0, 2)+' V', 'O₂ na kat', kMeng(na));
+  const kKat=function(t){ return t>=900 ? ROOD : t<300 ? '#8fb4d8' : AMBER; };
+  if(isN(d.kat)) bij('kat', 'kat', nl(d.kat)+'°', 'Katalysator', kKat(d.kat)); else bij('kat', 'gas', nl(d.gas)+'°', 'Uitlaatgas', AMBER);
   const klein=Math.round(X.VERTRAAGD)+'× vertraagd'+(s.bouw.bekend ? '' : ', '+s.bouw.n+' cilinders aangenomen'), zk=z.soort==='rood' ? ROOD : z.soort==='groen' ? GROEN : AMBER;
   const top=v.boven(v.l, v.l+230), topR=v.boven(v.r-230, v.r), P=[];
-  let vak;
+  // Past niet alles, dan vervalt eerst wat hier vooraan staat.
+  const pas=function(rollen, n){ let r=rollen.filter(function(q){ return C[q]; }); ['inlaat','last','olie','fuel','map','kat'].forEach(function(q){ if(r.length>n) r=r.filter(function(k){ return k!==q; }); }); return r.slice(0, Math.max(0, n)); };
+  let vak, kopH=0;
   if(lig){
-    const kol=Math.min(230*f, v.w*.24); vak={ l:v.l+kol*.72, r:v.r-kol*.72, t:v.boven(v.w*.35, v.w*.65)-4, b:v.onder-(z.zin ? 50 : 26)*f };
-    P.push(['koel','left',v.l,v.onder-22*f], ['olie','right',v.r,v.onder-22*f], ['inlaat','right',v.r,topR+100*f], ['last','right',v.r,topR+100*f+(v.onder-22*f-topR-100*f)/2]);
-    s.kop=top;
+    const kol=Math.min(230*f, v.w*.24); vak={ l:v.l+kol*.66, r:v.r-kol*.60, t:v.boven(v.w*.35, v.w*.65)-4, b:v.onder-(z.zin ? 50 : 26)*f };
+    kopH=Math.min(84*f, (v.onder-top)*.27); s.kop=top;
+    // Links wat erin gaat, rechts wat eruit komt.
+    [['left', v.l, top+kopH*.78+24*f, ['fuel','inlaat','map','koel','olie']], ['right', v.r, topR+56*f, ['last','voor','na','kat']]].forEach(function(q){
+      const h=v.onder-q[2], r=pas(q[3], Math.floor(h/36)), stap=Math.min(62*f, h/Math.max(1, r.length)), m=Math.min(27*f, stap*.56);
+      r.forEach(function(k, i){ P.push([k, q[0], q[1], v.onder-(h-r.length*stap)/2-(r.length-1-i)*stap-m*.62, m, true]); });
+    });
   } else {
-    const kop=v.boven(0, v.w), m=Math.min(120, (v.onder-kop)*.17), y=kop+m*.8;
-    vak={ l:v.l-6, r:v.r+6, t:y+(z.zin ? 104 : 74), b:v.onder-92 };
-    C.forEach(function(q, i){ P.push([q.rol, 'center', v.l+(v.r-v.l)*(i+.5)/C.length, v.onder-24]); });
-    s.kop=kop;
+    // Staand: wat erin gaat boven het blok, de uitlaat eronder, de rest onderaan.
+    const kop=v.boven(0, v.w), m=Math.min(110, (v.onder-kop)*.16), y=kop+m*.8, hoog=v.onder-kop;
+    let yt=y+(z.zin ? 104 : 74), yb=v.onder;
+    const rij=function(rollen, py, lijn){ const r=pas(rollen, 3); r.forEach(function(k, i){ P.push([k, 'center', v.l+(v.r-v.l)*(i+.5)/r.length, py, 24, lijn]); }); return r.length; };
+    if(hoog>430 && rij(['koel','olie','last'], yb-18, false)) yb-=50;
+    if(rij(hoog>430 ? ['na','kat','voor'] : ['voor','kat','na','koel'], yb-18, true)) yb-=50;
+    if(hoog>360 && rij(['inlaat','map','fuel'], yt+20, true)) yt+=46;
+    vak={ l:v.l-6, r:v.r+6, t:yt, b:yb-6 }; s.kop=kop; kopH=m;
   }
-  const w=X.beeld({ vak:vak, w:v.w, h:v.h, dt:dt, toeren:d.toeren, stand:z, koel:d.koel, olie:d.olie, fout:fout });
-  if(!w || w.zonder){ x.fillStyle='#04070d'; x.fillRect(0, 0, v.w, v.h); T(x, 'Dit toestel kan de motor niet in 3D tekenen', v.w/2, (vak.t+vak.b)/2, past(x, 'Dit toestel kan de motor niet in 3D tekenen', 16, 500, vak.r-vak.l), 500, GR); }
+  const w=X.beeld({ vak:vak, w:v.w, h:v.h, dt:dt, toeren:d.toeren, stand:z, koel:d.koel, olie:d.olie, map:vers('map'), fuel:vers('fuel'), kat:isN(d.kat) ? vers('kat') : vers('gas'), voor:voor, na:na, fout:fout });
+  if(!w || w.zonder){ x.fillStyle='#04070d'; x.fillRect(0, 0, v.w, v.h); 
+    // Liggend staan de getallen links en rechts: dan in regels, ertussen.
+    const R=lig ? ['Dit toestel kan', 'de motor niet in 3D', 'tekenen'] : ['Dit toestel kan de motor niet in 3D tekenen'], m=past(x, R[R.length>>1], 16, 500, lig ? v.r-v.l-220 : v.r-v.l);
+    R.forEach(function(q, i){ T(x, q, v.w/2, (vak.t+vak.b)/2+(i-(R.length-1)/2)*m*1.4, m, 500, GR); }); }
   P.forEach(function(p){
-    const q=C.filter(function(c){ return c.rol===p[0]; })[0]; if(!q) return;
-    const m=lig ? 30*f : 27, a=p[1];
+    const q=C[p[0]], m=p[4], a=p[1], kl=Math.max(11, m*.44); if(!q) return;
+    x.font='300 '+m+'px '+s.font; const br=x.measureText(q.w).width;
     // De wijslijn: van het getal naar het onderdeel, met een knik.
-    if(w && !w.zonder){
-      const e=w[p[0]], sx=a==='left' ? p[2]+92*f : a==='right' ? p[2]-92*f : p[2], sy=a==='center' ? p[3]-m-6 : p[3]-9, kx=a==='left' ? sx+22 : a==='right' ? sx-22 : sx, ky=a==='center' ? sy-14 : sy;
-      x.globalAlpha=.75*klem(w.klaar*3-2, 0, 1); x.beginPath(); x.moveTo(sx, sy); x.lineTo(kx, ky); x.lineTo(e[0], e[1]); x.lineWidth=1; x.strokeStyle=q.k; x.stroke();
+    if(w && !w.zonder && p[5]){
+      const e=w[q.rol], op=a==='center' && e[1]>p[3], sx=a==='left' ? p[2]+br+8 : a==='right' ? p[2]-br-8 : p[2], sy=a==='center' ? (op ? p[3]+kl+8 : p[3]-m) : p[3]-m*.3, kx=a==='left' ? sx+16 : a==='right' ? sx-16 : sx, ky=a==='center' ? sy+(op ? 8 : -8) : sy;
+      x.globalAlpha=.6*klem(w.klaar*3-2, 0, 1); x.beginPath(); x.moveTo(sx, sy); x.lineTo(kx, ky); x.lineTo(e[0], e[1]); x.lineWidth=1; x.strokeStyle=q.k; x.stroke();
       x.beginPath(); x.arc(e[0], e[1], 3, 0, 7); x.fillStyle=q.k; x.fill(); x.globalAlpha=1;
     }
-    T(x, q.w, p[2], p[3], m, 300, q.k, a); T(x, q.l, p[2], p[3]+18*f, 13*f, 500, GR, a);
+    T(x, q.w, p[2], p[3], m, 300, q.k, a); T(x, q.l, p[2], p[3]+kl+2, kl, 500, GR, a);
   });
   if(lig){
-    const h=Math.min(92*f, v.onder-s.kop-110), y=s.kop+h*.78;
-    const b=T(x, nl(snel), v.l-4, y, h, 200, wit('snel'), 'left'); T(x, 'km/h', v.l, y+20*f, 14*f, 500, GR, 'left');
-    if(g) T(x, g, v.l+Math.max(48*f, b*.45), y+22*f, 20*f, 600, CYAAN, 'left');
-    T(x, nl(isN(tpm) ? Math.round(tpm/10)*10 : null), v.r, topR+34*f, 38*f, 300, wit('toeren'), 'right'); T(x, 'toeren', v.r, topR+52*f, 13*f, 500, GR, 'right');
+    const h=kopH, y=s.kop+h*.78, b=T(x, nl(snel), v.l-4, y, h, 200, wit('snel'), 'left');
+    T(x, 'km/h', v.l+b+4, y, 14*f, 500, GR, 'left'); if(g) T(x, g, v.l+b+4, y-20*f, 20*f, 600, CYAAN, 'left');
+    T(x, nl(isN(tpm) ? Math.round(tpm/10)*10 : null), v.r, topR+30*f, 34*f, 300, wit('toeren'), 'right'); T(x, 'toeren', v.r, topR+46*f, 13*f, 500, GR, 'right');
     if(z.zin) T(x, z.zin, v.w/2, v.onder-22*f, past(x, z.zin, 19*f, 600, vak.r-vak.l-60), 600, z.soort ? zk : GR);
-    T(x, klein, v.w/2, v.onder-3, past(x, klein, 12*f, 500, v.r-v.l-190*f), 500, 'rgba(200,215,230,.55)');
+    T(x, klein, v.w/2, v.onder-3, past(x, klein, 12*f, 500, v.r-v.l-230*f), 500, 'rgba(200,215,230,.55)');
   } else {
-    const kop=s.kop, m=Math.min(120, (v.onder-kop)*.17), y=kop+m*.8;
+    const m=kopH, y=s.kop+m*.8;
     T(x, nl(snel), v.w/2, y, m, 200, wit('snel')); T(x, 'km/h', v.w/2, y+20, 14, 500, GR);
     const r=nl(isN(tpm) ? Math.round(tpm/10)*10 : null)+' toeren'; T(x, r, v.w/2, y+46, 19, 500, wit('toeren')); if(g) T(x, g, v.r-6, y, 34, 500, CYAAN, 'right');
     if(z.zin) T(x, z.zin, v.w/2, y+94, past(x, z.zin, 20, 600, v.r-v.l), 600, z.soort ? zk : GR);

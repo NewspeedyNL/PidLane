@@ -41,7 +41,15 @@ waar('hybride met de motor uit rijdt elektrisch, stilstaand niet', T({ toeren: 0
 waar('te warm gaat voor alles', T({ koel: 118, verbruik: 0 }, { fout: [2] }).zin === 'Koelwater te warm');
 waar('koud blijft koud, onbekend is niet koud', T({ koel: 30 }).zin === 'Motor nog koud' && T({ koel: null }).zin === '');
 
-console.log('\n4. Foutcodes en kleur');
+waar('katalysator boven 900 graden gaat voor gratis rollen, onbekend zegt niets', T({ kat: 930, verbruik: 0 }).zin === 'Katalysator te heet' && T({ kat: 640 }).zin === '' && T({ kat: null }).zin === '');
+
+console.log('\n4. Brandstof en uitlaat');
+waar('de verstuiver spuit in de inlaatslag, en niet zonder verbranding', R.spuit(425, 1) > .9 && R.spuit(20, 1) === 0 && R.spuit(425, 0) === 0);
+waar('brandstofdruk van kPa naar bar', R.brandstofBar(350) === 3.5 && R.brandstofBar(5230) === 52 && R.brandstofBar(null) === null, [R.brandstofBar(350), R.brandstofBar(5230)]);
+waar('volt hoog is rijk, lambda hoog is arm', R.mengsel(.8, null) === 'rijk' && R.mengsel(.1, null) === 'arm' && R.mengsel(null, 1.1) === 'arm' && R.mengsel(null, .9) === 'rijk' && R.mengsel(null, 1) === 'goed' && R.mengsel(null, null) === null);
+waar('de katalysator gloeit pas als hij werkt', R.katGloei(250) === 0 && R.katGloei(null) === 0 && R.katGloei(700) > R.katGloei(500) && R.katGloei(950) === 1);
+
+console.log('\n5. Foutcodes en kleur');
 waar('P0303 en P0201 wijzen hun cilinder aan', R.foutCilinders(['P0303', 'P0201', 'P0171', 'P0300'], 4).join() === '1,3', R.foutCilinders(['P0303', 'P0201', 'P0171', 'P0300'], 4));
 waar('een cilinder die er niet is telt niet', R.foutCilinders(['P0306'], 4).length === 0);
 const w = [20, 88, 120].map(R.warmteKleur);
