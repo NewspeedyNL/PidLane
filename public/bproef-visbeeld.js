@@ -91,7 +91,7 @@ const HEUVELS = `(function(){ const B=PLVisBeeld; let m=B.leegRit(0), t=0; for(l
           for(let i=0;i<40 && !(heeft() && document.querySelector('.vtp-limiet'));i++) await wacht(150);
           await wacht(300);
           const s=PLVisBeeld.stats(), c=document.querySelector('.vbl-doek').getBoundingClientRect(), p=document.querySelector('.vtp').getBoundingClientRect(), l=document.querySelector('.vtp-limiet').getBoundingClientRect();
-          const laag=Math.max.apply(null, s.vlak.map(v=>v.o)), raak=document.elementFromPoint(l.left+l.width/2, l.top+l.height/2);
+          const laag=Math.max.apply(null, s.vlak.map(v=>v.b)), raak=document.elementFromPoint(l.left+l.width/2, l.top+l.height/2);
           return { advies:heeft(), max:s.vlak.some(v=>/^MAX \\d+$/.test(v.t)), onder:Math.round(p.top-c.top-laag), in:p.bottom<=innerHeight+1 && p.left>=0 && p.right<=innerWidth, hoog:Math.round(p.height), knop:!!(raak && raak.closest('.vtp-limiet')), maat:Math.round(l.height), helling:document.querySelector('.vtp-helling').getClientRects().length };
         } finally { P.trekModel=echt; if(aan()) toggleSituatie('caravan'); PLVisThema.uit(); await wacht(200); } })()`);
       toets('caravan ' + bw + '×' + bh + ': het schakeladvies en de limiet staan in het landschap', t.advies && t.max, JSON.stringify(t));

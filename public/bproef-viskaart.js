@@ -56,6 +56,30 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     toets('een herbouw houdt het vak', await app.ev(`document.querySelectorAll('.vis .vk').length===1`));
     await app.ev(`document.querySelector('.vt-kaart').click(); true`);
     toets('nog een tik en alles staat weer als eerst', await app.ev(`!document.querySelector('.vk') && !document.querySelector('.met-kaart')`));
+    // Rust en Analoog (30-12-2026): de tekening blijft boven het vak, de meters staan ernaast.
+    const beeld = id => app.ev(`(async function(){ const w=ms=>new Promise(r=>setTimeout(r, ms));
+      PLVisProfiel.bewaar('${id}'); setPidView('overzicht'); await w(100); setPidView('visueel'); await w(300); PLVisThema.aan();
+      for(let i=0;i<30 && !(PLVisBeeld.stats().id==='${id}' && PLVisBeeld.stats().vlak.length>1);i++) await w(150); await w(600);
+      const v=document.querySelector('.vis'), vk=v.querySelector('.vk'), c=v.querySelector('.vbl-doek').getBoundingClientRect(), s=PLVisBeeld.stats();
+      const T=s.vlak.map(t=>({ t:t.t, l:c.left+t.l, r:c.left+t.r, b:c.top+t.o, o:c.top+t.b })), raak=(a, k)=>Math.min(a.r, k.right)-Math.max(a.l, k.left)>2 && Math.min(a.o, k.bottom)-Math.max(a.b, k.top)>2;
+      const g=vk && vk.getBoundingClientRect(), dub=[]; T.forEach((a, i)=>T.slice(i+1).forEach(b=>{ if(raak(a, { left:b.l, right:b.r, top:b.b, bottom:b.o })) dub.push(a.t+' × '+b.t); }));
+      const p=v.querySelector('.vtp'), pr=p && p.getBoundingClientRect();
+      return { knop:!!v.querySelector('.vt-kaart'), actief:PLVisKaart.actief(), op:g ? T.filter(a=>raak(a, g)).map(a=>a.t) : null, uit:T.filter(a=>a.l<-1 || a.r>innerWidth+1 || a.o>innerHeight-48).map(a=>a.t), dub,
+        naast:g ? T.filter(a=>a.b>g.top-8 && (a.r<=g.left || a.l>=g.right)).length : 0, groot:Math.max.apply(null, T.filter(a=>/^\\d+$/.test(a.t)).map(a=>a.o-a.b)), paneel:pr ? Math.round(pr.height) : 0, paneelOp:!!(pr && g && pr.bottom>g.top+1), fout:s.fout }; })()`);
+    for (const [b, h, kant, maat] of [[360, 780, 'r', 0], [360, 780, 'l', 3], [412, 892, 'r', 0]]) {
+      await app.venster(b, h); await app.ev(`PLVisKaart.zet({ aan:true, kant:'${kant}', maat:${maat} }); true`);
+      for (const id of ['rust', 'analoog']) {
+        const r = await beeld(id), n = id + ' ' + b + '×' + h + ' ' + kant + ' maat ' + maat;
+        toets(n + ': vak in beeld, geen tekst erop, buiten beeld of over elkaar', r.knop && r.actief && !r.op.length && !r.uit.length && !r.dub.length && !r.fout, JSON.stringify(r));
+        toets(n + (id === 'rust' ? ': de snelheid blijft groot' : ': de kleine meters naast de kaart, de snelheid leesbaar'), id === 'rust' ? r.groot > 90 : r.naast >= 6 && r.groot > 24, JSON.stringify(r));
+      }
+    }
+    await app.ev(`toggleSituatie('caravan'); true`); await W(2500);
+    const trek = await beeld('analoog');
+    toets('met caravan én kaart: het trekpaneel is een strook en ligt niet op de kaart', trek.paneel > 0 && trek.paneel < 130 && !trek.paneelOp && trek.groot > 30 && !trek.dub.length, JSON.stringify(trek));
+    await app.ev(`toggleSituatie('caravan'); true`);
+    const geen = await beeld('vermogen');
+    toets('een weergave zonder plek krijgt geen knop en geen vak', !geen.knop && !geen.actief && geen.op === null, JSON.stringify(geen));
     toets('geen fouten in de console', app.fouten.length === 0, app.fouten.slice(0, 3).join(' | '));
   } finally { await app.stop(); }
   console.log('\n' + (fouten ? 'bproef-viskaart: ' + fouten + ' FOUT' : 'bproef-viskaart: alles goed'));

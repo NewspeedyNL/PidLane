@@ -14,6 +14,14 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 30-12-2026 — Kaartvak: waarom niet in elke weergave
+
+- Alleen Basis, Rust en Analoog. Hyperlane en Klassiek vullen staand het hele scherm; het
+  Ritlandschap heeft de hoogte nodig voor de weg, en met een caravan is er geen plek meer.
+- Aan of uit, kant en maat gelden voor alle drie samen: het Maps-venster blijft ook op dezelfde plek.
+
+---
+
 ## 30-12-2026 — Ritlandschap: waarom de eerste versie niet deugde
 
 - De eerste versie was een illustratie (zon, bergen, autootje) naast weergaven die instrumenten zijn:

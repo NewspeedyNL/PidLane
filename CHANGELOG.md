@@ -10,6 +10,12 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 30-12-2026 — Kaartvak voor Google Maps, ook in Rust en Analoog
+ ═════════════════════════════════════════════════════
+   • Staand op het volle scherm houden Rust en Analoog een plek vrij voor het Maps-venster, met dezelfde knop als in Basis
+   • Analoog zet zijn vier kleine meters naast de kaart; met een caravan wordt het trekpaneel een strook
+
+ ═════════════════════════════════════════════════════
  30-12-2026 — Ritlandschap opnieuw getekend, met rijadvies voor de caravan
  ═════════════════════════════════════════════════════
    • De weg die je net reed is een lint van licht op de achtergrond van Hyperlane; zon, bergen en autootje zijn weg

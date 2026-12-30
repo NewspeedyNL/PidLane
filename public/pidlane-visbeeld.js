@@ -245,8 +245,14 @@ function ruimte(){
     const k={ l:(b.left-r.left)/z, r:(b.right-r.left)/z, t:(b.top-r.top)/z, b:(b.bottom-r.top)/z };
     if(k.t>h*.5) onder=Math.min(onder, k.t-10); else knop.push(k);
   });
+  // Het Kaartvak (PLVisKaart): de tekening blijft erboven, en `kaart` is de vrije kolom ernaast.
+  const vk=vis.querySelector('.vk'), vb=vk ? vk.getBoundingClientRect() : null; let kaart=null;
+  if(vb && vb.width>2){
+    const a={ l:(vb.left-r.left)/z, r:(vb.right-r.left)/z, t:(vb.top-r.top)/z, b:(vb.bottom-r.top)/z }, b=_s.c.clientWidth;
+    onder=Math.min(onder, a.t-10); kaart=a.l>b-a.r ? { l:18, r:a.l-14, t:a.t, b:a.b } : { l:a.r+14, r:b-18, t:a.t, b:a.b };
+  }
   const zij=vol ? Math.max(18, css('--pl-szij')+18) : 18, sat=(vol ? css('--pl-sat') : 0)+14;
-  return { w:_s.c.clientWidth, h:h, l:zij, r:_s.c.clientWidth-zij, onder:onder, sat:sat,
+  return { w:_s.c.clientWidth, h:h, l:zij, r:_s.c.clientWidth-zij, onder:onder, sat:sat, kaart:kaart,
     boven:function(a, b){ return knop.reduce(function(m, k){ return k.r>a-8 && k.l<b+8 ? Math.max(m, k.b+10) : m; }, sat); } };
 }
 function frame(t){
@@ -364,8 +370,8 @@ function tekenAnaloog(x, v, dt){
   const tpm=volg('toeren', dt, .12), snel=volg('snel', dt);
   if(el) s.deel=(s.deel||0)+(e.deel*100-(s.deel||0))*(1-Math.exp(-dt/.15));
   const nu=el ? s.deel : tpm, top=v.boven(v.w*.25, v.w*.75), hoog=v.onder-top;
-  const R=lig ? Math.min(hoog/2, v.w*.25) : Math.min((v.r-v.l)/2, (hoog-170)/2);
-  const cx=v.w/2, cy=lig ? top+hoog/2 : top+R+Math.max(0, (hoog-R*2-170)/2);
+  const R=lig ? Math.min(hoog/2, v.w*.25) : Math.min((v.r-v.l)/2, (hoog-(v.kaart ? 0 : 170))/2);
+  const cx=v.w/2, cy=lig ? top+hoog/2 : top+R+Math.max(0, (hoog-R*2-(v.kaart ? 0 : 170))/2);
   x.fillStyle='#000'; x.fillRect(0, 0, v.w, v.h);
   // De ring, met een zachte overgang naar het zwarte hart.
   x.beginPath(); x.arc(cx, cy, R, 0, 7);
@@ -401,7 +407,12 @@ function tekenAnaloog(x, v, dt){
   (lig ? vier : vier.filter(Boolean)).forEach(function(q, i){
     if(!q) return;
     const f=klem(q[3], 0, 1), kl=oud(q[0]) ? 'rgba(255,255,255,.35)' : q[4], rechts=lig ? i>1 : i%2===1, onder=lig ? i%2===1 : i>1;
-    if(lig){
+    if(v.kaart && !lig){
+      // Naast de kaart onder elkaar.
+      const K=v.kaart, rij=(K.b-K.t)/4, py=K.t+rij*i+rij*.55, w=T(x, q[1], K.l, py, 26, 400, kl, 'left');
+      T(x, q[2], K.r, py, past(x, q[2], 14, 500, K.r-K.l-w-10), 500, GR, 'right');
+      lijn(x, K.l, py+12, K.r, py+12, 2, '#3a4048'); if(f>.01) lijn(x, K.l, py+12, K.l+(K.r-K.l)*f, py+12, 5, kl);
+    } else if(lig){
       const r=R*1.2, z=rechts ? 1 : -1, y=onder ? 1 : -1, A=function(p){ return (onder ? .72-.6*p : .12+.6*p); };   // vol = boven
       const punt=function(p, rr){ const a=A(p); return [cx+z*Math.cos(a)*rr, cy+y*Math.sin(a)*rr]; };
       const tr=function(tot, br, c){ x.beginPath(); for(let j=0;j<=20;j++){ const p=punt(tot*j/20, r); x.lineTo(p[0], p[1]); } x.lineWidth=br; x.lineCap='butt'; x.strokeStyle=c; x.stroke(); };
