@@ -3624,10 +3624,10 @@ const PROEVEN_B5 = [
       var sv = { adapter: { id: 'ELM327', volt: '14.0' }, veh: { vin: 'X' }, bitmaps: { '0100': '41 00' }, readiness: { monitors: [] },
         pids: { total: det.length, transport: 0, detail: det }, timing: { rpm5: [60, 60, 60], avgMs: 60 } };
       var r = F.beoordeel(sv, { brandstofOpgegeven: 'diesel', can: true });
-      var v = r.delen.weergaven.lijst.filter(function (x) { return x.id === 'verbruik'; })[0];
-      if (!v || v.oordeel !== 'ongeschikt') return { staat: 'FOUT', detail: 'diesel zonder 015E: Verbruik is ' + (v ? v.oordeel : 'onbekend') };
+      var v = r.delen.weergaven.lijst.filter(function (x) { return x.id === 'landschap'; })[0];
+      if (!v || v.oordeel !== 'matig' || v.indeling.verbruik) return { staat: 'FOUT', detail: 'diesel zonder 015E: Ritlandschap is ' + (v ? v.oordeel : 'onbekend') };
       if (!(r.cijfer >= 1 && r.cijfer <= 10)) return { staat: 'FOUT', detail: 'cijfer ' + r.cijfer + ' buiten 1–10' };
-      return { staat: 'OK', detail: 'nagebouwde diesel: cijfer ' + r.cijfer + ' · Verbruik ongeschikt · ' + r.pids.length + ' PIDs ingedeeld' };
+      return { staat: 'OK', detail: 'nagebouwde diesel: cijfer ' + r.cijfer + ' · Ritlandschap zonder verbruik · ' + r.pids.length + ' PIDs ingedeeld' };
     }
   },
 

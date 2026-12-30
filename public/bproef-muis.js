@@ -27,7 +27,7 @@ const rust = ms => new Promise(r => setTimeout(r, ms));
     };
     const toetsaan = async k => { for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: k, code: k }); await rust(150); };
     const prof = () => app.ev('PLVisueel.profiel()');
-    const rij = await app.ev('PLVisProfiel.PROFIELEN.map(p=>p.id)'), na = (id, n) => rij[(rij.indexOf(id) + n + rij.length) % rij.length];
+    const rij = await app.ev('PLVisProfiel.RONDE'), na = (id, n) => rij[(rij.indexOf(id) + n + rij.length) % rij.length];
     const open = () => app.ev(`[...document.querySelectorAll('dialog[open], .g-blad, [role="dialog"]')].filter(e=>e.getClientRects().length).length`);
     const vensters = await open();
 
