@@ -8,13 +8,17 @@
 // evenredig mee, VERTRAAGD keer trager, anders zie je alleen een waas), de
 // belasting (hoe fel de verbranding is), brandstof nul (geen verbranding),
 // koelwater en olie (hun kleur) en een foutcode per cilinder (die kleurt rood).
+// Sinds 30-12-2026 ook de inlaatdruk (hoe vol de verzamelbuis oplicht), de
+// brandstofdruk (de rail), de katalysator (gloeit met zijn temperatuur) en de
+// twee lambdasondes (blauw = arm, oranje = rijk). Zonder meting blijven ze dof.
 // Getekend naar het aantal cilinders dat de app kent; onbekend = vier, en
 // `bekend` is dan false zodat het erbij staat. NIET gemeten: de stand van de
 // krukas en welke cilinder nu ontsteekt. De volgorde is de gangbare voor zo'n
 // motor. Dit is dus een tekening van een motor, geen scan.
 //
 // Puur en getoetst in test-rontgen.js: motorbouw(), fase(), zuigerHoogte(),
-// kleplift(), vuur(), toestand(), warmteKleur(), foutCilinders().
+// kleplift(), vuur(), spuit(), toestand(), warmteKleur(), katGloei(), mengsel(),
+// brandstofBar(), foutCilinders().
 // Geen bus-I/O. Laadt vóór pidlane-visbeeld.js.
 // ══════════════════════════════════════════════════════════════════
 (function(){
@@ -64,8 +68,23 @@ function kleplift(f, k){ if(f<k[0] || f>k[1]) return 0; const s=Math.sin((f-k[0]
 /* Hoe fel het brandt: vlak na de ontsteking het felst, uit als de uitlaat opengaat. */
 function vuur(f, kracht){ return f>150 || !(kracht>0) ? 0 : kracht*Math.min(1, f/9)*Math.exp(-f/48); }
 
+/* De verstuiver spuit tijdens de inlaatslag; zonder verbranding spuit hij niet. */
+function spuit(f, kracht){ return f<370 || f>480 || !(kracht>0) ? 0 : Math.pow(Math.sin((f-370)/110*Math.PI), 2); }
+/* Hoe de katalysator gloeit, 0–1: onder 300 °C werkt hij nog niet, vanaf 900 is het te veel. */
+const KAT_WERKT = 300, KAT_HEET = 900;
+function katGloei(t){ return isN(t) ? klem((t-KAT_WERKT)/(KAT_HEET-KAT_WERKT), 0, 1) : 0; }
+/* Wat een lambdasonde zegt. Een smalbandsonde geeft volt (hoog = rijk), een
+   breedband lambda (laag = rijk). null = niet gemeten. */
+function mengsel(volt, lambda){
+  if(isN(volt)) return volt>.45 ? 'rijk' : 'arm';
+  if(isN(lambda) && lambda>0) return lambda<.99 ? 'rijk' : lambda>1.01 ? 'arm' : 'goed';
+  return null;
+}
+/* Brandstofdruk komt in kPa; een rail met directe inspuiting haalt er duizenden van. */
+function brandstofBar(kpa){ if(!isN(kpa) || kpa<0) return null; const b=kpa/100; return b<10 ? Math.round(b*10)/10 : Math.round(b); }
+
 /* Wat de motor doet en wat dat waard is om te zeggen. d = { toeren, snel, last,
-   koel, verbruik } (null = niet gemeten), x = { elektrisch, fout:[nr], heet }.
+   koel, verbruik, kat } (null = niet gemeten), x = { elektrisch, fout:[nr], heet }.
    brandt = 0–1. Een brandstofauto met de motor aan en verbruik nul wint niets
    terug, maar verbruikt ook niets: dan gaat het vuur echt uit. */
 function toestand(d, x){
@@ -78,6 +97,7 @@ function toestand(d, x){
   if(x.fout && x.fout.length) return zeg('Foutcode op cilinder '+x.fout.join(' en '), 'rood');
   if(!isN(d.toeren)) return zeg('Toerental niet gemeten', '');
   if(!draait) return zeg(x.elektrisch && d.snel>0 ? 'Je rijdt elektrisch' : 'Motor staat stil', x.elektrisch && d.snel>0 ? 'groen' : '');
+  if(isN(d.kat) && d.kat>=KAT_HEET) return zeg('Katalysator te heet', 'rood');
   if(gratis) return zeg('Geen brandstof, je rolt gratis', 'groen');
   if(isN(d.koel) && d.koel<KOUD) return zeg('Motor nog koud', 'oranje');
   if(isN(d.last) && d.last>=80) return zeg('Volle belasting', 'oranje');
@@ -224,8 +244,27 @@ function vormen(b){
   F.inlaat=buis(bocht([0,3.0,1.75],[0,3.1,1.1],[0,2.6,.75],[0,2.3,.26], 26), .12, 14);
   F.uitlaat=buis(bocht([0,2.3,-.26],[0,2.55,-.8],[0,2.3,-1.25],[0,1.5,-1.3], 26), .11, 14);
   F.balk=plaat(rond(1.9, 3.0, .24, 22), -b.lang/2-.45, b.lang/2+.45).bij(plaat(rond(-1.3, 1.36, .16, 22), -b.lang/2-.4, b.lang/2+.4), langs(0,0,0));
+  // De brandstofrail boven de inlaat, met per cilinder een verstuiver.
+  F.rail=plaat(rond(1.0, 3.42, .085, 14), -b.lang/2-.5, b.lang/2+.35);
+  F.spuit=buis([[0,3.4,.98],[0,3.05,.84],[0,2.62,.66]], .045, 8);
+  // De uitlaat: pijp, sonde, katalysator, sonde, pijp. In zijn eigen assenstelsel
+  // langs x; `a` loopt mee met het gas.
+  const lig=new Float32Array([0,-1,0,0, 1,0,0,0, 0,0,1,0, 0,0,0,1]), gas=function(prof){ const v=new Vorm().bij(draaibank(prof, 26), lig); for(let i=0;i<v.d.length;i+=7) v.d[i+6]=v.d[i]/UL; return v; };
+  F.pijpV=gas([[.17,0],[.17,.72],[.3,.86],[.5,1.0]]);
+  F.pijpN=gas([[.5,2.1],[.3,2.24],[.17,2.38],[.17,UL-.02],[.2,UL]]);
+  F.kat=gas([[.5,1.0],[.52,1.03],[.52,2.07],[.5,2.1]]);
+  F.raat=new Vorm();
+  for(let i=-4;i<=4;i++) for(let j=-4;j<=4;j++){ const z=(i+j/2)*.115, y=j*.1; if(Math.hypot(z, y)<.44) F.raat.bij(plaat(rond(z, y, .05, 7), 1.07, 2.03, false), langs(0,0,0)); }
+  const sonde=draaibank([[0,.08],[.045,.08],[.045,.17],[.11,.17],[.11,.29],[.07,.31],[.07,.5],[.035,.52],[.035,.66],[0,.66]], 12);
+  F.sonde=new Vorm().bij(sonde, langs(SONDE[0],0,0)).bij(sonde, langs(SONDE[1],0,0));
+  [false, true].forEach(function(l){ const e=uitlaatEind(b), u=uitlaatPlek(b, l), z=l ? -1 : 1; F[l ? 'knieL' : 'knieS']=buis(bocht(e, [e[0]+(l ? .8 : 1.5),e[1],e[2]], [u.x+z*(l ? .9 : 1.3),u.y,u.z], [u.x,u.y,u.z], 26), .15, 14); });
   return F;
 }
+const UL = 3.3, SONDE = [.4, 2.75];          // lengte van de uitlaat, en waar de sondes zitten
+/* Waar de verzamelbuis van de voorste rij eindigt. */
+function uitlaatEind(b){ const h=b.half, z=h>0 ? 1.3 : -1.3; return [b.lang/2+.35, 1.36*Math.cos(h)-z*Math.sin(h), 1.36*Math.sin(h)+z*Math.cos(h)]; }
+/* Liggend loopt de uitlaat rechts van het blok door, staand eronder terug naar links. */
+function uitlaatPlek(b, lig){ const x1=b.lang/2+.62; return lig ? { x:x1+.75, y:.05, z:.35, r:1 } : { x:Math.max(x1, UL/2), y:-1.95, z:.35, r:-1 }; }
 
 // ── WEBGL ─────────────────────────────────────────────────────────
 const VS = 'attribute vec3 p;attribute vec3 n;attribute float a;uniform mat4 VP,M;varying vec3 W,N;varying float A;'+
@@ -322,19 +361,21 @@ function omvang(b){
   const c=Math.cos(b.half), s=Math.sin(b.half), top=b.vorm==='boxer' ? 1.3 : 3.3*c+.6*s, zij=b.vorm==='lijn' ? 1.5 : 3.25*s+.7*c;
   return { x0:-b.lang/2-1.2, x1:b.lang/2+.95, y0:-1.2, y1:top, z:zij };
 }
+function uitlaatDoos(b, lig){ const u=uitlaatPlek(b, lig), a=u.x, e=u.x+u.r*UL; return { x0:Math.min(a, e), x1:Math.max(a, e), y0:u.y-.55, y1:u.y+.7, z:u.z+.5 }; }
 /* De afstand waarop de motor net in het vak past, en waar het midden dan ligt. */
-function passend(b, yaw, pitch, asp, fw, fh){
-  const o=omvang(b), doel=[(o.x0+o.x1)/2, (o.y0+o.y1)/2, 0]; let lo=4, hi=70;
+function passend(b, lig, yaw, pitch, asp, fw, fh){
+  const D=[omvang(b), uitlaatDoos(b, lig)], uit=function(k, f){ return f(D[0][k], D[1][k]); };
+  const doel=[(uit('x0', Math.min)+uit('x1', Math.max))/2, (uit('y0', Math.min)+uit('y1', Math.max))/2, 0]; let lo=4, hi=70;
   for(let i=0;i<18;i++){
     const d=(lo+hi)/2, VP=camera(yaw, pitch, d, doel, asp, 0, 0).VP; let mx=0, my=0;
-    [o.x0, o.x1].forEach(function(x){ [o.y0, o.y1].forEach(function(y){ [-o.z, o.z].forEach(function(z){ const p=punt(VP, [x, y, z]); mx=Math.max(mx, p[3]>0 ? Math.abs(p[0]) : 9); my=Math.max(my, p[3]>0 ? Math.abs(p[1]) : 9); }); }); });
+    D.forEach(function(o){ [o.x0, o.x1].forEach(function(x){ [o.y0, o.y1].forEach(function(y){ [-o.z, o.z].forEach(function(z){ const p=punt(VP, [x, y, z]); mx=Math.max(mx, p[3]>0 ? Math.abs(p[0]) : 9); my=Math.max(my, p[3]>0 ? Math.abs(p[1]) : 9); }); }); }); });
     if(mx>fw || my>fh) lo=d; else hi=d;
   }
   return { d:hi, doel:doel };
 }
 
 /* Eén beeld. o = { vak:{l,r,t,b} in css-punten, w, h, dt, toeren, stand (van
-   toestand()), koel, olie, fout:[nr] }. Geeft de plekken terug waar de getallen
+   toestand()), koel, olie, map, fuel (kPa), kat, voor, na (mengsel()), fout:[nr] }. Geeft de plekken terug waar de getallen
    naar wijzen, in css-punten, of null zonder 3D. */
 function beeld(o){
   const m=_m; if(!m) return null;
@@ -346,12 +387,14 @@ function beeld(o){
   const I=m.stil ? 0 : Math.pow(1-klem(m.t/INTRO_S, 0, 1), 3), lig=o.w>o.h;
   const sway=m.stil ? 0 : Math.sin(m.tijd*.17), yaw=(lig ? -.52 : -.86)+sway*.13-I*.9, pitch=(b.vorm==='boxer' ? .5 : .27)+(m.stil ? 0 : Math.sin(m.tijd*.11)*.035);
   const vb=(o.vak.r-o.vak.l)/o.w, vh=(o.vak.b-o.vak.t)/o.h, asp=o.w/o.h, sx=(o.vak.l+o.vak.r)/o.w-1, sy=1-(o.vak.t+o.vak.b)/o.h;
-  const past=passend(b, (lig ? -.52 : -.86), b.vorm==='boxer' ? .5 : .27, asp, vb*(lig ? 1.1 : 1.04), vh*(lig ? 1.2 : 1.04));
+  const past=passend(b, lig, (lig ? -.52 : -.86), b.vorm==='boxer' ? .5 : .27, asp, vb*(lig ? 1.1 : 1.04), vh*(lig ? 1.2 : 1.04));
   const cam=camera(yaw, pitch, past.d*(1+I*.35), past.doel, asp, sx, sy);
   const scherm=function(p){ const q=punt(cam.VP, p); return [(q[0]+1)/2*o.w, (1-q[1])/2*o.h]; };
   // Een plek in het assenstelsel van een cilinder naar de ruimte.
   const c0=b.cil[0], cn=b.cil[b.n-1], inB=function(c, x, y, z){ const k=c.bank>0 ? -1 : 1; return [x, y*Math.cos(c.bank)-z*k*Math.sin(c.bank), y*Math.sin(c.bank)+z*k*Math.cos(c.bank)]; };
-  const wijs={ koel:scherm(inB(c0, c0.x-.42, 1.3, 0)), olie:scherm([-b.lang*.05, -.9, .9]), inlaat:scherm(inB(cn, cn.x+.45, 3.0, 1.9)), last:scherm(inB(cn, cn.x, 2.05, 0)), toeren:scherm([omvang(b).x1-.1, .5, 0]), klaar:1-I };
+  const wijs={ koel:scherm(inB(c0, c0.x-.42, 1.3, 0)), olie:scherm([-b.lang*.05, -.9, .9]), inlaat:scherm(inB(c0, -b.lang/2-.45, 3.0, 1.9)), last:scherm(inB(cn, cn.x, 2.05, 0)), toeren:scherm([omvang(b).x1-.1, .5, 0]), klaar:1-I };
+  const up=uitlaatPlek(b, lig), inU=function(x, y){ return [up.x+up.r*x, up.y+y, up.z]; };
+  Object.assign(wijs, { map:scherm(inB(c0, c0.x, 2.84, 1.05)), fuel:scherm(inB(c0, -b.lang/2-.5, 3.42, 1.0)), voor:scherm(inU(SONDE[0], .5)), na:scherm(inU(SONDE[1], .5)), kat:scherm(inU(1.55, -.3)) });
   if(!m.r || m.r.gl.isContextLost()) return Object.assign(wijs, { zonder:true });
 
   // Trager dan 40 beelden per seconde: minder punten en geen gloed of spiegeling.
@@ -359,9 +402,13 @@ function beeld(o){
   const dpr=Math.min(window.devicePixelRatio||1, m.zuinig ? 1 : 2), W=Math.max(1, Math.round(o.w*dpr)), H=Math.max(1, Math.round(o.h*dpr));
   const R=m.r, gl=R.gl, P=R.P;
   if(m.cv.width!==W || m.cv.height!==H){ m.cv.width=W; m.cv.height=H; }
-  const vloer=omvang(b).y0-.12, spiegel=new Float32Array([1,0,0,0, 0,-1,0,0, 0,0,1,0, 0,2*vloer,0,1]);
+  const vloer=Math.min(omvang(b).y0, uitlaatDoos(b, lig).y0)-.12, spiegel=new Float32Array([1,0,0,0, 0,-1,0,0, 0,0,1,0, 0,2*vloer,0,1]);
   const kl=function(k){ return k.map(function(q){ return q/255; }); }, water=kl(warmteKleur(o.koel)), oliek=isN(o.olie) ? (o.olie>=130 ? [1,.2,.12] : [1,.62,.18]) : [.5,.42,.3];
   const sfeer=o.stand.soort==='rood' ? [.75,.10,.08] : o.stand.gratis ? [.05,.62,.42] : o.stand.soort==='groen' ? [.05,.55,.45] : [.06+.42*m.fel*m.fel,.30,.55-.25*m.fel*m.fel];
+  // De uitlaat schuift bij het openen van opzij naar zijn plek.
+  const UM=keten(schuif(up.x+(lig ? 1 : 0)*I*2.5, up.y-(lig ? 0 : I*1.5), up.z), schaal(up.r, 1, 1)), gloei=katGloei(o.kat);
+  const sondeK=function(q){ return q==='rijk' ? [1,.55,.15] : q==='arm' ? [.2,.6,1] : q==='goed' ? [.2,1,.65] : null; };
+  const lucht=isN(o.map) ? klem(o.map/100, .15, 2) : .6, druk=isN(o.fuel) ? klem(Math.log(Math.max(1, o.fuel/100))/Math.log(2000), .1, 1) : 0;
   // De stand van elke cilinder, één keer per beeld.
   const C=b.cil.map(function(c){
     const f=fase(m.theta, c.vuur), a=f*Math.PI/180, h=zuigerHoogte(f), v=vuur(f, m.fel), B=draaiX(c.bank), k=c.bank>0 ? -1 : 1;
@@ -392,6 +439,7 @@ function beeld(o){
     const banken=b.vorm==='lijn' ? [0] : [-b.half, b.half], w=m.theta*Math.PI/180;
     verf([.74,.78,.86], 1);
     banken.forEach(function(h){ [1,-1].forEach(function(z){ const A=keten(draaiX(h), schuif(0, KY+top, z*KZ), draaiX(w/2)); deel('as', A); deel('nokwiel', A); }); });
+    verf([.72,.75,.80], 1); if(!gespiegeld) deel('sonde', UM);
     verf([.50,.55,.64], 1); deel('wiel', keten(schuif(I*1.2, laag, 0), draaiX(w))); deel('poelie', keten(schuif(-I*1.2, laag, 0), draaiX(w)));
   };
   const licht=function(k, sterk, macht, vlak){ gl.uniform3fv(_p.U.K, k); gl.uniform3f(_p.U.G, sterk, macht, vlak); };
@@ -407,17 +455,31 @@ function beeld(o){
     gl.uniform1f(_p.U.T, m.tijd*1.4);
     const stroom=o.stand.draait ? 1 : 0;
     C.forEach(function(q){ const M=keten(q.B, schaal(1, 1, q.k));
-      gl.uniform1f(_p.U.B, stroom*(.10+q.li*1.1)*z); licht([.12,.72,1], .42*z, 2, .01*z); deel('inlaat', M);
+      gl.uniform1f(_p.U.B, stroom*(.10+q.li*1.1)*(.4+.6*Math.min(lucht, 1.6))*z); licht([.12,.72,1], .42*z, 2, .01*z); deel('inlaat', M);
       gl.uniform1f(_p.U.B, stroom*(.06+q.lu*(.35+m.fel*1.1))*z); licht([1,.38,.10], (.16+.34*m.fel)*z, 2, .01*z); deel('uitlaat', M); });
+    // Brandstof: de rail licht op met de druk, de verstuiver als hij spuit.
+    C.forEach(function(q){ gl.uniform1f(_p.U.B, spuit(q.f, m.fel)*1.5*z); licht([.72,1,.25], .45*z, 1.8, .03*z); deel('spuit', keten(q.B, schaal(1, 1, q.k))); });
+    gl.uniform1f(_p.U.B, 0);
+    banken.forEach(function(h){ licht([.72,1,.25], (.35+.5*druk)*z, 1.5, (.03+.30*druk)*z); deel('rail', keten(draaiX(h), schaal(1, 1, h>0 ? -1 : 1))); });
+    // Uitlaat: heet gas naar de katalysator, die gloeit met zijn temperatuur, en koeler gas eruit.
+    gl.uniform1f(_p.U.T, m.tijd*1.4); gl.uniform1f(_p.U.B, stroom*(.15+.55*m.fel)*z);
+    licht([1,.38,.10], (.22+.3*m.fel)*z, 2, .012*z); deel(lig ? 'knieL' : 'knieS', schuif(0, 0, 0)); deel('pijpV', UM);
+    licht([.45,.70,.95], .40*z, 2, .012*z); deel('pijpN', UM);
+    gl.uniform1f(_p.U.B, 0);
+    licht([.55,.70,.85], .60*z, 1.8, .02*z); deel('kat', UM);
+    licht([.16+.84*gloei, .22+.16*gloei, .30-.24*gloei], (.08+.13*gloei)*z, 1, (.02+.07*gloei)*z); deel('raat', UM);
     gl.uniform1f(_p.U.B, .8*z); gl.uniform1f(_p.U.T, m.theta/720*6);
     banken.forEach(function(h){ licht([.55,.75,.95], .5*z, 1.2, .05*z); deel('ketting', draaiX(h)); });
     gl.uniform1f(_p.U.B, 0);
     // De verzamelbuizen: bij een V ligt de inlaat in het dal.
-    banken.forEach(function(h){ licht([.12,.50,.80], .26*z, 2.4, .006*z); deel('balk', keten(draaiX(h), schaal(1, 1, h>0 ? -1 : 1))); });
+    banken.forEach(function(h){ licht([.12,.50+.1*lucht,.80], (.18+.16*lucht)*z, 2.4, (.004+.035*lucht)*z); deel('balk', keten(draaiX(h), schaal(1, 1, h>0 ? -1 : 1))); });
   };
   const plat=function(){ gl.bindBuffer(gl.ARRAY_BUFFER, R.q); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0); nu=null; };
   const vlammen=function(){
     plat(); neem(P.vlam); gl.uniform3fv(_p.U.R, cam.r); gl.uniform3fv(_p.U.U, cam.u); gl.uniform1f(_p.U.T, m.tijd);
+    const stip=function(p, k, i, r){ gl.uniform1f(_p.U.H, 1); gl.uniform3fv(_p.U.K, k); gl.uniform1f(_p.U.I, i*(1-I)); gl.uniform3fv(_p.U.C, p); gl.uniform2f(_p.U.M, r, r); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+    [[o.voor, SONDE[0]], [o.na, SONDE[1]]].forEach(function(q){ const k=sondeK(q[0]); if(k){ stip(inU(q[1], .4), k, 1.3, .55); stip(inU(q[1], .4), k, 1.6, .2); } });
+    if(gloei>0) stip(inU(1.55, 0), [1,.34,.08], .4*gloei, 1.3);
     C.forEach(function(q){
       if(q.v<.01) return;
       const hoog=Math.max(.12, (2.2-q.h-.31)/2);
@@ -453,7 +515,7 @@ function beeld(o){
   return wijs;
 }
 
-window.PLRontgen = { motorbouw:motorbouw, fase:fase, zuigerHoogte:zuigerHoogte, kleplift:kleplift, vuur:vuur, toestand:toestand, warmteKleur:warmteKleur, foutCilinders:foutCilinders,
+window.PLRontgen = { motorbouw:motorbouw, fase:fase, zuigerHoogte:zuigerHoogte, kleplift:kleplift, vuur:vuur, spuit:spuit, toestand:toestand, warmteKleur:warmteKleur, katGloei:katGloei, mengsel:mengsel, brandstofBar:brandstofBar, foutCilinders:foutCilinders,
   IN:IN, UIT:UIT, RK:RK, STANG:STANG, VERTRAAGD:VERTRAAGD, start:start, stop:stop, beeld:beeld,
   stats:function(){ return { actief:!!_m, gl:!!(_m && _m.r), beelden:_m ? _m.beelden : 0, theta:_m ? _m.theta : null, tijd:_m ? _m.tijd : 0, open:_m ? _m.t : 0, toeren:_m ? _m.toeren : null, fel:_m ? _m.fel : null, zuinig:!!(_m && _m.zuinig), glfout:_m && _m.r ? _m.r.gl.getError() : 0, bouw:_m ? _m.b : null }; },
   _zet:function(o){ if(_m) Object.assign(_m, o); } };

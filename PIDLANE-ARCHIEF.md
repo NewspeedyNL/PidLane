@@ -14,6 +14,14 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 30-12-2026 — Röntgen: inlaat, brandstof en uitlaat
+
+- De smalbandsonde (volt, hoog = rijk) en de breedband (lambda, hoog = arm) zijn twee eigen plekken:
+  één plek met beide sensoren zou de kleur bij de helft van de auto's omdraaien.
+- De tekening rekent in kPa, V en λ. Daarom dragen deze plekken `ruw:true`: een eigen eenheid van de
+  gebruiker (`PLToon.omgerekend`) zou de druk in bar anders honderd keer te laag tonen.
+- De uitlaat past liggend naast het blok, maar staand is de breedte de krappe maat; daar ligt hij eronder.
+
 ## 30-12-2026 — Röntgen: de motor zelf als weergave
 
 - Gevraagd: een tweede blikvanger naast Hyperlane. Geen enkele gevonden OBD-app laat de motor zelf
