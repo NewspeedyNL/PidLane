@@ -519,6 +519,7 @@ MUTATIES=(
 # rood kruis, alleen "Expected — waiting for status to be reported", en elke PR
 # blokkeert. Deze twee bouwen dat na.
 ".github/workflows/tests.yml@@    name: browserproeven (de echte app in een echte browser)@@    name: browserproeven@@test-testgate.js@@een jobnaam is ingekort: de ruleset wacht op een naam die niet meer gerapporteerd wordt"
+".github/workflows/tests.yml@@    timeout-minutes: 15\n@@@@test-testgate.js@@een vastgelopen browserproef hangt uren door zonder rood te worden"
 ".github/workflows/tests.yml@@    name: Geen sleutels in de repo@@    name: Sleutelscan@@test-testgate.js@@de sleutelscan heet anders: elke PR blokkeert stil op de oude naam"
 ".github/workflows/tests.yml@@    needs: tegenproef-deel\n    if: always()@@    needs: tegenproef-deel@@test-testgate.js@@de verplichte tegenproef draait niet bij een rood deel: skipped telt als geslaagd"
 ".github/workflows/tests.yml@@        deel: [1, 2, 3, 4, 5, 6, 7, 8]@@        deel: [1, 2, 3, 4]@@test-testgate.js@@de matrix telt vier delen bij --deel K/8: de helft van de tegenproef draait nooit"

@@ -137,6 +137,12 @@ for (const id of ['tegenproef-deel', 'browserproeven-deel']) {
         'matrix [' + delen.join(',') + '], --deel …/' + nRun + ', naam …/' + nNaam);
 }
 
+console.log('\n4. Elke job heeft een tijdslimiet (30-12-2026)');
+// Zonder limiet hangt een vastloper tot zes uur door en wordt er niets rood (PR #828).
+const jobs = wf.split(/^jobs:\s*$/m)[1].split(/^ {2}(?=[\w-]+:\s*$)/m).filter(b => /^[\w-]+:/.test(b));
+const zonder = jobs.filter(b => { const m = Number((b.match(/^ {4}timeout-minutes: (\d+)\s*$/m) || [])[1]); return !(m > 0 && m <= 30); }).map(b => b.split(':')[0]);
+toets('alle ' + jobs.length + ' jobs hebben timeout-minutes, hoogstens 30', jobs.length >= 7 && !zonder.length, 'zonder: ' + zonder.join(', '));
+
 console.log('');
 if (fouten) { console.log('test-testgate: ' + fouten + ' fout(en)'); process.exit(1); }
 console.log('test-testgate: alles goed');
