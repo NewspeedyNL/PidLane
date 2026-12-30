@@ -115,8 +115,10 @@ const HEUVELS = `(function(){ const B=PLVisBeeld; let m=B.leegRit(0), t=0; for(l
       const wacht=ms=>new Promise(r=>setTimeout(r, ms));
       PLVisProfiel.bewaar('analoog'); setPidView('overzicht'); await wacht(100); setPidView('visueel'); await wacht(600);
       const licht=()=>{ const c=document.querySelector('.vbl-doek'), d=c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n=0; for(let i=0;i<d.length;i+=16) if(d[i]>220 && d[i+1]>220 && d[i+2]>220) n++; return n/(d.length/16); };
-      PLVisBeeld._zetKlok(Date.UTC(2026,11,30,12)); await wacht(200); const dag=licht();
-      PLVisBeeld._zetKlok(Date.UTC(2026,11,30,17)); await wacht(200); const avond=licht(); PLVisBeeld._zetKlok(null);
+      // Net na een herbouw is het doek even leeg, en leeg leest als donker: daarom een seconde lang meten.
+      const tot=async f=>{ for(let i=0;i<60 && !f();i++) await wacht(100); };
+      PLVisBeeld._zetKlok(Date.UTC(2026,11,30,12)); await tot(()=>licht()>.1); const dag=licht();
+      PLVisBeeld._zetKlok(Date.UTC(2026,11,30,17)); await wacht(200); await tot(()=>licht()<.05); let avond=0; for(let i=0;i<10;i++){ await wacht(100); avond=Math.max(avond, licht()); } PLVisBeeld._zetKlok(null);
       const echt=PLGear.toonbaar, tekst=()=>PLVisBeeld.stats().vlak.filter(v=>v.b-v.o>22).map(v=>v.t);
       PLGear.toonbaar=()=>4; await wacht(200); const vier=tekst(); PLGear.toonbaar=()=>null; await wacht(200); const geen=tekst(); PLGear.toonbaar=echt;
       return { dag, avond, vier, geen }; })()`);
