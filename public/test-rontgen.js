@@ -43,13 +43,25 @@ waar('koud blijft koud, onbekend is niet koud', T({ koel: 30 }).zin === 'Motor n
 
 waar('katalysator boven 900 graden gaat voor gratis rollen, onbekend zegt niets', T({ kat: 930, verbruik: 0 }).zin === 'Katalysator te heet' && T({ kat: 640 }).zin === '' && T({ kat: null }).zin === '');
 
-console.log('\n4. Brandstof en uitlaat');
+console.log('\n4. Cilinders uitzetten');
+const U = (n, m, t) => R.uitzetbaar(R.motorbouw(t || '', n, m), m).join();
+waar('Ford drie: 1, VW vier: 2 en 3, Mazda vier: 1 en 4, V8: 1-4-6-7', U(3, 'Ford') === '1' && U(4, 'Volkswagen') === '2,3' && U(4, 'MAZDA') === '1,4' && U(8, '') === '1,4,6,7', [U(3), U(4), U(4, 'MAZDA'), U(8)]);
+waar('vijf cilinders of onbekend: niets uitzetten', U(5) === '' && U(0) === '');
+const rust = { toeren: 2000, snel: 80, last: 25, koel: 90, verbruik: 4 }, Q = (o, nu) => R.rustig(Object.assign({}, rust, o), nu);
+waar('warm en rustig wel; koud, zwaar, hoog in toeren, stapvoets of zonder brandstof niet', Q({}) && !Q({ koel: 50 }) && !Q({ last: 60 }) && !Q({ toeren: 4500 }) && !Q({ toeren: 900 }) && !Q({ snel: 10 }) && !Q({ verbruik: 0 }));
+waar('zonder belasting of koelwater geen schatting', !Q({ last: null }) && !Q({ koel: null }));
+waar('op de grens knippert hij niet', !Q({ last: 42 }) && Q({ last: 42 }, true) && !Q({ last: 50 }, true));
+waar('de zin zegt waarschijnlijk, met wat er overblijft', T({ last: 25 }, { uit: [2, 3], n: 4 }).zin === 'Rijdt waarschijnlijk op 2 cilinders' && T({ koel: 118 }, { uit: [2, 3], n: 4 }).zin === 'Koelwater te warm');
+const K = (merk, motor, bouwjaar, x) => R.uitzetKandidaat(Object.assign({ merk, motor, bouwjaar, brandstof: 'benzine' }, x));
+waar('de hint: alleen bij blokken die het kennen', K('Ford', '1,0 liter, 92 kW', 2019) && K('SKODA', '', 2020, { cilinderinhoud: 1498 }) && K('Mazda', '2,5 liter', 2019) && !K('Ford', '1,0 liter', 2014) && !K('Mazda', '2,0 liter', 2019) && !K('Volkswagen', '1,5 liter', 2020, { brandstof: 'diesel' }) && !K('', '', 0));
+
+console.log('\n5. Brandstof en uitlaat');
 waar('de verstuiver spuit in de inlaatslag, en niet zonder verbranding', R.spuit(425, 1) > .9 && R.spuit(20, 1) === 0 && R.spuit(425, 0) === 0);
 waar('brandstofdruk van kPa naar bar', R.brandstofBar(350) === 3.5 && R.brandstofBar(5230) === 52 && R.brandstofBar(null) === null, [R.brandstofBar(350), R.brandstofBar(5230)]);
 waar('volt hoog is rijk, lambda hoog is arm', R.mengsel(.8, null) === 'rijk' && R.mengsel(.1, null) === 'arm' && R.mengsel(null, 1.1) === 'arm' && R.mengsel(null, .9) === 'rijk' && R.mengsel(null, 1) === 'goed' && R.mengsel(null, null) === null);
 waar('de katalysator gloeit pas als hij werkt', R.katGloei(250) === 0 && R.katGloei(null) === 0 && R.katGloei(700) > R.katGloei(500) && R.katGloei(950) === 1);
 
-console.log('\n5. Foutcodes en kleur');
+console.log('\n6. Foutcodes en kleur');
 waar('P0303 en P0201 wijzen hun cilinder aan', R.foutCilinders(['P0303', 'P0201', 'P0171', 'P0300'], 4).join() === '1,3', R.foutCilinders(['P0303', 'P0201', 'P0171', 'P0300'], 4));
 waar('een cilinder die er niet is telt niet', R.foutCilinders(['P0306'], 4).length === 0);
 const w = [20, 88, 120].map(R.warmteKleur);

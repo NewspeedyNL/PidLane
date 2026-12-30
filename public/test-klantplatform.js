@@ -299,6 +299,8 @@ async function laadWorker() {
   const tx = await roep(tokA, { actie: 'voertuig_opslaan', voertuig: { id: v1.voertuig.id, tanken: 'misschien' } });
   toets('een andere waarde dan aan of uit wordt geweigerd', !tx.ok || tx.voertuig.tanken === 'aan', JSON.stringify(tx).slice(0, 300));
   // #475: de conditiescore — standaard uit, een logboek dat de server zelf keurt.
+  const cuS = await roep(tokA, { actie: 'voertuig_opslaan', voertuig: { id: v1.voertuig.id, cilinderuit: 'ja' } });
+  toets('cilinders uitzetten: bewaard bij het voertuig', cuS.ok && cuS.voertuig.cilinderuit === 'ja', JSON.stringify(cuS.voertuig && cuS.voertuig.cilinderuit));
   toets('conditiescore staat standaard uit, logboek leeg', tp.voertuig.score == null && Array.isArray(tp.voertuig.onderhoud_log) && !tp.voertuig.onderhoud_log.length, JSON.stringify([tp.voertuig.score, tp.voertuig.onderhoud_log]));
   const cdS = await roep(tokA, { actie: 'voertuig_opslaan', voertuig: { id: v1.voertuig.id, score: 'aan', onderhoud_interval_km: 20000, onderhoud_interval_mnd: 24,
     onderhoud_log: [{ datum: '2025-03-01', km: '90000', wat: ['olie', 'raketmotor'] }, { datum: '2026-03-01', km: 100000, wat: ['olie', 'oliefilter'], notitie: 'garage\nWest', klant_id: 'iemand anders' }] } });

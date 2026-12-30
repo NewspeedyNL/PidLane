@@ -6111,6 +6111,8 @@ var KP_MIGRATIES = [
   // Onderhoud aan of uit en de RR-opdrachten (31-10-2026).
   "ALTER TABLE kp_voertuig ADD COLUMN onderhoud TEXT",
   "ALTER TABLE kp_voertuig ADD COLUMN rr TEXT",
+  // Kan de motor cilinders uitzetten (30-12-2026)? Leeg = niet ingevuld.
+  "ALTER TABLE kp_voertuig ADD COLUMN cilinderuit TEXT",
   // Besluit d deel 2 (#670, 05-11-2026): een code zonder eenheid draagt zijn
   // bereik uit OBDb, een stand zijn lijst ({ waarde: tekst } als JSON). Zonder
   // die kolommen kwam een stand uit de bibliotheek terug als kaal getal.
@@ -6200,6 +6202,7 @@ var KP_VELDEN = {
   cilinderinhoud: { soort: "geheel", min: 0, max: 10000 },
   vermogen_kw: { soort: "geheel", min: 0, max: 2000 },
   turbo: { soort: "keuze", uit: ["ja", "nee", "onbekend"] },
+  cilinderuit: { soort: "keuze", uit: ["ja", "nee"] },
   transmissie: { soort: "keuze", uit: ["handgeschakeld", "automaat", "onbekend"] },
   versnellingen: { soort: "geheel", min: 1, max: 10 },
   tankinhoud: { soort: "geheel", min: 10, max: 200 },

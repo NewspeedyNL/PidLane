@@ -352,6 +352,8 @@ ALTER TABLE kp_voertuig ADD COLUMN winter_gezien TEXT;
 -- Onderhoud aan of uit en de RR-opdrachten (31-10-2026).
 ALTER TABLE kp_voertuig ADD COLUMN onderhoud TEXT;
 ALTER TABLE kp_voertuig ADD COLUMN rr TEXT;
+-- Kan de motor cilinders uitzetten (30-12-2026).
+ALTER TABLE kp_voertuig ADD COLUMN cilinderuit TEXT;
 -- Besluit d deel 2 (#670, 05-11-2026): het OBDb-bereik en de standen in de bibliotheek.
 ALTER TABLE kp_pid_bib ADD COLUMN bereik_min REAL;
 ALTER TABLE kp_pid_bib ADD COLUMN bereik_max REAL;

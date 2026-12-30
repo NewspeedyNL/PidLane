@@ -14,6 +14,16 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 30-12-2026 — Röntgen: cilinders uitzetten is een schatting
+
+- Geen standaard-OBD-waarde gevonden die zegt dat een cilinder uit staat, en het RDW kent de functie ook
+  niet. Daarom een keuze in het profiel en het woord "waarschijnlijk" in beeld.
+- Gepubliceerd: Ford 1.0 cilinder 1 (tot 4500 tpm), VW ACT cilinder 2 en 3 (1400–4000 tpm, 25–75 Nm),
+  Mazda 2.5 cilinder 1 en 4. De grenzen voor belasting (38 %, los bij 46 %), snelheid en koelwater zijn
+  gekozen, niet gemeten; een rit met een fabrikantcode zou ze kunnen toetsen.
+- Het veld `cilinderuit` staat niet in `KP_VIN_TECHNIEK`: wat accounts met dezelfde auto delen, staat
+  opgesomd in de akkoordtekst.
+
 ## 30-12-2026 — Röntgen: inlaat, brandstof en uitlaat
 
 - De smalbandsonde (volt, hoog = rijk) en de breedband (lambda, hoog = arm) zijn twee eigen plekken:
