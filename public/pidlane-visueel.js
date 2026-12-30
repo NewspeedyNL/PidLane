@@ -1112,7 +1112,7 @@ function wissel(stap){
   if(g && typeof pidViewMode!=='undefined' && pidViewMode==='visueel') bouw(g, 'profiel');
   // Zonder strook zegt niets meer welke weergave er nu staat: kort melden, met
   // het hoeveelste het is — zo zie je dat er meer zijn (27-12-2026).
-  try{ if(typeof showToast==='function') showToast(P.voor(_staat.profiel, leesMotor()).naam+' · '+(P.PROFIELEN.findIndex(function(p){ return p.id===_staat.profiel; })+1)+' van '+P.PROFIELEN.length, 1600); }
+  try{ if(typeof showToast==='function') showToast(P.voor(_staat.profiel, leesMotor()).naam+' · '+(P.RONDE.indexOf(_staat.profiel)+1)+' van '+P.RONDE.length, 1600); }
   catch(e){ console.warn('PLVisueel: weergavenaam niet gemeld', e); }
 }
 
@@ -1760,6 +1760,7 @@ function bouw(g, reden){
     });
     themaBij(g); wowBij(g);
     try{ if(window.PLHyperlane) PLHyperlane.wek(g); }catch(e){ console.warn('PLVisueel: Hyperlane starten mislukt', e); }
+    try{ if(window.PLVisBeeld) PLVisBeeld.wek(g); }catch(e){ console.warn('PLVisueel: beeld starten mislukt', e); }
     return;
   }
   // Zonder naald gaat de meter tóch open (07-10-2026, #432). Tot dan stond

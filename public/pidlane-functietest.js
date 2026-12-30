@@ -137,6 +137,7 @@ function bruikbaar(pid, okSet, brandstof){
     const debiet=okSet.has('015E') || (okSet.has('0110') && brandstof!=='diesel');
     if(pid==='CA02') return debiet;
     if(pid==='CA03') return debiet && okSet.has('010D');
+    if(pid==='CA06') return okSet.has('0162') && okSet.has('0163') && okSet.has('010C');
     return false;
   }
   return okSet.has(pid);
@@ -164,7 +165,18 @@ function oordeelWeergaven(sv, ctx, brandstof){
       r.indeling[x.rol]=pid; r.plekken++; if(pid) r.gevuld++;
     });
     const f=r.gevuld/r.plekken;
-    if(elektrisch && p.id!=='temp'){ r.oordeel='ongeschikt'; r.reden='geen verbrandingsmotor'; }
+    // Vermogen, Ritlandschap en Rust (30-12-2026): één sensor draagt de weergave,
+    // de rest is bijschrift. Een deel van de plekken tellen zegt daar niets.
+    if(p.id==='rust'){ r.oordeel=r.indeling.snel ? 'goed' : 'ongeschikt'; r.reden=r.indeling.snel ? 'snelheid lezen' : 'snelheid ontbreekt'; }
+    else if(p.id==='vermogen'){
+      const m=!r.indeling.snel ? 'snelheid' : !r.indeling.energie ? 'gaspedaal' : '';
+      r.oordeel=m ? 'ongeschikt' : 'goed'; r.reden=m ? m+' ontbreekt' : r.indeling.kw ? 'vermogen in kW' : 'vermogen als percentage van het pedaal';
+    }
+    else if(p.id==='landschap' && !elektrisch){
+      r.oordeel=!r.indeling.snel ? 'ongeschikt' : r.indeling.verbruik ? 'goed' : 'matig';
+      r.reden=!r.indeling.snel ? 'snelheid ontbreekt' : r.indeling.verbruik ? 'verbruik en snelheid lezen' : 'geen verbruik: alleen de weg, met de telefoon in de houder';
+    }
+    else if(elektrisch && p.id!=='temp'){ r.oordeel='ongeschikt'; r.reden='geen verbrandingsmotor'; }
     else if(p.id==='temp'){
       r.oordeel = r.gevuld>=3 ? 'goed' : r.gevuld===2 ? 'matig' : 'ongeschikt';
       r.reden = r.gevuld<=1 ? 'maar '+r.gevuld+' temperatuursensor — een rij thermometers met één buis zegt niets' : r.gevuld+' van '+r.plekken+' temperaturen';
@@ -260,7 +272,7 @@ function beoordeel(sv, ctx){
   if(!ctx.defs) ctx.defs=g('ALL_PID_DEFS')||{};
   if(!ctx.hard) ctx.hard=g('PID_HARD_LIMITS')||{};
   if(!ctx.slimGroep) ctx.slimGroep=g('slimGroep');
-  if(!ctx.profielen){ const V=g('PLVisProfiel'); ctx.profielen=(V && V.PROFIELEN) || []; if(!ctx.plekkenVan && V) ctx.plekkenVan=V.plekkenVan; }
+  if(!ctx.profielen){ const V=g('PLVisProfiel'); ctx.profielen=((V && V.PROFIELEN) || []).filter(function(p){ return !V.RONDE || V.RONDE.indexOf(p.id)>=0; }); if(!ctx.plekkenVan && V) ctx.plekkenVan=V.plekkenVan; }
   if(ctx.can===undefined) ctx.can=!(sv.batch && sv.batch.reden==='geen CAN-protocol');
   const brandstof=brandstofVan(ctx.brandstofOpgegeven, sv.ecuFuel);
   const verbinding=oordeelVerbinding(sv, ctx);

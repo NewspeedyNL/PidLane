@@ -320,7 +320,7 @@ function houder(o){
 }
 const HOUDER_UITLEG = {
   'geen-sensor':'de telefoonsensor zwijgt',
-  'geen-nulstand':'nog niet genuld — zet de telefoon in de houder en tik bij Telemetrie op Nulstellen',
+  'geen-nulstand':'nog niet genuld — zet de telefoon in de houder en tik bij Ritlandschap op Nulstellen',
   'verschoven':'de telefoon staat anders dan bij Nulstellen — op schoot, in een vakje of verplaatst',
   'wiebelt':'de telefoon beweegt los van de auto',
   'wacht':'de telefoon zit net stil; na 2 s telt hij weer mee'

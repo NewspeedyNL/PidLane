@@ -37,8 +37,13 @@ function laad(bron) {
   vm.runInContext(DATA, c, { filename: 'pidlane-data.js' });
   vm.runInContext(VIS, c, { filename: 'pidlane-visprofiel.js' });
   vm.runInContext(bron, c, { filename: 'pidlane-functietest.js' });
+  PROFIEL = c.PLVisProfiel;
   return c.PLFunctieTest;
 }
+let PROFIEL;
+// Temperatuur, Emissie, Verbruik en Motor staan niet meer in het rondje
+// (30-12-2026); hun regels toets je door ze mee te geven.
+function keurAlles(F, sv, ctx) { return keur(F, sv, Object.assign({ profielen: PROFIEL.PROFIELEN, plekkenVan: PROFIEL.plekkenVan }, ctx)); }
 
 // Een survey zoals vlFullSurvey hem bouwt. `pids` = { pid: waarde }.
 function survey(pids, extra) {
@@ -66,15 +71,18 @@ const F = laad(BRON);
 console.log('\n1. Een gezonde benzine-auto');
 const goed = keur(F, survey(BENZINE), { brandstofOpgegeven: 'benzine' });
 waar('cijfer ≥ 8 (' + goed.cijfer + ')', goed.cijfer >= 8, JSON.stringify(F.compact(goed)));
-waar('alle vijf weergaven goed', goed.delen.weergaven.lijst.every(r => r.oordeel === 'goed'),
+waar('het rondje, en niets wat verborgen is', goed.delen.weergaven.lijst.map(r => r.id).sort().join() === 'basis,hyperlane,klassiek,landschap,rust,vermogen', JSON.stringify(goed.delen.weergaven.lijst.map(r => r.id)));
+waar('…en goed', goed.delen.weergaven.lijst.every(r => r.oordeel === 'goed'),
   goed.delen.weergaven.lijst.map(r => r.id + ':' + r.oordeel + ' ' + r.reden).join('; '));
-waar('PID-overzicht kent categorie en weergave', goed.pids.some(p => p.pid === '0105' && p.cat === 'Temperatuur' && p.visueel.indexOf('temp') > -1),
+waar('PID-overzicht kent categorie en weergave', goed.pids.some(p => p.pid === '0105' && p.cat === 'Temperatuur' && p.visueel.indexOf('rust') > -1),
   JSON.stringify(goed.pids.filter(p => p.pid === '0105')));
+const zonderPedaal = Object.assign({}, BENZINE); ['0149', '014A', '015A', '0111'].forEach(p => delete zonderPedaal[p]);
+waar('zonder pedaal en gasklep is Vermogen ongeschikt', wg(keur(F, survey(zonderPedaal), { brandstofOpgegeven: 'benzine' }), 'vermogen').oordeel === 'ongeschikt');
 waar('html bevat het cijfer', F.html(goed).indexOf(goed.cijfer.toFixed(1)) > -1);
 
 console.log('\n2. Diesel zonder 015E — dezelfde PIDs, andere weergaven');
 function keurDiesel(Fx) {
-  const r = keur(Fx, survey(DIESEL), { brandstofOpgegeven: 'diesel' }), b = keur(Fx, survey(DIESEL), { brandstofOpgegeven: 'benzine' });
+  const r = keurAlles(Fx, survey(DIESEL), { brandstofOpgegeven: 'diesel' }), b = keurAlles(Fx, survey(DIESEL), { brandstofOpgegeven: 'benzine' });
   return { dV: wg(r, 'verbruik').oordeel, dE: wg(r, 'emissie').oordeel, bV: wg(b, 'verbruik').oordeel };
 }
 const d2 = keurDiesel(F);
@@ -85,7 +93,7 @@ waar('tegenproef: luchtmassa ook voor diesel → Verbruik niet meer ongeschikt',
   keurDiesel(laad(BRON.replace("(okSet.has('0110') && brandstof!=='diesel')", "okSet.has('0110')"))).dV !== 'ongeschikt');
 // #393: een diesel met de sensoren van zijn eigen emissiescherm.
 const DPF = Object.assign({}, DIESEL, { '017A': 4.2, '017C': 310, '0183': 120, '0185': 64, '018B': 12 });
-function emDpf(Fx) { return wg(keur(Fx, survey(DPF), { brandstofOpgegeven: 'diesel' }), 'emissie'); }
+function emDpf(Fx) { return wg(keurAlles(Fx, survey(DPF), { brandstofOpgegeven: 'diesel' }), 'emissie'); }
 const eD = emDpf(F);
 waar('diesel met roetfilter, NOx en AdBlue: Emissie goed, met de dieselplekken (#393)',
   eD.oordeel === 'goed' && eD.indeling.dpf === '017A' && eD.indeling.nox === '0183' && !('lambda' in eD.indeling), JSON.stringify(eD));
@@ -96,7 +104,7 @@ waar('zonder opgegeven brandstof beslist de ECU (0151=4 → diesel)', ecu.brands
 
 console.log('\n3. Eén temperatuursensor');
 const eenTemp = Object.assign({}, BENZINE); ['010F', '0146', '015C', '013C'].forEach(p => delete eenTemp[p]);
-function tempOordeel(Fx) { return wg(keur(Fx, survey(eenTemp), { brandstofOpgegeven: 'benzine' }), 'temp').oordeel; }
+function tempOordeel(Fx) { return wg(keurAlles(Fx, survey(eenTemp), { brandstofOpgegeven: 'benzine' }), 'temp').oordeel; }
 waar('Temperatuur ongeschikt met alleen koelwater', tempOordeel(F) === 'ongeschikt', tempOordeel(F));
 waar('tegenproef: "één sensor is genoeg" maakt hem goed',
   tempOordeel(laad(BRON.replace("r.oordeel = r.gevuld>=3 ? 'goed'", "r.oordeel = r.gevuld>=1 ? 'goed'"))) === 'goed');

@@ -14,6 +14,18 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 30-12-2026 — Vijf weergaven van Visueel uit het rondje
+
+- Alleen Basis en Hyperlane werden gebruikt; de rest herhaalde wat Slim en Overzicht al
+  tonen. Verborgen via `RONDE`, niet verwijderd: hun tests en `voorInd()` hangen eraan.
+- Het Ritlandschap was eerst alleen een verbruikslijn. De helling erbij maakt zichtbaar of
+  het verbruik door de weg komt of door de rijder. Er staat bewust geen hoogte in meters:
+  één graad scheef in de houder is al 17 m per kilometer.
+- Onder 20 km/u vergelijkt hij niet met het gemiddelde: l/100 km loopt daar vanzelf op.
+- Een brandstofauto "laadt" niet; "Je rolt gratis" alleen als CA03 vrijwel nul is.
+
+---
+
 ## 29-12-2026 — Live wisselde op een laptop niet
 
 - Vegen luisterde alleen naar `touchstart`/`touchend`, en een muis geeft die niet. De knop

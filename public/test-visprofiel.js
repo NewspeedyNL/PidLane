@@ -43,33 +43,34 @@ function laad(bron) {
 console.log('\n1. Volgende loopt rond');
 function keurRond(bron) {
   const P = laad(bron).PLVisProfiel, uit = [];
-  if (P.PROFIELEN.length !== 8) uit.push('er zijn ' + P.PROFIELEN.length + ' weergaven, verwacht 8');
+  if (P.RONDE.some(x => !P.geldig(x))) uit.push('het rondje noemt een weergave die niet bestaat: ' + P.RONDE);
   let id = 'basis'; const gezien = [id];
-  for (let i = 0; i < 8; i++) { id = P.volgende(id); gezien.push(id); }
-  if (gezien.join(',') !== 'basis,temp,emissie,verbruik,motor,telemetrie,hyperlane,klassiek,basis') uit.push('de rondgang is ' + gezien.join(' → '));
-  if (P.volgende('onzin') !== 'temp') uit.push('na een onbekende keuze komt ' + P.volgende('onzin'));
+  for (let i = 0; i < 6; i++) { id = P.volgende(id); gezien.push(id); }
+  if (gezien.join(',') !== 'basis,hyperlane,vermogen,landschap,rust,klassiek,basis') uit.push('de rondgang is ' + gezien.join(' → '));
+  if (P.volgende('onzin') !== 'hyperlane') uit.push('na een onbekende keuze komt ' + P.volgende('onzin'));
   return uit;
 }
 const r1 = keurRond(BRON);
-waar('basis → temperatuur → emissie → verbruik → motor → telemetrie (één scherm sinds 06-10-2026) → hyperlane (27-10-2026) → klassiek (22-11-2026) → basis', r1.length === 0, r1.join('; '));
-waar('tegenproef: zonder de rond-modulo stopt hij na motor',
-  keurRond(BRON.replace('% PROFIELEN.length].id', '] ? PROFIELEN[i+1].id : PROFIELEN[PROFIELEN.length-1].id')).length > 0);
+waar('basis → hyperlane → vermogen → ritlandschap → rust → klassiek → basis (30-12-2026)', r1.length === 0, r1.join('; '));
+waar('tegenproef: zonder de rond-modulo loopt hij niet rond',
+  keurRond(BRON.replace('(i<0 ? 1 : i+1) % RONDE.length', 'Math.min(RONDE.length-1, i<0 ? 1 : i+1)')).length > 0);
 
 const C = laad(BRON), P = C.PLVisProfiel;
 // Vegen naar rechts (15-10-2026): vorige() is het omgekeerde van volgende(),
 // óók over de rand — anders zit je na Basis vast of sla je er een over.
 console.log('\n1b. Vorige is het omgekeerde van Volgende');
-waar('vorige(volgende(x)) === x voor elk profiel', P.PROFIELEN.every(function (p) { return P.vorige(P.volgende(p.id)) === p.id; }),
-  P.PROFIELEN.map(function (p) { return p.id + '→' + P.volgende(p.id) + '→' + P.vorige(P.volgende(p.id)); }).join(' '));
-waar('vóór de basis komt de laatste', P.vorige('basis') === P.PROFIELEN[P.PROFIELEN.length - 1].id, P.vorige('basis'));
+waar('vorige(volgende(x)) === x voor elke weergave in het rondje', P.RONDE.every(function (p) { return P.vorige(P.volgende(p)) === p; }),
+  P.RONDE.map(function (p) { return p + '→' + P.volgende(p) + '→' + P.vorige(P.volgende(p)); }).join(' '));
+waar('vóór de basis komt de laatste', P.vorige('basis') === P.RONDE[P.RONDE.length - 1], P.vorige('basis'));
 waar('zonder opgeslagen keuze: basis', P.lees() === 'basis');
 P.bewaar('motor');
 waar('een opgeslagen keuze wordt teruggelezen', P.lees() === 'motor');
 C.localStorage.setItem(P.SLEUTEL, 'kapot');
 waar('rommel in de opslag: basis, geen lege weergave', P.lees() === 'basis');
-['tel-horizon', 'tel-offroad', 'tel-g'].forEach(oud => {
-  C.localStorage.setItem(P.SLEUTEL, oud);
-  waar('een oude keuze ' + oud + ' komt uit op het samengevoegde scherm, niet op Basis', P.lees() === 'telemetrie', P.lees());
+// Na een herstart (vers geladen, dus niets bij naam gezet) opent geen verborgen weergave.
+[['tel-horizon', 'landschap'], ['tel-g', 'landschap'], ['telemetrie', 'landschap'], ['verbruik', 'landschap'], ['motor', 'vermogen'], ['temp', 'basis'], ['emissie', 'basis']].forEach(([oud, nieuw]) => {
+  const V = laad(BRON); V.localStorage.setItem(V.PLVisProfiel.SLEUTEL, oud);
+  waar('een oude keuze ' + oud + ' komt na een herstart uit op ' + nieuw, V.PLVisProfiel.lees() === nieuw, V.PLVisProfiel.lees());
 });
 
 console.log('\n2. De eerste bruikbare PID uit de keten');
@@ -162,6 +163,7 @@ function maakV() {
   return c;
 }
 const V = maakV();
+V.PLVisProfiel.bewaar('motor');   // bij naam gezet: Motor staat niet meer in het rondje
 V.PLVisueel.start();
 waar('de opgeslagen keuze geldt na het openen', V.PLVisueel.profiel() === 'motor');
 const nodig = V.PLVisueel.nodigePids(new Set(['010C', '010D', '0104', '0111', '010B']), new Set(['010C', '010D']), new Set(), false, P.ketens('motor'));
@@ -276,6 +278,7 @@ console.log('\n9. Diesel: andere sensoren op dezelfde weergaven (#393)');
   vm.runInContext(BRON, c, { filename: 'pidlane-visprofiel.js' });
   vm.runInContext(lees('pidlane-toon.js'), c, { filename: 'pidlane-toon.js' });
   vm.runInContext(lees('pidlane-visueel.js'), c, { filename: 'pidlane-visueel.js' });
+  c.PLVisProfiel.bewaar('emissie');
   c.PLVisueel.start();
   const i = c.PLVisueel.indeling();
   waar('Slim visueel geeft "diesel" door: het emissiescherm kiest het roetfilter', i.profiel && i.profiel.motor === 'diesel' && i.profiel.plekken.dpf === '017A', JSON.stringify(i.profiel));
@@ -399,8 +402,8 @@ console.log('\nG2. Hyperlane op een hybride zonder vermogensvraag (#716)');
 console.log('\nH. De energieweergave voor hybride en EV (#435)');
 {
   const H = laad(BRON), Q = H.PLVisProfiel;
-  waar('hybride zonder keuze: opent op de energieweergave', Q.lees('hybride') === 'motor');
-  waar('EV zonder keuze: ook', Q.lees('ev') === 'motor');
+  waar('hybride zonder keuze: opent op de energieweergave', Q.lees('hybride') === 'vermogen');
+  waar('EV zonder keuze: ook', Q.lees('ev') === 'vermogen');
   waar('benzine zonder keuze: basis, zoals altijd', Q.lees('benzine') === 'basis' && Q.lees() === 'basis');
   Q.bewaar('temp');
   waar('een eigen keuze gaat voor, ook bij een hybride', Q.lees('hybride') === 'temp');

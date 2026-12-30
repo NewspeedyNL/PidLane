@@ -1233,7 +1233,7 @@ MUTATIES=(
 "public/pidlane-visueel.js@@  if(heeftVraag) return 'vermogen';\n  return null;@@  return null;@@test-visueel.js@@zonder toerental weer geen naald, ook als het pedaal er is"
 "public/pidlane-visueel.js@@  if(vis && vis.querySelector && vis.querySelector('.vt-strook')) return false;@@@@test-visueel.js@@met de themakeuze open veegt de duim door de weergaven in plaats van door de thema's"
 "public/pidlane-visprofiel.js@@  if(elektrisch(motor) && p.hybride) return p.hybride.plekken;\n@@@@test-visprofiel.js@@een hybride krijgt weer de benzine-Neon: toerental 0 in het midden terwijl hij 50 rijdt (#435)"
-"public/pidlane-visprofiel.js@@function standaard(motor){ return elektrisch(motor) ? 'motor' : 'basis'; }@@function standaard(motor){ return 'basis'; }@@test-visprofiel.js@@een hybride opent weer op de toerennaald in plaats van de energieweergave"
+"public/pidlane-visprofiel.js@@function standaard(motor){ return elektrisch(motor) ? 'vermogen' : 'basis'; }@@function standaard(motor){ return 'basis'; }@@test-visprofiel.js@@een hybride opent weer op de toerennaald in plaats van de energieweergave"
 "public/pidlane-expertwerk.js@@    if (!(getal(omg.breed) >= LAPTOP_BREED)) redenen.push@@    if (false) redenen.push@@test-expertwerk.js@@een telefoon met een muis in een smal venster krijgt de laptopwerkplek"
 "public/pidlane-expertwerk.js@@    if (stand === 'uit') return false;@@@@test-expertwerk.js@@de expert zet de werkplek uit en hij komt op een laptop toch terug"
 "public/pidlane-expertwerk.js@@      .filter(function (s) { return s && !s.altijdEerst && s.test && (s.test[h] || 0) >= STAP_MIN; })@@      .filter(function (s) { return s && s.test; })@@test-expertwerk.js@@elke meetstap komt in elke procedure, ook als hij het probleem niet toetst"
@@ -2538,7 +2538,7 @@ MUTATIES=(
 "public/pidlane.css@@body.pl-visueel #plLiveWaak, body.pl-visueel #plLiveRec { display:none !important; }@@@@bproef-visueel.js@@Bewaken en Opnemen staan weer onder Slim visueel, naast de waakronde en de recorder in het vak"
 # ── helling en G-kracht op één scherm (06-10-2026) ──
 "public/pidlane-visprofiel.js@@    '<div class=\"vpf-tel-zij\"><div class=\"vpf-tel-hz\">'+htmlHorizon(p, ind, 'hz-', false)@@    '<div class=\"vpf-tel-zij\"><div class=\"vpf-tel-hz\">'+htmlHorizon(p, ind, '', false)@@test-visprofiel.js@@de horizon en de autootjes delen hun element-id's: de horizon beweegt niet en een autootje draait verkeerd"
-"public/pidlane-visprofiel.js@@  try{ let v=localStorage.getItem(SLEUTEL); if(OUD_PROFIEL[v]) v=OUD_PROFIEL[v];@@  try{ let v=localStorage.getItem(SLEUTEL);@@test-visprofiel.js@@wie een van de oude telemetrieschermen gekozen had, valt terug op Basis"
+"public/pidlane-visprofiel.js@@  try{ let v=localStorage.getItem(SLEUTEL); if(v===_gezet && geldig(v)) return v; if(OUD_PROFIEL[v]) v=OUD_PROFIEL[v];@@  try{ let v=localStorage.getItem(SLEUTEL); if(v===_gezet && geldig(v)) return v;@@test-visprofiel.js@@wie een van de oude telemetrieschermen gekozen had, valt terug op Basis"
 # ── het emissiescherm is donker (06-10-2026) ──
 "public/pidlane.css@@.vpf-licht { background:#02030a;@@.vpf-licht { background:#f7f8fb;@@test-visprofiel.js@@het emissiescherm is weer wit en verblindt 's avonds in de auto"
 "public/pidlane.css@@.wz-body:has(+ .wz-foot:empty){ padding-bottom:calc(24px + var(--pl-sab, 0px)); }@@@@bproef-onderzoek.js@@de laatste keuze van de wizard verdwijnt weer achter de Android-knoppen"
@@ -2859,7 +2859,17 @@ MUTATIES=(
 "public/pidlane-visprofiel.js@@        diesel:{ hi:6000 } },@@        diesel:{} },@@test-visprofiel.js@@de neonring van een diesel loopt tot 8000 tpm: 3000 staat er als bijna stationair — #393"
 "public/pidlane-visueel.js@@  if(Math.abs(dx)<VEEG_MIN || Math.abs(dx)<1.5*Math.abs(dy)) return 0;@@  if(Math.abs(dx)<VEEG_MIN) return 0;@@test-visueel.js@@een schuine scroll over de meter wisselt de weergave"
 "public/pidlane-visueel.js@@  return dx<0 ? 1 : -1;@@  return dx<0 ? -1 : 1;@@test-visueel.js@@naar links vegen gaat terug in plaats van verder"
-"public/pidlane-visprofiel.js@@  return PROFIELEN[i<0 ? 0 : (i-1+PROFIELEN.length) % PROFIELEN.length].id;@@  return PROFIELEN[i<0 ? 0 : Math.max(0, i-1)].id;@@test-visprofiel.js@@naar rechts vegen blijft op Basis hangen in plaats van rond te gaan"
+"public/pidlane-visprofiel.js@@  return RONDE[i<0 ? 0 : (i-1+RONDE.length) % RONDE.length];@@  return RONDE[i<0 ? 0 : Math.max(0, i-1)];@@test-visprofiel.js@@naar rechts vegen blijft op Basis hangen in plaats van rond te gaan"
+# ── Vermogen, Ritlandschap en Rust (30-12-2026) ──
+"public/pidlane-visprofiel.js@@const RONDE = ['basis','hyperlane',@@const RONDE = ['basis','temp','hyperlane',@@test-visprofiel.js@@een verborgen weergave staat weer in het rondje"
+"public/pidlane-visprofiel.js@@    if(x.soort==='beeld'){ if(window.PLVisBeeld) PLVisBeeld.zet(x.rol, vx, st); return; }@@    if(x.soort==='beeld') return;@@bproef-visbeeld.js@@de waarden bereiken het doek niet: Rust toont een streepje"
+"public/pidlane-visbeeld.js@@dt<=0 || dt>GAT_S) return m;@@dt<=0) return m;@@test-visbeeld.js@@een gat in de meting telt als gereden afstand"
+"public/pidlane-visbeeld.js@@p.g>HELT ? 'op' : p.g<-HELT ? 'af' : 'vlak'@@p.g>HELT ? 'af' : p.g<-HELT ? 'op' : 'vlak'@@test-visbeeld.js@@klimmen en dalen zijn verwisseld"
+"public/pidlane-visbeeld.js@@  return d>=.6 ? 'weg' : d<=.3 ? 'verbruik' : (vorig || 'verbruik');@@  return 'weg';@@test-visbeeld.js@@zonder telefoon in de houder beweert het landschap toch een weg"
+"public/pidlane-visbeeld.js@@isN(x.verbruik) && x.verbruik<.3 ? 'Je rolt gratis' : 'Gas los'@@'Je rolt gratis'@@test-visbeeld.js@@gas los heet altijd gratis, ook als er brandstof gaat"
+"public/pidlane-visbeeld.js@@  if(k===null) return GRIJS;@@  if(k===null) k=-1;@@test-visbeeld.js@@onbekend verbruik kleurt zuinig"
+"public/pidlane-visbeeld.js@@k.r>a-8 && k.l<b+8 ? Math.max(m, k.b+10) : m; }, sat)@@m; }, sat)@@bproef-visbeeld.js@@de getallen staan achter de lampjes en de knoppen"
+"public/pidlane-functietest.js@@    if(p.id==='rust'){ r.oordeel=r.indeling.snel ? 'goed' : 'ongeschikt';@@    if(p.id==='rust'){ r.oordeel='ongeschikt';@@test-functietest.js@@de Full function test keurt Rust altijd af"
 "public/pidlane-functietest.js@@    plekkenVan(p, brandstof).forEach(@@    p.plekken.forEach(@@test-functietest.js@@de Full function test beoordeelt een diesel op de benzinekaart — #393"
 "public/pidlane-functietest.js@@(brandstof==='elektrisch' ? KERN_EV : KERN)@@KERN@@test-functietest.js@@een EV wordt weer afgerekend op toerental, koelwater en motorlast"
 
