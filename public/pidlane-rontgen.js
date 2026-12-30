@@ -108,9 +108,9 @@ function uitzetKandidaat(v){
 }
 const RUST_S = 1.5;
 /* Rijdt hij zo rustig dat hij cilinders kan uitzetten? `nu` = het staat al aan: de
-   grens ligt dan ruimer, anders knippert hij. Zonder belasting of koelwater: nee. */
+   grens ligt dan ruimer, anders knippert hij. Een ontbrekende waarde (null) haalt
+   zijn ondergrens niet: zonder belasting of koelwater is het dus nee. */
 function rustig(d, nu){
-  if(!isN(d.toeren) || !isN(d.last) || !isN(d.koel) || !isN(d.snel)) return false;
   if(isN(d.verbruik) && d.verbruik<.3) return false;   // dan gaat er nergens brandstof in
   const s=nu ? 1 : 0;
   return d.koel>=70 && d.koel<HEET && d.snel>=30-5*s && d.toeren>=1400-100*s && d.toeren<=4000+200*s && d.last>=8-3*s && d.last<=38+8*s;

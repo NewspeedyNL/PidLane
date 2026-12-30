@@ -2881,7 +2881,7 @@ MUTATIES=(
 "public/pidlane-visbeeld.js@@kat:isN(d.kat) ? vers('kat') : vers('gas'), @@@@bproef-rontgen.js@@de katalysator blijft koud getekend, hoe heet hij ook is"
 "public/pidlane-rontgen.js@@const s=nu ? 1 : 0;@@const s=0;@@test-rontgen.js@@op de grens springen de cilinders steeds aan en uit"
 "public/pidlane-rontgen.js@@const eerste=b.n===4 && !/mazda/i.test(String(merk||'')) ? 1 : 0;@@const eerste=0;@@test-rontgen.js@@een VW dooft de buitenste cilinders in plaats van 2 en 3"
-"public/pidlane-rontgen.js@@  if(!isN(d.toeren) || !isN(d.last) || !isN(d.koel) || !isN(d.snel)) return false;@@@@test-rontgen.js@@zonder koelwater of belasting beweert hij toch dat er cilinders uit staan"
+"public/pidlane-rontgen.js@@return d.koel>=70 && d.koel<HEET@@return !(d.koel>=HEET)@@test-rontgen.js@@met een koude motor of zonder koelwater beweert hij toch dat er cilinders uit staan"
 "public/pidlane-visbeeld.js@@return v && v.cilinderuit ? v.cilinderuit==='ja'@@return v && v.cilinderuit ? true@@bproef-rontgen.js@@Nee bij Mijn voertuigen dooft toch cilinders"
 "worker.js@@  cilinderuit: { soort: \"keuze\", uit: [\"ja\", \"nee\"] },@@@@test-klantplatform.js@@de keuze cilinders uitzetten wordt niet bewaard"
 "public/pidlane-rontgen.js@@if(x) x.loseContext(); }@@}@@bproef-rontgen.js@@elke keer openen houdt een WebGL-context vast"
