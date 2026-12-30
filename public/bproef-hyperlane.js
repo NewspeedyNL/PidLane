@@ -190,18 +190,30 @@ function toets(naam, waar, uitleg) {
         // duren 3 s stilstand langer. Wachten op de scène, niet op de klok — hoogstens 25 s.
         // En hij moet stil blíjven: wordt het vak net na "stil" herbouwd, dan begint de telling
         // opnieuw en stond er "rijden" (22-12-2026, rood in CI). Dan nog eens wachten, zelfde grens.
-        const isStil = () => v().getAttribute('data-scene') === 'stil';
+        const isStil = () => !!v() && v().getAttribute('data-scene') === 'stil';
         for (let i = 0, n = 0; i < 125 && n < 4; i++) { await wacht(200); n = isStil() ? n + 1 : 0; }
         const r = { stil: v().getAttribute('data-scene'), stad: aan() };
-        PLHyperlane._zetRun({ t: nu, tv: nu, km: 6, top: 112, maxT: 4200, rijS: 300, beste: null, kmV: 0, liter: 0,
+        const mooi = () => PLHyperlane._zetRun({ t: nu, tv: nu, km: 6, top: 112, maxT: 4200, rijS: 300, beste: null, kmV: 0, liter: 0,
                               prof: { dt: 2, t: nu, pts: [0, 30, 60, 90, 112, 100, 80, 40, 0] } });
+        mooi();
         for (let i = 0; i < 25 && !aan(); i++) await wacht(200);
         r.run = aan(); r.kop = (el().querySelector('.vhl-score-kop') || {}).textContent || '';
         r.graf = !!el().querySelector('.vhl-score-graf polyline'); r.bewaard = PLHyperlane.leesRuns().length;
         // Wachten op dicht, dán de klok (10-11-2026): op een drukke runner was 1,5 s
         // soms te kort om te sluiten, en dan was de proef rood zonder dat er iets stuk was.
         const dicht = async () => { for (let i = 0; i < 25 && aan(); i++) await wacht(200); await wacht(1500); return !aan(); };
-        el().click(); r.dichtNaTik = await dicht();
+        // Een herbouw begint de stilstand opnieuw te tellen: dan blijft het bord vanzelf even weg, ook als
+        // sluiten stuk is (#824). De meting telt alleen als hetzelfde vak de hele tijd stil bleef.
+        r.dichtNaTik = false; r.metingen = 0;
+        for (let k = 0, klaar = false; k < 3 && !klaar; k++) {
+          if (k) mooi();
+          for (let i = 0; i < 125 && !(isStil() && aan()); i++) await wacht(200);
+          if (!isStil() || !aan()) continue;   // geen bord, dus niets te sluiten
+          const vak = v(), bord = el(); let heel = true, rust = 0;
+          bord.click(); r.metingen++;
+          for (let i = 0; i < 65 && heel && rust < 15; i++) { await wacht(100); heel = v() === vak && el() === bord && isStil(); if (heel) rust = aan() ? 0 : rust + 1; }
+          if (heel) { klaar = true; r.dichtNaTik = rust >= 15; }
+        }
         v().querySelector('.vhl-ritknop').click();
         // Wachten op de kop van de hele rit, niet alleen op een open bord: op
         // een drukke runner stond het bord al open met de vorige kop (RUN).
