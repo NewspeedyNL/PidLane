@@ -16,7 +16,7 @@
      zet het protocol opnieuw op en verbindt als laatste helemaal opnieuw (dat laatste alleen in de app)
    • Een losse CAN ERROR wordt één keer opnieuw gevraagd; de teller in De verbinding laat zien hoe vaak dat hielp
    • Valt de adapter stil tijdens de sensorcheck, dan worden sensoren niet meer afgekeurd: de check wacht en begint opnieuw
-   • Opnieuw verbinden vraagt niet nog eens om het kenteken als je eerder Later koos
+   • Dat herstel vraagt niet nog eens om het kenteken als je eerder Later koos
 
  ═════════════════════════════════════════════════════
  31-12-2026 — Basisstand voor BLE-adapters (proef)

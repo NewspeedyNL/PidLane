@@ -196,6 +196,7 @@ function _hervatActief(){
   const h = window._plHervat;
   return !!(h && (Date.now() - h.t) < (h.ms || HERVAT_MS));
 }
+function _isHerstel(){ return _hervatActief() && window._plHervat.reden==='adapter stil'; }
 function _isOpstart(){ return _hervatActief() && window._plHervat.reden==='opstart'; }
 /* STIL VERBINDEN (08-11-2026): zie STIL_MS bij het snelle verbinden. */
 function _isStil(){ return _hervatActief() && !!window._plHervat.stil; }
@@ -2936,8 +2937,9 @@ function toonKentekenStap(){
       scanNetworks();
       return;
     }
-    // Dezelfde auto, en de vraag was al beantwoord met Later: niet nog eens.
-    if(!nu && _hervatActief()){
+    // PidLane verbindt zelf opnieuw (PLContact): de auto is dezelfde en op het
+    // kenteken was al Later gezegd. Niemand tikte, dus hier niet blijven wachten.
+    if(!nu && _isHerstel()){
       btDiag('Hervatten ('+window._plHervat.reden+'): zonder kenteken, net als daarvoor','info');
       kentekenOverslaan();
       return;
@@ -3546,7 +3548,7 @@ async function startDiscovery(){
   let _kentWacht=null;
   _strook(function(S){
     if(window.PLIdentiteit && !PLIdentiteit.bekend()){
-      if(_hervatActief() && !_kentNaVerbinden()) S.stap('auto','ok', 'zonder kenteken verder');
+      if(_isHerstel()) S.stap('auto','ok', 'zonder kenteken verder');
       else if(typeof S.wachtKenteken==='function') _kentWacht=S.wachtKenteken();
       else S.stap('auto','let', vinInfo?.vin ? 'nieuwe auto — kenteken volgt' : 'geen VIN — kenteken volgt');
     }
