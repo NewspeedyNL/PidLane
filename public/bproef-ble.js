@@ -204,7 +204,7 @@ async function basis(naam, app, transport) {
   const p = await app.ev(POLL);
   toets(naam + ': één gewone sensor per vraag', p.length > 8 && p.every((c) => /^(01[0-9A-F]{2}1?|ATRV)$/.test(c)), p.join(' '));
   const gat = await app.ev(`(async function(){ const n = _lucht.log.length; await sendCmd('010C1'); const t = PLBasis._klaarT; await sendCmd('010D1'); return _lucht.log.slice(n).filter((x) => x.cmd === '010D1').pop().t - t; })()`);
-  toets(naam + ': tussen antwoord en vraag zit een pauze', gat >= 45, gat + ' ms');
+  toets(naam + ': tussen antwoord en vraag zit een pauze', gat >= 45 && gat < 2000, gat + ' ms');
   const b = await app.ev(`PLBanden.ververs()`);
   toets(naam + ': geen fabrikantcode, ook niet rechtstreeks', await app.ev(`(async function(){ const n = _lucht.tx; await PLEigen.vraag('222A06'); return _lucht.tx - n; })()`) === 0 && b.ok === false, JSON.stringify(b));
   toets(naam + ': de vragen worden geteld', await app.ev(`PLBasis.tel.basis.v > 10 && PLBasis.tel.gewoon.v === 0`), await app.ev(`PLBasis.tekst(true)`));
