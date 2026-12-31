@@ -131,6 +131,7 @@ const PLMon = {
   async _cycle(){
     if (!this.active || this._busy) return;
     if (!this._magDoor()) { this.stop(); return; }
+    if (window.PLRustig && PLRustig.onrust()) return;
     // Netjes wachten als de fast-lane midden in een pollronde zit: bij een
     // bezet slot slaan we deze tik over en proberen we het bij de volgende
     // opnieuw. withBusOfNiets() geeft het slot ALTIJD terug, ook als het werk
@@ -233,7 +234,8 @@ const PLMon = {
   // DTC-parser, gegeneraliseerd uit realScanDTC(): respHeader '43'/'47'/'4A'.
   _parseDTC(r, respHeader){
     if (!r) return null;
-    if (/NO DATA/i.test(r)) return [];               // expliciet leeg
+    // Rustige stand: NO DATA kan ook een stille adapter zijn, dus geen uitspraak.
+    if (/NO DATA/i.test(r)) return window.PLBasis && PLBasis.actief() ? null : [];   // expliciet leeg
     const codes=[];
     const isCAN=plProtocolBits((typeof selectedNetwork!=='undefined'&&selectedNetwork?.id)||'6')>0;   // 'A5' = KWP (#584)
     for (const line of String(r).split(/[\r\n]+/)){

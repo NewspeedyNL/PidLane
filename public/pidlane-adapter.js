@@ -1148,7 +1148,7 @@
   function zetAt(n) { return _handZet('at', n, 'ATAT' + n + '…'); }
   function zetProto(id) { return _handZet('proto', id, 'protocol ' + id + ' proberen (tot 12 s)…'); }
 
-  /* ── DE BASISSTAND (31-12-2026) ─────────────────────────────────────
+  /* ── DE RUSTIGE STAND (31-12-2026) ────────────────────────────────────
      De schakelaar en de twee tellers naast elkaar; het werk zit in PLBasis
      (pidlane-bt.js). Alleen bij een BLE-adapter, of als hij al aanstaat. */
   /* Twee ingangen op één adapter (31-12-2026): zie PLRoute in pidlane-bt.js. */
@@ -1178,20 +1178,22 @@
 
   function _basisBlok() {
     const B = window.PLBasis;
-    if (!B || !(B.ble() || B.gekozen())) return '';
-    const wil = B.gekozen(), knop = function (aan, tekst) {
-      return '<button type="button" class="plc-keus-knop' + (wil === aan ? ' on' : '') + '" aria-pressed="' + (wil === aan) + '" onclick="PLAdapter.zetBasis(' + aan + ')">' + tekst + '</button>';
+    if (!B || !(B.kan() || B.gekozen())) return '';
+    const wil = B.gekozen(), knop = function (k, tekst) {
+      return '<button type="button" class="plc-keus-knop' + (wil === k ? ' on' : '') + '" aria-pressed="' + (wil === k) + '" onclick="PLAdapter.zetBasis(\'' + k + '\')">' + tekst + '</button>';
     };
-    return _vak('Basisstand (proef)',
-      _kop2('', 'Voor een BLE-adapter met veel fouten: één sensor per vraag, vaste wachttijd, geen fabrikantcodes of bandenspanning.') +
-      '<div class="plc-keus" role="group" aria-label="Basisstand">' + knop(false, 'Uit') + knop(true, 'Aan') + '</div>' +
-      (B.ble() && B.actief() !== wil ? '<div style="font:700 12.5px var(--f);color:var(--tx);margin-top:8px">Geldt pas als je opnieuw verbindt.</div>' : '') +
-      '<div style="font:400 12.5px var(--f);color:var(--tx2);margin-top:8px">' + B.tekst('gewoon') + '<br>' + B.tekst('basis') + '</div>', 'adBasis');
+    return _vak('Rustige stand',
+      _kop2('', 'Voor een Vgate en adapters die veel fouten geven: één sensor per vraag, kleine rondes, geen zware controles. Automatisch zet hem aan bij een Vgate.') +
+      '<div class="plc-keus" role="group" aria-label="Rustige stand">' + knop('', 'Automatisch') + knop('1', 'Aan') + knop('0', 'Uit') + '</div>' +
+      (B.kan() ? '<div style="font:700 12.5px var(--f);color:var(--tx);margin-top:8px">' + (B.actief() ? 'Staat nu aan.' : 'Staat nu uit.') +
+        (B.actief() !== B.wil(B.naam()) ? ' Je keuze geldt pas als je opnieuw verbindt.' : '') + '</div>' : '') +
+      '<div style="font:400 12.5px var(--f);color:var(--tx2);margin-top:8px">' +
+        (B.actief() && window.PLRustig ? PLRustig.tekst() + '<br>' : '') + B.tekst('gewoon') + '<br>' + B.tekst('basis') + '</div>', 'adBasis');
   }
-  function zetBasis(aan) {
-    if (!window.PLBasis || !PLBasis.zet(!!aan)) { _melding('Niet gelukt: de keuze is niet bewaard'); return; }
+  function zetBasis(k) {
+    if (!window.PLBasis || !PLBasis.zet(k)) { _melding('Niet gelukt: de keuze is niet bewaard'); return; }
     _teken();
-    _melding('Basisstand ' + (aan ? 'aan' : 'uit') + (PLBasis.ble() ? ' — verbind opnieuw' : ''));
+    _melding('Rustige stand: ' + ({ '1': 'aan', '0': 'uit' }[k] || 'automatisch') + (PLBasis.kan() && PLBasis.actief() !== PLBasis.wil(PLBasis.naam()) ? ' — verbind opnieuw' : ''));
   }
 
   function _meetBlok() {

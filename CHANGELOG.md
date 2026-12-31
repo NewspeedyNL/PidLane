@@ -10,6 +10,17 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 31-12-2026 — De rustige stand: PidLane past zich aan een Vgate aan
+ ═════════════════════════════════════════════════════
+   • Een Vgate krijgt vanzelf de rustige stand, in de app en in de browser (ook Bluefy op iPhone): één sensor per vraag,
+     hoogstens zes per ronde, dan 250 ms rust. De schakelaar Basisstand heet nu Rustige stand: Automatisch, Aan of Uit
+   • Verbinden gaat zonder sensorcheck, snelheidsmeting, adapterkeuring en fabrikantcodes
+   • Na CAN ERROR even rust, het protocol opnieuw openen en één keer opnieuw vragen, ook bij foutcodes
+   • Een fout van de adapter telt niet als uitval van een sensor; meldingen wachten tot alle waarden ververst zijn
+   • Een stille adapter geeft bij foutcodes "niet gelezen" in plaats van "alles in orde"
+   • De AI hoort wat deze adapter levert, wat niet, en dat zijn fouten geen bewijs voor een defect zijn
+
+ ═════════════════════════════════════════════════════
  31-12-2026 — Een stille testbrowser houdt de tests niet meer vast
  ═════════════════════════════════════════════════════
    • Browserproeven stoppen als Chromium 2 minuten niet antwoordt of crasht, met exit 75: niet gemeten

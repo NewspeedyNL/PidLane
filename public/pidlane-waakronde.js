@@ -303,6 +303,8 @@
     if (demoMode)      { _rust = 'demo';    plan(RONDE_MS); teken(); return; }
     if (!connected)    { _rust = 'losgekoppeld'; plan(RONDE_MS); teken(); return; }
 
+    if (window.PLBasis && PLBasis.actief()) { _rust = 'rustig'; plan(RONDE_MS * 4); teken(); return; }
+
     // Ronde af? Even rust, dan opnieuw. Zo blijft het een RONDE en geen
     // permanent geroffel op de bus.
     if (_cursor >= _lijst.length) {
@@ -536,6 +538,7 @@
           demo:         'niet beschikbaar in demomodus',
           losgekoppeld: 'geen verbinding met het voertuig',
           druk:         'bus is druk \u2014 ronde overgeslagen',
+          rustig:       'niet met deze adapter: die meet in de rustige stand',
           bezet:        'wacht op het busslot\u2026',
           pauze:        'ronde ' + (_ronde - 1) + ' klaar \u2014 niets bijzonders',
           niets:        'alle sensoren staan al in beeld'

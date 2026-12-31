@@ -153,7 +153,8 @@
     for (var i = 0; i < l.length; i++) await stuur(l[i], CFG.atTimeoutMs);
   }
   var ROND = 'Deze adapter kan geen stuurapparaat kiezen: de app vroeg ze allemaal tegelijk en keek per apparaat wie er antwoordde. Geen antwoord betekent hier dus niet "geen codes".';
-  var KANNIET = 'Deze adapter kan stuurapparaten niet los aanspreken: elke vraag gaat naar de motor. Voor ABS, airbag en andere apparaten heb je een betere adapter nodig, zoals de OBDLink MX+ of de Vgate iCar Pro BLE. Motorfoutcodes lees je gewoon met Check mijn auto.';
+  var KANNIET = 'Deze adapter kan stuurapparaten niet los aanspreken: elke vraag gaat naar de motor. Voor ABS, airbag en andere apparaten heb je een betere adapter nodig, zoals de OBDLink MX+. Motorfoutcodes lees je gewoon met Check mijn auto.';
+  var RUSTIG = 'Met deze adapter leest PidLane alleen de motor uit; andere stuurapparaten zijn dus niet gecontroleerd. Dat zegt niets over de auto. Voor ABS, airbag en andere apparaten heb je een betere adapter nodig, zoals de OBDLink MX+.';
   async function keurZelfde(res, stuur) {
     var groepen = zelfde(res.modules);
     for (var i = 0; i < groepen.length; i++) {
@@ -198,6 +199,7 @@
     }
     var res = { tijd: Date.now(), protocol: '', modules: [] };
     if (keuring() && keuring().zonderAdres()) res.rond = true;
+    if (window.PLBasis && PLBasis.actief()) { res.kanNiet = res.rustig = true; _laatste = res; diag('UDS: niet gevraagd in de rustige stand', 'info'); return res; }
     if (keuring() && keuring().kan('apparaten') === false) { res.kanNiet = true; _laatste = res; diag('UDS: overgeslagen, deze adapter kan geen los stuurapparaat aanspreken', 'warn'); return res; }
     var werk = async function () {
       try { res.protocol = String(await stuur('ATDPN', CFG.atTimeoutMs) || '').replace(/[^0-9A-Za-z]/g, ''); }
@@ -277,7 +279,7 @@
 
   function alsTekst(res) {
     if (!res) return [];
-    if (res.kanNiet) return [KANNIET];
+    if (res.kanNiet) return [res.rustig ? RUSTIG : KANNIET];
     if (res.nietCan) return ['Geen 11-bit CAN (ATDPN ' + (res.protocol || '—') + '): stuurapparaten niet apart te bevragen.'];
     var r = (res.verdacht || []).map(verdachtTekst);
     res.modules.forEach(function (m) {

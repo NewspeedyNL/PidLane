@@ -79,7 +79,8 @@
   }
   function pidCmd(pid, snel) {
     const p = String(pid || '').toUpperCase();
-    return snel ? p + '1' : p;
+    // Rustige stand: geen antwoordcijfer, zoals de app waar die van afkomt.
+    return snel && !(window.PLBasis && PLBasis.actief()) ? p + '1' : p;
   }
   function isMode01(pid) {
     return pidMode(pid) === '01';
@@ -184,6 +185,7 @@
   async function probeUitgebreid(force) {
     if (_gedraaid && !force) return { nieuw: 0, overgeslagen: true };
     if (!connected || demoMode) return { nieuw: 0, overgeslagen: true };
+    if (window.PLBasis && PLBasis.actief()) return { nieuw: 0, overgeslagen: true, rustig: true };
 
     const lijst = kandidaten();
     if (!lijst.length) return { nieuw: 0, overgeslagen: true };
@@ -734,8 +736,8 @@
   let _terug = null;
   async function eigenVraag(code, ecu) {
     code = String(code || '').toUpperCase();
-    // Vangnet: de basisstand vraagt geen fabrikantcodes, wie er ook om vraagt.
-    if (window.PLBasis && PLBasis.actief()) { btDiagSafe(code + ' niet gevraagd: basisstand'); return ''; }
+    // Vangnet: de rustige stand vraagt geen fabrikantcodes, wie er ook om vraagt.
+    if (window.PLBasis && PLBasis.actief()) { btDiagSafe(code + ' niet gevraagd: rustige stand'); return ''; }
     if (ecu === undefined) { const d = _eigen[code]; ecu = (d && d.ecu) || ''; }
     const cmd = (typeof pidCmd === 'function') ? pidCmd(code, true) : code + '1';
     if (_terug) { const t = _terug; _terug = null; for (const c of t) await sendCmd(c, 1500); }

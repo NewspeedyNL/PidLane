@@ -171,7 +171,9 @@ function runCorrelationEngine(){
   }
   // Ernstigste eerst, en binnen de statistische afwijkingen de grootste sigma
   // bovenaan — want dát zijn de twee die straks als enige in beeld staan.
-  _bevHits=[...hits,...baseHits].sort(_bevSorteer);
+  // Rustige stand: de waarden zijn niet tegelijk gemeten, dus eerst laten aanhouden.
+  const gevonden=[...hits,...baseHits];
+  _bevHits=(window.PLRustig ? PLRustig.bevestigd(gevonden, Date.now()) : gevonden).sort(_bevSorteer);
   // Alleen herrenderen als wat er in beeld hoort veranderd is (voorkomt flikkering)
   _bevToonBij();
 }

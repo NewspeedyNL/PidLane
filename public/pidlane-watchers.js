@@ -507,7 +507,7 @@ const PLWatch = {
         const som=stf+ltf;
         if(Math.abs(som)>20){
           if(!this._trimSinds) this._trimSinds=nu;
-          else if(nu-this._trimSinds>=10000){
+          else if(nu-this._trimSinds>=(window.PLRustig ? PLRustig.geduld(10000,['0106','0107']) : 10000)){
             this._meld('TRIM:B1', `brandstoftrim B1 aanhoudend ${som.toFixed(1)}% — mengsel ${som>0?'mager (ECU compenseert bij)':'rijk (ECU regelt terug)'}`, false);
             this._trimSinds=nu+120000;
           }
@@ -592,6 +592,8 @@ const PLWatch = {
     catch(e){ console.warn('PLAchtergrond.weg mislukt:', e); }
     try{ if(window.PLElm && typeof PLElm.poortDicht==='function' && PLElm.poortDicht()) return 'adapter herstart'; }
     catch(e){ console.warn('PLElm.poortDicht mislukt:', e); }
+    try{ if(window.PLRustig && PLRustig.onrust()) return 'de adapter gaf fouten'; }
+    catch(e){ console.warn('PLRustig.onrust mislukt:', e); }
     return null;
   },
 

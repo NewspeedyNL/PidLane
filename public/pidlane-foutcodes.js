@@ -429,6 +429,9 @@
       onStap(b.label + ' (' + b.mode + ')');
       var r = await vraag(b.mode, CFG.cmdTimeoutMs);
       var c = parseDtc(r, b.kop, isCAN);
+      // Een adapter die stilvalt zegt ook NO DATA. Dat is dan "niet gelezen",
+      // en geen "geen foutcodes"; een auto zonder codes antwoordt wel (43 00).
+      if (c && b.mode !== '0A' && /NO ?DATA/i.test(r) && window.PLBasis && PLBasis.actief()) c = null;
       s.gelezen[b.soort] = c !== null;
       s.codes[b.soort] = c || [];
     }

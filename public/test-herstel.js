@@ -55,7 +55,8 @@ function omg(o) {
 
   const BT = lees('pidlane-bt.js'), a = BT.indexOf('let _canMis=0;'), b = BT.indexOf('function _boekVraag(', a);
   if (a < 0 || b < 0) { console.log('FOUT: anker weg in pidlane-bt.js'); process.exit(1); }
-  const s = { window: {}, Date, antw: [], gevraagd: [], her: 0, basis: false, delay: async () => {}, _boekVraag() {},
+  const mis = [], R = { mislukt: (t) => mis.push(t) };
+  const s = { window: { PLRustig: R }, PLRustig: R, BASIS_FOUTRUST_MS: 250, RegExp, Date, antw: [], gevraagd: [], her: 0, basis: false, delay: async () => {}, _boekVraag() {},
     PLBasis: { actief: () => s.basis, hersteld: () => { s.her++; } }, sendBT: async (cmd) => { s.gevraagd.push(cmd); return s.antw.shift(); } };
   vm.createContext(s); vm.runInContext(BT.slice(a, b), s);
   const vraag = async (cmd, r1, ...rest) => { s.antw = rest; s.gevraagd.length = 0; return s._canHerhaal(cmd, 1000, r1); };
@@ -64,8 +65,12 @@ function omg(o) {
   toets('NO DATA wordt niet herhaald', await vraag('010C1', 'NO DATA') === 'NO DATA' && !s.gevraagd.length);
   toets('wissen en fabrikantcodes nooit', await vraag('04', 'CAN ERROR') === 'CAN ERROR' && await vraag('222A05', 'CAN ERROR') === 'CAN ERROR' && !s.gevraagd.length);
   toets('geweigerd bij het herhalen: het eerste antwoord telt', await vraag('010C1', 'CAN ERROR', '') === 'CAN ERROR');
-  s.basis = true; await vraag('010C1', 'CAN ERROR', '410C0C80');
-  toets('de basisstand herhaalt niet: die meet', !s.gevraagd.length); s.basis = false;
+  s.basis = true;
+  toets('rustige stand: eerst ATPC, dan dezelfde vraag', await vraag('010C', 'CAN ERROR', 'OK', '410C0C80') === '410C0C80' && s.gevraagd.join() === 'ATPC,010C' && !mis.length);
+  toets('rustige stand: ook foutcodes lezen', await vraag('03', 'CAN ERROR', 'OK', '4300') === '4300');
+  toets('rustige stand: wissen nooit', await vraag('04', 'CAN ERROR') === 'CAN ERROR' && !s.gevraagd.length);
+  await vraag('010C', 'CAN ERROR', 'OK', 'NO DATA');
+  toets('rustige stand: hielp het niet, dan weet PLRustig dat', mis.length === 1); s.basis = false; await vraag('010C', '410C0C80');
   for (let i = 0; i < 3; i++) await vraag('010C1', 'CAN ERROR', 'CAN ERROR');
   await vraag('010C1', 'CAN ERROR', '410C0C80');
   toets('drie keer vergeefs: ophouden', !s.gevraagd.length);

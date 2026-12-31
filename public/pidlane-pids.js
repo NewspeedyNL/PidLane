@@ -1595,7 +1595,9 @@ async function saveVinProfile(vin){
       // bekend was. Met dit veld kan die scan bij een bekend voertuig
       // worden overgeslagen zonder dat _pidHealth leeg blijft (waar
       // pidGate('kiesbaar') en autoSelectHealthyKern() aan hangen).
-      health:(typeof _pidHealth!=='undefined'&&_pidHealth)?Object.assign({},_pidHealth):null,
+      // In de rustige stand is er niet gekeurd: dan geen oordeel bewaren, anders
+      // slaat een goede adapter de check later over op grond van niets.
+      health:(typeof _pidHealth!=='undefined'&&_pidHealth&&!window.PLBasis?.actief())?Object.assign({},_pidHealth):null,
       ts:Date.now()
     };
     const sleutel=vinProfileKey(vin);

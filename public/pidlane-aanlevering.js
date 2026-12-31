@@ -208,6 +208,10 @@
      controle overgeslagen en zegt het blok erbij dat de ondersteuning onbekend
      is. Een lege verzameling als "de auto kan niets" lezen zou elke ontbrekende
      sensor wegverklaren, en dat is de gevaarlijkste kant om op te vallen. */
+  function adapterReden(pid) {
+    try { return (typeof window !== 'undefined' && window.PLRustig) ? PLRustig.reden(pid) : null; }
+    catch (e) { console.warn('aanlevering: PLRustig.reden mislukt voor ' + pid, e); return null; }
+  }
   function dekking(opties) {
     var o = opties || {};
     var nodig = Array.isArray(o.pids) ? o.pids.slice()
@@ -230,9 +234,9 @@
       var reden = null;
       if (sup && !sup.has(pid)) reden = 'deze auto ondersteunt de sensor niet';
       else if (act && !act.has(pid)) reden = 'staat niet in de PID-selectie en is dus niet uitgevraagd';
-      else if (health[pid] === 'nodata') reden = 'uitgevraagd, maar de sensor antwoordt niet';
+      else if (health[pid] === 'nodata') reden = adapterReden(pid) || 'uitgevraagd, maar de sensor antwoordt niet';
       else if (vals[pid] === undefined || vals[pid] === null || (typeof vals[pid] === 'number' && Number.isNaN(vals[pid])))
-        reden = 'uitgevraagd, geen geldig antwoord binnengekomen';
+        reden = adapterReden(pid) || 'uitgevraagd, geen geldig antwoord binnengekomen';
       else {
         // Dezelfde regel die het kwaliteitsblok straks toepast, hier al —
         // anders telt een fysiek onmogelijke waarde als geleverde dekking
@@ -471,6 +475,10 @@
       r.push('\n' + v);
     }
 
+    // ── de adapter ── wat hij levert en wat zijn fouten níét betekenen
+    var rustig = (typeof window !== 'undefined' && window.PLRustig) || null;
+    if (rustig && rustig.aiBlok()) r.push(rustig.aiBlok());
+
     // ── dekking ──
     if (m.dekking) {
       var d = m.dekking;
@@ -545,6 +553,8 @@
     r.push('3. Waarden die onder DATAKWALITEIT zijn UITGESLOTEN gebruik je niet, ook niet als zijdelingse onderbouwing.');
     r.push('4. Waarden die daar ONZEKER heten, of in de samenvatting onder MEETKWALITEIT TWIJFELACHTIG staan, leiden hoogstens tot "hermeten of sensor controleren", nooit rechtstreeks tot een reparatieadvies.');
     r.push('5. Kun je de vraag met deze data niet beantwoorden, zeg dat dan. Een eerlijk "hiervoor is te weinig gemeten, meet X erbij" is hier meer waard dan een conclusie met een slag om de arm.');
+
+    if (rustig && rustig.aiRegel()) r.push('6. ' + rustig.aiRegel());
 
     return r.join('\n');
   }

@@ -78,39 +78,50 @@ const BLE_CHANNELS = [
   ['000018f0-0000-1000-8000-00805f9b34fb','00002af0-0000-1000-8000-00805f9b34fb','00002af1-0000-1000-8000-00805f9b34fb'],
 ];
 
-/* ── DE BASISSTAND (31-12-2026) ─────────────────────────────────────
-   Een Vgate iCar Pro gaf in de auto ruim 6% CAN ERROR en viel daarna stil.
-   PidLane doet meer dan andere OBD-apps: groepen, een zelf gemeten wachttijd,
-   eigen fabrikantcodes. Of het daaraan ligt is niet bewezen. Deze stand zet
-   dat allemaal uit, zodat twee ritten te vergelijken zijn: ATZ, vast 200 ms,
-   één standaardsensor per vraag, 50 ms pauze, geen bijsturing.
+/* ── DE RUSTIGE STAND (31-12-2026) ──────────────────────────────────
+   Een Vgate iCar Pro gaf in de auto 1 tot 6% CAN ERROR en viel daarna stil.
+   Eerst was dit een proef met een schakelaar (de basisstand); nu is het de
+   vaste werkwijze voor zo'n adapter: ATZ, vast 200 ms, één standaardsensor
+   per vraag zonder antwoordcijfer, kleine rondes met rust ertussen, geen
+   bijsturing en geen zware controles bij het verbinden. Wat dat voor de rest
+   van de app betekent staat in pidlane-rustig.js.
 
-   Alleen via BLE en Web Bluetooth; SPP (MX+) en COM merken er niets van. De
-   keuze wordt bij het verbinden overgenomen en blijft dan staan: halverwege
-   omzetten zou twee standen in één meting mengen. */
-const BASIS_SLEUTEL='pl_basisstand', BASIS_ST_HEX='32', BASIS_PAUZE_MS=50, BASIS_LOG_MS=60000;
+   Gaat vanzelf aan bij een Vgate, aan de naam te zien; de keuze Aan of Uit
+   in het adapterpaneel wint. De MX+ en een COM-poort krijgen hem nooit. Wordt
+   bij het verbinden overgenomen en blijft dan staan: halverwege omzetten zou
+   twee standen in één meting mengen. */
+const BASIS_SLEUTEL='pl_basisstand', BASIS_ST_HEX='32', BASIS_PAUZE_MS=50, BASIS_LOG_MS=60000, BASIS_FOUTRUST_MS=250;
+// IOS-Vlink en Android-Vlink zijn de twee namen van een Vgate. Een vLinker is
+// een andere adapter, en die viel bij anderen niet stil.
+const isVgate=(naam)=>/^(ios|android)-?vlink|vgate|\bicar/i.test(String(naam||'')) && !/vlinker/i.test(String(naam||''));
 const PLBasis={
   _aan:false, _klaarT:0, _logT:0,
   tel:{ basis:{ v:0, can:0, nd:0, her:0 }, gewoon:{ v:0, can:0, nd:0, her:0 }, klassiek:{ v:0, can:0, nd:0, her:0 } },
-  gekozen(){ try{ return localStorage.getItem(BASIS_SLEUTEL)==='1'; }catch(e){ console.warn('Basisstand: keuze onleesbaar', e); return false; } },
-  zet(aan){
-    try{ if(aan) localStorage.setItem(BASIS_SLEUTEL,'1'); else localStorage.removeItem(BASIS_SLEUTEL); return true; }
-    catch(e){ btDiag('Basisstand niet bewaard: '+(e.message||e),'warn'); return false; }
+  // '' = vanzelf, '1' = altijd, '0' = nooit
+  gekozen(){ try{ const k=localStorage.getItem(BASIS_SLEUTEL); return k==='1'||k==='0' ? k : ''; }catch(e){ console.warn('Rustige stand: keuze onleesbaar', e); return ''; } },
+  zet(k){
+    try{ if(k==='1'||k==='0') localStorage.setItem(BASIS_SLEUTEL,k); else localStorage.removeItem(BASIS_SLEUTEL); return true; }
+    catch(e){ btDiag('Rustige stand niet bewaard: '+(e.message||e),'warn'); return false; }
   },
+  naam(){ return (window._sppConn||window._bleConn||{}).name || (window._webBtWrite && window._webBtNaam) || ''; },
+  wil(naam){ const k=this.gekozen(); return k ? k==='1' : isVgate(naam); },
   ble(){ return !!(window._bleConn || window._webBtWrite) && !window._sppConn && !window._webSerialWrite; },
-  actief(){ return this._aan && this.ble(); },
-  // Aan het begin van elke init: geldt de keuze voor deze verbinding?
+  // Via gewone Bluetooth alleen een Vgate, ook als de keuze op Aan staat.
+  kan(){ return this.ble() || (!!window._sppConn && !window._webSerialWrite && isVgate(this.naam())); },
+  actief(){ return this._aan && this.kan(); },
+  // Aan het begin van elke init: geldt de stand voor deze verbinding?
   neemOver(){
-    this._aan=this.gekozen() && this.ble();
+    this._aan=this.kan() && this.wil(this.naam());
     this._klaarT=0;
-    if(this._aan) btDiag('🧪 Basisstand: ATZ, vast 200 ms, één standaardsensor per vraag, '+BASIS_PAUZE_MS+' ms pauze, geen bijsturing','info');
+    if(window.PLRustig) PLRustig.begin(this._aan, this.stand());
+    if(this._aan) btDiag('🌿 Rustige stand'+(this.gekozen()?'':' (vanzelf, voor een Vgate)')+': één standaardsensor per vraag, kleine rondes, geen bijsturing','info');
     return this._aan;
   },
   // Een gewone OBD-vraag (mode 01/09…), geen fabrikantcode of telefoonsensor.
   magPid(pid){ return !this.actief() || /^01[0-9A-F]{2}$/i.test(String(pid||'')); },
   // 18F0 is het kanaal dat andere apps bij een Vgate gebruiken: dat eerst.
-  kanalen(lijst){
-    if(!this.gekozen()) return lijst;
+  kanalen(lijst, naam){
+    if(!this.wil(naam)) return lijst;
     const is18=(k)=>k[0].slice(4,8)==='18f0';
     return lijst.filter(is18).concat(lijst.filter(k=>!is18(k)));
   },
@@ -130,17 +141,17 @@ const PLBasis={
   },
   hersteld(){ const s=this.stand(); if(s) this.tel[s].her++; },
   tekst(stand){
-    const t=this.tel[stand], naam={ basis:'Basisstand', gewoon:'Gewone stand', klassiek:'Gewone Bluetooth' }[stand];
+    const t=this.tel[stand], naam={ basis:'Rustige stand', gewoon:'Gewone stand', klassiek:'Gewone Bluetooth' }[stand];
     if(!t.v) return naam+': nog niet gemeten';
     return naam+': '+t.v+' vragen, '+t.can+' CAN ERROR ('+(100*t.can/t.v).toFixed(1).replace('.',',')+'%), '+t.nd+' NO DATA'+(t.her?', '+t.her+' keer hielp opnieuw vragen':'');
   }
 };
 window.PLBasis=PLBasis;
-// Welke kanalen heeft deze adapter? Alleen in de basisstand; lukt het lezen
+// Welke kanalen heeft deze adapter? Alleen in de rustige stand; lukt het lezen
 // niet of staat er niets bekends bij, dan proberen we ze allemaal zoals altijd.
-async function _bleKanalen(ble, id){
-  const lijst=PLBasis.kanalen(BLE_CHANNELS);
-  if(!PLBasis.gekozen()) return lijst;
+async function _bleKanalen(ble, id, naam){
+  const lijst=PLBasis.kanalen(BLE_CHANNELS, naam);
+  if(!PLBasis.wil(naam)) return lijst;
   try{
     const d=await ble.getServices(id);
     btDiag('BLE diensten: '+d.map(s=>s.uuid.slice(4,8)).join(', '),'info');
@@ -860,7 +871,7 @@ async function connectBLE(ble){
 
       // Kanaal-detectie: bekende service/characteristic-combinaties, met retry
       let notifyOk = false;
-      for (const [svc, notify, write] of await _bleKanalen(ble, cand.id)){
+      for (const [svc, notify, write] of await _bleKanalen(ble, cand.id, cand.name)){
         for (let attempt = 1; attempt <= 2 && !notifyOk; attempt++){
           try {
             await ble.startNotifications(cand.id, svc, notify, (val) => {
@@ -1303,7 +1314,7 @@ async function connectWebBluetooth(){
   // hebben, en schrijven op de ene en luisteren op de andere levert niets op.
   const perDienst = new Map();
   for (const svc of services) perDienst.set(svc.uuid, await svc.getCharacteristics());
-  for (const [svc, lees, schrijf] of PLBasis.kanalen(BLE_CHANNELS)){
+  for (const [svc, lees, schrijf] of PLBasis.kanalen(BLE_CHANNELS, device.name)){
     const chars = perDienst.get(svc) || [];
     const n = chars.find(c => c.uuid === lees), w2 = chars.find(c => c.uuid === schrijf);
     if (n && w2){ notifyChar = n; writeChar = w2; btDiag('Web BT kanaal: ' + (svc === BLE_SERVICE2 ? 'e7810a71' : svc.slice(4,8)), 'proto'); break; }
@@ -1928,17 +1939,26 @@ async function sendCmd(cmd, timeoutMs){
    antwoord. Dezelfde vraag erna lukte meestal gewoon. Alleen lezen (mode 01),
    en na drie vergeefse herhalingen op rij niet meer tot er weer een schoon
    antwoord is: dan is het geen losse fout en verdubbelt dit alleen de drukte.
-   De basisstand herhaalt niet, die moet blijven meten wat er echt gebeurt. */
+
+   In de rustige stand mag het ook bij de foutcodes (03, 07, 0A), en gaat er
+   eerst even niets en dan ATPC aan vooraf: vier van de vijf keer dat de Vgate
+   stilviel kwam dat direct na een CAN ERROR, en ATPC met opnieuw opzetten
+   haalde hem er steeds uit. AndrOBD doet het ook zo. Of het de stiltes echt
+   voorkomt moet een rit laten zien. */
 let _canMis=0;
 async function _canHerhaal(cmd, timeoutMs, r){
-  if(!/^01[0-9A-F]+$/i.test(String(cmd||''))) return r;
-  if(!/CAN ?ERROR/i.test(String(r||''))){ if(/41[0-9A-F]{2}/i.test(String(r||''))) _canMis=0; return r; }
-  if(_canMis>=3 || PLBasis.actief() || window._plScanActief) return r;
-  await delay(40);
+  const rustig=PLBasis.actief(), c=String(cmd||'');
+  if(!(rustig ? /^(0[1379][0-9A-F]*|0A)$/i : /^01[0-9A-F]+$/i).test(c)) return r;
+  const kop=new RegExp('4'+c[1]+'[0-9A-F]{2}','i'), goed=(x)=>kop.test(String(x||'').replace(/\s/g,''));
+  if(!/CAN ?ERROR/i.test(String(r||''))){ if(goed(r)) _canMis=0; return r; }
+  if(window._plScanActief) return r;
+  if(_canMis>=3){ if(rustig && window.PLRustig) PLRustig.mislukt(Date.now()); return r; }
+  await delay(rustig ? BASIS_FOUTRUST_MS : 40);
+  if(rustig) await sendBT('ATPC', 1500);
   const t0=Date.now(), r2=await sendBT(cmd, timeoutMs);
   if(!r2) return r;                       // geweigerd of weggevallen: het eerste antwoord telt
   _boekVraag(cmd, r2, t0);
-  if(/CAN ?ERROR/i.test(r2) || !/41[0-9A-F]{2}/i.test(r2.replace(/\s/g,''))){ _canMis++; return r2; }
+  if(/CAN ?ERROR/i.test(r2) || !goed(r2)){ _canMis++; if(rustig && window.PLRustig) PLRustig.mislukt(Date.now()); return r2; }
   _canMis=0; PLBasis.hersteld();
   return r2;
 }
@@ -2002,7 +2022,7 @@ function trackBtQuality(cmd, r){
     if(pill && !pill.classList.contains('attn')){
       if(!pill.dataset.origTitle) pill.dataset.origTitle=pill.title||'';
       pill.classList.add('attn');
-      pill.title='Veel lege antwoorden van de ECU — PidLane regelt het tempo automatisch bij';
+      pill.title=PLBasis.actief() ? 'De adapter geeft veel fouten — dit zegt niets over de auto' : 'Veel lege antwoorden van de ECU — PidLane regelt het tempo automatisch bij';
       // Ook op de samengevoegde systeem-chip: anders verdwijnt deze waarschuwing
       // zodra de vier losse chips zijn ingeklapt.
       try{ document.getElementById('sysChip')?.classList.add('attn'); }catch(e){ /* stil: sysChip bestaat pas na de topbar-splitsing */ }
@@ -2017,7 +2037,7 @@ function trackBtQuality(cmd, r){
       catch(e){ /* stil: _busyPillUntil bestaat pas na de eerste scan */ }
       if(!scanBezig){
         _qualWarned=true;
-        showToast?.('⚠ Veel lege antwoorden van de ECU — tempo wordt automatisch teruggeschroefd', 5000);
+        showToast?.(PLBasis.actief() ? '⚠ De adapter geeft veel fouten. Dit zegt niets over de auto.' : '⚠ Veel lege antwoorden van de ECU — tempo wordt automatisch teruggeschroefd', 5000);
       }
     }
   } else if(ratio<=0.1 && pill && pill.classList.contains('attn')){
@@ -2517,7 +2537,7 @@ const PLVerbind={
   // seconde: acht keer ~40 ms, een handvol solo's en twee à vier groepen.
   async koudePoort(protoId){
     if(demoMode || !connected) return null;
-    if(_plSt.bron==='basis'){          // basisstand: niets meten, geen groepen
+    if(_plSt.bron==='basis'){          // rustige stand: niets meten, geen groepen
       const bits=plProtocolBits(protoId);
       this.profiel={ bron:'basis', protocol:{ id:String(protoId||''), bits, adressen:plAdressen(bits) },
         st:Object.assign({}, _plSt), groep:null, adapter:this.adapter(), gemetenOp:Date.now() };
@@ -2816,12 +2836,12 @@ async function initELM327(opts){
     // ATZ is een volledige hardware reset die op OBDLink (STN chip) ook de
     // Bluetooth module reset → SPP socket sterft stil. ATWS reset alleen de
     // ELM327 interpreter en houdt de BT verbinding in leven.
-    // De basisstand doet wél ATZ, zoals andere apps: een BLE-adapter is geen MX+.
+    // De rustige stand doet via BLE wél ATZ, zoals andere apps: dat is geen MX+.
     // Herstel halverwege neemt geen nieuwe keuze over: dat mengt twee standen.
     const _basis=_herstel ? PLBasis.actief() : PLBasis.neemOver();
-    if(_basis) await _elmSend('ATZ',3000); else await _elmSend('ATWS');
+    if(_basis && PLBasis.ble()) await _elmSend('ATZ',3000); else await _elmSend('ATWS');
     await delay(1000); // ELM327 heeft tijd nodig na reset
-    btDiag(_basis?'ATZ reset gedaan (basisstand)':'ATWS warm start OK','ok');
+    btDiag(_basis && PLBasis.ble()?'ATZ reset gedaan (rustige stand)':'ATWS warm start OK','ok');
 
     // Stap 2: Basisinstellingen
     await _elmSend('ATE0');  // Echo uit
@@ -3609,9 +3629,14 @@ async function startDiscovery(){
   // reparatie of een nieuwe sensor wil je juist wél verse meting. Dus vragen.
   // Geen profiel-health beschikbaar (oud profiel van vóór deze wijziging) →
   // gewoon scannen, geen vraag.
-  let _slaScanOver=false, _herkanst=0;
+  // Rustige stand: geen check van alle sensoren achter elkaar, geen meting van
+  // de snelheid. Wat de auto opgeeft geldt, tot de eerste echte meting.
+  const _rustig=!!(PLBasis.actief() && window.PLRustig);
+  let _slaScanOver=_rustig, _herkanst=0;
   const _ph=(typeof profielHealth==='function')?profielHealth():null;
-  if(usedProfile && _ph && Object.keys(_ph).length && _hervatActief() && !demoMode){
+  if(_rustig){
+    btDiag('Rustige stand: sensorcheck en snelheidsmeting overgeslagen','info');
+  } else if(usedProfile && _ph && Object.keys(_ph).length && _hervatActief() && !demoMode){
     // Hervatten: het oordeel van een paar minuten geleden staat nog. Een halve
     // minuut zware bus is precies wat je na een crash niet wilt.
     _slaScanOver=true;
@@ -3629,7 +3654,10 @@ async function startDiscovery(){
   }
 
   if(_weg()) return;
-  if(_slaScanOver && typeof healthUitProfiel==='function' && healthUitProfiel(_ph)){
+  if(_rustig){
+    PLRustig.sensoren();
+    addProg('start','Rustige stand — sensoren worden tijdens het meten beoordeeld');
+  } else if(_slaScanOver && typeof healthUitProfiel==='function' && healthUitProfiel(_ph)){
     addProg('start','Gezondheidscheck overgeslagen — oordeel uit profiel');
     // Wat het profiel afkeurde krijgt één herkansing: licht, alleen die PIDs.
     try{
@@ -3652,8 +3680,9 @@ async function startDiscovery(){
   // De strategie-keuze komt pas later in de wizard (na PID-verbetering),
   // niet als losse popup vóór de wizard opent.
   try{
-    const _sp=await measureConnSpeed(demoMode?0:6);
-    if(_sp && !_voorbij()) applyStrategy(suggestStrategy(_sp));
+    const _sp=_rustig ? null : await measureConnSpeed(demoMode?0:6);
+    if(_rustig) applyStrategy('gebalanceerd');
+    else if(_sp && !_voorbij()) applyStrategy(suggestStrategy(_sp));
   }catch(e){ btDiag('Snelheidsmeting overgeslagen: '+e.message,'warn'); }
   if(_weg()) return;
 
