@@ -72,5 +72,18 @@ const B = s.B, web = () => { s.window = Object.assign(s.window, { _webBtWrite: {
   toets('lezen mislukt: alles proberen', (await s.kies({ getServices: async () => { throw new Error('nee'); } }, 'x')).length === s.K.length);
   B.zet('0'); let gelezen = false;
   toets('gewone stand leest de diensten niet', (await s.kies({ getServices: async () => { gelezen = true; return []; } }, 'x')) === s.K && !gelezen);
+
+  // Het voertuigprofiel: zonder keuring geen nieuw oordeel over sensoren.
+  const PIDS = fs.readFileSync(path.join(__dirname, 'pidlane-pids.js'), 'utf8');
+  const i = PIDS.indexOf('function _vorigProfiel(vin){'), j = PIDS.indexOf('let _profielHealth=null;', i);
+  if (i < 0 || j < 0) { console.log('FOUT: anker weg in pidlane-pids.js'); process.exit(1); }
+  const VIN = 'W'.repeat(17), kast = {}, p = { window: { PLBasis: { actief: () => p.rustig } }, rustig: true, console, Date, btDiag() {}, _vinSleutelVoorLog: () => '', vinProfileKey: () => 'k',
+    vehicleInfo: {}, supportedPIDs: new Set(['010C', '0105']), _pidHealth: { '010C': 'ok', '0105': 'ok' }, localStorage: { getItem: (k) => kast[k] || null, setItem: (k, v) => { kast[k] = v; } } };
+  vm.createContext(p); vm.runInContext(PIDS.slice(i, j), p);
+  const bewaard = async () => { await p.saveVinProfile(VIN); return JSON.parse(kast.k).health; };
+  toets('nieuwe auto in de rustige stand: geen oordeel bewaard', (await bewaard()) === null);
+  p.rustig = false; p._pidHealth['0105'] = 'nodata'; await bewaard();
+  p.rustig = true; p._pidHealth['0105'] = 'ok';
+  toets('het oordeel van een betere adapter blijft staan', (await bewaard())['0105'] === 'nodata');
   console.log(fouten ? '\n' + fouten + ' FOUT' : '\nalles goed'); process.exit(fouten ? 1 : 0);
 })();

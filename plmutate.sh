@@ -2816,6 +2816,7 @@ MUTATIES=(
 "public/pidlane-bt.js@@this._aan=this.kan() && this.wil(this.naam());@@this._aan=this.wil(this.naam());@@test-basisstand.js@@de rustige stand neemt ook een COM-poort of de MX+ over"
 "public/pidlane-bt.js@@return k ? k==='1' : isVgate(naam);@@return k==='1';@@test-basisstand.js@@een Vgate krijgt de rustige stand niet vanzelf"
 "public/pidlane-bt.js@@ && !/vlinker/i.test(String(naam||''));@@;@@test-basisstand.js@@een vLinker wordt behandeld als een Vgate"
+"public/pidlane-pids.js@@health:window.PLBasis?.actief() ? _vorigProfiel(vin).health||null@@health:false ? null@@test-basisstand.js@@de rustige stand bewaart sensoren als goedgekeurd terwijl er niets gekeurd is"
 "public/pidlane-bt.js@@  if(rustig) await sendBT('ATPC', 1500);@@@@test-herstel.js@@na CAN ERROR gaat het protocol niet opnieuw open: de stap vóór een stilte"
 "public/pidlane-bt.js@@    const _sp=_rustig ? null : await@@    const _sp=await@@bproef-ble.js@@de rustige stand meet bij het verbinden toch de snelheid"
 "public/pidlane-bt.js@@  if(_rustig){\n    PLRustig.sensoren();@@  if(false){\n    PLRustig.sensoren();@@bproef-ble.js@@de rustige stand loopt bij het verbinden toch alle sensoren na"
