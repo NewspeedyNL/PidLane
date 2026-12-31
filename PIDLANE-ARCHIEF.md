@@ -18,7 +18,13 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 - PR #834, tegenproef deel 2/8: na 262 gevangen fouten geen uitslag meer, tot GitHub het deel na 20 minuten afbrak.
   Hij hing op `bproef-rontgen.js` met een fout in `pidlane-visbeeld.js`; geen van beide zat in die PR. Lokaal drie keer
-  goed in 19 s. Waarom Chromium stilviel staat niet in het log; dat blijft open.
+  goed in 19 s.
+- **Achtergebleven browsers, gemeten.** Een rode proef eindigt meestal met `process.exit()` zonder `stop()`, en zijn
+  Chromium draaide dan door. GitHub ruimde na de drie vastgelopen delen 45 tot 52 Chromium-processen op. Nagebouwd: alle
+  vier de manieren om te eindigen (zonder stop, SIGTERM, eerste FOUT, tijdens het starten) lieten er een of twee achter.
+  Nu draait Chromium in een eigen procesgroep en gaat die altijd mee. Dat dit de Röntgenproef liet stilvallen is de
+  sterkste verklaring, geen bewijs: deel 6 liet er 58 achter en had geen Röntgenmutatie. Eerst dacht ik aan drie BLE-proeven
+  tegelijk; dat klopte niet, want de tweede poging viel stil toen die al klaar waren.
 - Wat wel vaststaat: `cmd()` in `plbrowser.js` wachtte zonder grens, en `stop()` wachtte op een server waarvan de
   verbindingen openbleven als Chromium SIGTERM negeerde.
 - Nu: 2 minuten per opdracht, een crash of weggevallen verbinding meteen gemeld, exit 75 = niet gemeten. `plmutate.sh`

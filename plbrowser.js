@@ -63,6 +63,13 @@ function allesWeg(code) {
     process.exit(code);
   });
 }
+/* GEEN BROWSER BLIJFT ACHTER, HOE DE PROEF OOK EINDIGT (31-12-2026, #835).
+   Een rode proef eindigt meestal met process.exit() zonder stop(), en dan
+   draaide zijn Chromium gewoon door. In de tegenproef worden ze bijna allemaal
+   rood: GitHub ruimde na één deel 52 processen op, en precies in zulke delen
+   kreeg bproef-rontgen.js geen beeld meer. */
+process.on('exit', () => _chromes.forEach(hardWeg));
+['SIGTERM', 'SIGINT'].forEach((s, i) => process.once(s, () => { _stopt = true; allesWeg(i ? 130 : 143); }));
 if (process.env.PL_STOP_BIJ_FOUT === '1') {
   const schrijf = process.stdout.write.bind(process.stdout);
   process.stdout.write = function (chunk, ...rest) {
@@ -117,13 +124,19 @@ function protocol(sock, maxMs, bijStil) {
   };
 }
 
+/* Hard, met al zijn kinderen: Chromium draait in zijn eigen procesgroep. */
+function hardWeg(ch) {
+  try { process.kill(-ch.pid, 'SIGKILL'); }
+  catch (e) { if (e.code !== 'ESRCH') console.error('plbrowser: procesgroep niet gestopt —', e.message); ch.kill('SIGKILL'); }
+}
+
 /* Chromium weg, ook als hij SIGTERM negeert: eerst netjes, na 3 s hard. Bleef
    hij leven, dan hield zijn open verbinding ook de server van de proef vast. */
 function chromeWeg(ch, geduldMs) {
   if (ch.exitCode !== null || ch.signalCode !== null) return Promise.resolve();
   return new Promise(ok => {
-    const hard = setTimeout(() => { ch.kill('SIGKILL'); setTimeout(ok, 1000); }, geduldMs || 3000);
-    ch.once('exit', () => { clearTimeout(hard); ok(); });
+    const hard = setTimeout(() => { hardWeg(ch); setTimeout(ok, 1000); }, geduldMs || 3000);
+    ch.once('exit', () => { clearTimeout(hard); hardWeg(ch); ok(); });   // ook wat hij aan kinderen achterliet
     ch.kill();
   });
 }
@@ -261,6 +274,7 @@ async function startApp(opties) {
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const appUrl = 'http://127.0.0.1:' + srv.address().port + pagina;
 
+  if (_stopt) return new Promise(() => {});   // de proef stopt al: geen browser meer erbij
   const profiel = fs.mkdtempSync(path.join(require('os').tmpdir(), 'plbrowser-'));
   _profielen.add(profiel);
   const ch = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu',
@@ -268,7 +282,7 @@ async function startApp(opties) {
     ...(opties && opties.gl ? ['--enable-unsafe-swiftshader'] : []),
     '--disable-dev-shm-usage', '--remote-debugging-port=0',
     '--user-data-dir=' + profiel, '--window-size=412,915', 'about:blank'],
-    { stdio: ['ignore', 'ignore', 'pipe'] });
+    { stdio: ['ignore', 'ignore', 'pipe'], detached: true });
   _chromes.add(ch); ch.once('exit', () => _chromes.delete(ch));
 
   let wsUrl = null, stderr = '';

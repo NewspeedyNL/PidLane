@@ -13,6 +13,7 @@
  31-12-2026 — Een stille testbrowser houdt de tests niet meer vast
  ═════════════════════════════════════════════════════
    • Browserproeven stoppen als Chromium 2 minuten niet antwoordt of crasht, met exit 75: niet gemeten
+   • Een test die rood wordt of wordt afgebroken laat geen Chromium meer draaien
    • De tegenproef doet zo'n proef één keer over; twee keer stil is rood en telt nooit als gevangen fout. Aan de app verandert niets
 
  ═════════════════════════════════════════════════════

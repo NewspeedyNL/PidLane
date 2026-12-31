@@ -772,7 +772,10 @@ MUTATIES=(
 "plbrowser.js@@.sort((x, y) => nr(y) - nr(x))@@.sort((x, y) => nr(x) - nr(y))@@test-plbrowser.js@@de browserproeven kiezen de oudste Playwright-Chromium in plaats van de nieuwste"
 "plbrowser.js@@klok: setTimeout(() => stil('geen antwoord op '@@klok: setTimeout(() => void ('geen antwoord op '@@test-plbrowser.js@@een Chromium die geen antwoord geeft houdt de proef weer eindeloos vast"
 "plbrowser.js@@  sock.addEventListener('close', () => stil('de verbinding met Chromium viel weg'));@@@@test-plbrowser.js@@een weggevallen Chromium wordt pas na de volle wachttijd gemerkt"
-"plbrowser.js@@    const hard = setTimeout(() => { ch.kill('SIGKILL'); setTimeout(ok, 1000); }, geduldMs || 3000);@@    const hard = 0;@@test-plbrowser.js@@een Chromium die SIGTERM negeert blijft draaien en houdt de proef vast"
+"plbrowser.js@@process.on('exit', () => _chromes.forEach(hardWeg));@@@@test-plbrowser.js@@een rode proef laat zijn browser draaien, tot de runner volloopt en andere proeven stilvallen"
+"plbrowser.js@@process.once(s, () => { _stopt = true; allesWeg(i ? 130 : 143); })@@void s@@test-plbrowser.js@@een afgebroken proef laat zijn browser draaien"
+"plbrowser.js@@  if (_stopt) return new Promise(() => {});   // de proef stopt al: geen browser meer erbij@@@@test-plbrowser.js@@na een vroege stop starten er nog browsers bij"
+"plbrowser.js@@    const hard = setTimeout(() => { hardWeg(ch); setTimeout(ok, 1000); }, geduldMs || 3000);@@    const hard = 0;@@test-plbrowser.js@@een Chromium die SIGTERM negeert blijft draaien en houdt de proef vast"
 "plmutate.sh@@    case \$code in 75|124|137) ;; *) rm -f \"\$map/.stil\"; return \$code ;; esac@@    return \$code@@test-plbrowser.js@@een stilgevallen browser telt als gevangen fout, zonder dat er iets gemeten is"
 "plbrowser.js@@    ...playwrightPaden(basis),@@@@test-plbrowser.js@@vindChromium zoekt weer niet in de Playwright-versiemappen"
 # ── Opnieuw verbinden uit het verbindingspaneel (#302, 26-09-2026) ──

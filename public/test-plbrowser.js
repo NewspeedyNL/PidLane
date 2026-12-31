@@ -71,6 +71,26 @@ const lijn = () => Object.assign(new EventTarget(), { uit: [], send(t) { this.ui
   eis(doof.signalCode === 'SIGKILL', 'een proces dat SIGTERM negeert gaat toch weg', String(doof.signalCode));
   if (doof.signalCode === null) doof.kill('SIGKILL');
 
+  // Hoe een proef ook eindigt, zijn browser gaat mee (#835). Een nep-Chromium
+  // schrijft zijn pid op, start een kind en blijft staan.
+  const nep = path.join(basis, 'nep-chrome'), pids = path.join(basis, 'pids');
+  fs.writeFileSync(nep, '#!/usr/bin/env bash\n[ -n "$NEP_TRAAG" ] && trap "" TERM   # sluit niet meteen af\nsleep 60 &\necho "$$ $!" >> ' + JSON.stringify(pids) + '\nwait\n', { mode: 0o755 });
+  const leeft = (p) => { try { process.kill(p, 0); return !/^State:\s+Z/m.test(fs.existsSync('/proc/' + p + '/status') ? fs.readFileSync('/proc/' + p + '/status', 'utf8') : ''); } catch (e) { return false; } };
+  const einde = async (naam, code, traag) => {
+    fs.writeFileSync(pids, '');
+    const r = spawnSync(process.execPath, ['-e', `const { startApp } = require(${JSON.stringify(path.join(__dirname, '..', 'plbrowser.js'))}), fs = require('fs');
+      const start = () => { startApp({ root: ${JSON.stringify(__dirname)} }).catch(() => {}); };
+      start(); const k = setInterval(() => { if (!fs.readFileSync(${JSON.stringify(pids)}, 'utf8').includes('\\n')) return; clearInterval(k); ${code} }, 50); setTimeout(() => {}, 15000);`],
+    { env: { ...process.env, PL_CHROME: nep, PL_STOP_BIJ_FOUT: '1', NEP_TRAAG: traag || '', TMPDIR: basis }, timeout: 12000, killSignal: 'SIGKILL' });
+    await slaap(200);
+    const regels = fs.readFileSync(pids, 'utf8').trim().split('\n'), over = regels.join(' ').split(' ').map(Number).filter(leeft);
+    eis(regels.length === 1 && regels[0] !== '' && over.length === 0 && r.status !== null, naam, JSON.stringify({ gestart: regels.length, over: over.length, exit: r.status }));
+    over.forEach((p) => process.kill(p, 'SIGKILL'));
+  };
+  await einde('een proef die eindigt zonder stop() laat geen browser achter', 'process.exit(1);');
+  await einde('een afgebroken proef (SIGTERM) laat geen browser achter', "process.kill(process.pid, 'SIGTERM');");
+  await einde('na de eerste FOUT start er geen browser meer bij', "console.log('  FOUT nep'); start();", '1');
+
   // plmutate.sh: de echte proef(), met tests die stilvallen, hangen of rood zijn.
   const sh = fs.readFileSync(path.join(__dirname, '..', 'plmutate.sh'), 'utf8');
   const van = sh.indexOf('proef() {'), tot = sh.indexOf('\n}\n', van);
