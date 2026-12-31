@@ -91,7 +91,7 @@ const BLE_CHANNELS = [
 const BASIS_SLEUTEL='pl_basisstand', BASIS_ST_HEX='32', BASIS_PAUZE_MS=50, BASIS_LOG_MS=60000;
 const PLBasis={
   _aan:false, _klaarT:0, _logT:0,
-  tel:{ basis:{ v:0, can:0, nd:0 }, gewoon:{ v:0, can:0, nd:0 } },
+  tel:{ basis:{ v:0, can:0, nd:0, her:0 }, gewoon:{ v:0, can:0, nd:0, her:0 } },
   gekozen(){ try{ return localStorage.getItem(BASIS_SLEUTEL)==='1'; }catch(e){ console.warn('Basisstand: keuze onleesbaar', e); return false; } },
   zet(aan){
     try{ if(aan) localStorage.setItem(BASIS_SLEUTEL,'1'); else localStorage.removeItem(BASIS_SLEUTEL); return true; }
@@ -125,10 +125,11 @@ const PLBasis={
     if(!this._logT) this._logT=nu;
     if(nu-this._logT>=BASIS_LOG_MS){ this._logT=nu; btDiag('📊 '+this.tekst(this._aan),'info'); }
   },
+  hersteld(){ if(this.ble()) this.tel[this._aan?'basis':'gewoon'].her++; },
   tekst(basis){
     const t=this.tel[basis?'basis':'gewoon'], naam=basis?'Basisstand':'Gewone stand';
     if(!t.v) return naam+': nog niet gemeten';
-    return naam+': '+t.v+' vragen, '+t.can+' CAN ERROR ('+(100*t.can/t.v).toFixed(1).replace('.',',')+'%), '+t.nd+' NO DATA';
+    return naam+': '+t.v+' vragen, '+t.can+' CAN ERROR ('+(100*t.can/t.v).toFixed(1).replace('.',',')+'%), '+t.nd+' NO DATA'+(t.her?', '+t.her+' keer hielp opnieuw vragen':'');
   }
 };
 window.PLBasis=PLBasis;
@@ -1879,16 +1880,40 @@ async function sendCmd(cmd, timeoutMs){
   // SYNCHROON aangeroepen (het await geldt de terugkeer, niet de aanroep),
   // dus er kan niets tussen deze regel en die check glippen.
   if(_pas) _elmPas = true;
-  const r = await sendBT(cmd, timeoutMs);
+  let r = await sendBT(cmd, timeoutMs);
+  _boekVraag(cmd, r, _t0);
+  if(!_pas) r = await _canHerhaal(cmd, timeoutMs, r);
+  trackBtQuality(cmd, r);
+  return r;
+}
+
+/* ── EEN LOSSE CAN ERROR ÉÉN KEER OPNIEUW VRAGEN (31-12-2026) ─────────
+   Een Vgate gaf stilstaand op 2% van de vragen CAN ERROR, soms halverwege een
+   antwoord. Dezelfde vraag erna lukte meestal gewoon. Alleen lezen (mode 01),
+   en na drie vergeefse herhalingen op rij niet meer tot er weer een schoon
+   antwoord is: dan is het geen losse fout en verdubbelt dit alleen de drukte.
+   De basisstand herhaalt niet, die moet blijven meten wat er echt gebeurt. */
+let _canMis=0;
+async function _canHerhaal(cmd, timeoutMs, r){
+  if(!/^01[0-9A-F]+$/i.test(String(cmd||''))) return r;
+  if(!/CAN ?ERROR/i.test(String(r||''))){ if(/41[0-9A-F]{2}/i.test(String(r||''))) _canMis=0; return r; }
+  if(_canMis>=3 || PLBasis.actief() || window._plScanActief) return r;
+  await delay(40);
+  const t0=Date.now(), r2=await sendBT(cmd, timeoutMs);
+  if(!r2) return r;                       // geweigerd of weggevallen: het eerste antwoord telt
+  _boekVraag(cmd, r2, t0);
+  if(/CAN ?ERROR/i.test(r2) || !/41[0-9A-F]{2}/i.test(r2.replace(/\s/g,''))){ _canMis++; return r2; }
+  _canMis=0; PLBasis.hersteld();
+  return r2;
+}
+function _boekVraag(cmd, r, t0){
   // Telemetrie (fase 4): hoe lang duurde dit commando en kwam er iets zinnigs
   // terug? Voedt het busdiagnose-scherm (polls/sec, gem. ms, ECU-belasting).
   try{
     const slecht = !r || !String(r).trim() || /NO DATA|ERROR|UNABLE|STOPPED|BUFFER/i.test(String(r));
-    PLBus.note(cmd, Date.now()-_t0, slecht);
+    PLBus.note(cmd, Date.now()-t0, slecht);
   }catch(e){ console.warn('PLBus.note mislukt - busstatistieken lopen achter: '+(e.message||e)); }
   PLBasis.noteer(cmd, r, Date.now());
-  trackBtQuality(cmd, r);
-  return r;
 }
 
 // ── VERBINDINGSKWALITEIT — knipperende pill bij matige dataverwerking ──
@@ -2753,7 +2778,8 @@ async function initELM327(opts){
     // Bluetooth module reset → SPP socket sterft stil. ATWS reset alleen de
     // ELM327 interpreter en houdt de BT verbinding in leven.
     // De basisstand doet wél ATZ, zoals andere apps: een BLE-adapter is geen MX+.
-    const _basis=PLBasis.neemOver();
+    // Herstel halverwege neemt geen nieuwe keuze over: dat mengt twee standen.
+    const _basis=_herstel ? PLBasis.actief() : PLBasis.neemOver();
     if(_basis) await _elmSend('ATZ',3000); else await _elmSend('ATWS');
     await delay(1000); // ELM327 heeft tijd nodig na reset
     btDiag(_basis?'ATZ reset gedaan (basisstand)':'ATWS warm start OK','ok');
@@ -2908,6 +2934,12 @@ function toonKentekenStap(){
       btDiag((_isOpstart()?'Opstart':'Stil verbinden')+': kentekenstap overgeslagen — het kenteken volgt uit de VIN','info');
       _kentPoortKlaar=true;
       scanNetworks();
+      return;
+    }
+    // Dezelfde auto, en de vraag was al beantwoord met Later: niet nog eens.
+    if(!nu && _hervatActief()){
+      btDiag('Hervatten ('+window._plHervat.reden+'): zonder kenteken, net als daarvoor','info');
+      kentekenOverslaan();
       return;
     }
     // Hervatten: dezelfde auto als een paar minuten geleden, dus niet vragen.
@@ -3514,7 +3546,8 @@ async function startDiscovery(){
   let _kentWacht=null;
   _strook(function(S){
     if(window.PLIdentiteit && !PLIdentiteit.bekend()){
-      if(typeof S.wachtKenteken==='function') _kentWacht=S.wachtKenteken();
+      if(_hervatActief() && !_kentNaVerbinden()) S.stap('auto','ok', 'zonder kenteken verder');
+      else if(typeof S.wachtKenteken==='function') _kentWacht=S.wachtKenteken();
       else S.stap('auto','let', vinInfo?.vin ? 'nieuwe auto — kenteken volgt' : 'geen VIN — kenteken volgt');
     }
     else S.stap('auto','ok', S.autoTekst());

@@ -26,6 +26,19 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
   op dezelfde auto nul. Oorzaak onbekend.
   **Herzien, zelfde dag:** dat het bij het begin bleef klopt niet. Zie hieronder.
 
+## 31-12-2026 — De Vgate valt stil, en de app noemde dat contact uit
+
+- Zelfde CX-5, zelfde avond, stilstaand met lopende motor. Vgate: 27 op 1.496 CAN ERROR in de gewone stand, 44 op 1.471
+  in de basisstand, vier keer stil. Daarna de MX+: 0 op 676 bewaarde vragen, nooit stil. Daarna dezelfde Vgate: 22 op 502,
+  na 13 en 35 s weer stil. Het ligt dus aan deze adapter, niet aan de auto of aan wat PidLane extra vraagt. Of het dit
+  exemplaar is of het model, is niet gemeten.
+- **Herzien:** hieronder staat stilstaand 0 op 400 voor de Vgate. Dat was toeval; het rijden is niet de oorzaak.
+- `PLContact` oordeelde alleen op de laatste snelheid. 0 km/u gaf "contact uit", ook bij 800 tpm en 14 V, en dan wachtte hij.
+  De adapter leest de accuspanning zelf (ATRV), ook als de auto zwijgt: vanaf 13,2 V laadt de dynamo.
+- Eén keer viel hij stil tijdens de sensorcheck en werden 53 van de 55 sensoren "niet aanwezig".
+- Zwakke plek: een slimme dynamo kan bij een lopende motor onder 13,2 V zakken. Dan heet het nog steeds contact uit,
+  zoals voorheen, met elke 2 s een vraag om het toerental.
+
 ## 31-12-2026 — CAN ERROR op de Vgate: gemeten, niet verklaard
 
 - Rit in de browser, 9–42 km/u: 28 van 477 verzoeken CAN ERROR (6%), daarna alleen NO DATA tot opnieuw verbinden

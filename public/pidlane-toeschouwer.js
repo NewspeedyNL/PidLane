@@ -159,7 +159,7 @@
     try { w.verbonden = (typeof connected !== 'undefined' && !!connected) || (typeof demoMode !== 'undefined' && !!demoMode); }
     catch (e) { console.warn('Toeschouwer: verbindingsstand onleesbaar', e); }
     w.kmh = _vers('010D', nu);
-    try { w.contactStil = !!(window.PLContact && typeof PLContact.stil === 'function' && PLContact.stil()); }
+    try { w.contactStil = !!(window.PLContact && typeof PLContact.stil === 'function' && PLContact.stil() && !(PLContact.motorLoopt && PLContact.motorLoopt())); }
     catch (e) { console.warn('Toeschouwer: PLContact onleesbaar', e); }
     try { w.helling = (window.PLTelemetrie && typeof PLTelemetrie.hellingVast === 'function') ? PLTelemetrie.hellingVast() : null; }
     catch (e) { console.warn('Toeschouwer: helling onleesbaar', e); }

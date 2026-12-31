@@ -359,6 +359,8 @@ var KRITIEK = [
   // PLContact (#487): zonder deze drie herkent hij contact uit niet, of
   // blijft de bus na een contact-uit op de stand van de stilte staan.
   '_plKortGeledenOk','plStilteStand','plStilteTerug',
+  // Zonder deze leest hij de accuspanning niet en heet een stille adapter weer contact uit.
+  'plAtrvVolt',
   // Blok 5 controleert hiermee of pidlane-motortype.js geladen is (hernoemd
   // uit pidlane-scheduler.js op 21-08).
   'selectStandardSet',

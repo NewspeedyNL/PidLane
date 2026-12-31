@@ -92,11 +92,14 @@
     'basis-can-fouten':      ['PLAdapter', 'daarvan met CAN ERROR'],
     'gewoon-vragen':         ['PLAdapter', 'vragen aan de auto via BLE in de gewone stand, deze sessie'],
     'gewoon-can-fouten':     ['PLAdapter', 'daarvan met CAN ERROR'],
+    'gewoon-can-hersteld':   ['PLAdapter', 'CAN ERROR waarbij dezelfde vraag meteen daarna wel antwoord gaf'],
     'verbind-st-stappen':    ['PLAdapter', 'keren dat ATST tijdens deze verbinding omhoog werd bijgestuurd wegens ontbrekende antwoorden, de hele verbinding'],
     // #487 — alleen over de stilte zelf; de verbind-tellers hierboven lopen over de hele verbinding
     'contact-stiltes':       ['PLContact', 'keren dat de ECU stilviel en de app dat als stilte herkende, deze sessie'],
     'contact-terug-anders':  ['PLContact', 'stiltes waarna groep, multi-PID, pollbudget of ATST anders stond dan ervoor; leeg = geen stilte afgerond'],
     'contact-weigeringen':   ['PLContact', 'verzoeken die de ELM-poort weigerde tijdens een stilte; leeg = geen stilte afgerond'],
+    'adapter-stil-keren':    ['PLContact', 'keren dat de auto zweeg terwijl de accuspanning zei dat de motor liep'],
+    'adapter-stil-hersteld': ['PLContact', 'daarvan door PidLane zelf hersteld; leeg = niet voorgekomen'],
     'antwoordtal-winst-pct': ['PLAdapter', '% sneller met antwoordcijfer dan zonder (mediaan); 0 of minder = het cijfer bespaart niets'],
     'antwoordtal-blokkades': ['PLAdapter', 'keren dat een antwoordcijfer werd uitgezet omdat er met cijfer iets ontbrak'],
     // #443 — het verzamelscherm: geven de vaste grenzen op een gezonde auto te vaak oranje of rood?

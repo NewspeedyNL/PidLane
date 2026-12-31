@@ -1311,6 +1311,18 @@ __name(ritSnelheidGat, "ritSnelheidGat");
 //  test-ritvragen.js. Is het issue dicht, haal de entry weg.
 var RITVRAGEN = [
   {
+    id: "832-herstel", issue: "832",
+    titel: "Adapter valt stil met lopende motor: herstelt PidLane dat zelf?",
+    nodig: "een rit waarin de adapter stilvalt (de Vgate deed dat vier keer in tien minuten)",
+    beoordeel(v) {
+      const keren = ritMaat(v, "adapter-stil-keren"), goed = ritMaat(v, "adapter-stil-hersteld");
+      if (!keren) return { uitkomst: "niet-gezien", reden: "de adapter viel niet stil" };
+      const bewijs = { keren, hersteld: goed, gebeurtenissen: ritGeb(v, "adapter-stil").slice(0, 20) };
+      if (goed === keren) return { uitkomst: "beantwoord", reden: `${keren} keer stil, elke keer vanzelf hersteld`, bewijs };
+      return { uitkomst: "tegenbewijs", reden: `${keren} keer stil, ${goed || 0} keer hersteld`, bewijs };
+    }
+  },
+  {
     id: "650-gaten", issue: "650",
     titel: "Gaten in de snelheid onder 5 s (de opstart telt niet)",
     nodig: "10 minuten rijden",
