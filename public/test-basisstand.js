@@ -1,0 +1,64 @@
+// ══════════════════════════════════════════════════════════════
+// test-basisstand.js — de basisstand voor BLE-adapters (PLBasis)
+// Laadt PLBasis en _bleKanalen uit pidlane-bt.js. Wat er echt over de lucht
+// gaat, toetst bproef-ble.js. Draaien vanuit public/: node test-basisstand.js
+// ══════════════════════════════════════════════════════════════
+'use strict';
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const BT = fs.readFileSync(path.join(__dirname, 'pidlane-bt.js'), 'utf8');
+function knip(van, tot) {
+  const a = BT.indexOf(van), b = BT.indexOf(tot, a);
+  if (a < 0 || b < 0) { console.log('FOUT: anker weg: ' + (a < 0 ? van : tot)); process.exit(1); }
+  return BT.slice(a, b);
+}
+let fouten = 0;
+function toets(naam, waar, uitleg) {
+  console.log((waar ? '  ok  ' : '  FOUT ') + naam + (waar || !uitleg ? '' : ' — ' + uitleg)); if (!waar) fouten++;
+}
+const opslag = {}, diag = [];
+const s = { window: {}, console, Date, btDiag: (m) => diag.push(m), delay: () => Promise.resolve(),
+  localStorage: { getItem: (k) => (k in opslag ? opslag[k] : null), setItem: (k, v) => { opslag[k] = String(v); }, removeItem: (k) => { delete opslag[k]; } } };
+vm.createContext(s);
+vm.runInContext(knip('const BLE_SERVICE  =', 'const OBD_NAME_RX = ') + '\nthis.B=PLBasis; this.K=BLE_CHANNELS; this.kies=_bleKanalen;', s, { filename: 'pidlane-bt.js' });
+const B = s.B, web = () => { s.window = Object.assign(s.window, { _webBtWrite: {}, _sppConn: null, _webSerialWrite: null, _bleConn: null }); };
+
+(async () => {
+  web();
+  toets('standaard uit', B.gekozen() === false && B.neemOver() === false && B.actief() === false);
+  toets('uit: de kanaalvolgorde blijft zoals hij was', B.kanalen(s.K) === s.K);
+  B.zet(true);
+  toets('aanzetten tijdens een verbinding verandert die verbinding niet', B.actief() === false);
+  toets('bij het verbinden gaat hij in', B.neemOver() === true && B.actief() === true);
+  B.zet(false);
+  toets('uitzetten geldt ook pas bij de volgende', B.actief() === true && B.neemOver() === false);
+  B.zet(true);
+  s.window._webBtWrite = null; s.window._sppConn = {};
+  toets('de MX+ via SPP krijgt hem nooit', B.neemOver() === false && B.magPid('222A06') === true && B.wachtMs(1000) === 0);
+  s.window._sppConn = null; s.window._webSerialWrite = {};
+  toets('een COM-poort ook niet', B.neemOver() === false);
+
+  web(); B.neemOver();
+  toets('alleen standaardsensoren', B.magPid('010C') && !B.magPid('222A06') && !B.magPid('2101'));
+  B._klaarT = 1000;
+  toets('pauze: 50 ms na het antwoord, niet na het versturen', B.wachtMs(1000) === 50 && B.wachtMs(1030) === 20 && B.wachtMs(1400) === 0);
+  toets('een teruggezette klok geeft geen lange pauze', B.wachtMs(-90000) === 50);
+
+  toets('nog niets gevraagd: dat staat er, en geen 0%', B.tekst(true) === 'Basisstand: nog niet gemeten');
+  ['410C0C80', 'CAN ERROR', 'CANERROR', 'NO DATA', '008 0:410C22 CAN ERROR'].forEach((r) => B.noteer('010C1', r, 1000));
+  B.noteer('ATRV', '14.1V', 1000);
+  toets('telt vragen aan de auto, ook een halverwege afgebroken antwoord; AT telt niet', B.tel.basis.v === 5 && B.tel.basis.can === 3 && B.tel.basis.nd === 1, JSON.stringify(B.tel));
+  toets('de standen tellen apart', B.tel.gewoon.v === 0);
+  toets('leesbare regel', B.tekst(true) === 'Basisstand: 5 vragen, 3 CAN ERROR (60,0%), 1 NO DATA', B.tekst(true));
+  diag.length = 0; B.noteer('010C1', 'x', 60999); const voor = diag.length; B.noteer('010C1', 'x', 61000);
+  toets('één keer per minuut in het logboek', voor === 0 && diag.length === 1, voor + '/' + diag.length);
+
+  const d = (k) => ({ uuid: k[0].toUpperCase(), characteristics: [{ uuid: k[1] }, { uuid: k[2] }] });
+  const k18 = s.K.find((k) => k[0].slice(4, 8) === '18f0'), kv = s.K.find((k) => k[0].indexOf('e7810a71') === 0);
+  toets('beide Vgate-diensten: 18F0 eerst', (await s.kies({ getServices: async () => [d(kv), d(k18)] }, 'x')).map((k) => k[0]).join() === [k18[0], kv[0]].join());
+  toets('alleen e7810a71: alleen dat proberen', (await s.kies({ getServices: async () => [d(kv)] }, 'x')).length === 1);
+  toets('niets bekends gevonden: alles proberen', (await s.kies({ getServices: async () => [] }, 'x')).length === s.K.length);
+  toets('lezen mislukt: alles proberen', (await s.kies({ getServices: async () => { throw new Error('nee'); } }, 'x')).length === s.K.length);
+  B.zet(false); let gelezen = false;
+  toets('gewone stand leest de diensten niet', (await s.kies({ getServices: async () => { gelezen = true; return []; } }, 'x')) === s.K && !gelezen);
+  console.log(fouten ? '\n' + fouten + ' FOUT' : '\nalles goed'); process.exit(fouten ? 1 : 0);
+})();

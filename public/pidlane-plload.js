@@ -190,7 +190,7 @@ const PLLoad={
        juist wat je wilt weten terwijl je het zelf doet. `_vorigEcho` en
        `_vorigVenMs` lopen mee zodat er bij het teruggeven aan de automaat geen
        sprong uit een oude meting komt. */
-    if(this._handmatig){
+    if(this._handmatig || window.PLBasis?.actief()){   // basisstand: meten, niet regelen
       this._vorigEcho=s.echoTot; this._vorigVenMs=s.venGemMs;
       this._staat=this._bepaalStaat(s);
       return;
@@ -644,6 +644,8 @@ function pidsDueNow(){
     if(typeof plIsBerekend==='function' && plIsBerekend(pid)) continue;
     // Een telefoonsensor (TL..) evenmin.
     if(typeof plIsTelemetrie==='function' && plIsTelemetrie(pid)) continue;
+    // Basisstand: alleen standaardsensoren, geen fabrikantcodes.
+    if(window.PLBasis && !PLBasis.magPid(pid)) continue;
     // Accuspanning die de ECU ontkent: de adapter meet hem (ATRV), zie hieronder.
     if(pid==='0142' && plAccuViaAdapter()) continue;
     // Een band op verzoek ook niet: PLBanden.ververs() vraagt hem (#396).
@@ -865,7 +867,7 @@ async function _pollRonde(alsBezet){
       // Multi-PID batch alleen op CAN (ISO 15765). Andere protocollen
       // ondersteunen geen meervoudige PID-requests → sequentieel.
       const isCAN=plProtocolBits(selectedNetwork?.id||'')>0;   // 'A5' = KWP, geen CAN (#584)
-      const canBatch=isCAN&&window._batchSupported!==false;
+      const canBatch=isCAN&&window._batchSupported!==false&&!window.PLBasis?.actief();
 
       // ── BATCH-DIAGNOSTIEK (tijdelijk) — onthult waarom multi-PID faalt ──
       // Max 1×/4s zodat de 📡 BT-log niet volloopt. Toont protocol-id, isCAN,
