@@ -44,6 +44,7 @@ function _bleLaag(p){
       await aan(meld(id, svc, ch), (e) => fn({ value: _hexNaarView(e && e.value) }));
       return p.startNotifications({ deviceId: id, service: svc, characteristic: ch });
     },
+    async getServices(id){ return ((await p.getServices({ deviceId: id })) || {}).services || []; },
     async stopNotifications(id, svc, ch){
       await uit(meld(id, svc, ch));
       return p.stopNotifications({ deviceId: id, service: svc, characteristic: ch });
@@ -76,6 +77,78 @@ const BLE_CHANNELS = [
   // Vgate iCar Pro volgens gebruikers van ABRP (29-12-2026); niet op een echte adapter gezien
   ['000018f0-0000-1000-8000-00805f9b34fb','00002af0-0000-1000-8000-00805f9b34fb','00002af1-0000-1000-8000-00805f9b34fb'],
 ];
+
+/* ── DE BASISSTAND (31-12-2026) ─────────────────────────────────────
+   Een Vgate iCar Pro gaf in de auto ruim 6% CAN ERROR en viel daarna stil.
+   PidLane doet meer dan andere OBD-apps: groepen, een zelf gemeten wachttijd,
+   eigen fabrikantcodes. Of het daaraan ligt is niet bewezen. Deze stand zet
+   dat allemaal uit, zodat twee ritten te vergelijken zijn: ATZ, vast 200 ms,
+   één standaardsensor per vraag, 50 ms pauze, geen bijsturing.
+
+   Alleen via BLE en Web Bluetooth; SPP (MX+) en COM merken er niets van. De
+   keuze wordt bij het verbinden overgenomen en blijft dan staan: halverwege
+   omzetten zou twee standen in één meting mengen. */
+const BASIS_SLEUTEL='pl_basisstand', BASIS_ST_HEX='32', BASIS_PAUZE_MS=50, BASIS_LOG_MS=60000;
+const PLBasis={
+  _aan:false, _klaarT:0, _logT:0,
+  tel:{ basis:{ v:0, can:0, nd:0 }, gewoon:{ v:0, can:0, nd:0 } },
+  gekozen(){ try{ return localStorage.getItem(BASIS_SLEUTEL)==='1'; }catch(e){ console.warn('Basisstand: keuze onleesbaar', e); return false; } },
+  zet(aan){
+    try{ if(aan) localStorage.setItem(BASIS_SLEUTEL,'1'); else localStorage.removeItem(BASIS_SLEUTEL); return true; }
+    catch(e){ btDiag('Basisstand niet bewaard: '+(e.message||e),'warn'); return false; }
+  },
+  ble(){ return !!(window._bleConn || window._webBtWrite) && !window._sppConn && !window._webSerialWrite; },
+  actief(){ return this._aan && this.ble(); },
+  // Aan het begin van elke init: geldt de keuze voor deze verbinding?
+  neemOver(){
+    this._aan=this.gekozen() && this.ble();
+    this._klaarT=0;
+    if(this._aan) btDiag('🧪 Basisstand: ATZ, vast 200 ms, één standaardsensor per vraag, '+BASIS_PAUZE_MS+' ms pauze, geen bijsturing','info');
+    return this._aan;
+  },
+  // Een gewone OBD-vraag (mode 01/09…), geen fabrikantcode of telefoonsensor.
+  magPid(pid){ return !this.actief() || /^01[0-9A-F]{2}$/i.test(String(pid||'')); },
+  // 18F0 is het kanaal dat andere apps bij een Vgate gebruiken: dat eerst.
+  kanalen(lijst){
+    if(!this.gekozen()) return lijst;
+    const is18=(k)=>k[0].slice(4,8)==='18f0';
+    return lijst.filter(is18).concat(lijst.filter(k=>!is18(k)));
+  },
+  wachtMs(nu){ return (this.actief() && this._klaarT) ? Math.max(0, Math.min(BASIS_PAUZE_MS, this._klaarT+BASIS_PAUZE_MS-nu)) : 0; },
+  async pauze(){ const ms=this.wachtMs(Date.now()); if(ms) await delay(ms); },
+  // Elke vraag aan de auto telt, apart per stand. Alleen BLE: daar gaat het om.
+  noteer(cmd, raw, nu){
+    if(!this.ble() || !/^[0-9A-F]+$/i.test(String(cmd||''))) return;
+    const t=this.tel[this._aan?'basis':'gewoon'], r=String(raw||'');
+    t.v++;
+    if(/CAN ?ERROR/i.test(r)) t.can++; else if(/NO ?DATA/i.test(r)) t.nd++;
+    if(!this._logT) this._logT=nu;
+    if(nu-this._logT>=BASIS_LOG_MS){ this._logT=nu; btDiag('📊 '+this.tekst(this._aan),'info'); }
+  },
+  tekst(basis){
+    const t=this.tel[basis?'basis':'gewoon'], naam=basis?'Basisstand':'Gewone stand';
+    if(!t.v) return naam+': nog niet gemeten';
+    return naam+': '+t.v+' vragen, '+t.can+' CAN ERROR ('+(100*t.can/t.v).toFixed(1).replace('.',',')+'%), '+t.nd+' NO DATA';
+  }
+};
+window.PLBasis=PLBasis;
+// Welke kanalen heeft deze adapter? Alleen in de basisstand; lukt het lezen
+// niet of staat er niets bekends bij, dan proberen we ze allemaal zoals altijd.
+async function _bleKanalen(ble, id){
+  const lijst=PLBasis.kanalen(BLE_CHANNELS);
+  if(!PLBasis.gekozen()) return lijst;
+  try{
+    const d=await ble.getServices(id);
+    btDiag('BLE diensten: '+d.map(s=>s.uuid.slice(4,8)).join(', '),'info');
+    const past=lijst.filter(([svc,lees,schrijf])=>{
+      const s=d.find(x=>x.uuid.toLowerCase()===svc), c=s?s.characteristics.map(x=>x.uuid.toLowerCase()):[];
+      return c.includes(lees) && c.includes(schrijf);
+    });
+    if(past.length) return past;
+    btDiag('BLE: geen bekend kanaal in de lijst — alle kanalen proberen','warn');
+  }catch(e){ btDiag('BLE diensten niet te lezen ('+(e.message||e)+') — alle kanalen proberen','warn'); }
+  return lijst;
+}
 const OBD_NAME_RX = /obd|elm|vgate|mx\+|icar|viecar|konnwei|v-?link|obdii|obd2|eobd|scantool/i;
 // Apparaten die zéker geen OBD2-adapter zijn — nooit als kandidaat scoren.
 // Voorkomt dat PidLane verbindt met een Shelly-stekker, oordopjes, TV, etc.
@@ -750,7 +823,7 @@ async function connectBLE(ble){
 
       // Kanaal-detectie: bekende service/characteristic-combinaties, met retry
       let notifyOk = false;
-      for (const [svc, notify, write] of BLE_CHANNELS){
+      for (const [svc, notify, write] of await _bleKanalen(ble, cand.id)){
         for (let attempt = 1; attempt <= 2 && !notifyOk; attempt++){
           try {
             await ble.startNotifications(cand.id, svc, notify, (val) => {
@@ -1193,7 +1266,7 @@ async function connectWebBluetooth(){
   // hebben, en schrijven op de ene en luisteren op de andere levert niets op.
   const perDienst = new Map();
   for (const svc of services) perDienst.set(svc.uuid, await svc.getCharacteristics());
-  for (const [svc, lees, schrijf] of BLE_CHANNELS){
+  for (const [svc, lees, schrijf] of PLBasis.kanalen(BLE_CHANNELS)){
     const chars = perDienst.get(svc) || [];
     const n = chars.find(c => c.uuid === lees), w2 = chars.find(c => c.uuid === schrijf);
     if (n && w2){ notifyChar = n; writeChar = w2; btDiag('Web BT kanaal: ' + (svc === BLE_SERVICE2 ? 'e7810a71' : svc.slice(4,8)), 'proto'); break; }
@@ -1539,6 +1612,7 @@ async function _bleAntwoord(cmd, timeoutMs, myGen, soort){
   }
   const raw=btBuffer;
   btBuffer='';
+  PLBasis._klaarT=Date.now();
   return raw.replace(/>/g,'').trim();
 }
 
@@ -1638,6 +1712,8 @@ async function _sendBTOnce(cmd, timeoutMs){
       return out;
 
     } else if(window._bleConn){
+      await PLBasis.pauze();
+      if(!window._bleConn) return '';          // weggevallen tijdens de pauze
       btBuffer='';
       const data=new TextEncoder().encode(str);
       const {ble,id,svc,write}=window._bleConn;
@@ -1645,6 +1721,8 @@ async function _sendBTOnce(cmd, timeoutMs){
       return await _bleAntwoord(cmd, TIMEOUT, myGen, 'BLE');
 
     } else if(window._webBtWrite){
+      await PLBasis.pauze();
+      if(!window._webBtWrite) return '';
       btBuffer='';
       const data=new TextEncoder().encode(str);
       const ch=window._webBtWrite;
@@ -1808,6 +1886,7 @@ async function sendCmd(cmd, timeoutMs){
     const slecht = !r || !String(r).trim() || /NO DATA|ERROR|UNABLE|STOPPED|BUFFER/i.test(String(r));
     PLBus.note(cmd, Date.now()-_t0, slecht);
   }catch(e){ console.warn('PLBus.note mislukt - busstatistieken lopen achter: '+(e.message||e)); }
+  PLBasis.noteer(cmd, r, Date.now());
   trackBtQuality(cmd, r);
   return r;
 }
@@ -2374,6 +2453,12 @@ const PLVerbind={
   // seconde: acht keer ~40 ms, een handvol solo's en twee à vier groepen.
   async koudePoort(protoId){
     if(demoMode || !connected) return null;
+    if(_plSt.bron==='basis'){          // basisstand: niets meten, geen groepen
+      const bits=plProtocolBits(protoId);
+      this.profiel={ bron:'basis', protocol:{ id:String(protoId||''), bits, adressen:plAdressen(bits) },
+        st:Object.assign({}, _plSt), groep:null, adapter:this.adapter(), gemetenOp:Date.now() };
+      return this.profiel;
+    }
     const run=async()=>{
       const bits=plProtocolBits(protoId);
 
@@ -2453,7 +2538,7 @@ const PLVerbind={
   // Eén verzoek uit de pollronde: ontbrak er een PID die kort geleden nog
   // antwoordde? Synchroon en goedkoop; de ATST-wissel gaat erachteraan.
   noteAntwoord(mist){
-    if(demoMode || !connected || !this.profiel || _plSt.bron==='handmatig') return;
+    if(demoMode || !connected || !this.profiel || this.profiel.bron==='basis' || _plSt.bron==='handmatig') return;
     // Contact uit: elke PID "mist", maar dat is geen timing (pidlane-contact.js).
     // Bij het begin de rand ervóór terugdraaien, erna even niet tellen (#509).
     if(window.PLContact && PLContact.stil()){ this.stilteBegin(Date.now()); return; }
@@ -2603,7 +2688,7 @@ const PLVerbind={
   // Na het VIN: het geheugen raadplegen. Verhoogt ATST hoogstens, zie
   // plStUitGeheugen. Raakt de groep niet: die is net gemeten.
   async naVin(vin){
-    if(demoMode || !this.profiel || typeof vinProfileKey!=='function') return;
+    if(demoMode || !this.profiel || this.profiel.bron==='basis' || typeof vinProfileKey!=='function') return;
     let bewaard=null;
     try{ const r=localStorage.getItem(vinProfileKey(vin)); bewaard=r?(JSON.parse(r).verbind||null):null; }
     catch(e){ btDiag('Verbindprofiel: bewaard profiel onleesbaar ('+(e.message||e)+')','warn'); return; }
@@ -2618,7 +2703,7 @@ const PLVerbind={
   // In het bestaande voertuigprofiel bijschrijven. Na saveVinProfile(), dat het
   // profiel zonder dit veld opnieuw opbouwt.
   bewaar(vin){
-    if(demoMode || !this.profiel || typeof vinProfileKey!=='function') return;
+    if(demoMode || !this.profiel || this.profiel.bron==='basis' || typeof vinProfileKey!=='function') return;
     try{
       const k=vinProfileKey(vin), r=localStorage.getItem(k);
       if(!r) return;                       // geen voertuigprofiel: dan ook geen geheugen
@@ -2631,7 +2716,7 @@ const PLVerbind={
   // het kenteken: de VIN gaat door _vlVinPseudoniem() zoals elk uitgaand pad.
   async oogst(vin){
     const gen=window._btGen||0;
-    if(demoMode || !this.profiel || this._oogstGen===gen) return;
+    if(demoMode || !this.profiel || this.profiel.bron==='basis' || this._oogstGen===gen) return;
     if(typeof window.plFetch!=='function' || typeof _vlVinPseudoniem!=='function') return;
     this._oogstGen=gen;
     try{
@@ -2667,9 +2752,11 @@ async function initELM327(opts){
     // ATZ is een volledige hardware reset die op OBDLink (STN chip) ook de
     // Bluetooth module reset → SPP socket sterft stil. ATWS reset alleen de
     // ELM327 interpreter en houdt de BT verbinding in leven.
-    await _elmSend('ATWS');
+    // De basisstand doet wél ATZ, zoals andere apps: een BLE-adapter is geen MX+.
+    const _basis=PLBasis.neemOver();
+    if(_basis) await _elmSend('ATZ',3000); else await _elmSend('ATWS');
     await delay(1000); // ELM327 heeft tijd nodig na reset
-    btDiag('ATWS warm start OK','ok');
+    btDiag(_basis?'ATZ reset gedaan (basisstand)':'ATWS warm start OK','ok');
 
     // Stap 2: Basisinstellingen
     await _elmSend('ATE0');  // Echo uit
@@ -2685,7 +2772,8 @@ async function initELM327(opts){
     // Een nieuwe verbinding kan een andere auto zijn: dan eerst weer het
     // vertrekpunt. Een kort plafond van de vorige auto zou de protocoldetectie
     // hieronder kunnen afkappen. Alleen het herverbindpad houdt de meting.
-    if(!_herstel) PLVerbind.vergeet();
+    if(!_herstel || _basis) PLVerbind.vergeet();
+    if(_basis) _plSt={ hex:BASIS_ST_HEX, ms:200, bron:'basis' };
     await _elmSend('ATST'+plStHex());
 
     // Stap 3: Protocol instellen

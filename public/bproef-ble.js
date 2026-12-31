@@ -40,7 +40,7 @@ function toets(naam, waar, uitleg) {
 // De lucht: draait in de pagina, vóór de eerste module.
 function lucht(profiel, zoekMs) {
   const auto = PLNepAuto.maak(profiel);
-  const R = window._lucht = { open: false, rx: null, weg: null, bezig: false, beurt: 0, tx: 0, stopped: 0 };
+  const R = window._lucht = { open: false, rx: null, weg: null, bezig: false, beurt: 0, tx: 0, stopped: 0, log: [] };
   const zend = (t) => {
     const b = new TextEncoder().encode(t);
     for (let i = 0; i < b.length; i += 20) if (R.open && R.rx) R.rx(b.slice(i, i + 20));
@@ -50,7 +50,7 @@ function lucht(profiel, zoekMs) {
     await new Promise((r) => setTimeout(r, 15));
     const cmd = new TextDecoder().decode(bytes).replace(/\r/g, '');
     const mijn = ++R.beurt;
-    R.tx++;
+    R.tx++; R.log.push({ cmd, t: Date.now() });
     if (R.bezig) { R.bezig = false; R.stopped++; zend('STOPPED\r\r>'); return; }
     R.bezig = true;
     const a = auto.stuur(cmd);
@@ -85,6 +85,7 @@ function alsApp(naam, dienst, lees, schrijf) {
       if (o.service !== dienst || o.characteristic !== lees) throw new Error('Characteristic not found.');
       R.rx = (b) => meld('notification|ABC|' + o.service + '|' + o.characteristic, { value: [...b].map((x) => x.toString(16).padStart(2, '0')).join('') });
     },
+    async getServices(o) { eis(o, 'deviceId'); R.gelezen = true; return { services: [{ uuid: dienst, characteristics: [{ uuid: lees }, { uuid: schrijf }] }] }; },
     async stopNotifications(o) { eis(o, 'deviceId'); R.rx = null; },
     async write(o) { eis(o, 'deviceId', 'service', 'characteristic', 'value');
       if (o.service !== dienst || o.characteristic !== schrijf) throw new Error('Characteristic not found.');
@@ -186,6 +187,33 @@ async function opKenteken(app, wanneer) {
     await wacht(app, `(PLStrook.staat().st || {}).vraag === 'kenteken'`, 20000), await app.ev(LAATSTE));
 }
 
+// De basisstand (31-12-2026): standaard opstarten, en daarna één gewone
+// sensor per vraag. Met dezelfde sensorlijst in de gewone stand als tegenproef.
+const POLL = `(async function(){
+  _lucht.log.length = 0; PLEigen.zet([{ code: '222A06', naam: 'Proefcode', formule: 'A', eenheid: 'bar' }], 'proef');
+  activePIDs.clear(); ['010C', '010D', '0105', '0104', '0111', '222A06'].forEach((p) => activePIDs.add(p));
+  startPoll(); await new Promise((r) => setTimeout(r, 4000)); stopPoll();
+  return _lucht.log.map((x) => x.cmd); })()`;
+async function basis(naam, app, transport) {
+  await app.ev(`PLBasis.zet(true)`);
+  await rit(naam, app, transport, 'CAN');
+  const begin = await app.ev(`_lucht.log.map((x) => x.cmd).join(' ')`);
+  toets(naam + ': begint met ATZ en 200 ms, zonder ATWS', /ATZ ATE0 .*ATST32/.test(begin) && !/ATWS/.test(begin), begin.slice(0, 160));
+  toets(naam + ': meet de wachttijd niet en keurt de adapter niet', !/ATST(?!32)|ATSH(?!7E0|7DF)|STI/.test(begin), begin);
+  await opKenteken(app, 'in de basisstand (' + naam + ')');
+  const p = await app.ev(POLL);
+  toets(naam + ': één gewone sensor per vraag', p.length > 8 && p.every((c) => /^(01[0-9A-F]{2}1?|ATRV)$/.test(c)), p.join(' '));
+  const gat = await app.ev(`(async function(){ const n = _lucht.log.length; await sendCmd('010C1'); const t = PLBasis._klaarT; await sendCmd('010D1'); return _lucht.log.slice(n).filter((x) => x.cmd === '010D1').pop().t - t; })()`);
+  toets(naam + ': tussen antwoord en vraag zit een pauze', gat >= 45 && gat < 2000, gat + ' ms');
+  const b = await app.ev(`PLBanden.ververs()`);
+  toets(naam + ': geen fabrikantcode, ook niet rechtstreeks', await app.ev(`(async function(){ const n = _lucht.tx; await PLEigen.vraag('222A06'); return _lucht.tx - n; })()`) === 0 && b.ok === false, JSON.stringify(b));
+  toets(naam + ': de vragen worden geteld', await app.ev(`PLBasis.tel.basis.v > 10 && PLBasis.tel.gewoon.v === 0`), await app.ev(`PLBasis.tekst(true)`));
+  await app.ev(`PLAdapter.open()`);
+  toets(naam + ': de schakelaar staat in het adapterpaneel, op aan', await app.ev(`(function(){ const k = document.querySelector('#adBasis .plc-keus-knop.on'); return !!k && k.textContent === 'Aan' && k.getClientRects().length > 0; })()`));
+  await app.ev(`document.querySelectorAll('#adBasis .plc-keus-knop')[0].click()`);
+  toets(naam + ': uitzetten geldt pas bij opnieuw verbinden, en dat staat er', await app.ev(`!PLBasis.gekozen() && PLBasis.actief() && /opnieuw verbindt/.test(document.getElementById('adBasis').textContent)`));
+}
+
 async function metApp(app, werk) { try { await werk(app); } finally { await app.stop(); } }
 
 (async () => {
@@ -211,6 +239,18 @@ async function metApp(app, werk) { try { await werk(app); } finally { await app.
       })),
       start(GOLF, 0, alsWeb, VGATE[0], [VGATE18.slice(1), VGATE.slice(1)]).then((a) => metApp(a, async (app) => {
         await rit('vgate web, twee diensten', app, 'Web Bluetooth', 'CAN');
+        toets('gewone stand: kanaal en opstarten blijven zoals ze waren', await app.ev(`_diag.some((x) => /Web BT kanaal: e7810a71/.test(x)) && /ATWS/.test(_lucht.log.map((x) => x.cmd).join(' '))`), await app.ev(LAATSTE));
+        await opKenteken(app, 'in de gewone stand');
+        const p = await app.ev(POLL);
+        toets('gewone stand: vraagt nog steeds groepen en fabrikantcodes', p.some((c) => /^01([0-9A-F]{2}){2,}/.test(c)) && p.some((c) => /^222A06/.test(c)), p.join(' '));
+      })),
+      start(GOLF, 0, alsWeb, VGATE[0], [VGATE18.slice(1), VGATE.slice(1)]).then((a) => metApp(a, async (app) => {
+        await basis('basis web', app, 'Web Bluetooth');
+        toets('basis web: kiest 18F0 als de adapter dat heeft', await app.ev(`_diag.some((x) => /Web BT kanaal: 18f0/.test(x))`), await app.ev(LAATSTE));
+      })),
+      start(GOLF, 0, alsApp, ...VGATE).then((a) => metApp(a, async (app) => {
+        await basis('basis app', app, 'BLE');
+        toets('basis app: leest de kanalen en probeert er geen blind', await app.ev(`_lucht.gelezen === true && !_diag.some((x) => /^Kanaal .* mislukt/.test(x))`), await app.ev(LAATSTE));
       })),
       start(GOLF, 0, alsWeb).then((a) => metApp(a, async (app) => {
         await rit('web', app, 'Web Bluetooth', 'CAN');

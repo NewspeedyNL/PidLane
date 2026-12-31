@@ -10,6 +10,14 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 31-12-2026 — Basisstand voor BLE-adapters (proef)
+ ═════════════════════════════════════════════════════
+   • De verbinding heeft een schakelaar Basisstand: ATZ, vast 200 ms, één standaardsensor per vraag, 50 ms pauze,
+     geen fabrikantcodes, bandenspanning of bijsturing. Standaard uit; geldt vanaf de volgende verbinding, alleen BLE
+   • Per stand telt de app de vragen en CAN ERROR's: in De verbinding, elke minuut in het logboek, en in het ritverslag
+   • In de basisstand leest de app eerst welke kanalen de adapter heeft; 18F0 gaat dan voor
+
+ ═════════════════════════════════════════════════════
  31-12-2026 — In de browser toont De verbinding de adapter die echt verbonden is
  ═════════════════════════════════════════════════════
    • Een Vgate via Bluetooth heette daar OBDLink MX+, de vaste adapter uit het account; in de log ook

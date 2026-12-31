@@ -821,6 +821,10 @@
         return verbindMaat(naam, window.PLVerbind, window.PLBus, window.PLAntwoordtal, window.PLElm);
       case 'adapter-sessie-min': case 'adapter-drift-pct': case 'adapter-proef': case 'adapter-visueel-pct':
         return sessieMaat(naam, _sessie, _gebeurt);
+      case 'basis-vragen': case 'basis-can-fouten': case 'gewoon-vragen': case 'gewoon-can-fouten': {
+        const d = naam.split('-'), t = window.PLBasis && PLBasis.tel[d[0]];
+        return t && t.v ? (d[1] === 'vragen' ? t.v : t.can) : null;   // niet gevraagd is niet 0 fouten
+      }
       case 'groep-a-advies': case 'groep-b-advies': case 'groep-c-advies':
       case 'groep-a-winst': case 'groep-b-winst': case 'groep-c-winst':
       case 'groep-a-drift': case 'groep-b-drift': case 'groep-c-drift': {
@@ -1144,6 +1148,27 @@
   function zetAt(n) { return _handZet('at', n, 'ATAT' + n + '…'); }
   function zetProto(id) { return _handZet('proto', id, 'protocol ' + id + ' proberen (tot 12 s)…'); }
 
+  /* ── DE BASISSTAND (31-12-2026) ─────────────────────────────────────
+     De schakelaar en de twee tellers naast elkaar; het werk zit in PLBasis
+     (pidlane-bt.js). Alleen bij een BLE-adapter, of als hij al aanstaat. */
+  function _basisBlok() {
+    const B = window.PLBasis;
+    if (!B || !(B.ble() || B.gekozen())) return '';
+    const wil = B.gekozen(), knop = function (aan, tekst) {
+      return '<button type="button" class="plc-keus-knop' + (wil === aan ? ' on' : '') + '" aria-pressed="' + (wil === aan) + '" onclick="PLAdapter.zetBasis(' + aan + ')">' + tekst + '</button>';
+    };
+    return _vak('Basisstand (proef)',
+      _kop2('', 'Voor een BLE-adapter met veel fouten: één sensor per vraag, vaste wachttijd, geen fabrikantcodes of bandenspanning.') +
+      '<div class="plc-keus" role="group" aria-label="Basisstand">' + knop(false, 'Uit') + knop(true, 'Aan') + '</div>' +
+      (B.ble() && B.actief() !== wil ? '<div style="font:700 12.5px var(--f);color:var(--tx);margin-top:8px">Geldt pas als je opnieuw verbindt.</div>' : '') +
+      '<div style="font:400 12.5px var(--f);color:var(--tx2);margin-top:8px">' + B.tekst(false) + '<br>' + B.tekst(true) + '</div>', 'adBasis');
+  }
+  function zetBasis(aan) {
+    if (!window.PLBasis || !PLBasis.zet(!!aan)) { _melding('Niet gelukt: de keuze is niet bewaard'); return; }
+    _teken();
+    _melding('Basisstand ' + (aan ? 'aan' : 'uit') + (PLBasis.ble() ? ' — verbind opnieuw' : ''));
+  }
+
   function _meetBlok() {
     if (_meetBezig) {
       return '<div class="fc-blok">' +
@@ -1298,6 +1323,7 @@
       _driftBlok() +
       _vak('Verloop', _grafiek('perSec', 'Verzoeken per seconde', '/s', 'var(--bl)') +
         _grafiek('venMs', 'Responstijd', 'ms', 'var(--bl)')) +
+      _basisBlok() +
       _meetBlok() +
       _groepsproefBlok() +
       _actieBlok() +
@@ -1570,6 +1596,7 @@
   window.PLAdapter = {
     open: open,
     sluit: sluit,
+    zetBasis: zetBasis,
     teken: _teken,
     keur: keur,
     meet: meet,

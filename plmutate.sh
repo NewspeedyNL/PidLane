@@ -962,7 +962,7 @@ MUTATIES=(
 # weggeregeld wordt, of een advies dat bij een echoënde adapter juist harder
 # gaat pollen.
 "public/pidlane-plload.js@@mult(){ return this._handmatig ? this._handMult : this._mult; },@@mult(){ return this._mult; },@@test-adapterpaneel.js@@de handmatige stand komt nergens aan: het schuifje beweegt en het tempo niet"
-"public/pidlane-plload.js@@    if(this._handmatig){\n      this._vorigEcho=s.echoTot; this._vorigVenMs=s.venGemMs;@@    if(false){\n      this._vorigEcho=s.echoTot; this._vorigVenMs=s.venGemMs;@@test-adapterpaneel.js@@de automaat regelt een handmatige keuze binnen twee tikken weer weg"
+"public/pidlane-plload.js@@    if(this._handmatig || window.PLBasis?.actief()){   // basisstand: meten, niet regelen\n      this._vorigEcho=s.echoTot; this._vorigVenMs=s.venGemMs;@@    if(false){\n      this._vorigEcho=s.echoTot; this._vorigVenMs=s.venGemMs;@@test-adapterpaneel.js@@de automaat regelt een handmatige keuze binnen twee tikken weer weg"
 "public/pidlane-plload.js@@    echoBodem:2,        // hier stopt de automatische krimp@@    echoBodem:1,        // hier stopt de automatische krimp@@test-adapterpaneel.js@@de echo-krimp zakt door naar groep 1 en derdeelt het tempo zonder dat iemand dat koos"
 "public/pidlane-plload.js@@    if(erbij>=this.cfg.echoOp){@@    if(erbij>=1){@@test-adapterpaneel.js@@één herhaling is al genoeg om te krimpen: de groep staat binnen een minuut altijd op 2"
 "public/pidlane-plload.js@@  if(s!==null) return s===false;@@  if(s!==null) return s===true;@@test-accuatrv.js@@de ATRV-terugval draait om: de i20 zonder 0142 houdt een lege accutegel en een auto mét 0142 krijgt de adapterwaarde"
@@ -2789,6 +2789,14 @@ MUTATIES=(
 "public/pidlane-browser.js@@return f.poorten ? 'com' : 'vraag';@@return 'vraag';@@test-browser.js@@wie al via een COM-poort reed krijgt ineens een vraag"
 "public/pidlane-browser.js@@if (e && e.name === 'AbortError') return 'geannuleerd';@@if (false) return '';@@test-browser.js@@deelvenster gesloten op een iPhone: er komt alsnog een download achteraan"
 "public/pidlane-bt.js@@  webBtDicht();   // ook na@@  // ook na@@bproef-ble.js@@herverbinden na een zwijgende adapter laat de oude luisteraar hangen: elk antwoord dubbel"
+"public/pidlane-bt.js@@this._aan=this.gekozen() && this.ble();@@this._aan=this.gekozen();@@test-basisstand.js@@de basisstand neemt ook een COM-poort of de MX+ over"
+"public/pidlane-bt.js@@if(_basis) await _elmSend('ATZ',3000); else @@@@bproef-ble.js@@de basisstand start toch met ATWS"
+"public/pidlane-bt.js@@    if(_plSt.bron==='basis'){ @@    if(false){ @@bproef-ble.js@@de basisstand meet toch zelf een wachttijd en groepen"
+"public/pidlane-bt.js@@  PLBasis._klaarT=Date.now();@@@@bproef-ble.js@@de pauze van de basisstand doet niets"
+"public/pidlane-bt.js@@    if(past.length) return past;@@@@test-basisstand.js@@de basisstand probeert kanalen weer blind"
+"public/pidlane-bt.js@@if(/CAN ?ERROR/i.test(r)) t.can++; else @@@@test-basisstand.js@@CAN ERROR wordt niet geteld: beide ritten lijken foutloos"
+"public/pidlane-plload.js@@&&!window.PLBasis?.actief();@@;@@bproef-ble.js@@de basisstand vraagt toch groepen"
+"public/pidlane-uitgebreid.js@@    if (window.PLBasis && PLBasis.actief()) {@@    if (false) {@@bproef-ble.js@@de basisstand vraagt toch fabrikantcodes"
 "public/pidlane-bt.js@@  ['000018f0-@@  ['000018ff-@@bproef-ble.js@@een Vgate met dienst 18F0 wordt gevonden maar gaat nooit open"
 "public/pidlane-bt.js@@    if (!e || e.name !== 'NotFoundError') throw e;\n    btDiag('Web BT: geen@@    throw e;\n    btDiag('Web BT: geen@@bproef-ble.js@@een adapter met een onbekend kanaal meldt weer dat er niets gekozen is"
 "public/pidlane-bt.js@@  [BLE_SERVICE2, BLE_CHAR2, BLE_CHAR2],@@  [BLE_SERVICE2, BLE_SERVICE2, BLE_SERVICE2],@@bproef-ble.js@@het Vgate-kanaal vraagt weer het dienstnummer als kenmerk en gaat nooit open"

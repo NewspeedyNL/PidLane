@@ -175,6 +175,7 @@
       return Promise.resolve({ ok: false, reden: 'niet verbonden met een auto' });
     if (typeof withBus !== 'function' || typeof parsePID !== 'function' || !window.PLEigen || typeof PLEigen.vraag !== 'function')
       return Promise.resolve({ ok: false, reden: 'busfuncties ontbreken' });
+    if (window.PLBasis && PLBasis.actief()) return Promise.resolve({ ok: false, reden: 'de basisstand vraagt geen bandenspanning' });
     _gen = window._btGen || 0;
     _laatstGevraagd = Date.now();
     let goed = 0;

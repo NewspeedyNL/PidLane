@@ -24,6 +24,18 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
   `optAdapter()` leest nu de naam en de keuring. De naamloze terugval "OBDLink" is weg.
 - Kort na het verbinden kwamen zes keer `CAN ERROR` (15 s), daarna geen meer. Met de MX+
   op dezelfde auto nul. Oorzaak onbekend.
+  **Herzien, zelfde dag:** dat het bij het begin bleef klopt niet. Zie hieronder.
+
+## 31-12-2026 — CAN ERROR op de Vgate: gemeten, niet verklaard
+
+- Rit in de browser, 9–42 km/u: 28 van 477 verzoeken CAN ERROR (6%), daarna alleen NO DATA tot opnieuw verbinden
+  (103 s). Stilstaand 0 op 400. De MX+ is alleen stilstaand gemeten; die vergelijking zei dus niets over rijden.
+- Geen verband met de pauze tussen vragen (onder 65 ms 6,3%, boven 350 ms 6,5%), het antwoordcijfer of de groepsgrootte.
+- De eerste CAN ERROR kwam bij een bandenvraag (222A05, ander adres), drie seconden later bij gewone sensoren. Kan toeval zijn.
+- De ATST-regelaar en de groep zien CAN ERROR als traagheid: 116 ms klom onterecht naar 1020 ms. Niet gerepareerd.
+- Andere apps (python-OBD, AndrOBD, espcomponents) vragen één sensor per keer; geen bron met een bewezen oplossing.
+- Daarom de basisstand (`PLBasis`, `pidlane-bt.js`): een vergelijking, geen reparatie. Blijven de fouten daarin,
+  dan ligt het niet aan wat PidLane extra doet.
 
 ---
 

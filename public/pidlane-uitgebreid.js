@@ -734,6 +734,8 @@
   let _terug = null;
   async function eigenVraag(code, ecu) {
     code = String(code || '').toUpperCase();
+    // Vangnet: de basisstand vraagt geen fabrikantcodes, wie er ook om vraagt.
+    if (window.PLBasis && PLBasis.actief()) { btDiagSafe(code + ' niet gevraagd: basisstand'); return ''; }
     if (ecu === undefined) { const d = _eigen[code]; ecu = (d && d.ecu) || ''; }
     const cmd = (typeof pidCmd === 'function') ? pidCmd(code, true) : code + '1';
     if (_terug) { const t = _terug; _terug = null; for (const c of t) await sendCmd(c, 1500); }
