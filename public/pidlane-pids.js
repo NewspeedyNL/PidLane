@@ -1573,9 +1573,9 @@ function _vinSleutelVoorLog(vin){ return 'pl_vinprof_…'+String(vin||'').toUppe
 // gebeurt vóór de eerste await, dus de twee aanroepers — die het resultaat
 // negeren — merken er niets van: een async functie loopt synchroon door tot
 // het eerste await.
-function _vorigProfielKenteken(vin){
-  try{ const p=JSON.parse(localStorage.getItem(vinProfileKey(vin))||'null'); return (p&&p.kenteken)||''; }
-  catch(e){ console.warn('Vorig profiel onleesbaar — kenteken niet overgenomen', e); return ''; }
+function _vorigProfiel(vin){
+  try{ return JSON.parse(localStorage.getItem(vinProfileKey(vin))||'null')||{}; }
+  catch(e){ console.warn('Vorig profiel onleesbaar — kenteken en sensoroordeel niet overgenomen', e); return {}; }
 }
 async function saveVinProfile(vin){
   if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(String(vin||''))) return;
@@ -1588,14 +1588,18 @@ async function saveVinProfile(vin){
       // Alleen een kenteken dat bij déze VIN bevestigd is (PLIdentiteit),
       // anders het oude uit het profiel. Tot 08-11-2026 ging hier elk
       // kenteken van de sessie in, ook dat van de vorige auto.
-      kenteken:(window.PLIdentiteit && PLIdentiteit.kentekenVoor(vin)) || _vorigProfielKenteken(vin),
+      kenteken:(window.PLIdentiteit && PLIdentiteit.kentekenVoor(vin)) || _vorigProfiel(vin).kenteken||'',
       // Gezondheidsoordeel meebewaren. Zonder dit moest initialHealthScan()
       // bij ELKE verbinding opnieuw elke PID aftasten om te weten welke
       // sensoren de auto echt levert — 30-60s bus, terwijl het antwoord al
       // bekend was. Met dit veld kan die scan bij een bekend voertuig
       // worden overgeslagen zonder dat _pidHealth leeg blijft (waar
       // pidGate('kiesbaar') en autoSelectHealthyKern() aan hangen).
-      health:(typeof _pidHealth!=='undefined'&&_pidHealth)?Object.assign({},_pidHealth):null,
+      // In de rustige stand is er niet gekeurd: dan blijft het oordeel van een
+      // eerdere adapter staan, of er is er geen. Een lijst vol 'ok' zou een
+      // goede adapter de check later laten overslaan op grond van niets.
+      health:window.PLBasis?.actief() ? _vorigProfiel(vin).health||null
+        : (typeof _pidHealth!=='undefined'&&_pidHealth)?Object.assign({},_pidHealth):null,
       ts:Date.now()
     };
     const sleutel=vinProfileKey(vin);

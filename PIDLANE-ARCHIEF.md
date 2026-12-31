@@ -14,6 +14,23 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 31-12-2026 — Eén werkwijze voor de Vgate in plaats van losse reparaties
+
+- Vijf reparaties in een dag (kanaal, basisstand, herstel, ingang kiezen) haalden elk iets weg en lieten de Vgate toch
+  stilvallen. De gebruiker vroeg terecht om één werkende methode. Gekozen: die van MeltemiOBD (GPLv3; de werkwijze
+  nagebouwd, geen code overgenomen). Zes vragen, een voor een, zonder antwoordcijfer, dan 250 ms rust; een fout overslaan.
+- **Wat er bewust anders is.** MeltemiOBD kent zes vaste sensoren. Hier gaan toerental, snelheid, belasting en gasklep elke
+  ronde mee en wisselt de rest op de twee plaatsen die overblijven: evenveel vragen, meer sensoren. En na CAN ERROR gaat
+  eerst ATPC de deur uit, zoals AndrOBD doet: vier van de vijf stiltes begonnen direct na een CAN ERROR.
+- **Eerder fout.** "De groepen of het antwoordcijfer veroorzaken CAN ERROR" is door de ritten weerlegd: in de basisstand kwam
+  het net zo goed voor. Zonder cijfer meten hoort bij de werkwijze, niet bij een bewezen oorzaak.
+- **Valse meldingen** kwamen uit drie aannames die alleen bij een snelle adapter kloppen: een sensor die niet kwam is stuk,
+  waarden zijn tegelijk gemeten, en NO DATA op 03 betekent geen codes. `PLRustig` beantwoordt die drie op één plek.
+- De gezondheidscheck keurde bij het stilvallen 53 van de 55 sensoren af. In de rustige stand is er geen check, en gaat er
+  dus ook geen oordeel het voertuigprofiel in.
+- **Niet bewezen:** dat de echte Vgate hiermee niet meer stilvalt. De simulatie toont dat PidLane zich zo gedraagt en fouten
+  goed uitlegt; of de adapter het volhoudt zegt alleen een rit. MeltemiOBD toont dat zelf ook nergens aan.
+
 ## 31-12-2026 — Een stille testbrowser hield de tegenproef 14 minuten vast
 
 - PR #834, tegenproef deel 2/8: na 262 gevangen fouten geen uitslag meer, tot GitHub het deel na 20 minuten afbrak.

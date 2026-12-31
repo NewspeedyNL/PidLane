@@ -424,6 +424,7 @@
     if (typeof sendCmd !== 'function') throw new Error('PLKaart: sendCmd niet beschikbaar');
     if (typeof connected !== 'undefined' && !connected) throw new Error('PLKaart: geen verbinding');
     if (typeof demoMode !== 'undefined' && demoMode) throw new Error('PLKaart: demomodus levert geen echte kaart');
+    if (window.PLBasis && PLBasis.actief()) throw new Error('PLKaart: niet met deze adapter, die staat in de rustige stand');
     if (_bezig) throw new Error('PLKaart: er loopt al een scan');
 
     _stop = false; _bezig = true;

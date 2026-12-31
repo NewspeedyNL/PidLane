@@ -190,7 +190,7 @@ const PLLoad={
        juist wat je wilt weten terwijl je het zelf doet. `_vorigEcho` en
        `_vorigVenMs` lopen mee zodat er bij het teruggeven aan de automaat geen
        sprong uit een oude meting komt. */
-    if(this._handmatig || window.PLBasis?.actief()){   // basisstand: meten, niet regelen
+    if(this._handmatig || window.PLBasis?.actief()){   // rustige stand: meten, niet regelen
       this._vorigEcho=s.echoTot; this._vorigVenMs=s.venGemMs;
       this._staat=this._bepaalStaat(s);
       return;
@@ -572,7 +572,9 @@ function markPidNoData(pid){
 // stilte betekent "nog niet aan de beurt" of "gevraagd en niets terug".
 // Zonder dit onderscheid is elke uitvaldetectie giswerk.
 window.PLSched={
-  interval(pid){ try{ return pidPollInterval(pid); }catch(e){ return 0; } },
+  // In de rustige stand komt een sensor minder vaak aan de beurt dan hij zou
+  // willen. Wie op stilte let moet met die cadans rekenen, niet met de wens.
+  interval(pid){ try{ return Math.max(pidPollInterval(pid), window.PLRustig ? PLRustig.cadans(pid) : 0); }catch(e){ return 0; } },
   laatstePoging(pid){ return _pidLastTry[pid]||0; },
   laatsteSucces(pid){ return _pidLastOk[pid]||0; },
   dood(pid){ return _pidDead.has(pid); },
@@ -644,7 +646,7 @@ function pidsDueNow(){
     if(typeof plIsBerekend==='function' && plIsBerekend(pid)) continue;
     // Een telefoonsensor (TL..) evenmin.
     if(typeof plIsTelemetrie==='function' && plIsTelemetrie(pid)) continue;
-    // Basisstand: alleen standaardsensoren, geen fabrikantcodes.
+    // Rustige stand: alleen standaardsensoren, geen fabrikantcodes.
     if(window.PLBasis && !PLBasis.magPid(pid)) continue;
     // Accuspanning die de ECU ontkent: de adapter meet hem (ATRV), zie hieronder.
     if(pid==='0142' && plAccuViaAdapter()) continue;
@@ -659,6 +661,7 @@ function pidsDueNow(){
     const next=_pidNextPoll[pid]||0;
     if(now>=next) due.push(pid);
   }
+  if(window.PLRustig && PLRustig.actief()) return PLRustig.ronde(due, now);
   // PRIORITEIT (fase 2): loopt de bus achter, dan gaan de belangrijke
   // signalen eerst. Sorteren op poll-interval doet dat vanzelf — toerental
   // (120ms) en accuspanning in accuprofiel (500ms) staan vooraan, brandstof-
@@ -727,6 +730,7 @@ const POLL_WACHT_MIN=4, POLL_WACHT_MAX=100, POLL_BEZET_MS=25;
 let _pollGen=0;
 function _pollWacht(now){
   if(!connected||!activePIDs.size) return POLL_WACHT_MAX;
+  if(window.PLRustig && PLRustig.actief()) return PLRustig.cfg.rustMs;
   let eerste=Infinity;
   for(const pid of activePIDs){
     if(typeof plIsBerekend==='function' && plIsBerekend(pid)) continue;
@@ -975,8 +979,11 @@ async function _pollRonde(alsBezet){
         // Sequentieel: één PID per request, '1'-suffix voor snelle terugkeer
         for(const pid of due){
           if(!connected) break;
+          if(window.PLRustig) PLRustig.gevraagd(pid, Date.now());
           const _w0=_plWeigeringen(), _ruw=await plVraagSolo(pid);
           if(_plWeigeringen()!==_w0){ _plGeweigerdeRonde(pid); break; }
+          // Een fout van de adapter is geen oordeel over de sensor: volgende.
+          if(window.PLRustig && PLRustig.adapterfout(pid, _ruw)) continue;
           const resp=parsePID(pid,_ruw);
           _plNoteVerbind(resp==null && !plIsWeigering(_ruw) && _plKortGeledenOk(pid));
           if(resp!=null){ markPidData(pid); updPID(pid,resp); checkStability(pid,resp); feedDatalog(pid,resp); feedSessionStat(pid,resp); }

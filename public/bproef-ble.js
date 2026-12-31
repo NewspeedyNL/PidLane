@@ -163,6 +163,8 @@ async function wacht(app, expr, ms) {
 }
 const VERBIND = `(function(){ window._diag = []; const o = btDiag; btDiag = function(m){ _diag.push(String(m)); return o.apply(this, arguments); };
   connectSerial(); return true; })()`;
+// Een Vgate krijgt de rustige stand vanzelf; deze ritten toetsen de gewone.
+const GEWOON = `PLBasis.zet('0')`;
 const LAATSTE = `_diag.filter(function(x){ return !/^(TX|RX)/.test(x); }).slice(-6).join(' | ')`;
 
 async function rit(naam, app, transport, proto) {
@@ -192,36 +194,66 @@ async function opKenteken(app, wanneer) {
     await wacht(app, `(PLStrook.staat().st || {}).vraag === 'kenteken'`, 20000), await app.ev(LAATSTE));
 }
 
-// De basisstand (31-12-2026): standaard opstarten, en daarna één gewone
-// sensor per vraag. Met dezelfde sensorlijst in de gewone stand als tegenproef.
+// De rustige stand (31-12-2026) gaat bij een Vgate vanzelf aan: standaard
+// opstarten, en daarna één gewone sensor per vraag. Met dezelfde sensorlijst in de gewone stand als tegenproef.
 const POLL = `(async function(){
   _lucht.log.length = 0; PLEigen.zet([{ code: '222A06', naam: 'Proefcode', formule: 'A', eenheid: 'bar' }], 'proef');
   activePIDs.clear(); ['010C', '010D', '0105', '0104', '0111', '222A06'].forEach((p) => activePIDs.add(p));
   startPoll(); await new Promise((r) => setTimeout(r, 4000)); stopPoll();
   return _lucht.log.map((x) => x.cmd); })()`;
 async function basis(naam, app, transport) {
-  await app.ev(`PLBasis.zet(true)`);
   await rit(naam, app, transport, 'CAN');
   const begin = await app.ev(`_lucht.log.map((x) => x.cmd).join(' ')`);
   toets(naam + ': begint met ATZ en 200 ms, zonder ATWS', /ATZ ATE0 .*ATST32/.test(begin) && !/ATWS/.test(begin), begin.slice(0, 160));
   toets(naam + ': meet de wachttijd niet en keurt de adapter niet', !/ATST(?!32)|ATSH(?!7E0|7DF)|STI/.test(begin), begin);
-  await opKenteken(app, 'in de basisstand (' + naam + ')');
+  await opKenteken(app, 'in de rustige stand (' + naam + ')');
   const p = await app.ev(POLL);
-  toets(naam + ': één gewone sensor per vraag', p.length > 8 && p.every((c) => /^(01[0-9A-F]{2}1?|ATRV)$/.test(c)), p.join(' '));
+  toets(naam + ': één gewone sensor per vraag', p.length > 8 && p.every((c) => /^(01[0-9A-F]{2}|ATRV)$/.test(c)), p.join(' '));
   const gat = await app.ev(`(async function(){ const n = _lucht.log.length; await sendCmd('010C1'); const t = PLBasis._klaarT; await sendCmd('010D1'); return _lucht.log.slice(n).filter((x) => x.cmd === '010D1').pop().t - t; })()`);
   toets(naam + ': tussen antwoord en vraag zit een pauze', gat >= 45 && gat < 2000, gat + ' ms');
   const b = await app.ev(`PLBanden.ververs()`);
   toets(naam + ': geen fabrikantcode, ook niet rechtstreeks', await app.ev(`(async function(){ const n = _lucht.tx; await PLEigen.vraag('222A06'); return _lucht.tx - n; })()`) === 0 && b.ok === false, JSON.stringify(b));
   toets(naam + ': de vragen worden geteld', await app.ev(`PLBasis.tel.basis.v > 10 && PLBasis.tel.gewoon.v === 0`), await app.ev(`PLBasis.tekst('basis')`));
   await app.ev(`PLAdapter.open()`);
-  toets(naam + ': de schakelaar staat in het adapterpaneel, op aan', await app.ev(`(function(){ const k = document.querySelector('#adBasis .plc-keus-knop.on'); return !!k && k.textContent === 'Aan' && k.getClientRects().length > 0; })()`));
-  await app.ev(`document.querySelectorAll('#adBasis .plc-keus-knop')[0].click()`);
-  toets(naam + ': uitzetten geldt pas bij opnieuw verbinden, en dat staat er', await app.ev(`!PLBasis.gekozen() && PLBasis.actief() && /opnieuw verbindt/.test(document.getElementById('adBasis').textContent)`));
+  toets(naam + ': het adapterpaneel zegt dat hij vanzelf aanstaat en wat er niet geleverd wordt', await app.ev(`(function(){ const k = document.querySelector('#adBasis .plc-keus-knop.on'); return !!k && k.textContent === 'Automatisch' && k.getClientRects().length > 0 && /Staat nu aan/.test(adBasis.textContent) && /niet: .*bandenspanning/.test(adBasis.textContent); })()`));
+  await app.ev(`document.querySelectorAll('#adBasis .plc-keus-knop')[2].click()`);
+  toets(naam + ': uitzetten geldt pas bij opnieuw verbinden, en dat staat er', await app.ev(`PLBasis.gekozen() === '0' && PLBasis.actief() && /opnieuw verbindt/.test(document.getElementById('adBasis').textContent)`));
+}
+
+// De hele rit in de rustige stand, zoals op een iPhone in Bluefy: verbinden
+// zonder zware controles, kleine rondes, en fouten die niemand als defect leest.
+async function rustig(naam, app, transport) {
+  await rit(naam, app, transport, 'CAN');
+  await opKenteken(app, '(' + naam + ')');
+  await app.ev(`_lucht.log.length = 0; PLStrook._kentLater(); true`);
+  toets(naam + ': de verbinding komt af', await wacht(app, `!!window._plVerbindingKlaar && connected`, 30000), await app.ev(LAATSTE));
+  const n = await app.ev(`supportedPIDs.size + ' ' + new Set(_lucht.log.map((x) => x.cmd).filter((c) => /^01/.test(c))).size + ' ' + _diag.some((x) => /Gezondheidscheck van/.test(x))`);
+  toets(naam + ': zonder alle sensoren na te lopen', (() => { const [a, b, c] = n.split(' '); return +b < a / 2 && c === 'false'; })(), n);
+  toets(naam + ': alle opgegeven sensoren zijn te kiezen', await app.ev(`[...supportedPIDs].every((p) => _pidHealth[p] === 'ok')`));
+  await app.ev(`activePIDs.clear(); ['010C', '010D', '0104', '0111', '0105', '010F', '0110', '010B', '0106', '0107'].forEach((p) => supportedPIDs.has(p) && activePIDs.add(p)); startPoll(); true`);
+  await wacht(app, `PLRustig.dekking().rondeMs > 0`, 8000);
+  await app.ev(`window._meld = []; const o = PLMon._event; PLMon._event = function(s){ _meld.push(s); return o.apply(this, arguments); }; _lucht.log.length = 0; true`);
+  const t = setInterval(() => app.ev(`_lucht.can = 1; true`).catch(() => {}), 900);       // ruim meer fouten dan de echte Vgate
+  await new Promise((r) => setTimeout(r, 14000));
+  clearInterval(t);
+  const g = await app.ev(`(function(){ const v = _lucht.log.filter((x) => /^01/.test(x.cmd)).map((x) => x.t); let n = 0; for (let i = 1; i < v.length; i++) if (v[i] - v[i-1] >= 240) n++; return v.length + ' ' + n; })()`);
+  toets(naam + ': na elke ronde rust', (() => { const [v, r] = g.split(' ').map(Number); return v > 30 && r >= v / 8; })(), g);
+  toets(naam + ': alle gekozen sensoren komen aan de beurt', await app.ev(`[...activePIDs].filter((p) => supportedPIDs.has(p) && /^01/.test(p)).every((p) => _pidLastOk[p])`), await app.ev(`[...activePIDs].filter((p) => !_pidLastOk[p]).join()`));
+  toets(naam + ': na CAN ERROR ATPC en opnieuw, en dat helpt', await app.ev(`_lucht.log.some((x) => x.cmd === 'ATPC') && PLBasis.tel.basis.her > 3`), await app.ev(`PLBasis.tekst('basis')`));
+  toets(naam + ': geen enkele melding over uitval of een defect', await app.ev(`_meld.filter((s) => /UITVAL|BEVROREN|PIEK/.test(s)).length === 0 && _pidDead.size === 0`), await app.ev(`_meld.join() + ' dood: ' + [..._pidDead].join()`));
+  await app.ev(`_lucht.can = 0; _lucht.zwijg = 'ATZ'; true`);
+  toets(naam + ': valt de adapter stil, dan is dat de adapter en niet de auto', await wacht(app, `PLContact.stil() && PLContact.stand().oordeel === 'adapter'`, 12000), await app.ev(`JSON.stringify(PLContact.stand())`));
+  toets(naam + ': en meet hij vanzelf verder', await wacht(app, `!PLContact.stil() && Date.now() - (_pidLastUpd['010C'] || 0) < 2500`, 20000), await app.ev(LAATSTE));
+  toets(naam + ': die stilte telt voor de AI, en geeft geen uitval', await app.ev(`PLRustig.dekking().stiltes === 1 && !_meld.some((s) => /UITVAL|BEVROREN|PIEK/.test(s))`), await app.ev(`PLRustig.dekking().stiltes + ' ' + _meld.join()`));
+  await app.ev(`stopPoll(); true`);
+  toets(naam + ': de AI hoort wat de adapter levert', await app.ev(`(function(){ const b = PLAanlevering.blok({ pids: ['010C', '0105', '222A06'] }); return /ADAPTER: /.test(b) && /NIET opgevraagd in deze stand/.test(b) && /nooit een defecte sensor/.test(b); })()`));
+  toets(naam + ': zwijgt de adapter, dan zijn foutcodes niet gelezen in plaats van schoon', await app.ev(`(async function(){ _lucht.zwijg = 'nooit'; const s = await PLFoutcodes.leesUit((c, ms) => sendCmd(c, ms)); _lucht.zwijg = null; return !s.gelezen.bevestigd && !s.gelezen.pending && PLFoutcodes.stoplicht(s).kleur !== 'groen'; })()`));
 }
 
 // Valt de adapter stil terwijl de motor loopt, dan herstelt PidLane dat zelf
 // (31-12-2026). R.zwijg is het commando waarna de auto weer antwoordt.
 async function herstel(app) {
+  await app.ev(GEWOON);
   await rit('herstel', app, 'BLE', 'CAN');
   await opKenteken(app, 'vóór de sensorcheck');
   await app.ev(`_lucht.zwijg = 'ATWS'; PLStrook._kentLater(); true`);
@@ -246,6 +278,7 @@ async function herstel(app) {
   toets('herstel: helpt dat niet, dan verbindt hij helemaal opnieuw', await wacht(app, `_diag.some((x) => /helemaal opnieuw/.test(x)) && connected && !PLContact.stil() && ${vers}`, 60000), await app.ev(LAATSTE));
 }
 async function contactUit(app) {
+  await app.ev(GEWOON);
   await rit('contact', app, 'BLE', 'CAN');
   await app.ev(`['010C', '010D', '0105', '0104'].forEach((p) => activePIDs.add(p)); startPoll(); true`);
   await wacht(app, `Date.now() - (_pidLastUpd['010C'] || 0) < 1500 && _pidLastOk['010C']`, 8000);
@@ -279,6 +312,7 @@ function alsBeide() {
 }
 async function route(app) {
   await app.ev(`localStorage.setItem('spp_name', 'OBDLink MX+ 90011'); true`);   // de vorige adapter
+  await app.ev(GEWOON);
   await rit('route', app, 'BLE', 'CAN');
   toets('route: via BLE heet hij IOS-Vlink, niet de vorige adapter', await app.ev(`PLAdapter.adapterNaam()`) === 'IOS-Vlink', await app.ev(`PLAdapter.adapterNaam()`));
   await opKenteken(app, 'vóór het wisselen');
@@ -334,6 +368,7 @@ async function metApp(app, werk) { try { await werk(app); } finally { await app.
         toets('onbekend kanaal: de app zegt dat, en niet "geen adapter gekozen"', await wacht(app, `/kent het Bluetooth-kanaal van deze adapter niet/.test(PLStrook.staat().st.fout || '')`, 8000), await app.ev(LAATSTE));
       })),
       start(GOLF, 0, alsWeb, VGATE[0], [VGATE18.slice(1), VGATE.slice(1)]).then((a) => metApp(a, async (app) => {
+        await app.ev(GEWOON);
         await rit('vgate web, twee diensten', app, 'Web Bluetooth', 'CAN');
         toets('gewone stand: kanaal en opstarten blijven zoals ze waren', await app.ev(`_diag.some((x) => /Web BT kanaal: e7810a71/.test(x)) && /ATWS/.test(_lucht.log.map((x) => x.cmd).join(' '))`), await app.ev(LAATSTE));
         await opKenteken(app, 'in de gewone stand');
@@ -348,6 +383,8 @@ async function metApp(app, werk) { try { await werk(app); } finally { await app.
         await basis('basis app', app, 'BLE');
         toets('basis app: leest de kanalen en probeert er geen blind', await app.ev(`_lucht.gelezen === true && !_diag.some((x) => /^Kanaal .* mislukt/.test(x))`), await app.ev(LAATSTE));
       })),
+      start(GOLF, 0, alsWeb, VGATE[0], [VGATE18.slice(1), VGATE.slice(1)]).then((a) => metApp(a, (app) => rustig('iPhone', app, 'Web Bluetooth'))),
+      start(GOLF, 0, alsApp, ...VGATE).then((a) => metApp(a, (app) => rustig('Android', app, 'BLE'))),
       start(GOLF, 0, alsWeb).then((a) => metApp(a, async (app) => {
         await rit('web', app, 'Web Bluetooth', 'CAN');
         await opKenteken(app, 'eerste keer');

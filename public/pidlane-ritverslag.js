@@ -87,8 +87,8 @@
     'verbind-fout-pct':      ['PLAdapter', '% verzoeken deze sessie zonder bruikbaar antwoord'],
     'verbind-onvol-pct':     ['PLAdapter', '% groepsverzoeken deze sessie waarin een PID ontbrak'],
     'verbind-weigeringen':   ['PLAdapter', 'verzoeken die de ELM-poort deze sessie weigerde, ook bij het verbinden (voor een stilte: contact-weigeringen)'],
-    // De basisstand naast de gewone (31-12-2026): verdwijnen de fouten van een BLE-adapter?
-    'basis-vragen':          ['PLAdapter', 'vragen aan de auto via BLE in de basisstand, deze sessie'],
+    // De rustige stand naast de gewone (31-12-2026): verdwijnen de fouten van een BLE-adapter?
+    'basis-vragen':          ['PLAdapter', 'vragen aan de auto in de rustige stand, deze sessie'],
     'basis-can-fouten':      ['PLAdapter', 'daarvan met CAN ERROR'],
     'gewoon-vragen':         ['PLAdapter', 'vragen aan de auto via BLE in de gewone stand, deze sessie'],
     'gewoon-can-fouten':     ['PLAdapter', 'daarvan met CAN ERROR'],
