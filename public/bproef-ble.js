@@ -235,7 +235,7 @@ async function herstel(app) {
   toets('herstel: stil met lopende motor heet geen contact uit', await wacht(app, `PLContact.stand().oordeel === 'adapter'`, 8000), await app.ev(`JSON.stringify(PLContact.stand())`));
   toets('herstel: en de auto antwoordt vanzelf weer', await wacht(app, `!PLContact.stil() && ${vers}`, 15000), await app.ev(LAATSTE));
   toets('herstel: via het protocol, zonder opnieuw te verbinden', await app.ev(`_lucht.log.some((x) => x.cmd === 'ATPC') && !_diag.some((x) => /helemaal opnieuw/.test(x))`), await app.ev(LAATSTE));
-  toets('herstel: de toeschouwer zag geen contact uit', !(await app.ev(`_diag.some((x) => /toestand: contact uit/.test(x))`)), await app.ev(LAATSTE));
+  toets('herstel: de toeschouwer zag geen contact uit', await app.ev(`PLToeschouwer.gezien() && PLToeschouwer.maat('toestand-contact-uit-n') === 0`), await app.ev(`JSON.stringify(PLToeschouwer.stand().aantal)`));
 
   await app.ev(`_lucht.can = 1; true`);
   const c = await app.ev(`(async function(){ stopPoll(); await delay(300); _lucht.can = 1; const v = parsePID('010C', await sendCmd('010C1')); return v + ' ' + PLBasis.tel.gewoon.her; })()`);
