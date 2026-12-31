@@ -68,11 +68,11 @@
         'Steek de adapter in de OBD-poort — meestal onder het dashboard, links',
         'Zet het contact aan; de adapter start vanzelf op',
         'Druk op de pair-knop op de adapter — de LED gaat knipperen',
-        'Koppel hem in de Bluetooth-instellingen van Android (eenmalig, geen pincode)',
+        'Koppel hem in de Bluetooth-instellingen van je telefoon of computer (eenmalig, geen pincode)',
         'Terug naar PidLane en verbinden'
       ],
       tip: 'De pair-knop moet je vóór het koppelen indrukken. Doe je dat niet, dan ' +
-           'verschijnt de adapter niet in de lijst van Android.'
+           'verschijnt de adapter niet in de lijst.'
     },
     elm327: {
       naam: 'ELM327',
@@ -84,7 +84,7 @@
       stappen: [
         'Steek de adapter in de OBD-poort',
         'Zet het contact aan; er gaat een lampje branden',
-        'Koppel hem in de Bluetooth-instellingen van Android (eenmalig)',
+        'Koppel hem in de Bluetooth-instellingen van je telefoon of computer (eenmalig)',
         'Vraagt hij een pincode, vul dan 1234 in — anders 0000',
         'Terug naar PidLane en verbinden'
       ],
@@ -105,7 +105,7 @@
         'Zet het contact aan',
         'Verbinden — PidLane zoekt hem zelf'
       ],
-      tip: 'Koppel een BLE-adapter NIET in de Bluetooth-instellingen van Android. ' +
+      tip: 'Koppel een BLE-adapter NIET in de Bluetooth-instellingen van je toestel. ' +
            'Staat hij daar al gekoppeld, verwijder hem dan: gekoppelde BLE-adapters ' +
            'zijn voor apps vaak onbereikbaar.'
     },

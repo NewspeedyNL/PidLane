@@ -153,7 +153,7 @@
     for (var i = 0; i < l.length; i++) await stuur(l[i], CFG.atTimeoutMs);
   }
   var ROND = 'Deze adapter kan geen stuurapparaat kiezen: de app vroeg ze allemaal tegelijk en keek per apparaat wie er antwoordde. Geen antwoord betekent hier dus niet "geen codes".';
-  var KANNIET = 'Deze adapter kan stuurapparaten niet los aanspreken: elke vraag gaat naar de motor. Voor ABS, airbag en andere apparaten heb je een betere adapter nodig, zoals de OBDLink MX+. Motorfoutcodes lees je gewoon met Check mijn auto.';
+  var KANNIET = 'Deze adapter kan stuurapparaten niet los aanspreken: elke vraag gaat naar de motor. Voor ABS, airbag en andere apparaten heb je een betere adapter nodig, zoals de OBDLink MX+ of de Vgate iCar Pro BLE. Motorfoutcodes lees je gewoon met Check mijn auto.';
   async function keurZelfde(res, stuur) {
     var groepen = zelfde(res.modules);
     for (var i = 0; i < groepen.length; i++) {

@@ -195,7 +195,13 @@ async function metApp(app, werk) { try { await werk(app); } finally { await app.
       start(GOLF, 0, alsApp, ...VGATE).then((a) => metApp(a, (app) => rit('vgate', app, 'BLE', 'CAN'))),
       start(GOLF, 0, alsApp, ...VGATE18).then((a) => metApp(a, (app) => rit('vgate18', app, 'BLE', 'CAN'))),
       start(GOLF, 0, alsWeb, VGATE18[0], [VGATE18.slice(1)]).then((a) => metApp(a, async (app) => {
+        await app.ev(`localStorage.setItem('spp_name', 'OBDLink MX+ 90011'); true`);   // de vaste adapter uit het account
         await rit('vgate18 web', app, 'Web Bluetooth', 'CAN');
+        toets('vgate18 web: het paneel noemt deze adapter, niet de vaste', await app.ev(`PLAdapter.adapterNaam()`) === VGATE18[0], await app.ev(`PLAdapter.adapterNaam()`));
+        // Zonder keuring blijft de chip onbekend; de prompt die echt weg zou gaan telt.
+        const p = await app.ev(`(async function(){ let weg = ''; const a = apiFetch, m = measureLatency; apiFetch = async (x) => { weg = x; return '{"optimize":false,"reason":"goed"}'; }; measureLatency = async () => 60; try { await optimizeConnectionAI(); } finally { apiFetch = a; measureLatency = m; } return (weg.match(/"adapter":"[^"]*"/) || ['geen adapter in de prompt'])[0]; })()`);
+        toets('vgate18 web: het AI-advies gaat over deze adapter', p.indexOf(VGATE18[0]) > 0 && !/OBDLink|"STN|, STN/.test(p), p);
+        toets('… via een COM-poort ook niet', await app.ev(`(function(){ const w = window._webBtWrite; window._webBtWrite = null; window._webSerialWrite = function(){}; const n = PLAdapter.adapterNaam(); window._webSerialWrite = null; window._webBtWrite = w; return n; })()`) === 'Adapter via COM-poort');
         toets('vgate18 web: hij staat meteen in de eerste lijst', await app.ev(`_lucht.ble`) === 1);
         toets('vgate18 web: het log noemt het kanaal', await app.ev(`_diag.some((x) => /Web BT kanaal: 18f0/.test(x))`), await app.ev(LAATSTE));
       })),
