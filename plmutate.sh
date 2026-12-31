@@ -773,7 +773,7 @@ MUTATIES=(
 "plbrowser.js@@klok: setTimeout(() => stil('geen antwoord op '@@klok: setTimeout(() => void ('geen antwoord op '@@test-plbrowser.js@@een Chromium die geen antwoord geeft houdt de proef weer eindeloos vast"
 "plbrowser.js@@  sock.addEventListener('close', () => stil('de verbinding met Chromium viel weg'));@@@@test-plbrowser.js@@een weggevallen Chromium wordt pas na de volle wachttijd gemerkt"
 "plbrowser.js@@    const hard = setTimeout(() => { ch.kill('SIGKILL'); setTimeout(ok, 1000); }, geduldMs || 3000);@@    const hard = 0;@@test-plbrowser.js@@een Chromium die SIGTERM negeert blijft draaien en houdt de proef vast"
-"plmutate.sh@@    case \$code in 75|124|137) ;; *) return \$code ;; esac@@    return \$code@@test-plbrowser.js@@een stilgevallen browser telt als gevangen fout, zonder dat er iets gemeten is"
+"plmutate.sh@@    case \$code in 75|124|137) ;; *) rm -f \"\$map/.stil\"; return \$code ;; esac@@    return \$code@@test-plbrowser.js@@een stilgevallen browser telt als gevangen fout, zonder dat er iets gemeten is"
 "plbrowser.js@@    ...playwrightPaden(basis),@@@@test-plbrowser.js@@vindChromium zoekt weer niet in de Playwright-versiemappen"
 # ── Opnieuw verbinden uit het verbindingspaneel (#302, 26-09-2026) ──
 "public/pidlane-adapter.js@@      await handleConnect();@@      await Promise.resolve();@@bproef-adapterpaneel.js@@Opnieuw verbinden hervat bovenop een open verbinding in plaats van eerst te verbreken"
@@ -3416,12 +3416,15 @@ done
 MAX_S=300
 proef() {
   local map="$1" test="$2" code poging grens=()
+  STIL=""
   command -v timeout >/dev/null && grens=(timeout --kill-after=10 "$MAX_S")
   for poging in 1 2; do
-    ( cd "$map" && PL_STOP_BIJ_FOUT=1 "${grens[@]}" node "$test" >/dev/null 2>&1 )
+    ( cd "$map" && PL_STOP_BIJ_FOUT=1 "${grens[@]}" node "$test" >/dev/null 2>"$map/.stil" )
     code=$?
-    case $code in 75|124|137) ;; *) return $code ;; esac
+    case $code in 75|124|137) ;; *) rm -f "$map/.stil"; return $code ;; esac
+    STIL="$STIL poging $poging: exit $code $(grep -h 'viel stil' "$map/.stil" | tail -1);"
   done
+  rm -f "$map/.stil"
   return 75
 }
 
@@ -3460,7 +3463,7 @@ PY
   proef "$w/public" "$test"
   uitkomst=$?
   git -C "$w" checkout --quiet -- "$bestand"
-  if [ $uitkomst -eq 75 ]; then printf 'overgeslagen\n%s viel twee keer stil: niet gemeten\n' "$test" > "$uit.tmp"
+  if [ $uitkomst -eq 75 ]; then printf 'overgeslagen\n%s viel twee keer stil: niet gemeten.%s\n' "$test" "$STIL" > "$uit.tmp"
   elif [ $uitkomst -ne 0 ]; then printf 'gevangen\n%s werd rood\n' "$test" > "$uit.tmp"
   else printf 'ontsnapt\n%s bleef groen — die test dekt dit niet\n' "$test" > "$uit.tmp"; fi
   mv "$uit.tmp" "$uit"

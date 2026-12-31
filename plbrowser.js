@@ -325,8 +325,21 @@ async function startApp(opties) {
   const P = protocol(sock, o.maxMs || STIL_MS, waarom => {
     if (_stopt) return;
     _stopt = true;
-    console.error('plbrowser: Chromium viel stil — ' + waarom + '. Niet gemeten; dit zegt niets over de app.');
-    allesWeg(STIL_EXIT);
+    // Eén laatste vraag: antwoordt de pagina zelf nog, en waar was de proef?
+    // Zonder dit zei het log op 31-12-2026 alleen dát hij stilstond.
+    const n = P.nummer();
+    const laatste = new Promise(r => {
+      setTimeout(() => r('de pagina antwoordt ook niet meer'), 4000);
+      sock.addEventListener('message', e => {
+        const m = JSON.parse(e.data);
+        if (m.id === n) r('de pagina antwoordt nog, bij: ' + (m.result && m.result.result && m.result.result.value));
+      });
+    });
+    if (sock.readyState === 1) sock.send(JSON.stringify({ id: n, sessionId: sessieId, method: 'Runtime.evaluate', params: { expression: 'String(window.__stap || "onbekende stap")' } }));
+    laatste.then(waar => {
+      console.error('plbrowser: Chromium viel stil — ' + waarom + '; ' + waar + '. Niet gemeten; dit zegt niets over de app.');
+      return allesWeg(STIL_EXIT);
+    });
   });
   const fouten = [], dialogen = [];
   let geladen = false, sessieId = null;

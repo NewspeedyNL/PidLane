@@ -17,7 +17,7 @@ function toets(naam, waar, uitleg) { if (waar) console.log('  ok  ' + naam); els
     await app.venster(640, 320);
     await app.ev(`startDemoCar(0); true`); await new Promise(r => setTimeout(r, 1200));
     const r = await app.ev(`(async function(){
-      const wacht=ms=>new Promise(r=>setTimeout(r, ms)), tot=async(f, n)=>{ for(let i=0;i<(n||60) && !f();i++) await wacht(100); return f(); }, uit={};
+      const wacht=ms=>new Promise(r=>setTimeout(r, ms)), tot=async(f, n)=>{ window.__stap=String(f).slice(0, 70); for(let i=0;i<(n||60) && !f();i++) await wacht(100); return f(); }, uit={};
       const lo=document.getElementById('loginOv'); if(lo) lo.classList.add('hidden'); document.getElementById('welcomeScreen').classList.add('hidden'); sw('live', null);
       vehicleInfo.motor='2,0 liter, 4 cilinders'; dtcCodes=[];
       const S=()=>PLRontgen.stats(), open=async()=>{ PLVisProfiel.bewaar('rontgen'); setPidView('overzicht'); await wacht(80); setPidView('visueel'); await tot(()=>S().beelden>2); PLRontgen._zet({ kwaliteit:0, t:9 }); };
@@ -29,7 +29,7 @@ function toets(naam, waar, uitleg) { if (waar) console.log('  ok  ' + naam); els
         // Tegen de tijd van het beeld zelf: een drukke machine slaat beelden over.
         let a=S(), t=a.tijd, som=0; for(let i=0;i<10;i++){ await wacht(60); const b=S(); som+=(b.theta-a.theta+720)%720; a=b; } uit.tempo=som/(a.tijd-t);
         // Wat staat er op het doek? Binnen hetzelfde beeld lezen, daarna is het gewist.
-        const c=()=>document.querySelector('.vrg-doek'), lees=async()=>{ const n=S().beelden; const eind=performance.now()+8000; return await new Promise(function(klaar){ (function kijk(){ requestAnimationFrame(function(){ if(S().beelden===n && performance.now()<eind) return kijk(); const d=document.createElement('canvas'); d.width=160; d.height=80; const x=d.getContext('2d'); x.drawImage(c(), 0, 0, 160, 80); const p=x.getImageData(0, 0, 160, 80).data; let licht=0, rood=0, gloed=0; for(let i=0;i<p.length;i+=4){ if(p[i]+p[i+1]+p[i+2]>150) licht++; if(p[i]>110 && p[i]>p[i+1]*1.7 && p[i]>p[i+2]*1.7) rood++; const px=i/4%160; if(px>=92 && px<=112 && i/640>35 && i/640<62 ) gloed+=Math.max(0, p[i]-p[i+2])/100;   // hoeveel oranje er in het uitlaatvak staat
+        const c=()=>document.querySelector('.vrg-doek'), lees=async()=>{ window.__stap='wachten op een nieuw beeld (lees)'; const n=S().beelden; const eind=performance.now()+8000; return await new Promise(function(klaar){ (function kijk(){ requestAnimationFrame(function(){ if(S().beelden===n && performance.now()<eind) return kijk(); const d=document.createElement('canvas'); d.width=160; d.height=80; const x=d.getContext('2d'); x.drawImage(c(), 0, 0, 160, 80); const p=x.getImageData(0, 0, 160, 80).data; let licht=0, rood=0, gloed=0; for(let i=0;i<p.length;i+=4){ if(p[i]+p[i+1]+p[i+2]>150) licht++; if(p[i]>110 && p[i]>p[i+1]*1.7 && p[i]>p[i+2]*1.7) rood++; const px=i/4%160; if(px>=92 && px<=112 && i/640>35 && i/640<62 ) gloed+=Math.max(0, p[i]-p[i+2])/100;   // hoeveel oranje er in het uitlaatvak staat
           } klaar({ licht:licht, rood:rood, gloed:Math.round(gloed) }); }); })(); }); };
         // De uitlaat: elke waarde op het scherm, in bar en volt; een hete katalysator gloeit.
         const W=()=>PLVisBeeld.stats().vlak.map(v=>v.t); z({ map:78, fuel:5200, o2v:.72, o2n:.66, kat:250, gas:null, olie:98, inlaat:24 }); await tot(()=>W().includes('250°')); uit.koud=await lees();
