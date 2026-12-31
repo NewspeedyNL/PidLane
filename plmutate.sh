@@ -2740,6 +2740,7 @@ MUTATIES=(
 # ── verbindprofiel als app-maat (#394, 03-10-2026) ──
 "public/pidlane-adapter.js@@(hand ? '' : 'ad-balk')@@'ad-balk'@@bproef-adapterpaneel.js@@onder Handmatig plakt het knoppenvak weer over de getallen"
 "public/pidlane-adapter.js@@!m[3] || rest ? '' :@@!m[3] ? '' :@@test-adapterpaneel.js@@het effect van een wijziging krijgt een oordeel voordat het venster van 10 s om is"
+"public/pidlane-adapter.js@@    if (window._webBtWrite) return String(window._webBtNaam || 'Bluetooth-adapter zonder naam');@@@@bproef-ble.js@@een Vgate in de browser heet op het paneel en in de log naar de vaste adapter van de app (OBDLink MX+)"
 # ── verbinding met de hand (#394, 04-10-2026) ──
 "public/pidlane-bt.js@@&& parseInt(st,16)>=0x0C) r.st=st;@@) r.st=st;@@test-verbindprofiel.js@@met de hand kan ATST onder de 48 ms-bodem — #394"
 "public/pidlane-data.js@@(c==='ATAT1' ? 'ATAT'+at : c)@@c@@test-verbindprofiel.js@@de terugrol zet een met de hand gekozen ATAT weer op 1 — #394"

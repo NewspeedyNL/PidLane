@@ -14,6 +14,17 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 31-12-2026 — Vgate iCar Pro echt gemeten; de naam klopte niet
+
+- Chrome op Android via Web Bluetooth, CX-5: `IOS-Vlink`, kanaal `e7810a71`, ELM327 v2.3,
+  keuring volledig, 60 ms per verzoek, 16 verzoeken/s. Dus niet `18F0` (#819) bij deze.
+- `adapterNaam()` kende alleen de app-routes en viel in de browser terug op `spp_name`, de
+  vaste adapter uit het account. De kolom adapter in de log was daardoor ook fout.
+- Kort na het verbinden kwamen zes keer `CAN ERROR` (15 s), daarna geen meer. Met de MX+
+  op dezelfde auto nul. Oorzaak onbekend.
+
+---
+
 ## 30-12-2026 — Röntgen: cilinders uitzetten is een schatting
 
 - Geen standaard-OBD-waarde gevonden die zegt dat een cilinder uit staat, en het RDW kent de functie ook

@@ -1216,7 +1216,7 @@ async function connectWebBluetooth(){
   }
   device.addEventListener('gattserverdisconnected', w.opWeg);
 
-  window._webBtWrite = writeChar;
+  window._webBtWrite = writeChar; window._webBtNaam = device.name || '';
   if (demoMode) plDemoStop(); connected = true; demoMode = false;
   log('Web BT verbonden: ' + device.name, 'ok');
   setConn(true);

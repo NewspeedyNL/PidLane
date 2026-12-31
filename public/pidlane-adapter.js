@@ -847,6 +847,10 @@
   function adapterNaam() {
     try { if (window._sppConn && window._sppConn.name) return String(window._sppConn.name); } catch (e) { /* stil: geen SPP-verbinding */ }
     try { if (window._bleConn && window._bleConn.name) return String(window._bleConn.name); } catch (e) { /* stil: geen BLE-verbinding */ }
+    // In de browser (31-12-2026): spp_name is de vaste adapter van de app, uit het
+    // account. Een Vgate heette hier en in de log daardoor "OBDLink MX+".
+    if (window._webBtWrite) return String(window._webBtNaam || 'Bluetooth-adapter zonder naam');
+    if (window._webSerialWrite) return 'Adapter via COM-poort';
     try { const n = localStorage.getItem('spp_name'); if (n) return String(n); } catch (e) { /* stil: opslag kan geblokkeerd zijn */ }
     try { if (typeof demoMode !== 'undefined' && demoMode) return 'Demo (geen adapter)'; } catch (e) { /* stil */ }
     return 'onbekend';

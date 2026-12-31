@@ -10,6 +10,11 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 31-12-2026 — In de browser toont De verbinding de adapter die echt verbonden is
+ ═════════════════════════════════════════════════════
+   • Een Vgate via Bluetooth heette daar OBDLink MX+, de vaste adapter uit het account; in de log ook
+
+ ═════════════════════════════════════════════════════
  30-12-2026 — Röntgen: cilinders die uitgaan bij rustig rijden
  ═════════════════════════════════════════════════════
    • Nieuwe keuze bij Mijn voertuigen: kan de motor cilinders uitzetten? Met een hint bij blokken die dat kennen
