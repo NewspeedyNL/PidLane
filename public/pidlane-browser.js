@@ -62,7 +62,7 @@
     catch (e) { console.warn('PLBrowser: keuze niet bewaard — de volgende keer vraagt de app het weer', e); }
   }
 
-  var ALLEEN_BLE = 'Op een iPhone of iPad werkt alleen een BLE-adapter, zoals de OBDLink CX. De OBDLink MX+ en andere Bluetooth Classic-adapters werken er niet.';
+  var ALLEEN_BLE = 'Op een iPhone of iPad werkt alleen een BLE-adapter, zoals de Vgate iCar Pro BLE of de OBDLink CX. De OBDLink MX+ en andere Bluetooth Classic-adapters werken er niet.';
   function geenBluetooth(n) {
     var a = apple(n);
     if (a === 'ios') return 'Deze browser kan geen Bluetooth gebruiken. Safari en Chrome kunnen dat op een iPhone of iPad niet.\n\n' +

@@ -13,6 +13,8 @@
  31-12-2026 — In de browser toont De verbinding de adapter die echt verbonden is
  ═════════════════════════════════════════════════════
    • Een Vgate via Bluetooth heette daar OBDLink MX+, de vaste adapter uit het account; in de log ook
+   • Het AI-advies over de verbinding kreeg altijd "OBDLink MX+ (STN-chip)" mee; nu de echte adapter en chip
+   • Adapter zonder naam heet OBD2-adapter; koppelstappen gelden ook voor computer; de iPhone-uitleg noemt de Vgate iCar Pro BLE
 
  ═════════════════════════════════════════════════════
  30-12-2026 — Röntgen: cilinders die uitgaan bij rustig rijden

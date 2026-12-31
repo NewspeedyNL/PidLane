@@ -20,6 +20,8 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
   keuring volledig, 60 ms per verzoek, 16 verzoeken/s. Dus niet `18F0` (#819) bij deze.
 - `adapterNaam()` kende alleen de app-routes en viel in de browser terug op `spp_name`, de
   vaste adapter uit het account. De kolom adapter in de log was daardoor ook fout.
+- Zelfde soort fout in `optimizeConnectionAI()`: de prompt noemde altijd de MX+ met STN-chip.
+  `optAdapter()` leest nu de naam en de keuring. De naamloze terugval "OBDLink" is weg.
 - Kort na het verbinden kwamen zes keer `CAN ERROR` (15 s), daarna geen meer. Met de MX+
   op dezelfde auto nul. Oorzaak onbekend.
 

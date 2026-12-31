@@ -319,7 +319,7 @@ async function connectSerial(opt){
   // directe poging (adapter weg/andere auto), dan valt de cascade gewoon
   // terug op de normale volgorde.
   const savedAddr = (()=>{ try{ return localStorage.getItem('spp_address'); }catch(e){ return null; } })();
-  const savedName = (()=>{ try{ return localStorage.getItem('spp_name'); }catch(e){ return null; } })() || 'OBDLink';
+  const savedName = (()=>{ try{ return localStorage.getItem('spp_name'); }catch(e){ return null; } })() || 'OBD2-adapter';
   // Wat werkte de vorige keer? Leeg bij de eerste verbinding — en dan valt de
   // keuze terug op het adaptertype dat de gebruiker in het startscherm heeft
   // aangeklikt. Zonder dat begint elke eerste verbinding met een BLE-scan van
@@ -376,7 +376,7 @@ async function connectSerial(opt){
     btDiag('Geen Bluetooth-transport beschikbaar', 'err');
     resetConnectBtn();
     showConnError(web ? web.geenBluetooth() : ('bluetooth' in navigator)
-      ? 'Kon geen verbinding maken.\nZet de OBDLink MX+ aan, zorg dat hij in bereik is en kies hem in de Chrome-popup.'
+      ? 'Kon geen verbinding maken.\nSteek de adapter in de auto, zet het contact aan en kies hem in de lijst van de browser.'
       : 'Web Bluetooth is niet beschikbaar in deze browser.\nGebruik Google Chrome (of Edge) op de desktop, via https.');
     return;
   }
@@ -572,7 +572,7 @@ async function connectSPP(spp){
   }
 
   const cfgAddress = (typeof OBDLINK_ADDRESS !== 'undefined' && OBDLINK_ADDRESS) ? OBDLINK_ADDRESS : null;
-  const cfgName    = (typeof OBDLINK_NAME    !== 'undefined' && OBDLINK_NAME)    ? OBDLINK_NAME    : 'OBDLink MX+';
+  const cfgName    = (typeof OBDLINK_NAME    !== 'undefined' && OBDLINK_NAME)    ? OBDLINK_NAME    : 'OBD2-adapter';
 
   // Voorkeursroute: direct op bekend MAC (geen scan, geen locatie nodig)
   if (cfgAddress){
@@ -607,7 +607,7 @@ async function connectSPP(spp){
     try {
       const sa = localStorage.getItem('spp_address');
       const sn = localStorage.getItem('spp_name');
-      if (sa){ target = { address: sa, name: sn || 'OBDLink MX+' }; btDiag('Geen OBD2-naam in scan — opgeslagen adres proberen...', 'info'); }
+      if (sa){ target = { address: sa, name: sn || 'OBD2-adapter' }; btDiag('Geen OBD2-naam in scan — opgeslagen adres proberen...', 'info'); }
     } catch(e){ /* stil: opslag kan vol of geblokkeerd zijn */ }
   }
 
@@ -615,7 +615,7 @@ async function connectSPP(spp){
     'Geen SPP OBD2-adapter gevonden.\n\n• Adapter in OBD-poort?\n• Contact aan?\n• Eenmalig gekoppeld via Android Bluetooth-instellingen?'
   );
 
-  await doSPPConnect(spp, target.address || target.id, target.name || 'OBDLink');
+  await doSPPConnect(spp, target.address || target.id, target.name || 'OBD2-adapter');
 }
 
 /* EEN VERBINDING DIE NOG OPENSTAAT, EERST DICHT (30-09-2026)
@@ -3249,7 +3249,7 @@ async function startDiscovery(){
         window._btGen=(window._btGen||0)+1;
         await spp.connect({address:sa});
         _sppNieuweSocket();
-        window._sppConn={spp,address:sa,name:localStorage.getItem('spp_name')||'OBDLink'};
+        window._sppConn={spp,address:sa,name:localStorage.getItem('spp_name')||'OBD2-adapter'};
         if(demoMode) plDemoStop(); connected=true; demoMode=false;
         setConn(true);
         btDiag('Herverbonden ✓ — ELM opnieuw initialiseren','ok');

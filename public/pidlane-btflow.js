@@ -240,6 +240,13 @@ async function measureLatency(n=3){
   }, 6000);
 }
 
+// Welke adapter er echt in zit. Tot 31-12-2026 stond hier vast "OBDLink MX+
+// (STN-chip)", ook met een Vgate of een kloon: advies voor de verkeerde chip.
+function optAdapter(){
+  const naam=(window.PLAdapter && PLAdapter.adapterNaam()) || 'onbekend', K=window.PLAdapterkeur && PLAdapterkeur.huidig();
+  return K ? `${naam} (${K.ati||'versie onbekend'}, ${K.stn?'STN-chip':'geen STN-chip'})` : `${naam} (chip onbekend)`;
+}
+
 async function optimizeConnectionAI(btn){
   if(!connected){ showToast?.('Verbind eerst een adapter'); return; }
   if(demoMode){
@@ -259,7 +266,7 @@ async function optimizeConnectionAI(btn){
     const tail=_btLog.slice(-80).map(l=>`${l.ts} [${l.type}] ${l.msg}`).join('\n');
     const errs=_btLog.filter(l=>l.type==='err'||l.type==='warn').slice(-15).map(l=>l.msg).join('\n');
     const ctx={
-      adapter:'OBDLink MX+ (STN-chip, ELM327 v1.4b compatibel)',
+      adapter:optAdapter(),
       protocol:String(selectedNetwork?.name||selectedNetwork?.id||'onbekend'),
       voertuig:`${vehicleInfo.merk||'?'} ${vehicleInfo.model||''} ${vehicleInfo.year||''}`.trim(),
       fabrikant:String(vehicleInfo.vin||'').slice(0,3)||'onbekend',   // de fabrikantcode, nooit de hele VIN
