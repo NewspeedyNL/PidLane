@@ -57,22 +57,88 @@ const { spawn } = require('child_process');
    Alleen een toetsregel ("  FOUT naam") telt, niet een samenvatting "FOUT:". */
 const _chromes = new Set(), _profielen = new Set();
 let _stopt = false;
+function allesWeg(code) {
+  return Promise.all([..._chromes].map(c => chromeWeg(c))).then(() => {
+    _profielen.forEach(p => { try { fs.rmSync(p, { recursive: true, force: true }); } catch (e) { console.error('plbrowser: profielmap blijft staan —', e.message); } });
+    process.exit(code);
+  });
+}
+/* GEEN BROWSER BLIJFT ACHTER, HOE DE PROEF OOK EINDIGT (31-12-2026, #835).
+   Een rode proef eindigt meestal met process.exit() zonder stop(), en dan
+   draaide zijn Chromium gewoon door. In de tegenproef worden ze bijna allemaal
+   rood: GitHub ruimde na één deel 52 processen op, en precies in zulke delen
+   kreeg bproef-rontgen.js geen beeld meer. */
+process.on('exit', () => _chromes.forEach(hardWeg));
+['SIGTERM', 'SIGINT'].forEach((s, i) => process.once(s, () => { _stopt = true; allesWeg(i ? 130 : 143); }));
 if (process.env.PL_STOP_BIJ_FOUT === '1') {
   const schrijf = process.stdout.write.bind(process.stdout);
   process.stdout.write = function (chunk, ...rest) {
     const r = schrijf(chunk, ...rest);
     if (!_stopt && /^\s+FOUT\s/m.test(String(chunk))) {
       _stopt = true;
-      // SIGTERM en wachten, niet SIGKILL: na een KILL op het hoofdproces bleven
+      // SIGTERM en wachten, niet meteen SIGKILL: na een KILL op het hoofdproces bleven
       // de zygote-kinderen van Chromium als wees doorlopen (nagemeten).
-      const weg = [..._chromes].map(c => new Promise(ok => { c.once('exit', ok); try { c.kill(); } catch (e) { console.error('plbrowser: Chromium niet gestopt —', e.message); ok(); } }));
-      Promise.race([Promise.all(weg), new Promise(ok => setTimeout(ok, 3000))]).then(() => {
-        _profielen.forEach(p => { try { fs.rmSync(p, { recursive: true, force: true }); } catch (e) { console.error('plbrowser: profielmap blijft staan —', e.message); } });
-        process.exit(1);
-      });
+      allesWeg(1);
     }
     return r;
   };
+}
+
+/* EEN STILLE CHROMIUM HOUDT DE PROEF NIET VAST (31-12-2026). Op PR #834 stond
+   een deel van de tegenproef 14 minuten stil op één proef: er kwam geen
+   antwoord meer en cmd() wachtte zonder grens, tot GitHub na 20 minuten alles
+   afbrak. Nu heeft elke opdracht een grens, en een gecrashte pagina of een weggevallen
+   verbinding telt meteen. De hele proef stopt dan met exit 75: dat is geen
+   rode toets maar "niet gemeten", en plmutate.sh doet hem één keer over.
+   Een hele proef duurt hooguit anderhalve minuut, dus 2 minuten voor één
+   opdracht is ruim. */
+const STIL_EXIT = 75, STIL_MS = 120000;
+function protocol(sock, maxMs, bijStil) {
+  let volgnr = 0, klaar = false;
+  const wacht = new Map();
+  const stil = (waarom) => {
+    if (klaar) return;
+    klaar = true;
+    wacht.forEach(w => clearTimeout(w.klok)); wacht.clear();
+    bijStil(waarom);
+  };
+  sock.addEventListener('close', () => stil('de verbinding met Chromium viel weg'));
+  return {
+    nummer: () => ++volgnr,
+    dicht: () => { klaar = true; wacht.forEach(w => clearTimeout(w.klok)); wacht.clear(); },
+    // Waar als dit bericht hier is afgehandeld.
+    bericht(m) {
+      if (m.method === 'Inspector.targetCrashed') { stil('de pagina is gecrasht'); return true; }
+      const w = m.id && wacht.get(m.id);
+      if (!w) return false;
+      clearTimeout(w.klok); wacht.delete(m.id); w.klaar(m);
+      return true;
+    },
+    stuur: (method, params, sessie) => new Promise(r => {
+      const n = ++volgnr;
+      wacht.set(n, { klaar: r, klok: setTimeout(() => stil('geen antwoord op ' + method + ' binnen ' + (maxMs / 1000) + ' s'), maxMs) });
+      const bericht = { id: n, method, params: params || {} };
+      if (sessie) bericht.sessionId = sessie;
+      sock.send(JSON.stringify(bericht));
+    })
+  };
+}
+
+/* Hard, met al zijn kinderen: Chromium draait in zijn eigen procesgroep. */
+function hardWeg(ch) {
+  try { process.kill(-ch.pid, 'SIGKILL'); }
+  catch (e) { if (e.code !== 'ESRCH') console.error('plbrowser: procesgroep niet gestopt —', e.message); ch.kill('SIGKILL'); }
+}
+
+/* Chromium weg, ook als hij SIGTERM negeert: eerst netjes, na 3 s hard. Bleef
+   hij leven, dan hield zijn open verbinding ook de server van de proef vast. */
+function chromeWeg(ch, geduldMs) {
+  if (ch.exitCode !== null || ch.signalCode !== null) return Promise.resolve();
+  return new Promise(ok => {
+    const hard = setTimeout(() => { hardWeg(ch); setTimeout(ok, 1000); }, geduldMs || 3000);
+    ch.once('exit', () => { clearTimeout(hard); hardWeg(ch); ok(); });   // ook wat hij aan kinderen achterliet
+    ch.kill();
+  });
 }
 
 // Waar Chromium kan staan. De eerste die bestaat wint. Staat er geen,
@@ -208,6 +274,7 @@ async function startApp(opties) {
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const appUrl = 'http://127.0.0.1:' + srv.address().port + pagina;
 
+  if (_stopt) return new Promise(() => {});   // de proef stopt al: geen browser meer erbij
   const profiel = fs.mkdtempSync(path.join(require('os').tmpdir(), 'plbrowser-'));
   _profielen.add(profiel);
   const ch = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu',
@@ -215,7 +282,7 @@ async function startApp(opties) {
     ...(opties && opties.gl ? ['--enable-unsafe-swiftshader'] : []),
     '--disable-dev-shm-usage', '--remote-debugging-port=0',
     '--user-data-dir=' + profiel, '--window-size=412,915', 'about:blank'],
-    { stdio: ['ignore', 'ignore', 'pipe'] });
+    { stdio: ['ignore', 'ignore', 'pipe'], detached: true });
   _chromes.add(ch); ch.once('exit', () => _chromes.delete(ch));
 
   let wsUrl = null, stderr = '';
@@ -269,8 +336,25 @@ async function startApp(opties) {
   }
 
   const sock = new WebSocket(wsUrl);
-  let volgnr = 0;
-  const wacht = new Map();
+  const P = protocol(sock, o.maxMs || STIL_MS, waarom => {
+    if (_stopt) return;
+    _stopt = true;
+    // Eén laatste vraag: antwoordt de pagina zelf nog, en waar was de proef?
+    // Zonder dit zei het log op 31-12-2026 alleen dát hij stilstond.
+    const n = P.nummer();
+    const laatste = new Promise(r => {
+      setTimeout(() => r('de pagina antwoordt ook niet meer'), 4000);
+      sock.addEventListener('message', e => {
+        const m = JSON.parse(e.data);
+        if (m.id === n) r('de pagina antwoordt nog, bij: ' + (m.result && m.result.result && m.result.result.value));
+      });
+    });
+    if (sock.readyState === 1) sock.send(JSON.stringify({ id: n, sessionId: sessieId, method: 'Runtime.evaluate', params: { expression: 'String(window.__stap || "onbekende stap")' } }));
+    laatste.then(waar => {
+      console.error('plbrowser: Chromium viel stil — ' + waarom + '; ' + waar + '. Niet gemeten; dit zegt niets over de app.');
+      return allesWeg(STIL_EXIT);
+    });
+  });
   const fouten = [], dialogen = [];
   let geladen = false, sessieId = null;
   // De beeldstroom (screencast, 15-11-2026): voor opnames in marketing/. Elk
@@ -281,10 +365,10 @@ async function startApp(opties) {
     let m;
     try { m = JSON.parse(ev.data); }
     catch (e) { console.warn('plbrowser: onleesbaar bericht van Chromium — ' + e.message); return; }
-    if (m.id && wacht.has(m.id)) { wacht.get(m.id)(m); wacht.delete(m.id); return; }
+    if (P.bericht(m)) return;
     if (m.method === 'Page.screencastFrame') {
       const p = m.params;
-      const ack = { id: ++volgnr, method: 'Page.screencastFrameAck', params: { sessionId: p.sessionId } };
+      const ack = { id: P.nummer(), method: 'Page.screencastFrameAck', params: { sessionId: p.sessionId } };
       if (sessieId) ack.sessionId = sessieId;
       sock.send(JSON.stringify(ack));
       if (stroom.map) {
@@ -303,7 +387,7 @@ async function startApp(opties) {
       // bevinding. Stil accepteren zou precies het soort fout verbergen dat
       // deze harnas moet vinden.
       dialogen.push(m.params.type + ': ' + String(m.params.message).slice(0, 120));
-      sock.send(JSON.stringify({ id: ++volgnr, method: 'Page.handleJavaScriptDialog',
+      sock.send(JSON.stringify({ id: P.nummer(), method: 'Page.handleJavaScriptDialog',
                                  params: { accept: true }, sessionId: sessieId }));
     }
   });
@@ -312,13 +396,7 @@ async function startApp(opties) {
   // sessionId pas meesturen zodra we ergens aan gehecht zijn. Een expliciete
   // `sessionId: null` is voor het debugprotocol geen "laat maar weg" maar een
   // ongeldige sessie, en dan komt er een foutantwoord zonder result terug.
-  const cmd = (method, params) => new Promise(r => {
-    const n = ++volgnr;
-    wacht.set(n, r);
-    const bericht = { id: n, method, params: params || {} };
-    if (sessieId) bericht.sessionId = sessieId;
-    sock.send(JSON.stringify(bericht));
-  });
+  const cmd = (method, params) => P.stuur(method, params, sessieId);
 
   // Elk antwoord nakijken in plaats van blind .result te lezen: een fout van
   // het debugprotocol komt terug als {error:{message}}, en die melding is het
@@ -337,6 +415,7 @@ async function startApp(opties) {
 
   await cmd('Page.enable');
   await cmd('Runtime.enable');
+  await cmd('Inspector.enable');   // meldt een gecrashte pagina
   await cmd('Network.enable');
   /* De vensterbreedte instellen via het debugprotocol en niet via
      --window-size. Nagemeten op 03-09-2026: met alleen die vlag rapporteerde
@@ -448,14 +527,13 @@ async function startApp(opties) {
       return pad;
     },
     async stop() {
+      P.dicht();   // vanaf hier hoort de verbinding weg te vallen
       try { sock.close(); } catch (e) { console.warn('plbrowser: socket sluiten mislukt — ' + e.message); }
       // Wachten tot Chromium echt weg is voordat de profielmap weggaat: hij
       // schrijft bij het afsluiten nog naar Default/, en dan geeft rmSync
       // ENOTEMPTY. Dat is geen echte fout, maar wel elke keer een regel ruis.
-      const dood = new Promise(r => { ch.once('exit', r); setTimeout(r, 3000); });
-      try { ch.kill(); } catch (e) { console.warn('plbrowser: Chromium stoppen mislukt — ' + e.message); }
-      await dood;
-      await new Promise(r => srv.close(r));
+      await chromeWeg(ch);
+      await new Promise(r => { srv.close(r); srv.closeAllConnections(); });
       // Chromium schrijft bij het afsluiten nog even door in Default/. Twee
       // pogingen met een pauze ertussen; lukt het dan nog niet, dan melden we
       // het en laten we de map staan — een achtergebleven tijdelijke map is
@@ -472,4 +550,4 @@ async function startApp(opties) {
   };
 }
 
-module.exports = { startApp, vindChromium, playwrightPaden };
+module.exports = { protocol, chromeWeg, STIL_EXIT, startApp, vindChromium, playwrightPaden };
