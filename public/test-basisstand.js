@@ -43,12 +43,18 @@ const B = s.B, web = () => { s.window = Object.assign(s.window, { _webBtWrite: {
   toets('pauze: 50 ms na het antwoord, niet na het versturen', B.wachtMs(1000) === 50 && B.wachtMs(1030) === 20 && B.wachtMs(1400) === 0);
   toets('een teruggezette klok geeft geen lange pauze', B.wachtMs(-90000) === 50);
 
-  toets('nog niets gevraagd: dat staat er, en geen 0%', B.tekst(true) === 'Basisstand: nog niet gemeten');
+  toets('nog niets gevraagd: dat staat er, en geen 0%', B.tekst('basis') === 'Basisstand: nog niet gemeten');
   ['410C0C80', 'CAN ERROR', 'CANERROR', 'NO DATA', '008 0:410C22 CAN ERROR'].forEach((r) => B.noteer('010C1', r, 1000));
   B.noteer('ATRV', '14.1V', 1000);
   toets('telt vragen aan de auto, ook een halverwege afgebroken antwoord; AT telt niet', B.tel.basis.v === 5 && B.tel.basis.can === 3 && B.tel.basis.nd === 1, JSON.stringify(B.tel));
   toets('de standen tellen apart', B.tel.gewoon.v === 0);
-  toets('leesbare regel', B.tekst(true) === 'Basisstand: 5 vragen, 3 CAN ERROR (60,0%), 1 NO DATA', B.tekst(true));
+  toets('leesbare regel', B.tekst('basis') === 'Basisstand: 5 vragen, 3 CAN ERROR (60,0%), 1 NO DATA', B.tekst('basis'));
+  s.window._webBtWrite = null; s.window._sppConn = {};
+  B.noteer('010C1', '410C0C80', 1000); B.noteer('010C1', 'CAN ERROR', 1000);
+  toets('gewone Bluetooth telt apart mee', B.tekst('klassiek') === 'Gewone Bluetooth: 2 vragen, 1 CAN ERROR (50,0%), 0 NO DATA' && B.tel.gewoon.v === 0 && B.tel.basis.v === 5, JSON.stringify(B.tel));
+  s.window._sppConn = null; B.noteer('010C1', 'x', 1000);
+  toets('zonder adapterverbinding telt er niets', B.tel.klassiek.v === 2 && B.tel.gewoon.v === 0);
+  web();
   diag.length = 0; B.noteer('010C1', 'x', 60999); const voor = diag.length; B.noteer('010C1', 'x', 61000);
   toets('één keer per minuut in het logboek', voor === 0 && diag.length === 1, voor + '/' + diag.length);
 

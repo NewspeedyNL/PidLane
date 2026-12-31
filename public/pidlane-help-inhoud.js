@@ -28,7 +28,7 @@
    ══════════════════════════════════════════════════════════════════ */
 var PL_HULP = {
 
-  gecontroleerd: { datum: '2026-12-30', app: '3.7.0' },
+  gecontroleerd: { datum: '2026-12-31', app: '3.7.0' },
 
   groepen: [
     { id: 'start', titel: 'Beginnen' },
@@ -154,6 +154,7 @@ var PL_HULP = {
         'Alleen de allereerste keer kies je de adapter in het verbindscherm. Het kenteken hoort bij het chassisnummer: een auto die de app kent, krijgt zijn eigen kenteken. Kent de app een auto nog niet, dan wacht het verbinden bij <b>Auto</b> op het kenteken: vul het in en tik op <b>Opzoeken</b>, of kies <b>Later</b>. Dat gebeurt alleen als je stilstaat; rijd je al, dan vraagt de strook het na het verbinden. Het vorige kenteken staat dan al ingevuld, controleer of het klopt. Bij een nieuwe auto staat er ook <b>Inrichten</b> of <b>Niet nu</b> in de strook. De foutcodes worden één keer per auto per dag gelezen; staat er iets, dan wordt die regel oranje of rood en opent een tik <a data-hulp="check">Check mijn auto</a>. Gaat er iets mis, dan zegt de strook wat en staat er <b>Opnieuw</b> bij.</p>' +
         '<p><b>In de browser op een computer.</b> Kan je browser zowel een COM-poort als Bluetooth gebruiken (Chrome en Edge op Windows), dan vraagt PidLane één keer <b>Hoe is de adapter verbonden?</b> Kies <b>Bluetooth (BLE)</b> voor een BLE-adapter en <b>COM-poort (OBDLink MX+ of USB)</b> voor een gekoppelde MX+ of een kabel. PidLane onthoudt wat werkte; sluit je de lijst zonder te kiezen, dan komt de vraag terug.</p>' +
         '<p><b>Op een iPhone of iPad.</b> Safari en Chrome kunnen daar geen Bluetooth gebruiken. Open app.pidlane.nl in de browser-app Bluefy en gebruik een BLE-adapter, zoals de Vgate iCar Pro BLE of de OBDLink CX; de OBDLink MX+ werkt er niet. Koppel een Vgate niet in de Bluetooth-instellingen; in de lijst heet hij <b>IOS-Vlink</b>. Houd de app open en het scherm aan. Valt de verbinding weg, tik dan zelf op <b>Verbinden</b>. Bestanden sla je op via het deelvenster.</p>' +
+        '<p><b>Een Vgate op Android.</b> Die meldt zich met twee namen: <b>Android-Vlink</b> (gewone Bluetooth) en <b>IOS-Vlink</b> (BLE). PidLane kiest zelf. Zelf wisselen doe je met een tik op de OBD-chip, onder <b>Bluetooth-ingang</b>; de app verbindt dan opnieuw. Vraagt Android bij Android-Vlink om een pincode, dan is het 1234, anders 0000.</p>' +
         '<p>Open je de app met een adapter die al eens verbond, dan telt de strook vijf seconden af: <b>Verbinden met je auto</b>, met <b>Nu verbinden</b> en <b>Annuleren</b>. Dat aftellen begint pas als je bent ingelogd, en ook als de verbinding wegviel terwijl de app op de achtergrond stond. Antwoordt de adapter niet, druk dan op de pair-knop van de adapter en tik op <b>Opnieuw</b>.</p>' +
         '<p>Zet je <b>Check na verbinden</b> aan (Meer → Mijn voorkeuren), dan opent <a data-hulp="check">Check mijn auto</a> na het verbinden vanzelf, <b>één keer per auto per dag</b>. ' +
         'Vindt hij niets, dan gaat de app na 5 seconden door naar Live; tik in het venster of op <b>Blijf hier</b> om te blijven. Tik je zelf op <b>Check mijn auto</b> en is alles in orde, dan ga je na 5 seconden vanzelf terug naar het hoofdscherm.</p>' +

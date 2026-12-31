@@ -35,7 +35,8 @@ function knip(kop, staart) {
 }
 // connectSerial() tot resetConnectBtn(): daartussen staan ook btUitFout()
 // en btAanVoorKeten(), dus die komen vanzelf mee.
-const serialBron = knip('/* SNEL VERBINDEN', '\n/* Het slot van een hervatting') + '\n' +
+const routeBron = knip('const OBD_NAME_RX', '\n// ── Omgevingsdump');
+const serialBron = routeBron + '\n' + knip('/* SNEL VERBINDEN', '\n/* Het slot van een hervatting') + '\n' +
   knip('async function connectSerial(opt){', '\nfunction resetConnectBtn(){');
 const sppBron = knip('async function connectSPP(spp){', '\nasync function sppOudeSluiten(');
 
@@ -136,7 +137,7 @@ const UIT = /Bluetooth staat uit/;
       NON_OBD_RX: /shelly/i, doSPPConnect: () => Promise.resolve(), console: { warn() {} } };
     c.window = c;
     vm.createContext(c);
-    vm.runInContext(knip('const BT_UIT_RX', '\nasync function btAanVoorKeten(') + '\n' + sppBron, c);
+    vm.runInContext(knip('const BT_UIT_RX', '\nasync function btAanVoorKeten(') + '\n' + routeBron + '\n' + sppBron, c);
     const spp = (fout) => ({ requestPermissions: async () => ({}), scan: async () => { throw new Error(fout); } });
     let e1 = null, e2 = null;
     try { await c.connectSPP(spp('Bluetooth is disabled')); } catch (e) { e1 = e; }

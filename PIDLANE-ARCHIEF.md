@@ -14,6 +14,15 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 31-12-2026 — Eén Vgate, twee ingangen, en een pincodevraag
+
+- Zoeken via gewone Bluetooth zag `IOS-Vlink` én `Android-Vlink`. `connectSPP()` pakte de eerste
+  naam die op een adapter leek: `IOS-Vlink`, de BLE-ingang. Dat mislukte na 12 s; daarna lukte BLE.
+- De gebruiker zag kort een pincodevraag van Android. Dat die hiervandaan kwam is waarschijnlijk,
+  niet bewezen: het logboek noteert zo'n vraag niet.
+- Het verklaart de CAN ERROR's niet: die waren er ook in ritten waarin alleen BLE gebruikt werd.
+- Open vraag: is dezelfde Vgate via `Android-Vlink` wel foutloos? Daarvoor telt gewone Bluetooth nu apart mee.
+
 ## 31-12-2026 — Vgate iCar Pro echt gemeten; de naam klopte niet
 
 - Chrome op Android via Web Bluetooth, CX-5: `IOS-Vlink`, kanaal `e7810a71`, ELM327 v2.3,

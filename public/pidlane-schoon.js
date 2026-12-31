@@ -31,7 +31,7 @@
   // over de adapter, de toestemmingen en de weergave gaat. Niets over een auto.
   var BEWAAR = [
     'pl_session', 'pl_sessie', 'pl_tok', 'pl_uitloggen',
-    'pl_adaptertype', 'pl_lastTransport', 'pl_autoconn', 'pl_verbind_hand', 'pl_basisstand', 'pl_webroute',
+    'pl_adaptertype', 'pl_lastTransport', 'pl_autoconn', 'pl_verbind_hand', 'pl_basisstand', 'pl_webroute', 'pl_route',
     'pl_spp_poll', 'pl_spp_flush', 'pl_spp_aangetast',
     'pl_bt_disclosure', 'pl_tester_consent', 'pl_lampfoto_akkoord', 'pl_intro_gezien', 'pl_veldlab_uit',
     'pl_uiscale', 'pl_vis_thema', 'pl_expertweergave', 'pl_help_tips', 'pl_tip_dubbeltik', 'pl_wenken',
