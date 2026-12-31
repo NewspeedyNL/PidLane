@@ -14,6 +14,16 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 31-12-2026 — Een stille testbrowser hield de tegenproef 14 minuten vast
+
+- PR #834, tegenproef deel 2/8: na 262 gevangen fouten geen uitslag meer, tot GitHub het deel na 20 minuten afbrak.
+  Hij hing op `bproef-rontgen.js` met een fout in `pidlane-visbeeld.js`; geen van beide zat in die PR. Lokaal drie keer
+  goed in 19 s. Waarom Chromium stilviel staat niet in het log; dat blijft open.
+- Wat wel vaststaat: `cmd()` in `plbrowser.js` wachtte zonder grens, en `stop()` wachtte op een server waarvan de
+  verbindingen openbleven als Chromium SIGTERM negeerde.
+- Nu: 2 minuten per opdracht, een crash of weggevallen verbinding meteen gemeld, exit 75 = niet gemeten. `plmutate.sh`
+  doet zo'n proef één keer over (en kapt elke test af na 5 minuten); weer stil is rood, nooit "gevangen".
+
 ## 31-12-2026 — Eén Vgate, twee ingangen, en een pincodevraag
 
 - Zoeken via gewone Bluetooth zag `IOS-Vlink` én `Android-Vlink`. `connectSPP()` pakte de eerste

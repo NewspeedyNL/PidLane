@@ -770,6 +770,10 @@ MUTATIES=(
 "plinhaal.js@@  if (git(['status', '--porcelain', '--untracked-files=no']).stdout.trim()) {@@  if (false) {@@test-plinhaal.js@@inhalen begint over niet-vastgelegd werk heen"
 "plbrowser.js@@    document.fonts.add(f);@@@@bproef-letters.js@@de browserproeven meten stil met de systeemletter van de machine"
 "plbrowser.js@@.sort((x, y) => nr(y) - nr(x))@@.sort((x, y) => nr(x) - nr(y))@@test-plbrowser.js@@de browserproeven kiezen de oudste Playwright-Chromium in plaats van de nieuwste"
+"plbrowser.js@@klok: setTimeout(() => stil('geen antwoord op '@@klok: setTimeout(() => void ('geen antwoord op '@@test-plbrowser.js@@een Chromium die geen antwoord geeft houdt de proef weer eindeloos vast"
+"plbrowser.js@@  sock.addEventListener('close', () => stil('de verbinding met Chromium viel weg'));@@@@test-plbrowser.js@@een weggevallen Chromium wordt pas na de volle wachttijd gemerkt"
+"plbrowser.js@@    const hard = setTimeout(() => { ch.kill('SIGKILL'); setTimeout(ok, 1000); }, geduldMs || 3000);@@    const hard = 0;@@test-plbrowser.js@@een Chromium die SIGTERM negeert blijft draaien en houdt de proef vast"
+"plmutate.sh@@    case \$code in 75|124|137) ;; *) return \$code ;; esac@@    return \$code@@test-plbrowser.js@@een stilgevallen browser telt als gevangen fout, zonder dat er iets gemeten is"
 "plbrowser.js@@    ...playwrightPaden(basis),@@@@test-plbrowser.js@@vindChromium zoekt weer niet in de Playwright-versiemappen"
 # ── Opnieuw verbinden uit het verbindingspaneel (#302, 26-09-2026) ──
 "public/pidlane-adapter.js@@      await handleConnect();@@      await Promise.resolve();@@bproef-adapterpaneel.js@@Opnieuw verbinden hervat bovenop een open verbinding in plaats van eerst te verbreken"
@@ -3406,6 +3410,21 @@ for ((k=1; k<=PARALLEL; k++)); do
   git -C "$REPO" worktree add --detach --quiet "$WERK/w$k" HEAD || { echo "${ROOD}  git worktree add mislukte${UIT}"; opruimen; exit 2; }
 done
 
+# Eén test, met een grens (31-12-2026). Exit 75 is "de browser viel stil"
+# (plbrowser.js), 124 en 137 zijn deze grens zelf. Dat is geen gevangen fout:
+# er is niets gemeten. Eén keer over; lukt het dan weer niet, dan rood.
+MAX_S=300
+proef() {
+  local map="$1" test="$2" code poging grens=()
+  command -v timeout >/dev/null && grens=(timeout --kill-after=10 "$MAX_S")
+  for poging in 1 2; do
+    ( cd "$map" && PL_STOP_BIJ_FOUT=1 "${grens[@]}" node "$test" >/dev/null 2>&1 )
+    code=$?
+    case $code in 75|124|137) ;; *) return $code ;; esac
+  done
+  return 75
+}
+
 # Eén mutatie in één worktree. Schrijft de uitslag naar $WERK/uit/<i>:
 # regel 1 is gevangen/ontsnapt/overgeslagen, regel 2 de toelichting.
 draai() {
@@ -3438,10 +3457,11 @@ PY
     git -C "$w" checkout --quiet -- "$bestand"
     printf 'overgeslagen\nanker %s× gevonden in %s (moet 1× zijn)\n' "$raak" "$bestand" > "$uit.tmp"; mv "$uit.tmp" "$uit"; return
   fi
-  ( cd "$w/public" && PL_STOP_BIJ_FOUT=1 node "$test" >/dev/null 2>&1 )
+  proef "$w/public" "$test"
   uitkomst=$?
   git -C "$w" checkout --quiet -- "$bestand"
-  if [ $uitkomst -ne 0 ]; then printf 'gevangen\n%s werd rood\n' "$test" > "$uit.tmp"
+  if [ $uitkomst -eq 75 ]; then printf 'overgeslagen\n%s viel twee keer stil: niet gemeten\n' "$test" > "$uit.tmp"
+  elif [ $uitkomst -ne 0 ]; then printf 'gevangen\n%s werd rood\n' "$test" > "$uit.tmp"
   else printf 'ontsnapt\n%s bleef groen — die test dekt dit niet\n' "$test" > "$uit.tmp"; fi
   mv "$uit.tmp" "$uit"
 }
