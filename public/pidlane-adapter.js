@@ -821,9 +821,9 @@
         return verbindMaat(naam, window.PLVerbind, window.PLBus, window.PLAntwoordtal, window.PLElm);
       case 'adapter-sessie-min': case 'adapter-drift-pct': case 'adapter-proef': case 'adapter-visueel-pct':
         return sessieMaat(naam, _sessie, _gebeurt);
-      case 'basis-vragen': case 'basis-can-fouten': case 'gewoon-vragen': case 'gewoon-can-fouten': {
+      case 'basis-vragen': case 'basis-can-fouten': case 'gewoon-vragen': case 'gewoon-can-fouten': case 'gewoon-can-hersteld': {
         const d = naam.split('-'), t = window.PLBasis && PLBasis.tel[d[0]];
-        return t && t.v ? (d[1] === 'vragen' ? t.v : t.can) : null;   // niet gevraagd is niet 0 fouten
+        return t && t.v ? (d[1] === 'vragen' ? t.v : d[2] === 'hersteld' ? t.her : t.can) : null;   // niet gevraagd is niet 0 fouten
       }
       case 'groep-a-advies': case 'groep-b-advies': case 'groep-c-advies':
       case 'groep-a-winst': case 'groep-b-winst': case 'groep-c-winst':
@@ -1485,7 +1485,8 @@
      herverbinding met de knop Verbinden zette de standaardset van 26 PIDs
      terug, ook als je er zelf 18 had gekozen. */
   let _herverbindBezig = false;
-  async function herverbind() {
+  async function herverbind(waarom) {
+    const reden = typeof waarom === 'string' ? waarom : 'opnieuw verbinden (knop)';   // een klik geeft een event mee
     if (_herverbindBezig) return false;
     const demo = (function () { try { return typeof demoMode !== 'undefined' && demoMode; } catch (e) { return false; } })();
     if (demo) { _melding('In de demo is er geen adapter om opnieuw mee te verbinden'); return false; }
@@ -1507,7 +1508,7 @@
     try {
       await handleConnect();
       await new Promise(function (r) { setTimeout(r, 1200); });   // de adapter laat de socket los
-      await connectSerial({ hervat: 'opnieuw verbinden (knop)' });
+      await connectSerial({ hervat: reden });
     } catch (e) {
       _melding('Opnieuw verbinden mislukt: ' + ((e && e.message) || e) + ' — tik op Verbinden');
       _herverbindBezig = false;
@@ -1523,7 +1524,7 @@
       let n = 0;
       try { n = (typeof activePIDs !== 'undefined' && activePIDs) ? activePIDs.size : 0; } catch (e) { console.warn(e); }
       _melding('✅ Opnieuw verbonden — ' + n + ' sensoren' + (voor ? ' (was ' + voor.perSec + '/s bij ' + Math.round(voor.venMs) + ' ms)' : ''));
-      try { if (typeof btDiag === 'function') btDiag('Opnieuw verbonden via de knop' + (voor ? ' — daarvoor ' + voor.perSec + '/s, ' + Math.round(voor.venMs) + ' ms' : ''), 'ok'); }
+      try { if (typeof btDiag === 'function') btDiag('Opnieuw verbonden (' + reden + ')' + (voor ? ' — daarvoor ' + voor.perSec + '/s, ' + Math.round(voor.venMs) + ' ms' : ''), 'ok'); }
       catch (e) { console.warn('Melding kwam niet in het BT-log:', e); }
     } else {
       _melding('Opnieuw verbinden lukte niet — tik op Verbinden');

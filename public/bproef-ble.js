@@ -51,6 +51,10 @@ function lucht(profiel, zoekMs) {
     const cmd = new TextDecoder().decode(bytes).replace(/\r/g, '');
     const mijn = ++R.beurt;
     R.tx++; R.log.push({ cmd, t: Date.now() });
+    // Een adapter die de auto kwijt is (31-12-2026): AT werkt nog, de auto zwijgt.
+    if (R.zwijg && R.zwijg === cmd) R.zwijg = null;
+    const nep = /^ATRV/.test(cmd) && R.volt ? R.volt : /^0[1-9]/.test(cmd) && (R.zwijg ? 'NO DATA' : R.can > 0 && R.can-- ? 'CAN ERROR' : '');
+    if (nep) { setTimeout(() => zend(nep + '\r\r>'), 20); return; }
     if (R.bezig) { R.bezig = false; R.stopped++; zend('STOPPED\r\r>'); return; }
     R.bezig = true;
     const a = auto.stuur(cmd);
@@ -78,7 +82,7 @@ function alsApp(naam, dienst, lees, schrijf) {
     async initialize() {}, async requestEnable() {},
     async requestLEScan() { scan = setInterval(() => meld('onScanResult', { device: { deviceId: 'ABC', name: naam }, rssi: -45, uuids: [] }), 200); },
     async stopLEScan() { clearInterval(scan); },
-    async connect(o) { eis(o, 'deviceId'); R.open = true; },
+    async connect(o) { eis(o, 'deviceId'); R.open = true; if (R.zwijg === 'verbinden') R.zwijg = null; },
     async disconnect(o) { eis(o, 'deviceId'); R.valWeg(); },
     async startNotifications(o) {
       eis(o, 'deviceId', 'service', 'characteristic');
@@ -214,6 +218,42 @@ async function basis(naam, app, transport) {
   toets(naam + ': uitzetten geldt pas bij opnieuw verbinden, en dat staat er', await app.ev(`!PLBasis.gekozen() && PLBasis.actief() && /opnieuw verbindt/.test(document.getElementById('adBasis').textContent)`));
 }
 
+// Valt de adapter stil terwijl de motor loopt, dan herstelt PidLane dat zelf
+// (31-12-2026). R.zwijg is het commando waarna de auto weer antwoordt.
+async function herstel(app) {
+  await rit('herstel', app, 'BLE', 'CAN');
+  await opKenteken(app, 'vóór de sensorcheck');
+  await app.ev(`_lucht.zwijg = 'ATWS'; PLStrook._kentLater(); true`);
+  toets('herstel: stil tijdens de sensorcheck → de verbinding komt toch af', await wacht(app, `!!window._plVerbindingKlaar && connected`, 40000), await app.ev(LAATSTE));
+  const h = await app.ev(`Object.values(_pidHealth).filter((x) => x === 'ok').length + '/' + supportedPIDs.size + ' ' + _diag.some((x) => /zweeg halverwege/.test(x))`);
+  toets('herstel: de sensoren worden niet afgekeurd, de check gaat opnieuw', (() => { const m = h.match(/^(\d+)\/(\d+) true$/); return !!m && m[1] / m[2] > 0.7; })(), h);
+
+  const vers = `Date.now() - (_pidLastUpd['010C'] || 0) < 1500`;
+  await app.ev(`['010C', '010D', '0105', '0104'].forEach((p) => activePIDs.add(p)); startPoll(); true`);
+  toets('herstel: de meting loopt', await wacht(app, vers, 8000), await app.ev(LAATSTE));
+  await app.ev(`_lucht.log.length = 0; _lucht.zwijg = 'ATWS'; true`);
+  toets('herstel: stil met lopende motor heet geen contact uit', await wacht(app, `PLContact.stand().oordeel === 'adapter'`, 8000), await app.ev(`JSON.stringify(PLContact.stand())`));
+  toets('herstel: en de auto antwoordt vanzelf weer', await wacht(app, `!PLContact.stil() && ${vers}`, 15000), await app.ev(LAATSTE));
+  toets('herstel: via het protocol, zonder opnieuw te verbinden', await app.ev(`_lucht.log.some((x) => x.cmd === 'ATPC') && !_diag.some((x) => /helemaal opnieuw/.test(x))`), await app.ev(LAATSTE));
+  toets('herstel: de toeschouwer zag geen contact uit', await app.ev(`PLToeschouwer.gezien() && PLToeschouwer.maat('toestand-contact-uit-n') === 0`), await app.ev(`JSON.stringify(PLToeschouwer.stand().aantal)`));
+
+  await app.ev(`_lucht.can = 1; true`);
+  const c = await app.ev(`(async function(){ stopPoll(); await delay(300); _lucht.can = 1; const v = parsePID('010C', await sendCmd('010C1')); return v + ' ' + PLBasis.tel.gewoon.her; })()`);
+  toets('herstel: een losse CAN ERROR wordt opnieuw gevraagd', /^780 [1-9]/.test(c), c);
+
+  await app.ev(`_lucht.zwijg = 'verbinden'; startPoll(); true`);
+  toets('herstel: helpt dat niet, dan verbindt hij helemaal opnieuw', await wacht(app, `_diag.some((x) => /helemaal opnieuw/.test(x)) && connected && !PLContact.stil() && ${vers}`, 60000), await app.ev(LAATSTE));
+}
+async function contactUit(app) {
+  await rit('contact', app, 'BLE', 'CAN');
+  await app.ev(`['010C', '010D', '0105', '0104'].forEach((p) => activePIDs.add(p)); startPoll(); true`);
+  await wacht(app, `Date.now() - (_pidLastUpd['010C'] || 0) < 1500 && _pidLastOk['010C']`, 8000);
+  await app.ev(`_lucht.log.length = 0; _lucht.volt = '12.4V'; _lucht.zwijg = 'nooit'; true`);
+  toets('contact: motor echt uit heet contact uit', await wacht(app, `PLContact.stil() && !PLContact.motorLoopt() && PLContact.stand().oordeel === 'contact_uit'`, 8000), await app.ev(`JSON.stringify(PLContact.stand())`));
+  await new Promise((r) => setTimeout(r, 3000));
+  toets('contact: en dan blijft de app van de bus af', await app.ev(`!_lucht.log.some((x) => /^(ATPC|ATWS|0100)/.test(x.cmd))`), await app.ev(`_lucht.log.map((x) => x.cmd).join(' ')`));
+}
+
 async function metApp(app, werk) { try { await werk(app); } finally { await app.stop(); } }
 
 (async () => {
@@ -222,6 +262,8 @@ async function metApp(app, werk) { try { await werk(app); } finally { await app.
       start(GOLF, 0, alsApp, ...CX).then((a) => metApp(a, (app) => rit('app', app, 'BLE', 'CAN').then(async () => toets('app: de Android-app gebruikt de browserkeuze niet', await app.ev(`localStorage.getItem('pl_webroute') === null && !document.getElementById('btnWebBle')`))))),
       start(GOLF, 0, alsApp, ...VGATE).then((a) => metApp(a, (app) => rit('vgate', app, 'BLE', 'CAN'))),
       start(GOLF, 0, alsApp, ...VGATE18).then((a) => metApp(a, (app) => rit('vgate18', app, 'BLE', 'CAN'))),
+      start(GOLF, 0, alsApp, ...VGATE).then((a) => metApp(a, herstel)),
+      start(GOLF, 0, alsApp, ...VGATE).then((a) => metApp(a, contactUit)),
       start(GOLF, 0, alsWeb, VGATE18[0], [VGATE18.slice(1)]).then((a) => metApp(a, async (app) => {
         await app.ev(`localStorage.setItem('spp_name', 'OBDLink MX+ 90011'); true`);   // de vaste adapter uit het account
         await rit('vgate18 web', app, 'Web Bluetooth', 'CAN');

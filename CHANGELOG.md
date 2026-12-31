@@ -10,6 +10,15 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 31-12-2026 — Een adapter die stilvalt, herstelt PidLane zelf
+ ═════════════════════════════════════════════════════
+   • Zwijgt de auto terwijl de accuspanning 13,2 V of meer is, dan heet dat geen contact uit meer: de app vraagt opnieuw,
+     zet het protocol opnieuw op en verbindt als laatste helemaal opnieuw (dat laatste alleen in de app)
+   • Een losse CAN ERROR wordt één keer opnieuw gevraagd; de teller in De verbinding laat zien hoe vaak dat hielp
+   • Valt de adapter stil tijdens de sensorcheck, dan worden sensoren niet meer afgekeurd: de check wacht en begint opnieuw
+   • Dat herstel vraagt niet nog eens om het kenteken als je eerder Later koos
+
+ ═════════════════════════════════════════════════════
  31-12-2026 — Basisstand voor BLE-adapters (proef)
  ═════════════════════════════════════════════════════
    • De verbinding heeft een schakelaar Basisstand: ATZ, vast 200 ms, één standaardsensor per vraag, 50 ms pauze,

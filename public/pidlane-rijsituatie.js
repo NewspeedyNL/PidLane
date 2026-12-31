@@ -975,7 +975,7 @@ function plHealthHerzien(pid, val){
 }
 window.plHealthHerzien=plHealthHerzien;
 
-async function initialHealthScan(){
+async function initialHealthScan(_tweede){
   _pidHealth={};
   _healthAbort=false;
   if(demoMode){
@@ -993,9 +993,16 @@ async function initialHealthScan(){
   // Zware sweep: de bus is hier van ÓNS. De poll-loop slaat z'n rondes over
   // en de stale-watchdog krijgt de pauzetijd als krediet, dus de live view
   // kleurt niet onterecht rood.
+  /* Zwijgt de auto halverwege (31-12-2026: 53 van de 55 "niet aanwezig" terwijl
+     een Vgate stilviel), dan zegt geen antwoord niets over de sensor. Stoppen,
+     het herstel afwachten, en één keer helemaal opnieuw. */
+  let stil=false;
+  const isStil=()=>{ if(!stil) stil=!!(window.PLContact && PLContact.stil()); return stil; };
+  window._plSensorcheck=true;
+  try{
   await withBus('gezondheidscheck', async()=>{
   for(const pid of pids){
-    if(_healthAbort || voorbij()) break;
+    if(_healthAbort || voorbij() || isStil()) break;
     try{
       // 1 read per PID in scanMode — history is leeg en irrelevant
       const raw=await sendCmd((typeof pidCmd==='function')?pidCmd(pid,true):('01'+pid.slice(2)+'1'),1500);
@@ -1034,11 +1041,20 @@ async function initialHealthScan(){
   // dus ook nooit meer gepollt) en ging dat oordeel het profiel in.
   // Een waarde die de dummy-detectie afkeurt wordt NIET herhaald: dezelfde
   // vraag geeft dezelfde waarde.
-  if(!_healthAbort && herkans.length){
+  if(!_healthAbort && herkans.length && !isStil()){
     const r2=await _healthHerkans(herkans);
     ok+=r2.ok; geen-=r2.uitGeen; onzin-=r2.uitOnzin;
+    isStil();
   }
   }, 8000);
+  }finally{ window._plSensorcheck=false; }
+  if(stil && !voorbij() && !_healthAbort){
+    const terug=await PLContact.klaar(45000);
+    if(voorbij()){ btDiag('Gezondheidscheck gestopt: de verbinding viel weg of is vervangen','warn'); return; }
+    if(terug && !_tweede){ btDiag('Gezondheidscheck opnieuw: de auto zweeg halverwege','info'); return initialHealthScan(true); }
+    btDiag('Gezondheidscheck zonder oordeel: de auto antwoordde niet','warn');
+    _pidHealth={}; _healthAbort=true;     // hieronder: alles blijft kiesbaar
+  }
   if(voorbij()){ btDiag('Gezondheidscheck gestopt: de verbinding viel weg of is vervangen','warn'); return; }
   // Veiligheidsfallback: als 0 PIDs ok zijn maar wel data was, check gefaald
   if(ok===0 && geen<pids.length){
@@ -1068,7 +1084,7 @@ async function _healthHerkans(pids){
   let ok=0, uitGeen=0, uitOnzin=0;
   const voorbij=(typeof plRondeVoorbij==='function') ? plRondeVoorbij() : ()=>false;   // #815
   for(const pid of pids){
-    if(_healthAbort || voorbij()) break;
+    if(_healthAbort || voorbij() || (window.PLContact && PLContact.stil())) break;
     const voor=_pidHealth[pid];
     let raw='';
     try{ raw=await sendCmd((typeof pidCmd==='function')?pidCmd(pid,false):pid, 3000); }

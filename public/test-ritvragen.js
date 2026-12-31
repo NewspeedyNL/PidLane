@@ -104,6 +104,10 @@ console.log('\n── #667: de tankvraag ──');
   toets('twee keer Nee: tegenbewijs, hoe vaak contact uit ook', b.uitkomst === 'tegenbewijs', JSON.stringify(b));
   const c = oordeel('667-tank', verslag({ gebeurtenissen: uit2.slice(0, 2) }));
   toets('één keer contact uit: niet gezien', c.uitkomst === 'niet-gezien' && /1 keer contact uit/.test(c.reden), JSON.stringify(c));
+  const stil = (m) => oordeel('832-herstel', verslag({ maten: m })).uitkomst;
+  toets('832-herstel: niet stilgevallen is geen bewijs', stil({ 'adapter-stil-keren': 0 }) === 'niet-gezien');
+  toets('832-herstel: elke keer hersteld', stil({ 'adapter-stil-keren': 2, 'adapter-stil-hersteld': 2 }) === 'beantwoord');
+  toets('832-herstel: één keer niet hersteld', stil({ 'adapter-stil-keren': 2, 'adapter-stil-hersteld': 1 }) === 'tegenbewijs');
   const d = oordeel('667-tank', verslag({ maten: { 'toestand-contact-uit-n': 2 } }));
   toets('de app-maat telt ook als de gebeurtenissen ontbreken', d.uitkomst === 'beantwoord', JSON.stringify(d));
 }

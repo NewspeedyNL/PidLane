@@ -215,7 +215,7 @@ async function main() {
     await s.discoverPIDsBitmap();
     toets('één poging: 0105 ontbreekt (alleen de sweep vindt 010C)', s.supportedPIDs.has('0105'), false);
 
-    const zonderHk = BRON.replace('if(!_healthAbort && herkans.length){', 'if(false){');
+    const zonderHk = BRON.replace('if(!_healthAbort && herkans.length && !isStil()){', 'if(false){');
     const s2 = bouw({ '010D1': '', '010D': '41 0D 32' }, zonderHk);
     s2.supportedPIDs.add('010D'); s2.supportedPIDs.add('010C');
     vm.runInContext("sendCmd=(function(o){ return function(c,t){ return c==='010C1' ? Promise.resolve('41 0C 1A') : o(c,t); }; })(sendCmd);", s2);
