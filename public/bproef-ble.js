@@ -15,6 +15,7 @@
 //           opnieuw: na wegvallen, na Verbreken, en over een open verbinding heen
 //   windows Chrome die ook COM-poorten kan: vragen, onthouden, en na wegklikken
 //           opnieuw kunnen kiezen; plus wat een iPhone zonder Bluetooth te lezen krijgt
+//   route   een Vgate met twee ingangen in de Android-app: heen en terug wisselen
 //   traag   een K-lijn-auto die 8 s zoekt; te vroeg vragen geeft STOPPED
 //
 // Wat dit niet zegt: hoe een echte iPhone, Bluefy of een echt radiosignaal
@@ -211,7 +212,7 @@ async function basis(naam, app, transport) {
   toets(naam + ': tussen antwoord en vraag zit een pauze', gat >= 45 && gat < 2000, gat + ' ms');
   const b = await app.ev(`PLBanden.ververs()`);
   toets(naam + ': geen fabrikantcode, ook niet rechtstreeks', await app.ev(`(async function(){ const n = _lucht.tx; await PLEigen.vraag('222A06'); return _lucht.tx - n; })()`) === 0 && b.ok === false, JSON.stringify(b));
-  toets(naam + ': de vragen worden geteld', await app.ev(`PLBasis.tel.basis.v > 10 && PLBasis.tel.gewoon.v === 0`), await app.ev(`PLBasis.tekst(true)`));
+  toets(naam + ': de vragen worden geteld', await app.ev(`PLBasis.tel.basis.v > 10 && PLBasis.tel.gewoon.v === 0`), await app.ev(`PLBasis.tekst('basis')`));
   await app.ev(`PLAdapter.open()`);
   toets(naam + ': de schakelaar staat in het adapterpaneel, op aan', await app.ev(`(function(){ const k = document.querySelector('#adBasis .plc-keus-knop.on'); return !!k && k.textContent === 'Aan' && k.getClientRects().length > 0; })()`));
   await app.ev(`document.querySelectorAll('#adBasis .plc-keus-knop')[0].click()`);
@@ -254,6 +255,58 @@ async function contactUit(app) {
   toets('contact: en dan blijft de app van de bus af', await app.ev(`!_lucht.log.some((x) => /^(ATPC|ATWS|0100)/.test(x.cmd))`), await app.ev(`_lucht.log.map((x) => x.cmd).join(' ')`));
 }
 
+// Een Vgate met zijn twee ingangen in de Android-app: IOS-Vlink (BLE) en
+// Android-Vlink (gewone Bluetooth). Zoeken ziet ze allebei, IOS-Vlink eerst.
+function alsBeide() {
+  const R = window._lucht;
+  let buf = '';
+  R.gezocht = 0; R.sppNaar = [];
+  window.Capacitor.getPlatform = () => 'android';
+  window.Capacitor.Plugins.BluetoothSerial = {
+    async isEnabled() { return { enabled: true }; }, async requestPermissions() {},
+    async scan() { R.gezocht++; return { devices: [{ name: 'Hue Lamp', address: 'L' }, { name: 'IOS-Vlink', address: 'IOS' }, { name: 'Android-Vlink', address: 'AND' }] }; },
+    async connect(o) {
+      R.sppNaar.push(o.address);
+      if (o.address !== 'AND' || R.sppWeg) throw new Error('Failed to connect to the device');
+      buf = ''; R.open = true; R.rx = (b) => { buf += new TextDecoder().decode(b); };
+    },
+    async isConnected() { return { connected: R.open && R.sppNaar.length > 0 }; },
+    async disconnect() { R.open = false; R.rx = null; },
+    async startNotifications() { throw new Error('niet in deze proef'); },
+    async read() { const v = buf; buf = ''; return { value: v }; },
+    async write(o) { await R.schrijf(new TextEncoder().encode(o.value)); }
+  };
+}
+async function route(app) {
+  await app.ev(`localStorage.setItem('spp_name', 'OBDLink MX+ 90011'); true`);   // de vorige adapter
+  await rit('route', app, 'BLE', 'CAN');
+  toets('route: via BLE heet hij IOS-Vlink, niet de vorige adapter', await app.ev(`PLAdapter.adapterNaam()`) === 'IOS-Vlink', await app.ev(`PLAdapter.adapterNaam()`));
+  await opKenteken(app, 'vóór het wisselen');
+  await app.ev(`PLStrook._kentLater(); true`);
+  await wacht(app, `!!window._plVerbindingKlaar && connected`, 30000);
+  const knop = (n) => `(function(){ const k = document.querySelectorAll('#adRoute .plc-keus-knop')[${n}]; if (!k || !k.getClientRects().length) return false; k.click(); return true; })()`;
+  await app.ev(`PLAdapter.open()`);
+  toets('route: het paneel zegt welke ingang er nu gebruikt wordt', await app.ev(`/via BLE/.test(document.getElementById('adRoute').textContent)`));
+  toets('route: de knop Android-Vlink staat er', await app.ev(knop(1)));
+  toets('route: één tik verbindt via gewone Bluetooth', await wacht(app, `connected && !!window._sppConn && !window._bleConn`, 30000), await app.ev(LAATSTE));
+  toets('route: met Android-Vlink, en nooit met IOS-Vlink', await app.ev(`_lucht.sppNaar.length > 0 && _lucht.sppNaar.every((x) => x === 'AND')`), await app.ev(`_lucht.sppNaar.join()`));
+  toets('route: en hij heet nu Android-Vlink', await app.ev(`PLAdapter.adapterNaam()`) === 'Android-Vlink', await app.ev(`PLAdapter.adapterNaam()`));
+  toets('route: het toerental komt ook daar door', await wacht(app, `parsePID('010C', _lucht && window._sppConn ? (window._rr || '') : '') === 780 || (sendCmd('010C').then((r) => { window._rr = r; }), false)`, 30000), await app.ev(LAATSTE));
+  toets('route: CAN ERROR wordt daar ook geteld', await app.ev(`PLBasis.tel.klassiek.v > 0 && /Gewone Bluetooth: \\d+ vragen/.test(PLBasis.tekst('klassiek'))`), await app.ev(`JSON.stringify(PLBasis.tel)`));
+  await wacht(app, `(PLStrook.staat().st || {}).vraag === 'kenteken' || !!window._plVerbindingKlaar`, 20000);
+  await app.ev(`PLStrook._kentLater(); true`);
+  await wacht(app, `!!window._plVerbindingKlaar && connected`, 30000);
+  await app.ev(`PLAdapter.open()`);
+  toets('route: terug naar IOS-Vlink kan net zo', await app.ev(knop(2)) && await wacht(app, `connected && !!window._bleConn && !window._sppConn`, 30000), await app.ev(LAATSTE));
+  // Vast op Android-Vlink terwijl die niet antwoordt: de fout wijst de uitweg.
+  await wacht(app, `(PLStrook.staat().st || {}).vraag === 'kenteken' || !!window._plVerbindingKlaar`, 20000);
+  await app.ev(`handleConnect()`);
+  await app.ev(`PLRoute.zet('classic'); _lucht.sppWeg = true; connectSerial(); true`);
+  toets('route: vast gekozen en niet gevonden → knop om weer automatisch te zoeken', await wacht(app, `!!document.getElementById('btnRouteAuto')`, 20000), await app.ev(LAATSTE));
+  await app.ev(`document.getElementById('btnRouteAuto').click(); true`);
+  toets('route: die knop vindt hem via BLE', await wacht(app, `connected && !!window._bleConn && PLRoute.gekozen() === ''`, 30000), await app.ev(LAATSTE));
+}
+
 async function metApp(app, werk) { try { await werk(app); } finally { await app.stop(); } }
 
 (async () => {
@@ -264,6 +317,7 @@ async function metApp(app, werk) { try { await werk(app); } finally { await app.
       start(GOLF, 0, alsApp, ...VGATE18).then((a) => metApp(a, (app) => rit('vgate18', app, 'BLE', 'CAN'))),
       start(GOLF, 0, alsApp, ...VGATE).then((a) => metApp(a, herstel)),
       start(GOLF, 0, alsApp, ...VGATE).then((a) => metApp(a, contactUit)),
+      start(GOLF, 0, `function(...a){ (${alsApp})(...a); (${alsBeide})(); }`, ...VGATE).then((a) => metApp(a, route)),
       start(GOLF, 0, alsWeb, VGATE18[0], [VGATE18.slice(1)]).then((a) => metApp(a, async (app) => {
         await app.ev(`localStorage.setItem('spp_name', 'OBDLink MX+ 90011'); true`);   // de vaste adapter uit het account
         await rit('vgate18 web', app, 'Web Bluetooth', 'CAN');

@@ -10,6 +10,15 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 31-12-2026 — Wisselen tussen Android-Vlink en IOS-Vlink
+ ═════════════════════════════════════════════════════
+   • De verbinding heeft op Android een schakelaar Bluetooth-ingang: Automatisch, Android-Vlink of IOS-Vlink. Wisselen verbindt opnieuw
+   • Gewone Bluetooth kiest nooit meer IOS-Vlink: dat kostte 12 s en gaf waarschijnlijk een pincodevraag
+   • CAN ERROR wordt nu ook via gewone Bluetooth geteld, apart, zodat de twee ingangen te vergelijken zijn
+   • Via BLE toont de app de naam van deze adapter; tot nu stond er de vorige, bijvoorbeeld OBDLink MX+
+   • Vast gekozen maar niet gevonden: het verbindscherm heeft een knop om weer automatisch te zoeken
+
+ ═════════════════════════════════════════════════════
  31-12-2026 — Een adapter die stilvalt, herstelt PidLane zelf
  ═════════════════════════════════════════════════════
    • Zwijgt de auto terwijl de accuspanning 13,2 V of meer is, dan heet dat geen contact uit meer: de app vraagt opnieuw,

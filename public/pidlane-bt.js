@@ -91,7 +91,7 @@ const BLE_CHANNELS = [
 const BASIS_SLEUTEL='pl_basisstand', BASIS_ST_HEX='32', BASIS_PAUZE_MS=50, BASIS_LOG_MS=60000;
 const PLBasis={
   _aan:false, _klaarT:0, _logT:0,
-  tel:{ basis:{ v:0, can:0, nd:0, her:0 }, gewoon:{ v:0, can:0, nd:0, her:0 } },
+  tel:{ basis:{ v:0, can:0, nd:0, her:0 }, gewoon:{ v:0, can:0, nd:0, her:0 }, klassiek:{ v:0, can:0, nd:0, her:0 } },
   gekozen(){ try{ return localStorage.getItem(BASIS_SLEUTEL)==='1'; }catch(e){ console.warn('Basisstand: keuze onleesbaar', e); return false; } },
   zet(aan){
     try{ if(aan) localStorage.setItem(BASIS_SLEUTEL,'1'); else localStorage.removeItem(BASIS_SLEUTEL); return true; }
@@ -116,18 +116,21 @@ const PLBasis={
   },
   wachtMs(nu){ return (this.actief() && this._klaarT) ? Math.max(0, Math.min(BASIS_PAUZE_MS, this._klaarT+BASIS_PAUZE_MS-nu)) : 0; },
   async pauze(){ const ms=this.wachtMs(Date.now()); if(ms) await delay(ms); },
-  // Elke vraag aan de auto telt, apart per stand. Alleen BLE: daar gaat het om.
+  // Elke vraag aan de auto telt, apart per stand. Gewone Bluetooth telt apart
+  // mee: zo zijn de twee ingangen van één Vgate te vergelijken (PLRoute).
+  stand(){ return this.ble() ? (this._aan?'basis':'gewoon') : window._sppConn ? 'klassiek' : ''; },
   noteer(cmd, raw, nu){
-    if(!this.ble() || !/^[0-9A-F]+$/i.test(String(cmd||''))) return;
-    const t=this.tel[this._aan?'basis':'gewoon'], r=String(raw||'');
+    const stand=this.stand();
+    if(!stand || !/^[0-9A-F]+$/i.test(String(cmd||''))) return;
+    const t=this.tel[stand], r=String(raw||'');
     t.v++;
     if(/CAN ?ERROR/i.test(r)) t.can++; else if(/NO ?DATA/i.test(r)) t.nd++;
     if(!this._logT) this._logT=nu;
-    if(nu-this._logT>=BASIS_LOG_MS){ this._logT=nu; btDiag('📊 '+this.tekst(this._aan),'info'); }
+    if(nu-this._logT>=BASIS_LOG_MS){ this._logT=nu; btDiag('📊 '+this.tekst(stand),'info'); }
   },
-  hersteld(){ if(this.ble()) this.tel[this._aan?'basis':'gewoon'].her++; },
-  tekst(basis){
-    const t=this.tel[basis?'basis':'gewoon'], naam=basis?'Basisstand':'Gewone stand';
+  hersteld(){ const s=this.stand(); if(s) this.tel[s].her++; },
+  tekst(stand){
+    const t=this.tel[stand], naam={ basis:'Basisstand', gewoon:'Gewone stand', klassiek:'Gewone Bluetooth' }[stand];
     if(!t.v) return naam+': nog niet gemeten';
     return naam+': '+t.v+' vragen, '+t.can+' CAN ERROR ('+(100*t.can/t.v).toFixed(1).replace('.',',')+'%), '+t.nd+' NO DATA'+(t.her?', '+t.her+' keer hielp opnieuw vragen':'');
   }
@@ -162,6 +165,33 @@ function isObdNaam(name){
   const n = String(name || '');
   return OBD_NAME_RX.test(n) && !NON_OBD_RX.test(n);
 }
+
+/* ── TWEE INGANGEN OP ÉÉN ADAPTER (31-12-2026) ──────────────────────
+   Een Vgate iCar Pro meldt zich twee keer: "Android-Vlink" voor gewone
+   Bluetooth en "IOS-Vlink" voor BLE. De zoekactie voor gewone Bluetooth ziet
+   ze allebei, en PidLane pakte de eerste: IOS-Vlink. Dat kostte 12 seconden
+   en liet Android waarschijnlijk om een pincode vragen.
+   PLRoute is daarnaast de schakelaar: automatisch, of vast één van de twee.
+   Alleen waar de app ze allebei heeft (Android); elders verandert er niets. */
+const BLE_INGANG_RX = /^ios[-_ ]?v-?link/i;
+const ROUTE_SLEUTEL = 'pl_route';
+const PLRoute = {
+  NAAM: { '': 'Automatisch', classic: 'Android-Vlink', ble: 'IOS-Vlink' },
+  kan(){ return !!window.Capacitor?.isNativePlatform?.() && !!getSPP() && !!getBLE(); },
+  gekozen(){
+    if(!this.kan()) return '';
+    try{ const w=localStorage.getItem(ROUTE_SLEUTEL); return w==='classic'||w==='ble' ? w : ''; }
+    catch(e){ console.warn('Route: keuze onleesbaar', e); return ''; }
+  },
+  zet(w){
+    try{ if(w==='classic'||w==='ble') localStorage.setItem(ROUTE_SLEUTEL,w); else localStorage.removeItem(ROUTE_SLEUTEL); return true; }
+    catch(e){ btDiag('Route niet bewaard: '+(e.message||e),'warn'); return false; }
+  },
+  nu(){ return window._sppConn ? 'classic' : window._bleConn ? 'ble' : ''; },
+  // Uit de zoekactie voor gewone Bluetooth: nooit de BLE-ingang.
+  kiesKlassiek(lijst){ return lijst.find(d => isObdNaam(d.name) && !BLE_INGANG_RX.test(d.name)); }
+};
+window.PLRoute = PLRoute;
 
 // ── Omgevingsdump bovenaan de log (voor triage) ────────────────────
 function btEnvDump(){
@@ -407,8 +437,11 @@ async function connectSerial(opt){
       else if(kanaal==='ble'){ lastTransport='ble'; btDiag('Keten: BLE eerst (gekozen adaptertype)','proto'); }
     }catch(e){ /* stil: adaptertype nog niet gekozen, keten valt terug op de standaardvolgorde */ }
   }
+  // De schakelaar in De verbinding: vast gekozen is ook echt alleen die weg.
+  const route = PLRoute.gekozen();
+  if (route) btDiag('Route vast gekozen: ' + (route==='ble' ? 'BLE (IOS-Vlink)' : 'gewone Bluetooth (Android-Vlink)'), 'proto');
   const chain = [];
-  if (spp && savedAddr && lastTransport !== 'ble' && !haveCfgMac)
+  if (spp && route !== 'ble' && savedAddr && lastTransport !== 'ble' && !haveCfgMac)
                           chain.push(['SPP (laatst gebruikte adapter)', async () => {
                             btDiag(`Direct herverbinden: ${savedName} (${savedAddr})`, 'info');
                             try { await doSPPConnect(spp, savedAddr, savedName); }
@@ -425,13 +458,13 @@ async function connectSerial(opt){
   // dan SPP-routes vóór BLE — zo blokkeert de 12s BLE-scan een herverbinding
   // met een bekende Classic-adapter (OBDLink MX+) niet.
   const sppEntries = [];
-  if (spp && haveCfgMac)  sppEntries.push(['SPP (Classic · direct MAC)', () => connectSPP(spp)]);
-  if (spp && !haveCfgMac) sppEntries.push(['SPP (Classic · scan)',       () => connectSPP(spp)]);
+  if (spp && route !== 'ble' && haveCfgMac)  sppEntries.push(['SPP (Classic · direct MAC)', () => connectSPP(spp)]);
+  if (spp && route !== 'ble' && !haveCfgMac) sppEntries.push(['SPP (Classic · scan)',       () => connectSPP(spp)]);
   if (spp && lastTransport === 'spp'){
     chain.push(...sppEntries);
-    if (ble) chain.push(['BLE', () => connectBLE(ble)]);
+    if (ble && route !== 'classic') chain.push(['BLE', () => connectBLE(ble)]);
   } else {
-    if (ble) chain.push(['BLE', () => connectBLE(ble)]);
+    if (ble && route !== 'classic') chain.push(['BLE', () => connectBLE(ble)]);
     chain.push(...sppEntries);
   }
   // Desktop (Chrome): Web Serial eerst — de OBDLink MX+ verschijnt op Windows
@@ -676,7 +709,9 @@ async function connectSPP(spp){
   // en de echte adapter ontbreekt vaak juist in de scan omdat de OS-verbinding
   // nog bestaat. Daarom: naam-match → opgeslagen adres → anders eerlijk falen.
   // Bekende niet-OBD apparaten (Shelly, watches, buds...) nooit als kandidaat.
-  let target = devices.find(d => isObdNaam(d.name));
+  let target = PLRoute.kiesKlassiek(devices);
+  if (target && /v-?link/i.test(target.name))
+    btDiag('Vraagt Android om een pincode voor ' + target.name + ': 1234, anders 0000', 'info');
 
   if (!target){
     try {
@@ -831,7 +866,7 @@ async function connectBLE(ble){
             await ble.startNotifications(cand.id, svc, notify, (val) => {
               btBuffer += new TextDecoder().decode(val.value);
             });
-            window._bleConn = { ble, id: cand.id, svc, write };
+            window._bleConn = { ble, id: cand.id, svc, write, name: cand.name || 'BLE-adapter zonder naam' };
             notifyOk = true;
             btDiag(`BLE kanaal: ${svc.slice(4,8)}`, 'proto');
           } catch(e){
@@ -2152,11 +2187,14 @@ function showConnError(msg){
   document.getElementById('connActions').innerHTML=`
     <div class="cv-fout">${_btIc('info')}<span>${msg}</span></div>
     <button class="mbtn p" id="btnConnect">${_btIc('ververs')}Opnieuw proberen</button>
+    ${PLRoute.gekozen() ? `<button class="mbtn s" id="btnRouteAuto">${_btIc('zender')}Niet alleen ${PLRoute.NAAM[PLRoute.gekozen()]}: zoek automatisch</button>` : ''}
     <button class="mbtn s" id="btnDemo">${_btIc('start')}Demo modus</button>`;
   // Scoped bedraden: er bestaat óók een #btnConnect/#btnDemo op de hub
   // (dubbele id) — getElementById pakt de eerste en liet deze knoppen dood.
   const _ca=document.getElementById('connActions');
   _ca.querySelector('#btnConnect').onclick=()=>connectSerial();
+  const _ra=_ca.querySelector('#btnRouteAuto');
+  if(_ra) _ra.onclick=()=>{ if(PLRoute.zet('')) connectSerial(); };
   _ca.querySelector('#btnDemo').onclick=()=>startDemo();
 }
 
@@ -3366,7 +3404,7 @@ async function startDiscovery(){
     btDiag('Geen actieve verbinding bij discovery — automatisch herverbinden...','warn');
     const spp=getSPP();
     const sa=localStorage.getItem('spp_address');
-    if(spp&&sa){
+    if(spp&&sa&&PLRoute.gekozen()!=='ble'){
       try{
         window._btGen=(window._btGen||0)+1;
         await spp.connect({address:sa});

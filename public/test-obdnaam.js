@@ -43,7 +43,7 @@ const SCAN = ['?', '�', '?', 'KPN DIW7022', '?', 'Nuki_45AB520F', '?', '?', '?
 
 (async () => {
   console.log('\n1. isObdNaam() op de scan van 19-10');
-  const c = {};
+  const c = {}; c.window = c;
   vm.createContext(c);
   vm.runInContext(naamBron + '\nthis.isObdNaam = isObdNaam;', c);
   const ja = SCAN.filter(x => c.isObdNaam(x));
@@ -69,6 +69,15 @@ const SCAN = ['?', '�', '?', 'KPN DIW7022', '?', 'Nuki_45AB520F', '?', '?', '?
     let e = null;
     try { await s.connectSPP(zonder); } catch (x) { e = x; }
     toets('TEGENPROEF: zonder adapter in de scan wordt met niets verbonden', s.gekozen === null && e && /Geen SPP OBD2-adapter/.test(e.message), 'gekozen: ' + s.gekozen);
+  }
+
+  console.log('\n3. De Vgate meldt zich twee keer; alleen Android-Vlink kan gewone Bluetooth');
+  {
+    const kies = (...namen) => (c.PLRoute.kiesKlassiek(namen.map((name) => ({ name }))) || {}).name;
+    toets('scan van 31-12: niet IOS-Vlink, ook al staat die vooraan', kies('Hue Lamp', 'IOS-Vlink', 'inlitebt', 'Android-Vlink') === 'Android-Vlink');
+    toets('alleen IOS-Vlink gezien: niets, dan komt er ook geen pincodevraag', kies('IOS-Vlink', undefined) === undefined);
+    toets('andere adapters blijven gewoon gekozen', kies('IOS-Vlink', 'V-LINK') === 'V-LINK' && kies('OBDLink MX+ 90011') === 'OBDLink MX+ 90011');
+    toets('IOS-Vlink blijft een adapter voor BLE', c.isObdNaam('IOS-Vlink'));
   }
 
   console.log('\n' + (fout ? fout + ' van ' + n + ' FOUT' : 'Alle ' + n + ' toetsen ok'));

@@ -32,6 +32,7 @@ function knip(kop, staart) {
   return bron.slice(van, tot);
 }
 const snelBron = knip('/* HERVATTEN (#229', '\n/* Het slot van een hervatting');
+const routeBron = knip('const OBD_NAME_RX', '\n// ── Omgevingsdump');
 const serialBron = knip('async function connectSerial(opt){', '\nfunction resetConnectBtn(){');
 
 const BEKEND = { spp_address: '00:04:3E:8B:7B:32', spp_name: 'OBDLink MX+ 90011', pl_lastTransport: 'spp',
@@ -52,7 +53,7 @@ function laad(o) {
       ? { classList: { toggle: (c, a) => { if (a) klassen.add(c); else klassen.delete(c); } } }
       : { value: '', disabled: false, textContent: '' } },
     PLBus: { breek() {} }, _elmPoortOpen() {}, setConnectingUI() {}, updateApiPill() {},
-    btEnvDump: () => ({ native: true }), getSPP: () => ({}), getBLE: () => ({}),
+    btEnvDump: () => ({ native: true }), Capacitor: { isNativePlatform: () => true }, getSPP: () => ({}), getBLE: () => ({}),
     btAanVoorKeten: async () => 'aan', btUitFout: () => false,
     delay: () => Promise.resolve(),
     doSPPConnect: () => { s.spp++; return Promise.reject(new Error('Failed to connect to the device')); },
@@ -65,7 +66,7 @@ function laad(o) {
   s.window = s; s.klassen = klassen;
   s.btDiag = (m) => { s.diag.push(String(m)); };
   vm.createContext(s);
-  vm.runInContext('var connected = false; var pollTimer = 0; var _btQueue = null;\n' + snelBron + '\n' + serialBron + '\nthis.plSnelBekend = plSnelBekend;', s);
+  vm.runInContext('var connected = false; var pollTimer = 0; var _btQueue = null;\n' + snelBron + '\n' + routeBron + '\n' + serialBron + '\nthis.plSnelBekend = plSnelBekend;', s);
   return s;
 }
 
@@ -134,6 +135,28 @@ function laad(o) {
     toets('TEGENPROEF: en vraagt het kenteken niet na', vm.runInContext('_kentNaVerbinden()', s) === false);
     s._plHervat.t = Date.now() - 240000;
     toets('TEGENPROEF: een hervatting vervalt na drie minuten', vm.runInContext('_hervatActief()', s) === false);
+  }
+
+  console.log('\n6. De schakelaar tussen Android-Vlink en IOS-Vlink (31-12-2026)');
+  {
+    const VGATE = Object.assign({}, BEKEND, { spp_name: 'Android-Vlink' });
+    const na = async (route, last) => {
+      const s = laad({ opslag: Object.assign({}, VGATE, { pl_route: route, pl_lastTransport: last }), ingelogd: false });
+      await s.connectSerial();
+      return s;
+    };
+    let s = await na('ble', 'spp');
+    toets('IOS-Vlink gekozen: alleen BLE, ook als gewone Bluetooth het laatst werkte', s.ble === 2 && s.scan === 0 && s.spp === 0, `ble ${s.ble}, scan ${s.scan}, direct ${s.spp}`);
+    s = await na('classic', 'ble');
+    toets('Android-Vlink gekozen: geen BLE, meteen zoeken en niet eerst de oude adapter', s.ble === 0 && s.scan === 2 && s.spp === 0, `ble ${s.ble}, scan ${s.scan}, direct ${s.spp}`);
+    s = await na('classic', 'spp');
+    toets('Android-Vlink werkte het laatst: eerst direct, dan zoeken, nog steeds geen BLE', s.ble === 0 && s.scan === 2 && s.spp === 4, `ble ${s.ble}, scan ${s.scan}, direct ${s.spp}`);
+    s = await na('onzin', 'ble');
+    toets('een onbekende keuze telt als automatisch', s.ble === 2 && s.scan === 2, `ble ${s.ble}, scan ${s.scan}`);
+    s = laad({ opslag: Object.assign({}, VGATE, { pl_route: 'classic' }), ingelogd: false });
+    s.getSPP = () => null;
+    await s.connectSerial();
+    toets('zonder gewone Bluetooth (iPhone) telt de keuze niet: gewoon BLE', s.ble === 2 && s.scan === 0, `ble ${s.ble}, scan ${s.scan}`);
   }
 
   console.log('\n' + (fout ? fout + ' van ' + n + ' FOUT' : 'Alle ' + n + ' toetsen ok'));

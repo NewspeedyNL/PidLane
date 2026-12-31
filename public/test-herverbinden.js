@@ -51,7 +51,7 @@ function laad(o) {
     document: { getElementById: () => ({ value: '', disabled: false, textContent: '' }) },
     PLBus: { breek() {}, batchReset() {}, resetStats() {} },
     _elmPoortOpen() {}, setConnectingUI() {}, updateApiPill() {},
-    btEnvDump: () => ({ native: true }),
+    btEnvDump: () => ({ native: true }), PLRoute: { gekozen: () => '' },
     getSPP: () => ({}), getBLE: () => null,
     delay: () => Promise.resolve(),
     connectSPP: () => Promise.reject(new Error('geen adapter in de scan')),

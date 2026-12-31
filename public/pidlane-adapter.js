@@ -1151,6 +1151,31 @@
   /* ── DE BASISSTAND (31-12-2026) ─────────────────────────────────────
      De schakelaar en de twee tellers naast elkaar; het werk zit in PLBasis
      (pidlane-bt.js). Alleen bij een BLE-adapter, of als hij al aanstaat. */
+  /* Twee ingangen op één adapter (31-12-2026): zie PLRoute in pidlane-bt.js. */
+  function _routeBlok() {
+    const R = window.PLRoute;
+    if (!R || !R.kan()) return '';
+    const wil = R.gekozen(), nu = R.nu(), knop = function (w) {
+      return '<button type="button" class="plc-keus-knop' + (wil === w ? ' on' : '') + '" aria-pressed="' + (wil === w) + '" onclick="PLAdapter.zetRoute(\'' + w + '\')">' + R.NAAM[w] + '</button>';
+    };
+    return _vak('Bluetooth-ingang',
+      _kop2('', 'Een Vgate heeft er twee: Android-Vlink (gewone Bluetooth) en IOS-Vlink (BLE). Een andere kiezen verbindt opnieuw.') +
+      '<div class="plc-keus" role="group" aria-label="Bluetooth-ingang">' + knop('') + knop('classic') + knop('ble') + '</div>' +
+      '<div style="font:400 12.5px var(--f);color:var(--tx2);margin-top:8px">' +
+        (nu ? 'Nu verbonden via ' + (nu === 'ble' ? 'BLE' : 'gewone Bluetooth') + '.<br>' : '') +
+        'Vraagt Android bij Android-Vlink om een pincode: 1234, anders 0000. Bij IOS-Vlink is die niet nodig.<br>' +
+        PLBasis.tekst('klassiek') + '<br>' + PLBasis.tekst('gewoon') + ' (BLE)</div>', 'adRoute');
+  }
+  async function zetRoute(w) {
+    const R = window.PLRoute;
+    if (!R || !R.zet(w)) { _melding('Niet gelukt: de keuze is niet bewaard'); return false; }
+    // Alleen opnieuw verbinden als de keuze iets anders is dan wat er al loopt.
+    if (_verbonden() && w && R.nu() && R.nu() !== w) return herverbind('andere Bluetooth-ingang');
+    _teken();
+    _melding('Bluetooth-ingang: ' + R.NAAM[R.gekozen()]);
+    return true;
+  }
+
   function _basisBlok() {
     const B = window.PLBasis;
     if (!B || !(B.ble() || B.gekozen())) return '';
@@ -1161,7 +1186,7 @@
       _kop2('', 'Voor een BLE-adapter met veel fouten: één sensor per vraag, vaste wachttijd, geen fabrikantcodes of bandenspanning.') +
       '<div class="plc-keus" role="group" aria-label="Basisstand">' + knop(false, 'Uit') + knop(true, 'Aan') + '</div>' +
       (B.ble() && B.actief() !== wil ? '<div style="font:700 12.5px var(--f);color:var(--tx);margin-top:8px">Geldt pas als je opnieuw verbindt.</div>' : '') +
-      '<div style="font:400 12.5px var(--f);color:var(--tx2);margin-top:8px">' + B.tekst(false) + '<br>' + B.tekst(true) + '</div>', 'adBasis');
+      '<div style="font:400 12.5px var(--f);color:var(--tx2);margin-top:8px">' + B.tekst('gewoon') + '<br>' + B.tekst('basis') + '</div>', 'adBasis');
   }
   function zetBasis(aan) {
     if (!window.PLBasis || !PLBasis.zet(!!aan)) { _melding('Niet gelukt: de keuze is niet bewaard'); return; }
@@ -1323,6 +1348,7 @@
       _driftBlok() +
       _vak('Verloop', _grafiek('perSec', 'Verzoeken per seconde', '/s', 'var(--bl)') +
         _grafiek('venMs', 'Responstijd', 'ms', 'var(--bl)')) +
+      _routeBlok() +
       _basisBlok() +
       _meetBlok() +
       _groepsproefBlok() +
@@ -1598,6 +1624,7 @@
     open: open,
     sluit: sluit,
     zetBasis: zetBasis,
+    zetRoute: zetRoute,
     teken: _teken,
     keur: keur,
     meet: meet,
