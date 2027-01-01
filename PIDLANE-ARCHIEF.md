@@ -14,6 +14,16 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 01-01-2027 — De eerste rit met de rustige stand, en twee keer toerental
+
+- **Gemeten, één rit van ruim acht minuten met een Vgate (BLE):** 2321 vragen, 57 CAN ERROR (2,5%), 57 keer hielp opnieuw
+  vragen, 4 NO DATA, geen enkele stilte. Ritten zonder deze stand vielen in tien minuten vier keer stil. De fouten zijn dus
+  niet weg, ze worden opgevangen. Eén rit is geen bewijs.
+- Een ronde duurt zo ongeveer 1,2 s, en dat zie je aan de naald. Sneller kan door de rust te korten of in groepen te
+  vragen, maar dat haalt weg wat hem stabiel hield. Daarom alleen herverdeeld: zelfde zes vragen, toerental en snelheid
+  twee keer. De prijs is dat belasting en gasklep om de ronde komen en de rest half zo vaak. Vandaar alleen met Slim
+  visueel in beeld en zonder lopende meting; `cadans()` rekent mee, zodat meldingen navenant langer wachten.
+
 ## 31-12-2026 — Eén werkwijze voor de Vgate in plaats van losse reparaties
 
 - Vijf reparaties in een dag (kanaal, basisstand, herstel, ingang kiezen) haalden elk iets weg en lieten de Vgate toch

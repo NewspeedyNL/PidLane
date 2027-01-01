@@ -693,7 +693,8 @@ const EIGEN_PER_RONDE=2;
 // de bus vast), dan ijken we opnieuw vanaf nu in plaats van in te halen:
 // een inhaalstorm belast de ECU precies op het verkeerde moment.
 function _pollHerplan(due, now){
-  due.forEach(pid=>{
+  // Een Set: in de rustige stand staat toerental soms twee keer in een ronde.
+  new Set(due).forEach(pid=>{
     const iv=pidPollInterval(pid);
     const vorige=_pidNextPoll[pid]||0;
     const vanafDeadline=vorige+iv;

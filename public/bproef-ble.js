@@ -241,6 +241,13 @@ async function rustig(naam, app, transport) {
   toets(naam + ': alle gekozen sensoren komen aan de beurt', await app.ev(`[...activePIDs].filter((p) => supportedPIDs.has(p) && /^01/.test(p)).every((p) => _pidLastOk[p])`), await app.ev(`[...activePIDs].filter((p) => !_pidLastOk[p]).join()`));
   toets(naam + ': na CAN ERROR ATPC en opnieuw, en dat helpt', await app.ev(`_lucht.log.some((x) => x.cmd === 'ATPC') && PLBasis.tel.basis.her > 3`), await app.ev(`PLBasis.tekst('basis')`));
   toets(naam + ': geen enkele melding over uitval of een defect', await app.ev(`_meld.filter((s) => /UITVAL|BEVROREN|PIEK/.test(s)).length === 0 && _pidDead.size === 0`), await app.ev(`_meld.join() + ' dood: ' + [..._pidDead].join()`));
+  await app.ev(`_lucht.can = 0; PLNav.tab('live'); setPidView('visueel'); true`);
+  await new Promise((r) => setTimeout(r, 1500));
+  await app.ev(`_lucht.log.length = 0; true`);
+  await new Promise((r) => setTimeout(r, 7000));
+  const vl = await app.ev(`(function(){ const v = _lucht.log.filter((x) => /^01/.test(x.cmd)), rondes = [[]]; v.forEach((x, i) => { if (i && x.t - v[i-1].t >= 240) rondes.push([]); rondes[rondes.length-1].push(x.cmd.slice(0, 4)); }); const heel = rondes.slice(1, -1); return JSON.stringify({ n: heel.length, max: Math.max(...heel.map((r) => r.length)), dubbel: heel.filter((r) => r.filter((c) => c === '010C').length === 2 && r.filter((c) => c === '010D').length === 2).length }); })()`);
+  toets(naam + ': in Visueel gaan toerental en snelheid twee keer per ronde mee, met hoogstens zes vragen', (() => { const o = JSON.parse(vl); return o.n > 2 && o.max <= 6 && o.dubbel === o.n; })(), vl);
+  await app.ev(`setPidView('overzicht'); true`);
   await app.ev(`_lucht.can = 0; _lucht.zwijg = 'ATZ'; true`);
   toets(naam + ': valt de adapter stil, dan is dat de adapter en niet de auto', await wacht(app, `PLContact.stil() && PLContact.stand().oordeel === 'adapter'`, 12000), await app.ev(`JSON.stringify(PLContact.stand())`));
   toets(naam + ': en meet hij vanzelf verder', await wacht(app, `!PLContact.stil() && Date.now() - (_pidLastUpd['010C'] || 0) < 2500`, 20000), await app.ev(LAATSTE));

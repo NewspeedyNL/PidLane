@@ -10,6 +10,13 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 01-01-2027 — Visueel loopt vlotter met een Vgate
+ ═════════════════════════════════════════════════════
+   • Rustige stand: staat Slim visueel (ook Hyperlane) in beeld, dan gaan toerental en snelheid twee keer per ronde mee.
+     Nog steeds hoogstens zes vragen, dus de adapter krijgt het niet drukker; de andere sensoren komen minder vaak langs
+   • Niet tijdens opnemen, waakronde, caravan-modus of proefrit, en niet in andere schermen
+
+ ═════════════════════════════════════════════════════
  31-12-2026 — De rustige stand: PidLane past zich aan een Vgate aan
  ═════════════════════════════════════════════════════
    • Een Vgate krijgt vanzelf de rustige stand, in de app en in de browser (ook Bluefy op iPhone): één sensor per vraag,

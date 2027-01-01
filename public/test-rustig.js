@@ -50,6 +50,33 @@ s.activePIDs = new Set(alle.concat(Array.from({ length: 40 }, (_, i) => '01A' + 
 toets('meer sensoren, langer wachten: elke waarde moet ververst zijn', R.bevestigd(h, t + 36000).length === 0 && R.bevestigd(h, t + 18000 + 2 * R.cadans('0105')).length === 1);
 s.activePIDs = new Set(alle);
 
+// Slim visueel in beeld: toerental en snelheid twee keer, in dezelfde zes vragen.
+const klas = new Set(), pane = new Set(['active']), loopt = {};
+s.document = { hidden: false, body: { classList: { contains: (k) => klas.has(k) } }, getElementById: () => ({ classList: { contains: (k) => pane.has(k) } }) };
+W.PLRun = s.PLRun = { staat: () => loopt };
+const keer = (r, p) => r.filter((x) => x === p).length, dubbel = () => keer(R.ronde(alle, t += 1000), '010C') === 2;
+s.pidViewMode = 'overzicht';
+toets('een ander scherm: de gewone verdeling', !dubbel());
+const gewoonGast = R.cadans('0105') / R.cadans('010C');
+s.pidViewMode = 'visueel';
+const tel2 = {}; let goed = true, laatste = null;
+for (let i = 0; i < 8; i++) {
+  const r = laatste = R.ronde(alle, t += 1000);
+  goed = goed && r.length === 6 && r.indexOf('010C', 3) === r.indexOf('010C') + 3 && keer(r, '010D') === 2;
+  r.forEach((p, j) => { tel2[p] = (tel2[p] || 0) + 1; R.gevraagd(p, t + j); });
+}
+toets('Visueel: toerental en snelheid twee keer, gelijk verdeeld, nog steeds zes vragen', goed, laatste);
+toets('Visueel: belasting en gas om de ronde, elke andere sensor komt nog langs', tel2['0104'] === 4 && tel2['0111'] === 4 && gast.every((p) => tel2[p] === 1), tel2);
+toets('Visueel: de cadans zegt dat eerlijk', R.cadans('0104') === 4 * R.cadans('010C') && R.cadans('0105') === 16 * R.cadans('010C') && gewoonGast === 4, [R.cadans('010C'), R.cadans('0104'), R.cadans('0105')]);
+toets('Visueel: weinig sensoren gekozen vult de ronde niet kunstmatig', R.ronde(['010C', '010D', '0104'], t += 1000).join() === '010C,010D,0104,010C,010D' && R.ronde(['0105'], t += 1000).join() === '0105');
+for (const k of ['bulk', 'waak', 'caravan', 'rit']) { loopt[k] = { aan: true }; toets('loopt er een meting (' + k + '), dan de gewone verdeling', !dubbel()); delete loopt[k]; }
+loopt.monitor = { aan: true };
+toets('Let op loopt altijd mee en telt niet als meting', dubbel());
+pane.delete('active'); toets('ander tabblad: gewoon', !dubbel()); pane.add('active');
+klas.add('pl-pip'); toets('beeld-in-beeld: gewoon', !dubbel()); klas.delete('pl-pip');
+s.document.hidden = true; toets('scherm uit: gewoon', !dubbel());
+s.pidViewMode = 'overzicht';
+
 R.mislukt(5000);
 toets('na een blijvende fout even geen meldingen', R.onrust(14000) && !R.onrust(16000));
 R.mislukt(0); stil = true;
