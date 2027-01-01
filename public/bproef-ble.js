@@ -243,10 +243,12 @@ async function rustig(naam, app, transport) {
   toets(naam + ': geen enkele melding over uitval of een defect', await app.ev(`_meld.filter((s) => /UITVAL|BEVROREN|PIEK/.test(s)).length === 0 && _pidDead.size === 0`), await app.ev(`_meld.join() + ' dood: ' + [..._pidDead].join()`));
   await app.ev(`_lucht.can = 0; PLNav.tab('live'); setPidView('visueel'); true`);
   await new Promise((r) => setTimeout(r, 1500));
-  await app.ev(`_lucht.log.length = 0; true`);
-  await new Promise((r) => setTimeout(r, 7000));
-  const vl = await app.ev(`(function(){ const v = _lucht.log.filter((x) => /^01/.test(x.cmd)), rondes = [[]]; v.forEach((x, i) => { if (i && x.t - v[i-1].t >= 240) rondes.push([]); rondes[rondes.length-1].push(x.cmd.slice(0, 4)); }); const heel = rondes.slice(1, -1); return JSON.stringify({ n: heel.length, max: Math.max(...heel.map((r) => r.length)), dubbel: heel.filter((r) => r.filter((c) => c === '010C').length === 2 && r.filter((c) => c === '010D').length === 2).length }); })()`);
-  toets(naam + ': in Visueel gaan toerental en snelheid twee keer per ronde mee, met hoogstens zes vragen', (() => { const o = JSON.parse(vl); return o.n > 2 && o.max <= 6 && o.dubbel === o.n; })(), vl);
+  // Per ronde geteld en niet aan pauzes herkend: op een drukke machine duurt
+  // een vraag net zo lang als de rust, en dan leek één ronde er twee.
+  await app.ev(`window._rondes = []; const r0 = PLRustig.ronde; PLRustig.ronde = function(){ if (!_rondes.length) _lucht.log.length = 0; const r = r0.apply(this, arguments); _rondes.push(r); return r; }; window._r0 = r0; true`);
+  await wacht(app, `_rondes.length > 5`, 30000);
+  const vl = await app.ev(`(function(){ PLRustig.ronde = _r0; const heel = _rondes.slice(0, 5), plat = [].concat(...heel).join(), lucht = _lucht.log.map((x) => x.cmd).filter((c) => /^01/.test(c)).map((c) => c.slice(0, 4)).slice(0, [].concat(...heel).length).join(); return JSON.stringify({ n: heel.length, max: Math.max(...heel.map((r) => r.length)), dubbel: heel.filter((r) => ['010C', '010D'].every((p) => r.filter((c) => c === p).length === 2)).length, gelijk: plat === lucht, plat, lucht }); })()`);
+  toets(naam + ': in Visueel gaan toerental en snelheid twee keer per ronde mee, met hoogstens zes vragen', (() => { const o = JSON.parse(vl); return o.n === 5 && o.max <= 6 && o.dubbel === 5 && o.gelijk; })(), vl);
   await app.ev(`setPidView('overzicht'); true`);
   await app.ev(`_lucht.can = 0; _lucht.zwijg = 'ATZ'; true`);
   toets(naam + ': valt de adapter stil, dan is dat de adapter en niet de auto', await wacht(app, `PLContact.stil() && PLContact.stand().oordeel === 'adapter'`, 12000), await app.ev(`JSON.stringify(PLContact.stand())`));
