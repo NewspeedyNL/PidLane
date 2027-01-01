@@ -41,7 +41,7 @@ function toets(naam, waar, uitleg) {
 // De lucht: draait in de pagina, vóór de eerste module.
 function lucht(profiel, zoekMs) {
   const auto = PLNepAuto.maak(profiel);
-  const R = window._lucht = { open: false, rx: null, weg: null, bezig: false, beurt: 0, tx: 0, stopped: 0, log: [] };
+  const R = window._lucht = { open: false, rx: null, weg: null, bezig: false, beurt: 0, tx: 0, stopped: 0, log: [], vers: 'V4.1.08<i' };
   const zend = (t) => {
     const b = new TextEncoder().encode(t);
     for (let i = 0; i < b.length; i += 20) if (R.open && R.rx) R.rx(b.slice(i, i + 20));
@@ -54,7 +54,7 @@ function lucht(profiel, zoekMs) {
     R.tx++; R.log.push({ cmd, t: Date.now() });
     // Een adapter die de auto kwijt is (31-12-2026): AT werkt nog, de auto zwijgt.
     if (R.zwijg && R.zwijg === cmd) R.zwijg = null;
-    const nep = /^ATRV/.test(cmd) && R.volt ? R.volt : /^0[1-9]/.test(cmd) && (R.zwijg ? 'NO DATA' : R.can > 0 && R.can-- ? 'CAN ERROR' : '');
+    const nep = cmd === 'VTVERS' && R.vers ? R.vers : /^ATRV/.test(cmd) && R.volt ? R.volt : /^0[1-9]/.test(cmd) && (R.zwijg ? 'NO DATA' : R.can > 0 && R.can-- ? 'CAN ERROR' : '');
     if (nep) { setTimeout(() => zend(nep + '\r\r>'), 20); return; }
     if (R.bezig) { R.bezig = false; R.stopped++; zend('STOPPED\r\r>'); return; }
     R.bezig = true;
@@ -216,6 +216,7 @@ async function basis(naam, app, transport) {
   toets(naam + ': de vragen worden geteld', await app.ev(`PLBasis.tel.basis.v > 10 && PLBasis.tel.gewoon.v === 0`), await app.ev(`PLBasis.tekst('basis')`));
   await app.ev(`PLAdapter.open()`);
   toets(naam + ': het adapterpaneel zegt dat hij vanzelf aanstaat en wat er niet geleverd wordt', await app.ev(`(function(){ const k = document.querySelector('#adBasis .plc-keus-knop.on'); return !!k && k.textContent === 'Automatisch' && k.getClientRects().length > 0 && /Staat nu aan/.test(adBasis.textContent) && /niet: .*bandenspanning/.test(adBasis.textContent); })()`));
+  toets(naam + ': één keer de firmware gevraagd, en het paneel toont hem als tekst', (begin.match(/VTVERS/g) || []).length === 1 && await app.ev(`adBasis.textContent.includes('Firmware van de adapter: V4.1.08<i')`), await app.ev(`adBasis.textContent`));
   await app.ev(`document.querySelectorAll('#adBasis .plc-keus-knop')[2].click()`);
   toets(naam + ': uitzetten geldt pas bij opnieuw verbinden, en dat staat er', await app.ev(`PLBasis.gekozen() === '0' && PLBasis.actief() && /opnieuw verbindt/.test(document.getElementById('adBasis').textContent)`));
 }

@@ -1116,7 +1116,7 @@ async function callAI(prompt,contentEl,aanlevering){
   contentEl.innerHTML=PLCheck.uitslag({ic:'loep', soort:'bezig', tekst:'AI analyseert… <span data-ai-tijd></span><br>Dit loopt door, ook terwijl je iets anders bekijkt.'});
   try{
     if(!dataStable&&connected&&!demoMode&&activePIDs.size>0){
-      contentEl.innerHTML=PLCheck.uitslag({ic:'klok', soort:'oranje', titel:'Data stabiliseert', tekst:'Even geduld — app valideert sensorwaarden voor betrouwbare analyse.'});
+      contentEl.innerHTML=PLCheck.uitslag({ic:'klok', soort:'oranje', titel:'Data stabiliseert', tekst:(r=>r ? r.n+' van de '+r.m+' sensoren zijn genoeg gemeten. Met deze adapter duurt dat hoogstens een minuut.' : 'Even geduld — app valideert sensorwaarden voor betrouwbare analyse.')(window.PLRustig ? PLRustig.gemeten(stabilityCount, window._stabilityT0||Date.now(), Date.now()) : null)});
       return;
     }
     const text=await apiFetch(prompt+PLRapport.instructie(),4000,null,null,aanlevering);

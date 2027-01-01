@@ -1188,7 +1188,7 @@
       (B.kan() ? '<div style="font:700 12.5px var(--f);color:var(--tx);margin-top:8px">' + (B.actief() ? 'Staat nu aan.' : 'Staat nu uit.') +
         (B.actief() !== B.wil(B.naam()) ? ' Je keuze geldt pas als je opnieuw verbindt.' : '') + '</div>' : '') +
       '<div style="font:400 12.5px var(--f);color:var(--tx2);margin-top:8px">' +
-        (B.actief() && window.PLRustig ? PLRustig.tekst() + '<br>' : '') + B.tekst('gewoon') + '<br>' + B.tekst('basis') + '</div>', 'adBasis');
+        (B.actief() && window.PLRustig ? PLRustig.tekst() + '<br>' : '') + (B.firmware === null ? '' : B.firmwareTekst().replace(/&/g, '&amp;').replace(/</g, '&lt;') + '<br>') + B.tekst('gewoon') + '<br>' + B.tekst('basis') + '</div>', 'adBasis');
   }
   function zetBasis(k) {
     if (!window.PLBasis || !PLBasis.zet(k)) { _melding('Niet gelukt: de keuze is niet bewaard'); return; }
