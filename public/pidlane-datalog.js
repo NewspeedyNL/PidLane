@@ -141,18 +141,22 @@ function checkStability(pid,val){
     const act=[...activePIDs];
     if(act.length){
       if(!window._stabilityT0) window._stabilityT0=Date.now();
-      const stabielN=act.filter(p=>(stabilityCount[p]||0)>=5).length;
-      const ratio=stabielN/act.length;
-      const timedOut=(Date.now()-window._stabilityT0)>12000;
-      if((ratio>=0.7 || timedOut) && activePIDs.size>0){
+      // Rustige stand (Vgate): pas klaar als de sensoren echt gemeten zijn.
+      const r=window.PLRustig ? PLRustig.gemeten(stabilityCount, window._stabilityT0, Date.now()) : null;
+      const stabielN=r ? r.n : act.filter(p=>(stabilityCount[p]||0)>=5).length;
+      const totaal=r ? r.m : act.length;
+      const timedOut=r ? r.mist.length>0 : (Date.now()-window._stabilityT0)>12000;
+      if(r ? r.klaar : (stabielN/totaal>=0.7 || timedOut)){
+        const mist=r ? r.mist.map(p=>getPidDef(p)?.name||p).join(', ') : '';
         dataStable=true;
         const stEl=document.getElementById('stxt'); if(stEl) stEl.textContent='Verbonden ✅';
-        log(timedOut
-          ? `✅ Data stabiel (timeout, ${stabielN}/${act.length} PIDs) — AI analyse beschikbaar`
-          : `✅ Data stabiel (${stabielN}/${act.length} PIDs) — AI analyse beschikbaar`,'ok');
+        if(mist) log(`⚠ ${stabielN} van de ${totaal} sensoren genoeg gemeten, nog niet: ${mist} — AI analyse beschikbaar`,'warn');
+        else log(timedOut
+          ? `✅ Data stabiel (timeout, ${stabielN}/${totaal} PIDs) — AI analyse beschikbaar`
+          : `✅ Data stabiel (${stabielN}/${totaal} PIDs) — AI analyse beschikbaar`,'ok');
         logToSheets('info','Data stabiel',{pidCount:activePIDs.size,stabiel:stabielN,timeout:timedOut});
         const c=document.getElementById('aiContent');
-        if(c&&c.querySelector('.ai-ph')) c.innerHTML='<div class="ai-ph">'+PLCheck.uitslag({ic:'vink', soort:'groen', tekst:'Data stabiel en gevalideerd.<br><br>Druk op <strong>AI Datalog</strong> voor een diepgaande analyse op basis van 20 seconden meting.<br>Of gebruik <strong>Snelle AI analyse</strong> voor directe momentopname.'})+'</div>';
+        if(c&&c.querySelector('.ai-ph')) c.innerHTML='<div class="ai-ph">'+PLCheck.uitslag({ic:mist?'lampje':'vink', soort:mist?'oranje':'groen', tekst:(mist?stabielN+' van de '+totaal+' sensoren zijn genoeg gemeten. Nog niet: '+mist+'.':'Data stabiel en gevalideerd.')+'<br><br>Druk op <strong>AI Datalog</strong> voor een diepgaande analyse op basis van 20 seconden meting'+(r?' (met deze adapter tot een minuut)':'')+'.<br>Of gebruik <strong>Snelle AI analyse</strong> voor directe momentopname.'})+'</div>';
       }
     }
   }
@@ -163,6 +167,7 @@ function checkStability(pid,val){
 // ════════════════════════════════════════
 let datalogActive=false,datalogBuffer={},datalogStart=null;
 const DATALOG_DURATION=20000;
+let datalogSec=20;   // langer in de rustige stand: dan komt elke sensor aan de beurt
 let datalogCountdownTimer=null, datalogStopTimer=null;
 
 function startDatalog(){
@@ -172,12 +177,13 @@ function startDatalog(){
   if(!activePIDs.size){log('Selecteer eerst sensoren links','warn');return;}
   datalogActive=true; datalogBuffer={}; datalogStart=Date.now();
   activePIDs.forEach(pid=>{datalogBuffer[pid]=[];});
-  log('📊 Datalog gestart — 20 seconden meten...','info');
+  datalogSec=Math.round((window.PLRustig ? PLRustig.opnameMs(DATALOG_DURATION) : DATALOG_DURATION)/1000);
+  log(`📊 Datalog gestart — ${datalogSec} seconden meten...`,'info');
   const btn=document.getElementById('aiBtn');
-  btn.textContent='⏺ Opnemen... 20s';
+  btn.textContent=`⏺ Opnemen... ${datalogSec}s`;
   btn.style.background='linear-gradient(135deg,#e53e3e,#c53030)';
   // Countdown
-  let sec=20;
+  let sec=datalogSec;
   if(datalogCountdownTimer) clearInterval(datalogCountdownTimer);
   datalogCountdownTimer=setInterval(()=>{
     sec--;
@@ -186,7 +192,7 @@ function startDatalog(){
     if(b) b.textContent=`⏺ Opnemen... ${sec}s`;
   },1000);
   if(datalogStopTimer) clearTimeout(datalogStopTimer);
-  datalogStopTimer=setTimeout(()=>{datalogStopTimer=null;if(datalogCountdownTimer){clearInterval(datalogCountdownTimer);datalogCountdownTimer=null;}stopDatalog();},DATALOG_DURATION);
+  datalogStopTimer=setTimeout(()=>{datalogStopTimer=null;if(datalogCountdownTimer){clearInterval(datalogCountdownTimer);datalogCountdownTimer=null;}stopDatalog();},datalogSec*1000);
 }
 
 function feedDatalog(pid,val){
@@ -250,12 +256,12 @@ async function runDatalogAI(){
   ).join('\n');
   // De 'twijfel'-vlaggen (bevroren sensor, net-over-drempel) zet de
   // aanlevering erbij, over de sensoren van deze datalog.
-  const prompt=`Je bent expert automonteur. Analyseer deze 20-seconden datalog in het Nederlands.
+  const prompt=`Je bent expert automonteur. Analyseer deze ${datalogSec}-seconden datalog in het Nederlands.
 
 Voertuig: ${v.merk||'?'} ${v.year||''}
 DTC codes: ${formatDtcCodes(dtcCodes)}
 
-DATALOG — 20 seconden live meting:
+DATALOG — ${datalogSec} seconden live meting:
 ${statLines}${PLVerzamel.promptBlok(uit.sam,{sec:uit.sec, rijSec:uit.rijSec})}
 
 Let specifiek op:

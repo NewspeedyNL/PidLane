@@ -95,7 +95,7 @@ const BASIS_SLEUTEL='pl_basisstand', BASIS_ST_HEX='32', BASIS_PAUZE_MS=50, BASIS
 // een andere adapter, en die viel bij anderen niet stil.
 const isVgate=(naam)=>/^(ios|android)-?vlink|vgate|\bicar/i.test(String(naam||'')) && !/vlinker/i.test(String(naam||''));
 const PLBasis={
-  _aan:false, _klaarT:0, _logT:0,
+  _aan:false, _klaarT:0, _logT:0, firmware:null,   // null = niet gevraagd, '' = geen antwoord
   tel:{ basis:{ v:0, can:0, nd:0, her:0 }, gewoon:{ v:0, can:0, nd:0, her:0 }, klassiek:{ v:0, can:0, nd:0, her:0 } },
   // '' = vanzelf, '1' = altijd, '0' = nooit
   gekozen(){ try{ const k=localStorage.getItem(BASIS_SLEUTEL); return k==='1'||k==='0' ? k : ''; }catch(e){ console.warn('Rustige stand: keuze onleesbaar', e); return ''; } },
@@ -112,11 +112,24 @@ const PLBasis={
   // Aan het begin van elke init: geldt de stand voor deze verbinding?
   neemOver(){
     this._aan=this.kan() && this.wil(this.naam());
-    this._klaarT=0;
+    this._klaarT=0; this.firmware=null;
     if(window.PLRustig) PLRustig.begin(this._aan, this.stand());
     if(this._aan) btDiag('🌿 Rustige stand'+(this.gekozen()?'':' (vanzelf, voor een Vgate)')+': één standaardsensor per vraag, kleine rondes, geen bijsturing','info');
     return this._aan;
   },
+  /* Welke firmware? ATI zegt bij een Vgate alleen "ELM327 v2.3"; zijn eigen
+     versie komt op VTVERS (changelog van Vgate, 4.0.00). Hoe dat antwoord eruit
+     ziet is nergens vastgelegd: daarom ongekeurd tonen wat er terugkomt. Alleen
+     aan een Vgate vragen, en een fout mag het verbinden nooit tegenhouden. */
+  async leesFirmware(vraag){
+    if(!isVgate(this.naam())) return;
+    let r='';
+    try{ r=String(await vraag('VTVERS',1500)||''); }catch(e){ btDiag('Firmware vragen mislukt: '+(e.message||e),'warn'); }
+    r=r.replace(/^\s*VTVERS/i,'').replace(/[^\x20-\x7e]+|>/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+    this.firmware=/^$|^\?|NO ?DATA|ERROR|STOPPED|UNABLE/i.test(r) ? '' : r;
+    btDiag(this.firmwareTekst()+(r && !this.firmware ? ' ("'+r+'")' : ''),'info');
+  },
+  firmwareTekst(){ return this.firmware===null ? '' : 'Firmware van de adapter: '+(this.firmware||'niet doorgegeven'); },
   // Een gewone OBD-vraag (mode 01/09…), geen fabrikantcode of telefoonsensor.
   magPid(pid){ return !this.actief() || /^01[0-9A-F]{2}$/i.test(String(pid||'')); },
   // 18F0 is het kanaal dat andere apps bij een Vgate gebruiken: dat eerst.
@@ -2848,6 +2861,7 @@ async function initELM327(opts){
     await _elmSend('ATL0');  // Linefeeds uit
     await _elmSend('ATS0');  // Spaties uit
     await _elmSend('ATH0');  // Headers uit (standaard)
+    if(!_herstel) await PLBasis.leesFirmware(_elmSend);
     await _elmSend('ATAT'+plAtStand()); // Adaptive timing — 1, tenzij met de hand anders gezet (#394)
     // Het plafond komt uit het verbindprofiel (#388). Vóór de eerste meting
     // van deze verbinding is dat 64 (400 ms), het oude vaste getal; na de

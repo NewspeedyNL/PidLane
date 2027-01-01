@@ -35,7 +35,9 @@
     rustMs: 250,         // en dan zo lang niets
     rondeMs: 1200,       // aanname tot er een ronde gemeten is
     onrustMs: 10000,     // zo lang na een blijvende fout geen meldingen
-    bevestigMs: 15000    // een bevinding moet minstens zo lang aanhouden
+    bevestigMs: 15000,   // een bevinding moet minstens zo lang aanhouden
+    genoegN: 3,          // zo vaak gemeten is genoeg; een trage sensor één keer
+    minMs: 15000, maxMs: 60000   // zo lang wachten we hoogstens op de laatste sensoren
   };
   var TOP = ['010C', '010D'], SNEL = TOP.concat(['0104', '0111']);
 
@@ -64,6 +66,8 @@
       if (document.body.classList.contains('pl-pip')) return false;
       var live = document.getElementById('pane-live');
       if (!live || !live.classList.contains('active')) return false;
+      if (typeof datalogActive !== 'undefined' && datalogActive) return false;
+      if (window.PLVerzamel && PLVerzamel.open()) return false;
       var loopt = window.PLRun ? PLRun.staat() : {};
       return !['bulk', 'waak', 'caravan', 'rit'].some(function (k) { return loopt[k] && loopt[k].aan; });
     } catch (e) { console.warn('PLRustig: scherm niet te lezen, gewone verdeling', e); return false; }
@@ -116,6 +120,28 @@
   function geduld(ms, pids) {
     if (!actief()) return ms;
     return Math.max.apply(null, [ms].concat((pids || []).map(function (p) { return 2 * cadans(p); })));
+  }
+
+  /* Is er genoeg gemeten voor een analyse (01-01-2027)? De gewone regel, 70%
+     vijf keer gemeten of anders na 12 s, liet een Vgate door met 4 van de 10.
+     Hier telt elke sensor die deze adapter kan leveren. Een die niet komt houdt
+     het hoogstens vier beurten op; `mist` zegt dan welke het zijn. */
+  function traagste(pids) { return pids.reduce(function (m, p) { return Math.max(m, cadans(p)); }, 0); }
+  function gemeten(teller, sinds, nu) {
+    if (!actief()) return null;
+    var pids = Array.from(activePIDs).filter(function (p) { return PLBasis.magPid(p) && !(typeof _pidDead !== 'undefined' && _pidDead.has(p)); });
+    var mist = pids.filter(function (p) {
+      var traag = typeof FILTERED_PIDS !== 'undefined' && FILTERED_PIDS.has(p);
+      return ((teller || {})[p] || 0) < (traag ? 1 : CFG.genoegN);
+    });
+    var tijdOp = nu - sinds > Math.min(CFG.maxMs, Math.max(CFG.minMs, 4 * traagste(pids)));
+    return { klaar: !mist.length || tijdOp, mist: mist, n: pids.length - mist.length, m: pids.length };
+  }
+  // Hoe lang moet een opname duren om elke sensor genoeg keer te zien?
+  function opnameMs(ms) {
+    if (!actief()) return ms;
+    var pids = Array.from(activePIDs).filter(function (p) { return PLBasis.magPid(p); });
+    return Math.max(ms, Math.min(CFG.maxMs, Math.ceil(CFG.genoegN * traagste(pids) / 1000) * 1000));
   }
 
   // Een fout van de adapter: zegt niets over de sensor die gevraagd werd.
@@ -190,6 +216,7 @@
   });
 
   window.PLRustig = { cfg: CFG, actief: actief, begin: begin, ronde: ronde, gevraagd: gevraagd, cadans: cadans, geduld: geduld,
+    gemeten: gemeten, opnameMs: opnameMs,
     adapterfout: adapterfout, mislukt: mislukt, onrust: onrust, bevestigd: bevestigd, sensoren: sensoren,
     dekking: dekking, reden: reden, aiBlok: aiBlok, aiRegel: aiRegel, tekst: tekst };
 })();

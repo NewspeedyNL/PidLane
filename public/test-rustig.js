@@ -75,7 +75,40 @@ toets('Let op loopt altijd mee en telt niet als meting', dubbel());
 pane.delete('active'); toets('ander tabblad: gewoon', !dubbel()); pane.add('active');
 klas.add('pl-pip'); toets('beeld-in-beeld: gewoon', !dubbel()); klas.delete('pl-pip');
 s.document.hidden = true; toets('scherm uit: gewoon', !dubbel());
+s.datalogActive = true; toets('tijdens AI Datalog: gewoon', !dubbel()); s.datalogActive = false;
+W.PLVerzamel = s.PLVerzamel = { open: () => true }; toets('tijdens het verzamelen voor de AI: gewoon', !dubbel()); delete W.PLVerzamel;
 s.pidViewMode = 'overzicht';
+
+// Genoeg gemeten voor de AI? Draait de echte checkStability en startDatalog.
+const DL = fs.readFileSync(path.join(__dirname, 'pidlane-datalog.js'), 'utf8');
+const stuk = (van, tot) => { const a = DL.indexOf(van), b = DL.indexOf(tot, a); if (a < 0 || b < 0) { console.log('FOUT: anker weg: ' + van); process.exit(1); } return DL.slice(a, b); };
+const regels = [], ph = { querySelector: () => true, innerHTML: '' }, knop = { style: {} }, klok = { t: 1e6 }, wekkers = [];
+const D = { window: W, console, PLRustig: R, activePIDs: new Set(alle.concat('222A06', 'CA01')), stabilityCount: {}, dataStable: false, connected: true,
+  Date: { now: () => klok.t }, document: { getElementById: (id) => id === 'aiContent' ? ph : id === 'aiBtn' ? knop : null },
+  log: (m) => regels.push(m), logToSheets() {}, PLCheck: { uitslag: (o) => o.tekst }, getPidDef: (p) => ({ name: 'S' + p }), ensurePIDsActive() {},
+  setInterval: () => 1, clearInterval() {}, clearTimeout() {}, setTimeout: (f, ms) => { wekkers.push(ms); return 1; } };
+vm.createContext(D);
+vm.runInContext(stuk('const FILTERED_PIDS=', 'function validateAndSmooth') + stuk('function checkStability', 'function feedDatalog') + '\nthis.F=FILTERED_PIDS;', D);
+s.FILTERED_PIDS = D.F; s.activePIDs = D.activePIDs; s._pidDead = new Set();
+const meet = (sec, pids) => { klok.t += sec * 1000; pids.forEach((p) => D.checkStability(p, 1)); };
+const opnieuw = () => { D.stabilityCount = {}; D.dataStable = false; W._stabilityT0 = null; regels.length = 0; };
+meet(0, snel); meet(6, snel); meet(6.5, snel.concat('0105', '010F'));
+toets('na 12 s met een deel van de sensoren gaat de AI niet open', D.dataStable === false, regels);
+meet(1, ['0107', '0142', '012F'].concat(['0106', '010B', '0110'], ['0106', '010B', '0110']));
+toets('nog niet: drie sensoren zijn maar twee keer gemeten', D.dataStable === false);
+meet(1, ['0106', '010B', '0110']);
+toets('alles genoeg gemeten: dan wel, een trage sensor telt na één keer', D.dataStable && /12\/12/.test(regels[0]) && !/timeout/.test(regels[0]), regels);
+opnieuw(); for (let i = 0; i < 3; i++) meet(1, snel); meet(61, ['010C']);
+toets('een sensor die niet komt houdt het hoogstens een minuut op, en dan staat erbij welke', D.dataStable && /4 van de 12 .*nog niet: .*S010B/.test(regels[0]) && /Nog niet/.test(ph.innerHTML) && !/gevalideerd/.test(ph.innerHTML), regels);
+opnieuw(); gast.forEach((p) => s._pidDead.add(p)); for (let i = 0; i < 3; i++) meet(1, snel);
+toets('een sensor die de auto niet geeft, telt niet mee', D.dataStable && /4\/4/.test(regels[0]), regels); s._pidDead.clear();
+D.startDatalog();
+toets('AI Datalog duurt zo lang dat elke sensor drie keer langskomt, nooit korter dan 20 s', wekkers[0] === Math.max(20000, Math.ceil(3 * R.cadans('0105') / 1000) * 1000) && R.opnameMs(1000) === Math.ceil(3 * R.cadans('0105') / 1000) * 1000, wekkers);
+s.activePIDs = new Set(alle.concat(Array.from({ length: 200 }, (_, i) => '01' + (256 + i).toString(16).slice(1).toUpperCase())));
+toets('en nooit langer dan een minuut', R.opnameMs(20000) === 60000);
+aan = false; opnieuw(); meet(0, snel); meet(12.5, snel);
+toets('andere adapter: de regel van 12 s blijft, en AI Datalog 20 s', D.dataStable && /timeout, 0\/14/.test(regels[0]) && R.opnameMs(20000) === 20000, regels);
+aan = true; s.activePIDs = new Set(alle);
 
 R.mislukt(5000);
 toets('na een blijvende fout even geen meldingen', R.onrust(14000) && !R.onrust(16000));

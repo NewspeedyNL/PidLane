@@ -14,6 +14,18 @@ Verplaatst op 02-09-2026. Snijlijn: alles gedateerd op of vóór 19-08-2026.
 
 ---
 
+## 01-01-2027 — "Data stabiel" met vier van de tien sensoren
+
+- In het logboek stond met een Vgate `Data stabiel (timeout, 4/10 PIDs) — AI analyse beschikbaar`. De regel erachter (70% vijf
+  keer gemeten, of anders na 12 s) gaat uit van een adapter die alles binnen een paar seconden haalt. In de rustige stand
+  kan dat niet. `PLRustig.gemeten()` kijkt nu per sensor. Het dak (vier beurten, hoogstens 60 s) blijft nodig: een sensor
+  die nooit komt zou de AI anders voorgoed dichthouden. Voor andere adapters is er niets veranderd.
+- AI Datalog had hetzelfde gat: in 20 s kwam een sensor soms één keer langs, en daar stond dan een trend bij.
+- **Firmware.** `ATI` geeft bij deze adapter "ELM327 v2.3" en niet zijn eigen versie. Het commando `VTVERS` staat in de
+  changelog van Vgate; hoe het antwoord eruitziet niet. Het wordt dus ongekeurd getoond en nergens op beslist.
+- **Herzien.** "Rijden geeft meer fouten" klopt niet. De volledige rit van 26 minuten: 7603 vragen, 192 CAN ERROR (2,5%),
+  allemaal opgelost door opnieuw te vragen, 6 NO DATA, geen stilte. Stilstaand 2,3%, rijdend 2,7%: te dicht bij elkaar.
+
 ## 01-01-2027 — De eerste rit met de rustige stand, en twee keer toerental
 
 - **Gemeten, één rit van ruim acht minuten met een Vgate (BLE):** 2321 vragen, 57 CAN ERROR (2,5%), 57 keer hielp opnieuw

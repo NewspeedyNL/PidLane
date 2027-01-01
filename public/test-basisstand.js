@@ -43,6 +43,15 @@ const B = s.B, web = () => { s.window = Object.assign(s.window, { _webBtWrite: {
   s.window._sppConn = null; s.window._webSerialWrite = {};
   toets('een COM-poort ook niet', B.neemOver() === false);
 
+  web(); B.zet(''); heet('IOS-Vlink');
+  const fw = async (antw) => { const c = []; await B.leesFirmware(async (x) => { c.push(x); if (antw instanceof Error) throw antw; return antw; }); return c.join() + '|' + B.firmware; };
+  toets('firmware: nog niet gevraagd is geen regel', B.firmware === null && B.firmwareTekst() === '');
+  toets('firmware: wat de Vgate zegt, zonder echo en prompt', await fw('VTVERS\r\nV4.1.08 20230101\r\r>') === 'VTVERS|V4.1.08 20230101' && /V4\.1\.08/.test(B.firmwareTekst()), B.firmware);
+  for (const a of ['?', '', 'NO DATA', 'STOPPED', new Error('weg')]) toets('firmware: "' + a + '" is geen versie, en breekt het verbinden niet', await fw(a) === 'VTVERS|' && /niet doorgegeven/.test(B.firmwareTekst()), B.firmware);
+  heet('OBDLink CX');
+  toets('firmware: een andere adapter krijgt de vraag niet, en houdt de vorige versie niet', await fw('V9') === '|null');
+  B.zet('1'); heet('IOS-Vlink');
+
   web(); B.neemOver();
   toets('alleen standaardsensoren', B.magPid('010C') && !B.magPid('222A06') && !B.magPid('2101'));
   B._klaarT = 1000;

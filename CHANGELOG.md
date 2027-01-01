@@ -10,6 +10,15 @@
 > oplevering (zie CLAUDE.md), alleen voortaan hier.
 
  ═════════════════════════════════════════════════════
+ 01-01-2027 — De AI wacht op een Vgate, en de firmware is te zien
+ ═════════════════════════════════════════════════════
+   • Rustige stand: de AI-analyse komt pas vrij als elke gekozen sensor drie keer gemeten is (een trage één keer). Komt er
+     een niet, dan na hoogstens een minuut, met de naam van de sensor erbij
+   • AI Datalog duurt met een Vgate 20 tot 60 seconden, zodat elke sensor drie keer langskomt
+   • Tijdens AI Datalog en het verzamelen voor de AI krijgen toerental en snelheid geen dubbele beurt
+   • Bij het verbinden vraagt PidLane een Vgate om zijn firmware (VTVERS); die staat in het adapterpaneel en het logboek
+
+ ═════════════════════════════════════════════════════
  01-01-2027 — Visueel loopt vlotter met een Vgate
  ═════════════════════════════════════════════════════
    • Rustige stand: staat Slim visueel (ook Hyperlane) in beeld, dan gaan toerental en snelheid twee keer per ronde mee.
